@@ -238,8 +238,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	AddHistogram(fVTvsum);
 	fWTwsum     = new TH2I ("WTwsum","Time sum vs. Koord  W-Layer",600,-6000,6000,500,5000,20000);
 	AddHistogram(fWTwsum);
-	fCounter   = new TH1I ("Counter","Occurences",500,1,500);
-	AddHistogram(fCounter);
 	fReconstruct = new TH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000);
 	AddHistogram(fReconstruct);
 	fU   = new TH1I ("U","U - Layer",600,-6000,6000);
@@ -315,7 +313,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fUTusum   	= (TH2I*)GetHistogram("UTusum");
 	fVTvsum   	= (TH2I*)GetHistogram("VTvsum");
 	fWTwsum   	= (TH2I*)GetHistogram("WTwsum");
-	fCounter   	= (TH1I*)GetHistogram("Counter");
 	fReconstruct    = (TH1I*)GetHistogram("Reconstruct");
 	fU          	= (TH1I*)GetHistogram("U");
 	fV          	= (TH1I*)GetHistogram("V");
@@ -323,6 +320,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
       cout << "**** Te2eProc: Restored histograms from autosave" << endl;
     }
+
+  fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "test");
+
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("TDC/c_tstart")==0)
     {// no auto save, create new

@@ -8,12 +8,30 @@
 #include <fstream>
 #include "string.h"
 
+#include "TH1.h"
+#include "TH2.h"
+
+
+#include "TGo4WinCond.h"
+#include "TGo4Analysis.h"
+#include "TGo4EventProcessor.h"
+
 //using namespace std;
 
 class UserFunction {
 	public:
 	UserFunction();
 	~UserFunction();
+
+	TH1I* MakeH1I(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
+	TH1F* MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
+	TH2I* MakeH2I(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
+				    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder);
+	TH2F* MakeH2F(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
+				    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder);
+	
+	TGo4WinCond* MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder);
+
 	void RotateXY(Int_t xc, Int_t yc, Float_t angle,Float_t& x, Float_t& y);
 
         float AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc);

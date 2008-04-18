@@ -15,7 +15,102 @@ UserFunction::~UserFunction()
 		cout << "deleting UserFunction Member" << endl;
 	}
 
+// Functions to make 1-dimensional histograms
+TH1I* UserFunction::MakeH1I( const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
+{
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+	TString fullname;
+	if (folder) {
+		fullname=folder;
+		fullname+="/";
+	}
+	fullname+=name;
+	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+	if (histo) return histo;
+	if (title!=0) histo = new TH1I(name, title, nbinsx, xlow, xup);
+	else histo = new TH1I(name, TString(name) + " histogram", nbinsx, xlow, xup);
+	TGo4Analysis::Instance()->AddHistogram(histo, folder);
+	return histo;
+}
 
+
+TH1F* UserFunction::MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
+{
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+	TString fullname;
+	if (folder) {
+		fullname=folder;
+		fullname+="/";
+	}
+	fullname+=name;
+	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+	if (histo) return histo;
+	if (title!=0) histo = new TH1F(name, title, nbinsx, xlow, xup);
+	else histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
+	TGo4Analysis::Instance()->AddHistogram(histo, folder);
+	return histo;
+}
+
+// Functions to make 2-dimensional histograms
+TH2I* UserFunction::MakeH2I(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
+		Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder)
+{ 
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+	TString fullname;
+	if (folder) {
+		fullname=folder;
+		fullname+="/";
+	}
+	fullname+=name;
+	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+	if (histo) return histo;
+	if (title!=0) histo = new TH2I(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+	else histo = new TH2I(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+	TGo4Analysis::Instance()->AddHistogram(histo, folder);
+	return histo;
+}
+
+TH2F* UserFunction::MakeH2F(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
+			    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder)
+{ 
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+	TString fullname;
+	if (folder) {
+		fullname=folder;
+		fullname+="/";
+	}
+	fullname+=name;
+	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+	if (histo) return histo;
+	if (title!=0) histo = new TH2F(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+	else histo = new TH2F(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+	TGo4Analysis::Instance()->AddHistogram(histo, folder);
+	return histo;
+}
+
+// Function to make Window condition				
+TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Double_t left, Double_t right,const char* folder) 
+{
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+  	TString fullname;
+  	if (folder) {
+    		fullname=folder;
+    		fullname+="/";
+  	}
+  	fullname+=name;
+  	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+  	if (wincond) return wincond;
+  	if (title!=0) wincond = new TGo4WinCond((Text_t*)name, (Text_t*)title); 
+  	else { 
+    		TString stitle(name);
+    		stitle += " window condition";
+    		wincond = new TGo4WinCond((Text_t*)name, (Text_t*) stitle.Data());
+  	}
+  	wincond->SetValues(left, right);
+  	wincond->Enable();
+  	TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
+  	return wincond;
+}
 void UserFunction::RotateXY(Int_t xc, Int_t yc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fXc= (Float_t)xc;
