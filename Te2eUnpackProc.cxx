@@ -1074,8 +1074,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		fXr->Fill(xr);
 		fYr->Fill(yr);
 		//Korrektur der Ionenflugzeit
-		tac[1]=tac[1]+(fParamr->qoff[0])*yr-(fParamr->qoff[0])*fParamr->yo[0];
-		tac[1]=tac[1]+(fParamr->qoff[1])*xr-(fParamr->qoff[1])*fParamr->xo[0];
+		tac[1]=tac[1]+(fParamr->qoff[0])*(int)yr-(fParamr->qoff[0])*fParamr->yo[0];
+		tac[1]=tac[1]+(fParamr->qoff[1])*(int)xr-(fParamr->qoff[1])*fParamr->xo[0];
 		fTacXr->Fill(tac[1],xr);
 		fTacYr->Fill(tdc[7][0],yr);
 		b_poly_r=fPolyConr->Test(xr,yr);
