@@ -129,23 +129,18 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
   // Creation of histograms (check if restored from auto save file):
   if(GetHistogram("raw/TDC/Hit1/RawTdc01")==0)
     {// no auto save, create new
-	for(j = 0; j<3; j++)
+	for(j = 0; j<3; j++)  // loop through all electron hits
 	{
-		for(i =0;i<num_chan;i++)
-			{
-
-			  sprintf(chis,"RawTdc%1d%1d",i,j+1);  sprintf(chead,"TDC channel %1d Hit %1d",i,j+1);
-			  sprintf(cdir,"raw/TDC/Hit%1d",j+1);
-			  fRawTdc[i][j] = new TH1I (chis,chead,1<<12,1,1<<21);
-			  AddHistogram(fRawTdc[i][j],cdir);
-		
-			}
+		for(i =0;i<num_chan;i++) // loop through all TDC channels for raw histograms
+		{
+			sprintf(chis,"RawTdc%1d%1d",i,j+1);  sprintf(chead,"TDC channel %1d Hit %1d",i,j+1);
+			sprintf(cdir,"raw/TDC/Hit%1d",j+1);
+			fRawTdc[i][j] = fFunction->MakeH1I (chis,chead,1<<12,1,1<<21,cdir);
+		}
 		sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
-		fPate[j] = new TH1I (chis,chead,64,1,64);
-		AddHistogram(fPate[j],cdir);
+		fPate[j] = fFunction->MakeH1I (chis,chead,64,1,64, "Unpack");
 		sprintf(chis,"XYe%1d",j+1); sprintf(chead,"electron position hit %d",j+1);
-		fXYe[j] = new TH2I(chis,chead,300,-6000,6000,300,-6000,6000);
-		AddHistogram(fXYe[j]);
+		fXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, "Unpack");
 		sprintf(chis,"lXYe%1d",j+1); sprintf(chead,"reconstructed lost electron position hit %d",j+1);
 		flXYe[j] = new TH2I(chis,chead,300,-6000,6000,300,-6000,6000);
 		AddHistogram(flXYe[j]);
@@ -321,7 +316,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       cout << "**** Te2eProc: Restored histograms from autosave" << endl;
     }
 
-  fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "test");
+  fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("TDC/c_tstart")==0)

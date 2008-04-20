@@ -25,10 +25,10 @@ class UserFunction {
 
 	TH1I* MakeH1I(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
 	TH1F* MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
-	TH2I* MakeH2I(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
-				    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder);
-	TH2F* MakeH2F(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
-				    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder);
+	TH2I* MakeH2I(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup,
+				                           Int_t nbinsy, Double_t ylow, Double_t yup, const char* folder);
+	TH2F* MakeH2F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup,
+				                           Int_t nbinsy, Double_t ylow, Double_t yup, const char* folder);
 	
 	TGo4WinCond* MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder);
 
