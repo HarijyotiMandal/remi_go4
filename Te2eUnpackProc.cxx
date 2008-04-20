@@ -137,58 +137,47 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 			sprintf(cdir,"raw/TDC/Hit%1d",j+1);
 			fRawTdc[i][j] = fFunction->MakeH1I (chis,chead,1<<12,1,1<<21,cdir);
 		}
-        sprintf(cdir, "Unpack/electron%1d");
+        sprintf(cdir, "Unpack/electron%1d", j+1); // make a folder for each electron
         sprintf(chis,"XYe%1d",j+1); sprintf(chead,"electron position hit %d",j+1);
         fXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
 		sprintf(chis,"XYe%1d_ctr",j+1); sprintf(chead,"electron position hit %d",j+1);
 		fXYe_ctr[j] = fFunction->MakeH2I(chis,chead,300,-299,300,300,-299,300, cdir);
 		AddHistogram(fXYe_ctr[j],"condition_tr");
-		sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
+		sprintf(chis,"te%1d",j+1); sprintf(chead,"electron Time of Flight%1d in ns",j+1);
+		fTe[j] = fFunction->MakeH1I (chis,chead,2000,1,1000, cdir);
+		sprintf(chis,"RadET%1d",j+1); sprintf(chead,"electron radius vs. TOF hit %d",j+1);
+		fRadet[j] = fFunction->MakeH2I (chis,chead,5000,0,1250,300,1,6000, cdir);
+        sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
 		fPate[j] = fFunction->MakeH1I (chis,chead,64,1,64, cdir);
 		sprintf(chis,"lXYe%1d",j+1); sprintf(chead,"reconstructed lost electron position hit %d",j+1);
 		flXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
-		sprintf(chis,"RadET%1d",j+1); sprintf(chead,"electron radius vs. TOF hit %d",j+1);
-		fRadet[j]     = new TH2I (chis,chead,5000,0,1250,300,1,6000);
-		AddHistogram(fRadet[j],"condition_tr");
- 		sprintf(cdir,"electron%1d",j+1);
+
+ 		sprintf(cdir,"Unpack/electron%1d/uvw",j+1); // make a subfolder for each electron containing the information on the three delay-line layers
+
+    // histograms containing delay-line time sums
   	   	sprintf(chis,"tu_sum%1d",j+1); sprintf(chead,"TU_SUM Hit %1d",j+1);
-		fTusum[j] = new TH1F (chis,chead,10000,1,20000);
-		AddHistogram(fTusum[j],cdir);
+		fTusum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"tv_sum%1d",j+1); sprintf(chead,"TV_SUM Hit %1d",j+1);
-		fTvsum[j] = new TH1F (chis,chead,10000,1,20000);
-		AddHistogram(fTvsum[j],cdir);
+		fTvsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"tw_sum%1d",j+1); sprintf(chead,"TW_SUM Hit %1d",j+1);
-		fTwsum[j] = new TH1F (chis,chead,10000,1,20000);
-		AddHistogram(fTwsum[j],cdir);
+		fTwsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
+
+	// histograms containing xy-pictures generated from either two layers
 		sprintf(chis,"uv%1d",j+1); sprintf(chead,"electron position uv-layer %1d",j+1);
-		fUv[j] = new TH2I (chis,chead,600,-6000,6000,600,-6000,6000);
-		AddHistogram(fUv[j],cdir);
+		fUv[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
 		sprintf(chis,"uw%1d",j+1); sprintf(chead,"electron position uw-layer %1d",j+1);
-		fUw[j] = new TH2I (chis,chead,600,-6000,6000,600,-6000,6000);
-		AddHistogram(fUw[j],cdir);
+		fUw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
 		sprintf(chis,"vw%1d",j+1); sprintf(chead,"electron position vw-layer %1d",j+1);
-		fVw[j] = new TH2I (chis,chead,600,-6000,6000,600,-6000,6000);
-		AddHistogram(fVw[j],cdir);
-		sprintf(chis,"te%1d",j+1); sprintf(chead,"electron Time of Flight%1d in ns",j+1);
-		fTe[j] = new TH1I (chis,chead,2000,1,1000);
-		AddHistogram(fTe[j],cdir);
+		fVw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
 	}
-	fYuv_yuw     = new TH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100,-500,500,250,-5000,5000);
-	AddHistogram(fYuv_yuw,"check");
-	fXuv_xvw     = new TH2I ("Xuv_Xvw","x(uv) - x(vw) vs x(uv)",100,-500,500,250,-5000,5000);
-	AddHistogram(fXuv_xvw,"check");
-	fYuv_yvw     = new TH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000);
-	AddHistogram(fYuv_yvw,"check");
-	fYuw_yvw     = new TH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000);
-	AddHistogram(fYuw_yvw,"check");
-	fXy[0]       = new TH2I ("xy_e1","checking center",300,-299,300,300,-299,300);
-	AddHistogram(fXy[0],"check");
-	fXy[1]       = new TH2I ("xy_e2","checking center",300,-299,300,300,-299,300);
-	AddHistogram(fXy[1],"check");
-	fPhixy_e[0]  = new TH1I ("Phixy_e1","Azimuthal angle",180,1,360);
-	AddHistogram(fPhixy_e[0],"check");
-	fPhixy_e[1]  = new TH1I ("Phixy_e2","Azimuthal angle",180,1,360);
-	AddHistogram(fPhixy_e[1],"check");
+	fYuv_yuw     = fFunction->MakeH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
+	fXuv_xvw     = fFunction->MakeH2I ("Xuv_Xvw","x(uv) - x(vw) vs x(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
+	fYuv_yvw     = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
+	fYuw_yvw     = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000, "Unpack/check");
+	fXy[0]       = fFunction->MakeH2I ("xy_e1","checking center",300,-299,300,300,-299,300, "Unpack/check");
+	fXy[1]       = fFunction->MakeH2I ("xy_e2","checking center",300,-299,300,300,-299,300, "Unpack/check");
+	fPhixy_e[0]  = fFunction->MakeH1I ("Phixy_e1","Azimuthal angle 1",180,1,360, "Unpack/check");
+	fPhixy_e[1]  = fFunction->MakeH1I ("Phixy_e2","Azimuthal angle 2",180,1,360, "Unpack/check");
 	fTac[0]     = new TH1I ("TAC1","Time-of-flight 1",1000,1,5000);
 	AddHistogram(fTac[0],"raw/ADC");
 	fTac[1]     = new TH1I ("TAC2","Time-of-flight 2",3840,1,3840);
