@@ -5,6 +5,9 @@
 #include "math.h"
 #include "UserFunction.h"
 
+#include "TH1.h"
+#include "TH2.h"
+
 
 UserFunction::UserFunction()
 	{
