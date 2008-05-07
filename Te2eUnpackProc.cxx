@@ -364,14 +364,11 @@ Te2eUnpackProc::~Te2eUnpackProc()
 void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   TGo4MbsSubEvent* psubevt;
-  Int_t index=0;
 
-  Int_t value=0, channel=0, old_data;
-  Int_t lwords,i,j,k,l;
+  Int_t value=0, channel=0;
+  Int_t lwords,i,j,k;
   Int_t *pdata;
-  Int_t Event[60];
   Int_t hit[num_chan];
-  Int_t chan=0;
   Int_t tdc[num_chan][num_hit];
 
   Int_t rtdc[16][3];              /////////reconstruct tdc////////////
@@ -384,13 +381,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
   Int_t pat_e[3]={0,0,0}, tusum[3]={0,0,0}, tvsum[3]={0,0,0}, twsum[3]={0,0,0};;
-  Bool_t b_test1=kFALSE, b_test2=kFALSE, b_test3=kFALSE;
   Bool_t b_tstart=kFALSE, b_tusum[3]={kFALSE,kFALSE,kFALSE}, b_tvsum[3]={kFALSE,kFALSE,kFALSE}, b_twsum[3]={kFALSE,kFALSE,kFALSE};
   Bool_t b_poly_r=kFALSE;
   Bool_t b_te[3]={kFALSE,kFALSE,kFALSE};
   Bool_t flag_uv[3]={kFALSE,kFALSE,kFALSE}, flag_uw[3]={kFALSE,kFALSE,kFALSE},
           flag_vw[3]={kFALSE,kFALSE,kFALSE}, flag_e[3]={kFALSE,kFALSE,kFALSE};
-  Float_t test1, test2;
   Int_t test, temp;
   Int_t last_pulser_hit;
   Float_t u[3], v[3], w[3], xuv[3], xuw[3], xvw[3], yuv[3], yuw[3], yvw[3], xe[3], ye[3], Tofe[3], rade[3];
