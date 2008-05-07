@@ -289,8 +289,6 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	xr=fInput->fiXr;  
 	yr=fInput->fiYr;
 	tr=fInput->fiTr;
-	tac[0]=fInput->fiTac[0];  
-	tac[1]=fInput->fiTac[1];  
 
   // Elektron momentum;
   const Float_t A1 =-0.051;

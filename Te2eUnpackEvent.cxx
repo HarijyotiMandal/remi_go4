@@ -89,8 +89,6 @@ void* destfield;
    memset(destfield,0, sizeof(fiYr)); 
    destfield = (void*) &fiTr;
    memset(destfield,0, sizeof(fiTr)); 
-   destfield = (void*) &fiTac[0];
-   memset(destfield,0, sizeof(fiTac)); 
    //cout << "+++ event clear" << endl;
 }
 

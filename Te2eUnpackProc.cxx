@@ -196,8 +196,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fWTwsum = fFunction->MakeH2I ("WTwsum","Time sum vs. Koord  W-Layer",600,-6000,6000,500,5000,20000, "Unpack/check");
 
 	// Histograms related to the ADC
-	fTac[0] = fFunction->MakeH1I ("TAC1","Time-of-flight 1",1000,1,5000,"raw/ADC");
-	fTac[1] = fFunction->MakeH1I ("TAC2","Time-of-flight 2",3840,1,3840,"raw/ADC");
 	fAdc[0] = fFunction->MakeH1I ("ADC1","Wedge",1000,1,5000,"raw/ADC");
 	fAdc[1] = fFunction->MakeH1I ("ADC2","Strip",1000,1,5000,"raw/ADC");
 	fAdc[2] = fFunction->MakeH1I ("ADC3","Maeander",1000,1,5000,"raw/ADC");
@@ -208,12 +206,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","recoil ion position",500,1,1000,500,1,1000, "Unpack/recoil");
 	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack/recoil");
 	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,1,1000, "Unpack/recoil");
-	fTacXr = fFunction->MakeH2I ("TacXr","Tac vs recoil ion x-position",1024,1,1<<21,500,1,1000, "Unpack/recoil");
-	fTacYr = fFunction->MakeH2I ("TacYr","Tac vs recoil ion y-position",1024,1,1<<21,500,1,1000, "Unpack/recoil");
 	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight",5000,1,50000, "Unpack/recoil");
-	fTeTr1 = fFunction->MakeH2I ("Te_Tr1","electron 1 TOF vs. tac",1000,1,50000,1250,1,1250, "Unpack/recoil");
-	fTeTr2 = fFunction->MakeH2I ("Te_Tr2","electron 2 TOF vs. tac",1000,1,50000,6250,1,1250, "Unpack/recoil");
-	fTeTr3 = fFunction->MakeH2I ("Te_Tr3","electron 2 TOF vs. tac1",1000,1,50000,1250,1,25000, "Unpack/recoil");
+	fTr_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/recoil");
+	fTe1Tr_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/recoil");
+	fTe1Tr_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/recoil");
 
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
@@ -223,12 +219,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
   fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 
+	fcon_tstart= fFunction->MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "Unpack/TDC" );
+
   // Creation of conditions (check if restored from auto save file):
-  if(GetAnalysisCondition("TDC/c_tstart")==0)
+  if(GetAnalysisCondition("Poly_e")==0)
     {// no auto save, create new
-		fcon_tstart= new TGo4WinCond("c_tstart");
-		fcon_tstart->SetValues(0,2200000);
-		AddAnalysisCondition(fcon_tstart,"TDC");
 
 		fcon_tr= new TGo4WinCond("c_tr");
 		fcon_tr->SetValues(15946,16219);
@@ -400,7 +395,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Int_t last_pulser_hit;
   Float_t u[3], v[3], w[3], xuv[3], xuw[3], xvw[3], yuv[3], yuw[3], yvw[3], xe[3], ye[3], Tofe[3], rade[3];
 
-  Int_t tac[2], adc[3];
+  Int_t adc[3];
   Bool_t flag_r=kFALSE, b_tr=kFALSE;
   Int_t pat_r=0;
   Float_t q[3],qsum,xr,yr,tr;
@@ -572,7 +567,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
             if(adc[i]>0 && adc[i] < 3840)fAdc[i]->Fill(adc[i]);
     }
 
-  //  fTac[0]->Fill(adc[3]);
 
 
   // now fill tdc histograms
@@ -794,22 +788,26 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 		////////////////////reconstruct xy begin////////////////////
 		if(!flag_e[i] && ((miss_w[i]+miss_v[i]+miss_u[i])==3))
-		  {
+		{
+			Int_t test_tdc_min=1; // minimum time (in bins) for a valid delay line signal
+			Int_t test_tdcMCP_min=1; // minimum time (in bins) for a valid MCP signal
+			Int_t test_tdc_max=1<<6; // maximum time (in bins) for a valid delay line signal
+			Int_t test_tdcMCP_max=1<<6; // maximum time (in bins) for a valid MCP signal
+			
+			fFunction->ReconstructXYuv(tdc[1][i], tdc[2][i], tdc[3][i], tdc[4][i], tdc[7][i],
+					       lusum_const, lusumwidth_fwhm, lvsum_const, lvsumwidth_fwhm,
+					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scalex, fParame->scaley,
+					       fParame->shiftx, lxuv[i], lyuv[i]);
 
-		    fFunction->ReconstructXYuv(tdc[1][i],tdc[2][i],tdc[3][i],tdc[4][i],tdc[7][i],
-					       lusum_const, lusumwidth_fwhm,lvsum_const,lvsumwidth_fwhm,
-					       1,1.0e6,1,1.0e6,fParame->scalex,fParame->scaley,
-					       fParame->shiftx,lxuv[i],lyuv[i]);
+		    	fFunction->ReconstructXYuw(tdc[1][i], tdc[2][i], tdc[5][i], tdc[6][i], tdc[7][i],
+					       lusum_const, lusumwidth_fwhm, lwsum_const, lwsumwidth_fwhm,
+					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scalex, fParame->scalez,
+					       fParame->shiftx, lxuw[i], lyuw[i]);
 
-		    fFunction->ReconstructXYuw(tdc[1][i],tdc[2][i],tdc[5][i],tdc[6][i],tdc[7][i],
-					       lusum_const, lusumwidth_fwhm,lwsum_const,lwsumwidth_fwhm,
-					       1,1.0e6,1,1.0e6,fParame->scalex,fParame->scalez,
-					       fParame->shiftx,lxuw[i],lyuw[i]);
-
-		    fFunction->ReconstructXYvw(tdc[3][i],tdc[4][i],tdc[5][i],tdc[6][i],tdc[7][i],
-					       lvsum_const, lvsumwidth_fwhm,lwsum_const,lwsumwidth_fwhm,
-					       1,1.0e6,1,1.0e6,fParame->scaley,fParame->scalez,
-					       fParame->shiftx,lxvw[i],lyvw[i]);
+		    	fFunction->ReconstructXYvw(tdc[3][i], tdc[4][i], tdc[5][i], tdc[6][i], tdc[7][i],
+					       lvsum_const, lvsumwidth_fwhm, lwsum_const, lwsumwidth_fwhm,
+					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scaley, fParame->scalez,
+					       fParame->shiftx, lxvw[i], lyvw[i]);
 
 
 		    if((fabs(lxuv[i])>0 || fabs(lyuv[i])>0) && (fabs(lxuw[i])>0 || fabs(lyuw[i])>0)
@@ -977,11 +975,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		fXYr->Fill(xr,yr);
 		fXr->Fill(xr);
 		fYr->Fill(yr);
-		//Korrektur der Ionenflugzeit
-		tac[1]=tac[1]+(fParamr->qoff[0])*yr-(fParamr->qoff[0])*fParamr->yo[0];
-		tac[1]=tac[1]+(fParamr->qoff[1])*xr-(fParamr->qoff[1])*fParamr->xo[0];
-		fTacXr->Fill(tac[1],xr);
-		fTacYr->Fill(tdc[7][0],yr);
 		b_poly_r=fPolyConr->Test(xr,yr);
 	}
 
@@ -990,14 +983,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 //                  Handle Coincidences and other stuff              //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-       	fTeTr1->Fill(tr,Tofe[0]);
-	fTeTr2->Fill(tr-Tofe[0],Tofe[0]);
+       	fTr_Te1->Fill(tr,Tofe[0]);
+	fTe1Tr_Te1->Fill(tr-Tofe[0],Tofe[0]);
 
 	if(flag_e[0] && flag_e[1])
 	{
-	    //   fTeTr1->Fill(tac[1],Tofe[0]);
-	    fTeTr3->Fill(tr-Tofe[1],Tofe[0]);
-	    fTeTr3->Fill(tr-Tofe[1],Tofe[1]);
+	    fTe1Tr_Te->Fill(tr-Tofe[1],Tofe[0]);
+	    fTe1Tr_Te->Fill(tr-Tofe[1],Tofe[1]);
 
 	}
 
@@ -1046,8 +1038,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	poutevt->fiXr=xr;
 	poutevt->fiYr=yr;
 	poutevt->fiTr=tr;
-	poutevt->fiTac[0]=tac[0];
-	poutevt->fiTac[1]=tac[1];
 
 	if (b_tr && b_poly_r && flag_e[0] && flag_e[1]) poutevt->SetValid(kTRUE);
 	else poutevt->SetValid(kFALSE);

@@ -50,7 +50,6 @@ class Te2eUnpackEvent : public TGo4EventElement
       Float_t fiXr;
       Float_t fiYr;
       Float_t fiTr;
-      Int_t fiTac[2];
    private:
       Te2eUnpackProc * fxe2eEP;  //! Don't put this to file
       TGo4FileSource * fxe2eFS;  //! Don't put this to file
