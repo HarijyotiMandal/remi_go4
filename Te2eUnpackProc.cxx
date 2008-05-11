@@ -214,20 +214,23 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
 	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
+  	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 
-      cout << "**** Te2eProc: Created histograms" << endl;
+      	cout << "**** Te2eProc: Created histograms" << endl;
 
-  fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 
-	fcon_tstart= fFunction->MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "Unpack/TDC" );
+	fcon_tusum= fFunction->MakeWinCond("c_tusum", "Condition Time sume U-Layer", 11792, 12232, "Unpack/TDC", "tu_sum1" );
+	fcon_tvsum= fFunction->MakeWinCond("c_tvsum", "Condition Time sume V-Layer", 11123, 11334, "Unpack/TDC", "tv_sum1" );
+	fcon_twsum= fFunction->MakeWinCond("c_twsum", "Condition Time sume W-Layer", 11368, 11658, "Unpack/TDC", "tw_sum1" );
+	fcon_tstart= fFunction->MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "Unpack", "RawTdc11" );
+	fcon_tr= fFunction->MakeWinCond("c_tr", "Condition recoil ion ToF", 15946, 16219, "Unpack", "Tr" );
+	fcon_te[0]= fFunction->MakeWinCond("c_te1", "Condition electron 1 ToF", 38, 68, "Unpack", "te1" );
+	fcon_te[1]= fFunction->MakeWinCond("c_te2", "Condition electron 2 ToF", 68, 256, "Unpack", "te2" );
+	fcon_te[2]= fFunction->MakeWinCond("c_te3", "Condition electron 3 ToF", 88, 256, "Unpack", "te3" );
 
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("Poly_e")==0)
     {// no auto save, create new
-
-		fcon_tr= new TGo4WinCond("c_tr");
-		fcon_tr->SetValues(15946,16219);
-		AddAnalysisCondition(fcon_tr);
 
 		Double_t xvalues[5]={360,360,650,650,360};
 		Double_t yvalues[5]={100,680,680,100,100};
@@ -245,82 +248,19 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		AddAnalysisCondition(fPolyConr);
 
 
-		fcon_tusum= new TGo4WinCond("c_tusum");
-		fcon_tvsum= new TGo4WinCond("c_tvsum");
-		fcon_twsum= new TGo4WinCond("c_twsum");
-
-		fcon_tusum->SetValues(11792,12232);
-		fcon_tvsum->SetValues(11123,11334);
-		fcon_twsum->SetValues(11368,11658);
-
-		AddAnalysisCondition(fcon_tusum,"TDC");
-		AddAnalysisCondition(fcon_tvsum,"TDC");
-		AddAnalysisCondition(fcon_twsum,"TDC");
-
-		for(i=0;i<3;i++)
-		{
-			sprintf(ccon,"c_te%1d",i+1);
-			fcon_te[i]= new TGo4WinCond(ccon);
-			AddAnalysisCondition(fcon_te[i]);
-		}
-		fcon_te[0]->SetValues(36,68);
-		fcon_te[1]->SetValues(68,256);
-		fcon_te[2]->SetValues(68,256);
-
-
       cout << "**** Te2eProc: Created conditions" << endl;
     }
   else // got them from autosave file, restore pointers
     {
-		fcon_tstart  = (TGo4WinCond*)  GetAnalysisCondition("c_tstart");
-		fcon_tstart->ResetCounts();
-		fcon_tr  = (TGo4WinCond*)  GetAnalysisCondition("c_tr");
-		fcon_tr->ResetCounts();
-
 		fPolyCone = (TGo4PolyCond*) GetAnalysisCondition("Poly_e");
 		fPolyConr = (TGo4PolyCond*) GetAnalysisCondition("Poly_r");
 		fPolyCone->ResetCounts();
 		fPolyConr->ResetCounts();
 
-		fcon_tusum  = (TGo4WinCond*)  GetAnalysisCondition("TDC/c_tusum");
-		fcon_tvsum  = (TGo4WinCond*)  GetAnalysisCondition("TDC/c_tvsum");
-		fcon_twsum  = (TGo4WinCond*)  GetAnalysisCondition("TDC/c_twsum");
-
-		fcon_tusum->ResetCounts();
-		fcon_tvsum->ResetCounts();
-		fcon_twsum->ResetCounts();
-
-		for(i=0; i<3; i++)
-		{
-
-			sprintf(ccon,"c_te%1d",i+1);
-			fcon_te[i]  = (TGo4WinCond*)  GetAnalysisCondition(ccon);
-
-			fcon_te[i]->ResetCounts();
-
-		}
 
       cout << "**** Te2eProc: Restored conditions from autosave" << endl;
     }
   // connect histograms to conditions. will be drawn when condition is edited.
-	fcon_tstart->SetHistogram("RawTdc11");
-	fcon_tstart->Enable();
-	fcon_tr->SetHistogram("Tr");
-	fcon_tr->Enable();
-	fcon_tusum->SetHistogram("tu_sum1");
-	fcon_tvsum->SetHistogram("tv_sum1");
-	fcon_twsum->SetHistogram("tw_sum1");
-	fcon_tusum->Enable();
-	fcon_tvsum->Enable();
-	fcon_twsum->Enable();
-	fcon_te[0]->SetHistogram("te1");
-	fcon_te[1]->SetHistogram("te2");
-	fcon_te[2]->SetHistogram("te3");
-
-	for(i=0;i<3;i++)
-	{
-		fcon_te[i]->Enable();
-	}
 	fPolyConr->SetHistogram("XYr_ctr");
 
   if (GetPicture("PicXYr")==0)

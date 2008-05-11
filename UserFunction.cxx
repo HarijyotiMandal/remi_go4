@@ -92,7 +92,7 @@ TH2F* UserFunction::MakeH2F(const char* name, const char* title, Int_t nbinsx,Do
 }
 
 // Function to make Window condition				
-TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Double_t left, Double_t right,const char* folder) 
+TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder, const char* histo_name) 
 {
 	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
   	TString fullname;
@@ -110,6 +110,7 @@ TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Doub
     		wincond = new TGo4WinCond((Text_t*)name, (Text_t*) stitle.Data());
   	}
   	wincond->SetValues(left, right);
+  	wincond->SetHistogram(histo_name); // link with histogram
   	wincond->Enable();
   	TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
   	return wincond;

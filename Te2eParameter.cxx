@@ -136,6 +136,81 @@ Bool_t Te2eParameter::UpdateFrom(TGo4Parameter *pp){
 }
 ClassImp(Te2eParameter)
 
+/*
+// Delayline parameter class
+//***********************************************************
+TDelaylineParameter::TDelaylineParameter() 
+: TGo4Parameter("e2eParameter")
+{ 
+  scaleU=0;
+  scaleV=0;
+  scaleW=0;
+  shiftW=0;
+  to=0;
+  xo=0;
+  yo=0;
+  phi=0;
+  useTAC=kFALSE;
+}
+//***********************************************************
+TDelaylineParameter::TDelaylineParameter(const char* name) 
+: TGo4Parameter(name)
+{ 
+  scaleU=0;
+  scaleV=0;
+  scaleW=0;
+  shiftW=0;
+  to=0;
+  xo=0;
+  yo=0;
+  phi=0;
+  det2mm=0;
+  useTAC=kFALSE;
+}
+//***********************************************************
+TDelaylineParameter::~TDelaylineParameter() 
+{ 
+}
+//***********************************************************
+
+//-----------------------------------------------------------
+Int_t TDelaylineParameter::PrintParameter(Text_t * n, Int_t){
+//  return 0;
+  cout << "Parameter " << GetName()<<":" <<endl; 
+  cout << " scaleU="<<scaleU<<endl;
+  cout << " scaleV="<<scaleV<< endl;
+  cout << " scaleW="<<scaleW<< endl;
+  cout << " shiftW="<<shiftW<<endl;
+  cout << " phi="<<phi<<endl;
+  cout << " to="<<to<<endl;
+  cout << " xo="<<xo<<endl;
+  cout << " yo="<<yo<<endl;
+  cout << " useTAC="<<useTAC<<endl;
+}
+//-----------------------------------------------------------
+Bool_t TDelaylineParameter::UpdateFrom(TGo4Parameter *pp){
+  if(pp->InheritsFrom("TDelaylineParameter"))
+  {
+      TDelaylineParameter * from;
+      from = (TDelaylineParameter *) pp;
+      cout << "**** TDelaylineParameter " << GetName() << " updated from auto save file" << endl;
+      scaleU=from->scaleU;
+      scaleV=from->scaleV;
+      scaleW=from->scaleW;
+      shiftW=from->shiftW;
+      phi=from->phi;
+      xo=from->xo;
+      yo=from->yo;
+      to=from->to;
+      useTAC=from->useTAC;
+  }
+  else
+      cout << "Wrong parameter object: " << pp->ClassName() << endl;
+  return kTRUE;
+}
+
+ClassImp(TDelaylineParameter)
+*/
 
 
 

@@ -23,6 +23,7 @@
 #define __MEVY__ 10
 
 #include "Go4StatusBase/TGo4Parameter.h"
+
 class Te2eParameter : public TGo4Parameter {
 
 public:
@@ -46,6 +47,29 @@ public:
   Float_t U;  
 
 ClassDef(Te2eParameter,1)
+};
+
+class TDelaylineParameter : public TGo4Parameter {
+
+public:
+           TDelaylineParameter();  
+           TDelaylineParameter(const char* name); 
+  virtual ~TDelaylineParameter();
+  Int_t PrintParameter(Text_t * n, Int_t);
+  Bool_t UpdateFrom(TGo4Parameter *);
+
+  Float_t scaleU;
+  Float_t scaleV;
+  Float_t scaleW;
+  Float_t shiftW;
+  Float_t xo;
+  Float_t yo;
+  Float_t phi;
+  Float_t det2mm;
+  Float_t to;
+  Bool_t useTAC;
+
+ClassDef(TDelaylineParameter,1)
 };
 
 #endif //SPAR_H
