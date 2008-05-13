@@ -58,6 +58,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamome->scalex=1.03;
       fParamome->scaley=0.97;
       fParamome->scalez=1.045;
+      fParamome->scaledubukku=1.045;
 //      fParamome->shiftx=10;
 //      fParamome->shifty=3;
       fParamome->xo[0]=-150;
@@ -103,87 +104,38 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
   // we must check, if the histograms have been restored from auto-save file 
   if(GetHistogram("Pz_r")==0)
     { // no auto-save file, create new
-      fPz_r    = new TH1I ("Pz_r", "ion - longitudinal momentum",501,-2.50,2.50);
-      fPxy_r   = new TH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00);
-      fPz_sum    = new TH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50);
-      fPzsum    = new TH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00);
-      fQ_value = new TH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00);
-      fPx_Pxsum = new TH2I ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
-      fPx_sum = new TH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50);
-      fPy_Pysum = new TH2I ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPy_sum = new TH1I ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50);
-      fPxr_esum = new TH2I ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
-      fPyr_esum = new TH2I ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPhi_ToF = new TH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360);
-      fPhie_phir = new TH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360);
-      fRad_alpha = new TH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000);
-      fE_sum = new TH1I ("E_sum", "Energy - sum",500,0,250);
-      fEn_pz = new TH2I ("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4);
-      fE_e = new TH2I ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250);
-      fXy_r= new TH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200);
+      fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum",501,-2.50,2.50, "Anl");
+      fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00);
+      fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50);
+      fPzsum    = 	fFunction->MakeH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00);
+      fQ_value = 	fFunction->MakeH2I("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00);
+      fPx_Pxsum = 	fFunction->MakeH2I("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
+      fPx_sum = 	fFunction->MakeH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50);
+      fPy_Pysum = 	fFunction->MakeH2I("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
+      fPy_sum = 	fFunction->MakeH1I("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50);
+      fPxr_esum = 	fFunction->MakeH2I("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
+      fPyr_esum = 	fFunction->MakeH2I("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
+      fPhi_ToF = 	fFunction->MakeH2I("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360);
+      fPhie_phir = 	fFunction->MakeH2I("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360);
+      fRad_alpha = 	fFunction->MakeH2I("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000);
+      fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250);
+      fEn_pz = 		fFunction->MakeH2I("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4);
+      fE_e = 		fFunction->MakeH2I("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250);
+      fXy_r= 		fFunction->MakeH2I("Xy_r", "xr vs. yr",201,-200,200,201,-200,200);
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = new TH1I (chis,chead,550,-1.49,4.00);
+		fPz_e[j] = 	fFunction->MakeH1I(chis,chead,550,-1.49,4.00);
 		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = new TH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00);
+		fPzr_e[j] = 	fFunction->MakeH2I(chis,chead,550,-1.49,4.00,200,0.01,2.00);
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = new TH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50);
-		AddHistogram(fPz_e[j],"momentum");
+		fPxy_e[j] = 	fFunction->MakeH2I(chis,chead,501,-2.50,2.50,501,-2.50,2.50);
+		AddHistogram(fPz_e[j], "momentum");
 		AddHistogram(fPzr_e[j],"momentum");
 		AddHistogram(fPxy_e[j],"momentum");
 	}
-      AddHistogram(fPz_r,"momentum");
-      AddHistogram(fPxy_r,"momentum");
-      AddHistogram(fPz_sum);
-      AddHistogram(fPzsum);
-      AddHistogram(fQ_value);
-      AddHistogram(fPx_Pxsum);
-      AddHistogram(fPx_sum);
-      AddHistogram(fPy_Pysum);
-      AddHistogram(fPy_sum);
-      AddHistogram(fPxr_esum);      
-      AddHistogram(fPyr_esum);    
-      AddHistogram(fPhi_ToF);
-      AddHistogram(fPhie_phir);
-      AddHistogram(fRad_alpha);
-      AddHistogram(fE_sum);
-      AddHistogram(fEn_pz);
-      AddHistogram(fE_e);
-      AddHistogram(fXy_r);
-    }
-  else
-    { // restored from auto-save file, get pointers
-      fPz_r    =(TH1I*)GetHistogram("momentum/Pz_r");
-      fPxy_r   =(TH2I*)GetHistogram("momentum/Pxy_r");
-      fPz_sum    =(TH2I*)GetHistogram("Pz_sum");
-      fPzsum    =(TH1I*)GetHistogram("Pzsum");
-      fQ_value =(TH2I*)GetHistogram("Q_value");
-      fPx_Pxsum =(TH2I*)GetHistogram("Px_Pxsum");
-      fPx_sum =(TH1I*)GetHistogram("Px_sum");
-      fPy_Pysum =(TH2I*)GetHistogram("Py_Pysum");
-      fPy_sum =(TH1I*)GetHistogram("Py_sum");
-      fPxr_esum =(TH2I*)GetHistogram("Pxr_esum");
-      fPyr_esum =(TH2I*)GetHistogram("Pyr_esum");
-      fPhi_ToF =(TH2I*)GetHistogram("Phi_ToF");
-      fPhie_phir =(TH2I*)GetHistogram("Phie_phir");
-      fRad_alpha =(TH2I*)GetHistogram("Rad_alpha");
-      fE_sum =(TH1I*)GetHistogram("E_sum");
-      fEn_pz =(TH2I*)GetHistogram("En_pz");
-      fE_e =(TH2I*)GetHistogram("E_e");
-      fXy_r= (TH2I*)GetHistogram("Xy_r");
-	for(j=0;j<3;j++)
-	{
-		sprintf(chis,"momentum/Pz_e%1d",j+1);
-		fPz_e[j]  = (TH1I*)GetHistogram(chis);
-		sprintf(chis,"momentum/Pzr_e%1d",j+1);
-		fPzr_e[j] = (TH2I*)GetHistogram(chis);
-		sprintf(chis,"momentum/Pxy_e%1d",j+1);
-		fPxy_e[j] = (TH2I*)GetHistogram(chis);
-	}
-	
-      cout << "AnlProc: Restored histograms from autosave" << endl;
-  }
+        }
+
 
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("c_psum")==0)
@@ -202,7 +154,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
   else // got them from autosave file, restore pointers
     {
 
-		fcon_psum  = (TGo4WinCond*)  GetAnalysisCondition("c_psum");
+		fconfFunction->Make_psum  = (TGo4WinCond*)  GetAnalysisCondition("c_psum");
 		fcon_psum->ResetCounts();
 
 		fcon_esum  = (TGo4WinCond*)  GetAnalysisCondition("c_esum");
@@ -235,7 +187,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	}
   else  // got them from autosave file, restore pointers
     {
-	fPicPsum = GetPicture("PicPsum");
+	fPicPsum = GfFunction->MakeetPicture("PicPsum");
     }
 
 }
@@ -249,7 +201,7 @@ Te2eAnlProc::~Te2eAnlProc()
 { 
 }
 //***********************************************************
-
+fFunction->Make
 //-----------------------------------------------------------
 void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt) 
 {
@@ -270,7 +222,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   Float_t t_help,xx, phi_h, alpha, det_mm2pixel_e;
   Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], theta_e[3], e_sum, p_sum;
 
-// Ion variables
+// Ion variablesfFunction->Make
   Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r,det_mm2pixel_r, Mion_amu,radr,ionc;
 
 // Momentum-transfer and FDCS-related stuff
@@ -281,7 +233,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	{
   		flag_e[i]=fInput->fiFlage[i];  
   		xe[i]=fInput->fiXe[i];  
-  		ye[i]=fInput->fiYe[i];
+  		ye[i]=ffFunction->MakeInput->fiYe[i];
 		u[i]=fInput->fiU[i];
 	  	te[i]=(fInput->fiTe[i]);
   	}
