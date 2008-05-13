@@ -108,33 +108,34 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00);
       fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50);
       fPzsum    = 	fFunction->MakeH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00);
-      fQ_value = 	fFunction->MakeH2I("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00);
-      fPx_Pxsum = 	fFunction->MakeH2I("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
+      fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00);
+      fPx_Pxsum = 	fFunction->MakeH2I ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
       fPx_sum = 	fFunction->MakeH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50);
-      fPy_Pysum = 	fFunction->MakeH2I("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPy_sum = 	fFunction->MakeH1I("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50);
-      fPxr_esum = 	fFunction->MakeH2I("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
-      fPyr_esum = 	fFunction->MakeH2I("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPhi_ToF = 	fFunction->MakeH2I("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360);
-      fPhie_phir = 	fFunction->MakeH2I("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360);
-      fRad_alpha = 	fFunction->MakeH2I("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000);
+      fPy_Pysum = 	fFunction->MakeH2I ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
+      fPy_sum = 	fFunction->MakeH1I ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50);
+      fPxr_esum = 	fFunction->MakeH2I ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
+      fPyr_esum = 	fFunction->MakeH2I ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
+      fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360);
+      fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360);
+      fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000);
       fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250);
-      fEn_pz = 		fFunction->MakeH2I("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4);
-      fE_e = 		fFunction->MakeH2I("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250);
-      fXy_r= 		fFunction->MakeH2I("Xy_r", "xr vs. yr",201,-200,200,201,-200,200);
+      fEn_pz = 		fFunction->MakeH2I ("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4);
+      fE_e = 		fFunction->MakeH1I ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250);
+      fXy_r= fFunction->MakeH1I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200);
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = 	fFunction->MakeH1I(chis,chead,550,-1.49,4.00);
+		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00);
 		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = 	fFunction->MakeH2I(chis,chead,550,-1.49,4.00,200,0.01,2.00);
+		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00);
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = 	fFunction->MakeH2I(chis,chead,501,-2.50,2.50,501,-2.50,2.50);
-		AddHistogram(fPz_e[j], "momentum");
+		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50);
+		AddHistogram(fPz_e[j],"momentum");
 		AddHistogram(fPzr_e[j],"momentum");
 		AddHistogram(fPxy_e[j],"momentum");
 	}
-        }
+
+    }
 
 
   // Creation of conditions (check if restored from auto save file):
