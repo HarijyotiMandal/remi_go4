@@ -155,7 +155,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		sprintf(chis,"RadET%1d",j+1); sprintf(chead,"electron radius vs. TOF hit %d",j+1);
 		fRadet[j] = fFunction->MakeH2I (chis,chead,5000,0,1250,300,1,6000, cdir);
 		sprintf(chis,"Rade%1d",j+1); sprintf(chead,"electron radius hit %d",j+1);
-		fRade[j] = fFunction->MakeHII (chis,chead,300,1,6000, cdir);
+		fRade[j] = fFunction->MakeH1I (chis,chead,300,1,6000, cdir);
         	sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
 		fPate[j] = fFunction->MakeH1I (chis,chead,64,1,64, cdir);
 		sprintf(chis,"lXYe%1d",j+1); sprintf(chead,"reconstructed lost electron position hit %d",j+1);

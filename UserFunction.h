@@ -32,7 +32,7 @@ class UserFunction {
 	
 	TGo4WinCond* MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder, const char* histo_name);
 
-	void RotateXY(Int_t xc, Int_t yc, Float_t angle,Float_t& x, Float_t& y);
+	void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 
         float AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc);
 	
