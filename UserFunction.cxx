@@ -115,7 +115,7 @@ TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Doub
   	TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
   	return wincond;
 }
-void UserFunction::RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y)
+void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
 		Float_t temp=x;

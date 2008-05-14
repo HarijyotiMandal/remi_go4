@@ -868,6 +868,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		    rade[i]=sqrt( pow(xe[i] - fParame->xo, 2) + pow(ye[i] - fParame->yo, 2) );
 		    fXYe[i]->Fill(xe[i],ye[i]);
 		    fRadet[i]->Fill(Tofe[i],rade[i]);
+		    fRade[i]->Fill(rade[i]);
 
 		    // Fill electron ToF Spectra
 //			fTe[i]->Fill(Tofe[i]);
@@ -900,11 +901,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   {
       for(i=0;i<2;i++)
       {
-	  if(flag_e[i] && (rade[i] > fParame->qoff[i]) && (rade[i]<5000))
+	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
 	      // calculate azimuthal angle
-	      fXy[i]->Fill(xe[i]-(fParame->xo[i]),ye[i]-(fParame->yo[i]));
-	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],fParame->xo[i],fParame->yo[i])*180/3.14);
+	      fXy[i]->Fill(xe[i]-(fParame->xo),ye[i]-(fParame->yo));
+	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],fParame->xo,fParame->yo)*180/3.14);
 	  }
       }
   }
