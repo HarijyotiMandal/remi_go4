@@ -20,6 +20,7 @@
 
 class Te2eUnpackEvent;
 class Te2eParameter;
+class Te2eDelaylineParameter;
 class UserFunction;
 
 class Te2eUnpackProc : public TGo4EventProcessor {

@@ -84,7 +84,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
     {// no auto save, create new
       fParame = new Te2eParameter("Par elec");
       AddParameter(fParame);
-      fParame->scalex=1.00;
+/*      fParame->scalex=1.00;
       fParame->scaley=0.97;
       fParame->scalez=0.95;
       fParame->shiftx=-280;
@@ -98,7 +98,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->phi=240;
       fParame->to=-144.26;
       fParame->q[0]=3.84;
-      fParame->qoff[0]=780; fParame->qoff[1]=780; fParame->qoff[2]=780;
+      fParame->qoff[0]=780; fParame->qoff[1]=780; fParame->qoff[2]=780;*/
 
       fParamr = new Te2eParameter("Par rec");
       AddParameter(fParamr);
