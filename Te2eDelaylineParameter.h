@@ -33,16 +33,15 @@ public:
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
-  Float_t scaleU;
-  Float_t scaleV;
-  Float_t scaleW;
-  Float_t shiftW;
-  Float_t xo;
-  Float_t yo;
-  Float_t phi;
-  Float_t det2mm;
-  Float_t to;
-  Bool_t useTAC;
+  Float_t scaleU; // scaling factor for delayline U layer
+  Float_t scaleV; // scaling factor for delayline V layer
+  Float_t scaleW; // scaling factor for delayline W layer
+  Float_t shiftW; // offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
+  Float_t xo; // Defines center of distribution
+  Float_t yo; // Defines center of distribution
+  Float_t phi; // Angle to rotate 
+  Float_t to; // Origion of time axis (or delay time if TAC is used)
+  Bool_t useTAC; // Was the TAC used for the Time of Flight instead of the TDC?
 
 ClassDef(Te2eDelaylineParameter,1)
 };

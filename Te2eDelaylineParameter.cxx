@@ -44,7 +44,6 @@ Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name)
   xo=0;
   yo=0;
   phi=0;
-  det2mm=0;
   useTAC=kFALSE;
 }
 //***********************************************************

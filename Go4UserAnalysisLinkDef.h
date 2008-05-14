@@ -32,6 +32,7 @@
 #pragma link C++ class Te2eFdcsProc+;
 #pragma link C++ class Te2eFdcsFact+;
 #pragma link C++ class Te2eDelaylineParameter+;
+#pragma link C++ class Te2eRecoDParameter+;
 
 #endif
 

@@ -20,7 +20,8 @@
 
 class Te2eUnpackEvent;
 class Te2eParameter;
-//class Te2eDelaylineParameter;
+class Te2eDelaylineParameter;
+class Te2eRecoDParameter;
 class UserFunction;
 
 class Te2eUnpackProc : public TGo4EventProcessor {
@@ -36,6 +37,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH1F          *fTvsum[3];
       TH1F          *fTwsum[3];
       TH1I          *fPate[3];
+      TH1I          *fRade[3];
       TH1I          *fTac[2];
       TH1I          *fAdc[3];
       TH2I          *fUv[3];
@@ -82,12 +84,14 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4WinCond   *fcon_tvsum;
       TGo4WinCond   *fcon_twsum;
       TGo4WinCond   *fcon_te[3];
+      TGo4WinCond   *fcon_rade[3];
       TGo4PolyCond   *fPolyCone;
       TGo4PolyCond   *fPolyConr;
       TGo4Picture   *fpXYe[3];
       TGo4Picture   *fpXYr;
       TGo4MbsEvent  *fInput;
-      Te2eParameter *fParame;
+      Te2eDelaylineParameter *fParame;
+      Te2eRecoDParameter *fParamDuerr;
       Te2eParameter *fParamr;
       static const Int_t    num_chan=16;
       static const Int_t    num_adc_chan=16;
