@@ -51,6 +51,7 @@
 #include "TGo4Picture.h"
 
 #include "Te2eParameter.h"
+#include "Te2eDelaylineParameter.h"
 #include "Te2eUnpackEvent.h"
 
 #include "reconstruct.h"
@@ -72,7 +73,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
   Text_t chis[64];
   Text_t chead[64];
   Text_t cdir[16];
-  Text_t ccon[16];
   Int_t i,j;
 
 
