@@ -20,7 +20,7 @@
 
 //***********************************************************
 Te2eParameter::Te2eParameter() 
-: TGo4Parameter("e2eParameter")
+: TGo4Parameter("Te2eParameter")
 { 
   scalex=0;
   scaley=0;
