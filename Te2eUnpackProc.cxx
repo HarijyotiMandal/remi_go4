@@ -87,21 +87,14 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       AddParameter(fParame);
       fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
       AddParameter(fParamDuerr);
-/*      fParame->scalex=1.00;
-      fParame->scaley=0.97;
-      fParame->scalez=0.95;
-      fParame->shiftx=-280;
-      fParame->shifty=1;
-      fParame->xo[0]=-150;
-      fParame->yo[0]=-20;
-      fParame->xo[1]=-150;
-      fParame->yo[1]=-20;
-      fParame->xo[2]=-150;
-      fParame->yo[2]=-20;
-      fParame->phi=240;
+      fParame->scaleU=1.00;
+      fParame->scaleV=0.97;
+      fParame->scaleW=0.95;
+      fParame->shiftW=-280;
+      fParame->xo=-150;
+      fParame->yo=-20;
+      fParame->phi=0;
       fParame->to=-144.26;
-      fParame->q[0]=3.84;
-      fParame->qoff[0]=780; fParame->qoff[1]=780; fParame->qoff[2]=780;*/
 
       fParamr = new Te2eParameter("Par rec");
       AddParameter(fParamr);
