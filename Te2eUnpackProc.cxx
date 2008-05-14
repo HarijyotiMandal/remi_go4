@@ -986,8 +986,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	for(i=0; i<3; i++)
 	{
   		poutevt->fiFlage[i]=flag_e[i];
-  		poutevt->fiXe[i]=xe[i];
-  		poutevt->fiYe[i]=ye[i];
+  		poutevt->fiXe[i]=xe[i]-fParame->xo;
+  		poutevt->fiYe[i]=ye[i]-fParame->yo;
   		poutevt->fiU[i]=u[i];
 	  	poutevt->fiTe[i]=Tofe[i];
   	}
