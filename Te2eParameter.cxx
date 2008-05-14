@@ -34,14 +34,7 @@ Te2eParameter::Te2eParameter()
   U=0;
   q[0]=0;q[1]=0;q[2]=0;
   qoff[0]=0;qoff[1]=0;qoff[2]=0;
-/*  r_scalex=0;
-  r_scaley=0;
-  r_shiftx=0;
-  r_shifty=0;
-  r_xo=0;
-  r_yo=0;
-  r_phi=0;
-*/}
+}
 //***********************************************************
 Te2eParameter::Te2eParameter(const char* name) 
 : TGo4Parameter(name)
@@ -58,14 +51,7 @@ Te2eParameter::Te2eParameter(const char* name)
   U=0;
   q[0]=0;q[1]=0;q[2]=0;
   qoff[0]=0;qoff[1]=0;qoff[2]=0;
-/*  r_scalex=1400;
-  r_scaley=1600;
-  r_shiftx=-100;
-  r_shifty=-150;
-  r_xo=250;
-  r_yo=250;
-  r_phi=210;
-*/}
+}
 //***********************************************************
 Te2eParameter::~Te2eParameter() 
 { 
@@ -73,7 +59,8 @@ Te2eParameter::~Te2eParameter()
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eParameter::PrintParameter(Text_t * n, Int_t){
+Int_t Te2eParameter::PrintParameter(Text_t * n, Int_t)
+{
 //  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scalex="<<scalex<<endl;
@@ -101,7 +88,8 @@ Int_t Te2eParameter::PrintParameter(Text_t * n, Int_t){
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eParameter::UpdateFrom(TGo4Parameter *pp){
+Bool_t Te2eParameter::UpdateFrom(TGo4Parameter *pp)
+{
   if(pp->InheritsFrom("Te2eParameter"))
   {
       Te2eParameter * from;
@@ -136,81 +124,6 @@ Bool_t Te2eParameter::UpdateFrom(TGo4Parameter *pp){
 }
 ClassImp(Te2eParameter)
 
-/*
-// Delayline parameter class
-//***********************************************************
-TDelaylineParameter::TDelaylineParameter() 
-: TGo4Parameter("e2eParameter")
-{ 
-  scaleU=0;
-  scaleV=0;
-  scaleW=0;
-  shiftW=0;
-  to=0;
-  xo=0;
-  yo=0;
-  phi=0;
-  useTAC=kFALSE;
-}
-//***********************************************************
-TDelaylineParameter::TDelaylineParameter(const char* name) 
-: TGo4Parameter(name)
-{ 
-  scaleU=0;
-  scaleV=0;
-  scaleW=0;
-  shiftW=0;
-  to=0;
-  xo=0;
-  yo=0;
-  phi=0;
-  det2mm=0;
-  useTAC=kFALSE;
-}
-//***********************************************************
-TDelaylineParameter::~TDelaylineParameter() 
-{ 
-}
-//***********************************************************
-
-//-----------------------------------------------------------
-Int_t TDelaylineParameter::PrintParameter(Text_t * n, Int_t){
-//  return 0;
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scaleU="<<scaleU<<endl;
-  cout << " scaleV="<<scaleV<< endl;
-  cout << " scaleW="<<scaleW<< endl;
-  cout << " shiftW="<<shiftW<<endl;
-  cout << " phi="<<phi<<endl;
-  cout << " to="<<to<<endl;
-  cout << " xo="<<xo<<endl;
-  cout << " yo="<<yo<<endl;
-  cout << " useTAC="<<useTAC<<endl;
-}
-//-----------------------------------------------------------
-Bool_t TDelaylineParameter::UpdateFrom(TGo4Parameter *pp){
-  if(pp->InheritsFrom("TDelaylineParameter"))
-  {
-      TDelaylineParameter * from;
-      from = (TDelaylineParameter *) pp;
-      cout << "**** TDelaylineParameter " << GetName() << " updated from auto save file" << endl;
-      scaleU=from->scaleU;
-      scaleV=from->scaleV;
-      scaleW=from->scaleW;
-      shiftW=from->shiftW;
-      phi=from->phi;
-      xo=from->xo;
-      yo=from->yo;
-      to=from->to;
-      useTAC=from->useTAC;
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
-}
-
-ClassImp(TDelaylineParameter)
-*/
 
 
 
