@@ -53,6 +53,7 @@
 #include "Te2eParameter.h"
 #include "Te2eDelaylineParameter.h"
 #include "Te2eRecoDParameter.h"
+#include "Te2eWaSParameter.h"
 #include "Te2eUnpackEvent.h"
 
 #include "reconstruct.h"
@@ -96,17 +97,18 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->phi=0;
       fParame->to=-144.26;
 
-      fParamr = new Te2eParameter("Par rec");
+      fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
       fParamr->scalex=2800;
       fParamr->scaley=2800;
       fParamr->shiftx=-100;
       fParamr->shifty=-300;
-      fParamr->xo[0]=580;
-      fParamr->yo[0]=450;
+      fParamr->xo=580;
+      fParamr->yo=450;
       fParamr->phi=-150;
-      fParamr->q[0]=1.3; fParamr->q[1]=0.9; fParamr->q[2]=2.3;
-      fParamr->qoff[0]=0; fParamr->qoff[1]=0; fParamr->qoff[2]=0;
+      fParamr->ADCscale[0]=1.3; 
+      fParamr->ADCscale[1]=0.9; 
+      fParamr->ADCscale[2]=2.3;
 
       cout << "**** Te2eProc: Created parameter" << endl;
 
@@ -116,7 +118,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
     {
       fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
-      fParamr=(Te2eParameter *)GetParameter("Par rec");
+      fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
       cout << "**** Te2eProc: Restored parameter from autosave" << endl;
     }
 
@@ -917,11 +919,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	if ( flag_r )
 	{
-		for(i=0;i<3;i++) q[i]=fParamr->q[i]*((Float_t)adc[i]+gRandom->Rndm()-.5);
+		for(i=0;i<3;i++) q[i]=fParamr->ADCscale[i]*((Float_t)adc[i]+gRandom->Rndm()-.5);
 		qsum=q[0]+q[1]+q[2];
 		xr=q[0]*fParamr->scalex/qsum + fParamr->shiftx;
 		yr=q[1]*fParamr->scaley/qsum + fParamr->shifty;
-		fFunction->RotateXY(fParamr->xo[0],fParamr->yo[0],fParamr->phi,xr,yr);
+		fFunction->RotateXY(fParamr->xo,fParamr->yo,fParamr->phi,xr,yr);
 		fXYr->Fill(xr,yr);
 		fXr->Fill(xr);
 		fYr->Fill(yr);

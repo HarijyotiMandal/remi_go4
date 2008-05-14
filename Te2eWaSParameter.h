@@ -41,9 +41,9 @@ public:
   Float_t scaley; // Scales Y coordinate
   Float_t shiftx; // X coordinate offset
   Float_t shifty; // Y coordinate offset
-  Int_t phi; // Angle to rotate image
-  Int_t xo; // X position for rotation point
-  Int_t yo; // Y position for rotation point
+  Float_t phi; // Angle to rotate image
+  Float_t xo; // X position for rotation point
+  Float_t yo; // Y position for rotation point
   Float_t to; // Origin for time of flight
 
 ClassDef(Te2eWaSParameter,1)
