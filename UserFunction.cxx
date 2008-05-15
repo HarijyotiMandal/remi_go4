@@ -7,6 +7,8 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TCutG.h"
+#include "TGo4PolyCond.h"
 
 
 UserFunction::UserFunction()
@@ -115,6 +117,34 @@ TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Doub
   	TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
   	return wincond;
 }
+
+// Function to make Polygon condition				
+TGo4PolyCond* UserFunction::MakePolyCond(const char* name, const char* title, Int_t points, Float_t* xvalues, Float_t* yvalues, const char* folder, const char* histo_name)
+{
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+  	TString fullname;
+  	if (folder) {
+    		fullname=folder;
+    		fullname+="/";
+  	}
+  	fullname+=name;
+  	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+  	if (polycond) return polycond;
+  	if (title!=0) polycond = new TGo4PolyCond((Text_t*)name, (Text_t*)title); 
+  	else { 
+    		TString stitle(name);
+    		stitle += " Polygon condition";
+    		polycond = new TGo4PolyCond((Text_t*)name, (Text_t*) stitle.Data());
+  	}
+  	TCutG* mycut= new TCutG("initialcut", points, xvalues, yvalues); // Create cut of xvalue and yvalue array
+  	polycond->SetValues(mycut);
+  	polycond->SetHistogram(histo_name); // link with histogram
+  	polycond->Enable();
+  	TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
+  	return polycond;
+}
+
+
 void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
