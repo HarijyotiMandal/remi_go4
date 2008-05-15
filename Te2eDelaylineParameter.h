@@ -37,6 +37,7 @@ public:
   Float_t scaleV; // scaling factor for delayline V layer
   Float_t scaleW; // scaling factor for delayline W layer
   Float_t shiftW; // offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
+  Float_t distancemax; // maximum tolerance for distance between goof points
   Float_t xo; // Defines center of distribution
   Float_t yo; // Defines center of distribution
   Float_t phi; // Angle to rotate 

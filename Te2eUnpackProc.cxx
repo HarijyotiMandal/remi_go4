@@ -53,6 +53,7 @@
 #include "Te2eParameter.h"
 #include "Te2eDelaylineParameter.h"
 #include "Te2eRecoDParameter.h"
+#include "Te2eRecoRParameter.h"
 #include "Te2eWaSParameter.h"
 #include "Te2eUnpackEvent.h"
 
@@ -80,18 +81,19 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
   //// init user analysis objects:
 
+//------------------------//
+// Creation of parameters //
+//------------------------//
 
-  // Creation of parameters (check if restored from auto save file):
   if(GetParameter("Par elec")==0)
     {// no auto save, create new
       fParame = new Te2eDelaylineParameter("Par elec");
       AddParameter(fParame);
-      fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
-      AddParameter(fParamDuerr);
       fParame->scaleU=1.00;
       fParame->scaleV=0.97;
       fParame->scaleW=0.95;
       fParame->shiftW=-280;
+      fParame->distancemax=50;
       fParame->xo=-150;
       fParame->yo=-20;
       fParame->phi=0;
@@ -110,15 +112,20 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamr->ADCscale[1]=0.9; 
       fParamr->ADCscale[2]=2.3;
 
+      fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
+      AddParameter(fParamDuerr);
+      fParamRen = new Te2eRecoRParameter("Par Ren reconst");
+      AddParameter(fParamRen);
+      
       cout << "**** Te2eProc: Created parameter" << endl;
-
 
     }
   else // got them from autosave file, restore pointers
     {
       fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
-      fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
       fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
+      fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
+      fParamRen=(Te2eRecoRParameter *)GetParameter("Par R reconst");
       cout << "**** Te2eProc: Restored parameter from autosave" << endl;
     }
 
@@ -329,8 +336,12 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Float_t lxuv[3], lyuv[3], lxuw[3], lyuw[3], lxvw[3], lyvw[3];
   Int_t lusum_const=10750, lvsum_const=10765, lwsum_const=10969;
   Float_t lusumwidth_fwhm=93.9, lvsumwidth_fwhm=46.2, lwsumwidth_fwhm=118.1;
-  Float_t lxe[3], lye[3],distancemax=50.0, rr;
+  Float_t lxe[3], lye[3], rr;
   Bool_t flag_le[3]={kFALSE,kFALSE,kFALSE};
+			Int_t test_tdc_min=1; // minimum time (in bins) for a valid delay line signal
+			Int_t test_tdcMCP_min=1; // minimum time (in bins) for a valid MCP signal
+			Int_t test_tdc_max=1<<6; // maximum time (in bins) for a valid delay line signal
+			Int_t test_tdcMCP_max=1<<6; // maximum time (in bins) for a valid MCP signal
   /////////////////Reconstruct XY variables END ///////////////
 
 
@@ -667,7 +678,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 		    fFunction->GetXYwithUVWlayer(xuv[i], yuv[i], xuw[i], yuw[i],xvw[i], yvw[i],
-						 xe[i], ye[i],distancemax);
+						 xe[i], ye[i],fParame->distancemax);
 		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
 		      {
 			flag_e[i]=kTRUE;
@@ -712,10 +723,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		////////////////////reconstruct xy begin////////////////////
 		if(!flag_e[i] && ((miss_w[i]+miss_v[i]+miss_u[i])==3))
 		{
-			Int_t test_tdc_min=1; // minimum time (in bins) for a valid delay line signal
-			Int_t test_tdcMCP_min=1; // minimum time (in bins) for a valid MCP signal
-			Int_t test_tdc_max=1<<6; // maximum time (in bins) for a valid delay line signal
-			Int_t test_tdcMCP_max=1<<6; // maximum time (in bins) for a valid MCP signal
 			
 			fFunction->ReconstructXYuv(tdc[1][i], tdc[2][i], tdc[3][i], tdc[4][i], tdc[7][i],
 					       lusum_const, lusumwidth_fwhm, lvsum_const, lvsumwidth_fwhm,
@@ -737,7 +744,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		       && (fabs(lxvw[i])>0 || fabs(lyvw[i])>0))
 		      {
 			fFunction->GetXYwithUVWlayer(lxuv[i],lyuv[i],lxuw[i],lyuw[i],lxvw[i],lyvw[i],
-						     lxe[i],lye[i],distancemax);
+						     lxe[i],lye[i],fParame->distancemax);
 			if(fabs(lxe[i])>0 || fabs(lye[i])>0)
 			  {
 			    flag_le[i]=kTRUE;

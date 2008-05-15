@@ -26,6 +26,7 @@ Te2eDelaylineParameter::Te2eDelaylineParameter()
   scaleV=0;
   scaleW=0;
   shiftW=0;
+  distancemax=0;
   to=0;
   xo=0;
   yo=0;
@@ -40,6 +41,7 @@ Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name)
   scaleV=0;
   scaleW=0;
   shiftW=0;
+  distancemax=0;
   to=0;
   xo=0;
   yo=0;
@@ -61,6 +63,7 @@ Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scaleV="<<scaleV<< endl;
   cout << " scaleW="<<scaleW<< endl;
   cout << " shiftW="<<shiftW<<endl;
+  cout << " distancemax="<<distancemax<<endl;
   cout << " phi="<<phi<<endl;
   cout << " to="<<to<<endl;
   cout << " xo="<<xo<<endl;
@@ -79,6 +82,7 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
       scaleV=from->scaleV;
       scaleW=from->scaleW;
       shiftW=from->shiftW;
+      distancemax=from->distancemax;
       phi=from->phi;
       xo=from->xo;
       yo=from->yo;
