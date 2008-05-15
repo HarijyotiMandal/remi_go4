@@ -219,8 +219,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
       	cout << "**** Te2eProc: Created histograms" << endl;
 
-
-// Create conditions
+//---------------------//
+// Create conditions   //
+//---------------------//
 
 	// Time-sum conditions
 	fcon_tusum= fFunction->MakeWinCond("c_tusum", "Condition Time sume U-Layer", 11792, 12232, "Unpack/TDC", "tu_sum1" );
@@ -242,41 +243,13 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fcon_rade[0]= fFunction->MakeWinCond("c_rade1", "Condition electron 1 radius", 38, 68, "Unpack", "rade1" );
 	fcon_rade[1]= fFunction->MakeWinCond("c_rade2", "Condition electron 2 radius", 68, 256, "Unpack", "rade2" );
 	fcon_rade[2]= fFunction->MakeWinCond("c_rade3", "Condition electron 3 radius", 88, 256, "Unpack", "rade3" );
+	
+	// Polygon conditions
+	Double_t xvalues[5]={360,360,650,650,360}; // X values for polygon points
+	Double_t yvalues[5]={100,680,680,100,100}; // Y values for polygon points
+	fPolyCone= fFunction->MakePolyCond("Poly_e", "Polygon condition electrons", 5, xvalues, yvalues, "Unpack", "XYe1");
+	fPolyConr= fFunction->MakePolyCond("Poly_r", "Polygon condition recoil ion", 5, xvalues, yvalues, "Unpack", "XYr_ctr");
 
-  // Creation of conditions (check if restored from auto save file):
-  if(GetAnalysisCondition("Poly_e")==0)
-    {// no auto save, create new
-
-		Double_t xvalues[5]={360,360,650,650,360};
-		Double_t yvalues[5]={100,680,680,100,100};
-
-		TCutG* mycut= new TCutG("initialcut",5,xvalues,yvalues);
-		fPolyCone= new TGo4PolyCond("Poly_e");
-		fPolyCone->SetValues(mycut); // copies mycat into fPolyCon1
-		fPolyCone->Disable(true);
- 		AddAnalysisCondition(fPolyCone);
-
-		fPolyConr= new TGo4PolyCond("Poly_r");
-		fPolyConr->SetValues(mycut); // copies mycat into fPolyCon1
-		fPolyConr->Disable(true);
-      		delete mycut; // mycat has been copied into the conditions
-		AddAnalysisCondition(fPolyConr);
-
-
-      cout << "**** Te2eProc: Created conditions" << endl;
-    }
-  else // got them from autosave file, restore pointers
-    {
-		fPolyCone = (TGo4PolyCond*) GetAnalysisCondition("Poly_e");
-		fPolyConr = (TGo4PolyCond*) GetAnalysisCondition("Poly_r");
-		fPolyCone->ResetCounts();
-		fPolyConr->ResetCounts();
-
-
-      cout << "**** Te2eProc: Restored conditions from autosave" << endl;
-    }
-  // connect histograms to conditions. will be drawn when condition is edited.
-	fPolyConr->SetHistogram("XYr_ctr");
 
   if (GetPicture("PicXYr")==0)
     {// no auto save, create new

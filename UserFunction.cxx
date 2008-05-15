@@ -119,7 +119,7 @@ TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Doub
 }
 
 // Function to make Polygon condition				
-TGo4PolyCond* UserFunction::MakePolyCond(const char* name, const char* title, Int_t points, Float_t* xvalues, Float_t* yvalues, const char* folder, const char* histo_name)
+TGo4PolyCond* UserFunction::MakePolyCond(const char* name, const char* title, Int_t points, Double_t* xvalues, Double_t* yvalues, const char* folder, const char* histo_name)
 {
 	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
   	TString fullname;

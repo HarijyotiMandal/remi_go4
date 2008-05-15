@@ -36,6 +36,7 @@ Te2eWaSParameter::Te2eWaSParameter()
   yo=0;
   phi=0;
   to=0;
+  useTAC=kFALSE;
 }
 //***********************************************************
 Te2eWaSParameter::Te2eWaSParameter(const char* name) 
@@ -52,6 +53,7 @@ Te2eWaSParameter::Te2eWaSParameter(const char* name)
   yo=0;
   phi=0;
   to=0;
+  useTAC=kFALSE;
 }
 //***********************************************************
 Te2eWaSParameter::~Te2eWaSParameter() 
@@ -76,6 +78,7 @@ Int_t Te2eWaSParameter::PrintParameter(Text_t * n, Int_t)
   {
   	cout << " ADCscale["<<i<<"]="<<ADCscale[i]<<endl;
   }
+  cout << " useTAC="<<useTAC<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -98,6 +101,7 @@ Bool_t Te2eWaSParameter::UpdateFrom(TGo4Parameter *pp)
       {
 	  ADCscale[i]=from->ADCscale[i];
       }
+      useTAC=from->useTAC;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
