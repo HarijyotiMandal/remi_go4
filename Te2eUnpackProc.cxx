@@ -293,7 +293,10 @@ Te2eUnpackProc::~Te2eUnpackProc()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
+//--------------------------//
+// Start of event processor //
+//--------------------------//
+
 void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   TGo4MbsSubEvent* psubevt;
@@ -319,7 +322,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Bool_t b_te[3]={kFALSE,kFALSE,kFALSE};
   Bool_t flag_uv[3]={kFALSE,kFALSE,kFALSE}, flag_uw[3]={kFALSE,kFALSE,kFALSE},
           flag_vw[3]={kFALSE,kFALSE,kFALSE}, flag_e[3]={kFALSE,kFALSE,kFALSE};
-  Int_t test, temp;
+  Int_t test, temp, choice;
   Int_t last_pulser_hit;
   Float_t u[3], v[3], w[3], xuv[3], xuw[3], xvw[3], yuv[3], yuw[3], yvw[3], xe[3], ye[3], Tofe[3], rade[3];
 
@@ -337,6 +340,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   /////////////////Reconstruct XY method X.G. Ren variables END ///////////////
 
 
+//---------------------//
+// Get the Event Input //
+//---------------------//
 
   fInput = (TGo4MbsEvent* ) GetInputEvent();
 
@@ -423,40 +429,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	tdc[channel][hit[channel]]=value;
 	hit[channel]++;
 
-//	switch (hit[channel])
-//	    {
-//	    case 0:
-//	      tdc[channel][0]	= value;
-//	      break;
-//	    case 1:
-//	      if(value < tdc[channel][0])
-//		{
-//		  tdc[channel][1] = tdc[channel][0];
-//		  tdc[channel][0] = value;
-//		}
-//	      else	tdc[channel][1]	= value;
-//	      break;
-//	    case 2:
-//	      if(value < tdc[channel][1])
-//		{
-//		  if(value < tdc[channel][0])
-//		    {
-//		      tdc[channel][2] = tdc[channel][1];
-//		      tdc[channel][1] = tdc[channel][0];
-//		      tdc[channel][0] = value;
-//		    }
-//		  else
-//		    {
-//		      tdc[channel][2] = tdc[channel][1];
-//		      tdc[channel][1] = value;
-//		    }
-//		}
-//	      else tdc[channel][2] = value;
-//	      break;
-//	    default:
-//	      break;
-//	    }
-//	  hit[channel]++;
 	}
     }
     for(i=0; i<num_chan; i++)
@@ -495,7 +467,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 
-  // now fill tdc histograms
+// now fill tdc histograms
 
 
   for(i=0;i<num_chan;i++)
@@ -507,24 +479,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	  rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
 
-//  	  if(j<2 && (tdc[i][j+1] > tdc[i][j]))
-//  	  {
-// 	    fDeadTime[i][j]->Fill(tdc[i][j+1]-tdc[i][j]);
-// 	  }
-      }
-//       for(j=num_hit-1;j>0;j--)  // Delete junk signals in Deadtime region
-//       {
-// 	if((tdc[i][j] - tdc[i][j-1] > 0) && (tdc[i][j] - tdc[i][j-1] < 60)) tdc[i][j]=0;
-//       }
   }
-   b_tstart=(fcon_tstart->Test(tdc[7][0]));
+  b_tstart=(fcon_tstart->Test(tdc[7][0]));
 
   if(b_tstart)  //Zeitsignal 1.Hit vorhanden
   {
-//  	   fCounter->Fill(reconstr(tdc,2,5,4,1,3,6,7,336,fcon_tusum[0]->GetXLow(),fcon_tusum[0]->GetXUp(),
-//  	  			                      342,fcon_tvsum[0]->GetXLow(),fcon_tvsum[0]->GetXUp(),
-//  	  			                      352,fcon_twsum[0]->GetXLow(),fcon_twsum[0]->GetXUp()));
-
 
     //////////////////////Reconstruct Events method M. Duerr///////////////////////
 
@@ -545,6 +504,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
     //////////////////////Reconstruct Events method M. Duerr END///////////////////////
 
 
+// Create electron pattern (contains information, which layer has a valid electron count)
 
       for(i=0;i<3;i++)
       {
@@ -586,8 +546,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // checking time sum for each layer
 	for(i=0;i<3;i++)
 	{
-	  if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
-		{
+	    if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+	    {
 			flag_e[i]=kFALSE;
 			flag_uv[i]=kFALSE;
 			flag_uw[i]=kFALSE;
@@ -644,76 +604,58 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			}
 		}//END if(flag_e[i])
 
-	  //		if(flag_uv[i])
-	  //		{
-	  //			xe[i]=xuv[i];
-	  //			ye[i]=yuv[i];
-	  //			flag_e[i]=kTRUE;
-	  //		}
-	  //		if(flag_uw[i])
-	  //		{
-	  //			xe[i]=xuw[i];
-	  //			ye[i]=yuw[i];
-	  //			flag_e[i]=kTRUE;
-	  //
-	  //		}
-	  //		if(flag_vw[i])
-	  //		{
-	  //			xe[i]=xvw[i];
-	  //			ye[i]=yvw[i];
-	  //			flag_e[i]=kTRUE;
-	  //
-	  //		}
-
 
 		if(flag_uv[i] && flag_uw[i] && flag_vw[i])
-		  {
-
-
-		    fFunction->GetXYwithUVWlayer(xuv[i], yuv[i], xuw[i], yuw[i],xvw[i], yvw[i],
-						 xe[i], ye[i],fParame->distancemax);
+		{
+		    fFunction->GetXYwithUVWlayer(xuv[i], yuv[i], xuw[i], yuw[i], xvw[i], yvw[i],
+						 xe[i], ye[i],fParame->distancemax); // the function tries to locate the electron position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
 		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
-		      {
 			flag_e[i]=kTRUE;
-		      }
 		    else
-		      {
-			xe[i]=xuv[i];
-			ye[i]=yuv[i];
-			flag_e[i]=kTRUE;
-		      }
-
-		  }
-
+		    {
+		    // if no position was alocated randomly choose one layer to produce the position
+			choice=(Int_t)(3.*gRandom->Rndm());
+			switch (choice) 
+			{
+				case 0 :
+					xe[i]=xuv[i];
+					ye[i]=yuv[i];
+					break;
+				case 1 :
+					xe[i]=xuw[i];
+					ye[i]=yuw[i];
+					break;
+				case 2 :
+					xe[i]=xvw[i];
+					ye[i]=yvw[i];
+					break;
+				default : break;
+			}
+			flag_e[i]=kTRUE;			
+		      } 
+		}
 		else if(flag_vw[i])
 		{
-
-
 			xe[i]=xvw[i];
 			ye[i]=yvw[i];
 			flag_e[i]=kTRUE;
-
 		}
 		else if(flag_uw[i])
 		{
-
-
 			xe[i]=xuw[i];
 			ye[i]=yuw[i];
 			flag_e[i]=kTRUE;
-
 		}
 		else if(flag_uv[i])
 		{
-
-
 			xe[i]=xuv[i];
 			ye[i]=yuv[i];
 			flag_e[i]=kTRUE;
 		}
-
+	    } // if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 
 		////////////////////reconstruct xy method X.G. Ren begin////////////////////
+		
 		if ( (fParamRen->useRenReconst) && !flag_e[i] && ((miss_w[i]+miss_v[i]+miss_u[i])==3) )
 		{
 			
@@ -736,66 +678,66 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 					fParame->scaleV, fParame->scaleW, fParame->shiftW, lxvw[i], lyvw[i]);
 
 
-		    if((fabs(lxuv[i])>0 || fabs(lyuv[i])>0) && (fabs(lxuw[i])>0 || fabs(lyuw[i])>0)
-		       && (fabs(lxvw[i])>0 || fabs(lyvw[i])>0))
-		      {
-			fFunction->GetXYwithUVWlayer(lxuv[i],lyuv[i],lxuw[i],lyuw[i],lxvw[i],lyvw[i],
-						     lxe[i],lye[i],fParame->distancemax);
-			if(fabs(lxe[i])>0 || fabs(lye[i])>0)
-			  {
-			    flag_le[i]=kTRUE;
-			  }
-			else flag_le[i]=kFALSE;
-		      }
-		    else if (fabs(lxuv[i])>0 || fabs(lyuv[i])>0)
-		      {
-			lxe[i]=lxuv[i];
-			lye[i]=lyuv[i];
-			flag_le[i]=kTRUE;
-		      }
-		    else if (fabs(lxuw[i])>0 || fabs(lyuw[i])>0)
-		      {
-			lxe[i]=lxuw[i];
-			lye[i]=lyuw[i];
-			flag_le[i]=kTRUE;
-		      }
-		    else if (fabs(lxvw[i])>0 || fabs(lyvw[i])>0)
-		      {
-			lxe[i]=lxvw[i];
-			lye[i]=lyvw[i];
-			flag_le[i]=kTRUE;
-		      }
-		    else flag_le[i]=kFALSE;
-		    if(flag_le[i])
-		      {
-			flag_le[i]=kFALSE;
-			rr=sqrt(pow(lxe[i],2)+pow(lye[i],2));
-			if(rr>0 && rr<5500)
-			  {
-			    fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,lxe[i],lye[i]);
-			    flXYe[i]->Fill(lxe[i],lye[i]);
-			    flag_le[i]=kTRUE;
-			  }
+			if ( (fabs(lxuv[i])>0 || fabs(lyuv[i])>0) && (fabs(lxuw[i])>0 || fabs(lyuw[i])>0) && (fabs(lxvw[i])>0 || fabs(lyvw[i])>0) )
+			{
+				fFunction->GetXYwithUVWlayer(lxuv[i],lyuv[i],lxuw[i],lyuw[i],lxvw[i],lyvw[i],
+							     lxe[i],lye[i],fParame->distancemax);
+				if(fabs(lxe[i])>0 || fabs(lye[i])>0)
+					flag_le[i]=kTRUE;
+				else 
+					flag_le[i]=kFALSE;
+			}
+		    	else if (fabs(lxuv[i])>0 || fabs(lyuv[i])>0)
+		      	{
+				lxe[i]=lxuv[i];
+				lye[i]=lyuv[i];
+				flag_le[i]=kTRUE;
+			}
+		    	else if (fabs(lxuw[i])>0 || fabs(lyuw[i])>0)
+			{
+				lxe[i]=lxuw[i];
+				lye[i]=lyuw[i];
+				flag_le[i]=kTRUE;
+			}
+			else if (fabs(lxvw[i])>0 || fabs(lyvw[i])>0)
+			{
+				lxe[i]=lxvw[i];
+				lye[i]=lyvw[i];
+				flag_le[i]=kTRUE;
+			}
+		    	else 
+				flag_le[i]=kFALSE;
+			if(flag_le[i])
+			{
+				flag_le[i]=kFALSE;
+				rr=sqrt(pow(lxe[i],2)+pow(lye[i],2));
+				if(rr>0 && rr<5500)
+				{
+					fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,lxe[i],lye[i]);
+					flXYe[i]->Fill(lxe[i],lye[i]);
+					flag_le[i]=kTRUE;
+				}
 
-		      }
+			}
 
 		    ///////////////////Add reconstructed XY to next step calculations///////
-		    		    if(flag_le[i])
-		    		      {
-		    			xe[i]=lxe[i];
-		    			ye[i]=lye[i];
-		    			flag_e[i]=flag_le[i];
-		    		      }
+			if(flag_le[i])
+			{
+		    		xe[i]=lxe[i];
+		    		ye[i]=lye[i];
+		    		flag_e[i]=flag_le[i];
+		    	}
 		    ///////////////////Add reconstruct XY to next step calculations END///////
 
-		  }
+		}
 		////////////////////reconstruct method X.G. Renxy End////////////////////
 
 
 	}//END for(i=0;i<3;i++)
 
-
-// ToF of the electrons in [ns]
+//--------------------------------//
+// ToF of the electrons in [ns]   //
+//--------------------------------//
 
 	// 1st electron
 	Tofe[0]=0.025*(Float_t)(tdc[7][0]-tdc[0][last_pulser_hit])+fParame->to;
