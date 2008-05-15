@@ -201,8 +201,8 @@ int UserFunction::CheckMakro(string filename)
 	}
 
 void UserFunction::ReconstructXYuv(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc4, 
-			   Int_t tdcMCP, Int_t sum12_const, Float_t sum12width_fwhm, 
-			   Int_t sum34_const, Float_t sum34width_fwhm, 
+			   Int_t tdcMCP, Float_t sum12_const, Float_t sum12width_fwhm, 
+			   Float_t sum34_const, Float_t sum34width_fwhm, 
 			   Int_t test_tdc_min, Int_t test_tdc_max, Int_t test_tdcMCP_min, 
 			   Int_t test_tdcMCP_max, Float_t lscalex, Float_t lscaley, 
 			   Float_t lshift, Float_t& lx, Float_t& ly)
@@ -302,8 +302,8 @@ void UserFunction::ReconstructXYuv(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc
 
 
 void UserFunction::ReconstructXYuw(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc4, 
-			   Int_t tdcMCP, Int_t sum12_const, Float_t sum12width_fwhm, 
-			   Int_t sum34_const, Float_t sum34width_fwhm, 
+			   Int_t tdcMCP, Float_t sum12_const, Float_t sum12width_fwhm, 
+			   Float_t sum34_const, Float_t sum34width_fwhm, 
 			   Int_t test_tdc_min, Int_t test_tdc_max, Int_t test_tdcMCP_min, 
 			   Int_t test_tdcMCP_max, Float_t lscalex, Float_t lscaley, 
 			   Float_t lshift, Float_t& lx, Float_t& ly)
@@ -381,8 +381,8 @@ void UserFunction::ReconstructXYuw(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc
 
 
 void UserFunction::ReconstructXYvw(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc4, 
-			   Int_t tdcMCP, Int_t sum12_const, Float_t sum12width_fwhm, 
-			   Int_t sum34_const, Float_t sum34width_fwhm, 
+			   Int_t tdcMCP, Float_t sum12_const, Float_t sum12width_fwhm, 
+			   Float_t sum34_const, Float_t sum34width_fwhm, 
 			   Int_t test_tdc_min, Int_t test_tdc_max, Int_t test_tdcMCP_min, 
 			   Int_t test_tdcMCP_max, Float_t lscalex, Float_t lscaley, 
 			   Float_t lshift, Float_t& lx, Float_t& ly)

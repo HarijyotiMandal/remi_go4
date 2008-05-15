@@ -14,8 +14,6 @@
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
 
-// by rajesh
-
 //   TDC channel inputs :
 //   Event Trigger : good ion
 
@@ -125,7 +123,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
       fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
-      fParamRen=(Te2eRecoRParameter *)GetParameter("Par R reconst");
+      fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
       cout << "**** Te2eProc: Restored parameter from autosave" << endl;
     }
 
@@ -332,17 +330,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
   Int_t miss_u[3], miss_v[3], miss_w[3];
 
-  /////////////////Reconstruct XY variables///////////////
+  /////////////////Reconstruct XY method X.G. Ren variables///////////////
   Float_t lxuv[3], lyuv[3], lxuw[3], lyuw[3], lxvw[3], lyvw[3];
-  Int_t lusum_const=10750, lvsum_const=10765, lwsum_const=10969;
-  Float_t lusumwidth_fwhm=93.9, lvsumwidth_fwhm=46.2, lwsumwidth_fwhm=118.1;
   Float_t lxe[3], lye[3], rr;
   Bool_t flag_le[3]={kFALSE,kFALSE,kFALSE};
-			Int_t test_tdc_min=1; // minimum time (in bins) for a valid delay line signal
-			Int_t test_tdcMCP_min=1; // minimum time (in bins) for a valid MCP signal
-			Int_t test_tdc_max=1<<6; // maximum time (in bins) for a valid delay line signal
-			Int_t test_tdcMCP_max=1<<6; // maximum time (in bins) for a valid MCP signal
-  /////////////////Reconstruct XY variables END ///////////////
+  /////////////////Reconstruct XY method X.G. Ren variables END ///////////////
 
 
 
@@ -533,7 +525,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 //  	  			                      342,fcon_tvsum[0]->GetXLow(),fcon_tvsum[0]->GetXUp(),
 //  	  			                      352,fcon_twsum[0]->GetXLow(),fcon_twsum[0]->GetXUp()));
 
-    //////////////////////Reconstruct Events///////////////////////
+
+    //////////////////////Reconstruct Events method M. Duerr///////////////////////
 
     if((fParamDuerr->useDuerrReconst))
       {
@@ -549,7 +542,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
     		}
     	    }
       }
-    //////////////////////Reconstruct Events END///////////////////////
+    //////////////////////Reconstruct Events method M. Duerr END///////////////////////
 
 
 
@@ -720,24 +713,27 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		}
 
 
-		////////////////////reconstruct xy begin////////////////////
-		if(!flag_e[i] && ((miss_w[i]+miss_v[i]+miss_u[i])==3))
+		////////////////////reconstruct xy method X.G. Ren begin////////////////////
+		if ( (fParamRen->useRenReconst) && !flag_e[i] && ((miss_w[i]+miss_v[i]+miss_u[i])==3) )
 		{
 			
 			fFunction->ReconstructXYuv(tdc[1][i], tdc[2][i], tdc[3][i], tdc[4][i], tdc[7][i],
-					       lusum_const, lusumwidth_fwhm, lvsum_const, lvsumwidth_fwhm,
-					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scaleU, fParame->scaleV,
-					       fParame->shiftW, lxuv[i], lyuv[i]);
+					fParamRen->median_tusum, fParamRen->width_tusum, 
+					fParamRen->median_tvsum, fParamRen->width_tvsum,
+					fParamRen->tdc_min, fParamRen->tdc_max, fParamRen->tdcMCP_min, fParamRen->tdcMCP_max, 
+					fParame->scaleU, fParame->scaleV, fParame->shiftW, lxuv[i], lyuv[i]);
 
 		    	fFunction->ReconstructXYuw(tdc[1][i], tdc[2][i], tdc[5][i], tdc[6][i], tdc[7][i],
-					       lusum_const, lusumwidth_fwhm, lwsum_const, lwsumwidth_fwhm,
-					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scaleU, fParame->scaleW,
-					       fParame->shiftW, lxuw[i], lyuw[i]);
+					fParamRen->median_tusum, fParamRen->width_tusum, 
+					fParamRen->median_twsum, fParamRen->width_twsum,
+					fParamRen->tdc_min, fParamRen->tdc_max, fParamRen->tdcMCP_min, fParamRen->tdcMCP_max, 
+					fParame->scaleU, fParame->scaleW, fParame->shiftW, lxuw[i], lyuw[i]);
 
 		    	fFunction->ReconstructXYvw(tdc[3][i], tdc[4][i], tdc[5][i], tdc[6][i], tdc[7][i],
-					       lvsum_const, lvsumwidth_fwhm, lwsum_const, lwsumwidth_fwhm,
-					       test_tdc_min, test_tdc_max, test_tdcMCP_min, test_tdcMCP_max, fParame->scaleV, fParame->scaleW,
-					       fParame->shiftW, lxvw[i], lyvw[i]);
+					fParamRen->median_tvsum, fParamRen->width_tvsum, 
+					fParamRen->median_twsum, fParamRen->width_twsum,
+					fParamRen->tdc_min, fParamRen->tdc_max, fParamRen->tdcMCP_min, fParamRen->tdcMCP_max, 
+					fParame->scaleV, fParame->scaleW, fParame->shiftW, lxvw[i], lyvw[i]);
 
 
 		    if((fabs(lxuv[i])>0 || fabs(lyuv[i])>0) && (fabs(lxuw[i])>0 || fabs(lyuw[i])>0)
@@ -793,7 +789,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		    ///////////////////Add reconstruct XY to next step calculations END///////
 
 		  }
-		////////////////////reconstruct xy End////////////////////
+		////////////////////reconstruct method X.G. Renxy End////////////////////
 
 
 	}//END for(i=0;i<3;i++)
