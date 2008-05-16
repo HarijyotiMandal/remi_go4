@@ -39,8 +39,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
   Int_t j;
   Text_t chis[64];
   Text_t chead[64];
-  Text_t cdir[16];
-  Text_t ccon[16];
 
   
   cout << "**** Te2eAnlProc: Create" << endl;
@@ -58,7 +56,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamome->scalex=1.03;
       fParamome->scaley=0.97;
       fParamome->scalez=1.045;
-      fParamome->scaledubukku=1.045;
 //      fParamome->shiftx=10;
 //      fParamome->shifty=3;
       fParamome->xo[0]=-150;
@@ -100,42 +97,37 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
     // Creation of pointer to UserFunctions
        fFunction = new UserFunction();
 
-
-  // we must check, if the histograms have been restored from auto-save file 
-  if(GetHistogram("Pz_r")==0)
-    { // no auto-save file, create new
+  //-------------------//
+  // Create histograms //
+  //-------------------//
       fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum",501,-2.50,2.50, "Anl");
-      fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00);
-      fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50);
-      fPzsum    = 	fFunction->MakeH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00);
-      fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00);
-      fPx_Pxsum = 	fFunction->MakeH2I ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
-      fPx_sum = 	fFunction->MakeH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50);
-      fPy_Pysum = 	fFunction->MakeH2I ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPy_sum = 	fFunction->MakeH1I ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50);
-      fPxr_esum = 	fFunction->MakeH2I ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50);
-      fPyr_esum = 	fFunction->MakeH2I ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50);
-      fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360);
-      fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360);
-      fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000);
-      fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250);
-      fEn_pz = 		fFunction->MakeH2I ("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4);
-      fE_e = 		fFunction->MakeH1I ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250);
-      fXy_r= fFunction->MakeH1I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200);
+      fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00, "Anl");
+      fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl");
+      fPzsum    = 	fFunction->MakeH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00, "Anl");
+      fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl");
+      fPx_Pxsum = 	fFunction->MakeH2I ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl");
+      fPx_sum = 	fFunction->MakeH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl");
+      fPy_Pysum = 	fFunction->MakeH2I ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl");
+      fPy_sum = 	fFunction->MakeH1I ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl");
+      fPxr_esum = 	fFunction->MakeH2I ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl");
+      fPyr_esum = 	fFunction->MakeH2I ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl");
+      fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl");
+      fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl");
+      fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000, "Anl");
+      fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250, "Anl");
+      fEn_pz = 		fFunction->MakeH2I ("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4, "Anl");
+      fE_e = 		fFunction->MakeH2I  ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250, "Anl");
+      fXy_r= fFunction->MakeH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200, "Anl");
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00);
+		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00, "Anl");
 		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00);
+		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl");
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50);
-		AddHistogram(fPz_e[j],"momentum");
-		AddHistogram(fPzr_e[j],"momentum");
-		AddHistogram(fPxy_e[j],"momentum");
+		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl");
+	
 	}
-
-    }
 
 
   // Creation of conditions (check if restored from auto save file):
@@ -155,7 +147,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
   else // got them from autosave file, restore pointers
     {
 
-		fconfFunction->Make_psum  = (TGo4WinCond*)  GetAnalysisCondition("c_psum");
+		fcon_psum  = (TGo4WinCond*)  GetAnalysisCondition("c_psum");
 		fcon_psum->ResetCounts();
 
 		fcon_esum  = (TGo4WinCond*)  GetAnalysisCondition("c_esum");
@@ -188,7 +180,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	}
   else  // got them from autosave file, restore pointers
     {
-	fPicPsum = GfFunction->MakeetPicture("PicPsum");
+	fPicPsum = GetPicture("PicPsum");
     }
 
 }
@@ -201,9 +193,11 @@ Te2eAnlProc::Te2eAnlProc()
 Te2eAnlProc::~Te2eAnlProc() 
 { 
 }
-//***********************************************************
-fFunction->Make
-//-----------------------------------------------------------
+
+//******************************//
+// Start of the Event processor //
+//------------------------------//
+
 void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt) 
 {
 
@@ -216,25 +210,23 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   Float_t xe[3], ye[3];
   Float_t te[3];
   Float_t xr, yr, tr;
-  Int_t tac[2];
 
 // Electron variables
 
   Float_t t_help,xx, phi_h, alpha, det_mm2pixel_e;
-  Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], theta_e[3], e_sum, p_sum;
+  Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
 
 // Ion variablesfFunction->Make
   Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r,det_mm2pixel_r, Mion_amu,radr,ionc;
 
-// Momentum-transfer and FDCS-related stuff
-  Float_t kx, ky, kz, kr, phi_scat, phi_k, phi_help;
+  Float_t phi_help;
   
   
   	for(i=0; i<3; i++)
 	{
   		flag_e[i]=fInput->fiFlage[i];  
   		xe[i]=fInput->fiXe[i];  
-  		ye[i]=ffFunction->MakeInput->fiYe[i];
+  		ye[i]=fInput->fiYe[i];
 		u[i]=fInput->fiU[i];
 	  	te[i]=(fInput->fiTe[i]);
   	}
