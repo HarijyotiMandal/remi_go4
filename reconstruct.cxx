@@ -1,29 +1,28 @@
-#include <math.h>
+#include "TROOT.h"
 #define numchan 6   // number of channels
 #define numhit 3   // number of hits
 
 
-int reconstr(int rtdc[][numhit],int u1, int u2, int v1, int v2, int w1, int w2, int time,
-	     float rtusum, float low_tusum, float up_tusum,
-	     float rtvsum, float low_tvsum, float up_tvsum,
-	     float rtwsum, float low_twsum, float up_twsum)
+Int_t reconstr(Int_t rtdc[][numhit],Int_t u1, Int_t u2, Int_t v1, Int_t v2, Int_t w1, Int_t w2, Int_t time,
+	     Int_t rtusum, Int_t low_tusum, Int_t up_tusum,
+	     Int_t rtvsum, Int_t low_tvsum, Int_t up_tvsum,
+	     Int_t rtwsum, Int_t low_twsum, Int_t up_twsum)
 {
 
-    int i,j,k,m,n;
-    int tester;
-    int permutat[numchan/2][2];
-    int mytdc[numchan][numhit];
-    int layer[numchan/2][5];        //contains layer-information
-    int miss[numchan/2][numhit];      // contains infomation on missing hits for pos. sign;
-    bool miss_time[numhit]={false,false,false};                //contains information on missing time sign
-    int sig_counter[numhit]={0,0,0},tsum=0,help=0;
-    bool help1,help2;
+    Int_t i,j,k,m,n;
+    Int_t tester;
+    Int_t permutat[numchan/2][2];
+    Int_t layer[numchan/2][5];        //contains layer-information
+    Int_t miss[numchan/2][numhit];      // contains infomation on missing hits for pos. sign;
+    Bool_t miss_time[numhit]={kFALSE,kFALSE,kFALSE};                //contains information on missing time sign
+    Int_t sig_counter[numhit]={0,0,0},tsum=0,help=0;
+    Bool_t help1,help2;
 
-    extern bool tsum_test(int sig1, int sig2,int time, int low, int up);
+    extern Bool_t tsum_test(Int_t sig1, Int_t sig2,Int_t time, Int_t low, Int_t up);
 
     extern void swap(int& token1,int& token2);
 
-    extern bool test_time(int sig1_layer1, int sig2_layer1,int tsum_layer1, int sig1_layer2, int sig2_layer2, int tsum_layer2);
+    extern Bool_t test_time(Int_t sig1_layer1, Int_t sig2_layer1,Int_t tsum_layer1, Int_t sig1_layer2, Int_t sig2_layer2, Int_t tsum_layer2);
 
 	layer[0][0]=u1;
 	layer[0][1]=u2;
@@ -57,9 +56,9 @@ int reconstr(int rtdc[][numhit],int u1, int u2, int v1, int v2, int w1, int w2, 
 	    tester = rtdc[7][k];
 	    if((tester > 10) && (tester < 2.2e6))
 	    {
-		miss_time[k]=false;
+		miss_time[k]=kFALSE;
 	    }
-	    else miss_time[k]=true;
+	    else miss_time[k]=kTRUE;
 	    
 	    for(i=0;i<numchan/2;i++)   // go through all layers
 	    {
@@ -223,30 +222,30 @@ int reconstr(int rtdc[][numhit],int u1, int u2, int v1, int v2, int w1, int w2, 
     return help;
 }
 
-bool tsum_test(int sig1, int sig2,int time, int low, int up)
+Bool_t tsum_test(Int_t sig1, Int_t sig2,Int_t time, Int_t low, Int_t up)
 {
-    int help = sig1 + sig2 - 2*time;
+    Int_t help = sig1 + sig2 - 2*time;
    
-    if((help > low) && (help < up)) return true;
-    else return false;
+    if((help > low) && (help < up)) return kTRUE;
+    else return kFALSE;
 }
 
-bool test_time(int sig1_layer1, int sig2_layer1,int tsum_layer1, int sig1_layer2, int sig2_layer2, int tsum_layer2)
+Bool_t test_time(Int_t sig1_layer1, Int_t sig2_layer1,Int_t tsum_layer1, Int_t sig1_layer2, Int_t sig2_layer2, Int_t tsum_layer2)
 {
-    float test1, test2;
+    Float_t test1, test2;
 
     test1 = 0.5*(float)(sig1_layer1 + sig2_layer1 - tsum_layer1);
 
     test2 = 0.5*(float)(sig1_layer2 + sig2_layer2 - tsum_layer2);
 
-    if (fabs(test1-test2) < 20) return true;
+    if (fabs(test1-test2) < 20) return kTRUE;
 
-    return false;
+    return kFALSE;
 }
 
 void swap(int& token1,int& token2)
 {
-    int help=token1;
+    Int_t help=token1;
 
     token1=token2;
     token2=help;

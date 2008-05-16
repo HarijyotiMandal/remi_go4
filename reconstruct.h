@@ -1,6 +1,6 @@
 
 
-int reconstr(int rtdc[][3],int u1, int u2, int v1, int v2, int w1, int w2, int time,
-	     float rtusum, float low_tusum, float up_tusum,
-	     float rtvsum, float low_tvsum, float up_tvsum,
-	     float rtwsum, float low_twsum, float up_twsum);
+Int_t reconstr(Int_t rtdc[][3],Int_t u1, Int_t u2, Int_t v1, Int_t v2, Int_t w1, Int_t w2, Int_t time,
+	     Int_t rtusum, Int_t low_tusum, Int_t up_tusum,
+	     Int_t rtvsum, Int_t low_tvsum, Int_t up_tvsum,
+	     Int_t rtwsum, Int_t low_twsum, Int_t up_twsum);
