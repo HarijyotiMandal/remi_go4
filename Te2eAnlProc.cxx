@@ -97,10 +97,9 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
     // Creation of pointer to UserFunctions
        fFunction = new UserFunction();
 
-
-  // we must check, if the histograms have been restored from auto-save file 
-  if(GetHistogram("Pz_r")==0)
-    { // no auto-save file, create new
+  //-------------------//
+  // Create histograms //
+  //-------------------//
       fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum",501,-2.50,2.50, "Anl");
       fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",201,-2.00,2.00,201,-2.00,2.00, "Anl");
       fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl");
@@ -129,8 +128,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl");
 	
 	}
-
-    }
 
 
   // Creation of conditions (check if restored from auto save file):

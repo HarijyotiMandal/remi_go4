@@ -257,7 +257,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 
   if (GetPicture("PicXYr")==0)
-    {// no auto save, create new
+  {// no auto save, create new
       // in the upper two pads, the condition limits can be set,
       // in the lower two pads, the resulting histograms are shown
 	fpXYr = new TGo4Picture("PicXYr","recoil position picture");
@@ -273,9 +273,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fpXYe[i]->SetDrawOption("COL");
 		AddPicture(fpXYe[i]);
 	}
-	}
+  }
   else  // got them from autosave file, restore pointers
-    {
+  {
 	fpXYr = GetPicture("PicXYr");
 	for(i=0;i<3;i++)
 	{
@@ -284,7 +284,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	}
 
       cout << "**** Te2eProc: Restored pictures from autosave" << endl;
-    }
+  }
 
 }
 //***********************************************************
@@ -312,8 +312,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   // ****** VME-Module declarations ******
   Int_t adc_c=0,tdc_c=0, adc_reg[num_adc_chan]={-1};
   Int_t TDCEvent[num_hit*num_chan]={-1},ADCEvent[20]={-1};
-
-
 
 
   Int_t pat_e[3]={0,0,0}, tusum[3]={0,0,0}, tvsum[3]={0,0,0}, twsum[3]={0,0,0};;
@@ -348,35 +346,33 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
   if(fInput == 0)
-    {
+  {
     cout << "AnlProc: no input event !"<< endl;
     return;
-    }
+  }
   if(fInput->GetTrigger() > 11)
-    {
+  {
       cout << "**** Te2eProc: Skip trigger event"<<endl;
       return;
-    }
+  }
 
   fInput->ResetIterator();
 
   while((psubevt = fInput->NextSubEvent()) != 0) 				// loop over subevents
-    {
+  {
       pdata=psubevt->GetDataField();					// get datafield
 
       lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
 
       if(psubevt->GetSubcrate() == 0)
-	{
+      {
 	  adc_c=0;
 	  tdc_c=0;
 	  i = 0;
 
 	  for(i=0; i< lwords; i++)
-	    {
-
 	      switch(*pdata >> 27) 		// sorting via GEO-adress
-		{
+	      {
 		case 0: TDCEvent[tdc_c] = *pdata;
 		  tdc_c++;
 		  pdata++;
@@ -390,12 +386,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		default: cout << "no valid data " << endl;
 		  pdata++;
 		  break;
-		}
-	    }
-	}
-    }
+	      } // switch(*pdata >> 27)
+	
+      } // if(psubevt->GetSubcrate() == 0)
+  } // while((psubevt = fInput->NextSubEvent()) != 0)
+  
   for(i = 0; i<adc_c; i++)
-    {
+  {
       value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
       channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
 
@@ -404,7 +401,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
       adc_reg[channel]=value;				// ADC values are written in adc_reg[]
       // corresponding to the ADC frontend
-    }
+  }
 
   /***** Sorting of ADC-Data**********/
   adc[0]=adc_reg[0];
@@ -414,72 +411,62 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
   /***** Sorting of TDC Multihit-Data**********/
   for(i=0; i<num_chan; i++)
-    {
-		for(j=0; j<num_hit; j++) tdc[i][j] = (-1);
-		hit[i]=0;
-    }
+  {
+	for(j=0; j<num_hit; j++) 
+		tdc[i][j] = (-1);
+		
+	hit[i]=0;
+  }
 
   for(i = 0; i<tdc_c; i++)
-    {
+  {
       value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
       channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
 
       if((channel < num_chan) && (value < (1<<21)) && (value >= 0))
-	{
+      {
 	tdc[channel][hit[channel]]=value;
 	hit[channel]++;
-
-	}
-    }
-    for(i=0; i<num_chan; i++)
-	{
+      }
+  } // for(i = 0; i<tdc_c; i++)
+  
+  for(i=0; i<num_chan; i++)
+  {
 	  k=0;
 	  while(k<(hit[i]-1))
-	     {
+	  {
 	     	test=tdc[i][k];
 		for(j=k+1; j<hit[i]; j++)
-		   {
-		      if(test>tdc[i][j])
+			if(test>tdc[i][j])
 			{
-			  temp=test;
-			  test=tdc[i][j];
-			  tdc[i][j]=temp;
+				temp=test;
+				test=tdc[i][j];
+				tdc[i][j]=temp;
 			}
-		   }
 		tdc[i][k]=test;
 		k++;
-	     }
-	}
+	  }
+  }
 //************Find the proper time of the pulser ************
    i=0;
    while(i<num_hit && fcon_tstart->Test(tdc[0][i]))
-       {
        	i++;
-       }
    last_pulser_hit=i-1;
    fCounter->Fill((last_pulser_hit+1)*10);
 
   //********** Fill ADC-spectra *********
   for(i=0;i<3;i++)
-    {
-            if(adc[i]>0 && adc[i] < 3840)fAdc[i]->Fill(adc[i]);
-    }
+	if(adc[i]>0 && adc[i] < 3840)  
+		fAdc[i]->Fill(adc[i]);
 
 
-
-// now fill tdc histograms
-
-
+  // now fill tdc histograms
   for(i=0;i<num_chan;i++)
-  {
-      for(j=0;j<num_hit;j++)
-      {
-
-		  fRawTdc[i][j]->Fill(tdc[i][j]);
-
-	  rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
-
-  }
+      	for(j=0;j<num_hit;j++)
+      	{
+		fRawTdc[i][j]->Fill(tdc[i][j]);
+		rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
+	}
   b_tstart=(fcon_tstart->Test(tdc[7][0]));
 
   if(b_tstart)  //Zeitsignal 1.Hit vorhanden
@@ -488,20 +475,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
     //////////////////////Reconstruct Events method M. Duerr///////////////////////
 
     if((fParamDuerr->useDuerrReconst))
-      {
+    {
          fReconstruct->Fill(reconstr(rtdc,1,2,3,4,5,6,7,
          		fParamDuerr->median_tusum, (Int_t) fcon_tusum->GetXLow(), (Int_t) fcon_tusum->GetXUp(),
     			fParamDuerr->median_tvsum, (Int_t) fcon_tvsum->GetXLow(), (Int_t) fcon_tvsum->GetXUp(),
     			fParamDuerr->median_twsum, (Int_t) fcon_twsum->GetXLow(), (Int_t) fcon_twsum->GetXUp()));
 
     	  for(i=0;i<num_chan;i++)
-    	    {
     	      for(j=0;j<3;j++)
-    		{
     		  tdc[i][j]=rtdc[i][j];
-    		}
-    	    }
-      }
+    }
     //////////////////////Reconstruct Events method M. Duerr END///////////////////////
 
 
@@ -527,18 +510,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		(fcon_tstart->Test(tdc[5][i]) ? 0x10 : 0) +
 		(fcon_tstart->Test(tdc[6][i]) ? 0x20 : 0);
 		if(pat_e[i]==63) flag_e[i]=kTRUE;
-		//		else if (pat_e[i]==27 || pat_e[i]==31 || pat_e[i]==59) flag_uv[i]=kTRUE;
-		//		else if (pat_e[i]==54 || pat_e[i]==55 || pat_e[i]==62) flag_uw[i]=kTRUE;
-		//		else if (pat_e[i]==45 || pat_e[i]==47 || pat_e[i]==61) flag_vw[i]=kTRUE;
 		else if (pat_e[i]==15 || pat_e[i]==31 || pat_e[i]==47)
-		  {flag_uv[i]=kTRUE;miss_w[i]=1;}
+		  {flag_uv[i]=kTRUE; miss_w[i]=1;}
 		else if (pat_e[i]==51 || pat_e[i]==55 || pat_e[i]==59)
-		  {flag_uw[i]=kTRUE;miss_v[i]=1;}
+		  {flag_uw[i]=kTRUE; miss_v[i]=1;}
 		else if (pat_e[i]==60 || pat_e[i]==61 || pat_e[i]==62)
-		  {flag_vw[i]=kTRUE;miss_u[i]=1;}
-		else {miss_w[i]=1;miss_v[i]=1;miss_u[i]=1;}
+		  {flag_vw[i]=kTRUE; miss_u[i]=1;}
+		else 
+		  {miss_w[i]=1; miss_v[i]=1; miss_u[i]=1;}
 		fPate[i]->Fill(pat_e[i]);
-      }//for(i=0;i<3;i++)
+      } //for(i=0;i<3;i++)
 
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -547,8 +528,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // checking time sum for each layer
 	for(i=0;i<3;i++)
 	{
-	    if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
-	    {
+	    	if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+	    	{
 			flag_e[i]=kFALSE;
 			flag_uv[i]=kFALSE;
 			flag_uw[i]=kFALSE;
@@ -581,7 +562,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xuv[i]= u[i]-fParame->xo;
 				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo;
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuv[i],yuv[i]);
+				fFunction->RotateXY(0,0,fParame->phi,xuv[i],yuv[i]);
 				fUv[i]->Fill(xuv[i],yuv[i]);
 				flag_uv[i]=kTRUE;
 			}
@@ -590,7 +571,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xuw[i]= u[i]-fParame->xo;
 				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo;
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuw[i],yuw[i]);
+				fFunction->RotateXY(0,0,fParame->phi,xuw[i],yuw[i]);
 				fUw[i]->Fill(xuw[i],yuw[i]);
 				flag_uw[i]=kTRUE;
 			}
@@ -599,11 +580,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xvw[i]= -v[i] + w[i]-fParame->xo;
 				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo;
-			       	fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xvw[i],yvw[i]);
+			       	fFunction->RotateXY(0,0,fParame->phi,xvw[i],yvw[i]);
 				fVw[i]->Fill(xvw[i],yvw[i]);
 				flag_vw[i]=kTRUE;
 			}
-		}//END if(flag_e[i])
+		}  //END if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 
 
 		if(flag_uv[i] && flag_uw[i] && flag_vw[i])
@@ -633,8 +614,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				default : break;
 			}
 			flag_e[i]=kTRUE;			
-		      } 
-		}
+		    } 
+		} // if(flag_uv[i] && flag_uw[i] && flag_vw[i])
 		else if(flag_vw[i])
 		{
 			xe[i]=xvw[i];
@@ -653,7 +634,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			ye[i]=yuv[i];
 			flag_e[i]=kTRUE;
 		}
-	    } // if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 
 		////////////////////reconstruct xy method X.G. Ren begin////////////////////
 		
@@ -718,7 +698,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 					flXYe[i]->Fill(lxe[i],lye[i]);
 					flag_le[i]=kTRUE;
 				}
-
 			}
 
 		    ///////////////////Add reconstructed XY to next step calculations///////
@@ -734,7 +713,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		////////////////////reconstruct method X.G. Renxy End////////////////////
 
 
-	}//END for(i=0;i<3;i++)
+	} //END for(i=0;i<3;i++)
 
 //--------------------------------//
 // ToF of the electrons in [ns]   //
@@ -745,6 +724,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	fTe[0]->Fill(Tofe[0]);
 	//fTe[1]->Fill(tdc[9][0]-tdc[0][0]+25000);
 	b_te[0] = fcon_te[0]->Test(Tofe[0]);
+	
 	// 2nd electron
 	if (fcon_tstart->Test(tdc[7][1]))
 	{
@@ -760,7 +740,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		fTe[2]->Fill(Tofe[2]);
 		b_te[2] = fcon_te[2]->Test(Tofe[2]);
 	}
-
+	
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  calculate recoil ion Time-of-Flight              //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -792,19 +772,15 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // consitency check off postitions
 
 	if(flag_uv[0] && flag_uw[0])
-	{
 		fYuv_yuw->Fill((yuv[0]-yuw[0]),yuv[0]);
-	}
+	
 	if(flag_uv[0] && flag_vw[0])
 	{
 		fXuv_xvw->Fill((xuv[0]-xvw[0]),xuv[0]);
 		fYuv_yvw->Fill((yuv[0]-yvw[0]),yuv[0]);
 	}
 	if(flag_uw[0] && flag_vw[0])
-	{
 		fYuw_yvw->Fill((yuw[0]-yvw[0]),yvw[0]);
-	}
-
 
 
   } //if(b_tstart)
@@ -812,17 +788,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 // fill XY histograms for the electrons
   if(b_tr)
-  {
       for(i=0;i<2;i++)
-      {
 	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
 	      // calculate azimuthal angle
-	      fXy[i]->Fill(xe[i],ye[i]);
+	      fXy[i]->Fill(xe[i], ye[i]);
 	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
 	  }
-      }
-  }
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  calculate recoil ion position                    //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -861,7 +833,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	{
 	    fTe1Tr_Te->Fill(tr-Tofe[1],Tofe[0]);
 	    fTe1Tr_Te->Fill(tr-Tofe[1],Tofe[1]);
-
 	}
 
 	//        b_tr=fcon_tr->Test(tr-Tofe[1]);
@@ -875,19 +846,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 	if((flag_uv[0] && flag_uv[1]) || (flag_uw[0] && flag_uw[1]))
-	{
 	    fDuDt->Fill(Tofe[1]-Tofe[0],u[1]-u[0]);
-	}
 
 	if((flag_uv[0] && flag_uv[1]) || (flag_vw[0] && flag_vw[1]))
-	{
 	    fDvDt->Fill(Tofe[1]-Tofe[0],v[1]-v[0]);
-	}
 
 	if((flag_uw[0] && flag_uw[1]) || (flag_vw[0] && flag_vw[1]))
-	{
 	    fDwDt->Fill(Tofe[1]-Tofe[0],w[1]-w[0]);
-	}
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
