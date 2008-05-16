@@ -34,9 +34,9 @@ public:
   Bool_t UpdateFrom(TGo4Parameter *);
 
   Bool_t useDuerrReconst; // should the reconstruction routine by M. Duerr be used?
-  Float_t median_tusum; // predefined center Time-sum U layer
-  Float_t median_tvsum; // predefined center Time-sum V layer
-  Float_t median_twsum; // predefined center Time-sum W layer
+  Int_t median_tusum; // predefined center Time-sum U layer
+  Int_t median_tvsum; // predefined center Time-sum V layer
+  Int_t median_twsum; // predefined center Time-sum W layer
 
 ClassDef(Te2eRecoDParameter,1)
 };

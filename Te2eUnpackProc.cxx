@@ -489,9 +489,10 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
     if((fParamDuerr->useDuerrReconst))
       {
-         fReconstruct->Fill(reconstr(rtdc,1,2,3,4,5,6,7,fParamDuerr->median_tusum,fcon_tusum->GetXLow(),fcon_tusum->GetXUp(),
-    				                  fParamDuerr->median_tvsum,fcon_tvsum->GetXLow(),fcon_tvsum->GetXUp(),
-    				                  fParamDuerr->median_twsum,fcon_twsum->GetXLow(),fcon_twsum->GetXUp()));
+         fReconstruct->Fill(reconstr(rtdc,1,2,3,4,5,6,7,
+         		fParamDuerr->median_tusum, (Int_t) fcon_tusum->GetXLow(), (Int_t) fcon_tusum->GetXUp(),
+    			fParamDuerr->median_tvsum, (Int_t) fcon_tvsum->GetXLow(), (Int_t) fcon_tvsum->GetXUp(),
+    			fParamDuerr->median_twsum, (Int_t) fcon_twsum->GetXLow(), (Int_t) fcon_twsum->GetXUp()));
 
     	  for(i=0;i<num_chan;i++)
     	    {
