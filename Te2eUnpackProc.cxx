@@ -579,8 +579,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tusum[i] && b_tvsum[i])	//positions from uv - layer
 			{
-				xuv[i]= u[i];
-				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i]);
+				xuv[i]= u[i]-fParame->xo;
+				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo;
 				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuv[i],yuv[i]);
 				fUv[i]->Fill(xuv[i],yuv[i]);
 				flag_uv[i]=kTRUE;
@@ -588,8 +588,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tusum[i] && b_twsum[i])	//positions from uw - layer
 			{
-				xuw[i]= u[i];
-				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i]);
+				xuw[i]= u[i]-fParame->xo;
+				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo;
 				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuw[i],yuw[i]);
 				fUw[i]->Fill(xuw[i],yuw[i]);
 				flag_uw[i]=kTRUE;
@@ -597,8 +597,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tvsum[i] && b_twsum[i])	//positions from vw - layer
 			{
-				xvw[i]= -v[i] + w[i];
-				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i]);
+				xvw[i]= -v[i] + w[i]-fParame->xo;
+				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo;
 			       	fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xvw[i],yvw[i]);
 				fVw[i]->Fill(xvw[i],yvw[i]);
 				flag_vw[i]=kTRUE;
@@ -714,7 +714,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				rr=sqrt(pow(lxe[i],2)+pow(lye[i],2));
 				if(rr>0 && rr<5500)
 				{
-					fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,lxe[i],lye[i]);
+					fFunction->RotateXY(0,0,fParame->phi,lxe[i],lye[i]);
 					flXYe[i]->Fill(lxe[i],lye[i]);
 					flag_le[i]=kTRUE;
 				}
@@ -779,7 +779,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	{
  		if(flag_e[i] && b_te[i] && b_tr)
  		{
-		    rade[i]=sqrt( pow(xe[i] - fParame->xo, 2) + pow(ye[i] - fParame->yo, 2) );
+		    rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
 		    fXYe[i]->Fill(xe[i],ye[i]);
 		    fRadet[i]->Fill(Tofe[i],rade[i]);
 		    fRade[i]->Fill(rade[i]);
@@ -818,8 +818,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
 	      // calculate azimuthal angle
-	      fXy[i]->Fill(xe[i]-(fParame->xo),ye[i]-(fParame->yo));
-	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],fParame->xo,fParame->yo)*180/3.14);
+	      fXy[i]->Fill(xe[i],ye[i]);
+	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
 	  }
       }
   }
@@ -898,8 +898,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	for(i=0; i<3; i++)
 	{
   		poutevt->fiFlage[i]=flag_e[i];
-  		poutevt->fiXe[i]=xe[i]-fParame->xo;
-  		poutevt->fiYe[i]=ye[i]-fParame->yo;
+  		poutevt->fiXe[i]=xe[i];
+  		poutevt->fiYe[i]=ye[i];
   		poutevt->fiU[i]=u[i];
 	  	poutevt->fiTe[i]=Tofe[i];
   	}
