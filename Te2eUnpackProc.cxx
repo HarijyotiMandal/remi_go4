@@ -581,7 +581,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xuv[i]= u[i]-fParame->xo;
 				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo;
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuv[i],yuv[i]);
+				fFunction->RotateXY(0, 0, fParame->phi, xuv[i], yuv[i]);
 				fUv[i]->Fill(xuv[i],yuv[i]);
 				flag_uv[i]=kTRUE;
 			}
@@ -590,7 +590,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xuw[i]= u[i]-fParame->xo;
 				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo;
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuw[i],yuw[i]);
+				fFunction->RotateXY(0, 0, fParame->phi, xuw[i], yuw[i]);
 				fUw[i]->Fill(xuw[i],yuw[i]);
 				flag_uw[i]=kTRUE;
 			}
@@ -599,7 +599,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			{
 				xvw[i]= -v[i] + w[i]-fParame->xo;
 				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo;
-			       	fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xvw[i],yvw[i]);
+			       	fFunction->RotateXY(0, 0, fParame->phi, xvw[i], yvw[i]);
 				fVw[i]->Fill(xvw[i],yvw[i]);
 				flag_vw[i]=kTRUE;
 			}
