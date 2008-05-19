@@ -115,7 +115,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamRen = new Te2eRecoRParameter("Par Ren reconst");
       AddParameter(fParamRen);
       
-      cout << "**** Te2eProc: Created parameter" << endl;
+      cout << "**** Te2eUnpackProc: Created parameter" << endl;
 
     }
   else // got them from autosave file, restore pointers
@@ -124,7 +124,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
       fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
-      cout << "**** Te2eProc: Restored parameter from autosave" << endl;
+      cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
     }
 
     // Creation of pointer to UserFunctions
@@ -222,7 +222,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
   	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 
-      	cout << "**** Te2eProc: Created histograms" << endl;
+      	cout << "**** Te2eUnpackProc: Created histograms" << endl;
 
 //---------------------//
 // Create conditions   //
@@ -255,6 +255,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fPolyCone= fFunction->MakePolyCond("Poly_e", "Polygon condition electrons", 5, xvalues, yvalues, "Unpack", "XYe1");
 	fPolyConr= fFunction->MakePolyCond("Poly_r", "Polygon condition recoil ion", 5, xvalues, yvalues, "Unpack", "XYr_ctr");
 
+      	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
   if (GetPicture("PicXYr")==0)
   {// no auto save, create new
@@ -283,7 +284,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fpXYe[i] = GetPicture(chis);
 	}
 
-      cout << "**** Te2eProc: Restored pictures from autosave" << endl;
+      cout << "**** Te2eUnpackProc: Restored pictures from autosave" << endl;
   }
 
 }
@@ -560,27 +561,27 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tusum[i] && b_tvsum[i])	//positions from uv - layer
 			{
-				xuv[i]= u[i];
-				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i]);
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuv[i],yuv[i]);
+				xuv[i]= u[i]-fParame->xo;
+				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo;
+				fFunction->RotateXY(0, 0, fParame->phi, xuv[i], yuv[i]);
 				fUv[i]->Fill(xuv[i],yuv[i]);
 				flag_uv[i]=kTRUE;
 			}
 
 			if(b_tusum[i] && b_twsum[i])	//positions from uw - layer
 			{
-				xuw[i]= u[i];
-				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i]);
-				fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xuw[i],yuw[i]);
+				xuw[i]= u[i]-fParame->xo;
+				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo;
+				fFunction->RotateXY(0, 0, fParame->phi, xuw[i], yuw[i]);
 				fUw[i]->Fill(xuw[i],yuw[i]);
 				flag_uw[i]=kTRUE;
 			}
 
 			if(b_tvsum[i] && b_twsum[i])	//positions from vw - layer
 			{
-				xvw[i]= -v[i] + w[i];
-				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i]);
-			       	fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,xvw[i],yvw[i]);
+				xvw[i]= -v[i] + w[i]-fParame->xo;
+				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo;
+			       	fFunction->RotateXY(0, 0, fParame->phi, xvw[i], yvw[i]);
 				fVw[i]->Fill(xvw[i],yvw[i]);
 				flag_vw[i]=kTRUE;
 			}
@@ -694,7 +695,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				rr=sqrt(pow(lxe[i],2)+pow(lye[i],2));
 				if(rr>0 && rr<5500)
 				{
-					fFunction->RotateXY(fParame->xo,fParame->yo,fParame->phi,lxe[i],lye[i]);
+					fFunction->RotateXY(0,0,fParame->phi,lxe[i],lye[i]);
 					flXYe[i]->Fill(lxe[i],lye[i]);
 					flag_le[i]=kTRUE;
 				}
@@ -759,7 +760,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	{
  		if(flag_e[i] && b_te[i] && b_tr)
  		{
-		    rade[i]=sqrt( pow(xe[i] - fParame->xo, 2) + pow(ye[i] - fParame->yo, 2) );
+		    rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
 		    fXYe[i]->Fill(xe[i],ye[i]);
 		    fRadet[i]->Fill(Tofe[i],rade[i]);
 		    fRade[i]->Fill(rade[i]);
@@ -792,8 +793,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
 	      // calculate azimuthal angle
-	      fXy[i]->Fill(xe[i]-(fParame->xo),ye[i]-(fParame->yo));
-	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],fParame->xo,fParame->yo)*180/3.14);
+	      fXy[i]->Fill(xe[i],ye[i]);
+	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
 	  }
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  calculate recoil ion position                    //
@@ -863,8 +864,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	for(i=0; i<3; i++)
 	{
   		poutevt->fiFlage[i]=flag_e[i];
-  		poutevt->fiXe[i]=xe[i]-fParame->xo;
-  		poutevt->fiYe[i]=ye[i]-fParame->yo;
+  		poutevt->fiXe[i]=xe[i];
+  		poutevt->fiYe[i]=ye[i];
   		poutevt->fiU[i]=u[i];
 	  	poutevt->fiTe[i]=Tofe[i];
   	}

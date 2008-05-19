@@ -115,7 +115,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl");
       fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000, "Anl");
       fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250, "Anl");
-      fEn_pz = 		fFunction->MakeH2I ("En_pz", "radius vs. # of revolutions",250,1,250,600,-2,4, "Anl");
+      fEn_pz = 		fFunction->MakeH2I ("En_pz", "Energy sum vs. longitudinal momentum e1 and e2",250,1,250,600,-2,4, "Anl");
       fE_e = 		fFunction->MakeH2I  ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250, "Anl");
       fXy_r= fFunction->MakeH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200, "Anl");
 	for(j=0;j<3;j++)
@@ -128,42 +128,18 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl");
 	
 	}
+	cout << "**** Te2eAnlProc: Created histograms" << endl;
 
 
-  // Creation of conditions (check if restored from auto save file):
-  if(GetAnalysisCondition("c_psum")==0)
-    {// no auto save, create new
+  //------------------------//
+  // Creation of conditions //
+  //------------------------//
 
-		fcon_psum= new TGo4WinCond("c_psum");
-		fcon_psum->SetValues(0,10);
-		AddAnalysisCondition(fcon_psum);
-
-		fcon_esum= new TGo4WinCond("c_esum");
-		fcon_esum->SetValues(0,220);
-		AddAnalysisCondition(fcon_esum);
-
-      cout << "**** Te2eProc: Created conditions" << endl;
-    }
-  else // got them from autosave file, restore pointers
-    {
-
-		fcon_psum  = (TGo4WinCond*)  GetAnalysisCondition("c_psum");
-		fcon_psum->ResetCounts();
-
-		fcon_esum  = (TGo4WinCond*)  GetAnalysisCondition("c_esum");
-		fcon_esum->ResetCounts();
-
-
-      cout << "**** Te2eProc: Restored conditions from autosave" << endl;
-    }
-
-  // connect histograms to conditions. will be drawn when condition is edited.
-
-	fcon_psum->SetHistogram("Pzsum");
-	fcon_esum->SetHistogram("Ensum_e");
+	fcon_psum= fFunction->MakeWinCond("c_psum", "Momentum sum condition", 0, 10, "Anl", "Pzsum");
+	fcon_psum= fFunction->MakeWinCond("c_esum", "Energy sum condition", 0, 200, "Anl", "E_sum");
 	
-	fcon_psum->Enable();
-	fcon_esum->Enable();
+	cout << "**** Te2eAnlProc: Created conditions" << endl;
+
 
   if (GetPicture("PicPsum")==0)
     {// no auto save, create new
