@@ -27,6 +27,8 @@
 #include "Te2eAnlEvent.h"
 #include "Te2eUnpackEvent.h"
 #include "Te2eParameter.h"
+#include "Te2ePelectronParameter.h"
+#include "Te2ePionParameter.h"
 
 #include "math.h"
 #include "TRandom3.h"

@@ -21,6 +21,8 @@
 
 class Te2eUnpackEvent;
 class Te2eParameter;
+class Te2ePelectronParameter;
+class Te2ePionParameter;
 class Te2eAnlEvent;
 
 class Te2eAnlProc : public TGo4EventProcessor {

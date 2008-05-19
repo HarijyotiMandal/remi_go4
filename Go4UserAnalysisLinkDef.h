@@ -35,6 +35,8 @@
 #pragma link C++ class Te2eRecoDParameter+;
 #pragma link C++ class Te2eRecoRParameter+;
 #pragma link C++ class Te2eWaSParameter+;
+#pragma link C++ class Te2ePelectronParameter+;
+#pragma link C++ class Te2ePionParameter+;
 
 #endif
 
