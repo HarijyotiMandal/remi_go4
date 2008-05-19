@@ -245,9 +245,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fcon_te[2]= fFunction->MakeWinCond("c_te3", "Condition electron 3 ToF", 88, 256, "Unpack", "te3" );
 	
 	// Electron radius conditions
-	fcon_rade[0]= fFunction->MakeWinCond("c_rade1", "Condition electron 1 radius", 38, 68, "Unpack", "rade1" );
-	fcon_rade[1]= fFunction->MakeWinCond("c_rade2", "Condition electron 2 radius", 68, 256, "Unpack", "rade2" );
-	fcon_rade[2]= fFunction->MakeWinCond("c_rade3", "Condition electron 3 radius", 88, 256, "Unpack", "rade3" );
+	fcon_rade[0]= fFunction->MakeWinCond("c_rade1", "Condition electron 1 radius", 38, 68, "Unpack", "Rade1" );
+	fcon_rade[1]= fFunction->MakeWinCond("c_rade2", "Condition electron 2 radius", 68, 256, "Unpack", "Rade2" );
+	fcon_rade[2]= fFunction->MakeWinCond("c_rade3", "Condition electron 3 radius", 88, 256, "Unpack", "Rade3" );
 	
 	// Polygon conditions
 	Double_t xvalues[5]={360,360,650,650,360}; // X values for polygon points
@@ -353,7 +353,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   }
   if(fInput->GetTrigger() > 11)
   {
-      cout << "**** Te2eProc: Skip trigger event"<<endl;
+      cout << "**** Te2eUnpackProc: Skip trigger event"<<endl;
       return;
   }
 
