@@ -105,11 +105,11 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00, "Anl");
+		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00, "Anl/momentum");
 		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl");
+		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl");
+		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
 	
 	}
       fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
