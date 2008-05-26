@@ -95,7 +95,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->xo=-150;
       fParame->yo=-20;
       fParame->phi=0;
-      fParame->to=-144.26;
+      fParame->to=144.26;
 
       fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
@@ -148,8 +148,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
         	sprintf(chis,"XYe%1d",j+1); sprintf(chead,"electron position hit %d",j+1);
         	fXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
-		sprintf(chis,"XYe%1d_ctr",j+1); sprintf(chead,"electron position hit %d",j+1);
-		fXYe_ctr[j] = fFunction->MakeH2I(chis,chead,300,-299,300,300,-299,300, cdir);
+		sprintf(chis,"XYe%1d_ctr",j+1); sprintf(chead,"electron position hit %d, tr and rade conditions apply",j+1);
+		fXYe_ctr[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
 		sprintf(chis,"te%1d",j+1); sprintf(chead,"electron Time of Flight%1d in ns",j+1);
 		fTe[j] = fFunction->MakeH1I (chis,chead,2000,1,1000, cdir);
 		sprintf(chis,"RadET%1d",j+1); sprintf(chead,"electron radius vs. TOF hit %d",j+1);
@@ -190,10 +190,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fXuv_xvw = fFunction->MakeH2I ("Xuv_Xvw","x(uv) - x(vw) vs x(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
 	fYuv_yvw = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
 	fYuw_yvw = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000, "Unpack/check");
-	fXy[0] = fFunction->MakeH2I ("xy_e1","checking center",300,-299,300,300,-299,300, "Unpack/check");
-	fXy[1] = fFunction->MakeH2I ("xy_e2","checking center",300,-299,300,300,-299,300, "Unpack/check");
-	fPhixy_e[0] = fFunction->MakeH1I ("Phixy_e1","Azimuthal angle 1",180,1,360, "Unpack/check");
-	fPhixy_e[1] = fFunction->MakeH1I ("Phixy_e2","Azimuthal angle 2",180,1,360, "Unpack/check");
+	fXy[0] = fFunction->MakeH2I ("xy_e1","checking center, radius condition applies",300,-299,300,300,-299,300, "Unpack/e1");
+	fXy[1] = fFunction->MakeH2I ("xy_e2","checking center, radius condition applies",300,-299,300,300,-299,300, "Unpack/e2");
+	fPhixy_e[0] = fFunction->MakeH1I ("Phixy_e1","Azimuthal angle 1, radius condition applies",180,1,360, "Unpack/e1");
+	fPhixy_e[1] = fFunction->MakeH1I ("Phixy_e2","Azimuthal angle 2, radius condition applies",180,1,360, "Unpack/e2");
 	fDuDt = fFunction->MakeH2I ("DuDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
 	fDvDt = fFunction->MakeH2I ("DvDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
 	fDwDt = fFunction->MakeH2I ("DwDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
@@ -212,7 +212,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","recoil ion position",500,1,1000,500,1,1000, "Unpack/recoil");
 	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack/recoil");
 	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,1,1000, "Unpack/recoil");
-	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight",5000,1,50000, "Unpack/recoil");
+	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",5000,1,50000, "Unpack/recoil");
 	fTr_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/recoil");
 	fTe1Tr_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/recoil");
 	fTe1Tr_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/recoil");
@@ -635,6 +635,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			ye[i]=yuv[i];
 			flag_e[i]=kTRUE;
 		}
+		
+		// Fill XY histogram for electrons
+		
+		if (flag_e[i])
+			fXYe[i]->Fill(xe[i],ye[i]);
 
 		////////////////////reconstruct xy method X.G. Ren begin////////////////////
 		
@@ -761,7 +766,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
  		if(flag_e[i] && b_te[i] && b_tr)
  		{
 		    rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
-		    fXYe[i]->Fill(xe[i],ye[i]);
+		    if (fcon_rade[i]->Test(rade[i])) 
+		    	fXYe_ctr[i]->Fill(xe[i],ye[i]);
 		    fRadet[i]->Fill(Tofe[i],rade[i]);
 		    fRade[i]->Fill(rade[i]);
 
@@ -787,13 +793,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   } //if(b_tstart)
 
 
-// fill XY histograms for the electrons
+// fill check for center histograms for the electrons
   if(b_tr)
       for(i=0;i<2;i++)
 	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
-	      // calculate azimuthal angle
 	      fXy[i]->Fill(xe[i],ye[i]);
+	      // calculate azimuthal angle
 	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
 	  }
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
