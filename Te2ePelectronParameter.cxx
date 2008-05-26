@@ -27,10 +27,15 @@ Te2ePelectronParameter::Te2ePelectronParameter()
   scalePy=1;
   scalePz=1;
   scaleT=1;
-  det2mm=1;
+  cutradius=780;
+  det_mm2pixel=1;
   U=20;
   accel=.11;
   drift=.22;
+  useNewton=kFALSE;
+  NewtonPo=1.0;
+  NewtonEpsilon=1e-5;
+  NewtonMaxI=20;
 }
 //***********************************************************
 Te2ePelectronParameter::Te2ePelectronParameter(const char* name) 
@@ -41,10 +46,15 @@ Te2ePelectronParameter::Te2ePelectronParameter(const char* name)
   scalePy=1;
   scalePz=1;
   scaleT=1;
-  det2mm=1;
+  cutradius=780;
+  det_mm2pixel=1;
   U=20;
   accel=.11;
   drift=.22;
+  useNewton=kFALSE;
+  NewtonPo=1.0;
+  NewtonEpsilon=1e-5;
+  NewtonMaxI=20;
 }
 //***********************************************************
 Te2ePelectronParameter::~Te2ePelectronParameter() 
@@ -62,10 +72,15 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePy="<<scalePy<< endl;
   cout << " scalePz="<<scalePz<<endl;
   cout << " scaleT="<<scaleT<<endl;
-  cout << " det2mm="<<det2mm<<endl;
+  cout << " cutradius="<<cutradius<<endl;
+  cout << " det_mm2pixel="<<det_mm2pixel<<endl;
   cout << " U="<<U<<endl;
   cout << " accel="<<accel<<endl;
   cout << " drift="<<drift<<endl;
+  cout << " useNewton="<<useNewton<<endl;
+  cout << " NewtonPo="<<NewtonPo<<endl;
+  cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
+  cout << " NewtonMaxI="<<NewtonMaxI<<endl;
 }
 //-----------------------------------------------------------
 Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
@@ -79,11 +94,16 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
       scalePy=from->scalePy;
       scalePz=from->scalePz;
       scaleT=from->scaleT;
+      cutradius=from->cutradius;
       cyclotron=from->cyclotron;
-      det2mm=from->det2mm;
+      det_mm2pixel=from->det_mm2pixel;
       U=from->U;
       accel=from->accel;
       drift=from->drift;
+      useNewton=from->useNewton;
+      NewtonPo=from->NewtonPo;
+      NewtonEpsilon=from->NewtonEpsilon;
+      NewtonMaxI=from->NewtonMaxI;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

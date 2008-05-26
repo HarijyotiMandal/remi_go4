@@ -39,7 +39,7 @@ public:
   Float_t xo; // x coordinate where Px=0
   Float_t yo; // y coordinate where Py=0
   Float_t to; // time where Pz=0
-  Float_t det2mm; // conversion factor detector units to mm
+  Float_t det_mm2pixel; // conversion factor mm to detector pixels
   Float_t U; // acceleration voltage in V
   Float_t accel; // acceleration length in m
   Float_t drift; // drift length in m

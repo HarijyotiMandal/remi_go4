@@ -67,13 +67,13 @@ public:
       TGo4Picture      *fPicPsum;
       /////////
       Te2eUnpackEvent  *fInput;
-      Te2eParameter    *fParam1;
+      Te2ePionParameter    *fParam1;
       Te2eParameter    *fParam2;
       TGo4WinCond      *fcon_psum;
       TGo4WinCond      *fcon_esum;
 
-      Te2eParameter *fParamome;
-      Te2eParameter *fParamomr;
+      Te2ePelectronParameter *fParamome;
+      Te2ePionParameter *fParamomr;
       UserFunction *fFunction;
 
 

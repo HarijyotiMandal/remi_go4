@@ -38,10 +38,15 @@ public:
   Float_t scalePy; // scaling factor for y momentum
   Float_t scalePz; // scaling factor for z momentum
   Float_t scaleT; // scaling factor for time
-  Float_t det2mm; // conversion factor detector units to mm
+  Float_t cutradius; // below this radius all electrons will be cut
+  Float_t det_mm2pixel; // conversion factor mm to detector pixels
   Float_t U; // acceleration voltage in V
   Float_t accel; // acceleration length in m
   Float_t drift; // drift length in m
+  Bool_t useNewton; // use Newton algorithm to calculate longitudinal momentum
+  Double_t NewtonPo; // Momentum value to initialise Newton method in a.u.
+  Double_t NewtonEpsilon; // accuracy factor, Newton will stop when target function < t*epsilon
+  Int_t NewtonMaxI; // maximum number of Newton iterations
 
 ClassDef(Te2ePelectronParameter,1)
 };

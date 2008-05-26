@@ -721,7 +721,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 //--------------------------------//
 
 	// 1st electron
-	Tofe[0]=0.025*(Float_t)(tdc[7][0]-tdc[0][last_pulser_hit])+fParame->to;
+	Tofe[0]=0.025*(Float_t)(tdc[7][0]-tdc[0][last_pulser_hit])-fParame->to;
 	fTe[0]->Fill(Tofe[0]);
 	//fTe[1]->Fill(tdc[9][0]-tdc[0][0]+25000);
 	b_te[0] = fcon_te[0]->Test(Tofe[0]);
@@ -729,7 +729,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	// 2nd electron
 	if (fcon_tstart->Test(tdc[7][1]))
 	{
-	  	Tofe[1]=0.025*(Float_t)(tdc[7][1]-tdc[0][last_pulser_hit])+fParame->to;
+	  	Tofe[1]=0.025*(Float_t)(tdc[7][1]-tdc[0][last_pulser_hit])-fParame->to;
 	        fTe[1]->Fill(Tofe[1]);
 		b_te[1] = fcon_te[1]->Test(Tofe[1]);
 	}
@@ -737,7 +737,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	// 3rd electron
 	if (fcon_tstart->Test(tdc[7][2]))
 	{
-		Tofe[2]=0.025*(Float_t)(tdc[7][2]-tdc[0][last_pulser_hit])+fParame->to;
+		Tofe[2]=0.025*(Float_t)(tdc[7][2]-tdc[0][last_pulser_hit])-fParame->to;
 		fTe[2]->Fill(Tofe[2]);
 		b_te[2] = fcon_te[2]->Test(Tofe[2]);
 	}
@@ -748,7 +748,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 // 	if(b_tr && flag_e[0] & flag_e[1])    //needs ToF of the electron
 // 	{
-	    	tr = (tdc[8][0]-tdc[0][last_pulser_hit])*0.025;
+	    	tr = (tdc[8][0]-tdc[0][last_pulser_hit])*0.025-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
 		fTr->Fill(tr);
 		b_tr=fcon_tr->Test(tr);
 // 	}
