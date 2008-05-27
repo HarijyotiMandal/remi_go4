@@ -187,8 +187,10 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 
   Float_t t_help,xx, phi_h, alpha;
   Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
-  const Double_t echarge=1.602176487e-19;
-  const Double_t emass=9.10938215e-31;
+  const Double_t ECHARGE = 1.602176487e-19; // elementary charge
+  const Double_t EMASS = 9.10938215e-31; // mass of electron
+  const Double_t NS = 1e-9; // factor for ns time
+  const Double_t AUP = 1.99285179e-24; // conversion factor for AU momentum into SI
 
 // Ion variables
   Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r,radr;
@@ -202,7 +204,8 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   const Float_t D1 = 0.2558;
   
   // Variables used in Newton algorithm
-  Double_t twoam, twomqu, dm;
+  Float_t n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg, n_epsilon, n_tof, n_dtof, n_te;
+  Int_t n_i;
 
 
  // Read input data
@@ -231,15 +234,43 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	        rade[i]=sqrt(pow(xe[i],2)+pow(ye[i],2));
 
 		// Longitudinal momentum in au
-
-		t_help=(te[i])*(2.69547e-3)*sqrt(fParamome->U)*(fParamome->scaleT);
-		if(t_help==0) t_help=t_help+0.001;
-		if (t_help>0) 
+		
+		if (fParamome->useNewton)
 		{
-			xx=A1+B1/(t_help)+C1*(t_help)+D1*sin(t_help);
-			pz_e[i] = (fParamome->scalePz)*xx * sqrt(2*(fParamome->U)/27.22);
+			// use Newton method to get electron momentum
+			n_dm = fParamome->drift * (Float_t) (EMASS / NS / AUP);
+			n_twoam = 2 * fParamome->accel * (Float_t) (EMASS / NS / AUP);
+			n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
+			n_te = te[i] * fParamome->scaleT;
+			n_epsilon = n_te * fParamome->NewtonEpsilon; // threshold value at which the equation should be fulfilled
+			pz_e[i] = fParamome->NewtonPo; // set momentum to start value;
+			n_arg = pz_e[i]*pz_e[i] + n_twomqu;
+			n_sqrtarg = sqrt(n_arg);
+			n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[i] + n_sqrtarg ); // value of the funktion tof at current pz
+			n_i = 0;
+			while ( (n_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
+			{
+				n_dtof = n_dm * pz_e[i] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_e[i] * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+				pz_e[i] = pz_e[i] - n_tof / n_dtof; // Newton step to get new pz
+				n_i++;
+				n_arg = pz_e[i]*pz_e[i] + n_twomqu;
+				n_sqrtarg = sqrt(n_arg);
+				n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[i] + n_sqrtarg ); // value of the funktion tof at current pz
+			}
+			pz_e[i] = pz_e[i] * fParamome->scalePz; // calculate pz back to a.u.
 		}
-		else return; 
+		else 
+		{
+			// use inversion approximation formula to get electron momentum
+			t_help=(te[i])*(2.69547e-3)*sqrt(fParamome->U)*(fParamome->scaleT);
+			if(t_help==0) t_help=t_help+0.001;
+			if (t_help>0) 
+			{
+				xx=A1+B1/(t_help)+C1*(t_help)+D1*sin(t_help);
+				pz_e[i] = (fParamome->scalePz)*xx * sqrt(2*(fParamome->U)/27.22);
+			}
+			else return; 
+		}
 
 		// Transversalimpus in au
 		if (rade[i] >= fParamome->cutradius )

@@ -44,8 +44,8 @@ public:
   Float_t accel; // acceleration length in m
   Float_t drift; // drift length in m
   Bool_t useNewton; // use Newton algorithm to calculate longitudinal momentum
-  Double_t NewtonPo; // Momentum value to initialise Newton method in a.u.
-  Double_t NewtonEpsilon; // accuracy factor, Newton will stop when target function < t*epsilon
+  Float_t NewtonPo; // Momentum value to initialise Newton method in a.u.
+  Float_t NewtonEpsilon; // accuracy factor, Newton will stop when target function < t*epsilon
   Int_t NewtonMaxI; // maximum number of Newton iterations
 
 ClassDef(Te2ePelectronParameter,1)
