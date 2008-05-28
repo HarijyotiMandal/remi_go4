@@ -39,10 +39,10 @@ public:
   Float_t scalePz; // scaling factor for z momentum
   Float_t scaleT; // scaling factor for time
   Float_t cutradius; // below this radius all electrons will be cut
-  Float_t det_mm2pixel; // conversion factor mm to detector pixels
+  Float_t DET_MM2PIXEL; // conversion factor mm to detector pixels
   Float_t U; // acceleration voltage in V
-  Float_t accel; // acceleration length in m
-  Float_t drift; // drift length in m
+  Float_t ACCEL; // acceleration length in m
+  Float_t DRIFT; // drift length in m
   Bool_t useNewton; // use Newton algorithm to calculate longitudinal momentum
   Float_t NewtonPo; // Momentum value to initialise Newton method in a.u.
   Float_t NewtonEpsilon; // accuracy factor, Newton will stop when target function < t*epsilon

@@ -28,13 +28,13 @@ Te2ePelectronParameter::Te2ePelectronParameter()
   scalePz=1;
   scaleT=1;
   cutradius=780;
-  det_mm2pixel=1;
+  DET_MM2PIXEL=1;
   U=20;
-  accel=.11;
-  drift=.22;
+  ACCEL=.11;
+  DRIFT=.22;
   useNewton=kFALSE;
-  NewtonPo=1.0;
-  NewtonEpsilon=1e-5;
+  NewtonPo=1.2;
+  NewtonEpsilon=1e-4;
   NewtonMaxI=20;
 }
 //***********************************************************
@@ -47,13 +47,13 @@ Te2ePelectronParameter::Te2ePelectronParameter(const char* name)
   scalePz=1;
   scaleT=1;
   cutradius=780;
-  det_mm2pixel=1;
+  DET_MM2PIXEL=1;
   U=20;
-  accel=.11;
-  drift=.22;
+  ACCEL=.11;
+  DRIFT=.22;
   useNewton=kFALSE;
-  NewtonPo=1.0;
-  NewtonEpsilon=1e-5;
+  NewtonPo=1.2;
+  NewtonEpsilon=1e-4;
   NewtonMaxI=20;
 }
 //***********************************************************
@@ -73,10 +73,10 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePz="<<scalePz<<endl;
   cout << " scaleT="<<scaleT<<endl;
   cout << " cutradius="<<cutradius<<endl;
-  cout << " det_mm2pixel="<<det_mm2pixel<<endl;
+  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
   cout << " U="<<U<<endl;
-  cout << " accel="<<accel<<endl;
-  cout << " drift="<<drift<<endl;
+  cout << " ACCEL="<<ACCEL<<endl;
+  cout << " DRIFT="<<DRIFT<<endl;
   cout << " useNewton="<<useNewton<<endl;
   cout << " NewtonPo="<<NewtonPo<<endl;
   cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
@@ -96,10 +96,10 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
       scaleT=from->scaleT;
       cutradius=from->cutradius;
       cyclotron=from->cyclotron;
-      det_mm2pixel=from->det_mm2pixel;
+      DET_MM2PIXEL=from->DET_MM2PIXEL;
       U=from->U;
-      accel=from->accel;
-      drift=from->drift;
+      ACCEL=from->ACCEL;
+      DRIFT=from->DRIFT;
       useNewton=from->useNewton;
       NewtonPo=from->NewtonPo;
       NewtonEpsilon=from->NewtonEpsilon;

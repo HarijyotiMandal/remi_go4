@@ -64,7 +64,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamome->U=22;
       fParamome->cyclotron=32.7;
       fParamome->cutradius=780;
-      fParamome->det_mm2pixel=8.1e-3;    // 80mm/(4800+4900)pixel
+      fParamome->DET_MM2PIXEL=8.1e-3;    // 80mm/(4800+4900)pixel
 
       fParamomr = new Te2ePionParameter("Par momrec");
       AddParameter(fParamomr);
@@ -75,9 +75,9 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamomr->yo=393;
       fParamomr->to=45295;
       fParamomr->U=22;
-      fParamomr->mass=4;
-      fParamomr->charge=1;
-      fParamomr->det_mm2pixel=0.052;     //40mm/(907-142)pixel
+      fParamomr->MASS=4;
+      fParamomr->CHARGE=1;
+      fParamomr->DET_MM2PIXEL=0.052;     //40mm/(907-142)pixel
       
       cout << "**** Te2eAnlProc: Created parameter" << endl;
 
@@ -123,7 +123,10 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl");
       fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl");
       fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000, "Anl");
-      fXy_r= fFunction->MakeH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200, "Anl");
+      fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200, "Anl");
+      
+      if (fParamome->useNewton)
+      	fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl");
 	cout << "**** Te2eAnlProc: Created histograms" << endl;
 
 
@@ -154,6 +157,38 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
     {
 	fPicPsum = GetPicture("PicPsum");
     }
+  
+
+	EMASS = 9.10938215e-31;
+	ECHARGE = 1.602176487e-19;
+	AUP = 1.99285179e-24;
+	NANO = 1e-9;
+	MILLI = 1e-3;
+	PI = 3.1415926536;
+	TWOPI = 2. * 3.1415926536;
+	RAD2DEG = 180. / 3.1415926536;
+	AMU = 1.660538782e-27;
+
+  //----------------------//
+  // Initialize constants //
+  //----------------------//
+  
+  // constants for Newton algorithm
+	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
+	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
+	n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
+	
+  // constants for old longitudinal momentum calculation
+	pelong_thelp = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
+	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
+	
+  // constant for transversial electron momentum
+	petrans_const = fParamome->DET_MM2PIXEL * PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
+	
+  // constants for ion momentum calculation
+	prtrans_const = fParamomr->DET_MM2PIXEL * fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
+	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
+
 
 }
 //***********************************************************
@@ -187,13 +222,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 
   Float_t t_help,xx, phi_h, alpha;
   Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
-  const Double_t ECHARGE = 1.602176487e-19; // elementary charge
-  const Double_t EMASS = 9.10938215e-31; // mass of electron
-  const Double_t NS = 1e-9; // factor for ns time
-  const Double_t AUP = 1.99285179e-24; // conversion factor for AU momentum into SI
 
 // Ion variables
-  Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r,radr;
+  Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r;
 
   Float_t phi_help;
   
@@ -204,7 +235,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   const Float_t D1 = 0.2558;
   
   // Variables used in Newton algorithm
-  Float_t n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg, n_epsilon, n_tof, n_dtof, n_te;
+  Float_t n_epsilon, n_tof, n_dtof, n_te;
   Int_t n_i;
 
 
@@ -238,9 +269,6 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 		if (fParamome->useNewton)
 		{
 			// use Newton method to get electron momentum
-			n_dm = fParamome->drift * (Float_t) (EMASS / NS / AUP);
-			n_twoam = 2 * fParamome->accel * (Float_t) (EMASS / NS / AUP);
-			n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
 			n_te = te[i] * fParamome->scaleT;
 			n_epsilon = n_te * fParamome->NewtonEpsilon; // threshold value at which the equation should be fulfilled
 			pz_e[i] = fParamome->NewtonPo; // set momentum to start value;
@@ -257,17 +285,19 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 				n_sqrtarg = sqrt(n_arg);
 				n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[i] + n_sqrtarg ); // value of the funktion tof at current pz
 			}
-			pz_e[i] = pz_e[i] * fParamome->scalePz; // calculate pz back to a.u.
+			pz_e[i] *= fParamome->scalePz; // final scaling of Pz
+			fNewtonI->Fill(n_i); // iterations spectrum
 		}
 		else 
 		{
 			// use inversion approximation formula to get electron momentum
-			t_help=(te[i])*(2.69547e-3)*sqrt(fParamome->U)*(fParamome->scaleT);
+			// WARNING: This method only works for DRIFT = 2 ACCEL
+			t_help=(te[i])*pelong_thelp*(fParamome->scaleT);
 			if(t_help==0) t_help=t_help+0.001;
 			if (t_help>0) 
 			{
 				xx=A1+B1/(t_help)+C1*(t_help)+D1*sin(t_help);
-				pz_e[i] = (fParamome->scalePz)*xx * sqrt(2*(fParamome->U)/27.22);
+				pz_e[i] = (fParamome->scalePz)*xx * pelong_p;
 			}
 			else return; 
 		}
@@ -276,12 +306,12 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 		if (rade[i] >= fParamome->cutradius )
 		{
 		        flag_e[i]=kTRUE;
-			alpha=2*3.14*te[i] / (fParamome->cyclotron);				  // durchlaufener Winkel in rad
+			alpha=TWOPI * te[i] / (fParamome->cyclotron);				  // durchlaufener Winkel in rad
 			alpha=fmod((Double_t)alpha,2*3.14);
 			if (alpha == 0) alpha = alpha + 0.001;
-			pr_e[i]=(1.436027 * rade[i] * fParamome->det_mm2pixel) / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
+			pr_e[i] = petrans_const * rade[i] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
 			phi_h = fFunction->AzimuthalAngle(xe[i],ye[i],0,0);
-			phi_e[i] = fFunction->Modulo((Double_t)phi_h-0.5*alpha,(Double_t)2*3.14);     // azimuthwinkel in rad
+			phi_e[i] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);     // azimuthwinkel in rad
 			px_e[i] = fParamome->scalePx * pr_e[i] * cos(phi_e[i]);
 			py_e[i] = fParamome->scalePy * pr_e[i] * sin(phi_e[i]);			
 		}
@@ -310,11 +340,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	xr_d = xr - fParamomr->xo + ((Float_t)gRandom->Rndm()-0.5);
 	yr_d = yr - fParamomr->yo + ((Float_t)gRandom->Rndm()-0.5);
 	fXy_r->Fill((fParamomr->scalePx)*xr_d,(fParamomr->scalePy)*yr_d);
-	radr=sqrt(pow((fParamomr->scalePx)*xr_d,2)+pow((fParamomr->scalePy)*yr_d,2));
 
-
-	px_r =  833.248 * fParamomr->mass / tr * xr_d * fParamomr->scalePx * fParamomr->det_mm2pixel;
-	py_r =  833.248 * fParamomr->mass / tr * yr_d * fParamomr->scalePy * fParamomr->det_mm2pixel;
+	px_r =  prtrans_const / tr * xr_d * fParamomr->scalePx;
+	py_r =  prtrans_const / tr * yr_d * fParamomr->scalePy;
 
 	phi_r= fFunction->AzimuthalAngle(px_r,py_r,0,0);
 	fPxy_r->Fill(px_r,py_r);
@@ -322,8 +350,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   // longitudinal momentum
 	t_help=tr;
 	//	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
-	pz_r = 8.039616e-5 * fParamomr->charge * fParamomr->U / fParamomr->accel * 
-                   (t_help - fParamomr->to + ((Float_t)gRandom->Rndm()-0.5)) * fParamomr->scalePz;
+	pz_r = prlong_const * (t_help - fParamomr->to + ((Float_t)gRandom->Rndm()-0.5)) * fParamomr->scalePz;
 	fPz_r->Fill(pz_r);  
 
   }
@@ -335,8 +362,8 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 
   if(flag_e[0] && flag_e[1] && flag_r && pr_e[0]<2.6 && pr_e[1] <2.6)   // only take tripple-coincidences
   {
-        phi_help=fFunction->Modulo((Double_t)(phi_r-phi_e[1]),(Double_t)2*3.14);
-        fPhie_phir->Fill(phi_help*180/3.14,phi_e[1]*180/3.14);
+        phi_help=fFunction->Modulo((Double_t)(phi_r-phi_e[1]), TWOPI);
+        fPhie_phir->Fill(phi_help*RAD2DEG,phi_e[1]*RAD2DEG);
 	//Q-value
 	//	p_sum=pz_e[1]+pz_r-(0.9037+en_e[1]/27.22)/8.57;
 	e_sum=en_e[0]+en_e[1];
@@ -357,7 +384,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	  fEn_pz->Fill(e_sum,pz_e[1]);
 	  fE_e->Fill(en_e[0],en_e[1]);
 	}
-	fPhi_ToF->Fill(te[1]-te[0],rade[0]*fParamome->det_mm2pixel);
+	fPhi_ToF->Fill(te[1]-te[0],rade[0]*fParamome->DET_MM2PIXEL);
 
 	fQ_value->Fill(p_sum,pz_r);
 	fE_sum->Fill(en_e[0]+en_e[1]);

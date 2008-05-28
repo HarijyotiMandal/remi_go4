@@ -24,6 +24,7 @@ class Te2eParameter;
 class Te2ePelectronParameter;
 class Te2ePionParameter;
 class Te2eAnlEvent;
+class Te2eAnlConstants;
 
 class Te2eAnlProc : public TGo4EventProcessor {
       
@@ -59,6 +60,7 @@ public:
       TH2I             *fEn_pz;
       TH2I             *fE_e;
       TH2I             *fXy_r;
+      TH1I             *fNewtonI;
       TGraph           *fCaligraph;
       //////e2e
       TGraph		*fxGraph1;
@@ -76,6 +78,12 @@ public:
       Te2ePionParameter *fParamomr;
       UserFunction *fFunction;
 
+      Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants
+      Float_t			n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
+      Float_t			petrans_const; // constant for transversial electron momentum calculation
+      Float_t			pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
+      Float_t			prtrans_const; // constant for transversial ion momentum calculation
+      Float_t			prlong_const; // constant for longitudinal ion momentum calculation
 
    ClassDef(Te2eAnlProc,1)
 };
