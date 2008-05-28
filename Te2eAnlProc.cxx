@@ -161,13 +161,14 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 
 	EMASS = 9.10938215e-31;
 	ECHARGE = 1.602176487e-19;
-	AUP = 1.99285179e-24;
+	AUP = 1.99285179e-24; // momentum conversion au to SI
 	NANO = 1e-9;
 	MILLI = 1e-3;
 	PI = 3.1415926536;
 	TWOPI = 2. * 3.1415926536;
 	RAD2DEG = 180. / 3.1415926536;
 	AMU = 1.660538782e-27;
+	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
 
   //----------------------//
   // Initialize constants //
@@ -292,12 +293,12 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 		{
 			// use inversion approximation formula to get electron momentum
 			// WARNING: This method only works for DRIFT = 2 ACCEL
-			t_help=(te[i])*pelong_thelp*(fParamome->scaleT);
+			t_help=(te[i]) * pelong_thelp * (fParamome->scaleT);
 			if(t_help==0) t_help=t_help+0.001;
 			if (t_help>0) 
 			{
 				xx=A1+B1/(t_help)+C1*(t_help)+D1*sin(t_help);
-				pz_e[i] = (fParamome->scalePz)*xx * pelong_p;
+				pz_e[i] = (fParamome->scalePz) * xx * pelong_p;
 			}
 			else return; 
 		}
@@ -306,8 +307,8 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 		if (rade[i] >= fParamome->cutradius )
 		{
 		        flag_e[i]=kTRUE;
-			alpha=TWOPI * te[i] / (fParamome->cyclotron);				  // durchlaufener Winkel in rad
-			alpha=fmod((Double_t)alpha,2*3.14);
+			alpha = TWOPI * te[i] / (fParamome->cyclotron);				  // durchlaufener Winkel in rad
+			alpha = fmod((Double_t)alpha, TWOPI);
 			if (alpha == 0) alpha = alpha + 0.001;
 			pr_e[i] = petrans_const * rade[i] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
 			phi_h = fFunction->AzimuthalAngle(xe[i],ye[i],0,0);
@@ -320,7 +321,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   	if(flag_e[i])
 	{
 	// Electron Energy
-		en_e[i]=13.61*(pow(pz_e[i],2)+pow(pr_e[i],2));
+		en_e[i]=EP2EV*(pow(pz_e[i],2)+pow(pr_e[i],2));
 	// Fill some spectra
 		fPz_e[i]->Fill(pz_e[i]);    
 		fPzr_e[i]->Fill(pz_e[i],pr_e[i]);
@@ -337,12 +338,12 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   if(flag_r && flag_e[0])
   {
   // transverse momenta
-	xr_d = xr - fParamomr->xo + ((Float_t)gRandom->Rndm()-0.5);
-	yr_d = yr - fParamomr->yo + ((Float_t)gRandom->Rndm()-0.5);
-	fXy_r->Fill((fParamomr->scalePx)*xr_d,(fParamomr->scalePy)*yr_d);
+	xr_d = (xr - fParamomr->xo + ((Float_t)gRandom->Rndm()-0.5)) * fParamomr->scalePx;
+	yr_d = (yr - fParamomr->yo + ((Float_t)gRandom->Rndm()-0.5)) * fParamomr->scalePy;
+	fXy_r->Fill(xr_d, yr_d);
 
-	px_r =  prtrans_const / tr * xr_d * fParamomr->scalePx;
-	py_r =  prtrans_const / tr * yr_d * fParamomr->scalePy;
+	px_r =  prtrans_const / tr * xr_d;
+	py_r =  prtrans_const / tr * yr_d;
 
 	phi_r= fFunction->AzimuthalAngle(px_r,py_r,0,0);
 	fPxy_r->Fill(px_r,py_r);
@@ -363,7 +364,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   if(flag_e[0] && flag_e[1] && flag_r && pr_e[0]<2.6 && pr_e[1] <2.6)   // only take tripple-coincidences
   {
         phi_help=fFunction->Modulo((Double_t)(phi_r-phi_e[1]), TWOPI);
-        fPhie_phir->Fill(phi_help*RAD2DEG,phi_e[1]*RAD2DEG);
+        fPhie_phir->Fill(phi_help*RAD2DEG, phi_e[1]*RAD2DEG);
 	//Q-value
 	//	p_sum=pz_e[1]+pz_r-(0.9037+en_e[1]/27.22)/8.57;
 	e_sum=en_e[0]+en_e[1];
@@ -396,6 +397,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	    poutevt->fiPxe[i]=px_e[i];
 	    poutevt->fiPye[i]=py_e[i];
 	    poutevt->fiPze[i]=pz_e[i];
+	    poutevt->fiEne[i]=en_e[i];
 	}
 	poutevt->fiFlagr=flag_r;
 	poutevt->fiPxr=px_r;

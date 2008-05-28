@@ -78,12 +78,13 @@ public:
       Te2ePionParameter *fParamomr;
       UserFunction *fFunction;
 
-      Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants
-      Float_t			n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
-      Float_t			petrans_const; // constant for transversial electron momentum calculation
-      Float_t			pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
-      Float_t			prtrans_const; // constant for transversial ion momentum calculation
-      Float_t			prlong_const; // constant for longitudinal ion momentum calculation
+      Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
+      Float_t	EP2EV; // physical constants and conversions
+      Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
+      Float_t	petrans_const; // constant for transversial electron momentum calculation
+      Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
+      Float_t	prtrans_const; // constant for transversial ion momentum calculation
+      Float_t	prlong_const; // constant for longitudinal ion momentum calculation
 
    ClassDef(Te2eAnlProc,1)
 };

@@ -38,6 +38,7 @@ class Te2eAnlEvent : public TGo4EventElement
       Float_t fiPxe[3];
       Float_t fiPye[3];
       Float_t fiPze[3];
+      Float_t fiEne[3];
       Float_t fiX[3];
       Float_t fiY[3];
       Float_t fiT[3];

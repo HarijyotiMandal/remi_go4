@@ -79,6 +79,8 @@ void* destfield;
    memset(destfield,0, sizeof(fiPye)); 
    destfield = (void*) &fiPze[0];
    memset(destfield,0, sizeof(fiPze));
+   destfield = (void*) &fiEne[0];
+   memset(destfield,0, sizeof(fiEne));
    destfield = (void*) &fiX[0];
    memset(destfield,0, sizeof(fiX));
    destfield = (void*) &fiY[0];
