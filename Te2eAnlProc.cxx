@@ -238,6 +238,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   // Variables used in Newton algorithm
   Float_t n_epsilon, n_tof, n_dtof, n_te;
   Int_t n_i;
+  
+  // other variables
+  Float_t randomhelp;
 
 
  // Read input data
@@ -378,6 +381,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	fPzsum->Fill(p_sum);
 	fPxr_esum->Fill(px_e[0]+px_e[1],px_r);	
 	fPyr_esum->Fill(py_e[0]+py_e[1],py_r);	
+	randomhelp=((Float_t)gRandom->Rndm()-0.5)*5; // creates a random number between -2.5 and 2.5
+	fPxr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_esum
+	fPyr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_esum
 
 	if(fcon_psum->Test(p_sum))
 	{
