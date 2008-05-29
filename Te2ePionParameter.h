@@ -39,12 +39,12 @@ public:
   Float_t xo; // x coordinate where Px=0
   Float_t yo; // y coordinate where Py=0
   Float_t to; // time where Pz=0
-  Float_t det_mm2pixel; // conversion factor mm to detector pixels
+  Float_t DET_MM2PIXEL; // conversion factor mm to detector pixels
   Float_t U; // acceleration voltage in V
-  Float_t accel; // acceleration length in m
-  Float_t drift; // drift length in m
-  Int_t mass; // mass of ion in amu
-  Int_t charge; // charge of ion in e
+  Float_t ACCEL; // acceleration length in m
+  Float_t DRIFT; // drift length in m
+  Int_t MASS; // mass of ion in amu
+  Int_t CHARGE; // charge of ion in e
 
 ClassDef(Te2ePionParameter,1)
 };

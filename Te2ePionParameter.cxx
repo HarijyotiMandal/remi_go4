@@ -28,12 +28,12 @@ Te2ePionParameter::Te2ePionParameter()
   xo=0; 
   yo=0;  
   to=10000; 
-  det_mm2pixel=1;
+  DET_MM2PIXEL=1;
   U=20;
-  accel=.11;
-  drift=.22;
-  mass=2;
-  charge=1;
+  ACCEL=.11;
+  DRIFT=.22;
+  MASS=2;
+  CHARGE=1;
 }
 //***********************************************************
 Te2ePionParameter::Te2ePionParameter(const char* name) 
@@ -45,12 +45,12 @@ Te2ePionParameter::Te2ePionParameter(const char* name)
   xo=0; 
   yo=0;  
   to=10000; 
-  det_mm2pixel=1;
+  DET_MM2PIXEL=1;
   U=20;
-  accel=.11;
-  drift=.22;
-  mass=2;
-  charge=1;
+  ACCEL=.11;
+  DRIFT=.22;
+  MASS=2;
+  CHARGE=1;
 }
 //***********************************************************
 Te2ePionParameter::~Te2ePionParameter() 
@@ -61,7 +61,6 @@ Te2ePionParameter::~Te2ePionParameter()
 //-----------------------------------------------------------
 Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " xo="<<xo<< endl;
   cout << " yo="<<yo<< endl;
@@ -69,12 +68,13 @@ Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePx="<<scalePx<< endl;
   cout << " scalePy="<<scalePy<< endl;
   cout << " scalePz="<<scalePz<<endl;
-  cout << " det_mm2pixel="<<det_mm2pixel<<endl;
+  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
   cout << " U="<<U<<endl;
-  cout << " accel="<<accel<<endl;
-  cout << " drift="<<drift<<endl;
-  cout << " mass="<<mass<<endl;
-  cout << " charge="<<charge<<endl;
+  cout << " ACCEL="<<ACCEL<<endl;
+  cout << " DRIFT="<<DRIFT<<endl;
+  cout << " MASS="<<MASS<<endl;
+  cout << " CHARGE="<<CHARGE<<endl;
+  return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
@@ -90,12 +90,12 @@ Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
       scalePx=from->scalePx;
       scalePy=from->scalePy;
       scalePz=from->scalePz;
-      det_mm2pixel=from->det_mm2pixel;
+      DET_MM2PIXEL=from->DET_MM2PIXEL;
       U=from->U;
-      accel=from->accel;
-      drift=from->drift;
-      mass=from->mass;
-      charge=from->charge;
+      ACCEL=from->ACCEL;
+      DRIFT=from->DRIFT;
+      MASS=from->MASS;
+      CHARGE=from->CHARGE;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
