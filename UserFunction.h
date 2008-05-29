@@ -11,6 +11,7 @@
 #include "TH1.h"
 #include "TH2.h"
 #include "TGo4PolyCond.h"
+#include "TGo4CondArray.h"
 #include "TGo4WinCond.h"
 
 #include "TGo4Analysis.h"
@@ -33,6 +34,10 @@ class UserFunction {
 	TGo4WinCond* MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder, const char* histo_name);
 
 	TGo4PolyCond* MakePolyCond(const char* name, const char* title, Int_t points, Double_t* xvalues, Double_t* yvalues, const char* folder, const char* histo_name);
+
+	TGo4CondArray* MakeWinCondArray(const char* name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, const char* folder, const char* histo_name);
+
+	TGo4CondArray* MakeIncWinCondArray(const char* name, Int_t elements, Double_t* values, const char* folder, const char* histo_name);
 
 	void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 

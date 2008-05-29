@@ -64,7 +64,6 @@ Te2eWaSParameter::~Te2eWaSParameter()
 //-----------------------------------------------------------
 Int_t Te2eWaSParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scalex="<<scalex<<endl;
   cout << " scaley="<<scaley<< endl;

@@ -59,7 +59,6 @@ Te2eRecoRParameter::~Te2eRecoRParameter()
 //-----------------------------------------------------------
 Int_t Te2eRecoRParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useRenReconst="<<useRenReconst<<endl;
   cout << " median_tusum="<<median_tusum<<endl;
@@ -72,6 +71,7 @@ Int_t Te2eRecoRParameter::PrintParameter(Text_t * n, Int_t)
   cout << " tdc_max="<<tdc_max<<endl;
   cout << " tdcMCP_min="<<tdcMCP_min<<endl;
   cout << " tdcMCP_max="<<tdcMCP_max<<endl;
+  return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2eRecoRParameter::UpdateFrom(TGo4Parameter *pp)

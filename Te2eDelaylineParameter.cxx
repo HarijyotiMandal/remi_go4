@@ -57,7 +57,6 @@ Te2eDelaylineParameter::~Te2eDelaylineParameter()
 //-----------------------------------------------------------
 Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scaleU="<<scaleU<<endl;
   cout << " scaleV="<<scaleV<< endl;
@@ -69,6 +68,7 @@ Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
   cout << " xo="<<xo<<endl;
   cout << " yo="<<yo<<endl;
   cout << " useTAC="<<useTAC<<endl;
+  return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)

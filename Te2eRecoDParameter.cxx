@@ -46,12 +46,12 @@ Te2eRecoDParameter::~Te2eRecoDParameter()
 //-----------------------------------------------------------
 Int_t Te2eRecoDParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useDuerrReconst="<<useDuerrReconst<<endl;
   cout << " median_tusum="<<median_tusum<<endl;
   cout << " median_tvsum="<<median_tvsum<<endl;
   cout << " median_twsum="<<median_twsum<<endl;
+  return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2eRecoDParameter::UpdateFrom(TGo4Parameter *pp)

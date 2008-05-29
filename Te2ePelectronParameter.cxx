@@ -65,7 +65,6 @@ Te2ePelectronParameter::~Te2ePelectronParameter()
 //-----------------------------------------------------------
 Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
 {
-//  return 0;
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " cyclotron="<<cyclotron<<endl;
   cout << " scalePx="<<scalePx<< endl;
@@ -81,6 +80,7 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " NewtonPo="<<NewtonPo<<endl;
   cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
   cout << " NewtonMaxI="<<NewtonMaxI<<endl;
+  return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)

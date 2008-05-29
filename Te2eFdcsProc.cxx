@@ -71,19 +71,11 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
   // Creation of Histograms //
   //------------------------//
       
-      fKarte   = fFunction->MakeH2I ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
-      fPxy_estreu = fFunction->MakeH2I ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs");
-      fPhi_k   = fFunction->MakeH1I ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs");
-      fPzr_estreu = fFunction->MakeH2I ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs");
-      fPzr_overl = fFunction->MakeH2I ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
-      fPzr_en = fFunction->MakeH2I ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
-      fDx_dt = fFunction->MakeH2I ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs");
-      fKk = fFunction->MakeH1I ("Kk","|q|",100,0,2, "Fdcs");
 	for(i = 0; i<5; i++)
 	{
 		for(j =0;j<5;j++)
 		{
-			  sprintf(cdir,"CS/%1d/%1d",i,j);
+			  sprintf(cdir,"Fdcs/CS/%1d/%1d",i,j);
 
 			  sprintf(chis,"Fdcs%1d%1d",i,j); sprintf(chead,"FDCS streu %1d en2 %1d",i,j);
 	   	     	  fFdcs[i][j] = fFunction->MakeH1I (chis,chead,36,0,360, cdir);
@@ -112,12 +104,24 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 			  sprintf(chis,"Pxy_recoil%1d%1d",i,j); sprintf(chead,"Transverse recoil momenta streu %1d en2 %1d",i,j);
 	   	     	  fPxy_recoil[i][j] = fFunction->MakeH2I (chis,chead,125,-2.49,2.50,125,-2.49,2.50, cdir);
 		}
+		sprintf(cdir,"Fdcs/CS/%1d",i);
+		
 		sprintf(chis,"Fdcs_vs_q%1d",i); sprintf(chead,"Fdcs vs q %1d",i);
-		fFdcs_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, "CS");
+		fFdcs_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, cdir);
 
 		sprintf(chis,"Perp_vs_q%1d",i); sprintf(chead,"Perp vs q %1d",i);
-		fPerp_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, "CS");
+		fPerp_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, cdir);
 	}     
+      
+	fKarte   = fFunction->MakeH2I ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
+	fPxy_estreu = fFunction->MakeH2I ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs");
+	fPhi_k   = fFunction->MakeH1I ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs");
+	fPzr_estreu = fFunction->MakeH2I ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs");
+	fPzr_overl = fFunction->MakeH2I ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
+	fPzr_en = fFunction->MakeH2I ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
+	fDx_dt = fFunction->MakeH2I ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs");
+	fKk = fFunction->MakeH1I ("Kk","|q|",100,0,2, "Fdcs");
+
 
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("c_kk")==0)

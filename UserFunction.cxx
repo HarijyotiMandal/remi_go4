@@ -144,6 +144,31 @@ TGo4PolyCond* UserFunction::MakePolyCond(const char* name, const char* title, In
   	return polycond;
 }
 
+// Function to make standard window condition array with separated low and high values for each condition
+TGo4CondArray* UserFunction::MakeWinCondArray(const char* name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, const char* folder, const char* histo_name)
+{
+	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
+  	TString fullname;
+  	if (folder) {
+    		fullname=folder;
+    		fullname+="/";
+  	}
+  	fullname+=name;
+  	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+  	if (condarray) return condarray;
+  	condarray = new TGo4CondArray(name, elements, "TGO4WinCond");
+  	for (int i=0; i<elements; i++) 
+  		(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
+  	condarray->SetHistogram(histo_name); // link with histogram
+  	condarray->Enable();
+  	TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
+  	return condarray;
+}
+
+// Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
+TGo4CondArray* UserFunction::MakeIncWinCondArray(const char* name, Int_t elements, Double_t* values, const char* folder, const char* histo_name)
+{
+}
 
 void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
