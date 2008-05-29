@@ -42,7 +42,6 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
   Text_t chis[64];
   Text_t chead[64];
   Text_t cdir[16];
-  Text_t ccon[16];
 
   
   cout << "**** Te2eFdcsProc: Create" << endl;
@@ -123,11 +122,12 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fKk = fFunction->MakeH1I ("Kk","|q|",100,0,2, "Fdcs");
 
 
-  // Creation of conditions (check if restored from auto save file):
+  // ---------------------- //
+  // Creation of conditions //
+  // ---------------------- //
+  
   if(GetAnalysisCondition("c_kk")==0)
     {
-
-
 	        fconar_kk = new TGo4CondArray("c_kk",5,kWINDOW);
 		fconar_kk->SetValues(0,2);
 		(fconar_kk->At(0))->SetValues(0.2,0.6);
@@ -235,14 +235,13 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 
      Int_t i,k,l;
      Float_t t_help;
-     Float_t p_temp1,p_temp2;
 // Electron variables
-  Float_t flag_pe[3], Pz_e[3], Pr_e[3], Px_e[3], Py_e[3], phi_e[3], en_e[3], theta_e[3];
+  Float_t flag_pe[3], Pz_e[3], Pr_e[3], Px_e[3], Py_e[3], en_e[3], theta_e[3];
   Float_t X_e[3], Y_e[3], T_e[3];
 
 
 // Ion variables
-  Float_t flag_pr, Px_r, Py_r, Pz_r, phi_r;
+  Float_t flag_pr, Px_r, Py_r, Pz_r;
 
 // Momentum-transfer and FDCS-related stuff
   Float_t kx, ky, kz, kr, kk, kk_ion, phi_scat, phi_k, theta_k, theta_polar, phi_polar;

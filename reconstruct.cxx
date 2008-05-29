@@ -206,7 +206,7 @@ Int_t reconstr(Int_t rtdc[][numhit],Int_t u1, Int_t u2, Int_t v1, Int_t v2, Int_
 		    
 		    if(test_time(rtdc[layer[m][0]][k],rtdc[layer[m][1]][k],layer[m][2],rtdc[layer[n][0]][k],rtdc[layer[n][1]][k],layer[n][2]))
 		    {	
-			rtdc[7][k] = 0.5 * (float)(rtdc[layer[m][0]][k] + rtdc[layer[m][1]][k] - layer[m][2]);
+			rtdc[7][k] = (Int_t) (0.5 * (float)(rtdc[layer[m][0]][k] + rtdc[layer[m][1]][k] - layer[m][2]));
 		    }
 		    
 		}//if((miss[m][k] == 0) && (miss[n][k] == 0))
