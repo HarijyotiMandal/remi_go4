@@ -67,137 +67,57 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
     // Creation of pointer to UserFunctions
        fFunction = new UserFunction();
 
-
-  // we must check, if the histograms have been restored from auto-save file 
-  if(GetHistogram("Karte")==0)
-    {
-//      fFdcs    = new TH1I ("Fdcs", "FDCS",73,0,360);
-//      fPerp    = new TH1I ("Perp", "Perpendicular plane",73,0,360);
-      fKarte   = new TH2I ("Karte", "Karte",125,0.01,2.5,120,0.1,24);
-      fPxy_estreu = new TH2I ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00);
-      fPhi_k   = new TH1I ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360);
-      fPzr_estreu = new TH2I ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00);
-      fPzr_overl = new TH2I ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50);
-      fPzr_en = new TH2I ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50);
-      fDx_dt = new TH2I ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500);
-      fKk = new TH1I ("Kk","|q|",100,0,2);
-//      AddHistogram(fFdcs);
-//      AddHistogram(fPerp);
+  //------------------------//
+  // Creation of Histograms //
+  //------------------------//
+      
+      fKarte   = fFunction->MakeH2I ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
+      fPxy_estreu = fFunction->MakeH2I ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs");
+      fPhi_k   = fFunction->MakeH1I ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs");
+      fPzr_estreu = fFunction->MakeH2I ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs");
+      fPzr_overl = fFunction->MakeH2I ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
+      fPzr_en = fFunction->MakeH2I ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
+      fDx_dt = fFunction->MakeH2I ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs");
+      fKk = fFunction->MakeH1I ("Kk","|q|",100,0,2, "Fdcs");
 	for(i = 0; i<5; i++)
 	{
 		for(j =0;j<5;j++)
-			{
+		{
 			  sprintf(cdir,"CS/%1d/%1d",i,j);
 
-			  sprintf(chis,"Fdcs%1d%1d",i,j);
-			  sprintf(chead,"FDCS streu %1d en2 %1d",i,j);
-	   	     	  fFdcs[i][j] = new TH1I (chis,chead,36,0,360);
-			  AddHistogram(fFdcs[i][j],cdir);
+			  sprintf(chis,"Fdcs%1d%1d",i,j); sprintf(chead,"FDCS streu %1d en2 %1d",i,j);
+	   	     	  fFdcs[i][j] = fFunction->MakeH1I (chis,chead,36,0,360, cdir);
 
-			  sprintf(chis,"Perp%1d%1d",i,j);
-			  sprintf(chead,"Perpendicular streu %1d en2 %1d",i,j);
-	   	     	  fPerp[i][j] = new TH1I (chis,chead,36,0,360);
-			  AddHistogram(fPerp[i][j],cdir);
+			  sprintf(chis,"Perp%1d%1d",i,j); sprintf(chead,"Perpendicular streu %1d en2 %1d",i,j);
+	   	     	  fPerp[i][j] = fFunction->MakeH1I (chis,chead,36,0,360, cdir);
 
-			  sprintf(chis,"3dplot%1d%1d",i,j);
-			  sprintf(chead,"3d - Polarplot streu %1d en2 %1d",i,j);
-	   	     	  f3dplot[i][j] = new TH2I (chis,chead,19,0,190,37,0,370);
-			  AddHistogram(f3dplot[i][j],cdir);
+			  sprintf(chis,"3dplot%1d%1d",i,j); sprintf(chead,"3d - Polarplot streu %1d en2 %1d",i,j);
+	   	     	  f3dplot[i][j] = fFunction->MakeH2I (chis,chead,19,0,190,37,0,370, cdir);
 
-			  sprintf(chis,"Fdcs_ion%1d%1d",i,j);
-			  sprintf(chead,"FDCS_ion streu %1d en2 %1d",i,j);
-	   	     	  fFdcs_ion[i][j] = new TH1I (chis,chead,36,0,360);
-			  AddHistogram(fFdcs_ion[i][j],cdir);
+			  sprintf(chis,"Fdcs_ion%1d%1d",i,j); sprintf(chead,"FDCS_ion streu %1d en2 %1d",i,j);
+	   	     	  fFdcs_ion[i][j] = fFunction->MakeH1I (chis,chead,36,0,360, cdir);
 
-			  sprintf(chis,"Perp_ion%1d%1d",i,j);
-			  sprintf(chead,"Perpendicular_ion streu %1d en2 %1d",i,j);
-	   	     	  fPerp_ion[i][j] = new TH1I (chis,chead,36,0,360);
-			  AddHistogram(fPerp_ion[i][j],cdir);
+			  sprintf(chis,"Perp_ion%1d%1d",i,j); sprintf(chead,"Perpendicular_ion streu %1d en2 %1d",i,j);
+	   	     	  fPerp_ion[i][j] = fFunction->MakeH1I (chis,chead,36,0,360, cdir);
 
-			  sprintf(chis,"3dplot_ion%1d%1d",i,j);
-			  sprintf(chead,"3d - Polarplot_ion streu %1d en2 %1d",i,j);
-	   	     	  f3dplot_ion[i][j] = new TH2I (chis,chead,19,0,190,37,0,370);
-			  AddHistogram(f3dplot_ion[i][j],cdir);
+			  sprintf(chis,"3dplot_ion%1d%1d",i,j); sprintf(chead,"3d - Polarplot_ion streu %1d en2 %1d",i,j);
+	   	     	  f3dplot_ion[i][j] = fFunction->MakeH2I (chis,chead,19,0,190,37,0,370, cdir);
 
-			  sprintf(chis,"Qmag%1d%1d",i,j);
-			  sprintf(chead,"q - Magnitude streu %1d en2 %1d",i,j);
-	   	     	  fQmag[i][j] = new TH1I (chis,chead,100,0,2);
-			  AddHistogram(fQmag[i][j],cdir);
+			  sprintf(chis,"Qmag%1d%1d",i,j); sprintf(chead,"q - Magnitude streu %1d en2 %1d",i,j);
+	   	     	  fQmag[i][j] = fFunction->MakeH1I (chis,chead,100,0,2, cdir);
 
-			  sprintf(chis,"Qtheta%1d%1d",i,j);
-			  sprintf(chead,"q - Angle streu %1d en2 %1d",i,j);
-	   	     	  fQtheta[i][j] = new TH1I (chis,chead,90,0,90);
-			  AddHistogram(fQtheta[i][j],cdir);
+			  sprintf(chis,"Qtheta%1d%1d",i,j); sprintf(chead,"q - Angle streu %1d en2 %1d",i,j);
+	   	     	  fQtheta[i][j] = fFunction->MakeH1I (chis,chead,90,0,90, cdir);
 
-			  sprintf(chis,"Pxy_recoil%1d%1d",i,j);
-			  sprintf(chead,"Transverse recoil momenta streu %1d en2 %1d",i,j);
-	   	     	  fPxy_recoil[i][j] = new TH2I (chis,chead,125,-2.49,2.50,125,-2.49,2.50);
-			  AddHistogram(fPxy_recoil[i][j],cdir);
-			}
-		sprintf(chis,"Fdcs_vs_q%1d",i);
-		sprintf(chead,"Fdcs vs q %1d",i);
-		fFdcs_vs_q[i] = new TH2I (chis,chead,36,0,360,31,1,30);
-		AddHistogram(fFdcs_vs_q[i],"CS");
+			  sprintf(chis,"Pxy_recoil%1d%1d",i,j); sprintf(chead,"Transverse recoil momenta streu %1d en2 %1d",i,j);
+	   	     	  fPxy_recoil[i][j] = fFunction->MakeH2I (chis,chead,125,-2.49,2.50,125,-2.49,2.50, cdir);
+		}
+		sprintf(chis,"Fdcs_vs_q%1d",i); sprintf(chead,"Fdcs vs q %1d",i);
+		fFdcs_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, "CS");
 
-		sprintf(chis,"Perp_vs_q%1d",i);
-		sprintf(chead,"Perp vs q %1d",i);
-		fPerp_vs_q[i] = new TH2I (chis,chead,36,0,360,31,1,30);
-		AddHistogram(fPerp_vs_q[i],"CS");
+		sprintf(chis,"Perp_vs_q%1d",i); sprintf(chead,"Perp vs q %1d",i);
+		fPerp_vs_q[i] = fFunction->MakeH2I (chis,chead,36,0,360,31,1,30, "CS");
 	}     
-      AddHistogram(fKarte);
-      AddHistogram(fPxy_estreu);
-      AddHistogram(fPhi_k);
-      AddHistogram(fPzr_estreu);
-      AddHistogram(fPzr_overl);
-      AddHistogram(fPzr_en);
-      AddHistogram(fDx_dt);
-      AddHistogram(fKk);
-    }
-  else
-    {
-
-//      fFdcs    =(TH1I*)GetHistogram("Fdcs");
-//      fPerp    =(TH1I*)GetHistogram("Perp");
-      fKarte   =(TH2I*)GetHistogram("Karte");
-      fPxy_estreu =(TH2I*)GetHistogram("Pxy_estreu");
-      fPzr_estreu =(TH2I*)GetHistogram("Pzr_estreu");
-      fPhi_k =(TH1I*)GetHistogram("Phi_k");
-      fPzr_overl =(TH2I*)GetHistogram("Pzr_overl");
-      fPzr_en =(TH2I*)GetHistogram("Pzr_en"); 
-      fDx_dt =(TH2I*)GetHistogram("Dx_dt");
-      fKk =(TH1I*)GetHistogram("Kk");
-      
-      for(i = 0; i<5; i++)
-      {
-	  for(j =0;j<5;j++)
-	  {
-	      sprintf(chis,"CS/%d/%d/Fdcs%1d%1d",i,j,i,j);
-	      fFdcs[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/Perp%1d%1d",i,j,i,j);
-	      fPerp[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/3dplot%1d%1d",i,j,i,j);
-	      f3dplot[i][j] = (TH2I*)GetHistogram(chis);
-
-	      sprintf(chis,"CS/%d/%d/Fdcs_ion%1d%1d",i,j,i,j);
-	      fFdcs_ion[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/Perp_ion%1d%1d",i,j,i,j);
-	      fPerp_ion[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/3dplot_ion%1d%1d",i,j,i,j);
-	      f3dplot_ion[i][j] = (TH2I*)GetHistogram(chis);
-
-	      sprintf(chis,"CS/%d/%d/Qmag%1d%1d",i,j,i,j);
-	      fQmag[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/Qtheta%1d%1d",i,j,i,j);
-	      fQtheta[i][j] = (TH1I*)GetHistogram(chis);
-	      sprintf(chis,"CS/%d/%d/Pxy_recoil%1d%1d",i,j,i,j);
-	      fPxy_recoil[i][j] = (TH2I*)GetHistogram(chis);
-	  }
-	  sprintf(chis,"CS/Fdcs_vs_q%1d",i);
-	  fFdcs_vs_q[i] = (TH2I*)GetHistogram(chis);
-	  sprintf(chis,"CS/Perp_vs_q%1d",i);
-	  fPerp_vs_q[i] = (TH2I*)GetHistogram(chis);
-      }
-  }
 
   // Creation of conditions (check if restored from auto save file):
   if(GetAnalysisCondition("c_kk")==0)
