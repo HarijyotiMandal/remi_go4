@@ -39,6 +39,8 @@ class UserFunction {
 
 	TGo4CondArray* MakeIncWinCondArray(const char* name, Int_t elements, Double_t* values, const char* folder, const char* histo_name);
 
+	TGo4CondArray* MakePolyCondArray(const char* name, Int_t elements, TCutG* cut, const char* folder, const char* histo_name);
+
 	void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 
         float AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc);
@@ -77,6 +79,8 @@ class UserFunction {
 
 
 	private:
+
+	TString MakeName(const char* name, const char* folder);
 
 	};
 #endif

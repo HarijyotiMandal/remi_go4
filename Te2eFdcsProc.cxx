@@ -120,96 +120,32 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fPzr_en = fFunction->MakeH2I ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
 	fDx_dt = fFunction->MakeH2I ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs");
 	fKk = fFunction->MakeH1I ("Kk","|q|",100,0,2, "Fdcs");
+	fScat = fFunction->MakeH1I ("Scat", "Scattering angle", 90, 0, 90, "Fdcs");
+	fEn_e[0] = fFunction->MakeH1I ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
+	fEn_e[1] = fFunction->MakeH1I ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
 
 
   // ---------------------- //
   // Creation of conditions //
   // ---------------------- //
   
-  if(GetAnalysisCondition("c_kk")==0)
-    {
-	        fconar_kk = new TGo4CondArray("c_kk",5,kWINDOW);
-		fconar_kk->SetValues(0,2);
-		(fconar_kk->At(0))->SetValues(0.2,0.6);
-		(fconar_kk->At(1))->SetValues(0.55,0.85);
-		(fconar_kk->At(2))->SetValues(0.85,1.15);
-		(fconar_kk->At(3))->SetValues(1.15,1.45);
-		(fconar_kk->At(4))->SetValues(1.50,1.75);
-		AddAnalysisCondition(fconar_kk);
+        // Condition array for second electron energy
+        Double_t en2values[6]={0., 2.5, 7.5, 12.5, 17.5, 22.5}; // array of boundary values for condition array. Note that the array has to have one element more than there are conditions in the array
+        fconar_kk = fFunction->MakeIncWinCondArray("c_en_e2", 5, en2values, "Fdcs", "En_e2");
 
-	        fconar_en_e2 = new TGo4CondArray("c_en_e2",5,kWINDOW);
-		fconar_en_e2->SetValues(0,35);
-		(fconar_en_e2->At(0))->SetValues(0,5);
-		(fconar_en_e2->At(1))->SetValues(2.5,7.5);
-		(fconar_en_e2->At(2))->SetValues(7.5,12.5);
-		(fconar_en_e2->At(3))->SetValues(12.5,17.5);
-		(fconar_en_e2->At(4))->SetValues(17.5,22.5);
-		AddAnalysisCondition(fconar_en_e2);
+        // Condition array for momentum transfer
+        Double_t kkvalues[6]={.2, .55, .85, 1.15, 1.5, 1.75}; 
+        fconar_en_e2 = fFunction->MakeIncWinCondArray("c_kk", 5, kkvalues, "Fdcs", "Kk");
 
-		fconar_th_e1 = new TGo4CondArray("c_th_e1",5,kWINDOW);
-		fconar_th_e1->SetValues(2,30);
-		(fconar_th_e1->At(0))->SetValues(4,6);
-		(fconar_th_e1->At(1))->SetValues(9,11);
-		(fconar_th_e1->At(2))->SetValues(13.5,16.5);
-		(fconar_th_e1->At(3))->SetValues(18,22);
-		(fconar_th_e1->At(4))->SetValues(23,27);
-		AddAnalysisCondition(fconar_th_e1);
-
-		//Set Polygon to initial values
-		Double_t xvalues[5]={-2,-2,4,4,-2};
-		Double_t yvalues[5]={0,3,3,0,0};
-
-		TCutG* mycut= new TCutG("initialcut",5,xvalues,yvalues);
-
-		fcon_polycut1= new TGo4PolyCond("c_polycut1");
-		fcon_polycut1->SetValues(mycut); // copies mycat into fcon_polyar
-		fcon_polycut1->Enable();        
- 
-		fcon_polycut2= new TGo4PolyCond("c_polycut2");
-		fcon_polycut2->SetValues(mycut); // copies mycat into fcon_polyar
-		fcon_polycut2->Enable();        
-
-
-		AddAnalysisCondition(fcon_polycut1);
-		AddAnalysisCondition(fcon_polycut2);
-
-
-
-    		delete mycut; // mycat has been copied into the conditions
-
-
-
-      cout << "**** Te2eProc: Created conditions" << endl;
-    }
-  else // got them from autosave file, restore pointers
-    {
-         	fconar_kk = (TGo4CondArray*) GetAnalysisCondition("c_kk");
-		fconar_kk->ResetCounts();
-
-         	fconar_en_e2 = (TGo4CondArray*) GetAnalysisCondition("c_en_e2");
-		fconar_en_e2->ResetCounts();
-
-		fconar_th_e1 = (TGo4CondArray*) GetAnalysisCondition("c_th_e1");
-		fconar_th_e1->ResetCounts();
-
-		fcon_polycut1=  (TGo4PolyCond*) GetAnalysisCondition("c_polycut1");
-		fcon_polycut1->ResetCounts();
-
-		fcon_polycut2=  (TGo4PolyCond*) GetAnalysisCondition("c_polycut2");
-		fcon_polycut2->ResetCounts();
-
-
-      cout << "**** Te2eProc: Restored conditions from autosave" << endl;
-    }
-
-  // connect histograms to conditions. will be drawn when condition is edited.
-
-	fcon_polycut1->SetHistogram("Pzr_e1");
-	fcon_polycut2->SetHistogram("Pzr_e2");
-
-	fconar_kk->Enable();
-	fconar_en_e2->Enable();
-	fconar_th_e1->Enable();
+        // Condition array for momentum transfer
+        Double_t scatvalues[6]={.2, .55, .85, 1.15, 1.5, 1.75}; 
+        fconar_th_e1 = fFunction->MakeIncWinCondArray("c_th_e1", 5, scatvalues, "Fdcs", "Scat");
+        
+        
+	Double_t xvalues[5]={-2,-2,4,4,-2};
+	Double_t yvalues[5]={0,3,3,0,0};
+        TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
+	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 3, cut, "Fdcs", "Pzr_overl");
 
 
 }
@@ -302,8 +238,9 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		fPhi_k->Fill(fabs(phi_k));
 		fKk->Fill(kk);
 	// and only when there no other measurement...
- 		if((fcon_polycut1->Test(Pz_e[1],Pr_e[1]))
-		   && (fcon_polycut2->Test(Pz_e[1],Pr_e[1])))
+		if(1)
+// 		if((fcon_polycut1->Test(Pz_e[1],Pr_e[1]))
+//		   && (fcon_polycut2->Test(Pz_e[1],Pr_e[1])))
 //   		if(fcon_polycut1->Test(p_temp2,p_temp1)
 //   		   && (fcon_polycut2->Test(p_temp2,p_temp1)))
 		    {	

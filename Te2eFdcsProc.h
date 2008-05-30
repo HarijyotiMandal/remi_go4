@@ -44,6 +44,8 @@ public:
       TH2I             *fPzr_en;
       TH2I             *fDx_dt;
       TH1I             *fKk;
+      TH1I             *fScat;
+      TH1I             *fEn_e[2];
       TH2I             *f3dplot[5][5];
       TH2I             *f3dplot_ion[5][5];
       TH1I             *fQmag[5][5];
@@ -56,8 +58,7 @@ public:
       TGo4CondArray    *fconar_kk;
       TGo4CondArray    *fconar_en_e2;
       TGo4CondArray    *fconar_th_e1;
-      TGo4PolyCond     *fcon_polycut1;
-      TGo4PolyCond     *fcon_polycut2;
+      TGo4CondArray    *fconar_polycut;
 
       Te2eParameter *fParafdcs;
 
