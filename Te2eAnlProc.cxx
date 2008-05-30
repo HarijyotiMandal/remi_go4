@@ -396,7 +396,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	fQ_value->Fill(p_sum,pz_r);
 	fE_sum->Fill(en_e[0]+en_e[1]);
 
-
+  //----------------------------//
+  // Write data to output event //
+  //----------------------------//
 	for(i=0;i<3;i++)
 	{
 	    poutevt->fiFlage[i]=flag_e[i];
@@ -414,12 +416,11 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	else  
 		poutevt->SetValid(kFALSE);
 
-  }
-  } //  if (poutevt->IsValid())
-} // BuildCalEvent
+  } // triple coincidences
+  } //  if (inputevt->IsValid())
+} // Anl Event Processor
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
 
-//----------------------------END OF GO4 SOURCE FILE ---------------------
 

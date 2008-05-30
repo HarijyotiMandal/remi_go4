@@ -173,7 +173,6 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
      Float_t t_help;
 // Electron variables
   Float_t flag_pe[3], Pz_e[3], Pr_e[3], Px_e[3], Py_e[3], en_e[3], theta_e[3];
-  Float_t X_e[3], Y_e[3], T_e[3];
 
 
 // Ion variables
@@ -191,11 +190,8 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
   		Px_e[i]=fInput->fiPxe[i];  
   		Py_e[i]=fInput->fiPye[i];
 	  	Pz_e[i]=fInput->fiPze[i];
-		X_e[i]=fInput->fiX[i];
-		Y_e[i]=fInput->fiY[i];
-		T_e[i]=fInput->fiT[i];
 		Pr_e[i]=sqrt(pow(Px_e[i],2)+pow(Py_e[i],2));
-		en_e[i]=(pow(Pr_e[i],2)+pow(Pz_e[i],2))*13.61;
+		en_e[i]=fInput->fiEne[i];;
   	}
 	flag_pr=fInput->fiFlagr;  
 	Px_r=fInput->fiPxr;  
@@ -296,7 +292,6 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 					// different representation...   	theta_e[1] = atan(Px_e[1]/Pz_e[1])*180/3.14+180;
 					theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
 					fFdcs[k][l]->Fill(theta_e[1],nf);		
-					if (k==2 && l==2 && theta_e[1] < 120) fDx_dt->Fill(2*(T_e[1]-T_e[0]),X_e[1]-X_e[0]);
 				    }			
 				    // FDCS in perp plane
 				    fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);		
