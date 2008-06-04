@@ -45,7 +45,6 @@ public:
   Float_t xo; // X position for rotation point
   Float_t yo; // Y position for rotation point
   Float_t to; // Origin for time of flight
-  Bool_t useTAC; // Was the TAC used for the Time of Flight instead of the TDC?
 
 ClassDef(Te2eWaSParameter,1)
 };
