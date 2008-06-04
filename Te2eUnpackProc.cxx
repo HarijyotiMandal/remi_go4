@@ -53,6 +53,7 @@
 #include "Te2eRecoDParameter.h"
 #include "Te2eRecoRParameter.h"
 #include "Te2eWaSParameter.h"
+#include "Te2eTaCParameter.h"
 #include "Te2eUnpackEvent.h"
 
 #include "reconstruct.h"
@@ -96,6 +97,12 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->yo=-20;
       fParame->phi=0;
       fParame->to=144.26;
+      
+      fParamt = new Te2eTaCParameter("Par tac");
+      AddParameter(fParamt);
+      fParamt->useTAC=0;
+      fParamt->offTAC=0;
+      fParamt->scaleTAC=0;
 
       fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
@@ -121,6 +128,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
   else // got them from autosave file, restore pointers
     {
       fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
+      fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
       fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
       fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
@@ -206,6 +214,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fAdc[1] = fFunction->MakeH1I ("ADC2","Strip",1000,1,5000,"raw/ADC");
 	fAdc[2] = fFunction->MakeH1I ("ADC3","Maeander",1000,1,5000,"raw/ADC");
 	fPatr = fFunction->MakeH1I ("pat_r","recoil pattern",8,1,8,"raw/ADC");
+        fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
 
 	// Histograms for the recoil ion
 	fXYr = fFunction->MakeH2I ("XYr","recoil ion position",500,1,1000,500,1,1000, "Unpack/recoil");
@@ -328,7 +337,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Int_t adc[3];
   Bool_t flag_r=kFALSE, b_tr=kFALSE;
   Int_t pat_r=0;
-  Float_t q[3],qsum,xr,yr,tr;
+  Float_t q[3],qsum,xr,yr,tr,tactr,rnd;
 
   Int_t miss_u[3], miss_v[3], miss_w[3];
 
@@ -755,6 +764,11 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // 	{
 	    	tr = (tdc[8][0]-tdc[0][last_pulser_hit])*0.025-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
 		fTr->Fill(tr);
+                tactr=Tofe[0]+adc[3]*(fParamt->scaleTAC)+(fParamt->offTAC);
+                fTr_TAC->Fill(tactr,tr);
+                rnd = ((Float_t)gRandom->Rndm())*10000;		
+                fTr_TAC->Fill(rnd,rnd);	
+                if((fParamt->useTAC)=1) tr=tactr;      // use TAC for ion TOF
 		b_tr=fcon_tr->Test(tr);
 // 	}
 
