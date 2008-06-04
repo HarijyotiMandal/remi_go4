@@ -1,3 +1,4 @@
+#include <math.h>
 #include "TROOT.h"
 #define numchan 6   // number of channels
 #define numhit 3   // number of hits
