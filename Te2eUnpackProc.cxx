@@ -764,11 +764,14 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // 	{
 	    	tr = (tdc[8][0]-tdc[0][last_pulser_hit])*0.025-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
 		fTr->Fill(tr);
-                tactr=Tofe[0]+adc[3]*(fParamt->scaleTAC)+(fParamt->offTAC);
-                fTr_TAC->Fill(tactr,tr);
-                rnd = ((Float_t)gRandom->Rndm())*10000;		
-                fTr_TAC->Fill(rnd,rnd);	
-                if((fParamt->useTAC)=1) tr=tactr;      // use TAC for ion TOF
+		if((fParamt->useTAC)=1)
+		{
+                	tactr=Tofe[0]+adc[3]*(fParamt->scaleTAC)+(fParamt->offTAC);
+                	fTr_TAC->Fill(tactr,tr);
+                	rnd = ((Float_t)gRandom->Rndm())*10000;		
+                	fTr_TAC->Fill(rnd,rnd);	
+                	tr=tactr;      // use TAC for ion TOF
+                }
 		b_tr=fcon_tr->Test(tr);
 // 	}
 
