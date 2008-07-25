@@ -104,18 +104,16 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamt->offTAC=0;
       fParamt->scaleTAC=0;
 
-      fParamr = new Te2eWaSParameter("Par rec");
+      fParamr = new Te2eDelaylineParameter("Par rec");
       AddParameter(fParamr);
-      fParamr->scalex=2800;
-      fParamr->scaley=2800;
-      fParamr->shiftx=-100;
-      fParamr->shifty=-300;
-      fParamr->xo=580;
-      fParamr->yo=450;
+      fParame->scaleU=1.00;
+      fParame->scaleV=0.97;
+      fParame->scaleW=0.95;
+      fParame->shiftW=-280;
+      fParame->distancemax=50;
+      fParame->xo[0]=-150;
+      fParame->yo[0]=-20;
       fParamr->phi=-150;
-      fParamr->ADCscale[0]=1.3; 
-      fParamr->ADCscale[1]=0.9; 
-      fParamr->ADCscale[2]=2.3;
 
       fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
       AddParameter(fParamDuerr);
@@ -129,7 +127,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
     {
       fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
       fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
-      fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
+      fParamr=(Te2eDelaylineParameter *)GetParameter("Par rec");
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
       fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
       cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
@@ -142,6 +140,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // -----------------------------------------------------------------//
 // Creation of histograms (check if restored from auto save file):  //
 // -----------------------------------------------------------------//
+
+// ---- histograms for the electrons ----- //
 
 	for(j = 0; j<3; j++)  // loop through all electron hits
 	{
@@ -188,26 +188,28 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fVw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
 	}
 
-	// Histograms with additional raw data for electrons
-	fU = fFunction->MakeH1I ("U","U - Layer",600,-6000,6000, "Unpack/check");
-	fV = fFunction->MakeH1I ("V","V - Layer",600,-6000,6000, "Unpack/check");
-	fW = fFunction->MakeH1I ("W","W - Layer",600,-6000,6000, "Unpack/check");
-
-	// Histograms to check behaviour of the delay line anode
-	fYuv_yuw = fFunction->MakeH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
-	fXuv_xvw = fFunction->MakeH2I ("Xuv_Xvw","x(uv) - x(vw) vs x(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
-	fYuv_yvw = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/check");
-	fYuw_yvw = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000, "Unpack/check");
+        // histograms for center checking and angular distribution of electrons
 	fXy[0] = fFunction->MakeH2I ("xy_e1","checking center, radius condition applies",300,-299,300,300,-299,300, "Unpack/e1");
 	fXy[1] = fFunction->MakeH2I ("xy_e2","checking center, radius condition applies",300,-299,300,300,-299,300, "Unpack/e2");
 	fPhixy_e[0] = fFunction->MakeH1I ("Phixy_e1","Azimuthal angle 1, radius condition applies",180,1,360, "Unpack/e1");
 	fPhixy_e[1] = fFunction->MakeH1I ("Phixy_e2","Azimuthal angle 2, radius condition applies",180,1,360, "Unpack/e2");
-	fDuDt = fFunction->MakeH2I ("DuDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
-	fDvDt = fFunction->MakeH2I ("DvDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
-	fDwDt = fFunction->MakeH2I ("DwDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/check");
-	fUTusum = fFunction->MakeH2I ("UTusum","Time sum vs. Koord  U-Layer",300,-6000,6000,500,5000,20000, "Unpack/check");
-	fVTvsum = fFunction->MakeH2I ("VTvsum","Time sum vs. Koord  V-Layer",300,-6000,6000,500,5000,20000, "Unpack/check");
-	fWTwsum = fFunction->MakeH2I ("WTwsum","Time sum vs. Koord  W-Layer",600,-6000,6000,500,5000,20000, "Unpack/check");
+	
+	// Histograms with additional raw data for electrons
+	fU = fFunction->MakeH1I ("U","U - Layer",600,-6000,6000, "Unpack/e_check");
+	fV = fFunction->MakeH1I ("V","V - Layer",600,-6000,6000, "Unpack/e_check");
+	fW = fFunction->MakeH1I ("W","W - Layer",600,-6000,6000, "Unpack/e_check");
+
+	// Histograms to check behaviour of the delay line anode for electrons
+	fYuv_yuw = fFunction->MakeH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/e_check");
+	fXuv_xvw = fFunction->MakeH2I ("Xuv_Xvw","x(uv) - x(vw) vs x(uv)",100,-500,500,250,-5000,5000, "Unpack/e_check");
+	fYuv_yvw = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/e_check");
+	fYuw_yvw = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000, "Unpack/e_check");
+	fDuDt = fFunction->MakeH2I ("DuDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
+	fDvDt = fFunction->MakeH2I ("DvDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
+	fDwDt = fFunction->MakeH2I ("DwDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
+	fUTusum = fFunction->MakeH2I ("UTusum","Time sum vs. Koord  U-Layer",300,-6000,6000,500,5000,20000, "Unpack/e_check");
+	fVTvsum = fFunction->MakeH2I ("VTvsum","Time sum vs. Koord  V-Layer",300,-6000,6000,500,5000,20000, "Unpack/e_check");
+	fWTwsum = fFunction->MakeH2I ("WTwsum","Time sum vs. Koord  W-Layer",600,-6000,6000,500,5000,20000, "Unpack/e_check");
 
 	// Histograms related to the ADC
 	fAdc[0] = fFunction->MakeH1I ("ADC1","Wedge",1000,1,5000,"raw/ADC");
@@ -216,7 +218,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fPatr = fFunction->MakeH1I ("pat_r","recoil pattern",8,1,8,"raw/ADC");
         fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
 
-	// Histograms for the recoil ion
+//---- Histograms for the recoil ion ----//
+
 	fXYr = fFunction->MakeH2I ("XYr","recoil ion position",500,1,1000,500,1,1000, "Unpack/recoil");
 	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","recoil ion position",500,1,1000,500,1,1000, "Unpack/recoil");
 	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack/recoil");
@@ -226,6 +229,27 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fTe1Tr_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/recoil");
 	fTe1Tr_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/recoil");
 
+	// Histograms with additional raw data for ions (Hex Anode)
+	sprintf(cdir, "Unpack/recoil/abc");
+	fA = fFunction->MakeH1I ("A","A - Layer",600,-6000,6000, cdir);
+	fB = fFunction->MakeH1I ("B","B - Layer",600,-6000,6000, cdir);
+	fC = fFunction->MakeH1I ("C","C - Layer",600,-6000,6000, cdir);
+
+    	// histograms containing delay-line time sums for ions
+	fTasum = fFunction->MakeH1F ("ta_sum","Time Sum Layer A",10000,1,20000, cdir);
+	sprintf(chis,"tb_sum",j+1); sprintf(chead,"TV_SUM Hit %1d",j+1);
+	fTbsum = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
+	sprintf(chis,"tc_sum",j+1); sprintf(chead,"TW_SUM Hit %1d",j+1);
+	fTcsum = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
+
+	// histograms containing xy-pictures generated from either two layers for ions
+	sprintf(chis,"uv%1d",j+1); sprintf(chead,"electron position uv-layer %1d",j+1);
+	fUv[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+	sprintf(chis,"uw%1d",j+1); sprintf(chead,"electron position uw-layer %1d",j+1);
+	fUw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+	sprintf(chis,"vw%1d",j+1); sprintf(chead,"electron position vw-layer %1d",j+1);
+	fVw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+	
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
 	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
