@@ -1,0 +1,56 @@
+//---------------------------------------------------------------
+//        Go4 Release Package v2.8-0 (build 20800) 
+//                      23-Sep-2004
+//---------------------------------------------------------------
+//	 The GSI Online Offline Object Oriented (Go4) Project
+//	 Experiment Data Processing at DVEE department, GSI
+//---------------------------------------------------------------
+//
+//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
+//                    Planckstr. 1, 64291 Darmstadt, Germany
+//Contact:            http://go4.gsi.de
+//----------------------------------------------------------------
+//This software can be used under the license agreements as stated
+//in Go4License.txt file which is part of the distribution.
+//----------------------------------------------------------------
+
+// Parameter class for TOF measured with TAC
+
+#ifndef SPARTAC_H
+#define SPARTAC_H
+
+#include "TGo4Parameter.h"
+
+#define __ARRAYSIZE__ 100
+#define __MEVX__ 5
+#define __MEVY__ 10
+
+#include "Go4StatusBase/TGo4Parameter.h"
+
+class Te2eTaCParameter : public TGo4Parameter {
+
+public:
+           Te2eTaCParameter();  
+           Te2eTaCParameter(const char* name); 
+  virtual ~Te2eTaCParameter();
+  Int_t PrintParameter(Text_t * n, Int_t);
+  Bool_t UpdateFrom(TGo4Parameter *);
+
+  Bool_t useTAC; // Was the TAC used for the Time of Flight instead of the TDC?
+  Float_t offTAC; // TAC delay offset
+  Float_t scaleTAC; // ADC to time scale factor
+
+ClassDef(Te2eTaCParameter,1)
+};
+
+
+#endif //SPAR_H
+
+
+
+
+
+
+//----------------------------END OF GO4 SOURCE FILE ---------------------
+
+

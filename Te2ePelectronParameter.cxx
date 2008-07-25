@@ -1,0 +1,119 @@
+//---------------------------------------------------------------
+//        Go4 Release Package v2.8-0 (build 20800) 
+//                      23-Sep-2004
+//---------------------------------------------------------------
+//	 The GSI Online Offline Object Oriented (Go4) Project
+//	 Experiment Data Processing at DVEE department, GSI
+//---------------------------------------------------------------
+//
+//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
+//                    Planckstr. 1, 64291 Darmstadt, Germany
+//Contact:            http://go4.gsi.de
+//----------------------------------------------------------------
+//This software can be used under the license agreements as stated
+//in Go4License.txt file which is part of the distribution.
+//----------------------------------------------------------------
+#include "Te2ePelectronParameter.h"
+
+#include "Riostream.h"
+
+// Delayline parameter class
+//***********************************************************
+Te2ePelectronParameter::Te2ePelectronParameter() 
+: TGo4Parameter("e2ePelectronParameter")
+{ 
+  cyclotron = 30;
+  scalePx=1;
+  scalePy=1;
+  scalePz=1;
+  scaleT=1;
+  cutradius=780;
+  DET_MM2PIXEL=1;
+  U=20;
+  ACCEL=.11;
+  DRIFT=.22;
+  useNewton=kFALSE;
+  NewtonPo=1.2;
+  NewtonEpsilon=1e-4;
+  NewtonMaxI=20;
+}
+//***********************************************************
+Te2ePelectronParameter::Te2ePelectronParameter(const char* name) 
+: TGo4Parameter(name)
+{ 
+  cyclotron = 30;
+  scalePx=1;
+  scalePy=1;
+  scalePz=1;
+  scaleT=1;
+  cutradius=780;
+  DET_MM2PIXEL=1;
+  U=20;
+  ACCEL=.11;
+  DRIFT=.22;
+  useNewton=kFALSE;
+  NewtonPo=1.2;
+  NewtonEpsilon=1e-4;
+  NewtonMaxI=20;
+}
+//***********************************************************
+Te2ePelectronParameter::~Te2ePelectronParameter() 
+{ 
+}
+//***********************************************************
+
+//-----------------------------------------------------------
+Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
+{
+  cout << "Parameter " << GetName()<<":" <<endl; 
+  cout << " cyclotron="<<cyclotron<<endl;
+  cout << " scalePx="<<scalePx<< endl;
+  cout << " scalePy="<<scalePy<< endl;
+  cout << " scalePz="<<scalePz<<endl;
+  cout << " scaleT="<<scaleT<<endl;
+  cout << " cutradius="<<cutradius<<endl;
+  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
+  cout << " U="<<U<<endl;
+  cout << " ACCEL="<<ACCEL<<endl;
+  cout << " DRIFT="<<DRIFT<<endl;
+  cout << " useNewton="<<useNewton<<endl;
+  cout << " NewtonPo="<<NewtonPo<<endl;
+  cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
+  cout << " NewtonMaxI="<<NewtonMaxI<<endl;
+  return 0;
+}
+//-----------------------------------------------------------
+Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
+{
+  if(pp->InheritsFrom("Te2ePelectronParameter"))
+  {
+      Te2ePelectronParameter * from;
+      from = (Te2ePelectronParameter *) pp;
+      cout << "**** Te2ePelectronParameter " << GetName() << " updated from auto save file" << endl;
+      scalePx=from->scalePx;
+      scalePy=from->scalePy;
+      scalePz=from->scalePz;
+      scaleT=from->scaleT;
+      cutradius=from->cutradius;
+      cyclotron=from->cyclotron;
+      DET_MM2PIXEL=from->DET_MM2PIXEL;
+      U=from->U;
+      ACCEL=from->ACCEL;
+      DRIFT=from->DRIFT;
+      useNewton=from->useNewton;
+      NewtonPo=from->NewtonPo;
+      NewtonEpsilon=from->NewtonEpsilon;
+      NewtonMaxI=from->NewtonMaxI;
+  }
+  else
+      cout << "Wrong parameter object: " << pp->ClassName() << endl;
+  return kTRUE;
+}
+
+ClassImp(Te2ePelectronParameter)
+
+
+
+//----------------------------END OF GO4 SOURCE FILE ---------------------
+
+
