@@ -46,7 +46,7 @@ void Te2eHistExport::ExportAscii(TH1* hist, TString folder) // Exports Histogram
     {
         for (i=1; i<=hist->GetNbinsX(); i++)
         {
-            file_out << hist->GetBinCenter(i) << "\t" << hist->GetBinWidth(i) << hist->GetBinContent(i) << "\t" << hist->GetBinError(i) << endl;
+            file_out << hist->GetBinCenter(i) << "\t" << hist->GetBinWidth(i) << "\t" << hist->GetBinContent(i) << "\t" << hist->GetBinError(i) << endl;
         }
     }
     file_out.close();
