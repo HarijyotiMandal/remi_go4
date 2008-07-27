@@ -21,23 +21,6 @@ UserFunction::~UserFunction()
 		cout << "deleting UserFunction Member" << endl;
 	}
 
-// Initialize Histogram save-file
-TString UserFunction::InitHistograms(TString name)
-{
-	TString filename=name + "hist.dat";
-	ofstream file_out(filename);
-	file_out.close();
-	return filename;
-}
-
-// Save Histogram name to save-file
-void UserFunction::SaveHistogram(TString filename, TString histname)
-{
-	ofstream file_out (filename, ios::app);
-	file_out << histname << endl;
-	file_out.close();
-}
-
 // Functions to make 1-dimensional histograms
 TH1I* UserFunction::MakeH1I( const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
 {
@@ -50,7 +33,6 @@ TH1I* UserFunction::MakeH1I( const char* name, const char* title, Int_t nbinsx, 
 	return histo;
 }
 
-
 TH1F* UserFunction::MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
 {
 	TString fullname = MakeName(name, folder);
@@ -61,31 +43,6 @@ TH1F* UserFunction::MakeH1F(const char* name, const char* title, Int_t nbinsx, D
 	TGo4Analysis::Instance()->AddHistogram(histo, folder);
 	return histo;
 }
-
-TH1F* UserFunction::MakeH1F2(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString savefile)
-{
-	TString fullname = MakeName(name, folder);
-	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	SaveHistogram(savefile, fullname);
-	if (histo) return histo;
-	if (title!=0) histo = new TH1F(name, title, nbinsx, xlow, xup);
-	else histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
-TH1F* UserFunction::MakeH1F3(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, vector<TString> SavedHistograms, TString folder)
-{
-	TString fullname = MakeName(name, folder);
-	SavedHistograms.push_back(fullname);
-	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH1F(name, title, nbinsx, xlow, xup);
-	else histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
 
 // Functions to make 2-dimensional histograms
 TH2I* UserFunction::MakeH2I(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,

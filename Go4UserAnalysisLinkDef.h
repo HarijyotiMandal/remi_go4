@@ -28,7 +28,8 @@
 #pragma link C++ class Te2eAnlProc+;
 #pragma link C++ class Te2eAnlFact+;
 #pragma link C++ class UserFunction+;
-#pragma link C++ class HistExport+;
+#pragma link C++ class Te2eHistExport+;
+#pragma link C++ class Te2eHistExportParameter+;
 #pragma link C++ class Te2eFdcsEvent+;
 #pragma link C++ class Te2eFdcsProc+;
 #pragma link C++ class Te2eFdcsFact+;

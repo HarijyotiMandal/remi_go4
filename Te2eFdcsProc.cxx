@@ -34,7 +34,6 @@
 
 #include "math.h"
 #include "UserFunction.h"
-#include "HistExport.h"
 //***********************************************************
 // this one is used in Te2eFdcsFact
 Te2eFdcsProc::Te2eFdcsProc(const char* name)
@@ -168,8 +167,6 @@ Te2eFdcsProc::Te2eFdcsProc()
 //***********************************************************
 Te2eFdcsProc::~Te2eFdcsProc() 
 {
-   fExport->ExportAscii(fKk, "kk.dat");
-    
 }
 //***********************************************************
 

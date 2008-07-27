@@ -19,7 +19,6 @@
 #include "TGo4EventProcessor.h"
 
 #include "UserFunction.h"
-#include "HistExport.h"
 
 class Te2eAnlEvent;
 class Te2eFdcsEvent;
@@ -67,7 +66,6 @@ public:
       Te2eFdcsParameter *fParafdcs;
 
       UserFunction *fFunction;
-      HistExport   *fExport;
 
       Int_t	angles, energies;
 

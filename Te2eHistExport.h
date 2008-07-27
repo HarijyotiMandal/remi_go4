@@ -1,5 +1,5 @@
-#ifndef __HistExport__
-#define __HistExport__
+#ifndef __Te2eHistExport__
+#define __Te2eHistExport__
 
 #include "Bytes.h"
 #include "Riostream.h"
@@ -16,11 +16,12 @@
 
 // Class definition to provide export functions for histograms
 
-class HistExport {
+class Te2eHistExport {
 	public:
-	HistExport();
-	~HistExport();
+	Te2eHistExport();
+	~Te2eHistExport();
 	void ExportAscii(TH1* hist, TString folder);
- 	void ExportStream(TH1* hist);
+ 	void ExportCout(TH1* hist);
+ 	void AllExport();
 	};
 #endif

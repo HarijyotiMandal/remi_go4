@@ -17,8 +17,6 @@
 #define Te2eUNPACKPROCESSOR_H
 
 #include "TGo4EventProcessor.h"
-#include "HistExport.h"
-#include <vector>
 
 class Te2eUnpackEvent;
 class Te2eParameter;
@@ -35,8 +33,6 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       Te2eUnpackProc(const char* name);
       virtual ~Te2eUnpackProc() ;
       void e2eUnpack(Te2eUnpackEvent* target);
-      TString    SaveFile;
-      vector<TString>  SavedHistograms;
  private:
 
       TH1I          *fRawTdc[16][3];
@@ -108,8 +104,6 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       static const Int_t    num_hit=10;
 
       UserFunction  	*fFunction;
-      HistExport    	*fExport;
-      TList		*fObjectList;
 
    ClassDef(Te2eUnpackProc,1)
 };

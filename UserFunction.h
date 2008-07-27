@@ -7,7 +7,6 @@
 #include <string>
 #include <fstream>
 #include "string.h"
-#include <vector>
 
 #include "TH1.h"
 #include "TH2.h"
@@ -25,12 +24,8 @@ class UserFunction {
 	UserFunction();
 	~UserFunction();
 	
-	TString InitHistograms(TString name="histograms"); 
-	void SaveHistogram(TString filename, TString histname);
 	TH1I* MakeH1I(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
 	TH1F* MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder);
-	TH1F* MakeH1F2(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder="", TString savefile="histograms.dat");
-	TH1F* MakeH1F3(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, vector<TString> SavedHistograms, TString folder="");
 	TH2I* MakeH2I(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup,
 				                           Int_t nbinsy, Double_t ylow, Double_t yup, const char* folder);
 	TH2F* MakeH2F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup,

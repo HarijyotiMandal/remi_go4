@@ -58,7 +58,6 @@
 
 #include "reconstruct.h"
 #include "UserFunction.h"
-#include "HistExport.h"
 
 //***********************************************************
 Te2eUnpackProc::Te2eUnpackProc() :
@@ -144,8 +143,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // Creation of histograms (check if restored from auto save file):  //
 // -----------------------------------------------------------------//
 
-	SaveFile=fFunction->InitHistograms("Unpack"); // Resets the Histogram Save-File for this step
-
 	for(j = 0; j<3; j++)  // loop through all electron hits
 	{
 		for(i =0;i<num_chan;i++) // loop through all TDC channels for raw histograms
@@ -176,9 +173,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
     	// histograms containing delay-line time sums
   	   	sprintf(chis,"tu_sum%1d",j+1); sprintf(chead,"TU_SUM Hit %1d",j+1);
-		fTusum[j] = fFunction->MakeH1F2 (chis,chead,10000,1,20000, cdir, SaveFile);
+		fTusum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"tv_sum%1d",j+1); sprintf(chead,"TV_SUM Hit %1d",j+1);
-		fTvsum[j] = fFunction->MakeH1F2 (chis,chead,10000,1,20000, cdir, SaveFile);
+		fTvsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"tw_sum%1d",j+1); sprintf(chead,"TW_SUM Hit %1d",j+1);
 		fTwsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 
@@ -304,12 +301,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // Class destructor. This is executed when the Analysis has stopped
 Te2eUnpackProc::~Te2eUnpackProc() 
 {
-	fObjectList = CreateNamesList()->GetFolderList();
-	TIter next(fObjectList);
-	while (TObject *obj = next())
-	{
-		cout << obj->GetName();
-	}
 }
 //***********************************************************
 

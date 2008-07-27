@@ -18,7 +18,7 @@
 
 #include "TGo4Analysis.h"
 #include "UserFunction.h"
-#include "HistExport.h"
+#include "Te2eHistExport.h"
 
 class TFile;
 class TH1D;
@@ -51,7 +51,7 @@ class Te2eAnalysis : public TGo4Analysis
       Int_t               fEvents;
       Int_t               fLastEvent;
       UserFunction	 *fFunction;
-      HistExport         *fExport;
+      Te2eHistExport     *fExport;
 
 ClassDef(Te2eAnalysis,1)
 };
