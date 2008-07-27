@@ -64,6 +64,8 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 // out2:  output file name of second analysis step (*.root)
   cout << "**** Te2eAnalysis: Create" << endl;
 
+// Build Histogram Export Object;
+  fExport = new Te2eHistExport();
 
 // the step definitions can be changed in the GUI
 // first step definitions:
@@ -230,7 +232,7 @@ Int_t Te2eAnalysis::UserPostLoop()
     }
 
 // Export Histograms
-    fExport->AllExport();
+    fExport->AutoExport();
 
 ////////////////////////////////////////////////
 // Uncomment this if you want to perform a fit

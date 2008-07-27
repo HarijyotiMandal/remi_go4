@@ -37,7 +37,7 @@ public:
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
-  Bool_t useExport; // Export Histograms at the end of analysis run
+  Bool_t useAutoExport; // Export Histograms at the end of analysis run
   TString SearchString; // Search string, * finds all histograms
   TString AsciiFolder; // Folder to store ASCII files
 

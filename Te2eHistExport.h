@@ -11,6 +11,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "Te2eHistExportParameter.h"
 
 //using namespace std;
 
@@ -22,6 +23,8 @@ class Te2eHistExport {
 	~Te2eHistExport();
 	void ExportAscii(TH1* hist, TString folder);
  	void ExportCout(TH1* hist);
- 	void AllExport();
+ 	void AutoExport();
+ 	private:
+ 	Te2eHistExportParameter *fParAutoExp;
 	};
 #endif

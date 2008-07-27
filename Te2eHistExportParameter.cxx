@@ -25,17 +25,17 @@
 Te2eHistExportParameter::Te2eHistExportParameter() 
 : TGo4Parameter("Te2eHistExportParameter")
 { 
-  useExport=kTRUE;
+  useAutoExport=kFALSE;
   SearchString="*";
-  AsciiFolder="hist";
+  AsciiFolder="hist/";
 }
 //***********************************************************
 Te2eHistExportParameter::Te2eHistExportParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  useExport=kTRUE;
+  useAutoExport=kFALSE;
   SearchString="*";
-  AsciiFolder="hist";
+  AsciiFolder="hist/";
 }
 //***********************************************************
 Te2eHistExportParameter::~Te2eHistExportParameter() 
@@ -47,7 +47,7 @@ Te2eHistExportParameter::~Te2eHistExportParameter()
 Int_t Te2eHistExportParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " useExport="<<useExport<<endl;
+  cout << " useAutoExport="<<useAutoExport<<endl;
   cout << " SearchString="<<SearchString<<endl;
   cout << " AsciiFolder="<<AsciiFolder<<endl;
   return 0;
@@ -60,7 +60,7 @@ Bool_t Te2eHistExportParameter::UpdateFrom(TGo4Parameter *pp)
       Te2eHistExportParameter * from;
       from = (Te2eHistExportParameter *) pp;
       cout << "**** Te2eHistExportParameter " << GetName() << " updated from auto save file" << endl;
-      useExport=from->useExport;
+      useAutoExport=from->useAutoExport;
       SearchString=from->SearchString;
       AsciiFolder=from->AsciiFolder;
   }

@@ -14,13 +14,26 @@
 #include "TGo4AnalysisObjectNames.h"
 
 Te2eHistExport::Te2eHistExport()
+{
+	// Check if HistExport Parameter exists or create new
+	
+	if (TGo4Analysis::Instance()->GetHistogram("Par Auto HistExport") == 0)
+	// create new Parameter
 	{
+		fParAutoExp = new Te2eHistExportParameter("Par Auto HistExport");
+		TGo4Analysis::Instance()->AddParameter(fParAutoExp);
 	}
+	else
+	// get from Autosave
+	{
+		fParAutoExp = (Te2eHistExportParameter *)TGo4Analysis::Instance()->GetParameter("Par Auto HistExport");
+	}
+}
 
 Te2eHistExport::~Te2eHistExport()
-	{
-		cout << "deleting Te2eHistExport Member" << endl;
-	}
+{
+	cout << "deleting Te2eHistExport Member" << endl;
+}
 
 void Te2eHistExport::ExportAscii(TH1* hist, TString folder) // Exports Histogram into ASCII file
 {
@@ -28,12 +41,12 @@ void Te2eHistExport::ExportAscii(TH1* hist, TString folder) // Exports Histogram
     TString filename = folder + hist->GetName() + ".dat";
     ofstream file_out(filename);
     file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
-    file_out << "# Bin\tContent\tError\n";
+    file_out << "# BinCenter\tBinWidth\tContent\tError\n";
     if (hist->GetDimension()==1)
     {
         for (i=1; i<=hist->GetNbinsX(); i++)
         {
-            file_out << hist->GetBinCenter(i) << "\t" << hist->GetBinContent(i) << "\t" << hist->GetBinError(i) << endl;
+            file_out << hist->GetBinCenter(i) << "\t" << hist->GetBinWidth(i) << hist->GetBinContent(i) << "\t" << hist->GetBinError(i) << endl;
         }
     }
     file_out.close();
@@ -52,18 +65,23 @@ void Te2eHistExport::ExportCout(TH1* hist)  // Exports Histogram to standard out
     }
 }
 
-void Te2eHistExport::AllExport()  // Export all histograms in the current scope
+void Te2eHistExport::AutoExport()  // Automatic Export of histograms in the current scope as configured by a parameter
 {
-	
-	cout << "***Te2eHistExport: Starting Histogram export routine\n";
-//	TList *fObjectList = (TGo4Analysis::Instance()->CreateNamesList())->GetFolderList();
-//	TIter next(fObjectList);
-//	while (TObject *obj = next())
-	Bool_t reset=kTRUE;
-	TObject *obj;
-	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject("*", "Histograms", reset) ) != 0 )
+	if (fParAutoExp->useAutoExport==kTRUE)
 	{
-		reset=kFALSE;
-		cout << obj->GetName()<<endl;
+		cout << "*** Te2eHistExport: Starting Histogram export routine\n";
+		Bool_t reset=kTRUE;
+		TObject *obj;
+		TH1* hist;
+		while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(fParAutoExp->SearchString, "Histograms", reset) ) != 0 )
+		{
+			reset=kFALSE;
+			if (obj->InheritsFrom("TH1")==kTRUE)
+			{
+				hist = TGo4Analysis::Instance()->GetHistogram(obj->GetName());
+				ExportAscii(hist, fParAutoExp->AsciiFolder);
+				cout << "*** Te2eHistExport: Exported " << obj->GetName()<<endl;
+			}
+		}
 	}
 }
