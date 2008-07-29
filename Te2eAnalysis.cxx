@@ -347,6 +347,13 @@ Int_t Te2eAnalysis::UserEventFunc()
    fLastEvent = count;
    return 0;
 }
+
+// Wrapper method for Export Histogram object
+Te2eHistExport* Te2eAnalysis::ExportHistograms()
+{
+	return fExport;
+}
+
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
 

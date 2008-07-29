@@ -21,8 +21,9 @@ class Te2eHistExport {
 	public:
 	Te2eHistExport();
 	~Te2eHistExport();
-	void ExportAscii(TH1* hist, TString folder);
- 	void ExportCout(TH1* hist);
+	Bool_t SingleExportAscii (TH1* hist, TString folder);
+ 	void SingleExportCout (TH1* hist);
+ 	void AsciiFiltered (TString search, TString folder);
  	void AutoExport();
  	private:
  	Te2eHistExportParameter *fParAutoExp;
