@@ -40,7 +40,8 @@ class Te2eAnalysis : public TGo4Analysis
       virtual Int_t UserPreLoop();
       virtual Int_t UserEventFunc();
       virtual Int_t UserPostLoop();
-	 	Te2eHistExport *ExportHistograms();
+	 	virtual Te2eHistExport *ExportHistograms();
+		virtual void Test();
    private:      
       TFile              *fUserFile;
       TGo4MbsEvent       *fMbsEvent;
