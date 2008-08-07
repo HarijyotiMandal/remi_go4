@@ -69,6 +69,9 @@ Te2eUnpackProc::Te2eUnpackProc() :
 Te2eUnpackProc::Te2eUnpackProc(const char* name) :
    TGo4EventProcessor(name)
 {
+	
+	TGo4Log::LogfileEnable(kTRUE);
+	
   cout << "**** Te2eUnpackProc: Create" << endl;
 
 
@@ -89,9 +92,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
     {// no auto save, create new
 	    
 // electron detector parameter
-//       fParame = new Te2eDelaylineParameter("Par elec");
-//       AddParameter(fParame);
-      fParame = (Te2eDelaylineParameter*)fFunction->MakeParameter("Par elec");
+      fParame = new Te2eDelaylineParameter("Par elec");
+      AddParameter(fParame);
       fParame->scaleU=1.00;
       fParame->scaleV=0.97;
       fParame->scaleW=0.95;
@@ -128,7 +130,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamt->offTAC=0;
       fParamt->scaleTAC=0;
 
-      fParamr = new Te2eDelaylineParameter("Par rec");
+      fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
       fParamr->scalex=2800;
       fParamr->scaley=2800;
@@ -142,7 +144,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamr->ADCscale[2]=2.3;
 #endif
 
-      cout << "**** Te2eUnpackProc: Created parameter" << endl;
+      cout << "**** Te2eUnpackProc: Created parameters" << endl;
 
     }
   else // got them from autosave file, restore pointers
@@ -178,6 +180,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 			fRawTdc[i][j] = fFunction->MakeH1I (chis,chead,1<<12,1,1<<21,cdir);
 		}
 	}
+	
+cout << "created raw data histograms";
 
 // ---- histograms for the electrons ----- //
 
@@ -308,9 +312,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
      fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
 #endif
 	
-	fTr1_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/recoil");
-	fTe1Tr1_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/recoil");
-	fTe1Tr1_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/recoil");
+	fTr1_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/coin");
+	fTe1Tr1_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/coin");
+	fTe1Tr1_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/coin");
 	
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
@@ -404,7 +408,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Bool_t b_te[NUM_ELEC]={kFALSE};
   Bool_t flag_uv[NUM_ELEC]={kFALSE}, flag_uw[NUM_ELEC]={kFALSE}, flag_vw[NUM_ELEC]={kFALSE}, flag_e[NUM_ELEC]={kFALSE};
   Float_t u[NUM_ELEC], v[NUM_ELEC], w[NUM_ELEC], xuv[NUM_ELEC], xuw[NUM_ELEC], xvw[NUM_ELEC], yuv[NUM_ELEC], yuw[NUM_ELEC], yvw[NUM_ELEC], xe[NUM_ELEC], ye[NUM_ELEC], Tofe[NUM_ELEC], rade[NUM_ELEC];
-  Int_t miss_u[3], miss_v[3], miss_w[3];
+  Int_t miss_u[NUM_ELEC], miss_v[NUM_ELEC], miss_w[NUM_ELEC];
   
   // ion variables
 #ifdef HEX_ION_DETECTOR
@@ -413,6 +417,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   Bool_t b_tasum[NUM_ION]={kFALSE}, b_tbsum[NUM_ION]={kFALSE}, b_tcsum[NUM_ION]={kFALSE};
   Bool_t flag_ab[NUM_ION]={kFALSE}, flag_ac[NUM_ION]={kFALSE}, flag_bc[NUM_ION]={kFALSE}, flag_r[NUM_ION]={kFALSE};
   Float_t a[NUM_ION], b[NUM_ION], c[NUM_ION], xab[NUM_ION], xac[NUM_ION], xbc[NUM_ION], yab[NUM_ION], yac[NUM_ION], ybc[NUM_ION];
+  Int_t miss_a[NUM_ION], miss_b[NUM_ION], miss_c[NUM_ION];
 #else
   // for wedge and strip detector
   Float_t q[3],qsum,tactr,rnd;
@@ -804,10 +809,23 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		    ///////////////////Add reconstruct XY to next step calculations END///////
 
 		}
-		////////////////////reconstruct method X.G. Renxy End////////////////////
+		////////////////////reconstruct method X.G. Ren xy End////////////////////
 
 
 	} //END for(i=0;i<NUM_ELEC;i++)
+
+// consistency check of electron positions
+
+	if(flag_uv[0] && flag_uw[0])
+		fYuv_yuw->Fill((yuv[0]-yuw[0]),yuv[0]);
+	
+	if(flag_uv[0] && flag_vw[0])
+	{
+		fYuv_yvw->Fill((yuv[0]-yvw[0]),yuv[0]);
+	}
+	if(flag_uw[0] && flag_vw[0])
+		fYuw_yvw->Fill((yuw[0]-yvw[0]),yvw[0]);
+
 
 //--------------------------------//
 // ToF of the electrons in [ns]   //
@@ -843,7 +861,185 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		b_tr[j]=fcon_tr[j]->Test(tr[j]);
 	}
 
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
+//                  calculate recoil ion position                    //
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
+	for (i=0; i<NUM_ION; i++) // loop through all ion hits
+	{
+#ifdef HEX_ION_DETECTOR
+		
+	// recoil pattern (for delayline hex anode)
+		miss_a[i]=0;
+		miss_b[i]=0;
+		miss_c[i]=0;
+
+		pat_r[i]=0;
+		flag_r[i]=kFALSE;
+		flag_ab[i]=kFALSE;
+		flag_ac[i]=kFALSE;
+		flag_bc[i]=kFALSE;
+		pat_r[i]=
+			(fcon_tstart->Test(tdc[9][i]) ? 0x1  : 0) +
+			(fcon_tstart->Test(tdc[10][i]) ? 0x2  : 0) +
+			(fcon_tstart->Test(tdc[11][i]) ? 0x4  : 0) +
+			(fcon_tstart->Test(tdc[12][i]) ? 0x8  : 0) +
+			(fcon_tstart->Test(tdc[13][i]) ? 0x10 : 0) +
+			(fcon_tstart->Test(tdc[14][i]) ? 0x20 : 0);
+		if(pat_r[i]==63) flag_r[i]=kTRUE;
+		else if (pat_r[i]==15 || pat_r[i]==31 || pat_r[i]==47)
+			{flag_ab[i]=kTRUE; miss_c[i]=1;}
+		else if (pat_r[i]==51 || pat_r[i]==55 || pat_r[i]==59)
+			{flag_ac[i]=kTRUE; miss_b[i]=1;}
+		else if (pat_r[i]==60 || pat_r[i]==61 || pat_r[i]==62)
+			{flag_bc[i]=kTRUE; miss_a[i]=1;}
+		else 
+			{miss_c[i]=1; miss_b[i]=1; miss_a[i]=1;}
+
+	    	if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+	    	{
+			flag_e[i]=kFALSE;
+			flag_uv[i]=kFALSE;
+			flag_uw[i]=kFALSE;
+			flag_vw[i]=kFALSE;
+			tusum[i] = tdc[1][i] + tdc[2][i] - (2*tdc[7][i]);
+			tvsum[i] = tdc[3][i] + tdc[4][i] - (2*tdc[7][i]);
+			twsum[i] = tdc[5][i] + tdc[6][i] - (2*tdc[7][i]);
+
+		   	fTusum[i]->Fill(tusum[i]);
+			fTvsum[i]->Fill(tvsum[i]);
+			fTwsum[i]->Fill(twsum[i]);
+
+			b_tusum[i]=fcon_tusum->Test(tusum[i]);
+			b_tvsum[i]=fcon_tvsum->Test(tvsum[i]);
+			b_twsum[i]=fcon_twsum->Test(twsum[i]);
+
+
+
+			u[i]=fParame->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
+			v[i]=fParame->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
+			w[i]=fParame->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
+			fU[i]->Fill(u[i]);
+			fV[i]->Fill(v[i]);
+			fW[i]->Fill(w[i]);
+			fUTusum[i]->Fill(u[i],tusum[i]);
+			fVTvsum[i]->Fill(v[i],tvsum[i]);
+			fWTwsum[i]->Fill(w[i],twsum[i]);
+
+			if(b_tusum[i] && b_tvsum[i])	//positions from uv - layer
+			{
+				xuv[i]= u[i]-fParame->xo[i];
+				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo[i];
+				fFunction->RotateXY(0, 0, fParame->phi, xuv[i], yuv[i]);
+				fUv[i]->Fill(xuv[i],yuv[i]);
+				flag_uv[i]=kTRUE;
+			}
+
+			if(b_tusum[i] && b_twsum[i])	//positions from uw - layer
+			{
+				xuw[i]= u[i]-fParame->xo[i];
+				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo[i];
+				fFunction->RotateXY(0, 0, fParame->phi, xuw[i], yuw[i]);
+				fUw[i]->Fill(xuw[i],yuw[i]);
+				flag_uw[i]=kTRUE;
+			}
+
+			if(b_tvsum[i] && b_twsum[i])	//positions from vw - layer
+			{
+				xvw[i]= -v[i] + w[i]-fParame->xo[i];
+				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo[i];
+			       	fFunction->RotateXY(0, 0, fParame->phi, xvw[i], yvw[i]);
+				fVw[i]->Fill(xvw[i],yvw[i]);
+				flag_vw[i]=kTRUE;
+			}
+		}  //END if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+
+
+		if(flag_uv[i] && flag_uw[i] && flag_vw[i])
+		{
+		    fFunction->GetXYwithUVWlayer(xuv[i], yuv[i], xuw[i], yuw[i], xvw[i], yvw[i],
+						 xe[i], ye[i],fParame->distancemax); // the function tries to locate the electron position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
+		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
+			flag_e[i]=kTRUE;
+		    else
+		    {
+		    // if no position was alocated randomly choose one layer to produce the position
+			choice=(Int_t)(3.*gRandom->Rndm());
+			switch (choice) 
+			{
+				case 0 :
+					xe[i]=xuv[i];
+					ye[i]=yuv[i];
+					break;
+				case 1 :
+					xe[i]=xuw[i];
+					ye[i]=yuw[i];
+					break;
+				case 2 :
+					xe[i]=xvw[i];
+					ye[i]=yvw[i];
+					break;
+				default : break;
+			}
+			flag_e[i]=kTRUE;			
+		    } 
+		} // if(flag_uv[i] && flag_uw[i] && flag_vw[i])
+		else if(flag_vw[i])
+		{
+			xe[i]=xvw[i];
+			ye[i]=yvw[i];
+			flag_e[i]=kTRUE;
+		}
+		else if(flag_uw[i])
+		{
+			xe[i]=xuw[i];
+			ye[i]=yuw[i];
+			flag_e[i]=kTRUE;
+		}
+		else if(flag_uv[i])
+		{
+			xe[i]=xuv[i];
+			ye[i]=yuv[i];
+			flag_e[i]=kTRUE;
+		}
+
+		
+#else
+	// recoil pattern (for Wedge and Strip)
+		flag_r[i]=kFALSE;
+		pat_r[i]=
+			(adc[0]>0 && adc[0]<3840 ? 0x1 : 0) +
+			(adc[1]>0 && adc[1]<3840 ? 0x2 : 0) +
+			(adc[2]>0 && adc[2]<3840 ? 0x4 : 0);
+		if( pat_r[i]==7 ) flag_r[i]=kTRUE;
+
+	// recoil position (for Wedge and Strip)
+		if ( flag_r[i] )
+		{
+			for(j=0;j<3;j++) q[j]=fParamr->ADCscale[j]*((Float_t)adc[j]+gRandom->Rndm()-.5);
+			qsum=q[0]+q[1]+q[2];
+			xr[i] = q[0]*fParamr->scalex/qsum + fParamr->shiftx;
+			yr[i] = q[1]*fParamr->scaley/qsum + fParamr->shifty;
+		}
+#endif	
+	// fill histograms
+		fPatr[i]->Fill(pat_r[i]);
+		if (flag_r[i])
+		{
+			fFunction->RotateXY(fParamr->xo[i],fParamr->yo[i],fParamr->phi,xr[i],yr[i]);
+			fXYr[i]->Fill(xr[i],yr[i]);
+			fXr[i]->Fill(xr[i]);
+			fYr[i]->Fill(yr[i]);
+			b_poly_r[i]=fPolyConr[i]->Test(xr[i],yr[i]);
+			
+			if(b_tr[i])
+				fXYr_ctr[i]->Fill(xr[i],yr[i]); // position histogram with ToF condition
+		}
+	} // end ion loop
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
+// //                  Handle Coincidences and other stuff              //
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 // Here flag for good electron (time+pos) is set !!
         for(i=0;i<NUM_ELEC;i++)
@@ -861,18 +1057,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		}
 		else flag_e[i]=kFALSE;
 	}
-// consitency check off postitions
-
-	if(flag_uv[0] && flag_uw[0])
-		fYuv_yuw->Fill((yuv[0]-yuw[0]),yuv[0]);
 	
-	if(flag_uv[0] && flag_vw[0])
-	{
-		fYuv_yvw->Fill((yuv[0]-yvw[0]),yuv[0]);
-	}
-	if(flag_uw[0] && flag_vw[0])
-		fYuw_yvw->Fill((yuw[0]-yvw[0]),yvw[0]);
-
 
   } //if(b_tstart)
 
@@ -886,50 +1071,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	      // calculate azimuthal angle
 	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
 	  }
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                  calculate recoil ion position                    //
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
-	for (j=0; j<NUM_ION; j++) // loop through all ion hits
-	{
-#ifdef HEX_ION_DETECTOR
-#else
-	// recoil pattern (for Wedge and Strip)
-		flag_r[j]=kFALSE;
-		pat_r[j]=
-			(adc[0]>0 && adc[0]<3840 ? 0x1 : 0) +
-			(adc[1]>0 && adc[1]<3840 ? 0x2 : 0) +
-			(adc[2]>0 && adc[2]<3840 ? 0x4 : 0);
-		if( pat_r[j]==7 ) flag_r[j]=kTRUE;
-		fPatr[j]->Fill(pat_r[j]);
-
-	// recoil position (for Wedge and Strip)
-		if ( flag_r[j] )
-		{
-			for(i=0;i<3;i++) q[i]=fParamr->ADCscale[i]*((Float_t)adc[i]+gRandom->Rndm()-.5);
-			qsum=q[0]+q[1]+q[2];
-			xr[j] = q[0]*fParamr->scalex/qsum + fParamr->shiftx;
-			yr[j] = q[1]*fParamr->scaley/qsum + fParamr->shifty;
-		}
-#endif	
-	// fill position histograms
-		if (flag_r[j])
-		{
-			fFunction->RotateXY(fParamr->xo[j],fParamr->yo[j],fParamr->phi,xr[j],yr[j]);
-			fXYr[j]->Fill(xr[j],yr[j]);
-			fXr[j]->Fill(xr[j]);
-			fYr[j]->Fill(yr[j]);
-			b_poly_r[j]=fPolyConr[j]->Test(xr[j],yr[j]);
-			
-			if(b_tr[j])
-				fXYr_ctr[j]->Fill(xr[j],yr[j]); // position histogram with ToF condition
-		}
-	} // end ion loop
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                  Handle Coincidences and other stuff              //
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
+	
+// Fill Histograms to relate electron and ion time of flights
      fTr1_Te1->Fill(tr[0],Tofe[0]);
 	fTe1Tr1_Te1->Fill(tr[0]-Tofe[0],Tofe[0]);
 
@@ -939,7 +1082,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	    fTe1Tr1_Te->Fill(tr[0]-Tofe[1],Tofe[1]);
 	}
 
-
+// Histogram to check for lost ions
 	if((flag_uv[0] && flag_uv[1]) || (flag_uw[0] && flag_uw[1]))
 	    fDuDt->Fill(Tofe[1]-Tofe[0],u[1]-u[0]);
 
