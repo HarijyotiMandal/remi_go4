@@ -41,7 +41,9 @@ public:
   Float_t xo[3]; // Defines center of distribution
   Float_t yo[3]; // Defines center of distribution
   Float_t phi; // Angle to rotate 
-  Float_t to; // Origion of time axis (or delay time if TAC is used)
+  Float_t to; // Origin of time axis (or delay time if TAC is used)
+  Float_t TDC_CHAN2NS; // Factor to conver channels into nanosecons
+  Float_t DET_MM2PIXEL; // conversion factor mm to detector pixels
 
 ClassDef(Te2eDelaylineParameter,1)
 };

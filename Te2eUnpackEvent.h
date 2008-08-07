@@ -41,15 +41,16 @@ class Te2eUnpackEvent : public TGo4EventElement
       void Clear(Option_t *t="");  
       Int_t Init();  
 
-	  Bool_t fiFlage[3];
-      Float_t fiXe[3];
-      Float_t fiYe[3];
-      Float_t fiU[3];
-      Float_t fiTe[3];
-      Bool_t fiFlagr;
-      Float_t fiXr;
-      Float_t fiYr;
-      Float_t fiTr;
+	 Int_t finum_elec;
+	 Bool_t fiFlage[10];
+      Float_t fiXe[10];
+      Float_t fiYe[10];
+      Float_t fiTe[10];
+	 Int_t finum_ion;
+      Bool_t fiFlagr[10];
+      Float_t fiXr[10];
+      Float_t fiYr[10];
+      Float_t fiTr[10];
    private:
       Te2eUnpackProc * fxe2eEP;  //! Don't put this to file
       TGo4FileSource * fxe2eFS;  //! Don't put this to file

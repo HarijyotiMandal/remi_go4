@@ -176,6 +176,18 @@ TGo4CondArray* UserFunction::MakePolyCondArray(const char* name, Int_t elements,
   	return condarray;
 }
 
+TGo4Parameter* UserFunction::MakeParameter(TString name, TString folder)
+{
+	TString fullname= MakeName(name, folder);
+	TGo4Parameter* parameter = dynamic_cast<TGo4Parameter*> (TGo4Analysis::Instance()->GetParameter(fullname));
+	if (!parameter)
+	{
+		parameter = new TGo4Parameter(name);
+		TGo4Analysis::Instance()->AddParameter(parameter, folder);
+	}
+	return parameter;
+}
+
 void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;

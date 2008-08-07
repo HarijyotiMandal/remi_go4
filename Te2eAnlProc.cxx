@@ -221,7 +221,6 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
   Float_t xr, yr, tr;
 
 // Electron variables
-
   Float_t t_help,xx, phi_h, alpha;
   Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
 
@@ -245,18 +244,17 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 
 
  // Read input data
-  	for(i=0; i<3; i++)
+  	for(i=0; i<NUM_ELEC; i++)
 	{
   		flag_e[i]=fInput->fiFlage[i];  
   		xe[i]=fInput->fiXe[i];  
   		ye[i]=fInput->fiYe[i];
-		u[i]=fInput->fiU[i];
 	  	te[i]=(fInput->fiTe[i]);
   	}
-	flag_r=fInput->fiFlagr;  
-	xr=fInput->fiXr;  
-	yr=fInput->fiYr;
-	tr=fInput->fiTr;
+	flag_r=fInput->fiFlagr[0];  
+	xr=fInput->fiXr[0];  
+	yr=fInput->fiYr[0];
+	tr=fInput->fiTr[0];
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //             calculate electron momenta                  //
