@@ -181,8 +181,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		}
 	}
 	
-cout << "created raw data histograms";
-
 // ---- histograms for the electrons ----- //
 
 	for(j = 0; j<NUM_ELEC; j++)  // loop through all electron hits
@@ -896,71 +894,72 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		else 
 			{miss_c[i]=1; miss_b[i]=1; miss_a[i]=1;}
 
-	    	if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+	    	if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
 	    	{
-			flag_e[i]=kFALSE;
-			flag_uv[i]=kFALSE;
-			flag_uw[i]=kFALSE;
-			flag_vw[i]=kFALSE;
-			tusum[i] = tdc[1][i] + tdc[2][i] - (2*tdc[7][i]);
-			tvsum[i] = tdc[3][i] + tdc[4][i] - (2*tdc[7][i]);
-			twsum[i] = tdc[5][i] + tdc[6][i] - (2*tdc[7][i]);
+			flag_r[i]=kFALSE;
+			flag_ab[i]=kFALSE;
+			flag_ac[i]=kFALSE;
+			flag_bc[i]=kFALSE;
+			
+		// Calculate time sum and fill spectra 
+			tasum[i] = tdc[9][i] + tdc[10][i] - (2*tdc[7][i]);
+			tbsum[i] = tdc[11][i] + tdc[12][i] - (2*tdc[7][i]);
+			tcsum[i] = tdc[13][i] + tdc[14][i] - (2*tdc[7][i]);
 
-		   	fTusum[i]->Fill(tusum[i]);
-			fTvsum[i]->Fill(tvsum[i]);
-			fTwsum[i]->Fill(twsum[i]);
+		   	fTasum[i]->Fill(tasum[i]);
+			fTbsum[i]->Fill(tbsum[i]);
+			fTcsum[i]->Fill(tcsum[i]);
 
-			b_tusum[i]=fcon_tusum->Test(tusum[i]);
-			b_tvsum[i]=fcon_tvsum->Test(tvsum[i]);
-			b_twsum[i]=fcon_twsum->Test(twsum[i]);
+			b_tasum[i]=fcon_tasum->Test(tasum[i]);
+			b_tbsum[i]=fcon_tbsum->Test(tbsum[i]);
+			b_tcsum[i]=fcon_tcsum->Test(tcsum[i]);
 
 
-
-			u[i]=fParame->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
-			v[i]=fParame->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
-			w[i]=fParame->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
+			a[i]=fParame->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
+			b[i]=fParame->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
+			c[i]=fParame->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
 			fU[i]->Fill(u[i]);
 			fV[i]->Fill(v[i]);
 			fW[i]->Fill(w[i]);
-			fUTusum[i]->Fill(u[i],tusum[i]);
-			fVTvsum[i]->Fill(v[i],tvsum[i]);
-			fWTwsum[i]->Fill(w[i],twsum[i]);
+			fATasum[i]->Fill(u[i],tasum[i]);
+			fBTbsum[i]->Fill(v[i],tbsum[i]);
+			fCTcsum[i]->Fill(w[i],tcsum[i]);
 
-			if(b_tusum[i] && b_tvsum[i])	//positions from uv - layer
+			if(b_tasum[i] && b_tbsum[i])	//positions from ab - layer
 			{
-				xuv[i]= u[i]-fParame->xo[i];
-				yuv[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo[i];
-				fFunction->RotateXY(0, 0, fParame->phi, xuv[i], yuv[i]);
-				fUv[i]->Fill(xuv[i],yuv[i]);
-				flag_uv[i]=kTRUE;
+				xab[i]= u[i]-fParame->xo[i];
+				yab[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo[i];
+				fFunction->RotateXY(0, 0, fParame->phi, xab[i], yab[i]);
+				fAb[i]->Fill(xab[i],yab[i]);
+				flag_ab[i]=kTRUE;
 			}
 
-			if(b_tusum[i] && b_twsum[i])	//positions from uw - layer
+			if(b_tasum[i] && b_tcsum[i])	//positions from ac - layer
 			{
-				xuw[i]= u[i]-fParame->xo[i];
-				yuw[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo[i];
-				fFunction->RotateXY(0, 0, fParame->phi, xuw[i], yuw[i]);
-				fUw[i]->Fill(xuw[i],yuw[i]);
-				flag_uw[i]=kTRUE;
+				xac[i]= u[i]-fParame->xo[i];
+				yac[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo[i];
+				fFunction->RotateXY(0, 0, fParame->phi, xac[i], yac[i]);
+				fAc[i]->Fill(xac[i],yac[i]);
+				flag_ac[i]=kTRUE;
 			}
 
-			if(b_tvsum[i] && b_twsum[i])	//positions from vw - layer
+			if(b_tbsum[i] && b_tcsum[i])	//positions from bc - layer
 			{
-				xvw[i]= -v[i] + w[i]-fParame->xo[i];
-				yvw[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo[i];
-			       	fFunction->RotateXY(0, 0, fParame->phi, xvw[i], yvw[i]);
-				fVw[i]->Fill(xvw[i],yvw[i]);
-				flag_vw[i]=kTRUE;
+				xbc[i]= -v[i] + w[i]-fParame->xo[i];
+				ybc[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo[i];
+			       	fFunction->RotateXY(0, 0, fParame->phi, xbc[i], ybc[i]);
+				fBc[i]->Fill(xbc[i],ybc[i]);
+				flag_bc[i]=kTRUE;
 			}
-		}  //END if(flag_e[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+		}  //END if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
 
 
-		if(flag_uv[i] && flag_uw[i] && flag_vw[i])
+		if(flag_ab[i] && flag_ac[i] && flag_bc[i])
 		{
-		    fFunction->GetXYwithUVWlayer(xuv[i], yuv[i], xuw[i], yuw[i], xvw[i], yvw[i],
+		    fFunction->GetXYwithUVWlayer(xab[i], yab[i], xac[i], yac[i], xbc[i], ybc[i],
 						 xe[i], ye[i],fParame->distancemax); // the function tries to locate the electron position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
 		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
-			flag_e[i]=kTRUE;
+			flag_r[i]=kTRUE;
 		    else
 		    {
 		    // if no position was alocated randomly choose one layer to produce the position
@@ -968,39 +967,39 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			switch (choice) 
 			{
 				case 0 :
-					xe[i]=xuv[i];
-					ye[i]=yuv[i];
+					xe[i]=xab[i];
+					ye[i]=yab[i];
 					break;
 				case 1 :
-					xe[i]=xuw[i];
-					ye[i]=yuw[i];
+					xe[i]=xac[i];
+					ye[i]=yac[i];
 					break;
 				case 2 :
-					xe[i]=xvw[i];
-					ye[i]=yvw[i];
+					xe[i]=xbc[i];
+					ye[i]=ybc[i];
 					break;
 				default : break;
 			}
-			flag_e[i]=kTRUE;			
+			flag_r[i]=kTRUE;			
 		    } 
-		} // if(flag_uv[i] && flag_uw[i] && flag_vw[i])
-		else if(flag_vw[i])
+		} // if(flag_ab[i] && flag_ac[i] && flag_bc[i])
+		else if(flag_bc[i])
 		{
-			xe[i]=xvw[i];
-			ye[i]=yvw[i];
-			flag_e[i]=kTRUE;
+			xe[i]=xbc[i];
+			ye[i]=ybc[i];
+			flag_r[i]=kTRUE;
 		}
-		else if(flag_uw[i])
+		else if(flag_ac[i])
 		{
-			xe[i]=xuw[i];
-			ye[i]=yuw[i];
-			flag_e[i]=kTRUE;
+			xe[i]=xac[i];
+			ye[i]=yac[i];
+			flag_r[i]=kTRUE;
 		}
-		else if(flag_uv[i])
+		else if(flag_ab[i])
 		{
-			xe[i]=xuv[i];
-			ye[i]=yuv[i];
-			flag_e[i]=kTRUE;
+			xe[i]=xab[i];
+			ye[i]=yab[i];
+			flag_r[i]=kTRUE;
 		}
 
 		

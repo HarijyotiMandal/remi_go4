@@ -49,12 +49,27 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       void e2eUnpack(Te2eUnpackEvent* target);
  private:
 	 
-// global constants for Unpack step, minimum is 1 for all numbers
-      static const Int_t    num_chan=16;  // number of TDC channels, maximum 16
-      static const Int_t    num_adc_chan=1; // number of ADC channels, maximum 16
-      static const Int_t    num_hit=3; // Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
-//      static const Int_t    NUM_ELEC=2; // number of electron hits, maximum 10
-//      static const Int_t    NUM_ION=1; // number of ion hits, maimum 10
+// global constants for input data, minimum is 1 for all numbers
+      static const Int_t    num_chan=16;  	// number of TDC channels, maximum 16
+      static const Int_t    num_adc_chan=1; 	// number of ADC channels, maximum 16
+      static const Int_t    num_hit=3; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
+
+// constants to connect TDC channels
+	 static const Int_t	tdc_pulser=7; 	// channel containing pulser
+	 static const Int_t	tdc_e_mcp=0; 	// channel containing electron MCP signal
+	 static const Int_t tdc_u1=1; // channels containing electron delayline signals
+	 static const Int_t tdc_u2=2;
+	 static const Int_t tdc_v1=3;
+	 static const Int_t tdc_v2=4;
+	 static const Int_t tdc_w1=5;
+	 static const Int_t tdc_w2=6;
+	 static const Int_t	tdc_r_mcp=8; 	// channel containing ion MCP signal
+	 static const Int_t tdc_a1=9; // channels containing ion delayline signals
+	 static const Int_t tdc_a2=10;
+	 static const Int_t tdc_b1=11;
+	 static const Int_t tdc_b2=12;
+	 static const Int_t tdc_c1=13;
+	 static const Int_t tdc_c2=14;
 	 
 // objects for raw data
       TH1I          *fRawTdc[num_chan][num_hit]; 
