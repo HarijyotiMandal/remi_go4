@@ -121,6 +121,9 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH1F          *fTasum[NUM_ION];
       TH1F          *fTbsum[NUM_ION];
       TH1F          *fTcsum[NUM_ION];
+      TH2I          *fATasum[NUM_ION];
+      TH2I          *fBTbsum[NUM_ION];
+      TH2I          *fCTcsum[NUM_ION];
       TH1I          *fA[NUM_ION];
       TH1I          *fB[NUM_ION];
       TH1I          *fC[NUM_ION];

@@ -296,6 +296,12 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fTbsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"tc_sum%1d",j+1); sprintf(chead,"TC_SUM Hit %1d",j+1);
 		fTcsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
+		sprintf(chis,"ATasum%1d",j+1); sprintf(chead,"Time sum vs. Koord  A-Layer Hit %1d",j+1);
+		fATasum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		sprintf(chis,"BTbsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  B-Layer Hit %1d",j+1);
+		fBTbsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		sprintf(chis,"CTcsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  C-Layer Hit %1d",j+1);
+		fCTcsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
 #endif 
 	
 	} // ends loop over all ion hits
