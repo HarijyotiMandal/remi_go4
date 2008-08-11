@@ -81,7 +81,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
   Text_t cdir[32];
   Int_t i,j;
 
+  
+  // Creation of pointer to UserFunctions
+    fFunction = new UserFunction();
 
+  
   //// init user analysis objects:
 
 //------------------------//
@@ -119,9 +123,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->scaleW=0.95;
       fParame->shiftW=-280;
       fParame->distancemax=50;
-      fParame->xo[0]=-150;
-      fParame->yo[0]=-20;
+      fParame->xo[0]=0;
+      fParame->yo[0]=0;
       fParamr->phi=-150;
+      
+      cout << "Created Hexion Parameter\n";
 #else
 // ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
       fParamt = new Te2eTaCParameter("Par tac");
@@ -161,25 +167,27 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
     }
 
-    // Creation of pointer to UserFunctions
-    fFunction = new UserFunction();
-
 
 // -----------------------------------------------------------------//
 // Creation of histograms (check if restored from auto save file):  //
 // -----------------------------------------------------------------//
 
 // ---- histograms for RAW data ----- //
+    
+        cout << NUM_ELEC << endl;
 
 	for(j = 0; j<num_hit; j++)  // loop through all TDC hits
 	{
 		for(i =0;i<num_chan;i++) // loop through all TDC channels for raw histograms
 		{
-			sprintf(chis,"RawTdc%1d%1d",i,j+1);  sprintf(chead,"TDC channel %1d Hit %1d",i,j+1);
+			sprintf(chis,"RawTdc%02d%1d",i,j+1);  sprintf(chead,"TDC channel %1d Hit %1d",i,j+1);
 			sprintf(cdir,"raw/TDC/Hit%1d",j+1);
 			fRawTdc[i][j] = fFunction->MakeH1I (chis,chead,1<<12,1,1<<21,cdir);
 		}
+                cout << j << endl;
 	}
+        
+        cout << "Created raw data histograms\n";
 	
 // ---- histograms for the electrons ----- //
 

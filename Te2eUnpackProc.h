@@ -47,6 +47,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       Te2eUnpackProc(const char* name);
       virtual ~Te2eUnpackProc() ;
       void e2eUnpack(Te2eUnpackEvent* target);
+      
  private:
 	 
 // global constants for input data, minimum is 1 for all numbers
