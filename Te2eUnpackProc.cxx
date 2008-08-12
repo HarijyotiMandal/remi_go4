@@ -174,8 +174,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 // ---- histograms for RAW data ----- //
     
-        cout << NUM_ELEC << endl;
-
 	for(j = 0; j<num_hit; j++)  // loop through all TDC hits
 	{
 		for(i =0;i<num_chan;i++) // loop through all TDC channels for raw histograms
@@ -184,11 +182,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 			sprintf(cdir,"raw/TDC/Hit%1d",j+1);
 			fRawTdc[i][j] = fFunction->MakeH1I (chis,chead,1<<12,1,1<<21,cdir);
 		}
-                cout << j << endl;
 	}
         
-        cout << "Created raw data histograms\n";
-	
+
 // ---- histograms for the electrons ----- //
 
 	for(j = 0; j<NUM_ELEC; j++)  // loop through all electron hits
@@ -270,9 +266,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fXYr_ctr[j] = fFunction->MakeH2I (chis, chead, 500,1,1000,500,1,1000, cdir);
 		sprintf(chis, "Xr%1d", j+1); sprintf(chead, "recoil ion x-position hit %1d", j+1);
 		fXr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
-		sprintf(chis, "XYr%1d", j+1); sprintf(chead, "recoil ion position hit %1d", j+1);
+		sprintf(chis, "Yr%1d", j+1); sprintf(chead, "recoil ion y-position hit %1d", j+1);
 		fYr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
-		sprintf(chis, "XYr%1d", j+1); sprintf(chead, "recoil ion position hit %1d", j+1);
+		sprintf(chis, "Tr%1d", j+1); sprintf(chead, "recoil ion Time of flight hit %1d", j+1);
 		fTr[j] = fFunction->MakeH1I (chis, chead, 8000,1,80000, cdir);
 		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
 		fPatr[j] = fFunction->MakeH1I (chis, chead, 8,1,8, cdir);
