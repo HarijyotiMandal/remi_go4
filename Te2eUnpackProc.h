@@ -52,8 +52,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
 	 
 // global constants for input data, minimum is 1 for all numbers
       static const Int_t    num_chan=16;  	// number of TDC channels, maximum 16
-      static const Int_t    num_adc_chan=1; 	// number of ADC channels, maximum 16
-      static const Int_t    num_hit=3; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
+      static const Int_t    num_adc_chan=16; 	// number of ADC channels, maximum 16
+      static const Int_t    num_hit=10; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
 
 // constants to connect TDC channels
 	 static const Int_t	tdc_pulser=7; 	// channel containing pulser

@@ -184,6 +184,12 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		}
 	}
         
+	for(j=0; j<num_adc_chan; j++)
+	{
+		sprintf(chis, "ADC%1d", j+1); sprintf(chead, "ADC channel %1d", j+1);
+		fAdc[j] = fFunction->MakeH1I (chis, chead, 1000,1,5000,"raw/ADC");
+	}
+        
 
 // ---- histograms for the electrons ----- //
 
@@ -293,6 +299,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		sprintf(chis, "C%1d", j+1); sprintf(chead, "C - Layer hit %1d", j+1);
 		fC[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
 
+	// make a subfolder for each ion containing the information on the time sums of the three delay-line layers 
+		sprintf(cdir, "Unpack/recoil%1d/abc/sum", j+1);
+	
     	// histograms containing delay-line time sums
   	   	sprintf(chis,"ta_sum%1d",j+1); sprintf(chead,"TA_SUM Hit %1d",j+1);
 		fTasum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
@@ -314,9 +323,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	
 #else
 	// Histograms related to the ADC
-	fAdc[0] = fFunction->MakeH1I ("ADC1","Wedge",1000,1,5000,"raw/ADC");
-	fAdc[1] = fFunction->MakeH1I ("ADC2","Strip",1000,1,5000,"raw/ADC");
-	fAdc[2] = fFunction->MakeH1I ("ADC3","Maeander",1000,1,5000,"raw/ADC");
+	fAdc[0]->SetXtitle("Wedge");
+	fAdc[1]->SetYtitle("Strip");
+	fAdc[2]->SetZtitle("Maeander");
      fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
 #endif
 	
@@ -392,6 +401,7 @@ Te2eUnpackProc::~Te2eUnpackProc()
 
 void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
+  
   TGo4MbsSubEvent* psubevt;
 
   Int_t value=0, channel=0;
@@ -446,117 +456,119 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // Get the Event Input //
 //---------------------//
 
-  fInput = (TGo4MbsEvent* ) GetInputEvent();
+	fInput = (TGo4MbsEvent* ) GetInputEvent();
 
 
-  if(fInput == 0)
-  {
-    cout << "AnlProc: no input event !"<< endl;
-    return;
-  }
-  if(fInput->GetTrigger() > 11)
-  {
-      cout << "**** Te2eUnpackProc: Skip trigger event"<<endl;
-      return;
-  }
+	if(fInput == 0)
+	{
+		cout << "AnlProc: no input event !"<< endl;
+		return;
+	}
+	if(fInput->GetTrigger() > num_hit+1)
+	{
+		cout << "**** Te2eUnpackProc: Skip trigger event"<<endl;
+		return;
+	}
 
-  fInput->ResetIterator();
+	fInput->ResetIterator();
 
-  while((psubevt = fInput->NextSubEvent()) != 0) 				// loop over subevents
-  {
-      pdata=psubevt->GetDataField();					// get datafield
+	while((psubevt = fInput->NextSubEvent()) != 0) 				// loop over subevents
+	{
+		pdata=psubevt->GetDataField();					// get datafield
 
-      lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
+		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
 
-      if(psubevt->GetSubcrate() == 0)
-      {
-	  adc_c=0;
-	  tdc_c=0;
-	  i = 0;
+		if(psubevt->GetSubcrate() == 0)
+		{
+			adc_c=0;
+			tdc_c=0;
+			i = 0;
 
-	  for(i=0; i< lwords; i++)
-	      switch(*pdata >> 27) 		// sorting via GEO-adress
-	      {
-		case 0: TDCEvent[tdc_c] = *pdata;
-		  tdc_c++;
-		  pdata++;
-		  break;
+			for(i=0; i< lwords; i++)
+				switch(*pdata >> 27) 		// sorting via GEO-adress
+				{
+					case 0: TDCEvent[tdc_c] = *pdata;
+						tdc_c++;
+						pdata++;
+					break;
 
-		case 1:	ADCEvent[adc_c] = *pdata;
-		  adc_c++;
-		  pdata++;
-		  break;
+					case 1:	ADCEvent[adc_c] = *pdata;
+						adc_c++;
+						pdata++;
+					break;
 
-		default: cout << "no valid data " << endl;
-		  pdata++;
-		  break;
-	      } // switch(*pdata >> 27)
-	
-      } // if(psubevt->GetSubcrate() == 0)
-  } // while((psubevt = fInput->NextSubEvent()) != 0)
+					default: cout << "no valid data " << endl;
+						pdata++;
+					break;
+				} // switch(*pdata >> 27)
+			
+		} // if(psubevt->GetSubcrate() == 0)
+	} // while((psubevt = fInput->NextSubEvent()) != 0)
   
-  for(i = 0; i<adc_c; i++)
-  {
-      value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
-      channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
+	for(i = 0; i<adc_c; i++)
+	{
+		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
+		channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
 
-      if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
-      if( value < 200 )		value = 0xffffffff;
+		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
+		if( value < 200 )		value = 0xffffffff;
 
-      adc_reg[channel]=value;				// ADC values are written in adc_reg[]
-      // corresponding to the ADC frontend
-  }
+		adc_reg[channel]=value;				// ADC values are written in adc_reg[]
+		// corresponding to the ADC frontend
+	}
 
   /***** Sorting of ADC-Data**********/
 	for (i=0; i<num_adc_chan;i++)
 		adc[i]=adc_reg[i];
 
   /***** Sorting of TDC Multihit-Data**********/
-  for(i=0; i<num_chan; i++)
-  {
-	for(j=0; j<num_hit; j++) 
-		tdc[i][j] = (-1);
+	for(i=0; i<num_chan; i++)
+	{
+		for(j=0; j<num_hit; j++) 
+			tdc[i][j] = (-1);
 		
-	hit[i]=0;
-  }
+		hit[i]=0;
+	}
 
-  for(i = 0; i<tdc_c; i++)
-  {
-      value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
-      channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
+	for(i = 0; i<tdc_c; i++)
+	{
+		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
+		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
 
-      if((channel < num_chan) && (value < (1<<21)) && (value >= 0))
-      {
-	tdc[channel][hit[channel]]=value;
-	hit[channel]++;
-      }
-  } // for(i = 0; i<tdc_c; i++)
+		if((channel < num_chan) && (value < (1<<21)) && (value >= 0))
+		{
+			tdc[channel][hit[channel]]=value;
+			hit[channel]++;
+		}
+		if (hit[channel]>num_hit) hit[channel]=num_hit;
+	} // for(i = 0; i<tdc_c; i++)
   
-  for(i=0; i<num_chan; i++)
-  {
-	  k=0;
-	  while(k<(hit[i]-1))
-	  {
-	     	test=tdc[i][k];
-		for(j=k+1; j<hit[i]; j++)
-			if(test>tdc[i][j])
-			{
-				temp=test;
-				test=tdc[i][j];
-				tdc[i][j]=temp;
-			}
-		tdc[i][k]=test;
-		k++;
-	  }
-  }
-//************Find the proper time of the pulser ************
+	for(i=0; i<num_chan; i++)
+	{
+		k=0;
+		while(k<(hit[i]-1))
+		{
+			test=tdc[i][k];
+			for(j=k+1; j<hit[i]; j++)
+				if(test>tdc[i][j])
+				{
+					temp=test;
+					test=tdc[i][j];
+					tdc[i][j]=temp;
+				}
+			tdc[i][k]=test;
+			k++;
+		}
+	}
+	
+//************Find the proper time of the pulser ************\n";
    i=0;
    while(i<num_hit && fcon_tstart->Test(tdc[0][i]))
        	i++;
    last_pulser_hit=i-1;
    fCounter->Fill((last_pulser_hit+1)*10);
 
-  //********** Fill ADC-spectra *********
+//********** Fill ADC-spectra *********\n";
   for(i=0;i<num_adc_chan;i++)
 	if(adc[i]>0 && adc[i] < 3840)  
 		fAdc[i]->Fill(adc[i]);
@@ -590,7 +602,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
     //////////////////////Reconstruct Events method M. Duerr END///////////////////////
 
 
-// Create electron pattern (contains information, which layer has a valid electron count)
+// Create electron pattern (contains information, which layer has a valid electron count)\n";
 
       for(i=0;i<NUM_ELEC;i++)
       {
@@ -625,7 +637,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                   calculate electron positions                   //
+//                   calculate electron positions                   //\n";
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 // checking time sum for each layer
 	for(i=0;i<NUM_ELEC;i++)
@@ -925,39 +937,39 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			b_tcsum[i]=fcon_tcsum->Test(tcsum[i]);
 
 
-			a[i]=fParame->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
-			b[i]=fParame->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
-			c[i]=fParame->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
-			fU[i]->Fill(u[i]);
-			fV[i]->Fill(v[i]);
-			fW[i]->Fill(w[i]);
-			fATasum[i]->Fill(u[i],tasum[i]);
-			fBTbsum[i]->Fill(v[i],tbsum[i]);
-			fCTcsum[i]->Fill(w[i],tcsum[i]);
+			a[i]=fParamr->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
+			b[i]=fParamr->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
+			c[i]=fParamr->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParamr->shiftW;
+			fA[i]->Fill(a[i]);
+			fB[i]->Fill(b[i]);
+			fC[i]->Fill(c[i]);
+			fATasum[i]->Fill(a[i],tasum[i]);
+			fBTbsum[i]->Fill(b[i],tbsum[i]);
+			fCTcsum[i]->Fill(c[i],tcsum[i]);
 
 			if(b_tasum[i] && b_tbsum[i])	//positions from ab - layer
 			{
-				xab[i]= u[i]-fParame->xo[i];
-				yab[i]= (0.57735 * u[i] + 1.1547 * v[i])-fParame->yo[i];
-				fFunction->RotateXY(0, 0, fParame->phi, xab[i], yab[i]);
+				xab[i]= a[i]-fParamr->xo[i];
+				yab[i]= (0.57735 * a[i] + 1.1547 * b[i])-fParamr->yo[i];
+				fFunction->RotateXY(0, 0, fParamr->phi, xab[i], yab[i]);
 				fAb[i]->Fill(xab[i],yab[i]);
 				flag_ab[i]=kTRUE;
 			}
 
 			if(b_tasum[i] && b_tcsum[i])	//positions from ac - layer
 			{
-				xac[i]= u[i]-fParame->xo[i];
-				yac[i]= (-0.57735 * u[i] + 1.1547 * w[i])-fParame->yo[i];
-				fFunction->RotateXY(0, 0, fParame->phi, xac[i], yac[i]);
+				xac[i]= a[i]-fParamr->xo[i];
+				yac[i]= (-0.57735 * a[i] + 1.1547 * c[i])-fParamr->yo[i];
+				fFunction->RotateXY(0, 0, fParamr->phi, xac[i], yac[i]);
 				fAc[i]->Fill(xac[i],yac[i]);
 				flag_ac[i]=kTRUE;
 			}
 
 			if(b_tbsum[i] && b_tcsum[i])	//positions from bc - layer
 			{
-				xbc[i]= -v[i] + w[i]-fParame->xo[i];
-				ybc[i]= (0.57735 * v[i] + 0.57735 * w[i])-fParame->yo[i];
-			       	fFunction->RotateXY(0, 0, fParame->phi, xbc[i], ybc[i]);
+				xbc[i]= -b[i] + c[i]-fParamr->xo[i];
+				ybc[i]= (0.57735 * b[i] + 0.57735 * c[i])-fParamr->yo[i];
+			       	fFunction->RotateXY(0, 0, fParamr->phi, xbc[i], ybc[i]);
 				fBc[i]->Fill(xbc[i],ybc[i]);
 				flag_bc[i]=kTRUE;
 			}
@@ -967,7 +979,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		if(flag_ab[i] && flag_ac[i] && flag_bc[i])
 		{
 		    fFunction->GetXYwithUVWlayer(xab[i], yab[i], xac[i], yac[i], xbc[i], ybc[i],
-						 xe[i], ye[i],fParame->distancemax); // the function tries to locate the electron position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
+						 xe[i], ye[i],fParamr->distancemax); // the function tries to locate the ion position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
 		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
 			flag_r[i]=kTRUE;
 		    else
