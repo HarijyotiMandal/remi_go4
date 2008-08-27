@@ -276,8 +276,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fYr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
 		sprintf(chis, "Tr%1d", j+1); sprintf(chead, "recoil ion Time of flight hit %1d", j+1);
 		fTr[j] = fFunction->MakeH1I (chis, chead, 8000,1,80000, cdir);
-		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
-		fPatr[j] = fFunction->MakeH1I (chis, chead, 8,1,8, cdir);
 		
 #ifdef HEX_ION_DETECTOR
 	// make a subfolder for each ion containing the information on the three delay-line layers 
@@ -298,6 +296,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fB[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
 		sprintf(chis, "C%1d", j+1); sprintf(chead, "C - Layer hit %1d", j+1);
 		fC[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
+		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
+		fPatr[j] = fFunction->MakeH1I (chis, chead, 64,0,64, cdir);
 
 	// make a subfolder for each ion containing the information on the time sums of the three delay-line layers 
 		sprintf(cdir, "Unpack/recoil%1d/abc/sum", j+1);
@@ -315,6 +315,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fBTbsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
 		sprintf(chis,"CTcsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  C-Layer Hit %1d",j+1);
 		fCTcsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+#else
+	// pattern histogram for Wedge and Strip
+		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
+		fPatr[j] = fFunction->MakeH1I (chis, chead, 8,1,8, cdir);
 #endif 
 	
 	} // ends loop over all ion hits
@@ -326,7 +330,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fAdc[0]->SetXtitle("Wedge");
 	fAdc[1]->SetYtitle("Strip");
 	fAdc[2]->SetZtitle("Maeander");
-     fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
+	fTr_TAC = fFunction->MakeH2F ("Tr_TAC","Tr vs. TAC",300,0,10000,300,0,10000,"raw/ADC");
 #endif
 	
 	fTr1_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/coin");
@@ -563,7 +567,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	
 //************Find the proper time of the pulser ************\n";
    i=0;
-   while(i<num_hit && fcon_tstart->Test(tdc[0][i]))
+   while(i<num_hit && fcon_tstart->Test(tdc[tdc_pulser][i]))
        	i++;
    last_pulser_hit=i-1;
    fCounter->Fill((last_pulser_hit+1)*10);
@@ -581,7 +585,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		fRawTdc[i][j]->Fill(tdc[i][j]);
 		rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
 	}
-  b_tstart=(fcon_tstart->Test(tdc[7][0]));
+  b_tstart=(fcon_tstart->Test(tdc[tdc_e_mcp][0]));
 
   if(b_tstart)  //Zeitsignal 1.Hit vorhanden
   {
@@ -617,12 +621,12 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	flag_uw[i]=kFALSE;
 	flag_vw[i]=kFALSE;
 	pat_e[i]=
-		(fcon_tstart->Test(tdc[1][i]) ? 0x1  : 0) +
-		(fcon_tstart->Test(tdc[2][i]) ? 0x2  : 0) +
-		(fcon_tstart->Test(tdc[3][i]) ? 0x4  : 0) +
-		(fcon_tstart->Test(tdc[4][i]) ? 0x8  : 0) +
-		(fcon_tstart->Test(tdc[5][i]) ? 0x10 : 0) +
-		(fcon_tstart->Test(tdc[6][i]) ? 0x20 : 0);
+		(fcon_tstart->Test(tdc[tdc_u1][i]) ? 0x1  : 0) +
+		(fcon_tstart->Test(tdc[tdc_u2][i]) ? 0x2  : 0) +
+		(fcon_tstart->Test(tdc[tdc_v1][i]) ? 0x4  : 0) +
+		(fcon_tstart->Test(tdc[tdc_v2][i]) ? 0x8  : 0) +
+		(fcon_tstart->Test(tdc[tdc_w1][i]) ? 0x10 : 0) +
+		(fcon_tstart->Test(tdc[tdc_w2][i]) ? 0x20 : 0);
 		if(pat_e[i]==63) flag_e[i]=kTRUE;
 		else if (pat_e[i]==15 || pat_e[i]==31 || pat_e[i]==47)
 		  {flag_uv[i]=kTRUE; miss_w[i]=1;}
@@ -648,9 +652,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			flag_uv[i]=kFALSE;
 			flag_uw[i]=kFALSE;
 			flag_vw[i]=kFALSE;
-			tusum[i] = tdc[1][i] + tdc[2][i] - (2*tdc[7][i]);
-			tvsum[i] = tdc[3][i] + tdc[4][i] - (2*tdc[7][i]);
-			twsum[i] = tdc[5][i] + tdc[6][i] - (2*tdc[7][i]);
+			tusum[i] = tdc[tdc_u1][i] + tdc[tdc_u2][i] - (2*tdc[tdc_e_mcp][i]);
+			tvsum[i] = tdc[tdc_v1][i] + tdc[tdc_v2][i] - (2*tdc[tdc_e_mcp][i]);
+			twsum[i] = tdc[tdc_w1][i] + tdc[tdc_w2][i] - (2*tdc[tdc_e_mcp][i]);
 
 		   	fTusum[i]->Fill(tusum[i]);
 			fTvsum[i]->Fill(tvsum[i]);
@@ -662,9 +666,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 
-			u[i]=fParame->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
-			v[i]=fParame->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
-			w[i]=fParame->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
+			u[i]=fParame->scaleU*((Float_t)(tdc[tdc_u1][i]-tdc[tdc_u2][i])+(Float_t)gRandom->Rndm()-0.5);
+			v[i]=fParame->scaleV*((Float_t)(tdc[tdc_v1][i]-tdc[tdc_v2][i])+(Float_t)gRandom->Rndm()-0.5);
+			w[i]=fParame->scaleW*((Float_t)(tdc[tdc_w1][i]-tdc[tdc_w2][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
 			fU[i]->Fill(u[i]);
 			fV[i]->Fill(v[i]);
 			fW[i]->Fill(w[i]);
@@ -853,7 +857,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	for (i=0; i<NUM_ELEC; i++)
 	{
-		Tofe[i]=fParame->TDC_CHAN2NS*(Float_t)(tdc[7][i]-tdc[0][last_pulser_hit])-fParame->to;
+		Tofe[i]=fParame->TDC_CHAN2NS*(Float_t)(tdc[tdc_e_mcp][i]-tdc[tdc_pulser][last_pulser_hit])-fParame->to;
 		fTe[i]->Fill(Tofe[i]);
 		b_te[i] = fcon_te[i]->Test(Tofe[i]);
 	}
@@ -864,7 +868,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	for (j=0; j<NUM_ION; j++)
 	{
-		tr[j] = (tdc[8][0]-tdc[j][last_pulser_hit])*fParame->TDC_CHAN2NS-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
+		tr[j] = (tdc[tdc_r_mcp][j]-tdc[tdc_pulser][last_pulser_hit])*fParame->TDC_CHAN2NS-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
 		fTr[j]->Fill(tr[j]);
 		
 #ifndef HEX_ION_DETECTOR
@@ -900,12 +904,12 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		flag_ac[i]=kFALSE;
 		flag_bc[i]=kFALSE;
 		pat_r[i]=
-			(fcon_tstart->Test(tdc[9][i]) ? 0x1  : 0) +
-			(fcon_tstart->Test(tdc[10][i]) ? 0x2  : 0) +
-			(fcon_tstart->Test(tdc[11][i]) ? 0x4  : 0) +
-			(fcon_tstart->Test(tdc[12][i]) ? 0x8  : 0) +
-			(fcon_tstart->Test(tdc[13][i]) ? 0x10 : 0) +
-			(fcon_tstart->Test(tdc[14][i]) ? 0x20 : 0);
+			(fcon_tstart->Test(tdc[tdc_a1][i]) ? 0x1  : 0) +
+			(fcon_tstart->Test(tdc[tdc_a2][i]) ? 0x2  : 0) +
+			(fcon_tstart->Test(tdc[tdc_b1][i]) ? 0x4  : 0) +
+			(fcon_tstart->Test(tdc[tdc_b2][i]) ? 0x8  : 0) +
+			(fcon_tstart->Test(tdc[tdc_c1][i]) ? 0x10 : 0) +
+			(fcon_tstart->Test(tdc[tdc_c2][i]) ? 0x20 : 0);
 		if(pat_r[i]==63) flag_r[i]=kTRUE;
 		else if (pat_r[i]==15 || pat_r[i]==31 || pat_r[i]==47)
 			{flag_ab[i]=kTRUE; miss_c[i]=1;}
@@ -924,9 +928,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			flag_bc[i]=kFALSE;
 			
 		// Calculate time sum and fill spectra 
-			tasum[i] = tdc[9][i] + tdc[10][i] - (2*tdc[7][i]);
-			tbsum[i] = tdc[11][i] + tdc[12][i] - (2*tdc[7][i]);
-			tcsum[i] = tdc[13][i] + tdc[14][i] - (2*tdc[7][i]);
+			tasum[i] = tdc[tdc_a1][i] + tdc[tdc_a2][i] - (2*tdc[tdc_r_mcp][i]);
+			tbsum[i] = tdc[tdc_b1][i] + tdc[tdc_b2][i] - (2*tdc[tdc_r_mcp][i]);
+			tcsum[i] = tdc[tdc_c1][i] + tdc[tdc_c2][i] - (2*tdc[tdc_r_mcp][i]);
 
 		   	fTasum[i]->Fill(tasum[i]);
 			fTbsum[i]->Fill(tbsum[i]);
@@ -937,9 +941,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			b_tcsum[i]=fcon_tcsum->Test(tcsum[i]);
 
 
-			a[i]=fParamr->scaleU*((Float_t)(tdc[1][i]-tdc[2][i])+(Float_t)gRandom->Rndm()-0.5);
-			b[i]=fParamr->scaleV*((Float_t)(tdc[3][i]-tdc[4][i])+(Float_t)gRandom->Rndm()-0.5);
-			c[i]=fParamr->scaleW*((Float_t)(tdc[5][i]-tdc[6][i])+(Float_t)gRandom->Rndm()-0.5)+fParamr->shiftW;
+			a[i]=fParamr->scaleU*((Float_t)(tdc[tdc_a1][i]-tdc[tdc_a2][i])+(Float_t)gRandom->Rndm()-0.5);
+			b[i]=fParamr->scaleV*((Float_t)(tdc[tdc_b1][i]-tdc[tdc_b2][i])+(Float_t)gRandom->Rndm()-0.5);
+			c[i]=fParamr->scaleW*((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i])+(Float_t)gRandom->Rndm()-0.5)+fParamr->shiftW;
 			fA[i]->Fill(a[i]);
 			fB[i]->Fill(b[i]);
 			fC[i]->Fill(c[i]);
