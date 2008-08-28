@@ -24,15 +24,19 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2eDelaylineParameter : public TGo4Parameter {
+/**
+ * \brief Parameter class for Delay line detectors
+ */
+
+class Te2eDelaylineParameter : public TGo4Parameter 
+{
 
 public:
            Te2eDelaylineParameter();  
            Te2eDelaylineParameter(const char* name); 
   virtual ~Te2eDelaylineParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-  Float_t DET_MM2PIXEL(); // returns conversion factor mm to detector pixels
+  virtual Int_t PrintParameter(Text_t * n, Int_t);
+  virtual Bool_t UpdateFrom(TGo4Parameter *);
 
   Float_t scaleU; // scaling factor for delayline U layer
   Float_t scaleV; // scaling factor for delayline V layer
@@ -43,7 +47,7 @@ public:
   Float_t yo[3]; // [mm] Defines center of distribution
   Float_t phi; // [degrees] Angle to rotate 
   Float_t to; // [ns] Origin of time axis (or delay time if TAC is used)
-  Float_t TDC_CHAN2NS; // Factor to conver channels into nanosecons
+  Float_t TDC_CHAN2NS; // Factor to convert channels into nanosecons
   Float_t SIZE_PIXEL; // detector size in elementary pixel
   Float_t SIZE_MM; // [mm] real detector size
 

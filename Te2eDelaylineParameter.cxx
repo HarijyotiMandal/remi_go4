@@ -35,7 +35,8 @@ Te2eDelaylineParameter::Te2eDelaylineParameter()
   }
   phi=0;
   TDC_CHAN2NS=.025;
-  DET_MM2PIXEL=1;
+  SIZE_PIXEL=9850;
+  SIZE_MM=80;
 }
 //***********************************************************
 Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name) 
@@ -54,7 +55,8 @@ Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name)
   }
   phi=0;
   TDC_CHAN2NS=.025;
-  DET_MM2PIXEL=1;
+  SIZE_PIXEL=9850;
+  SIZE_MM=80;
 }
 //***********************************************************
 Te2eDelaylineParameter::~Te2eDelaylineParameter() 
@@ -78,7 +80,8 @@ Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
     cout << " xo["<<i<<"]="<<xo[i]<<endl;
     cout << " yo["<<i<<"]="<<yo[i]<<endl;
   }
-  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
+  cout << " SIZE_MM="<<SIZE_MM<<endl;
+  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
   cout << " TDC_CHAN2NS="<<TDC_CHAN2NS<<endl;
   return 0;
 }
@@ -102,7 +105,8 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
         yo[i]=from->yo[i];
       }
       to=from->to;
-      DET_MM2PIXEL=from->DET_MM2PIXEL;
+      SIZE_MM=from->SIZE_MM;
+      SIZE_PIXEL=from->SIZE_PIXEL;
       TDC_CHAN2NS=from->TDC_CHAN2NS;
   }
   else

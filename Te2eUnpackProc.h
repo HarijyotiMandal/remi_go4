@@ -35,6 +35,7 @@
 class Te2eUnpackEvent;
 class Te2eParameter;
 class Te2eDelaylineParameter;
+class Te2eDelaylineHoleParameter;
 class Te2eRecoDParameter;
 class Te2eRecoRParameter;
 class Te2eWaSParameter;
@@ -137,7 +138,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4WinCond   *fcon_tasum;
       TGo4WinCond   *fcon_tbsum;
       TGo4WinCond   *fcon_tcsum;
-      Te2eDelaylineParameter  *fParamr;
+      Te2eDelaylineHoleParameter  *fParamr;
 #else
       TH2F          *fTr_TAC;
       TH2I          *fScalefactor;
@@ -161,7 +162,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       UserFunction  *fFunction;
 	  
 // constants
-	  Float_t e_det_mm2pixel, r_det_mm2pixel;
+	  Float_t	e_det_pixel2mm, r_det_pixel2mm;
 
    ClassDef(Te2eUnpackProc,1)
 };

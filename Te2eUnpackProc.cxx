@@ -50,6 +50,7 @@
 
 #include "Te2eParameter.h"
 #include "Te2eDelaylineParameter.h"
+#include "Te2eDelaylineHoleParameter.h"
 #include "Te2eRecoDParameter.h"
 #include "Te2eRecoRParameter.h"
 #include "Te2eWaSParameter.h"
@@ -118,18 +119,27 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       
 #ifdef HEX_ION_DETECTOR
 // ion detector parameter for the case of a delayline detector
-      fParamr = new Te2eDelaylineParameter("Par rec");
+      fParamr = new Te2eDelaylineHoleParameter("Par rec");
       AddParameter(fParamr);
       fParamr->scaleU=1.00;
       fParamr->scaleV=0.97;
       fParamr->scaleW=0.95;
-      fParamr->shiftW=-280;
-      fParamr->distancemax=50;
+      fParamr->shiftW=-2.;
+      fParamr->distancemax=.5;
       fParamr->xo[0]=0;
       fParamr->yo[0]=0;
       fParamr->phi=60;
-	  fParame->SIZE_PIXEL=9850;
-	  fParame->SIZE_MM=80;
+	  fParamr->SIZE_PIXEL=9850;
+	  fParamr->SIZE_MM=80;
+	  fParamr->U_width=79;
+	  fParamr->U_hole_left=-2.7;
+	  fParamr->U_hole_right=4.9;
+	  fParamr->V_width=80.6;
+	  fParamr->V_hole_left=-3.95;
+	  fParamr->V_hole_right=3.95;
+	  fParamr->W_width=80.6;
+	  fParamr->W_hole_left=-3;
+	  fParamr->W_hole_right=5;
       
 #else
 // ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
@@ -162,7 +172,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
       fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
 #ifdef HEX_ION_DETECTOR
-      fParamr=(Te2eDelaylineParameter *)GetParameter("Par rec");
+      fParamr=(Te2eDelaylineHoleParameter *)GetParameter("Par rec");
 #else
       fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
       fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
@@ -882,7 +892,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	for (i=0; i<NUM_ELEC; i++)
 	{
-		Tofe[i]=fParame->TDC_CHAN2NS*(Float_t)(tdc[tdc_e_mcp][i]-tdc[tdc_pulser][last_pulser_hit])-fParame->to;
+		Tofe[i]=fParame->TDC_CHAN2NS * (Float_t)(tdc[tdc_e_mcp][i] - tdc[tdc_pulser][last_pulser_hit]) - fParame->to;
 		fTe[i]->Fill(Tofe[i]);
 		b_te[i] = fcon_te[i]->Test(Tofe[i]);
 	}
@@ -893,7 +903,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	for (j=0; j<NUM_ION; j++)
 	{
-		tr[j] = (tdc[tdc_r_mcp][j]-tdc[tdc_pulser][last_pulser_hit])*fParame->TDC_CHAN2NS-fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
+		tr[j] = (tdc[tdc_r_mcp][j] - tdc[tdc_pulser][last_pulser_hit]) * fParame->TDC_CHAN2NS - fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
 		fTr[j]->Fill(tr[j]);
 		
 #ifndef HEX_ION_DETECTOR
@@ -977,8 +987,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tasum[i] && b_tbsum[i])	//positions from ab - layer
 			{
-				xab[i]= -a[i]-fParamr->xo[i];
-				yab[i]= (-0.57735 * a[i] + 1.1547 * b[i])-fParamr->yo[i];
+				xab[i]= -a[i] - fParamr->xo[i];
+				yab[i]= (-0.57735 * a[i] + 1.1547 * b[i]) - fParamr->yo[i];
 				fFunction->RotateXY(0, 0, fParamr->phi, xab[i], yab[i]);
 				fAb[i]->Fill(xab[i],yab[i]);
 				flag_ab[i]=kTRUE;
@@ -986,8 +996,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tasum[i] && b_tcsum[i])	//positions from ac - layer
 			{
-				xac[i]= -a[i]-fParamr->xo[i];
-				yac[i]= (0.57735 * a[i] + 1.1547 * c[i])-fParamr->yo[i];
+				xac[i]= -a[i] - fParamr->xo[i];
+				yac[i]= (0.57735 * a[i] + 1.1547 * c[i]) - fParamr->yo[i];
 				fFunction->RotateXY(0, 0, fParamr->phi, xac[i], yac[i]);
 				fAc[i]->Fill(xac[i],yac[i]);
 				flag_ac[i]=kTRUE;
@@ -995,9 +1005,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tbsum[i] && b_tcsum[i])	//positions from bc - layer
 			{
-				xbc[i]= -b[i] + c[i]-fParamr->xo[i];
-				ybc[i]= (0.57735 * b[i] + 0.57735 * c[i])-fParamr->yo[i];
-			       	fFunction->RotateXY(0, 0, fParamr->phi, xbc[i], ybc[i]);
+				xbc[i]= -b[i] + c[i] - fParamr->xo[i];
+				ybc[i]= (0.57735 * b[i] + 0.57735 * c[i]) - fParamr->yo[i];
+				fFunction->RotateXY(0, 0, fParamr->phi, xbc[i], ybc[i]);
 				fBc[i]->Fill(xbc[i],ybc[i]);
 				flag_bc[i]=kTRUE;
 			}
@@ -1131,7 +1141,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	    fTe1Tr1_Te->Fill(tr[0]-Tofe[1],Tofe[1]);
 	}
 
-// Histogram to check for lost ions
+// Histogram to check for lost electrons
 	if((flag_uv[0] && flag_uv[1]) || (flag_uw[0] && flag_uw[1]))
 	    fDuDt->Fill(Tofe[1]-Tofe[0],u[1]-u[0]);
 
