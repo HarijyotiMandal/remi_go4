@@ -101,12 +101,14 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       fParame->scaleU=1.00;
       fParame->scaleV=0.97;
       fParame->scaleW=0.95;
-      fParame->shiftW=-280;
-      fParame->distancemax=50;
-      fParame->xo[0]=-150;
-      fParame->yo[0]=-20;
+      fParame->shiftW=-2.;
+      fParame->distancemax=.5;
+      fParame->xo[0]=0;
+      fParame->yo[0]=0;
       fParame->phi=0;
       fParame->to=144.26;
+	  fParame->SIZE_PIXEL=9850;
+	  fParame->SIZE_MM=80;
       
 // parameters for electron reconstruction
       fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
@@ -118,16 +120,17 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // ion detector parameter for the case of a delayline detector
       fParamr = new Te2eDelaylineParameter("Par rec");
       AddParameter(fParamr);
-      fParame->scaleU=1.00;
-      fParame->scaleV=0.97;
-      fParame->scaleW=0.95;
-      fParame->shiftW=-280;
-      fParame->distancemax=50;
-      fParame->xo[0]=0;
-      fParame->yo[0]=0;
-      fParamr->phi=-150;
+      fParamr->scaleU=1.00;
+      fParamr->scaleV=0.97;
+      fParamr->scaleW=0.95;
+      fParamr->shiftW=-280;
+      fParamr->distancemax=50;
+      fParamr->xo[0]=0;
+      fParamr->yo[0]=0;
+      fParamr->phi=60;
+	  fParame->SIZE_PIXEL=9850;
+	  fParame->SIZE_MM=80;
       
-      cout << "Created Hexion Parameter\n";
 #else
 // ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
       fParamt = new Te2eTaCParameter("Par tac");
@@ -195,45 +198,45 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 	for(j = 0; j<NUM_ELEC; j++)  // loop through all electron hits
 	{
-        	sprintf(cdir, "Unpack/e%1d", j+1); // make a folder for each electron
-
-        	sprintf(chis,"XYe%1d",j+1); sprintf(chead,"electron position hit %d",j+1);
-        	fXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
+		sprintf(cdir, "Unpack/e%1d", j+1); // make a folder for each electron
+		
+		sprintf(chis,"XYe%1d",j+1); sprintf(chead,"electron position hit %d",j+1);
+		fXYe[j] = fFunction->MakeH2I(chis, chead, 250, -50, 50, 250, -50, 50, cdir);
 		sprintf(chis,"XYe%1d_ctr",j+1); sprintf(chead,"electron position hit %d, tr and rade conditions apply",j+1);
-		fXYe_ctr[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
+		fXYe_ctr[j] = fFunction->MakeH2I(chis, chead, 250, -50, 50, 250, -50, 50, cdir);
 		sprintf(chis,"te%1d",j+1); sprintf(chead,"electron Time of Flight%1d in ns",j+1);
 		fTe[j] = fFunction->MakeH1I (chis,chead,2000,1,1000, cdir);
 		sprintf(chis,"RadET%1d",j+1); sprintf(chead,"electron radius vs. TOF hit %d",j+1);
-		fRadet[j] = fFunction->MakeH2I (chis,chead,5000,0,1250,300,1,6000, cdir);
+		fRadet[j] = fFunction->MakeH2I (chis,chead,5000,0,1250,250,0,50, cdir);
 		sprintf(chis,"Rade%1d",j+1); sprintf(chead,"electron radius hit %d",j+1);
-		fRade[j] = fFunction->MakeH1I (chis,chead,300,1,6000, cdir);
-        	sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
-		fPate[j] = fFunction->MakeH1I (chis,chead,64,1,64, cdir);
+		fRade[j] = fFunction->MakeH1I (chis,chead,250, 0, 50, cdir);
+		sprintf(chis,"pat_e%1d",j+1); sprintf(chead,"electron pattern Hit %1d",j+1);
+		fPate[j] = fFunction->MakeH1I (chis,chead,64,0,64, cdir);
 		sprintf(chis,"lXYe%1d",j+1); sprintf(chead,"reconstructed lost electron position hit %d",j+1);
-		flXYe[j] = fFunction->MakeH2I(chis,chead,300,-6000,6000,300,-6000,6000, cdir);
+		flXYe[j] = fFunction->MakeH2I(chis, chead, 250, -50, 50, 250, -50, 50, cdir);
 		sprintf(chis,"xy_e%1d_center_c",j+1); sprintf(chead,"checking center, radius condition applies e%d",j+1);
-		fXye_check_c[j] = fFunction->MakeH2I (chis,chead,300,-299,300,300,-299,300, cdir);
+		fXye_check_c[j] = fFunction->MakeH2I (chis,chead,1,-3,3,1,-3,3, cdir);
 		sprintf(chis,"Phixy_e%1d",j+1); sprintf(chead,"Azimuthal angle %d, radius condition applies",j+1);
-		fPhixy_e[j] = fFunction->MakeH1I (chis, chead, 180, 1, 360, cdir);
+		fPhixy_e[j] = fFunction->MakeH1I (chis, chead, 180, 0, 360, cdir);
 
 	// make a subfolder for each electron containing the information on the three delay-line layers
  		sprintf(cdir,"Unpack/e%1d/uvw",j+1); 
 
 	// histograms containing xy-pictures generated from either two layers
 		sprintf(chis,"uv%1d",j+1); sprintf(chead,"electron position uv-layer %1d",j+1);
-		fUv[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fUv[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 		sprintf(chis,"uw%1d",j+1); sprintf(chead,"electron position uw-layer %1d",j+1);
-		fUw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fUw[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 		sprintf(chis,"vw%1d",j+1); sprintf(chead,"electron position vw-layer %1d",j+1);
-		fVw[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fVw[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 
 	// Histograms with additional raw data for electrons
 		sprintf(chis, "U%1d", j+1); sprintf(chead, "U - Layer hit %1d", j+1);
-		fU[j] = fFunction->MakeH1I (chis,chead,600,-6000,6000, cdir);
+		fU[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "V%1d", j+1); sprintf(chead, "V - Layer hit %1d", j+1);
-		fV[j] = fFunction->MakeH1I (chis,chead,600,-6000,6000, cdir);
+		fV[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "W%1d", j+1); sprintf(chead, "W - Layer hit %1d", j+1);
-		fW[j] = fFunction->MakeH1I (chis,chead,600,-6000,6000, cdir);
+		fW[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 	
 	// make a subfolder for each electron containing the information on the time sums
  		sprintf(cdir,"Unpack/e%1d/uvw/sum",j+1); 
@@ -246,56 +249,44 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		sprintf(chis,"tw_sum%1d",j+1); sprintf(chead,"TW_SUM Hit %1d",j+1);
 		fTwsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"UTusum%1d",j+1); sprintf(chead,"Time sum vs. Koord  U-Layer Hit %1d",j+1);
-		fUTusum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fUTusum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 5000, 20000, cdir);
 		sprintf(chis,"VTvsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  V-Layer Hit %1d",j+1);
-		fVTvsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fVTvsum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 5000, 20000, cdir);
 		sprintf(chis,"WTwsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  W-Layer Hit %1d",j+1);
-		fWTwsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fWTwsum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 5000, 20000, cdir);
 	}
 
 	// Histograms to check behaviour of the delay line anode for electrons
-	fYuv_yuw = fFunction->MakeH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/e_check");
-	fYuv_yvw = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100,-500,500,250,-5000,5000, "Unpack/e_check");
-	fYuw_yvw = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100,-500,500,250,-5000,5000, "Unpack/e_check");
-	fDuDt = fFunction->MakeH2I ("DuDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
-	fDvDt = fFunction->MakeH2I ("DvDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
-	fDwDt = fFunction->MakeH2I ("DwDt","Koordinate Difference vs ToF Difference",201,0,200,1001,-5000,5000, "Unpack/e_check");
+	fYuv_yuw = fFunction->MakeH2I ("Yuv_Yuw","y(uv) - y(uw) vs y(uv)",100, -5, 5, 250, -50, 50, "Unpack/e_check");
+	fYuv_yvw = fFunction->MakeH2I ("Yuv_Yvw","y(uv) - y(vw) vs y(uv)",100, -5, 5, 250, -50, 50, "Unpack/e_check");
+	fYuw_yvw = fFunction->MakeH2I ("Yuw_Yvw","y(uw) - y(vw) vs y(vw)",100, -5, 5, 250, -50, 50, "Unpack/e_check");
+	fDuDt = fFunction->MakeH2I ("DuDt","Koordinate Difference vs ToF Difference",200,0,200,1000,-50,50, "Unpack/e_check");
+	fDvDt = fFunction->MakeH2I ("DvDt","Koordinate Difference vs ToF Difference",200,0,200,1000,-50,50, "Unpack/e_check");
+	fDwDt = fFunction->MakeH2I ("DwDt","Koordinate Difference vs ToF Difference",200,0,200,1000,-50,50, "Unpack/e_check");
 
 //---- Histograms for the recoil ion ----//
 
 	for (j=0; j<NUM_ION; j++) // loop over all ion hits
 	{
-		sprintf(cdir, "Unpack/recoil%1d", j+1);
-		sprintf(chis, "XYr%1d", j+1); sprintf(chead, "recoil ion position hit %1d", j+1);
-		fXYr[j] = fFunction->MakeH2I (chis, chead, 500,1,1000,500,1,1000, cdir);
-		sprintf(chis, "XYr_ctr%1d", j+1); sprintf(chead, "recoil ion position with time condition hit %1d", j+1);
-		fXYr_ctr[j] = fFunction->MakeH2I (chis, chead, 500,1,1000,500,1,1000, cdir);
-		sprintf(chis, "Xr%1d", j+1); sprintf(chead, "recoil ion x-position hit %1d", j+1);
-		fXr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
-		sprintf(chis, "Yr%1d", j+1); sprintf(chead, "recoil ion y-position hit %1d", j+1);
-		fYr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
-		sprintf(chis, "Tr%1d", j+1); sprintf(chead, "recoil ion Time of flight hit %1d", j+1);
-		fTr[j] = fFunction->MakeH1I (chis, chead, 8000,1,80000, cdir);
-		
 #ifdef HEX_ION_DETECTOR
 	// make a subfolder for each ion containing the information on the three delay-line layers 
 		sprintf(cdir, "Unpack/recoil%1d/abc", j+1);
 	
 	// histograms containing xy-pictures generated from either two layers for ions
 		sprintf(chis,"ab%1d",j+1); sprintf(chead,"electron position ab-layer %1d",j+1);
-		fAb[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fAb[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 		sprintf(chis,"ac%1d",j+1); sprintf(chead,"electron position ac-layer %1d",j+1);
-		fAc[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fAc[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 		sprintf(chis,"bc%1d",j+1); sprintf(chead,"electron position bc-layer %1d",j+1);
-		fBc[j] = fFunction->MakeH2I (chis,chead,600,-6000,6000,600,-6000,6000, cdir);
+		fBc[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 	
 	// Histograms with additional raw data for ions (Hex Anode)
 		sprintf(chis, "A%1d", j+1); sprintf(chead, "A - Layer hit %1d", j+1);
-		fA[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
+		fA[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "B%1d", j+1); sprintf(chead, "B - Layer hit %1d", j+1);
-		fB[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
+		fB[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "C%1d", j+1); sprintf(chead, "C - Layer hit %1d", j+1);
-		fC[j] = fFunction->MakeH1I (chis, chead, 600,-6000,6000, cdir);
+		fC[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
 		fPatr[j] = fFunction->MakeH1I (chis, chead, 64,0,64, cdir);
 
@@ -310,20 +301,50 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		sprintf(chis,"tc_sum%1d",j+1); sprintf(chead,"TC_SUM Hit %1d",j+1);
 		fTcsum[j] = fFunction->MakeH1F (chis,chead,10000,1,20000, cdir);
 		sprintf(chis,"ATasum%1d",j+1); sprintf(chead,"Time sum vs. Koord  A-Layer Hit %1d",j+1);
-		fATasum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fATasum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 0, 10000, cdir);
 		sprintf(chis,"BTbsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  B-Layer Hit %1d",j+1);
-		fBTbsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fBTbsum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 0, 10000, cdir);
 		sprintf(chis,"CTcsum%1d",j+1); sprintf(chead,"Time sum vs. Koord  C-Layer Hit %1d",j+1);
-		fCTcsum[j] = fFunction->MakeH2I (chis, chead, 300,-6000,6000,500,5000,20000, cdir);
+		fCTcsum[j] = fFunction->MakeH2I (chis, chead, 250, -50, 50, 500, 0, 10000, cdir);
+		
+		// position spectra with Hexion
+		sprintf(cdir, "Unpack/recoil%1d", j+1);
+		sprintf(chis, "XYr%1d", j+1); sprintf(chead, "recoil ion position hit %1d", j+1);
+		fXYr[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
+		sprintf(chis, "XYr_ctr%1d", j+1); sprintf(chead, "recoil ion position with time condition hit %1d", j+1);
+		fXYr_ctr[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
+		sprintf(chis, "Xr%1d", j+1); sprintf(chead, "recoil ion x-position hit %1d", j+1);
+		fXr[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
+		sprintf(chis, "Yr%1d", j+1); sprintf(chead, "recoil ion y-position hit %1d", j+1);
+		fYr[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 #else
-	// pattern histogram for Wedge and Strip
+		// position spectra with Wedge and Strip anode
+		sprintf(cdir, "Unpack/recoil%1d", j+1);
+		sprintf(chis, "XYr%1d", j+1); sprintf(chead, "recoil ion position hit %1d", j+1);
+		fXYr[j] = fFunction->MakeH2I (chis, chead, 500,1,1000,500,1,1000, cdir);
+		sprintf(chis, "XYr_ctr%1d", j+1); sprintf(chead, "recoil ion position with time condition hit %1d", j+1);
+		fXYr_ctr[j] = fFunction->MakeH2I (chis, chead, 500,1,1000,500,1,1000, cdir);
+		sprintf(chis, "Xr%1d", j+1); sprintf(chead, "recoil ion x-position hit %1d", j+1);
+		fXr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000, cdir);
+		sprintf(chis, "Yr%1d", j+1); sprintf(chead, "recoil ion y-position hit %1d", j+1);
+		fYr[j] = fFunction->MakeH1I (chis, chead, 500,1,1000,, cdir);
+	
+		// pattern histogram for Wedge and Strip
 		sprintf(chis, "pat_r%1d", j+1); sprintf(chead, "recoil pattern hit %1d", j+1);
 		fPatr[j] = fFunction->MakeH1I (chis, chead, 8,1,8, cdir);
 #endif 
-	
+		// ion time spectrum	
+		sprintf(chis, "Tr%1d", j+1); sprintf(chead, "recoil ion Time of flight hit %1d", j+1);
+		fTr[j] = fFunction->MakeH1I (chis, chead, 8000,1,80000, cdir);
+		
 	} // ends loop over all ion hits
 	
 #ifdef HEX_ION_DETECTOR
+	
+	// Histograms to check behaviour of the delay line anode for ions
+	fYab_yac = fFunction->MakeH2I ("Yab_Yac","y(ac) - y(ab) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYab_ybc = fFunction->MakeH2I ("Yab_Ybc","y(ab) - y(bc) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYac_ybc = fFunction->MakeH2I ("Yac_Ybc","y(ac) - y(bc) vs y(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
 	
 #else
 	// Histograms related to the ADC
@@ -391,6 +412,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
+	//----------------------//
+	// Initialise constants //
+	//----------------------//
+	e_det_pixel2mm = fParame->SIZE_MM / fParame->SIZE_PIXEL;
+	r_det_pixel2mm = fParamr->SIZE_MM / fParamr->SIZE_PIXEL;
 
 } // end of constructor
 //***********************************************************
@@ -665,10 +691,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			b_twsum[i]=fcon_twsum->Test(twsum[i]);
 
 
-
-			u[i]=fParame->scaleU*((Float_t)(tdc[tdc_u1][i]-tdc[tdc_u2][i])+(Float_t)gRandom->Rndm()-0.5);
-			v[i]=fParame->scaleV*((Float_t)(tdc[tdc_v1][i]-tdc[tdc_v2][i])+(Float_t)gRandom->Rndm()-0.5);
-			w[i]=fParame->scaleW*((Float_t)(tdc[tdc_w1][i]-tdc[tdc_w2][i])+(Float_t)gRandom->Rndm()-0.5)+fParame->shiftW;
+			u[i] = e_det_pixel2mm * fParame->scaleU * ((Float_t)(tdc[tdc_u1][i]-tdc[tdc_u2][i]) + (Float_t)gRandom->Rndm()-0.5);
+			v[i] = e_det_pixel2mm * fParame->scaleV * ((Float_t)(tdc[tdc_v1][i]-tdc[tdc_v2][i]) + (Float_t)gRandom->Rndm()-0.5);
+			w[i] = e_det_pixel2mm * fParame->scaleW * ((Float_t)(tdc[tdc_w1][i]-tdc[tdc_w2][i]) + (Float_t)gRandom->Rndm()-0.5) + fParame->shiftW;
 			fU[i]->Fill(u[i]);
 			fV[i]->Fill(v[i]);
 			fW[i]->Fill(w[i]);
@@ -920,8 +945,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		else 
 			{miss_c[i]=1; miss_b[i]=1; miss_a[i]=1;}
 
-	    	if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
-	    	{
+		if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
+		{
 			flag_r[i]=kFALSE;
 			flag_ab[i]=kFALSE;
 			flag_ac[i]=kFALSE;
@@ -940,10 +965,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			b_tbsum[i]=fcon_tbsum->Test(tbsum[i]);
 			b_tcsum[i]=fcon_tcsum->Test(tcsum[i]);
 
-
-			a[i]=fParamr->scaleU*((Float_t)(tdc[tdc_a1][i]-tdc[tdc_a2][i])+(Float_t)gRandom->Rndm()-0.5);
-			b[i]=fParamr->scaleV*((Float_t)(tdc[tdc_b1][i]-tdc[tdc_b2][i])+(Float_t)gRandom->Rndm()-0.5);
-			c[i]=fParamr->scaleW*((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i])+(Float_t)gRandom->Rndm()-0.5)+fParamr->shiftW;
+			a[i] = r_det_pixel2mm * fParamr->scaleU * ((Float_t)(tdc[tdc_a1][i]-tdc[tdc_a2][i]) + (Float_t)gRandom->Rndm()-0.5);
+			b[i] = r_det_pixel2mm * fParamr->scaleV * ((Float_t)(tdc[tdc_b1][i]-tdc[tdc_b2][i]) + (Float_t)gRandom->Rndm()-0.5);
+			c[i] = r_det_pixel2mm * fParamr->scaleW * ((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i]) + (Float_t)gRandom->Rndm()-0.5) + fParamr->shiftW;
 			fA[i]->Fill(a[i]);
 			fB[i]->Fill(b[i]);
 			fC[i]->Fill(c[i]);
@@ -953,8 +977,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tasum[i] && b_tbsum[i])	//positions from ab - layer
 			{
-				xab[i]= a[i]-fParamr->xo[i];
-				yab[i]= (0.57735 * a[i] + 1.1547 * b[i])-fParamr->yo[i];
+				xab[i]= -a[i]-fParamr->xo[i];
+				yab[i]= (-0.57735 * a[i] + 1.1547 * b[i])-fParamr->yo[i];
 				fFunction->RotateXY(0, 0, fParamr->phi, xab[i], yab[i]);
 				fAb[i]->Fill(xab[i],yab[i]);
 				flag_ab[i]=kTRUE;
@@ -962,8 +986,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 			if(b_tasum[i] && b_tcsum[i])	//positions from ac - layer
 			{
-				xac[i]= a[i]-fParamr->xo[i];
-				yac[i]= (-0.57735 * a[i] + 1.1547 * c[i])-fParamr->yo[i];
+				xac[i]= -a[i]-fParamr->xo[i];
+				yac[i]= (0.57735 * a[i] + 1.1547 * c[i])-fParamr->yo[i];
 				fFunction->RotateXY(0, 0, fParamr->phi, xac[i], yac[i]);
 				fAc[i]->Fill(xac[i],yac[i]);
 				flag_ac[i]=kTRUE;

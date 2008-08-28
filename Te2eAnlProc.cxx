@@ -64,7 +64,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamome->U=22;
       fParamome->cyclotron=32.7;
       fParamome->cutradius=780;
-      fParamome->DET_MM2PIXEL=8.1e-3;    // 80mm/(4800+4900)pixel
 
       fParamomr = new Te2ePionParameter("Par momrec");
       AddParameter(fParamomr);
@@ -77,7 +76,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fParamomr->U=22;
       fParamomr->MASS=4;
       fParamomr->CHARGE=1;
-      fParamomr->DET_MM2PIXEL=0.052;     //40mm/(907-142)pixel
       
       cout << "**** Te2eAnlProc: Created parameter" << endl;
 
@@ -160,6 +158,11 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
     }
   
 
+  //----------------------//
+  // Initialize constants //
+  //----------------------//
+  
+  // physical constants
 	EMASS = 9.10938215e-31;
 	ECHARGE = 1.602176487e-19;
 	AUP = 1.99285179e-24; // momentum conversion au to SI
@@ -171,10 +174,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	AMU = 1.660538782e-27;
 	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
 
-  //----------------------//
-  // Initialize constants //
-  //----------------------//
-  
   // constants for Newton algorithm
 	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
 	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
@@ -185,10 +184,10 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
 	
   // constant for transversial electron momentum
-	petrans_const = fParamome->DET_MM2PIXEL * PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
+	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
 	
   // constants for ion momentum calculation
-	prtrans_const = fParamomr->DET_MM2PIXEL * fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
+	prtrans_const = fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
 	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
 
 
@@ -391,7 +390,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 	  fEn_pz->Fill(e_sum,pz_e[1]);
 	  fE_e->Fill(en_e[0],en_e[1]);
 	}
-	fPhi_ToF->Fill(te[1]-te[0],rade[0]*fParamome->DET_MM2PIXEL);
+	fPhi_ToF->Fill(te[1]-te[0],rade[0]);
 
 	fQ_value->Fill(p_sum,pz_r);
 	fE_sum->Fill(en_e[0]+en_e[1]);

@@ -56,8 +56,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       static const Int_t    num_hit=10; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
 
 // constants to connect TDC channels
-	 static const Int_t	tdc_pulser=7; 	// channel containing pulser
-	 static const Int_t	tdc_e_mcp=0; 	// channel containing electron MCP signal
+	 static const Int_t	tdc_pulser=0; 	// channel containing pulser
+	 static const Int_t	tdc_e_mcp=7; 	// channel containing electron MCP signal
 	 static const Int_t tdc_u1=1; // channels containing electron delayline signals
 	 static const Int_t tdc_u2=2;
 	 static const Int_t tdc_v1=3;
@@ -159,6 +159,9 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH2I          *fTe1Tr1_Te;
       TGo4MbsEvent  *fInput;
       UserFunction  *fFunction;
+	  
+// constants
+	  Float_t e_det_mm2pixel, r_det_mm2pixel;
 
    ClassDef(Te2eUnpackProc,1)
 };
