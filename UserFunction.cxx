@@ -188,6 +188,19 @@ TGo4Parameter* UserFunction::MakeParameter(TString name, TString folder)
 	return parameter;
 }
 
+Float_t UserFunction::CorrectDelaylineHole( Float_t value, Float_t layer_width, Float_t hole_left, Float_t hole_right)
+{
+	Float_t center = (hole_right + hole_left)/2;
+	Float_t offset = (hole_right - hole_left)/2;
+	Float_t border = layer_width/2 - offset;
+	if ( (value > -border) && (value < center) )
+		return (value - offset);
+	else if ( (value > center) && (value < border) )
+		return (value + offset);
+	else
+		return NAN;
+}
+
 void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;

@@ -43,6 +43,11 @@ class UserFunction {
 	TGo4CondArray* MakePolyCondArray(const char* name, Int_t elements, TCutG* cut, const char* folder, const char* histo_name);
 	
 	TGo4Parameter* MakeParameter(TString name, TString folder = "");
+	
+	/**
+	 * \brief Correction for delayline anode with hole
+	 */
+	Float_t CorrectDelaylineHole( Float_t value, Float_t layer_width, Float_t hole_left, Float_t hole_right);
 
 	void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 

@@ -975,9 +975,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			b_tbsum[i]=fcon_tbsum->Test(tbsum[i]);
 			b_tcsum[i]=fcon_tcsum->Test(tcsum[i]);
 
+		// calculate layer coordinates
 			a[i] = r_det_pixel2mm * fParamr->scaleU * ((Float_t)(tdc[tdc_a1][i]-tdc[tdc_a2][i]) + (Float_t)gRandom->Rndm()-0.5);
 			b[i] = r_det_pixel2mm * fParamr->scaleV * ((Float_t)(tdc[tdc_b1][i]-tdc[tdc_b2][i]) + (Float_t)gRandom->Rndm()-0.5);
 			c[i] = r_det_pixel2mm * fParamr->scaleW * ((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i]) + (Float_t)gRandom->Rndm()-0.5) + fParamr->shiftW;
+			
+		// correct for gap in layers
+			a[i] = fFunction->CorrectDelaylineHole(a[i], fParamr->U_width, fParamr->U_hole_left, fParamr->U_hole_right);
+			b[i] = fFunction->CorrectDelaylineHole(b[i], fParamr->V_width, fParamr->V_hole_left, fParamr->V_hole_right);
+			c[i] = fFunction->CorrectDelaylineHole(c[i], fParamr->W_width, fParamr->W_hole_left, fParamr->W_hole_right);
+			
 			fA[i]->Fill(a[i]);
 			fB[i]->Fill(b[i]);
 			fC[i]->Fill(c[i]);
@@ -985,7 +992,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			fBTbsum[i]->Fill(b[i],tbsum[i]);
 			fCTcsum[i]->Fill(c[i],tcsum[i]);
 
-			if(b_tasum[i] && b_tbsum[i])	//positions from ab - layer
+			if(b_tasum[i] && b_tbsum[i] && (a[i]!=NAN) && (b[i]!=NAN))	//positions from ab - layer
 			{
 				xab[i]= -a[i] - fParamr->xo[i];
 				yab[i]= (-0.57735 * a[i] + 1.1547 * b[i]) - fParamr->yo[i];
@@ -994,7 +1001,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				flag_ab[i]=kTRUE;
 			}
 
-			if(b_tasum[i] && b_tcsum[i])	//positions from ac - layer
+			if(b_tasum[i] && b_tcsum[i] && (a[i]!=NAN) && (c[i]!=NAN))	//positions from ac - layer
 			{
 				xac[i]= -a[i] - fParamr->xo[i];
 				yac[i]= (0.57735 * a[i] + 1.1547 * c[i]) - fParamr->yo[i];
@@ -1003,7 +1010,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				flag_ac[i]=kTRUE;
 			}
 
-			if(b_tbsum[i] && b_tcsum[i])	//positions from bc - layer
+			if(b_tbsum[i] && b_tcsum[i] && (b[i]!=NAN) && (c[i]!=NAN))	//positions from bc - layer
 			{
 				xbc[i]= -b[i] + c[i] - fParamr->xo[i];
 				ybc[i]= (0.57735 * b[i] + 0.57735 * c[i]) - fParamr->yo[i];
