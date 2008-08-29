@@ -16,6 +16,7 @@
 #include "Te2eDelaylineHoleParameter.h"
 
 #include "Riostream.h"
+#include "TMath.h"
 
 // Delayline parameter class
 //***********************************************************
@@ -31,6 +32,9 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter()
   W_width=SIZE_MM;
   W_hole_left=0;
   W_hole_right=0;
+  edge_remove=0;
+  
+  InitCenterBorderOffset (); // calculate internal parameters
 }
 //***********************************************************
 Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) 
@@ -45,6 +49,9 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name)
   W_width=SIZE_MM;
   W_hole_left=0;
   W_hole_right=0;
+  edge_remove=0;
+  
+  InitCenterBorderOffset (); // calculate internal parameters
 }
 //***********************************************************
 Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter() 
@@ -80,6 +87,7 @@ Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
   cout << " W_width="<<W_width;
   cout << " W_hole_left="<<W_hole_left<<endl;
   cout << " W_hole_right="<<W_hole_right<<endl;
+  cout << " edge_remove="<<edge_remove<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -89,7 +97,7 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
   {
       Te2eDelaylineHoleParameter * from;
       from = (Te2eDelaylineHoleParameter *) pp;
-      cout << "**** Te2eDelaylineHoleParameter " << GetName() << " updated from auto save file" << endl;
+      cout << "**** Te2eDelaylineHoleParameter " << GetName() << " updated" << endl;
       scaleU=from->scaleU;
       scaleV=from->scaleV;
       scaleW=from->scaleW;
@@ -114,11 +122,72 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 	  W_width=from->W_width;
 	  W_hole_left=from->W_hole_left;
 	  W_hole_right=from->W_hole_right;
+	  edge_remove=from->edge_remove;
+	  
+	  
+	  InitCenterBorderOffset (); // recalculate internal parameters
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
+
+/**
+ * \brief Initialises center, border and offset parameters for each layer
+ */
+
+void Te2eDelaylineHoleParameter::InitCenterBorderOffset ()
+{
+	U_center = (U_hole_right + U_hole_left)/2;
+	U_offset = (U_hole_right - U_hole_left)/2;
+	U_border = U_width/2 - U_offset;
+	V_center = (V_hole_right + V_hole_left)/2;
+	V_offset = (V_hole_right - V_hole_left)/2;
+	V_border = V_width/2 - V_offset;
+	W_center = (W_hole_right + W_hole_left)/2;
+	W_offset = (W_hole_right - W_hole_left)/2;
+	W_border = W_width/2 - W_offset;
+}
+
+/**
+ * \brief Produces corrected value for U-layer coordinate
+ */
+Float_t Te2eDelaylineHoleParameter::CorrectUvalue( Float_t value )
+{
+	if ( (value > -U_border) && (value < (U_center - edge_remove) ) )
+		return (value - U_offset);
+	else if ( (value > (U_center + edge_remove) ) && (value < U_border) )
+		return (value + U_offset);
+	else
+		return NAN;
+}
+
+/**
+ * \brief Produces corrected value for V-layer coordinate
+ */
+Float_t Te2eDelaylineHoleParameter::CorrectVvalue( Float_t value )
+{
+	if ( (value > -V_border) && (value < (V_center - edge_remove) ) )
+		return (value - V_offset);
+	else if ( (value > (V_center + edge_remove) ) && (value < V_border) )
+		return (value + V_offset);
+	else
+		return NAN;
+}
+
+/**
+ * \brief Produces corrected value for W-layer coordinate
+ */
+Float_t Te2eDelaylineHoleParameter::CorrectWvalue( Float_t value )
+{
+	if ( (value > -W_border) && (value < (W_center - edge_remove) ) )
+		return (value - W_offset);
+	else if ( (value > (W_center + edge_remove) ) && (value < W_border) )
+		return (value + W_offset);
+	else
+		return NAN;
+}
+
 
 ClassImp(Te2eDelaylineHoleParameter)
 

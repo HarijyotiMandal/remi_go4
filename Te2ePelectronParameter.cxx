@@ -28,7 +28,6 @@ Te2ePelectronParameter::Te2ePelectronParameter()
   scalePz=1;
   scaleT=1;
   cutradius=780;
-  DET_MM2PIXEL=1;
   U=20;
   ACCEL=.11;
   DRIFT=.22;
@@ -47,7 +46,6 @@ Te2ePelectronParameter::Te2ePelectronParameter(const char* name)
   scalePz=1;
   scaleT=1;
   cutradius=780;
-  DET_MM2PIXEL=1;
   U=20;
   ACCEL=.11;
   DRIFT=.22;
@@ -72,7 +70,6 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePz="<<scalePz<<endl;
   cout << " scaleT="<<scaleT<<endl;
   cout << " cutradius="<<cutradius<<endl;
-  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
   cout << " U="<<U<<endl;
   cout << " ACCEL="<<ACCEL<<endl;
   cout << " DRIFT="<<DRIFT<<endl;
@@ -96,7 +93,6 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
       scaleT=from->scaleT;
       cutradius=from->cutradius;
       cyclotron=from->cyclotron;
-      DET_MM2PIXEL=from->DET_MM2PIXEL;
       U=from->U;
       ACCEL=from->ACCEL;
       DRIFT=from->DRIFT;

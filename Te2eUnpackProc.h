@@ -151,6 +151,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH1I          *fXr[NUM_ION];
       TH1I          *fYr[NUM_ION];
       TH1I          *fTr[NUM_ION];
+      TH2I          *fYr_Tr[NUM_ION];
+      TH2I          *fXr_Tr[NUM_ION];
       TGo4WinCond   *fcon_tr[NUM_ION];
       TGo4PolyCond   *fPolyConr[NUM_ION];
 	 

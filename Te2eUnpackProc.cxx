@@ -73,113 +73,66 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	
 	TGo4Log::LogfileEnable(kTRUE);
 	
-  cout << "**** Te2eUnpackProc: Create" << endl;
-
-
-  Text_t cname[64];
-  Text_t chis[64];
-  Text_t chead[128];
-  Text_t cdir[32];
-  Int_t i,j;
+	cout << "**** Te2eUnpackProc: Create" << endl;
+	
+	// Definitions
+	
+	Text_t cname[64];
+	Text_t chis[64];
+	Text_t chead[128];
+	Text_t cdir[32];
+	Int_t i,j;
 
   
   // Creation of pointer to UserFunctions
-    fFunction = new UserFunction();
-
-  
-  //// init user analysis objects:
+	fFunction = new UserFunction();
 
 //------------------------//
 // Creation of parameters //
 //------------------------//
 
-  if(GetParameter("Par elec")==0)
-    {// no auto save, create new
+	if(GetParameter("Par elec")==0)
+	{// no auto save, create new
 	    
-// electron detector parameter
-      fParame = new Te2eDelaylineParameter("Par elec");
-      AddParameter(fParame);
-      fParame->scaleU=1.00;
-      fParame->scaleV=0.97;
-      fParame->scaleW=0.95;
-      fParame->shiftW=-2.;
-      fParame->distancemax=.5;
-      fParame->xo[0]=0;
-      fParame->yo[0]=0;
-      fParame->phi=0;
-      fParame->to=144.26;
-	  fParame->SIZE_PIXEL=9850;
-	  fParame->SIZE_MM=80;
+	// electron detector parameter
+		fParame = new Te2eDelaylineParameter("Par elec");
+		AddParameter(fParame);
       
-// parameters for electron reconstruction
-      fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
-      AddParameter(fParamDuerr);
-      fParamRen = new Te2eRecoRParameter("Par Ren reconst");
-      AddParameter(fParamRen);
+	// parameters for electron reconstruction
+		fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
+		AddParameter(fParamDuerr);
+		fParamRen = new Te2eRecoRParameter("Par Ren reconst");
+		AddParameter(fParamRen);
       
 #ifdef HEX_ION_DETECTOR
-// ion detector parameter for the case of a delayline detector
-      fParamr = new Te2eDelaylineHoleParameter("Par rec");
-      AddParameter(fParamr);
-      fParamr->scaleU=1.00;
-      fParamr->scaleV=0.97;
-      fParamr->scaleW=0.95;
-      fParamr->shiftW=-2.;
-      fParamr->distancemax=.5;
-      fParamr->xo[0]=0;
-      fParamr->yo[0]=0;
-      fParamr->phi=60;
-	  fParamr->SIZE_PIXEL=9850;
-	  fParamr->SIZE_MM=80;
-	  fParamr->U_width=79;
-	  fParamr->U_hole_left=-2.7;
-	  fParamr->U_hole_right=4.9;
-	  fParamr->V_width=80.6;
-	  fParamr->V_hole_left=-3.95;
-	  fParamr->V_hole_right=3.95;
-	  fParamr->W_width=80.6;
-	  fParamr->W_hole_left=-3;
-	  fParamr->W_hole_right=5;
+	// ion detector parameter for the case of a delayline detector
+		fParamr = new Te2eDelaylineHoleParameter("Par rec");
+		AddParameter(fParamr);
       
 #else
-// ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
-      fParamt = new Te2eTaCParameter("Par tac");
-      AddParameter(fParamt);
-      fParamt->useTAC=0;
-      fParamt->offTAC=0;
-      fParamt->scaleTAC=0;
-
-      fParamr = new Te2eWaSParameter("Par rec");
-      AddParameter(fParamr);
-      fParamr->scalex=2800;
-      fParamr->scaley=2800;
-      fParamr->shiftx=-100;
-      fParamr->shifty=-300;
-      fParamr->xo=580;
-      fParamr->yo=450;
-      fParamr->phi=-150;
-      fParamr->ADCscale[0]=1.3; 
-      fParamr->ADCscale[1]=0.9; 
-      fParamr->ADCscale[2]=2.3;
+	// ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
+		fParamt = new Te2eTaCParameter("Par tac");
+		AddParameter(fParamt);
+		fParamr = new Te2eWaSParameter("Par rec");
+		AddParameter(fParamr);
 #endif
 
-      cout << "**** Te2eUnpackProc: Created parameters" << endl;
-
-    }
-  else // got them from autosave file, restore pointers
-    {
-      fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
-      fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
-      fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
+		cout << "**** Te2eUnpackProc: Created parameters" << endl;
+	}
+	else // got them from autosave file, restore pointers
+	{
+		fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
+		fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
+		fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
+		
 #ifdef HEX_ION_DETECTOR
-      fParamr=(Te2eDelaylineHoleParameter *)GetParameter("Par rec");
+		fParamr=(Te2eDelaylineHoleParameter *)GetParameter("Par rec");
 #else
-      fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
-      fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
+		fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
+		fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
 #endif
-      cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
-    }
-
+		cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
+	}
 
 // -----------------------------------------------------------------//
 // Creation of histograms (check if restored from auto save file):  //
@@ -327,6 +280,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fXr[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
 		sprintf(chis, "Yr%1d", j+1); sprintf(chead, "recoil ion y-position hit %1d", j+1);
 		fYr[j] = fFunction->MakeH1I (chis, chead, 500, -50, 50, cdir);
+		sprintf(chis, "Xr_Tr%1d", j+1); sprintf(chead, "recoil ion x-position vs. ToF hit %1d", j+1);
+		fXr_Tr[j] = fFunction->MakeH2I (chis, chead, 500, 0, 5000, 250, -50, 50, cdir);
+		sprintf(chis, "Yr_Tr%1d", j+1); sprintf(chead, "recoil ion y-position vs. ToF hit %1d", j+1);
+		fYr_Tr[j] = fFunction->MakeH2I (chis, chead, 500, 0, 5000, 250, -50, 50, cdir);
 #else
 		// position spectra with Wedge and Strip anode
 		sprintf(cdir, "Unpack/recoil%1d", j+1);
@@ -877,13 +834,10 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 	if(flag_uv[0] && flag_uw[0])
 		fYuv_yuw->Fill((yuv[0]-yuw[0]),yuv[0]);
-	
 	if(flag_uv[0] && flag_vw[0])
-	{
 		fYuv_yvw->Fill((yuv[0]-yvw[0]),yuv[0]);
-	}
 	if(flag_uw[0] && flag_vw[0])
-		fYuw_yvw->Fill((yuw[0]-yvw[0]),yvw[0]);
+		fYuw_yvw->Fill((yuw[0]-yvw[0]),yuw[0]);
 
 
 //--------------------------------//
@@ -981,9 +935,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			c[i] = r_det_pixel2mm * fParamr->scaleW * ((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i]) + (Float_t)gRandom->Rndm()-0.5) + fParamr->shiftW;
 			
 		// correct for gap in layers
-			a[i] = fFunction->CorrectDelaylineHole(a[i], fParamr->U_width, fParamr->U_hole_left, fParamr->U_hole_right);
-			b[i] = fFunction->CorrectDelaylineHole(b[i], fParamr->V_width, fParamr->V_hole_left, fParamr->V_hole_right);
-			c[i] = fFunction->CorrectDelaylineHole(c[i], fParamr->W_width, fParamr->W_hole_left, fParamr->W_hole_right);
+			a[i] = fParamr->CorrectUvalue(a[i]);
+			b[i] = fParamr->CorrectVvalue(b[i]);
+			c[i] = fParamr->CorrectWvalue(c[i]);
 			
 			fA[i]->Fill(a[i]);
 			fB[i]->Fill(b[i]);
@@ -1020,12 +974,12 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			}
 		}  //END if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
 
-
+		
 		if(flag_ab[i] && flag_ac[i] && flag_bc[i])
 		{
 		    fFunction->GetXYwithUVWlayer(xab[i], yab[i], xac[i], yac[i], xbc[i], ybc[i],
-						 xe[i], ye[i],fParamr->distancemax); // the function tries to locate the ion position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
-		    if(fabs(xe[i])>0 || fabs(ye[i])>0)
+						 xr[i], yr[i],fParamr->distancemax); // the function tries to locate the ion position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
+		    if(fabs(xr[i])>0 || fabs(yr[i])>0)
 			flag_r[i]=kTRUE;
 		    else
 		    {
@@ -1034,16 +988,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			switch (choice) 
 			{
 				case 0 :
-					xe[i]=xab[i];
-					ye[i]=yab[i];
+					xr[i]=xab[i];
+					yr[i]=yab[i];
 					break;
 				case 1 :
-					xe[i]=xac[i];
-					ye[i]=yac[i];
+					xr[i]=xac[i];
+					yr[i]=yac[i];
 					break;
 				case 2 :
-					xe[i]=xbc[i];
-					ye[i]=ybc[i];
+					xr[i]=xbc[i];
+					yr[i]=ybc[i];
 					break;
 				default : break;
 			}
@@ -1052,20 +1006,20 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		} // if(flag_ab[i] && flag_ac[i] && flag_bc[i])
 		else if(flag_bc[i])
 		{
-			xe[i]=xbc[i];
-			ye[i]=ybc[i];
+			xr[i]=xbc[i];
+			yr[i]=ybc[i];
 			flag_r[i]=kTRUE;
 		}
 		else if(flag_ac[i])
 		{
-			xe[i]=xac[i];
-			ye[i]=yac[i];
+			xr[i]=xac[i];
+			yr[i]=yac[i];
 			flag_r[i]=kTRUE;
 		}
 		else if(flag_ab[i])
 		{
-			xe[i]=xab[i];
-			ye[i]=yab[i];
+			xr[i]=xab[i];
+			yr[i]=yab[i];
 			flag_r[i]=kTRUE;
 		}
 
@@ -1086,22 +1040,35 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			qsum=q[0]+q[1]+q[2];
 			xr[i] = q[0]*fParamr->scalex/qsum + fParamr->shiftx;
 			yr[i] = q[1]*fParamr->scaley/qsum + fParamr->shifty;
+			fFunction->RotateXY(fParamr->xo[i],fParamr->yo[i],fParamr->phi,xr[i],yr[i]);
 		}
 #endif	
 	// fill histograms
 		fPatr[i]->Fill(pat_r[i]);
 		if (flag_r[i])
 		{
-			fFunction->RotateXY(fParamr->xo[i],fParamr->yo[i],fParamr->phi,xr[i],yr[i]);
 			fXYr[i]->Fill(xr[i],yr[i]);
 			fXr[i]->Fill(xr[i]);
 			fYr[i]->Fill(yr[i]);
+			fXr_Tr[i]->Fill(tr[i],xr[i]);
+			fYr_Tr[i]->Fill(tr[i],yr[i]);
 			b_poly_r[i]=fPolyConr[i]->Test(xr[i],yr[i]);
 			
 			if(b_tr[i])
 				fXYr_ctr[i]->Fill(xr[i],yr[i]); // position histogram with ToF condition
 		}
 	} // end ion loop
+
+#ifdef HEX_ION_DETECTOR
+// consistency check of ion positions
+	if(flag_ab[0] && flag_ac[0])
+		fYab_yac->Fill((yab[0]-yac[0]),yab[0]);
+	if(flag_ab[0] && flag_bc[0])
+		fYab_ybc->Fill((yab[0]-ybc[0]),yab[0]);
+	if(flag_ac[0] && flag_bc[0])
+		fYac_ybc->Fill((yac[0]-ybc[0]),yac[0]);
+#endif
+
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 // //                  Handle Coincidences and other stuff              //
