@@ -138,7 +138,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4WinCond   *fcon_tasum;
       TGo4WinCond   *fcon_tbsum;
       TGo4WinCond   *fcon_tcsum;
-      Te2eDelaylineHoleParameter  *fParamr;
+      Te2eDelaylineParameter  *fParamr;
+      Te2eDelaylineHoleParameter  *fParamHole;
 #else
       TH2F          *fTr_TAC;
       TH2I          *fScalefactor;
