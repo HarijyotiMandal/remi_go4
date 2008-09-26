@@ -1,0 +1,15 @@
+#ifndef SREN_H
+#define SREN_H
+
+#include "Te2eRecoRParameter.h"
+
+/**
+ * \brief Handling reconstruction of events on a delayline detector with the method of X. Ren
+ */
+class Te2eUnpackRen
+{
+	public :
+		Te2eRecoRParameter* fParaRen;
+};
+
+#endif
