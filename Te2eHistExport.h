@@ -22,10 +22,11 @@ class Te2eHistExport {
 	Te2eHistExport();
 	Te2eHistExport(TString parameter_name);
 	~Te2eHistExport();
-	Bool_t SingleExportAscii (TH1* hist, TString folder, TString separator="\t");
-	Bool_t SingleExportGnuplot (TH1* hist, TString datafile, TString targetfolder="", TString labelIntensity="Counts", TString addText="");
+	Bool_t SingleExportAscii (TH1* hist, TString &filename, TString folder="", TString separator="\t");
+	Bool_t SingleExportGnuplot (TH1* hist, TString datafile, TString &filename, TString targetfolder="", TString labelIntensity="Counts", TString addText="");
  	void SingleExportCout (TH1* hist);
  	void AsciiFiltered (TString search, TString folder);
+  	void GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder);
  	void AutoExport();
  	private:
  	Te2eHistExportParameter *fParAutoExp;

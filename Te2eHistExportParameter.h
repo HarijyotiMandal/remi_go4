@@ -40,6 +40,8 @@ public:
   Bool_t useAutoExport; // Export Histograms at the end of analysis run
   TString SearchString; // Search string, * finds all histograms
   TString AsciiFolder; // Folder to store ASCII files
+  Bool_t useGnuplot; // Use Gnuplot to directly create EPS graphs
+  TString EpsFolder; // Folder to store EPS files
 
 ClassDef(Te2eHistExportParameter,1)
 };

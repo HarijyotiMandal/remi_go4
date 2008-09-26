@@ -12,7 +12,7 @@
 #include "TList.h"
 #include "TGo4Analysis.h"
 
-#include "gnuplot_i.hpp"
+#include "Gnuplot.h"
 
 // constructor with no Parameter object
 Te2eHistExport::Te2eHistExport()
@@ -43,19 +43,19 @@ Te2eHistExport::~Te2eHistExport()
 }
 
 // Export Single Histogram into ASCII file
-Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString folder, TString separator) 
+Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString folder, TString separator) 
 {
 	Int_t i,j;
 	Double_t xcenter, xwidth;
 	Bool_t success=kFALSE;
-	TString filename = folder + hist->GetName() + ".dat";
+	filename = folder + hist->GetName() + ".dat";
 	ofstream file_out(filename);
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
 	if (hist->GetDimension()==1)
 	{
 		file_out << "# BinCenter" << separator << "BinWidth" << separator << "Content" << separator << "Error\n";
 		for (i=1; i<=hist->GetNbinsX(); i++)
-			file_out << hist->GetBinCenter(i) << separator << hist->GetBinWidth(i) << separator << hist->GetBinContent(i) << separator << hist->GetBinError(i) << endl;
+			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i) << separator << hist->GetBinWidth(i) << separator << hist->GetBinError(i) << endl;
 		if (i>1)
 			success=kTRUE;
 	}
@@ -81,19 +81,29 @@ Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString folder, TString sepa
 }
 
 // Export Single Histogram to EPS via Gnuplot
-Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString targetfolder, TString labelIntensity, TString addText)
+Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
-	TString filename = targetfolder + hist->GetName() + ".eps";
+	std:string command;
+	Bool_t success=kFALSE;
+	filename = targetfolder + hist->GetName();
+	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
+	cout << "*** Te2eHistExport: Gnuplot uses file " << datafile << endl;
 	Gnuplot gp = Gnuplot();
-	gp.savetops((const char *) filename);
-	gp.cmd("set terminal postscript landscape");
-	gp.cmd("set clip points");
-	gp.set_xlabel(hist->GetXaxis()->GetTitle());
 	if (hist->GetDimension()==1)
 	{
-		gp.set_ylabel((const char *) labelIntensity);
-		gp.plotfile_xy_err((const char *) datafile, hist->GetName());
+		command="set terminal postscript enhanced";
+		gp << command;
+		command="set output \"" + filename + "\"";
+		gp.cmd(command);
+		command="plot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w xyerrorbars";
+		gp.cmd(command);
+//		command="";
+//		gp.cmd(command);
+		success=kTRUE;
 	}
+	if (success == kTRUE)
+		cout << "*** Te2eHistExport: Histogram " << hist->GetName() << " exported to " << filename << ".eps\n";
+	return success;
 }
 
 // Export Single Histogram to standard output
@@ -114,13 +124,30 @@ void Te2eHistExport::AsciiFiltered(TString search, TString folder)
 	Int_t i=0;
 	Bool_t reset=kTRUE;
 	TObject *obj;
+	TString AsciiFilename="";
 	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(fParAutoExp->SearchString, "Histograms", reset) ) != 0 )
 	{
 		reset=kFALSE;
-		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, fParAutoExp->AsciiFolder) == kTRUE) )
+		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, folder) == kTRUE) )
 			i++;
 	}
 	cout << "*** Te2eHistExport: Saved " << i << " histograms to files\n";
+}
+
+// Export histograms filtered by string "search" into given folder to Gnuplot
+void Te2eHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder)
+{
+	Int_t i=0;
+	Bool_t reset=kTRUE;
+	TString AsciiFilename="", EpsFilename="";
+	TObject *obj;
+	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(fParAutoExp->SearchString, "Histograms", reset) ) != 0 )
+	{
+		reset=kFALSE;
+		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, AsciiFolder) == kTRUE) && (SingleExportGnuplot((TH1*)obj, AsciiFilename, EpsFilename , EpsFolder) == kTRUE) )
+			i++;
+	}
+	cout << "*** Te2eHistExport: Saved " << i << " histograms to files and produced graphs\n";
 }
 
 // Automatic Export of histograms in the current scope as configured by a parameter
@@ -129,6 +156,9 @@ void Te2eHistExport::AutoExport()
 	if (fParAutoExp->useAutoExport==kTRUE)
 	{
 		cout << "*** Te2eHistExport: Starting Histogram export routine\n";
-		AsciiFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder);
+		if (fParAutoExp->useGnuplot==kTRUE)
+			GnuplotFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder, fParAutoExp->EpsFolder);
+		else
+			AsciiFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder);
 	}
 }

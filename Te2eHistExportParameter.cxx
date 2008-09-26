@@ -28,6 +28,8 @@ Te2eHistExportParameter::Te2eHistExportParameter()
   useAutoExport=kFALSE;
   SearchString="*";
   AsciiFolder="hist/";
+  useGnuplot=kFALSE;
+  EpsFolder="hist/";
 }
 //***********************************************************
 Te2eHistExportParameter::Te2eHistExportParameter(const char* name) 
@@ -36,6 +38,8 @@ Te2eHistExportParameter::Te2eHistExportParameter(const char* name)
   useAutoExport=kFALSE;
   SearchString="*";
   AsciiFolder="hist/";
+  useGnuplot=kFALSE;
+  EpsFolder="hist/";
 }
 //***********************************************************
 Te2eHistExportParameter::~Te2eHistExportParameter() 
@@ -50,6 +54,8 @@ Int_t Te2eHistExportParameter::PrintParameter(Text_t * n, Int_t)
   cout << " useAutoExport="<<useAutoExport<<endl;
   cout << " SearchString="<<SearchString<<endl;
   cout << " AsciiFolder="<<AsciiFolder<<endl;
+  cout << " useGnuplot="<<useGnuplot<<endl;
+  cout << " EpsFolder="<<EpsFolder<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -63,6 +69,8 @@ Bool_t Te2eHistExportParameter::UpdateFrom(TGo4Parameter *pp)
       useAutoExport=from->useAutoExport;
       SearchString=from->SearchString;
       AsciiFolder=from->AsciiFolder;
+      useGnuplot=from->useGnuplot;
+      EpsFolder=from->EpsFolder;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

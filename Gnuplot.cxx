@@ -57,7 +57,8 @@
 #include <list>                 // for std::list
 #include <cstdio>               // for FILE, fputs(), fflush(), popen()
 #include <cstdlib>              // for getenv()
-#include "gnuplot_i.hpp"
+#include "Gnuplot.h"
+#include <iostream.h>
 
 /*
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__TOS_WIN__) //defined for 32 and 64-bit environments
@@ -941,27 +942,30 @@ Gnuplot& Gnuplot::plot_xy(const std::vector<double> &x,
 Gnuplot& Gnuplot::plotfile_xy_err(const std::string &filename,
                                   const std::string &title)
 {
+
+	cout << "tick\n";
+	//	cout << filename << endl;
     //
     // check if file exists
     //
-    if( !(Gnuplot::file_exists(filename,4)) ) // check existence and read permission
-    {
-        std::ostringstream except;
-        except << "File \"" << filename << "\" does not exist";
-        throw GnuplotException( except.str() );
-        return *this;
-    }
-
+ //   if( !(Gnuplot::file_exists(filename,4)) ) // check existence and read permission
+ //   {
+ //       std::ostringstream except;
+ //      except << "File \"" << filename << "\" does not exist";
+ //       throw GnuplotException( except.str() );
+ //       return *this;
+ //   }
+	cout << "tack\n";
 
     std::ostringstream cmdstr;
     //
     // command to be sent to gnuplot
     //
-    if (this->nplots > 0  &&  this->two_dim == true){
-        cmdstr << "replot ";
-    }else{
-        cmdstr << "plot ";
-    }
+//     if (this->nplots > 0  &&  this->two_dim == true){
+//         cmdstr << "replot ";
+//     }else{
+         cmdstr << "plot ";
+//     }
 //     if (title == "")
 //     {
 //         if (this->pstyle.compare(0, 9, "errorbars") != 0){
@@ -977,13 +981,16 @@ Gnuplot& Gnuplot::plotfile_xy_err(const std::string &filename,
 //              cmdstr << "\"" << filename << "\" title \"" << title << "\" with "
 //                     << this->pstyle << ", \"" << filename << "\" notitle with errorbars";
 //         }else{
-            cmdstr << "\"" << filename << "\" title \"" << title << "\" w errorbars " << this->pstyle;
+            cmdstr << "\"" << filename << "\" title \"" << title << "\" w xyerrorbars ";
+			cout << "created stream\n";
+			cout << cmdstr.str()<<endl;
 //         }
 //     }
     //
     // Do the actual plot
     //
     this->cmd(cmdstr.str());
+	cout << "executed command\n";
 
     return *this;
 }
