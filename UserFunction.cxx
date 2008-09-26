@@ -176,6 +176,31 @@ TGo4CondArray* UserFunction::MakePolyCondArray(const char* name, Int_t elements,
   	return condarray;
 }
 
+TGo4Parameter* UserFunction::MakeParameter(TString name, TString folder)
+{
+	TString fullname= MakeName(name, folder);
+	TGo4Parameter* parameter = dynamic_cast<TGo4Parameter*> (TGo4Analysis::Instance()->GetParameter(fullname));
+	if (!parameter)
+	{
+		parameter = new TGo4Parameter(name);
+		TGo4Analysis::Instance()->AddParameter(parameter, folder);
+	}
+	return parameter;
+}
+
+Float_t UserFunction::CorrectDelaylineHole( Float_t value, Float_t layer_width, Float_t hole_left, Float_t hole_right)
+{
+	Float_t center = (hole_right + hole_left)/2;
+	Float_t offset = (hole_right - hole_left)/2;
+	Float_t border = layer_width/2 - offset;
+	if ( (value > -border) && (value < center) )
+		return (value - offset);
+	else if ( (value > center) && (value < border) )
+		return (value + offset);
+	else
+		return NAN;
+}
+
 void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
 		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
@@ -489,64 +514,92 @@ void UserFunction::ReconstructXYvw(Int_t tdc1, Int_t tdc2, Int_t tdc3, Int_t tdc
 	  else {lx=0; ly=0;}
 	}
 
-
-void UserFunction::GetXYwithUVWlayer(Float_t xuv, Float_t yuv, Float_t xuw, Float_t yuw,
-				     Float_t xvw, Float_t yvw, Float_t& x, Float_t& y,
-				     Float_t distancemax)
-                   {
-		     Bool_t btuv, btuw, btvw;
-		     Float_t d12, d13, d23;
-		     Float_t x12, y12, x13, y13, x23, y23;
-		     Bool_t b12, b13, b23;
-		     if(fabs(xuv)>0 || fabs(yuv)>0)btuv=kTRUE;
-		     else btuv=kFALSE;
-		     if(fabs(xuw)>0 || fabs(yuw)>0)btuw=kTRUE;
-		     else btuw=kFALSE;
-     		     if(fabs(xvw)>0 || fabs(yvw)>0)btvw=kTRUE;
-		     else btvw=kFALSE;
-
-		     if(btuv && btuw && btvw)
-		       {
-			 d12=sqrt(pow(xuv-xuw,2)+pow(yuv-yuw,2));
-			 if(d12<distancemax){x=x12=0.5*(xuv+xuw);y=y12=0.5*(yuv+yuw);b12=kTRUE;}
-			 else {b12=kFALSE;}
-
-			 d13=sqrt(pow(xuv-xvw,2)+pow(yuv-yvw,2));
-			 if(d13<distancemax)
-			   {
-			     x13=0.5*(xuv+xvw);y13=0.5*(yuv+yvw);b13=kTRUE;
-			     if(b12)
-			       {
-				 x=0.5*(x12+x13);
-				 y=0.5*(y12+y13);
-			       }
-			     else {x=x13; y=y13;}
-			   }
-			 else {b13=kFALSE;}
-
-			 d23=sqrt(pow(xuw-xvw,2)+pow(yuw-yvw,2));
-			 if(d23<distancemax)
-			   {
-			     x23=0.5*(xuw+xvw);y23=0.5*(yuw+yvw);b23=kTRUE;
-			     if(b12 || b13)
-			       {
-				 x=0.5*(x+x23);
-				 y=0.5*(y+y23);
-			       }
-			     else {x=x23;y=y23;}
-			   }
-			 else {b23=kFALSE;}		 
+/**
+ * \brief Determines X and Y from three-layer position information
+ */
+void UserFunction::GetXYwithUVWlayer(Float_t xuv, Float_t yuv, Float_t xuw, Float_t yuw, Float_t xvw, Float_t yvw, Float_t& x, Float_t& y, Float_t distancemax)
+{
+	Bool_t btuv, btuw, btvw;
+	Float_t d12, d13, d23;
+	Float_t x12, y12, x13, y13, x23, y23;
+	Bool_t b12, b13, b23;
+	if(fabs(xuv)>0 || fabs(yuv)>0)
+		btuv=kTRUE;
+	else 
+		btuv=kFALSE;
+	if(fabs(xuw)>0 || fabs(yuw)>0)
+		btuw=kTRUE;
+	else 
+		btuw=kFALSE;
+	if(fabs(xvw)>0 || fabs(yvw)>0)
+		btvw=kTRUE;
+	else 
+		btvw=kFALSE;
+	
+	if(btuv && btuw && btvw)
+	{
+		d12=sqrt(pow(xuv-xuw,2)+pow(yuv-yuw,2));
+		if(d12<distancemax)
+		{
+			x=x12=0.5*(xuv+xuw);
+			y=y12=0.5*(yuv+yuw);
+			b12=kTRUE;
+		}
+		else 
+			b12=kFALSE;
+		
+		d13=sqrt(pow(xuv-xvw,2)+pow(yuv-yvw,2));
+		if(d13<distancemax)
+		{
+			x13=0.5*(xuv+xvw);
+			y13=0.5*(yuv+yvw);
+			b13=kTRUE;
+			if(b12)
+			{
+				x=0.5*(x12+x13);
+				y=0.5*(y12+y13);
+			}
+			else 
+			{
+				x=x13; 
+				y=y13;
+			}
+		}
+		else 
+			b13=kFALSE;
+		
+		d23=sqrt(pow(xuw-xvw,2)+pow(yuw-yvw,2));
+		if(d23<distancemax)
+		{
+			x23=0.5*(xuw+xvw);
+			y23=0.5*(yuw+yvw);
+			b23=kTRUE;
+			if(b12 || b13)
+			{
+				x=0.5*(x+x23);
+				y=0.5*(y+y23);
+			}
+			else 
+			{
+				x=x23;
+				y=y23;
+			}
+		}
+		else 
+			b23=kFALSE;
 			 
-			 if(!b12 && !b13 && !b23)
-			   {
-			     x=xuv;
-			     y=yuv;
-			   }
-
-		       }
-		     else {x=0; y=0;}
-		   }
-		   
+		if(!b12 && !b13 && !b23)
+		{
+			x=0;
+			y=0;
+		}
+	}
+	else 
+	{
+		x=0; 
+		y=0;
+	}
+}
 
 TString UserFunction::MakeName(const char* name, const char* folder)
 {

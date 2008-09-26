@@ -18,92 +18,166 @@
 
 #include "TGo4EventProcessor.h"
 
+// Global definitions for the analysis
+
+// use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
+#define HEX_ION_DETECTOR
+
+// number of electrons detected
+#define NUM_ELEC 2
+
+// number of ions detected
+#define NUM_ION 1
+
+#include "Te2eUnpackExtract.h"
+#include "Te2eUnpackDelayline.h"
+#include "Te2eXY.h"
+
+
 class Te2eUnpackEvent;
 class Te2eParameter;
 class Te2eDelaylineParameter;
+class Te2eDelaylineHoleParameter;
 class Te2eRecoDParameter;
 class Te2eRecoRParameter;
 class Te2eWaSParameter;
 class Te2eTaCParameter;
 class UserFunction;
 
+/**
+ * \brief Main class for Event processor in the Unpack step
+ */
 class Te2eUnpackProc : public TGo4EventProcessor {
-   public:
-      Te2eUnpackProc() ;
-      Te2eUnpackProc(const char* name);
-      virtual ~Te2eUnpackProc() ;
-      void e2eUnpack(Te2eUnpackEvent* target);
- private:
+	public:
+		Te2eUnpackProc() ;
+		Te2eUnpackProc(const char* name);
+		virtual ~Te2eUnpackProc() ;
+		void e2eUnpack(Te2eUnpackEvent* target);
+      
+	private:
+		
+		Te2eUnpackExtract* fExtract; /**< Object for raw data extraction from MBS event */
+		Te2eUnpackDelayline* fElectron; /**< Object for electron detector Tof and position calculation */
+		Te2eXY** fPos_e; /**< Electron position **/
+		Double_t* Tof_e; /**< Electron time-of-flight **/
+		Te2eUnpackDelayline* fRecoil; /**< Object for ion detector Tof and position calculation */
+		Te2eXY** fPos_r; /**< Recoil ion position **/
+		Double_t* Tof_r; /**< Recoil ion time-of-flight **/
+	 
+// global constants for input data, minimum is 1 for all numbers
+      static const Int_t    num_chan=16;  	// number of TDC channels, maximum 16
+      static const Int_t    num_adc_chan=16; 	// number of ADC channels, maximum 16
+      static const Int_t    num_hit=10; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION
 
-      TH1I          *fRawTdc[16][3];
-      TH1F          *fTusum[3];
-      TH1F          *fTvsum[3];
-      TH1F          *fTwsum[3];
-      TH1I          *fPate[3];
-      TH1I          *fRade[3];
-      TH1I          *fTac[2];
-      TH1I          *fAdc[3];
-      TH2F          *fTr_TAC;
-      TH2I          *fUv[3];
-      TH2I          *fUw[3];
-      TH2I          *fVw[3];
-      TH1I          *fTe[3];
+// constants to connect TDC channels
+	 static const Int_t	tdc_pulser=0; 	// channel containing pulser
+	 static const Int_t	tdc_e_mcp=7; 	// channel containing electron MCP signal
+	 static const Int_t tdc_u1=1; // channels containing electron delayline signals
+	 static const Int_t tdc_u2=2;
+	 static const Int_t tdc_v1=3;
+	 static const Int_t tdc_v2=4;
+	 static const Int_t tdc_w1=5;
+	 static const Int_t tdc_w2=6;
+	 static const Int_t	tdc_r_mcp=8; 	// channel containing ion MCP signal
+	 static const Int_t tdc_a1=9; // channels containing ion delayline signals
+	 static const Int_t tdc_a2=10;
+	 static const Int_t tdc_b1=11;
+	 static const Int_t tdc_b2=12;
+	 static const Int_t tdc_c1=13;
+	 static const Int_t tdc_c2=14;
+	 
+// objects for raw data
+      TH1I          *fRawTdc[num_chan][num_hit]; 
+      TH1I          *fAdc[num_adc_chan];
+	 
+// electron related objects
+      TH1F          *fTusum[NUM_ELEC];
+      TH1F          *fTvsum[NUM_ELEC];
+      TH1F          *fTwsum[NUM_ELEC];
+      TH1I          *fPate[NUM_ELEC];
+      TH1I          *fRade[NUM_ELEC];
+      TH2I          *fUv[NUM_ELEC];
+      TH2I          *fUw[NUM_ELEC];
+      TH2I          *fVw[NUM_ELEC];
+      TH1I          *fTe[NUM_ELEC];
       TH2I          *fYuv_yuw;
-      TH2I          *fXuv_xvw;
       TH2I          *fYuv_yvw;
-      TH2I          *fXuw_xvw;
       TH2I          *fYuw_yvw;
-      TH2I          *fXy[2];
-      TH1I          *fPhixy_e[2];
-      TH2I          *fXYe[3];
-      TH2I          *flXYe[3];
-      TH2I          *fXYe_ctr[3];
-      TH1I          *fPatr;
-      TH2I          *fXYr;
-      TH2I          *fXYr_ctr;
-      TH1I          *fXr;
-      TH1I          *fYr;
-      TH2I          *fTacXr;
-      TH2I          *fTacYr;
-      TH1I          *fTr;
-      TH2I          *fTr_Te1;
-      TH2I          *fTe1Tr_Te1;
-      TH2I          *fTe1Tr_Te;
-      TH2I          *fRadet[3];
+      TH2I          *fXye_check_c[NUM_ELEC];
+      TH1I          *fPhixy_e[NUM_ELEC];
+      TH2I          *fXYe[NUM_ELEC];
+      TH2I          *flXYe[NUM_ELEC];
+      TH2I          *fXYe_ctr[NUM_ELEC];
+      TH2I          *fRadet[NUM_ELEC];
       TH2I          *fDuDt;
       TH2I          *fDvDt;
       TH2I          *fDwDt;
-      TH2I          *fUTusum;
-      TH2I          *fVTvsum;
-      TH2I          *fWTwsum;
+      TH2I          *fUTusum[NUM_ELEC];
+      TH2I          *fVTvsum[NUM_ELEC];
+      TH2I          *fWTwsum[NUM_ELEC];
       TH1I          *fCounter;
       TH1I          *fReconstruct;
-      TH1I          *fU;
-      TH1I          *fV;
-      TH1I          *fW;
-      TH2I          *fScalefactor;
-      TGo4WinCond   *fcon_tstart;
-      TGo4WinCond   *fcon_tr;
+      TH1I          *fU[NUM_ELEC];
+      TH1I          *fV[NUM_ELEC];
+      TH1I          *fW[NUM_ELEC];
+	 TGo4WinCond   *fcon_tstart;
       TGo4WinCond   *fcon_tusum;
       TGo4WinCond   *fcon_tvsum;
       TGo4WinCond   *fcon_twsum;
-      TGo4WinCond   *fcon_te[3];
-      TGo4WinCond   *fcon_rade[3];
+      TGo4WinCond   *fcon_te[NUM_ELEC];
+      TGo4WinCond   *fcon_rade[NUM_ELEC];
       TGo4PolyCond   *fPolyCone;
-      TGo4PolyCond   *fPolyConr;
-      TGo4Picture   *fpXYe[3];
-      TGo4Picture   *fpXYr;
-      TGo4MbsEvent  *fInput;
       Te2eDelaylineParameter  *fParame;
       Te2eRecoDParameter      *fParamDuerr;
       Te2eRecoRParameter      *fParamRen;
-      Te2eWaSParameter        *fParamr;
-      Te2eTaCParameter        *fParamt;
-      static const Int_t    num_chan=16;
-      static const Int_t    num_adc_chan=16;
-      static const Int_t    num_hit=10;
 
+// Ion related objects
+#ifdef HEX_ION_DETECTOR
+      TH1F          *fTasum[NUM_ION];
+      TH1F          *fTbsum[NUM_ION];
+      TH1F          *fTcsum[NUM_ION];
+      TH2I          *fATasum[NUM_ION];
+      TH2I          *fBTbsum[NUM_ION];
+      TH2I          *fCTcsum[NUM_ION];
+      TH1I          *fA[NUM_ION];
+      TH1I          *fB[NUM_ION];
+      TH1I          *fC[NUM_ION];
+      TH2I          *fAb[NUM_ION];
+      TH2I          *fAc[NUM_ION];
+      TH2I          *fBc[NUM_ION];
+      TH2I          *fYab_yac;
+      TH2I          *fYab_ybc;
+      TH2I          *fYac_ybc;
+      TGo4WinCond   *fcon_tasum;
+      TGo4WinCond   *fcon_tbsum;
+      TGo4WinCond   *fcon_tcsum;
+      Te2eDelaylineHoleParameter  *fParamr;
+#else
+      TH2F          *fTr_TAC;
+      TH2I          *fScalefactor;
+      Te2eTaCParameter        *fParamt;
+      Te2eWaSParameter  *fParamr;
+#endif
+      TH1I          *fPatr[NUM_ION];
+      TH2I          *fXYr[NUM_ION];
+      TH2I          *fXYr_ctr[NUM_ION];
+      TH1I          *fXr[NUM_ION];
+      TH1I          *fYr[NUM_ION];
+      TH1I          *fTr[NUM_ION];
+      TH2I          *fYr_Tr[NUM_ION];
+      TH2I          *fXr_Tr[NUM_ION];
+      TGo4WinCond   *fcon_tr[NUM_ION];
+      TGo4PolyCond   *fPolyConr[NUM_ION];
+	 
+// other objects
+      TH2I          *fTr1_Te1;
+      TH2I          *fTe1Tr1_Te1;
+      TH2I          *fTe1Tr1_Te;
+      TGo4MbsEvent  *fInput;
       UserFunction  *fFunction;
+	  
+// constants
+	  Float_t	e_det_pixel2mm, r_det_pixel2mm;
 
    ClassDef(Te2eUnpackProc,1)
 };

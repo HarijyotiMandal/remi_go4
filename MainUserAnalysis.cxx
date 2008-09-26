@@ -36,6 +36,7 @@ TROOT go4application("GO4","Go4 user analysis");
 #define kGUI   2
 #define kBatch 1
 
+
 //==================  analysis main program ============================
 int main(int argc, char **argv)
 {

@@ -28,7 +28,6 @@ Te2ePionParameter::Te2ePionParameter()
   xo=0; 
   yo=0;  
   to=10000; 
-  DET_MM2PIXEL=1;
   U=20;
   ACCEL=.11;
   DRIFT=.22;
@@ -45,7 +44,6 @@ Te2ePionParameter::Te2ePionParameter(const char* name)
   xo=0; 
   yo=0;  
   to=10000; 
-  DET_MM2PIXEL=1;
   U=20;
   ACCEL=.11;
   DRIFT=.22;
@@ -68,7 +66,6 @@ Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePx="<<scalePx<< endl;
   cout << " scalePy="<<scalePy<< endl;
   cout << " scalePz="<<scalePz<<endl;
-  cout << " DET_MM2PIXEL="<<DET_MM2PIXEL<<endl;
   cout << " U="<<U<<endl;
   cout << " ACCEL="<<ACCEL<<endl;
   cout << " DRIFT="<<DRIFT<<endl;
@@ -90,7 +87,6 @@ Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
       scalePx=from->scalePx;
       scalePy=from->scalePy;
       scalePz=from->scalePz;
-      DET_MM2PIXEL=from->DET_MM2PIXEL;
       U=from->U;
       ACCEL=from->ACCEL;
       DRIFT=from->DRIFT;

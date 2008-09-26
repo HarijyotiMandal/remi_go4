@@ -25,32 +25,32 @@
 Te2eWaSParameter::Te2eWaSParameter() 
 : TGo4Parameter("Te2eWaSParameter")
 { 
-  ADCscale[0]=1;
-  ADCscale[1]=1;
-  ADCscale[2]=1;
-  scalex=0;
-  scaley=0;
-  shiftx=0;
-  shifty=0;
-  xo=0;
-  yo=0;
-  phi=0;
+  ADCscale[0]=1.3;
+  ADCscale[1]=.9;
+  ADCscale[2]=2.3;
+  scalex=2800;
+  scaley=2800;
+  shiftx=-100;
+  shifty=-300;
+  xo=580;
+  yo=450;
+  phi=-150;
   to=0;
 }
 //***********************************************************
 Te2eWaSParameter::Te2eWaSParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  ADCscale[0]=1;
-  ADCscale[1]=1;
-  ADCscale[2]=1;
-  scalex=0;
-  scaley=0;
-  shiftx=0;
-  shifty=0;
-  xo=0;
-  yo=0;
-  phi=0;
+  ADCscale[0]=1.3;
+  ADCscale[1]=.9;
+  ADCscale[2]=2.3;
+  scalex=2800;
+  scaley=2800;
+  shiftx=-100;
+  shifty=-300;
+  xo=580;
+  yo=450;
+  phi=-150;
   to=0;
 }
 //***********************************************************

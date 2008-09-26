@@ -19,6 +19,7 @@
 #include "TGo4Analysis.h"
 #include "UserFunction.h"
 
+
 class TFile;
 class TH1D;
 class TGo4MbsEvent;

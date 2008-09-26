@@ -32,6 +32,7 @@
 #pragma link C++ class Te2eFdcsProc+;
 #pragma link C++ class Te2eFdcsFact+;
 #pragma link C++ class Te2eDelaylineParameter+;
+#pragma link C++ class Te2eDelaylineHoleParameter+;
 #pragma link C++ class Te2eRecoDParameter+;
 #pragma link C++ class Te2eRecoRParameter+;
 #pragma link C++ class Te2eWaSParameter+;
@@ -39,6 +40,14 @@
 #pragma link C++ class Te2ePelectronParameter+;
 #pragma link C++ class Te2ePionParameter+;
 #pragma link C++ class Te2eFdcsParameter+;
+#pragma link C++ class Te2eExtractParameter+;
+#pragma link C++ class Te2eTofParameter+;
+#pragma link C++ class Te2eUnpackTof+;
+#pragma link C++ class Te2eUnpackDelayline+;
+#pragma link C++ class Te2eUnpackDelaylineHole+;
+#pragma link C++ class Te2eUnpackExtract+;
+#pragma link C++ class Te2eUnpackDuerr+;
+#pragma link C++ class Te2eUnpackRen+;
 
 #endif
 

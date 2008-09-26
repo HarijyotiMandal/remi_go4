@@ -24,24 +24,32 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2eDelaylineParameter : public TGo4Parameter {
+/**
+ * \brief Parameter class for Delay line detectors
+ */
+
+class Te2eDelaylineParameter : public TGo4Parameter 
+{
 
 public:
            Te2eDelaylineParameter();  
            Te2eDelaylineParameter(const char* name); 
   virtual ~Te2eDelaylineParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
+  virtual Int_t PrintParameter(Text_t * n, Int_t);
+  virtual Bool_t UpdateFrom(TGo4Parameter *);
 
   Float_t scaleU; // scaling factor for delayline U layer
   Float_t scaleV; // scaling factor for delayline V layer
   Float_t scaleW; // scaling factor for delayline W layer
-  Float_t shiftW; // offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
-  Float_t distancemax; // maximum tolerance for distance between goof points
-  Float_t xo[3]; // Defines center of distribution
-  Float_t yo[3]; // Defines center of distribution
-  Float_t phi; // Angle to rotate 
-  Float_t to; // Origion of time axis (or delay time if TAC is used)
+  Float_t shiftW; // [mm] offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
+  Float_t distancemax; // [mm] maximum tolerance for distance between good points
+  Float_t xo[3]; // [mm] Defines center of distribution 
+  Float_t yo[3]; // [mm] Defines center of distribution
+  Float_t phi; // [degrees] Angle to rotate 
+  Float_t to; // [ns] Origin of time axis (or delay time if TAC is used)
+  Float_t TDC_CHAN2NS; // Factor to convert channels into nanosecons
+  Float_t SIZE_PIXEL; // detector size in elementary pixel
+  Float_t SIZE_MM; // [mm] real detector size
 
 ClassDef(Te2eDelaylineParameter,1)
 };

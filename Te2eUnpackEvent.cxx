@@ -71,24 +71,26 @@ void  Te2eUnpackEvent::Clear(Option_t *t)
 { 
 void* destfield;
    //cout << "+++ event clear" << endl;
+   destfield = (void*) &finum_elec;
+   memset(destfield,0, sizeof(finum_elec)); 
    destfield = (void*) &fiFlage[0];
    memset(destfield,0, sizeof(fiFlage)); 
    destfield = (void*) &fiXe[0];
    memset(destfield,0, sizeof(fiXe)); 
    destfield = (void*) &fiYe[0];
    memset(destfield,0, sizeof(fiYe)); 
-   destfield = (void*) &fiU[0];
-   memset(destfield,0, sizeof(fiU)); 
    destfield = (void*) &fiTe[0];
    memset(destfield,0, sizeof(fiTe)); 
-   destfield = (void*) &fiFlagr;
-   memset(destfield,0, sizeof(fiFlagr)); 
-   destfield = (void*) &fiXr;
-   memset(destfield,0, sizeof(fiXr)); 
-   destfield = (void*) &fiYr;
-   memset(destfield,0, sizeof(fiYr)); 
-   destfield = (void*) &fiTr;
-   memset(destfield,0, sizeof(fiTr)); 
+   destfield = (void*) &finum_ion;
+   memset(destfield,0, sizeof(finum_ion)); 
+   destfield = (void*) &fiFlagr[0];
+   memset(destfield,0, sizeof(fiFlagr[0])); 
+   destfield = (void*) &fiXr[0];
+   memset(destfield,0, sizeof(fiXr[0])); 
+   destfield = (void*) &fiYr[0];
+   memset(destfield,0, sizeof(fiYr[0])); 
+   destfield = (void*) &fiTr[0];
+   memset(destfield,0, sizeof(fiTr[0])); 
    //cout << "+++ event clear" << endl;
 }
 

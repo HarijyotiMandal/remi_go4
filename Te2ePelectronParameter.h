@@ -39,7 +39,6 @@ public:
   Float_t scalePz; // scaling factor for z momentum
   Float_t scaleT; // scaling factor for time
   Float_t cutradius; // below this radius all electrons will be cut
-  Float_t DET_MM2PIXEL; // conversion factor mm to detector pixels
   Float_t U; // acceleration voltage in V
   Float_t ACCEL; // acceleration length in m
   Float_t DRIFT; // drift length in m

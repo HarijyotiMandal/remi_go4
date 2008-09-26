@@ -22,35 +22,41 @@
 Te2eDelaylineParameter::Te2eDelaylineParameter() 
 : TGo4Parameter("e2eDelaylineParameter")
 { 
-  scaleU=0;
-  scaleV=0;
-  scaleW=0;
-  shiftW=0;
-  distancemax=0;
-  to=0;
+  scaleU=1;
+  scaleV=0.97;
+  scaleW=0.95;
+  shiftW=-2;
+  distancemax=1;
+  to=144.26;
   for (Int_t i=0; i<3; i++)
   {
     xo[i]=0;
     yo[i]=0;
   }
   phi=0;
+  TDC_CHAN2NS=.025;
+  SIZE_PIXEL=9850;
+  SIZE_MM=80;
 }
 //***********************************************************
 Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  scaleU=0;
-  scaleV=0;
-  scaleW=0;
-  shiftW=0;
-  distancemax=0;
-  to=0;
+  scaleU=1;
+  scaleV=0.97;
+  scaleW=0.95;
+  shiftW=-2;
+  distancemax=1;
+  to=144.26;
   for (Int_t i=0; i<3; i++)
   {
     xo[i]=0;
     yo[i]=0;
   }
   phi=0;
+  TDC_CHAN2NS=.025;
+  SIZE_PIXEL=9850;
+  SIZE_MM=80;
 }
 //***********************************************************
 Te2eDelaylineParameter::~Te2eDelaylineParameter() 
@@ -74,6 +80,9 @@ Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
     cout << " xo["<<i<<"]="<<xo[i]<<endl;
     cout << " yo["<<i<<"]="<<yo[i]<<endl;
   }
+  cout << " SIZE_MM="<<SIZE_MM<<endl;
+  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
+  cout << " TDC_CHAN2NS="<<TDC_CHAN2NS<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -83,7 +92,7 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
   {
       Te2eDelaylineParameter * from;
       from = (Te2eDelaylineParameter *) pp;
-      cout << "**** Te2eDelaylineParameter " << GetName() << " updated from auto save file" << endl;
+      cout << "**** Te2eDelaylineParameter " << GetName() << " updated" << endl;
       scaleU=from->scaleU;
       scaleV=from->scaleV;
       scaleW=from->scaleW;
@@ -96,6 +105,9 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
         yo[i]=from->yo[i];
       }
       to=from->to;
+      SIZE_MM=from->SIZE_MM;
+      SIZE_PIXEL=from->SIZE_PIXEL;
+      TDC_CHAN2NS=from->TDC_CHAN2NS;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

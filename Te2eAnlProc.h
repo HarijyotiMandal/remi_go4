@@ -19,6 +19,20 @@
 #include "TGo4EventProcessor.h"
 #include "UserFunction.h"
 
+// Global definitions for the analysis
+
+// use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
+#define HEX_ION_DETECTOR
+
+// number of electrons detected
+#define NUM_ELEC 2
+
+// number of ions detected
+#define NUM_ION 1
+
+
+
+
 class Te2eUnpackEvent;
 class Te2eParameter;
 class Te2ePelectronParameter;
