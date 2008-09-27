@@ -106,7 +106,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       
 #ifdef HEX_ION_DETECTOR
 	// ion detector parameter for the case of a delayline detector
-		fParamr = new Te2eDelaylineHoleParameter("Par rec");
+		fParamr = new Te2eDelaylineParameter("Par rec");
+		fHole = new Te2eUnpackDelaylineHole("r");
 		AddParameter(fParamr);
       
 #else
