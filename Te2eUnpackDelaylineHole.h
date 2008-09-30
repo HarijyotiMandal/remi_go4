@@ -7,13 +7,14 @@
 #include "TGo4PolyCond.h"
 
 #include "Te2eDelaylineHoleParameter.h"
+#include "Te2eIncludeFunctions.h"
 
 
 /**
  * \brief Special class to reconstruct a hole in a delayline parameter
  */
 
-class Te2eUnpackDelaylineHole
+class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 {
 	public :
 		Te2eUnpackDelaylineHole(); 
