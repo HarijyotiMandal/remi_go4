@@ -22,7 +22,7 @@
 /**
  * \brief Default constructor
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() 
+Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() : TGo4Parameter("Par hole")
 { 
 	Init();
 }
@@ -30,7 +30,7 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter()
 /**
  * \brief Constructor with name
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) 
+Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) : TGo4Parameter(name)
 { 
 	Init();
 }
@@ -40,16 +40,19 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name)
  */
 void Te2eDelaylineHoleParameter::Init()
 {
-	U_width=80;
-	U_hole_left=0;
-	U_hole_right=0;
-	V_width=80;
-	V_hole_left=0;
-	V_hole_right=0;
-	W_width=80;
-	W_hole_left=0;
-	W_hole_right=0;
-	edge_remove=0;
+	U_WIDTH=79;
+	U_HOLE_LEFT=-2.7;
+	U_HOLE_RIGHT=4.9;
+	V_WIDTH=80.6;
+	V_HOLE_LEFT=-3.95;
+	V_HOLE_RIGHT=3.95;
+	W_WIDTH=80.6;
+	W_HOLE_LEFT=-3;
+	W_HOLE_RIGHT=5;
+	edge_remove=3;
+	Prio_uv=3;
+	Prio_uw=1;
+	Prio_vw=2;
 }
 //***********************************************************
 /**
@@ -64,16 +67,19 @@ Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter()
 Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " U_width="<<U_width;
-  cout << " U_hole_left="<<U_hole_left<<endl;
-  cout << " U_hole_right="<<U_hole_right<<endl;
-  cout << " V_width="<<V_width;
-  cout << " V_hole_left="<<V_hole_left<<endl;
-  cout << " V_hole_right="<<V_hole_right<<endl;
-  cout << " W_width="<<W_width;
-  cout << " W_hole_left="<<W_hole_left<<endl;
-  cout << " W_hole_right="<<W_hole_right<<endl;
+  cout << " U_WIDTH="<<U_WIDTH;
+  cout << " U_HOLE_LEFT="<<U_HOLE_LEFT<<endl;
+  cout << " U_HOLE_RIGHT="<<U_HOLE_RIGHT<<endl;
+  cout << " V_WIDTH="<<V_WIDTH;
+  cout << " V_HOLE_LEFT="<<V_HOLE_LEFT<<endl;
+  cout << " V_HOLE_RIGHT="<<V_HOLE_RIGHT<<endl;
+  cout << " W_WIDTH="<<W_WIDTH;
+  cout << " W_HOLE_LEFT="<<W_HOLE_LEFT<<endl;
+  cout << " W_HOLE_RIGHT="<<W_HOLE_RIGHT<<endl;
   cout << " edge_remove="<<edge_remove<<endl;
+  cout << " Prio_uv="<<Prio_uv<<endl;
+  cout << " Prio_uw="<<Prio_uw<<endl;
+  cout << " Prio_vw="<<Prio_vw<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -84,16 +90,19 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
       Te2eDelaylineHoleParameter * from;
       from = (Te2eDelaylineHoleParameter *) pp;
       cout << "**** Te2eDelaylineHoleParameter " << GetName() << " updated" << endl;
-	  U_width=from->U_width;
-	  U_hole_left=from->U_hole_left;
-	  U_hole_right=from->U_hole_right;
-	  V_width=from->V_width;
-	  V_hole_left=from->V_hole_left;
-	  V_hole_right=from->V_hole_right;
-	  W_width=from->W_width;
-	  W_hole_left=from->W_hole_left;
-	  W_hole_right=from->W_hole_right;
-	  edge_remove=from->edge_remove;
+	  U_WIDTH = from->U_WIDTH;
+	  U_HOLE_LEFT = from->U_HOLE_LEFT;
+	  U_HOLE_RIGHT = from->U_HOLE_RIGHT;
+	  V_WIDTH = from->V_WIDTH;
+	  V_HOLE_LEFT = from->V_HOLE_LEFT;
+	  V_HOLE_RIGHT = from->V_HOLE_RIGHT;
+	  W_WIDTH = from->W_WIDTH;
+	  W_HOLE_LEFT = from->W_HOLE_LEFT;
+	  W_HOLE_RIGHT = from->W_HOLE_RIGHT;
+	  edge_remove = from->edge_remove;
+	  Prio_uv = from->Prio_uv;
+	  Prio_uw = from->Prio_uw;
+	  Prio_vw = from->Prio_vw;
 	  
   }
   else

@@ -133,8 +133,8 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
   // Creation of conditions //
   //------------------------//
 
-	fcon_psum= fFunction->MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Anl", "Pzsum");
-	fcon_esum= fFunction->MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "Anl", "E_sum");
+	fcon_psum= fFunction->MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
+	fcon_esum= fFunction->MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
 	
 	cout << "**** Te2eAnlProc: Created conditions" << endl;
 

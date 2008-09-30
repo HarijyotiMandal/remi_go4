@@ -18,6 +18,8 @@
 
 #include "TGo4EventProcessor.h"
 
+#include "Te2eUnpackDelaylineHole.h"
+
 // Global definitions for the analysis
 
 // use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
@@ -35,7 +37,6 @@
 class Te2eUnpackEvent;
 class Te2eParameter;
 class Te2eDelaylineParameter;
-class Te2eDelaylineHoleParameter;
 class Te2eRecoDParameter;
 class Te2eRecoRParameter;
 class Te2eWaSParameter;
@@ -138,8 +139,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4WinCond   *fcon_tasum;
       TGo4WinCond   *fcon_tbsum;
       TGo4WinCond   *fcon_tcsum;
-      Te2eDelaylineParameter  *fParamr;
-      Te2eDelaylineHoleParameter  *fParamHole;
+      Te2eDelaylineParameter  *fParamr; /**< \brief Parameter for ion detector */
+      Te2eUnpackDelaylineHole  *fHole; /**< \brief Handles hole in the detector */
 #else
       TH2F          *fTr_TAC;
       TH2I          *fScalefactor;

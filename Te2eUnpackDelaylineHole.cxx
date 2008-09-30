@@ -1,7 +1,7 @@
 #include "Te2eUnpackDelaylineHole.h"
 
+#include "TGo4Analysis.h"
 #include "TMath.h"
-#include "TGo4Parameter.h
 
 
 /**
@@ -10,6 +10,7 @@
 Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole ()
 {
 	ShortName="";
+	Folder="";
 	Init();
 }
 
@@ -19,6 +20,17 @@ Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole ()
 Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole (TString sname)
 {
 	ShortName=sname;
+	Folder="";
+	Init();
+}
+
+/**
+ * \brief Constructor with optional short name and optional folder name
+ */
+Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole (TString sname, TString folder)
+{
+	ShortName=sname;
+	Folder=folder;
 	Init();
 }
 
@@ -36,19 +48,26 @@ Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
 void Te2eUnpackDelaylineHole::Init ()
 {
 	TString Paraname="Par " + ShortName + " hole";
-	if(GetParameter(Paraname)==0)
+	if(TGo4Analysis::Instance()->GetParameter(Paraname)==0)
+	{
 		fParaHole = new Te2eDelaylineHoleParameter (Paraname);
+		if (Folder == "")
+			TGo4Analysis::Instance()->AddParameter(fParaHole);
+		else
+			TGo4Analysis::Instance()->AddParameter(fParaHole, Folder);
+	}
 	else
-		fParaHole = dynamic_cast<Te2eDelaylineHoleParameter*> GetParameter(Paraname);
-	U_center = (fParaHole->U_hole_right + fParaHole->U_hole_left)/2;
-	U_offset = (fParaHole->U_hole_right - fParaHole->U_hole_left)/2;
-	U_border = fParaHole->U_width/2 - U_offset;
-	V_center = (fParaHole->V_hole_right + fParaHole->V_hole_left)/2;
-	V_offset = (fParaHole->V_hole_right - fParaHole->V_hole_left)/2;
-	V_border = fParaHole->V_width/2 - V_offset;
-	W_center = (fParaHole->W_hole_right + fParaHole->W_hole_left)/2;
-	W_offset = (fParaHole->W_hole_right - fParaHole->W_hole_left)/2;
-	W_border = fParaHole->W_width/2 - W_offset;
+		fParaHole = dynamic_cast<Te2eDelaylineHoleParameter*> ( TGo4Analysis::Instance()->GetParameter(Paraname));
+	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
+	U_offset = (fParaHole->U_HOLE_RIGHT - fParaHole->U_HOLE_LEFT)/2;
+	U_border = fParaHole->U_WIDTH/2 - U_offset;
+	V_center = (fParaHole->V_HOLE_RIGHT + fParaHole->V_HOLE_LEFT)/2;
+	V_offset = (fParaHole->V_HOLE_RIGHT - fParaHole->V_HOLE_LEFT)/2;
+	V_border = fParaHole->V_WIDTH/2 - V_offset;
+	W_center = (fParaHole->W_HOLE_RIGHT + fParaHole->W_HOLE_LEFT)/2;
+	W_offset = (fParaHole->W_HOLE_RIGHT - fParaHole->W_HOLE_LEFT)/2;
+	W_border = fParaHole->W_WIDTH/2 - W_offset;
+	cout << __FILE__ << ": Re-calculated hole environment\n";
 }
 
 /**

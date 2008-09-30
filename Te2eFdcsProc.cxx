@@ -136,26 +136,26 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
   
         // Condition array for second electron energy
         Double_t en2values[10]={0., 1.5, 2.5, 3.5, 5., 7., 9.5, 12.5, 16., 20.}; // array of boundary values for condition array. Note that the array has to have one element more than there are conditions in the array
-        fconar_en_e2 = fFunction->MakeIncWinCondArray("c_en_e2", energies, en2values, "Fdcs", "En_e2");
+        fconar_en_e2 = fFunction->MakeIncWinCondArray("c_en_e2", energies, en2values, "En_e2", "Fdcs");
 
         // Condition array for momentum transfer
         Double_t kkvalues[6]={.2, .55, .85, 1.15, 1.5, 1.75}; 
-        fconar_kk = fFunction->MakeIncWinCondArray("c_kk", 5, kkvalues, "Fdcs", "Kk");
+        fconar_kk = fFunction->MakeIncWinCondArray("c_kk", 5, kkvalues, "Kk", "Fdcs");
 
         // Condition array for scattering agle
         Double_t scatvalues[6]={5., 7., 10., 14., 19., 26.}; 
-        fconar_th_e1 = fFunction->MakeIncWinCondArray("c_th_e1", angles, scatvalues, "Fdcs", "Scat");
+        fconar_th_e1 = fFunction->MakeIncWinCondArray("c_th_e1", angles, scatvalues, "Scat", "Fdcs");
         
         // Condition array for transversal electron momentum
         Double_t lowvalues[5]={.3, .5, .7, .9, 1.1};
         Double_t highvalues[5]={.35, .55, .75, .95, 1.15};
-        fconar_pr_e2 = fFunction->MakeWinCondArray("c_pr_e2", 5, lowvalues, highvalues, "Fdcs", "");
+        fconar_pr_e2 = fFunction->MakeWinCondArray("c_pr_e2", 5, lowvalues, highvalues, "", "Fdcs");
         
         // Poly condition array for overlaying of measurements
 	Double_t xvalues[5]={-2,-2,4,4,-2};
 	Double_t yvalues[5]={0,3,3,0,0};
         TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
-	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 4, cut, "Fdcs", "Pzr_overl");
+	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 
 
 }

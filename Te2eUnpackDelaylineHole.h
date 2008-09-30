@@ -4,7 +4,10 @@
 #include "TString.h"
 #include "TH1I.h"
 
+#include "TGo4PolyCond.h"
+
 #include "Te2eDelaylineHoleParameter.h"
+
 
 /**
  * \brief Special class to reconstruct a hole in a delayline parameter
@@ -15,6 +18,7 @@ class Te2eUnpackDelaylineHole
 	public :
 		Te2eUnpackDelaylineHole(); 
 		Te2eUnpackDelaylineHole(TString sname); 
+		Te2eUnpackDelaylineHole(TString sname, TString folder); 
 		virtual ~Te2eUnpackDelaylineHole();
 		Te2eDelaylineHoleParameter *fParaHole; /**< User parameter for the hole */
 	
@@ -25,17 +29,20 @@ class Te2eUnpackDelaylineHole
 	protected :
 		void Init();
 		
-		Float_t U_border;
-		Float_t U_center;
-		Float_t U_offset;
-		Float_t V_border;
-		Float_t V_center;
-		Float_t V_offset;
-		Float_t W_border;
-		Float_t W_center;
-		Float_t W_offset;
+		Float_t U_border; //!< Outer border of the U co-ordinate 
+		Float_t U_center; //!< Center of U-layer in signal frame
+		Float_t U_offset; //!< Shift of U-layer border with respect to real dimensions
+		Float_t V_border; //!< Outer border of the V co-ordinate 
+		Float_t V_center; //!< Center of V-layer in signal frame
+		Float_t V_offset; //!< Shift of V-layer border with respect to real dimensions
+		Float_t W_border; //!< Outer border of the W co-ordinate 
+		Float_t W_center; //!< Center of W-layer in signal frame
+		Float_t W_offset; //!< Shift of W-layer border with respect to real dimensions
 		
 		TString ShortName; /**< Addition to internal names */
+		TString Folder; //!< Folder in object tree
+		
+		TGo4PolyCond* fcon_uv; //!< Polygon condition for good Uv positions
 };
 
 #endif

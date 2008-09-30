@@ -91,6 +91,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // Creation of parameters //
 //------------------------//
 
+	fHole = new Te2eUnpackDelaylineHole("r");
+
 	if(GetParameter("Par elec")==0)
 	{// no auto save, create new
 	    
@@ -107,7 +109,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 #ifdef HEX_ION_DETECTOR
 	// ion detector parameter for the case of a delayline detector
 		fParamr = new Te2eDelaylineParameter("Par rec");
-		fHole = new Te2eUnpackDelaylineHole("r");
 		AddParameter(fParamr);
       
 #else
@@ -127,7 +128,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
 		
 #ifdef HEX_ION_DETECTOR
-		fParamr=(Te2eDelaylineHoleParameter *)GetParameter("Par rec");
+		fParamr=(Te2eDelaylineParameter *)GetParameter("Par rec");
 #else
 		fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
 		fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
@@ -338,43 +339,43 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 //---------------------//
 
 	// Condition to allow Analysis for an event
-	fcon_tstart= fFunction->MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "Unpack/TDC", "RawTdc11" );
+	fcon_tstart= fFunction->MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "RawTdc11", "Unpack/TDC");
 	
 	// Time-sum conditions for electrons
-	fcon_tusum= fFunction->MakeWinCond("c_tusum", "Condition Time sum U-Layer", 11792, 12232, "Unpack/TDC", "tu_sum1" );
-	fcon_tvsum= fFunction->MakeWinCond("c_tvsum", "Condition Time sum V-Layer", 11123, 11334, "Unpack/TDC", "tv_sum1" );
-	fcon_twsum= fFunction->MakeWinCond("c_twsum", "Condition Time sum W-Layer", 11368, 11658, "Unpack/TDC", "tw_sum1" );
+	fcon_tusum= fFunction->MakeWinCond("c_tusum", "Condition Time sum U-Layer", 11792, 12232, "tu_sum1", "Unpack/TDC" );
+	fcon_tvsum= fFunction->MakeWinCond("c_tvsum", "Condition Time sum V-Layer", 11123, 11334, "tv_sum1", "Unpack/TDC" );
+	fcon_twsum= fFunction->MakeWinCond("c_twsum", "Condition Time sum W-Layer", 11368, 11658, "tw_sum1", "Unpack/TDC" );
 	
 	for (j=0; j<NUM_ELEC; j++) // loop over electron hits
 	{
 	// Electron Time of Flight conditions
 		sprintf(cname, "c_te%1d", j+1); sprintf(chead, "Condition electron %1d ToF", j+1); sprintf(chis, "te%1d", j+1);
-		fcon_te[j]= fFunction->MakeWinCond(cname, chead, 38, 68, "Unpack", chis);
+		fcon_te[j]= fFunction->MakeWinCond(cname, chead, 38, 68, chis, "Unpack");
 	
 	// Electron radius conditions
 		sprintf(cname, "c_rade%1d", j+1); sprintf(chead, "Condition electron %1d radius", j+1); sprintf(chis, "Rade%1d", j+1);
-		fcon_rade[j]= fFunction->MakeWinCond(cname, chead, 38, 68, "Unpack", chis);
+		fcon_rade[j]= fFunction->MakeWinCond(cname, chead, 38, 68, chis, "Unpack");
 	}
 	
 	// Polygon conditions for electron
 	Double_t xvalues[5]={360,360,650,650,360}; // X values for polygon points
 	Double_t yvalues[5]={100,680,680,100,100}; // Y values for polygon points
-	fPolyCone= fFunction->MakePolyCond("Poly_e", "Polygon condition electrons", 5, xvalues, yvalues, "Unpack", "XYe1");
+	fPolyCone= fFunction->MakePolyCond("Poly_e", "Polygon condition electrons", 5, xvalues, yvalues, "XYe1", "Unpack");
 	
 	// Time-sum conditions for ions
-	fcon_tasum= fFunction->MakeWinCond("c_tasum", "Condition Time sum A-Layer", 11792, 12232, "Unpack/TDC", "ta_sum1" );
-	fcon_tbsum= fFunction->MakeWinCond("c_tbsum", "Condition Time sum B-Layer", 11123, 11334, "Unpack/TDC", "tb_sum1" );
-	fcon_tcsum= fFunction->MakeWinCond("c_tcsum", "Condition Time sum C-Layer", 11368, 11658, "Unpack/TDC", "tc_sum1" );
+	fcon_tasum= fFunction->MakeWinCond("c_tasum", "Condition Time sum A-Layer", 11792, 12232, "ta_sum1", "Unpack/TDC" );
+	fcon_tbsum= fFunction->MakeWinCond("c_tbsum", "Condition Time sum B-Layer", 11123, 11334, "tb_sum1", "Unpack/TDC" );
+	fcon_tcsum= fFunction->MakeWinCond("c_tcsum", "Condition Time sum C-Layer", 11368, 11658, "tc_sum1", "Unpack/TDC" );
 
 	for (j=0; j<NUM_ION; j++) // loop over all ion hits
 	{
 	// Polygon conditions for ions
 		sprintf(cname, "Poly_r%1d", j+1); sprintf(chead, "Polygon condition recoil ion %1d", j+1); sprintf(chis, "XYr_ctr%1d", j+1);
-		fPolyConr[j]= fFunction->MakePolyCond("Poly_r", "Polygon condition recoil ion", 5, xvalues, yvalues, "Unpack", "XYr_ctr");
+		fPolyConr[j]= fFunction->MakePolyCond("Poly_r", "Polygon condition recoil ion", 5, xvalues, yvalues, "XYr_ctr", "Unpack");
 
 	// Recoil ion Time of Flight conditions
 		sprintf(cname, "c_tr%1d", j+1); sprintf(chead, "Condition recoil ion %1d ToF", j+1); sprintf(chis, "Tr%1d", j+1);
-		fcon_tr[j]= fFunction->MakeWinCond(cname, chead, 15946, 16219, "Unpack", chis);
+		fcon_tr[j]= fFunction->MakeWinCond(cname, chead, 15946, 16219, chis, "Unpack");
 	}
 	
 
@@ -936,9 +937,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			c[i] = r_det_pixel2mm * fParamr->scaleW * ((Float_t)(tdc[tdc_c1][i]-tdc[tdc_c2][i]) + (Float_t)gRandom->Rndm()-0.5) + fParamr->shiftW;
 			
 		// correct for gap in layers
-			a[i] = fParamr->CorrectUvalue(a[i]);
-			b[i] = fParamr->CorrectVvalue(b[i]);
-			c[i] = fParamr->CorrectWvalue(c[i]);
+			a[i] = fHole->CorrectUvalue(a[i]);
+			b[i] = fHole->CorrectVvalue(b[i]);
+			c[i] = fHole->CorrectWvalue(c[i]);
 			
 			fA[i]->Fill(a[i]);
 			fB[i]->Fill(b[i]);
