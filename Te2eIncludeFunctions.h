@@ -16,7 +16,7 @@
 //using namespace std;
 
 /**
- * Provides a set of useful functions for the analysis. 
+ * \brief Provides a set of useful functions for the analysis. 
  * 
  * Should be extended by other classes to use the functions
  */

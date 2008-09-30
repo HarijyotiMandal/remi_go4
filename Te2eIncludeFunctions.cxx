@@ -19,7 +19,7 @@ Te2eIncludeFunctions::~Te2eIncludeFunctions()
 	}
 
 /**
- * Function to make 1-dimensional integer histograms
+ * \brief Function to make 1-dimensional integer histograms
  */
 TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
@@ -34,7 +34,7 @@ TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, 
 
 
 /**
- * Function to make 1-dimensional float histograms
+ * \brief Function to make 1-dimensional float histograms
  */
 TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
@@ -48,7 +48,7 @@ TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, D
 }
 
 /**
- * Function to make 2-dimensional integer histograms
+ * \brief Function to make 2-dimensional integer histograms
  */
 TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 		Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
@@ -63,7 +63,7 @@ TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Do
 }
 
 /**
- * Function to make 2-dimensional float histograms
+ * \brief Function to make 2-dimensional float histograms
  */
 TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 			    Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
@@ -78,7 +78,7 @@ TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Do
 }
 
 /**
- * Function to make Window conditions
+ * \brief Function to make Window conditions
  */
 TGo4WinCond* Te2eIncludeFunctions::MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString folder, TString histo_name) 
 {
@@ -104,7 +104,7 @@ TGo4WinCond* Te2eIncludeFunctions::MakeWinCond(TString name, TString title, Doub
 }
 
 /**
- * Function to make Polygon condition				
+ * \brief Function to make Polygon condition				
  */
 TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString folder, TString histo_name)
 {
@@ -131,7 +131,7 @@ TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, In
 }
 
 /**
- * Function to make standard window condition array with separated low and high values for each condition
+ * \brief Function to make standard window condition array with separated low and high values for each condition
  */
 TGo4CondArray* Te2eIncludeFunctions::MakeWinCondArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString folder, TString histo_name)
 {
@@ -153,7 +153,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakeWinCondArray(TString name, Int_t elemen
 }
 
 /**
- * Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
+ * \brief Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
  */
 TGo4CondArray* Te2eIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString folder, TString histo_name)
 {
@@ -175,7 +175,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakeIncWinCondArray(TString name, Int_t ele
 }
 
 /**
- * Function to make polygon condition array where all conditions are initialized with the same cut
+ * \brief Function to make polygon condition array where all conditions are initialized with the same cut
  */
 TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString folder, TString histo_name)
 {
@@ -195,7 +195,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t eleme
 }
 
 /**
- * Function to make parameter
+ * \brief Function to make parameter
  */
 TGo4Parameter* Te2eIncludeFunctions::MakeParameter(TString name, TString folder)
 {
@@ -210,7 +210,7 @@ TGo4Parameter* Te2eIncludeFunctions::MakeParameter(TString name, TString folder)
 }
 
 /**
- * Rotates a 2-dim vector by angle
+ * \brief Rotates a 2-dim vector by angle
  */
 void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 	{
@@ -221,7 +221,7 @@ void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Floa
 	}
 	
 /**
- * Gives the azimuthal angle of a 2-dim vector
+ * \brief Gives the azimuthal angle of a 2-dim vector
  */
 float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
 	{
@@ -237,7 +237,7 @@ float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Flo
 	}
 	
 /**
- * Creates a full name from a object name and a folder
+ * \brief Creates a full name from a object name and a folder
  */
 TString Te2eIncludeFunctions::MakeName(TString name, TString folder)
 {
