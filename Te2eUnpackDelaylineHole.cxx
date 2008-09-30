@@ -47,17 +47,8 @@ Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
 
 void Te2eUnpackDelaylineHole::Init ()
 {
-	TString Paraname="Par " + ShortName + " hole";
-	if(TGo4Analysis::Instance()->GetParameter(Paraname)==0)
-	{
-		fParaHole = new Te2eDelaylineHoleParameter (Paraname);
-		if (Folder == "")
-			TGo4Analysis::Instance()->AddParameter(fParaHole);
-		else
-			TGo4Analysis::Instance()->AddParameter(fParaHole, Folder);
-	}
-	else
-		fParaHole = dynamic_cast<Te2eDelaylineHoleParameter*> ( TGo4Analysis::Instance()->GetParameter(Paraname));
+	TString ParaName="Par " + ShortName + " hole";
+	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
 	U_offset = (fParaHole->U_HOLE_RIGHT - fParaHole->U_HOLE_LEFT)/2;
 	U_border = fParaHole->U_WIDTH/2 - U_offset;

@@ -1,6 +1,7 @@
 #ifndef __UserFunction__
 #define __UserFunction__
 
+#include <string>
 #include "TString.h"
 
 #include "Te2eIncludeFunctions.h"
@@ -18,7 +19,7 @@ class UserFunction : public Te2eIncludeFunctions
 	
 		float Modulo(Float_t x, Float_t y);
 	
-		TString Stripper(TString inname);
+		string Stripper(string inname);
 	
 		int CheckMakro(TString filename);
 		

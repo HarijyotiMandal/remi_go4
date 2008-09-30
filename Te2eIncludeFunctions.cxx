@@ -25,9 +25,12 @@ TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, 
 {
 	TString fullname = MakeName(name, folder);
 	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH1I(name, title, nbinsx, xlow, xup);
-	else histo = new TH1I(name, TString(name) + " histogram", nbinsx, xlow, xup);
+	if (histo) 
+		return histo;
+	if (title.Length() != 0) 
+		histo = new TH1I(name, title, nbinsx, xlow, xup);
+	else 
+		histo = new TH1I(name, TString(name) + " histogram", nbinsx, xlow, xup);
 	TGo4Analysis::Instance()->AddHistogram(histo, folder);
 	return histo;
 }
@@ -40,9 +43,12 @@ TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, D
 {
 	TString fullname = MakeName(name, folder);
 	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH1F(name, title, nbinsx, xlow, xup);
-	else histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
+	if (histo) 
+		return histo;
+	if (title.Length() != 0) 
+		histo = new TH1F(name, title, nbinsx, xlow, xup);
+	else 
+		histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
 	TGo4Analysis::Instance()->AddHistogram(histo, folder);
 	return histo;
 }
@@ -55,9 +61,12 @@ TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Do
 { 
 	TString fullname = MakeName(name, folder);
 	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH2I(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
-	else histo = new TH2I(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+	if (histo) 
+		return histo;
+	if (title.Length() != 0) 
+		histo = new TH2I(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+	else 
+		histo = new TH2I(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
 	TGo4Analysis::Instance()->AddHistogram(histo, folder);
 	return histo;
 }
@@ -70,9 +79,12 @@ TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Do
 { 
 	TString fullname = MakeName(name, folder);
 	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH2F(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
-	else histo = new TH2F(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+	if (histo) 
+		return histo;
+	if (title.Length() != 0) 
+		histo = new TH2F(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+	else 
+		histo = new TH2F(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
 	TGo4Analysis::Instance()->AddHistogram(histo, folder);
 	return histo;
 }
@@ -88,7 +100,7 @@ TGo4WinCond* Te2eIncludeFunctions::MakeWinCond(TString name, TString title, Doub
   		wincond->ResetCounts();
   	else
   	{
-  		if (title!=0) 
+  		if (title.Length() != 0) 
   			wincond = new TGo4WinCond(name, title); 
   		else { 
     			TString stitle = name;
@@ -114,7 +126,7 @@ TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, In
   		polycond->ResetCounts();
   	else
   	{
-  		if (title!=0) 
+  		if (title.Length() != 0) 
   			polycond = new TGo4PolyCond(name, title); 
   		else { 
     			TString stitle = name;
@@ -195,21 +207,6 @@ TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t eleme
 }
 
 /**
- * \brief Function to make parameter
- */
-TGo4Parameter* Te2eIncludeFunctions::MakeParameter(TString name, TString folder)
-{
-	TString fullname= MakeName(name, folder);
-	TGo4Parameter* parameter = dynamic_cast<TGo4Parameter*> (TGo4Analysis::Instance()->GetParameter(fullname));
-	if (!parameter)
-	{
-		parameter = new TGo4Parameter(name);
-		TGo4Analysis::Instance()->AddParameter(parameter, folder);
-	}
-	return parameter;
-}
-
-/**
  * \brief Rotates a 2-dim vector by angle
  */
 void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
@@ -242,7 +239,7 @@ float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Flo
 TString Te2eIncludeFunctions::MakeName(TString name, TString folder)
 {
   	TString fullname;
-  	if (strlen(folder)==0) 
+  	if (folder.Length() == 0) 
 	{
     		fullname=folder;
     		fullname+="/";

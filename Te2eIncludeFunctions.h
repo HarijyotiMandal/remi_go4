@@ -11,6 +11,8 @@
 #include "TGo4WinCond.h"
 #include "TGo4Parameter.h"
 
+#include "TGo4Analysis.h"
+
 
 
 //using namespace std;
@@ -43,8 +45,26 @@ class Te2eIncludeFunctions
 	
 		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
 		
-		TGo4Parameter* MakeParameter(TString name, TString folder = "");
+//		template <class ParameterType> 
+//				ParameterType* MakeParameter(TString name, TString folder = "");
 		
+/**
+ * \brief Function to make parameter
+ * 
+ * This has to be implemented in Te2eIncludeFunctions.h , because it is a template function.
+ */
+		template <class ParameterType> 
+				ParameterType* MakeParameter(TString name, TString folder)
+		{
+			TString fullname= MakeName(name, folder);
+			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(fullname));
+			if (!parameter)
+			{
+				parameter = new ParameterType(name);
+				TGo4Analysis::Instance()->AddParameter(parameter, folder);
+			}
+			return parameter;
+		}
 	
 		void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 	

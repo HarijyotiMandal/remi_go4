@@ -1,5 +1,6 @@
 #include <iostream.h>
 #include <stdlib.h>
+#include <string>
 #include "TString.h"
 #include <fstream>
 #include "TMath.h"
@@ -31,14 +32,15 @@ float UserFunction::Modulo(Float_t x, Float_t y)
 	    else return fmod(x,y);
         }
 
-TString UserFunction::Stripper(TString inname)
+string UserFunction::Stripper(string inname)
 	{
-		TString outname;
-		Ssiz_t i=0;
-		i=inname.First("]");
-		outname=inname.Remove(i);
-		i=inname.First(".");
-		outname=inname.Remove(i)+".C";
+		string outname;
+		int i=0;
+		//cout << "inname\t\t" << name << endl;
+      		i=inname.find("]");
+		outname=inname.erase(0,i+1);
+		i=inname.find(".");
+		outname=inname.erase(i)+".C";
 		return outname;
 	}
 
