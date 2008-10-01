@@ -91,7 +91,6 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // Creation of parameters //
 //------------------------//
 
-	fHole = new Te2eUnpackDelaylineHole("r");
 
 	if(GetParameter("Par elec")==0)
 	{// no auto save, create new
@@ -238,11 +237,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		sprintf(cdir, "Unpack/recoil%1d/abc", j+1);
 	
 	// histograms containing xy-pictures generated from either two layers for ions
-		sprintf(chis,"ab%1d",j+1); sprintf(chead,"electron position ab-layer %1d",j+1);
+		sprintf(chis,"AB%1d",j+1); sprintf(chead,"electron position ab-layer %1d",j+1);
 		fAb[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
-		sprintf(chis,"ac%1d",j+1); sprintf(chead,"electron position ac-layer %1d",j+1);
+		sprintf(chis,"AC%1d",j+1); sprintf(chead,"electron position ac-layer %1d",j+1);
 		fAc[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
-		sprintf(chis,"bc%1d",j+1); sprintf(chead,"electron position bc-layer %1d",j+1);
+		sprintf(chis,"BC%1d",j+1); sprintf(chead,"electron position bc-layer %1d",j+1);
 		fBc[j] = fFunction->MakeH2I (chis, chead, 500, -50, 50, 500, -50, 50, cdir);
 	
 	// Histograms with additional raw data for ions (Hex Anode)
@@ -381,6 +380,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
+	//--------------------------//
+	// Initialise other objects //
+	//--------------------------//
+	fHole = new Te2eUnpackDelaylineHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	
 	//----------------------//
 	// Initialise constants //
 	//----------------------//

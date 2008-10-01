@@ -24,7 +24,7 @@
  */
 Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() : TGo4Parameter("Par hole")
 { 
-	Init();
+	InitHoleParam();
 }
 //***********************************************************
 /**
@@ -32,13 +32,13 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() : TGo4Parameter("Par ho
  */
 Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) : TGo4Parameter(name)
 { 
-	Init();
+	InitHoleParam();
 }
 //***********************************************************
 /**
  * \brief Initialisation of members
  */
-void Te2eDelaylineHoleParameter::Init()
+void Te2eDelaylineHoleParameter::InitHoleParam()
 {
 	U_WIDTH=79;
 	U_HOLE_LEFT=-2.7;
@@ -67,7 +67,7 @@ Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter()
 Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " U_WIDTH="<<U_WIDTH;
+  cout << " U_WIDTH="<<U_WIDTH<<endl;
   cout << " U_HOLE_LEFT="<<U_HOLE_LEFT<<endl;
   cout << " U_HOLE_RIGHT="<<U_HOLE_RIGHT<<endl;
   cout << " V_WIDTH="<<V_WIDTH;

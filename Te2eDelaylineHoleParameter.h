@@ -55,7 +55,7 @@ class Te2eDelaylineHoleParameter : public TGo4Parameter
   
 
 	private:
-		void Init();
+		void InitHoleParam();
 
 ClassDef(Te2eDelaylineHoleParameter,1)
 };
