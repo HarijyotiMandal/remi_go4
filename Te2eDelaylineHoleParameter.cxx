@@ -17,12 +17,13 @@
 
 #include "Riostream.h"
 
-// Delayline parameter class
+// Delayline hole parameter class
 
 /**
  * \brief Default constructor
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() : TGo4Parameter("Par hole")
+Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() 
+	: TGo4Parameter("e2eDelaylineHoleParameter")
 { 
 	InitHoleParam();
 }
@@ -30,7 +31,8 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() : TGo4Parameter("Par ho
 /**
  * \brief Constructor with name
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) : TGo4Parameter(name)
+Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) 
+	: TGo4Parameter(name)
 { 
 	InitHoleParam();
 }

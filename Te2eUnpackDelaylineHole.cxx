@@ -1,4 +1,5 @@
 #include "Te2eUnpackDelaylineHole.h"
+#include "Te2eDelaylineHoleParameter.h"
 
 #include "TGo4Analysis.h"
 #include "TMath.h"
@@ -50,15 +51,15 @@ Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
 void Te2eUnpackDelaylineHole::Init ()
 {
 	Long_t i, I;
-	TString ParaName, CondName, CondTitle, HistoName, ThisFolder;
+	TString ParaName, CondName, CondTitle, HistoName;
 	Double_t Xvalues[5] = {-2, -2, 2, 2, -2};
 	Double_t Yvalues[5] = {-2, 2, 2, -2 ,-2};
 	
-	//! Make Parameter
+	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
 	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
 	
-	//! Make Conditions
+	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);
 	fcon_uw = vector<TGo4PolyCond*> (NumHit);
 	fcon_vw = vector<TGo4PolyCond*> (NumHit);
@@ -66,19 +67,19 @@ void Te2eUnpackDelaylineHole::Init ()
 	{
 		I = i+1; //iterator for Go4 internal names
 		
-		//! Condition for UV
+		// Condition for UV
 		CondName = "Poly_" + U_label + V_label + I;
 		CondTitle = "Polygon condition for " + U_label + V_label + "-layer hit " + I;
 		HistoName = U_label + V_label + I;
 		fcon_uv[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
 		
-		//! Condition for UW
+		// Condition for UW
 		CondName = "Poly_" + U_label + W_label + I;
 		CondTitle = "Polygon condition for " + U_label + W_label + "-layer hit " + I;
 		HistoName = U_label + W_label + I;
 		fcon_uw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
 		
-		//! Condition for VW
+		// Condition for VW
 		CondName = "Poly_" + V_label + W_label + I;
 		CondTitle = "Polygon condition for " + V_label + W_label + "-layer hit " + I;
 		HistoName = V_label + W_label + I;
@@ -93,7 +94,7 @@ void Te2eUnpackDelaylineHole::Init ()
 	W_center = (fParaHole->W_HOLE_RIGHT + fParaHole->W_HOLE_LEFT)/2;
 	W_offset = (fParaHole->W_HOLE_RIGHT - fParaHole->W_HOLE_LEFT)/2;
 	W_border = fParaHole->W_WIDTH/2 - W_offset;
-	cout << __FILE__ << ": Re-calculated hole environment\n";
+	cout << "**** " << __FILE__ << ": Re-calculated hole environment\n";
 }
 
 /**

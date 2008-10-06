@@ -45,9 +45,7 @@ class Te2eIncludeFunctions
 	
 		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
 		
-//		template <class ParameterType> 
-//				ParameterType* MakeParameter(TString name, TString folder = "");
-		
+
 		
 /**
  * \brief Function to make parameter
