@@ -17,8 +17,6 @@
 
 #include "Riostream.h"
 
-// Delayline hole parameter class
-
 /**
  * \brief Default constructor
  */
@@ -27,7 +25,7 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter()
 { 
 	InitHoleParam();
 }
-//***********************************************************
+
 /**
  * \brief Constructor with name
  */
@@ -36,7 +34,7 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name)
 { 
 	InitHoleParam();
 }
-//***********************************************************
+
 /**
  * \brief Initialisation of members
  */
@@ -56,16 +54,17 @@ void Te2eDelaylineHoleParameter::InitHoleParam()
 	Prio_uw=1;
 	Prio_vw=2;
 }
-//***********************************************************
+
 /**
  * \brief Destructor
  */
 Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter() 
 { 
 }
-//***********************************************************
 
-//-----------------------------------------------------------
+/**
+ * \brief Print parameters
+ */
 Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
@@ -84,7 +83,10 @@ Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
   cout << " Prio_vw="<<Prio_vw<<endl;
   return 0;
 }
-//-----------------------------------------------------------
+
+/**
+ * \brief Update parameters from GUI
+ */
 Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 {
   if(pp->InheritsFrom("Te2eDelaylineHoleParameter"))

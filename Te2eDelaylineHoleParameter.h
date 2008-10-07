@@ -17,7 +17,6 @@
 #define SPARDELAYH_H
 
 #include "TGo4Parameter.h"
-#include "TString.h"
 
 #define __ARRAYSIZE__ 100
 #define __MEVX__ 5
@@ -39,19 +38,19 @@ class Te2eDelaylineHoleParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
   
-		Float_t U_WIDTH; //!< [mm] width of U layer
-		Float_t U_HOLE_LEFT; //!< [mm] left edge of hole in U layer
-		Float_t U_HOLE_RIGHT; //!< [mm] right edge of hole in U layer
-		Float_t V_WIDTH; //!< [mm] width of V layer
-		Float_t V_HOLE_LEFT; //!< [mm] left edge of hole in V layer
-		Float_t V_HOLE_RIGHT; //!< [mm] right edge of hole in V layer
-		Float_t W_WIDTH; //!< [mm] width of W layer
-		Float_t W_HOLE_LEFT; //!< [mm] left edge of hole in W layer
-		Float_t W_HOLE_RIGHT; //!< [mm] right edge of hole in W layer
-		Float_t edge_remove; //!< [mm] artficial dead region along the gaps
-		Int_t Prio_uv; //!< Priority of the uv position 
-		Int_t Prio_uw; //!< Priority of the uw position
-		Int_t Prio_vw; //!< Priority of the vw position
+		Float_t U_WIDTH; // [mm] width of U layer
+		Float_t U_HOLE_LEFT; // [mm] left edge of hole in U layer
+		Float_t U_HOLE_RIGHT; // [mm] right edge of hole in U layer
+		Float_t V_WIDTH; // [mm] width of V layer
+		Float_t V_HOLE_LEFT; // [mm] left edge of hole in V layer
+		Float_t V_HOLE_RIGHT; // [mm] right edge of hole in V layer
+		Float_t W_WIDTH; // [mm] width of W layer
+		Float_t W_HOLE_LEFT; // [mm] left edge of hole in W layer
+		Float_t W_HOLE_RIGHT; // [mm] right edge of hole in W layer
+		Float_t edge_remove; // [mm] artficial dead region along the gaps
+		Int_t Prio_uv; // Priority of the uv position 
+		Int_t Prio_uw; // Priority of the uw position
+		Int_t Prio_vw; // Priority of the vw position
   
 
 	private:

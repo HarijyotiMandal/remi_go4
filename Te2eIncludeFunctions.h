@@ -53,14 +53,17 @@ class Te2eIncludeFunctions
  * This has to be implemented in Te2eIncludeFunctions.h , because it is a template function.
  */
 		template <class ParameterType> 
-				ParameterType* MakeParameter(TString name, TString folder)
+				ParameterType* MakeParameter(TString name, TString folder = "")
 		{
 			TString fullname= MakeName(name, folder);
 			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(fullname));
 			if (!parameter)
 			{
 				parameter = new ParameterType(name);
-				TGo4Analysis::Instance()->AddParameter(parameter, folder);
+				if (folder.Length()!=0)
+					TGo4Analysis::Instance()->AddParameter(parameter, folder);
+				else
+					TGo4Analysis::Instance()->AddParameter(parameter);
 			}
 			return parameter;
 		}
