@@ -16,10 +16,6 @@
 #ifndef Te2eUNPACKPROCESSOR_H
 #define Te2eUNPACKPROCESSOR_H
 
-#include "TGo4EventProcessor.h"
-
-#include "Te2eUnpackDelaylineHole.h"
-
 // Global definitions for the analysis
 
 // use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
@@ -31,6 +27,11 @@
 // number of ions detected
 #define NUM_ION 1
 
+
+#include "TGo4EventProcessor.h"
+
+#include "Te2eUnpackDelaylineHole.h"
+#include "Te2eDelaylineHoleParameter.h"
 
 
 

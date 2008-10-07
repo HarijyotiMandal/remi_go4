@@ -135,8 +135,7 @@ TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, In
 			stitle += " Polygon condition";
 			polycond = new TGo4PolyCond(name, stitle);
 		}
-		TCutG* mycut= new TCutG("initialcut", points, xvalues, yvalues); // Create cut of xvalue and yvalue array
-		polycond->SetValues(mycut);
+		polycond->SetValues(xvalues, yvalues, points);
 		polycond->Enable();
 		TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
 	}

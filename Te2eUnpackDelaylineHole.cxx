@@ -58,6 +58,8 @@ void Te2eUnpackDelaylineHole::Init ()
 	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
 	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
+	ParaName = "Par " + ShortName + " test";
+	fParaTest = MakeParameter<Te2eDelaylineParameter> (ParaName, Folder);
 	
 	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);

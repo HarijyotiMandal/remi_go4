@@ -9,6 +9,7 @@
 #include "TGo4PolyCond.h"
 
 #include "Te2eDelaylineHoleParameter.h"
+#include "Te2eDelaylineParameter.h"
 #include "Te2eIncludeFunctions.h"
 
 
@@ -22,7 +23,8 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 		Te2eUnpackDelaylineHole(); 
 		Te2eUnpackDelaylineHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
 		virtual ~Te2eUnpackDelaylineHole();
-		Te2eDelaylineHoleParameter *fParaHole; //!< User parameter for the hole 
+		Te2eDelaylineHoleParameter* fParaHole; //!< User parameter for the hole 
+		Te2eDelaylineParameter* fParaTest; //!< Test if other parameter classes work
 	
 		Float_t CorrectUvalue( Float_t value );
 		Float_t CorrectVvalue( Float_t value );
