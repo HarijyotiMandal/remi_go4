@@ -19,13 +19,14 @@ class Te2eUnpackTof
 		Te2eUnpackTof(TString sname, TString lname); 
 		virtual ~Te2eUnpackTof();
 		Double_t* GetTof();
-		Te2eTofParameter *fParaTof; /**< User parameter for the Tof calculation */
+		Te2eTofParameter *fParaTof; //!< User parameter for the Tof calculation 
 	
 	protected :
 		void InitTof();
-		TString ShortName; /**< Is added to the internal name of all created analysis objects for this detector */
-		TString LongName; /**< Is added to the internatl descripton of all created analysis objects for this detector */
-		TH1I** fTof; /**< Basic histograms for time-of-flight **/
+		TString ShortName; //!< Is added to the internal name of all created analysis objects for this detector 
+		TString LongName; //!< Is added to the internatl descripton of all created analysis objects for this detector 
+		Double_t* Tof //!< Current time-of-flight
+		TH1I** fTof; //!< Basic histograms for time-of-flight 
 };
 
 #endif

@@ -7,6 +7,11 @@
  */
 Te2eUnpackDelayline::Te2eUnpackDelayline()
 {
+	ShortName="";
+	LongName="";
+	U_label="U";
+	V_label="V";
+	W_label="W";
 	InitDelayline();
 }
 
@@ -17,6 +22,9 @@ Te2eUnpackDelayline::Te2eUnpackDelayline(TString sname, TString lname, TString u
 {
 	ShortName=sname;
 	LongName=lname;
+	U_label=ulabel;
+	V_label=vlabel;
+	W_label=wlabel;
 	InitDelayline();
 }
 
