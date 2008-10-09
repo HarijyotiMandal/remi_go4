@@ -16,81 +16,77 @@
 #include "Te2eDelaylineHoleParameter.h"
 
 #include "Riostream.h"
-#include "TMath.h"
 
-// Delayline parameter class
-//***********************************************************
+/**
+ * \brief Default constructor
+ */
 Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() 
-: Te2eDelaylineParameter("e2eDelaylineHoleParameter")
+	: TGo4Parameter("e2eDelaylineHoleParameter")
 { 
-  U_width=SIZE_MM;
-  U_hole_left=0;
-  U_hole_right=0;
-  V_width=SIZE_MM;
-  V_hole_left=0;
-  V_hole_right=0;
-  W_width=SIZE_MM;
-  W_hole_left=0;
-  W_hole_right=0;
-  edge_remove=0;
-  
-  InitCenterBorderOffset (); // calculate internal parameters
+	InitHoleParam();
 }
-//***********************************************************
+
+/**
+ * \brief Constructor with name
+ */
 Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) 
-: Te2eDelaylineParameter(name)
+	: TGo4Parameter(name)
 { 
-  U_width=SIZE_MM;
-  U_hole_left=0;
-  U_hole_right=0;
-  V_width=SIZE_MM;
-  V_hole_left=0;
-  V_hole_right=0;
-  W_width=SIZE_MM;
-  W_hole_left=0;
-  W_hole_right=0;
-  edge_remove=0;
-  
-  InitCenterBorderOffset (); // calculate internal parameters
+	InitHoleParam();
 }
-//***********************************************************
+
+/**
+ * \brief Initialisation of members
+ */
+void Te2eDelaylineHoleParameter::InitHoleParam()
+{
+	U_WIDTH=79;
+	U_HOLE_LEFT=-2.7;
+	U_HOLE_RIGHT=4.9;
+	V_WIDTH=80.6;
+	V_HOLE_LEFT=-3.95;
+	V_HOLE_RIGHT=3.95;
+	W_WIDTH=80.6;
+	W_HOLE_LEFT=-3;
+	W_HOLE_RIGHT=5;
+	edge_remove=3;
+	Prio_uv=3;
+	Prio_uw=1;
+	Prio_vw=2;
+}
+
+/**
+ * \brief Destructor
+ */
 Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter() 
 { 
 }
-//***********************************************************
 
-//-----------------------------------------------------------
+/**
+ * \brief Print parameters
+ */
 Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scaleU="<<scaleU<<endl;
-  cout << " scaleV="<<scaleV<< endl;
-  cout << " scaleW="<<scaleW<< endl;
-  cout << " shiftW="<<shiftW<<endl;
-  cout << " distancemax="<<distancemax<<endl;
-  cout << " phi="<<phi<<endl;
-  cout << " to="<<to<<endl;
-  for (Int_t i=0; i<3; i++)
-  {
-    cout << " xo["<<i<<"]="<<xo[i]<<endl;
-    cout << " yo["<<i<<"]="<<yo[i]<<endl;
-  }
-  cout << " SIZE_MM="<<SIZE_MM<<endl;
-  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
-  cout << " TDC_CHAN2NS="<<TDC_CHAN2NS<<endl;
-  cout << " U_width="<<U_width;
-  cout << " U_hole_left="<<U_hole_left<<endl;
-  cout << " U_hole_right="<<U_hole_right<<endl;
-  cout << " V_width="<<V_width;
-  cout << " V_hole_left="<<V_hole_left<<endl;
-  cout << " V_hole_right="<<V_hole_right<<endl;
-  cout << " W_width="<<W_width;
-  cout << " W_hole_left="<<W_hole_left<<endl;
-  cout << " W_hole_right="<<W_hole_right<<endl;
+  cout << " U_WIDTH="<<U_WIDTH<<endl;
+  cout << " U_HOLE_LEFT="<<U_HOLE_LEFT<<endl;
+  cout << " U_HOLE_RIGHT="<<U_HOLE_RIGHT<<endl;
+  cout << " V_WIDTH="<<V_WIDTH;
+  cout << " V_HOLE_LEFT="<<V_HOLE_LEFT<<endl;
+  cout << " V_HOLE_RIGHT="<<V_HOLE_RIGHT<<endl;
+  cout << " W_WIDTH="<<W_WIDTH;
+  cout << " W_HOLE_LEFT="<<W_HOLE_LEFT<<endl;
+  cout << " W_HOLE_RIGHT="<<W_HOLE_RIGHT<<endl;
   cout << " edge_remove="<<edge_remove<<endl;
+  cout << " Prio_uv="<<Prio_uv<<endl;
+  cout << " Prio_uw="<<Prio_uw<<endl;
+  cout << " Prio_vw="<<Prio_vw<<endl;
   return 0;
 }
-//-----------------------------------------------------------
+
+/**
+ * \brief Update parameters from GUI
+ */
 Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 {
   if(pp->InheritsFrom("Te2eDelaylineHoleParameter"))
@@ -98,94 +94,24 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
       Te2eDelaylineHoleParameter * from;
       from = (Te2eDelaylineHoleParameter *) pp;
       cout << "**** Te2eDelaylineHoleParameter " << GetName() << " updated" << endl;
-      scaleU=from->scaleU;
-      scaleV=from->scaleV;
-      scaleW=from->scaleW;
-      shiftW=from->shiftW;
-      distancemax=from->distancemax;
-      phi=from->phi;
-      for (Int_t i=0; i<3; i++)
-      {
-        xo[i]=from->xo[i];
-        yo[i]=from->yo[i];
-      }
-      to=from->to;
-      SIZE_MM=from->SIZE_MM;
-      SIZE_PIXEL=from->SIZE_PIXEL;
-      TDC_CHAN2NS=from->TDC_CHAN2NS;
-	  U_width=from->U_width;
-	  U_hole_left=from->U_hole_left;
-	  U_hole_right=from->U_hole_right;
-	  V_width=from->V_width;
-	  V_hole_left=from->V_hole_left;
-	  V_hole_right=from->V_hole_right;
-	  W_width=from->W_width;
-	  W_hole_left=from->W_hole_left;
-	  W_hole_right=from->W_hole_right;
-	  edge_remove=from->edge_remove;
+	  U_WIDTH = from->U_WIDTH;
+	  U_HOLE_LEFT = from->U_HOLE_LEFT;
+	  U_HOLE_RIGHT = from->U_HOLE_RIGHT;
+	  V_WIDTH = from->V_WIDTH;
+	  V_HOLE_LEFT = from->V_HOLE_LEFT;
+	  V_HOLE_RIGHT = from->V_HOLE_RIGHT;
+	  W_WIDTH = from->W_WIDTH;
+	  W_HOLE_LEFT = from->W_HOLE_LEFT;
+	  W_HOLE_RIGHT = from->W_HOLE_RIGHT;
+	  edge_remove = from->edge_remove;
+	  Prio_uv = from->Prio_uv;
+	  Prio_uw = from->Prio_uw;
+	  Prio_vw = from->Prio_vw;
 	  
-	  
-	  InitCenterBorderOffset (); // recalculate internal parameters
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
-}
-
-/**
- * \brief Initialises center, border and offset parameters for each layer
- */
-
-void Te2eDelaylineHoleParameter::InitCenterBorderOffset ()
-{
-	U_center = (U_hole_right + U_hole_left)/2;
-	U_offset = (U_hole_right - U_hole_left)/2;
-	U_border = U_width/2 - U_offset;
-	V_center = (V_hole_right + V_hole_left)/2;
-	V_offset = (V_hole_right - V_hole_left)/2;
-	V_border = V_width/2 - V_offset;
-	W_center = (W_hole_right + W_hole_left)/2;
-	W_offset = (W_hole_right - W_hole_left)/2;
-	W_border = W_width/2 - W_offset;
-}
-
-/**
- * \brief Produces corrected value for U-layer coordinate
- */
-Float_t Te2eDelaylineHoleParameter::CorrectUvalue( Float_t value )
-{
-	if ( (value > -U_border) && (value < (U_center - edge_remove) ) )
-		return (value - U_offset);
-	else if ( (value > (U_center + edge_remove) ) && (value < U_border) )
-		return (value + U_offset);
-	else
-		return NAN;
-}
-
-/**
- * \brief Produces corrected value for V-layer coordinate
- */
-Float_t Te2eDelaylineHoleParameter::CorrectVvalue( Float_t value )
-{
-	if ( (value > -V_border) && (value < (V_center - edge_remove) ) )
-		return (value - V_offset);
-	else if ( (value > (V_center + edge_remove) ) && (value < V_border) )
-		return (value + V_offset);
-	else
-		return NAN;
-}
-
-/**
- * \brief Produces corrected value for W-layer coordinate
- */
-Float_t Te2eDelaylineHoleParameter::CorrectWvalue( Float_t value )
-{
-	if ( (value > -W_border) && (value < (W_center - edge_remove) ) )
-		return (value - W_offset);
-	else if ( (value > (W_center + edge_remove) ) && (value < W_border) )
-		return (value + W_offset);
-	else
-		return NAN;
 }
 
 

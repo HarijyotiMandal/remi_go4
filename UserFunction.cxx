@@ -1,14 +1,11 @@
 #include <iostream.h>
 #include <stdlib.h>
-#include <string.h>
+#include <string>
+#include "TString.h"
 #include <fstream>
-#include "math.h"
-#include "UserFunction.h"
+#include "TMath.h"
 
-#include "TH1.h"
-#include "TH2.h"
-#include "TCutG.h"
-#include "TGo4PolyCond.h"
+#include "UserFunction.h"
 
 
 UserFunction::UserFunction()
@@ -20,207 +17,6 @@ UserFunction::~UserFunction()
 		cout << "deleting UserFunction Member" << endl;
 	}
 
-// Functions to make 1-dimensional histograms
-TH1I* UserFunction::MakeH1I( const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
-{
-	TString fullname = MakeName(name, folder);
-	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH1I(name, title, nbinsx, xlow, xup);
-	else histo = new TH1I(name, TString(name) + " histogram", nbinsx, xlow, xup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
-
-TH1F* UserFunction::MakeH1F(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, const char* folder)
-{
-	TString fullname = MakeName(name, folder);
-	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH1F(name, title, nbinsx, xlow, xup);
-	else histo = new TH1F(name, TString(name) + " histogram", nbinsx, xlow, xup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
-// Functions to make 2-dimensional histograms
-TH2I* UserFunction::MakeH2I(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
-		Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder)
-{ 
-	TString fullname = MakeName(name, folder);
-	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH2I(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
-	else histo = new TH2I(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
-TH2F* UserFunction::MakeH2F(const char* name, const char* title, Int_t nbinsx,Double_t xlow,Double_t xup,
-			    Int_t nbinsy,Double_t ylow,Double_t yup, const char* folder)
-{ 
-	TString fullname = MakeName(name, folder);
-	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
-	if (histo) return histo;
-	if (title!=0) histo = new TH2F(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
-	else histo = new TH2F(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
-	TGo4Analysis::Instance()->AddHistogram(histo, folder);
-	return histo;
-}
-
-// Function to make Window condition				
-TGo4WinCond* UserFunction::MakeWinCond(const char* name, const char* title, Double_t left, Double_t right, const char* folder, const char* histo_name) 
-{
-	TString fullname = MakeName(name, folder);
-  	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-  	if (wincond) 
-  		wincond->ResetCounts();
-  	else
-  	{
-  		if (title!=0) 
-  			wincond = new TGo4WinCond((Text_t*)name, (Text_t*)title); 
-  		else { 
-    			TString stitle(name);
-    			stitle += " window condition";
-    			wincond = new TGo4WinCond((Text_t*)name, (Text_t*) stitle.Data());
-  		}
-  		wincond->SetValues(left, right);
-  		wincond->Enable();
-  		TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
-  	}
-  	wincond->SetHistogram(histo_name); // link with histogram
-  	return wincond;
-}
-
-// Function to make Polygon condition				
-TGo4PolyCond* UserFunction::MakePolyCond(const char* name, const char* title, Int_t points, Double_t* xvalues, Double_t* yvalues, const char* folder, const char* histo_name)
-{
-	TString fullname = MakeName(name, folder);
-  	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-  	if (polycond) 
-  		polycond->ResetCounts();
-  	else
-  	{
-  		if (title!=0) 
-  			polycond = new TGo4PolyCond((Text_t*)name, (Text_t*)title); 
-  		else { 
-    			TString stitle(name);
-    			stitle += " Polygon condition";
-    			polycond = new TGo4PolyCond((Text_t*)name, (Text_t*) stitle.Data());
-  		}
-  		TCutG* mycut= new TCutG("initialcut", points, xvalues, yvalues); // Create cut of xvalue and yvalue array
-  		polycond->SetValues(mycut);
-  		polycond->Enable();
-  		TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
-  	}
-  	polycond->SetHistogram(histo_name); // link with histogram
-  	return polycond;
-}
-
-// Function to make standard window condition array with separated low and high values for each condition
-TGo4CondArray* UserFunction::MakeWinCondArray(const char* name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, const char* folder, const char* histo_name)
-{
-	TString fullname = MakeName(name, folder);
-  	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-  	if (condarray) 
-  		condarray->ResetCounts();
-  	else
-  	{
-  		condarray = new TGo4CondArray(name, elements, kWINDOW);
-  		condarray->SetValues(lowvalues[0], highvalues[elements-1]);
-  		for (Int_t i=0; i<elements; i++) 
-  			(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
-  		condarray->Enable();
-  		TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-  	}
-	condarray->SetHistogram(histo_name); // link with histogram
-  	return condarray;
-}
-
-// Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
-TGo4CondArray* UserFunction::MakeIncWinCondArray(const char* name, Int_t elements, Double_t* values, const char* folder, const char* histo_name)
-{
-	TString fullname = MakeName(name, folder);
-  	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-  	if (condarray) 
-  		condarray->ResetCounts();
-  	else
-  	{
-  		condarray = new TGo4CondArray(name, elements, kWINDOW);
-  		condarray->SetValues(values[0], values[elements]);
-  		for (Int_t i=0; i<elements; i++) 
-  			(condarray->At(i))->SetValues(values[i],values[i+1]);
-  		condarray->Enable();
-  		TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-  	}
-	condarray->SetHistogram(histo_name); // link with histogram
-  	return condarray;
-}
-
-// Function to make polygon condition array where all conditions are initialized with the same cut
-TGo4CondArray* UserFunction::MakePolyCondArray(const char* name, Int_t elements, TCutG* cut, const char* folder, const char* histo_name)
-{
-	TString fullname = MakeName(name, folder);
-  	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-  	if (condarray) 
-  		condarray->ResetCounts();
-  	else
-  	{
-  		condarray = new TGo4CondArray(name, elements, kPOLYGON);
-  		condarray->SetValues(cut);
-  		condarray->Enable();
-  		TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-  	}
-	condarray->SetHistogram(histo_name); // link with histogram
-  	return condarray;
-}
-
-TGo4Parameter* UserFunction::MakeParameter(TString name, TString folder)
-{
-	TString fullname= MakeName(name, folder);
-	TGo4Parameter* parameter = dynamic_cast<TGo4Parameter*> (TGo4Analysis::Instance()->GetParameter(fullname));
-	if (!parameter)
-	{
-		parameter = new TGo4Parameter(name);
-		TGo4Analysis::Instance()->AddParameter(parameter, folder);
-	}
-	return parameter;
-}
-
-Float_t UserFunction::CorrectDelaylineHole( Float_t value, Float_t layer_width, Float_t hole_left, Float_t hole_right)
-{
-	Float_t center = (hole_right + hole_left)/2;
-	Float_t offset = (hole_right - hole_left)/2;
-	Float_t border = layer_width/2 - offset;
-	if ( (value > -border) && (value < center) )
-		return (value - offset);
-	else if ( (value > center) && (value < border) )
-		return (value + offset);
-	else
-		return NAN;
-}
-
-void UserFunction::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
-	{
-		Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
-		Float_t temp=x;
-		x=cos(fAngle)*(temp-fXc) - sin(fAngle)*(y-fYc) + fXc;
-		y=sin(fAngle)*(temp-fXc) + cos(fAngle)*(y-fYc) + fYc;
-	}
-	
-float UserFunction::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
-	{
-		Float_t fX=x-xc;
-		Float_t fY=y-yc;
-		Float_t fAngle;
-		if(x == 0) fX=0.001;
-		if(y == 0) fY=0.001;
-		fAngle = atan(fY/fX);
-		if (fX < 0) fAngle=fAngle+3.1414927;
-		if(fAngle < 0) return fAngle+2*3.1415927;
-		else return fAngle;
-	}
 	
 void UserFunction::Swap(Int_t& x, Int_t& y)
         {
@@ -229,6 +25,7 @@ void UserFunction::Swap(Int_t& x, Int_t& y)
 	    x=y;
 	    y=temp;
 	}
+	
 float UserFunction::Modulo(Float_t x, Float_t y)
         {
 	    if(x < 0) return 2*3.14-fmod(-x,y);
@@ -247,11 +44,9 @@ string UserFunction::Stripper(string inname)
 		return outname;
 	}
 
-int UserFunction::CheckMakro(string filename)
+int UserFunction::CheckMakro(TString filename)
 	{
-		const char *name=filename.c_str();
-		
-		ifstream fFile(name);
+		ifstream fFile(filename);
 		if(!fFile) return 0;
 		else return 1;		
 	}
@@ -601,14 +396,4 @@ void UserFunction::GetXYwithUVWlayer(Float_t xuv, Float_t yuv, Float_t xuw, Floa
 	}
 }
 
-TString UserFunction::MakeName(const char* name, const char* folder)
-{
-	if ((folder!=0) && (strlen(folder)==0)) folder = 0;
-  	TString fullname;
-  	if (folder) {
-    		fullname=folder;
-    		fullname+="/";
-  	}
-  	return (fullname+name);
-}
 
