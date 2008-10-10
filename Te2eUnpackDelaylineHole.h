@@ -11,6 +11,7 @@
 #include "Te2eDelaylineHoleParameter.h"
 #include "Te2eDelaylineParameter.h"
 #include "Te2eIncludeFunctions.h"
+#include "Te2eXY.h"
 
 
 /**
@@ -23,6 +24,9 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 		Te2eUnpackDelaylineHole(); 
 		Te2eUnpackDelaylineHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
 		virtual ~Te2eUnpackDelaylineHole();
+		
+		Te2eXY* GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* vw, Int_t hit);
+		
 		Te2eDelaylineHoleParameter* fParaHole; //!< User parameter for the hole 
 	
 		Float_t CorrectUvalue( Float_t value );
@@ -45,6 +49,13 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 		vector<TGo4PolyCond*> fcon_uv; //!< Polygon condition for good Uv positions
 		vector<TGo4PolyCond*> fcon_uw; //!< Polygon condition for good Uw positions
 		vector<TGo4PolyCond*> fcon_vw; //!< Polygon condition for good Vw positions
+		
+		vector<TH2I*> fXYuv_con; ///< XY picture from uv layer with condition
+		vector<TH2I*> fXYuw_con; ///< XY picture from uw layer with condition
+		vector<TH2I*> fXYvw_con; ///< XY picture from vw layer with condition
+		vector<TH2I*> fXYuv_mis; ///< XY picture from uv layer missed condition
+		vector<TH2I*> fXYuw_mis; ///< XY picture from uw layer missed condition
+		vector<TH2I*> fXYvw_mis; ///< XY picture from vw layer missed condition
 		
 		TString ShortName; //!< Addition to internal names
 		TString LongName; //!< Addition to titles

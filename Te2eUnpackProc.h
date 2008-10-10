@@ -141,6 +141,10 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4WinCond   *fcon_tcsum;
       Te2eDelaylineParameter  *fParamr; /**< \brief Parameter for ion detector */
       Te2eUnpackDelaylineHole  *fHole; /**< \brief Handles hole in the detector */
+	  Te2eXY*  XYr;
+	  Te2eXY*  XY_ab;
+	  Te2eXY*  XY_ac;
+	  Te2eXY*  XY_bc;
 #else
       TH2F          *fTr_TAC;
       TH2I          *fScalefactor;
@@ -159,9 +163,14 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4PolyCond   *fPolyConr[NUM_ION];
 	 
 // other objects
+	  TH2I          *fXYr_triple;
+	  TH1I          *fTr_triple;
+	  TH2I          *fXr_Tr_triple;
+	  TH2I          *fYr_Tr_triple;
       TH2I          *fTr1_Te1;
       TH2I          *fTe1Tr1_Te1;
       TH2I          *fTe1Tr1_Te;
+	  TH2I          *fDisabledr;
       TGo4MbsEvent  *fInput;
       UserFunction  *fFunction;
 	  

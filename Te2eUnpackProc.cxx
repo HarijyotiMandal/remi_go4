@@ -303,7 +303,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 #endif 
 		// ion time spectrum	
 		sprintf(chis, "Tr%1d", j+1); sprintf(chead, "recoil ion Time of flight hit %1d", j+1);
-		fTr[j] = fFunction->MakeH1I (chis, chead, 8000,1,80000, cdir);
+		fTr[j] = fFunction->MakeH1I (chis, chead, 5000,1,5000, cdir);
 		
 	} // ends loop over all ion hits
 	
@@ -325,11 +325,17 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fTr1_Te1 = fFunction->MakeH2I ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/coin");
 	fTe1Tr1_Te1 = fFunction->MakeH2I ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/coin");
 	fTe1Tr1_Te = fFunction->MakeH2I ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/coin");
+	fXYr_triple = fFunction->MakeH2I ("XYr_triple", "XY recoil ion with triple coincidence", 500, -50, 50, 500, -50, 50, "Unpack/coin");
+	fXr_Tr_triple = fFunction->MakeH2I ("Xr_Tr_triple", "Xr vs. Tr with triple coincidence", 500, 0, 5000, 250, -50, 50, "Unpack/coin");
+	fYr_Tr_triple = fFunction->MakeH2I ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", 500, 0, 5000, 250, -50, 50, "Unpack/coin");
+	fTr_triple = fFunction->MakeH1I ("Tr_triple", "Tr with triple coincidence", 5000,1,5000, "Unpack/coin");
 	
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
 	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
   	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
+	
+	fDisabledr = fFunction->MakeH2I("XYdisabled", "Disabled XY-hits recoil ion 1", 500, -50, 50, 500, -50, 50, "Unpack/recoil1");
 
       	cout << "**** Te2eUnpackProc: Created histograms" << endl;
 
@@ -384,6 +390,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	// Initialise other objects //
 	//--------------------------//
 	fHole = new Te2eUnpackDelaylineHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	XY_ab = new Te2eXY (0, 0, kFALSE);
+	XY_ac = new Te2eXY (0, 0, kFALSE);
+	XY_bc = new Te2eXY (0, 0, kFALSE);
 	
 	//----------------------//
 	// Initialise constants //
@@ -921,6 +930,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			flag_ab[i]=kFALSE;
 			flag_ac[i]=kFALSE;
 			flag_bc[i]=kFALSE;
+			XY_ab->Disable();
+			XY_ac->Disable();
+			XY_bc->Disable();
 			
 		// Calculate time sum and fill spectra 
 			tasum[i] = tdc[tdc_a1][i] + tdc[tdc_a2][i] - (2*tdc[tdc_r_mcp][i]);
@@ -959,6 +971,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xab[i], yab[i]);
 				fAb[i]->Fill(xab[i],yab[i]);
 				flag_ab[i]=kTRUE;
+				XY_ab->X = xab[i]; XY_ab->Y = yab[i]; XY_ab->Enable();
 			}
 
 			if(b_tasum[i] && b_tcsum[i] && (a[i]!=NAN) && (c[i]!=NAN))	//positions from ac - layer
@@ -968,6 +981,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xac[i], yac[i]);
 				fAc[i]->Fill(xac[i],yac[i]);
 				flag_ac[i]=kTRUE;
+				XY_ac->X = xac[i]; XY_ac->Y = yac[i]; XY_ac->Enable();
 			}
 
 			if(b_tbsum[i] && b_tcsum[i] && (b[i]!=NAN) && (c[i]!=NAN))	//positions from bc - layer
@@ -977,58 +991,21 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xbc[i], ybc[i]);
 				fBc[i]->Fill(xbc[i],ybc[i]);
 				flag_bc[i]=kTRUE;
+				XY_bc->X = xbc[i]; XY_bc->Y = ybc[i]; XY_bc->Enable();
 			}
 		}  //END if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
 
+		// Combine information of the three layers
+		XYr = fHole->GetXYwithHole(XY_ab, XY_ac, XY_bc, i);
+		if (XYr->Enabled)
+		{
+			xr[i] = XYr->X;
+			yr[i] = XYr->Y;
+			flag_r[i] = kTRUE;
+		}
+		else 
+			fDisabledr->Fill(XYr->X, XYr->Y);
 		
-		if(flag_ab[i] && flag_ac[i] && flag_bc[i])
-		{
-		    fFunction->GetXYwithUVWlayer(xab[i], yab[i], xac[i], yac[i], xbc[i], ybc[i],
-						 xr[i], yr[i],fParamr->distancemax); // the function tries to locate the ion position from as many layer information as possible, hereby the distancemax parameter defines the maximum tolerance for information from different layers
-		    if(fabs(xr[i])>0 || fabs(yr[i])>0)
-			flag_r[i]=kTRUE;
-		    else
-		    {
-		    // if no position was alocated randomly choose one layer to produce the position
-			choice=(Int_t)(3.*gRandom->Rndm());
-			switch (choice) 
-			{
-				case 0 :
-					xr[i]=xab[i];
-					yr[i]=yab[i];
-					break;
-				case 1 :
-					xr[i]=xac[i];
-					yr[i]=yac[i];
-					break;
-				case 2 :
-					xr[i]=xbc[i];
-					yr[i]=ybc[i];
-					break;
-				default : break;
-			}
-			flag_r[i]=kTRUE;			
-		    } 
-		} // if(flag_ab[i] && flag_ac[i] && flag_bc[i])
-		else if(flag_bc[i])
-		{
-			xr[i]=xbc[i];
-			yr[i]=ybc[i];
-			flag_r[i]=kTRUE;
-		}
-		else if(flag_ac[i])
-		{
-			xr[i]=xac[i];
-			yr[i]=yac[i];
-			flag_r[i]=kTRUE;
-		}
-		else if(flag_ab[i])
-		{
-			xr[i]=xab[i];
-			yr[i]=yab[i];
-			flag_r[i]=kTRUE;
-		}
-
 		
 #else
 	// recoil pattern (for Wedge and Strip)
@@ -1083,16 +1060,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 // Here flag for good electron (time+pos) is set !!
         for(i=0;i<NUM_ELEC;i++)
 	{
- 		if(flag_e[i] && b_te[i] && b_tr[0])
+ 		if(flag_e[i] && b_te[i])
  		{
-		    rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
-		    if (fcon_rade[i]->Test(rade[i])) 
-		    	fXYe_ctr[i]->Fill(xe[i],ye[i]);
-		    fRadet[i]->Fill(Tofe[i],rade[i]);
-		    fRade[i]->Fill(rade[i]);
-
-		    // Fill electron ToF Spectra
-//			fTe[i]->Fill(Tofe[i]);
+			if (b_tr[0] && (flag_r[0]))
+			{
+				rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
+				if (fcon_rade[i]->Test(rade[i])) 
+					fXYe_ctr[i]->Fill(xe[i],ye[i]);
+				fRadet[i]->Fill(Tofe[i],rade[i]);
+				fRade[i]->Fill(rade[i]);
+			}
 		}
 		else flag_e[i]=kFALSE;
 	}
@@ -1102,8 +1079,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
 
 // fill check for center histograms for the electrons
-  if(b_tr[0])
-      for(i=0;i<2;i++)
+  if(b_tr[0] && (flag_r[0]))
+      for(i=0;i<NUM_ELEC;i++)
 	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
 	  {
 	      fXye_check_c[i]->Fill(xe[i],ye[i]);
@@ -1131,6 +1108,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	if((flag_uw[0] && flag_uw[1]) || (flag_vw[0] && flag_vw[1]))
 	    fDwDt->Fill(Tofe[1]-Tofe[0],w[1]-w[0]);
 
+// Show histograms fulfilling triple conicidences
+	
+	if ( (flag_e[0]) && (flag_e[1]) && (flag_r[0]) )
+	{
+		if (b_tr[0])
+			fXYr_triple->Fill(xr[0],yr[0]);
+		fXr_Tr_triple->Fill(tr[0],xr[0]);
+		fYr_Tr_triple->Fill(tr[0],yr[0]);
+		fTr_triple->Fill(tr[0]);
+	}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //

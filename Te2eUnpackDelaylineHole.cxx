@@ -3,7 +3,7 @@
 
 #include "TGo4Analysis.h"
 #include "TMath.h"
-
+#include "Te2eXY.h"
 
 /**
  * \brief Default constructor
@@ -51,13 +51,37 @@ Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
 void Te2eUnpackDelaylineHole::Init ()
 {
 	Long_t i, I;
-	TString ParaName, CondName, CondTitle, HistoName;
+	TString ParaName, CondName, CondTitle, HistoName, HistoTitle;
 	Double_t Xvalues[5] = {-2, -2, 2, 2, -2};
 	Double_t Yvalues[5] = {-2, 2, 2, -2 ,-2};
 	
 	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
 	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
+	
+	// Make Histograms
+	fXYuv_con = vector<TH2I*> (NumHit);
+	fXYuw_con = vector<TH2I*> (NumHit);
+	fXYvw_con = vector<TH2I*> (NumHit);
+	fXYuv_mis = vector<TH2I*> (NumHit);
+	fXYuw_mis = vector<TH2I*> (NumHit);
+	fXYvw_mis = vector<TH2I*> (NumHit);
+	for (i=0; i<NumHit; i++)
+	{
+		I = i+1; //iterator for Go4 internal names
+		HistoName = "xy" + U_label + V_label + "_con";
+		fXYuv_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+		HistoName = "xy" + U_label + V_label + "_mis";
+		fXYuv_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+		HistoName = "xy" + U_label + W_label + "_con";
+		fXYuw_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+		HistoName = "xy" + U_label + W_label + "_mis";
+		fXYuw_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+		HistoName = "xy" + V_label + W_label + "_con";
+		fXYvw_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+		HistoName = "xy" + V_label + W_label + "_mis";
+		fXYvw_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
+	}
 	
 	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);
@@ -95,6 +119,100 @@ void Te2eUnpackDelaylineHole::Init ()
 	W_offset = (fParaHole->W_HOLE_RIGHT - fParaHole->W_HOLE_LEFT)/2;
 	W_border = fParaHole->W_WIDTH/2 - W_offset;
 	cout << "**** " << __FILE__ << ": Re-calculated hole environment\n";
+}
+
+/**
+ * \brief Calculates the XY position with the data from a delayline detector with hole
+ * 
+ * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
+ * \todo Implement solutions for equal priorities of two or more layers
+ */
+Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* vw, Int_t hit = 0)
+{
+	Te2eXY* xy = new Te2eXY (0, 0, kFALSE);
+	
+	// first disable events that are out of "good" regions for each layer
+	if (!fcon_uv[hit]->Test(uv->X, uv->Y))
+		uv->Disable();
+	if (!fcon_uw[hit]->Test(uw->X, uw->Y))
+		uw->Disable();
+	if (!fcon_vw[hit]->Test(vw->X, vw->Y))
+		vw->Disable();
+	
+	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
+		/* uv layer has the highest priority */
+	{
+		if (uv->Enabled) 
+			xy = uv;
+		else if (fParaHole->Prio_uw < fParaHole->Prio_vw) /* uw higher priority than vw */
+		{
+			if (uw->Enabled)
+				xy = uw;
+			else if (vw->Enabled)
+				xy = vw;
+		}
+		else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have equal priority */
+		{}
+		else if (vw->Enabled) /* vw higher priority than uw */
+			xy = vw;
+		else if (uw->Enabled)
+			xy = uw;
+	}
+	
+	else if ( (fParaHole->Prio_uw < fParaHole->Prio_uv) && (fParaHole->Prio_uw < fParaHole->Prio_vw) ) 
+		/* uw layer has the highest priority */
+	{
+		if (uw->Enabled) 
+			xy = uw;
+		else if (fParaHole->Prio_uv < fParaHole->Prio_vw) /* uv higher priority than vw */
+		{
+			if (uv->Enabled)
+				xy = uv;
+			else if (vw->Enabled)
+				xy = vw;
+		}
+		else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have equal priority */
+		{}
+		else if (vw->Enabled) /* vw higher priority than uv */
+			xy = vw;
+		else if (uv->Enabled)
+			xy = uv;
+	}
+	
+	else if ( (fParaHole->Prio_vw < fParaHole->Prio_uw) && (fParaHole->Prio_vw < fParaHole->Prio_uv) ) 
+		/* vw layer has the highest priority */
+	{
+		if (vw->Enabled) 
+			xy = vw;
+		else if (fParaHole->Prio_uv < fParaHole->Prio_uw) /* uv higher priority than uw */
+		{
+			if (uv->Enabled)
+				xy = uv;
+			else if (uw->Enabled)
+				xy = uw;
+		}
+		else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have equal priority */
+		{}
+		else if (uw->Enabled) /* uw higher priority than uv */
+			xy = uw;
+		else if (uv->Enabled)
+			xy = uv;
+	}
+	
+	else if ( (fParaHole->Prio_uv == fParaHole->Prio_uw) && (fParaHole->Prio_uw == fParaHole->Prio_vw) ) 
+		/* all three layers have equal priorities */
+	{}
+	
+	else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have highest priority */
+	{}
+	
+	else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have highest priority */
+	{}
+	
+	else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have highest priority */
+	{}
+	
+	return xy;
 }
 
 /**
