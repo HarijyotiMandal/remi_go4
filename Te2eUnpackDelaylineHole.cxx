@@ -135,26 +135,26 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	if (!fcon_uv[hit]->Test(uv->X, uv->Y))
 	{
 		uv->Disable();
-		fxyUV_mis->Fill(uv->X, uv->Y);
+		fXYuv_mis[hit]->Fill(uv->X, uv->Y);
 	}
 	else
-		fxyUV_con->Fill(uv->X, uv->Y);
+		fXYuv_con[hit]->Fill(uv->X, uv->Y);
 		
 	if (!fcon_uw[hit]->Test(uw->X, uw->Y))
 	{
 		uw->Disable();
-		fxyUW_mis->Fill(uw->X, uw->Y);
+		fXYuw_mis[hit]->Fill(uw->X, uw->Y);
 	}
 	else
-		fxyUW_con->Fill(uw->X, uw->Y);
+		fXYuw_con[hit]->Fill(uw->X, uw->Y);
 	
 	if (!fcon_vw[hit]->Test(vw->X, vw->Y))
 	{
 		vw->Disable();
-		fxyVW_mis->Fill(vw->X, vw->Y);
+		fXYvw_mis[hit]->Fill(vw->X, vw->Y);
 	}
 	else
-		fxyVW_mis->Fill(vw->X, vw->Y);
+		fXYvw_con[hit]->Fill(vw->X, vw->Y);
 	
 	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
 		/* uv layer has the highest priority */
