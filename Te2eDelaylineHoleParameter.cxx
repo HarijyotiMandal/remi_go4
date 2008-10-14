@@ -50,6 +50,7 @@ void Te2eDelaylineHoleParameter::InitHoleParam()
 	W_HOLE_LEFT=-3;
 	W_HOLE_RIGHT=5;
 	edge_remove=3;
+	distancemax=1;
 	Prio_uv=3;
 	Prio_uw=1;
 	Prio_vw=2;
@@ -78,6 +79,7 @@ Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
   cout << " W_HOLE_LEFT="<<W_HOLE_LEFT<<endl;
   cout << " W_HOLE_RIGHT="<<W_HOLE_RIGHT<<endl;
   cout << " edge_remove="<<edge_remove<<endl;
+  cout << " distancemax=" << distancemax << endl;
   cout << " Prio_uv="<<Prio_uv<<endl;
   cout << " Prio_uw="<<Prio_uw<<endl;
   cout << " Prio_vw="<<Prio_vw<<endl;
@@ -104,6 +106,7 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 	  W_HOLE_LEFT = from->W_HOLE_LEFT;
 	  W_HOLE_RIGHT = from->W_HOLE_RIGHT;
 	  edge_remove = from->edge_remove;
+	  distancemax = from->distancemax;
 	  Prio_uv = from->Prio_uv;
 	  Prio_uw = from->Prio_uw;
 	  Prio_vw = from->Prio_vw;

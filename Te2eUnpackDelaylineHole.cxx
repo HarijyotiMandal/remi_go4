@@ -130,6 +130,7 @@ void Te2eUnpackDelaylineHole::Init ()
 Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* vw, Int_t hit = 0)
 {
 	Te2eXY* xy = new Te2eXY (0, 0, kFALSE);
+	Bool_t which_prio;
 	
 	// first disable events that are out of "good" regions for each layer
 	if (!fcon_uv[hit]->Test(uv->X, uv->Y))
@@ -156,79 +157,119 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	else
 		fXYvw_con[hit]->Fill(vw->X, vw->Y);
 	
-	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
-		/* uv layer has the highest priority */
+	if ( (uv->Enabled) && (uw->Enabled) && (vw->Enabled) ) /* valid information from all layers. This is NOT allowed! */
+	{}
+	
+	else if ( (uv->Enabled) && (uw->Enabled) )  /* Valid information from uv and uw layer */
 	{
-		if (uv->Enabled) 
-			xy = uv;
-		else if (fParaHole->Prio_uw < fParaHole->Prio_vw) /* uw higher priority than vw */
-		{
-			if (uw->Enabled)
-				xy = uw;
-			else if (vw->Enabled)
-				xy = vw;
-		}
-		else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have equal priority */
-		{}
-		else if (vw->Enabled) /* vw higher priority than uw */
-			xy = vw;
-		else if (uw->Enabled)
-			xy = uw;
+		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 1 : 0;
+		xy = GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
-	else if ( (fParaHole->Prio_uw < fParaHole->Prio_uv) && (fParaHole->Prio_uw < fParaHole->Prio_vw) ) 
-		/* uw layer has the highest priority */
+	else if ( (uv->Enabled) && (vw->Enabled) )  /* Valid information from uv and vw layer */
 	{
-		if (uw->Enabled) 
-			xy = uw;
-		else if (fParaHole->Prio_uv < fParaHole->Prio_vw) /* uv higher priority than vw */
-		{
-			if (uv->Enabled)
-				xy = uv;
-			else if (vw->Enabled)
-				xy = vw;
-		}
-		else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have equal priority */
-		{}
-		else if (vw->Enabled) /* vw higher priority than uv */
-			xy = vw;
-		else if (uv->Enabled)
-			xy = uv;
+		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 1 : 0;
+		xy = GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
-	else if ( (fParaHole->Prio_vw < fParaHole->Prio_uw) && (fParaHole->Prio_vw < fParaHole->Prio_uv) ) 
-		/* vw layer has the highest priority */
+	else if ( (uw->Enabled) && (vw->Enabled) )  /* Valid information from uw and vw layer */
 	{
-		if (vw->Enabled) 
-			xy = vw;
-		else if (fParaHole->Prio_uv < fParaHole->Prio_uw) /* uv higher priority than uw */
-		{
-			if (uv->Enabled)
-				xy = uv;
-			else if (uw->Enabled)
-				xy = uw;
-		}
-		else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have equal priority */
-		{}
-		else if (uw->Enabled) /* uw higher priority than uv */
-			xy = uw;
-		else if (uv->Enabled)
-			xy = uv;
+		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 1 : 0;
+		xy = GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
-	else if ( (fParaHole->Prio_uv == fParaHole->Prio_uw) && (fParaHole->Prio_uw == fParaHole->Prio_vw) ) 
-		/* all three layers have equal priorities */
-	{}
+	else if (uv->Enabled) /* only uv is valid */
+		xy = uv;
 	
-	else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have highest priority */
-	{}
+	else if (uw->Enabled) /* only uw is valid */
+		xy = uw;
 	
-	else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have highest priority */
-	{}
+	else if (vw->Enabled) /* only vw is valid */
+		xy = vw;
 	
-	else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have highest priority */
-	{}
-	
+// 	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
+// 		/* uv layer has the highest priority */
+// 	{
+// 		if (uv->Enabled) 
+// 			xy = uv;
+// 		else if (fParaHole->Prio_uw < fParaHole->Prio_vw) /* uw higher priority than vw */
+// 		{
+// 			if (uw->Enabled)
+// 				xy = uw;
+// 			else if (vw->Enabled)
+// 				xy = vw;
+// 		}
+// 		else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have equal priority */
+// 		{}
+// 		else if (vw->Enabled) /* vw higher priority than uw */
+// 			xy = vw;
+// 		else if (uw->Enabled)
+// 			xy = uw;
+// 	}
+// 	
+// 	else if ( (fParaHole->Prio_uw < fParaHole->Prio_uv) && (fParaHole->Prio_uw < fParaHole->Prio_vw) ) 
+// 		/* uw layer has the highest priority */
+// 	{
+// 		if (uw->Enabled) 
+// 			xy = uw;
+// 		else if (fParaHole->Prio_uv < fParaHole->Prio_vw) /* uv higher priority than vw */
+// 		{
+// 			if (uv->Enabled)
+// 				xy = uv;
+// 			else if (vw->Enabled)
+// 				xy = vw;
+// 		}
+// 		else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have equal priority */
+// 		{}
+// 		else if (vw->Enabled) /* vw higher priority than uv */
+// 			xy = vw;
+// 		else if (uv->Enabled)
+// 			xy = uv;
+// 	}
+// 	
+// 	else if ( (fParaHole->Prio_vw < fParaHole->Prio_uw) && (fParaHole->Prio_vw < fParaHole->Prio_uv) ) 
+// 		/* vw layer has the highest priority */
+// 	{
+// 		if (vw->Enabled) 
+// 			xy = vw;
+// 		else if (fParaHole->Prio_uv < fParaHole->Prio_uw) /* uv higher priority than uw */
+// 		{
+// 			if (uv->Enabled)
+// 				xy = uv;
+// 			else if (uw->Enabled)
+// 				xy = uw;
+// 		}
+// 		else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have equal priority */
+// 		{}
+// 		else if (uw->Enabled) /* uw higher priority than uv */
+// 			xy = uw;
+// 		else if (uv->Enabled)
+// 			xy = uv;
+// 	}
+// 	
+// 	else if ( (fParaHole->Prio_uv == fParaHole->Prio_uw) && (fParaHole->Prio_uw == fParaHole->Prio_vw) ) 
+// 		/* all three layers have equal priorities */
+// 	{}
+// 	
+// 	else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have highest priority */
+// 	{}
+// 	
+// 	else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have highest priority */
+// 	{}
+// 	
+// 	else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have highest priority */
+// 	{}
+// 	
+	return xy;
+}
+
+/** 
+ * \brief gives X and Y co-ordinated derived from two valid layer information
+ */
+
+Te2eXY* Te2eUnpackDelaylineHole::GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bool_t which_prio)
+{
+	Te2eXY* xy = new Te2eXY (0, 0, kFALSE);
 	return xy;
 }
 

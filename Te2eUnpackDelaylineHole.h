@@ -35,6 +35,7 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 
 	protected :
 		void Init();
+		Te2eXY* GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bool_t which_prio = 0); 
 		
 		Float_t U_border; //!< Outer border of the U co-ordinate 
 		Float_t U_center; //!< Center of U-layer in signal frame

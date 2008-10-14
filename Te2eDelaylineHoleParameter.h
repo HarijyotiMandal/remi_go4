@@ -48,6 +48,7 @@ class Te2eDelaylineHoleParameter : public TGo4Parameter
 		Float_t W_HOLE_LEFT; ///< [mm] left edge of hole in W layer
 		Float_t W_HOLE_RIGHT; ///< [mm] right edge of hole in W layer
 		Float_t edge_remove; ///< [mm] artficial dead region along the gaps
+		Float_t distancemax; ///< [mm] maximum distance between two points of one layer
 		Int_t Prio_uv; ///< Priority of the uv position 
 		Int_t Prio_uw; ///< Priority of the uw position
 		Int_t Prio_vw; ///< Priority of the vw position
