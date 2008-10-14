@@ -12,16 +12,19 @@ template <class Type>
 class Te2ePoint
 {
 	public :
-// 		template <class Type>
-				Te2ePoint (Int_t dims)
-		{
-			dim=dims;
-			data = vector<Type>(dim);
-		}
+		Te2ePoint (Int_t dims, Bool_t flag=kTRUE);
+		Te2ePoint (Int_t dims, Bool_t flag=kTRUE, Type x1 = 0, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
+		void Disable();
+		void Enable();
+		Bool_t Enabled();
 		
 	protected :
-		Int_t dim; ///< No. Dimensions
-		vector<Type> data; ///< stores the components of the point vector
+		Int_t mDim; ///< No. Dimensions
+		vector<Type> mData; ///< stores the components of the point vector
+		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
 };
 
+#include "Te2ePoint.inline.h"
+				 
 #endif
+

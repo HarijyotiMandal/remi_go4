@@ -133,117 +133,117 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	Bool_t which_prio;
 	
 	// first disable events that are out of "good" regions for each layer
-	if (!fcon_uv[hit]->Test(uv->X, uv->Y))
+	if (!fcon_uv[hit]->Test(uv->X(), uv->Y()))
 	{
 		uv->Disable();
-		fXYuv_mis[hit]->Fill(uv->X, uv->Y);
+		fXYuv_mis[hit]->Fill(uv->X(), uv->Y());
 	}
 	else
-		fXYuv_con[hit]->Fill(uv->X, uv->Y);
+		fXYuv_con[hit]->Fill(uv->X(), uv->Y());
 		
-	if (!fcon_uw[hit]->Test(uw->X, uw->Y))
+	if (!fcon_uw[hit]->Test(uw->X(), uw->Y()))
 	{
 		uw->Disable();
-		fXYuw_mis[hit]->Fill(uw->X, uw->Y);
+		fXYuw_mis[hit]->Fill(uw->X(), uw->Y());
 	}
 	else
-		fXYuw_con[hit]->Fill(uw->X, uw->Y);
+		fXYuw_con[hit]->Fill(uw->X(), uw->Y());
 	
-	if (!fcon_vw[hit]->Test(vw->X, vw->Y))
+	if (!fcon_vw[hit]->Test(vw->X(), vw->Y()))
 	{
 		vw->Disable();
-		fXYvw_mis[hit]->Fill(vw->X, vw->Y);
+		fXYvw_mis[hit]->Fill(vw->X(), vw->Y());
 	}
 	else
-		fXYvw_con[hit]->Fill(vw->X, vw->Y);
+		fXYvw_con[hit]->Fill(vw->X(), vw->Y());
 	
-	if ( (uv->Enabled) && (uw->Enabled) && (vw->Enabled) ) /* valid information from all layers. This is NOT allowed! */
+	if ( (uv->Enabled()) && (uw->Enabled()) && (vw->Enabled()) ) /* valid information from all layers. This is NOT allowed! */
 	{}
 	
-	else if ( (uv->Enabled) && (uw->Enabled) )  /* Valid information from uv and uw layer */
+	else if ( (uv->Enabled()) && (uw->Enabled()) )  /* Valid information from uv and uw layer */
 	{
 		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 1 : 0;
 		xy = GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
-	else if ( (uv->Enabled) && (vw->Enabled) )  /* Valid information from uv and vw layer */
+	else if ( (uv->Enabled()) && (vw->Enabled()) )  /* Valid information from uv and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 1 : 0;
 		xy = GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
-	else if ( (uw->Enabled) && (vw->Enabled) )  /* Valid information from uw and vw layer */
+	else if ( (uw->Enabled()) && (vw->Enabled()) )  /* Valid information from uw and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 1 : 0;
 		xy = GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
-	else if (uv->Enabled) /* only uv is valid */
+	else if (uv->Enabled()) /* only uv is valid */
 		xy = uv;
 	
-	else if (uw->Enabled) /* only uw is valid */
+	else if (uw->Enabled()) /* only uw is valid */
 		xy = uw;
 	
-	else if (vw->Enabled) /* only vw is valid */
+	else if (vw->Enabled()) /* only vw is valid */
 		xy = vw;
 	
 // 	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
 // 		/* uv layer has the highest priority */
 // 	{
-// 		if (uv->Enabled) 
+// 		if (uv->Enabled()) 
 // 			xy = uv;
 // 		else if (fParaHole->Prio_uw < fParaHole->Prio_vw) /* uw higher priority than vw */
 // 		{
-// 			if (uw->Enabled)
+// 			if (uw->Enabled())
 // 				xy = uw;
-// 			else if (vw->Enabled)
+// 			else if (vw->Enabled())
 // 				xy = vw;
 // 		}
 // 		else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have equal priority */
 // 		{}
-// 		else if (vw->Enabled) /* vw higher priority than uw */
+// 		else if (vw->Enabled()) /* vw higher priority than uw */
 // 			xy = vw;
-// 		else if (uw->Enabled)
+// 		else if (uw->Enabled())
 // 			xy = uw;
 // 	}
 // 	
 // 	else if ( (fParaHole->Prio_uw < fParaHole->Prio_uv) && (fParaHole->Prio_uw < fParaHole->Prio_vw) ) 
 // 		/* uw layer has the highest priority */
 // 	{
-// 		if (uw->Enabled) 
+// 		if (uw->Enabled()) 
 // 			xy = uw;
 // 		else if (fParaHole->Prio_uv < fParaHole->Prio_vw) /* uv higher priority than vw */
 // 		{
-// 			if (uv->Enabled)
+// 			if (uv->Enabled())
 // 				xy = uv;
-// 			else if (vw->Enabled)
+// 			else if (vw->Enabled())
 // 				xy = vw;
 // 		}
 // 		else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have equal priority */
 // 		{}
-// 		else if (vw->Enabled) /* vw higher priority than uv */
+// 		else if (vw->Enabled()) /* vw higher priority than uv */
 // 			xy = vw;
-// 		else if (uv->Enabled)
+// 		else if (uv->Enabled())
 // 			xy = uv;
 // 	}
 // 	
 // 	else if ( (fParaHole->Prio_vw < fParaHole->Prio_uw) && (fParaHole->Prio_vw < fParaHole->Prio_uv) ) 
 // 		/* vw layer has the highest priority */
 // 	{
-// 		if (vw->Enabled) 
+// 		if (vw->Enabled()) 
 // 			xy = vw;
 // 		else if (fParaHole->Prio_uv < fParaHole->Prio_uw) /* uv higher priority than uw */
 // 		{
-// 			if (uv->Enabled)
+// 			if (uv->Enabled())
 // 				xy = uv;
-// 			else if (uw->Enabled)
+// 			else if (uw->Enabled())
 // 				xy = uw;
 // 		}
 // 		else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have equal priority */
 // 		{}
-// 		else if (uw->Enabled) /* uw higher priority than uv */
+// 		else if (uw->Enabled()) /* uw higher priority than uv */
 // 			xy = uw;
-// 		else if (uv->Enabled)
+// 		else if (uv->Enabled())
 // 			xy = uv;
 // 	}
 // 	

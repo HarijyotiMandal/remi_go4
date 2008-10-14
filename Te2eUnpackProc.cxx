@@ -971,7 +971,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xab[i], yab[i]);
 				fAb[i]->Fill(xab[i],yab[i]);
 				flag_ab[i]=kTRUE;
-				XY_ab->X = xab[i]; XY_ab->Y = yab[i]; XY_ab->Enable();
+				XY_ab->SetX (xab[i]); XY_ab->SetY (yab[i]); XY_ab->Enable();
 			}
 
 			if(b_tasum[i] && b_tcsum[i] && (a[i]!=NAN) && (c[i]!=NAN))	//positions from ac - layer
@@ -981,7 +981,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xac[i], yac[i]);
 				fAc[i]->Fill(xac[i],yac[i]);
 				flag_ac[i]=kTRUE;
-				XY_ac->X = xac[i]; XY_ac->Y = yac[i]; XY_ac->Enable();
+				XY_ac->SetX (xac[i]); XY_ac->SetY (yac[i]); XY_ac->Enable();
 			}
 
 			if(b_tbsum[i] && b_tcsum[i] && (b[i]!=NAN) && (c[i]!=NAN))	//positions from bc - layer
@@ -991,20 +991,20 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 				fFunction->RotateXY(0, 0, fParamr->phi, xbc[i], ybc[i]);
 				fBc[i]->Fill(xbc[i],ybc[i]);
 				flag_bc[i]=kTRUE;
-				XY_bc->X = xbc[i]; XY_bc->Y = ybc[i]; XY_bc->Enable();
+				XY_bc->SetX (xbc[i]); XY_bc->SetY (ybc[i]); XY_bc->Enable();
 			}
 		}  //END if(flag_r[i] || flag_ab[i]|| flag_ac[i]|| flag_bc[i])
 
 		// Combine information of the three layers
 		XYr = fHole->GetXYwithHole(XY_ab, XY_ac, XY_bc, i);
-		if (XYr->Enabled)
+		if (XYr->Enabled())
 		{
-			xr[i] = XYr->X;
-			yr[i] = XYr->Y;
+			xr[i] = XYr->X();
+			yr[i] = XYr->Y();
 			flag_r[i] = kTRUE;
 		}
 		else 
-			fDisabledr->Fill(XYr->X, XYr->Y);
+			fDisabledr->Fill(XYr->X(), XYr->Y());
 		
 		
 #else
