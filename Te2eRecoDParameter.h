@@ -24,7 +24,8 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2eRecoDParameter : public TGo4Parameter {
+class Te2eRecoDParameter : public TGo4Parameter 
+{
 
 public:
            Te2eRecoDParameter();  
