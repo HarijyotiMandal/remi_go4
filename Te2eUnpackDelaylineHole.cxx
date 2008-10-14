@@ -269,7 +269,11 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 
 Te2eXY* Te2eUnpackDelaylineHole::GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bool_t which_prio)
 {
-	Te2eXY* xy = new Te2eXY (0, 0, kFALSE);
+	Te2eXY* xy = new Te2eXY (kFALSE);
+	if (xy1->Distance(*xy2) < fParaHole->distancemax)
+	{}
+	Te2eXY *test;
+//	test = dynamic_cast<Te2eXY*> (&(*xy1 - *xy2));
 	return xy;
 }
 

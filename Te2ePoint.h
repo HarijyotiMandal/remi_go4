@@ -2,26 +2,35 @@
 #define SPOINT_H
 
 #include "TMath.h"
-#include <vector>
+#include <vector.h>
 
 /** 
  * \brief Universal point vector class
  */
 
-template <class Type>
+template <class Type, Int_t DIM>
 class Te2ePoint
 {
 	public :
-		Te2ePoint (Int_t dims, Bool_t flag=kTRUE);
-		Te2ePoint (Int_t dims, Bool_t flag=kTRUE, Type x1 = 0, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
+		Te2ePoint ();
+		Te2ePoint (Bool_t flag);
+		Te2ePoint (Bool_t flag, Type x1, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
+		
+		Te2ePoint operator + (const Te2ePoint &point2) const;
+		Te2ePoint operator - (const Te2ePoint &point2) const;
+		
+		Type Length2 () const;
+		Type Length () const;
+		
+		Type Distance (const Te2ePoint &point2) const;
+		
 		void Disable();
 		void Enable();
 		Bool_t Enabled();
 		
 	protected :
-		Int_t mDim; ///< No. Dimensions
-		vector<Type> mData; ///< stores the components of the point vector
 		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
+		vector<Type> mData; ///< stores the components of the point vector
 };
 
 #include "Te2ePoint.inline.h"

@@ -7,22 +7,25 @@
 /**
  * \brief Simple class to create objects with X and Y properties
  */
-class Te2eXY : public Te2ePoint<Double_t>
+class Te2eXY : public Te2ePoint<Double_t, 2>
 {
 	public :
-		Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE) 
-			: Te2ePoint<Double_t> (2, flag, xvalue, yvalue)
-			{} //!< Create new 2D object with coordinates xvalue and yvalue 
-		Double_t X ()
-			{ return mData[0]; } //!< Returns X position 
-		Double_t Y () 
-			{ return mData[1]; } //!< Returns Y position 
-		void SetX (Double_t xvalue)
-			{ mData[0] = xvalue; } ///< Sets X position
-		void SetY (Double_t yvalue)
-			{ mData[1] = yvalue; } ///< Sets Y position
-		Double_t Phi () { return atan (mData[1]/mData[0]); } //!< returns azimuthal angle
-//		Double_t R () { return sqrt (X*X + Y*Y); } //!< returns radius
+		Te2eXY ();
+		Te2eXY (Bool_t flag);
+		Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
+		
+		Te2eXY& operator= (const Te2eXY &xy2);
+				
+		Double_t X ();
+		Double_t Y (); 
+		
+		void SetX (Double_t xvalue);
+		void SetY (Double_t yvalue);
+		
+		Double_t Phi ();
+//		Double_t R ();
 };
+
+#include "Te2eXY.inline.h"
 
 #endif
