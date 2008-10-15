@@ -162,19 +162,19 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	
 	else if ( (uv->Enabled()) && (uw->Enabled()) )  /* Valid information from uv and uw layer */
 	{
-		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 1 : 0;
+		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 0 : 1;
 		xy = GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
 	else if ( (uv->Enabled()) && (vw->Enabled()) )  /* Valid information from uv and vw layer */
 	{
-		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 1 : 0;
+		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 0 : 1;
 		xy = GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
 	else if ( (uw->Enabled()) && (vw->Enabled()) )  /* Valid information from uw and vw layer */
 	{
-		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 1 : 0;
+		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 0 : 1;
 		xy = GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
@@ -187,79 +187,6 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	else if (vw->Enabled()) /* only vw is valid */
 		xy = vw;
 	
-// 	if ( (fParaHole->Prio_uv < fParaHole->Prio_uw) && (fParaHole->Prio_uv < fParaHole->Prio_vw) ) 
-// 		/* uv layer has the highest priority */
-// 	{
-// 		if (uv->Enabled()) 
-// 			xy = uv;
-// 		else if (fParaHole->Prio_uw < fParaHole->Prio_vw) /* uw higher priority than vw */
-// 		{
-// 			if (uw->Enabled())
-// 				xy = uw;
-// 			else if (vw->Enabled())
-// 				xy = vw;
-// 		}
-// 		else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have equal priority */
-// 		{}
-// 		else if (vw->Enabled()) /* vw higher priority than uw */
-// 			xy = vw;
-// 		else if (uw->Enabled())
-// 			xy = uw;
-// 	}
-// 	
-// 	else if ( (fParaHole->Prio_uw < fParaHole->Prio_uv) && (fParaHole->Prio_uw < fParaHole->Prio_vw) ) 
-// 		/* uw layer has the highest priority */
-// 	{
-// 		if (uw->Enabled()) 
-// 			xy = uw;
-// 		else if (fParaHole->Prio_uv < fParaHole->Prio_vw) /* uv higher priority than vw */
-// 		{
-// 			if (uv->Enabled())
-// 				xy = uv;
-// 			else if (vw->Enabled())
-// 				xy = vw;
-// 		}
-// 		else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have equal priority */
-// 		{}
-// 		else if (vw->Enabled()) /* vw higher priority than uv */
-// 			xy = vw;
-// 		else if (uv->Enabled())
-// 			xy = uv;
-// 	}
-// 	
-// 	else if ( (fParaHole->Prio_vw < fParaHole->Prio_uw) && (fParaHole->Prio_vw < fParaHole->Prio_uv) ) 
-// 		/* vw layer has the highest priority */
-// 	{
-// 		if (vw->Enabled()) 
-// 			xy = vw;
-// 		else if (fParaHole->Prio_uv < fParaHole->Prio_uw) /* uv higher priority than uw */
-// 		{
-// 			if (uv->Enabled())
-// 				xy = uv;
-// 			else if (uw->Enabled())
-// 				xy = uw;
-// 		}
-// 		else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have equal priority */
-// 		{}
-// 		else if (uw->Enabled()) /* uw higher priority than uv */
-// 			xy = uw;
-// 		else if (uv->Enabled())
-// 			xy = uv;
-// 	}
-// 	
-// 	else if ( (fParaHole->Prio_uv == fParaHole->Prio_uw) && (fParaHole->Prio_uw == fParaHole->Prio_vw) ) 
-// 		/* all three layers have equal priorities */
-// 	{}
-// 	
-// 	else if (fParaHole->Prio_uv == fParaHole->Prio_uw) /* uv and uw have highest priority */
-// 	{}
-// 	
-// 	else if (fParaHole->Prio_uv == fParaHole->Prio_vw) /* uv and vw have highest priority */
-// 	{}
-// 	
-// 	else if (fParaHole->Prio_uw == fParaHole->Prio_vw) /* uw and vw have highest priority */
-// 	{}
-// 	
 	return xy;
 }
 
@@ -271,9 +198,12 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bo
 {
 	Te2eXY* xy = new Te2eXY (kFALSE);
 	if (xy1->Distance(*xy2) < fParaHole->distancemax)
-	{}
-	Te2eXY *test;
-//	test = dynamic_cast<Te2eXY*> (&(*xy1 - *xy2));
+	{
+		*xy = *xy1 + *xy2; 
+		*xy /= 2; // Set XY in the center of the two coordinate pairs
+	}
+	else
+		xy = (which_prio == 0) ? xy1 : xy2;
 	return xy;
 }
 

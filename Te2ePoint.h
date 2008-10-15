@@ -16,8 +16,17 @@ class Te2ePoint
 		Te2ePoint (Bool_t flag);
 		Te2ePoint (Bool_t flag, Type x1, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
 		
+		const Type& operator [] (Int_t index) const;
+		
+		Te2ePoint& operator += (const Te2ePoint &point2);
+		Te2ePoint& operator -= (const Te2ePoint &point2);
 		Te2ePoint operator + (const Te2ePoint &point2) const;
 		Te2ePoint operator - (const Te2ePoint &point2) const;
+		
+		Te2ePoint& operator *= (const Type &scalar);
+		Te2ePoint& operator /= (const Type &scalar);
+		Te2ePoint operator * (const Type &scalar) const;
+		Te2ePoint operator / (const Type &scalar) const;
 		
 		Type Length2 () const;
 		Type Length () const;
@@ -26,7 +35,7 @@ class Te2ePoint
 		
 		void Disable();
 		void Enable();
-		Bool_t Enabled();
+		Bool_t Enabled() const;
 		
 	protected :
 		Bool_t mEnabled; ///< flag to allow enabling/disabling of object

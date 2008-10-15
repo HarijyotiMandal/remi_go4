@@ -134,8 +134,11 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH2I          *fAc[NUM_ION];
       TH2I          *fBc[NUM_ION];
       TH2I          *fYab_yac;
-      TH2I          *fYab_ybc;
+      TH2I          *fYbc_yab;
       TH2I          *fYac_ybc;
+      TH2I          *fXab_xac;
+      TH2I          *fXbc_xab;
+      TH2I          *fXac_xbc;
       TGo4WinCond   *fcon_tasum;
       TGo4WinCond   *fcon_tbsum;
       TGo4WinCond   *fcon_tcsum;

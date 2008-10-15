@@ -1,7 +1,5 @@
-#ifndef SXY_INLINE_H
-#define SXY_INLINE_H
-
 #include "Te2eXY.h"
+#include "Te2ePoint.h"
 
 /**
  * \brief Default constructor
@@ -26,6 +24,17 @@ Te2eXY::Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag)
 	: Te2ePoint<Double_t, 2> (flag, xvalue, yvalue)
 {
 } 
+
+/**
+ * \brief Assigment operator for downwards compability
+ */
+Te2eXY& Te2eXY::operator= (const Te2ePoint<Double_t, 2> &point2)
+{
+	mData[0] = point2[0];
+	mData[1] = point2[1];
+	mEnabled = point2.Enabled();
+	return *(dynamic_cast<Te2eXY*> (this));
+}
 
 /**
  * \brief Returns X position 
@@ -68,5 +77,3 @@ Double_t Te2eXY::Phi ()
 } 
 
 //		Double_t R () { return sqrt (X*X + Y*Y); } //!< returns radius
-
-#endif

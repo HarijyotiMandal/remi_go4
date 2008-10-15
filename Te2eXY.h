@@ -14,7 +14,7 @@ class Te2eXY : public Te2ePoint<Double_t, 2>
 		Te2eXY (Bool_t flag);
 		Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
 		
-		Te2eXY& operator= (const Te2eXY &xy2);
+		Te2eXY& operator= (const Te2ePoint<Double_t, 2> &xy2);
 				
 		Double_t X ();
 		Double_t Y (); 
@@ -25,7 +25,5 @@ class Te2eXY : public Te2ePoint<Double_t, 2>
 		Double_t Phi ();
 //		Double_t R ();
 };
-
-#include "Te2eXY.inline.h"
 
 #endif

@@ -310,9 +310,12 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 #ifdef HEX_ION_DETECTOR
 	
 	// Histograms to check behaviour of the delay line anode for ions
-	fYab_yac = fFunction->MakeH2I ("Yab_Yac","y(ac) - y(ab) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fYab_ybc = fFunction->MakeH2I ("Yab_Ybc","y(ab) - y(bc) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYab_yac = fFunction->MakeH2I ("Yab_Yac","y(ab) - y(ac) vs y(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYbc_yab = fFunction->MakeH2I ("Ybc_Yab","y(bc) - y(ab) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
 	fYac_ybc = fFunction->MakeH2I ("Yac_Ybc","y(ac) - y(bc) vs y(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXab_xac = fFunction->MakeH2I ("Xab_Xac","x(ab) - x(ac) vs x(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXbc_xab = fFunction->MakeH2I ("Xbc_Xab","x(bc) - x(ab) vs x(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXac_xbc = fFunction->MakeH2I ("Xac_Xbc","x(ac) - x(bc) vs x(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
 	
 #else
 	// Histograms related to the ADC
@@ -1045,11 +1048,20 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 #ifdef HEX_ION_DETECTOR
 // consistency check of ion positions
 	if(flag_ab[0] && flag_ac[0])
-		fYab_yac->Fill((yab[0]-yac[0]),yab[0]);
+	{
+		fXab_xac->Fill((xab[0]-xac[0]),xac[0]);
+		fYab_yac->Fill((yab[0]-yac[0]),yac[0]);
+	}
 	if(flag_ab[0] && flag_bc[0])
-		fYab_ybc->Fill((yab[0]-ybc[0]),yab[0]);
+	{
+		fXbc_xab->Fill((xbc[0]-xab[0]),xab[0]);
+		fYbc_yab->Fill((ybc[0]-yab[0]),yab[0]);
+	}
 	if(flag_ac[0] && flag_bc[0])
-		fYac_ybc->Fill((yac[0]-ybc[0]),yac[0]);
+	{
+		fXac_xbc->Fill((xac[0]-xbc[0]),xbc[0]);
+		fYac_ybc->Fill((yac[0]-ybc[0]),ybc[0]);
+	}
 #endif
 
 

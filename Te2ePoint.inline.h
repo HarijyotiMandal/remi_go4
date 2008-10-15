@@ -51,17 +51,40 @@ template <class Type, Int_t DIM>
 	}
 }
 
-/**
- * \brief Standard assigment operator
+/** 
+ * \brief Returns a single co-ordinate of the vector
  */
-/*template<class Type, Int_t DIM>
-		Te2ePoint<Type, DIM> Te2ePoint<Type, DIM>::operator = (const Te2ePoint<Type, DIM> &point2)
+template<class Type, Int_t DIM>
+		const Type& Te2ePoint<Type, DIM>::operator [] (Int_t index) const
 {
-	memcpy(DIM, point2.DIM, sizeof(Int_t));
-	memcpy(mData, point2.mData, sizeof(vector<Type, DIM>(DIM)));
-	memcpy(mEnabled, point2.mEnabled, sizeof(Bool_t));
-	return this;
-}*/
+	return mData[index];
+}
+
+/**
+ * \brief Add another point (vector) to current point
+ */
+template<class Type, Int_t DIM>
+		Te2ePoint<Type, DIM>& Te2ePoint<Type, DIM>::operator += (const Te2ePoint<Type, DIM> &point2)
+{
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		mData[i] += point2[i];
+	mEnabled = ( mEnabled || point2.mEnabled );
+	return *this;
+}
+
+/**
+ * \brief Substract another point (vector) from current point
+ */
+template<class Type, Int_t DIM>
+		Te2ePoint<Type, DIM>& Te2ePoint<Type, DIM>::operator -= (const Te2ePoint<Type, DIM> &point2)
+{
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		mData[i] -= point2[i];
+	mEnabled = ( mEnabled || point2.mEnabled );
+	return *this;
+}
 
 /** 
  * \brief Addition of two points 
@@ -73,6 +96,7 @@ template<class Type, Int_t DIM>
 	Int_t i;
 	for (i=0; i<DIM; i++)
 		newpt.mData[i] = mData[i] + point2.mData[i];
+	newpt.mEnabled = ( mEnabled || point2.mEnabled);
 	return newpt;
 }
 
@@ -86,7 +110,43 @@ template<class Type, Int_t DIM>
 	Int_t i;
 	for (i=0; i<DIM; i++)
 		newpt.mData[i] = mData[i] - point2.mData[i];
+	newpt.mEnabled = ( mEnabled || point2.mEnabled);
 	return newpt;
+}
+
+/**
+ * \brief Divide current point vector by a scalar
+ */
+template<class Type, Int_t DIM>
+		Te2ePoint<Type, DIM>& Te2ePoint<Type, DIM>::operator /= (const Type &scalar)
+{
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		mData[i] /= scalar;
+	return *this;
+}
+
+/**
+ * \brief Returns current point vector multiplied by a scalar
+ */
+template<class Type, Int_t DIM>
+		Te2ePoint<Type, DIM> Te2ePoint<Type, DIM>::operator * (const Type &scalar) const
+{
+	Te2ePoint<Type, DIM> newpt = *this;
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		newpt.mData[i] *= scalar;
+	return newpt;
+}
+
+/**
+ * \brief Returns current point vector divided by a scalar
+ */
+template<class Type, Int_t DIM>
+		Te2ePoint<Type, DIM> Te2ePoint<Type, DIM>::operator / (const Type &scalar) const
+{
+	Te2ePoint<Type, DIM> newpt = *this;
+	return (newpt /= scalar);
 }
 
 /**
@@ -118,7 +178,7 @@ template<class Type, Int_t DIM>
 		Type Te2ePoint<Type, DIM>::Distance( const Te2ePoint<Type, DIM> &point2 ) const
 {
 	Te2ePoint<Type, DIM> newpt;
-// 	newpt = this - point2;
+ 	newpt = point2 - *this;
 	return newpt.Length();
 }
 
@@ -138,7 +198,7 @@ template <class Type, Int_t DIM>
 
 /** \brief Returns status of internal flag */
 template <class Type, Int_t DIM>
-		Bool_t Te2ePoint<Type, DIM>::Enabled()
+		Bool_t Te2ePoint<Type, DIM>::Enabled() const
 {
 	return mEnabled;
 }
