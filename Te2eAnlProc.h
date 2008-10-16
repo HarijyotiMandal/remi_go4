@@ -76,6 +76,7 @@ public:
       TH2I             *fE_e;
       TH2I             *fXy_r;
       TH1I             *fNewtonI;
+      TH1I             *fInputValid;
       TGraph           *fCaligraph;
       //////e2e
       TGraph		*fxGraph1;

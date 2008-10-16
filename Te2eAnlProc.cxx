@@ -125,6 +125,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
       fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr",201,-200,200,201,-200,200, "Anl");
       
       fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl");
+      fInputValid =	fFunction->MakeH1I ("InputValid", "No. of valid input events", 2, 0, 2, "Anl");
       
 	cout << "**** Te2eAnlProc: Created histograms" << endl;
 
@@ -211,8 +212,11 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 
   fInput  = (Te2eUnpackEvent*) GetInputEvent();
 
+  if (!fInput->IsValid())
+		fInputValid->Fill(0);
   if (fInput->IsValid())
  {
+		fInputValid->Fill(1);
   Int_t i;
   Bool_t flag_e[3], flag_r;
   Float_t xe[3], ye[3];
