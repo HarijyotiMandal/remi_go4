@@ -166,14 +166,15 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TGo4PolyCond   *fPolyConr[NUM_ION];
 	 
 // other objects
-	  TH2I          *fXYr_triple;
-	  TH1I          *fTr_triple;
-	  TH2I          *fXr_Tr_triple;
+	  TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
+	  TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
+	  TH2I          *fXr_Tr_triple; 
 	  TH2I          *fYr_Tr_triple;
       TH2I          *fTr1_Te1;
       TH2I          *fTe1Tr1_Te1;
       TH2I          *fTe1Tr1_Te;
-	  TH2I          *fDisabledr;
+	  TH2I          *fDisabledr; ///< Show ion hits were no valid position from any layer was detected
+	  TH1I          *fOutputValid; ///< Count valid output events
       TGo4MbsEvent  *fInput;
       UserFunction  *fFunction;
 	  

@@ -39,7 +39,7 @@ Te2eXY& Te2eXY::operator= (const Te2ePoint<Double_t, 2> &point2)
 /**
  * \brief Returns X position 
  */
-Double_t Te2eXY::X ()
+Double_t Te2eXY::X () const
 { 
 	return mData[0]; 
 } 
@@ -47,7 +47,7 @@ Double_t Te2eXY::X ()
 /**
  * \brief Returns Y position 
  */
-Double_t Te2eXY::Y () 
+Double_t Te2eXY::Y () const
 { 
 	return mData[1]; 
 } 
@@ -55,7 +55,7 @@ Double_t Te2eXY::Y ()
 /**
  * \brief Sets X position
  */
-void Te2eXY::SetX (Double_t xvalue)
+void Te2eXY::SetX (Double_t xvalue) 
 { 
 	mData[0] = xvalue; 
 } 
@@ -71,7 +71,7 @@ void Te2eXY::SetY (Double_t yvalue)
 /**
  * \brief Returns azimuthal angle
  */
-Double_t Te2eXY::Phi () 
+Double_t Te2eXY::Phi () const
 { 
 	return atan (mData[1]/mData[0]); 
 } 

@@ -16,13 +16,13 @@ class Te2eXY : public Te2ePoint<Double_t, 2>
 		
 		Te2eXY& operator= (const Te2ePoint<Double_t, 2> &xy2);
 				
-		Double_t X ();
-		Double_t Y (); 
+		Double_t X () const;
+		Double_t Y () const; 
 		
 		void SetX (Double_t xvalue);
 		void SetY (Double_t yvalue);
 		
-		Double_t Phi ();
+		Double_t Phi () const;
 //		Double_t R ();
 };
 

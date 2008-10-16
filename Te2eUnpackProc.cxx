@@ -339,6 +339,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
   	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 	
 	fDisabledr = fFunction->MakeH2I("XYdisabled", "Disabled XY-hits recoil ion 1", 500, -50, 50, 500, -50, 50, "Unpack/recoil1");
+	fOutputValid = fFunction->MakeH1I("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
       	cout << "**** Te2eUnpackProc: Created histograms" << endl;
 
@@ -1151,8 +1152,16 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		poutevt->fiTr[j]=tr[j];
 	}
 
-	if (b_tr[0] && b_poly_r[0] && flag_e[0] && flag_e[1]) poutevt->SetValid(kTRUE);
-	else poutevt->SetValid(kFALSE);
+	if (b_tr[0] && b_poly_r[0] && flag_e[0] && flag_e[1]) 
+	{
+		poutevt->SetValid(kTRUE);
+		fOutputValid->Fill(1);
+	}
+	else 
+	{
+		poutevt->SetValid(kFALSE);
+		fOutputValid->Fill(0);
+	}
 
 //	delete fFunction;
   return;
