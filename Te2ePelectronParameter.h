@@ -24,30 +24,33 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2ePelectronParameter : public TGo4Parameter {
+class Te2ePelectronParameter : public TGo4Parameter 
+{
 
-public:
-           Te2ePelectronParameter();  
-           Te2ePelectronParameter(const char* name); 
-  virtual ~Te2ePelectronParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Float_t cyclotron; // cyclotron period in ns
-  Float_t scalePx; // scaling factor for x momentum
-  Float_t scalePy; // scaling factor for y momentum
-  Float_t scalePz; // scaling factor for z momentum
-  Float_t scaleT; // scaling factor for time
-  Float_t cutradius; // below this radius all electrons will be cut
-  Float_t U; // acceleration voltage in V
-  Float_t ACCEL; // acceleration length in m
-  Float_t DRIFT; // drift length in m
-  Bool_t useNewton; // use Newton algorithm to calculate longitudinal momentum
-  Float_t NewtonPo; // Momentum value to initialise Newton method in a.u.
-  Float_t NewtonEpsilon; // accuracy factor, Newton will stop when target function < t*epsilon
-  Int_t NewtonMaxI; // maximum number of Newton iterations
-
-ClassDef(Te2ePelectronParameter,1)
+	public:
+		Te2ePelectronParameter();  
+		Te2ePelectronParameter(const char* name); 
+		virtual ~Te2ePelectronParameter();
+		void Init();
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Float_t cyclotron; ///< [ns] cyclotron period
+		Float_t scalePx; ///< scaling factor for x momentum
+		Float_t scalePy; ///< scaling factor for y momentum
+		Float_t scalePz; ///< scaling factor for z momentum
+		Float_t scaleT; ///< scaling factor for time
+		Float_t cutradius; ///< [mm] below this radius all electrons will be cut
+		Float_t U; ///< [V] acceleration voltage
+		Float_t ACCEL; ///< [m] acceleration length
+		Float_t DRIFT; ///< [m] drift length
+		Float_t P_Proj; ///< [a.u.] Projectile momentum
+		Bool_t useNewton; ///< use Newton algorithm to calculate longitudinal momentum
+		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
+		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
+		Int_t NewtonMaxI; ///< maximum number of Newton iterations
+	
+	ClassDef(Te2ePelectronParameter,1)
 };
 
 #endif //SPARPE_H

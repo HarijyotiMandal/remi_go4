@@ -336,12 +336,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
 	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
-  	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
+	fCounter=fFunction->MakeH1I("Counter","Occurences",500,1,500, "Unpack");
 	
-	fDisabledr = fFunction->MakeH2I("XYdisabled", "Disabled XY-hits recoil ion 1", 500, -50, 50, 500, -50, 50, "Unpack/recoil1");
 	fOutputValid = fFunction->MakeH1I("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
-      	cout << "**** Te2eUnpackProc: Created histograms" << endl;
+	cout << "**** Te2eUnpackProc: Created histograms" << endl;
 
 //---------------------//
 // Create conditions   //
@@ -380,7 +379,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	{
 	// Polygon conditions for ions
 		sprintf(cname, "Poly_r%1d", j+1); sprintf(chead, "Polygon condition recoil ion %1d", j+1); sprintf(chis, "XYr_ctr%1d", j+1);
-		fPolyConr[j]= fFunction->MakePolyCond("Poly_r", "Polygon condition recoil ion", 5, xvalues, yvalues, "XYr_ctr", "Unpack");
+		fPolyConr[j]= fFunction->MakePolyCond(cname, chead, 5, xvalues, yvalues, chis, "Unpack");
 
 	// Recoil ion Time of Flight conditions
 		sprintf(cname, "c_tr%1d", j+1); sprintf(chead, "Condition recoil ion %1d ToF", j+1); sprintf(chis, "Tr%1d", j+1);
@@ -1007,8 +1006,6 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			yr[i] = XYr->Y();
 			flag_r[i] = kTRUE;
 		}
-		else 
-			fDisabledr->Fill(XYr->X(), XYr->Y());
 		
 		
 #else
@@ -1136,24 +1133,24 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
+	if (b_tr[0] && flag_r[0] && b_poly_r[0] && flag_e[0] && flag_e[1])  // only write true coincidences to event
+	{
 
-	for(i=0; i<NUM_ELEC; i++)
-	{
-  		poutevt->fiFlage[i]=flag_e[i];
-  		poutevt->fiXe[i]=xe[i];
-  		poutevt->fiYe[i]=ye[i];
-	  	poutevt->fiTe[i]=Tofe[i];
-  	}
-	for(j=0; j<NUM_ION; j++)
-	{
-		poutevt->fiFlagr[j]=flag_r[j];
-		poutevt->fiXr[j]=xr[j];
-		poutevt->fiYr[j]=yr[j];
-		poutevt->fiTr[j]=tr[j];
-	}
-
-	if (b_tr[0] && b_poly_r[0] && flag_e[0] && flag_e[1]) 
-	{
+		for(i=0; i<NUM_ELEC; i++)
+		{
+			poutevt->fiFlage[i]=flag_e[i];
+			poutevt->fiXe[i]=xe[i];
+			poutevt->fiYe[i]=ye[i];
+			poutevt->fiTe[i]=Tofe[i];
+		}
+		for(j=0; j<NUM_ION; j++)
+		{
+			poutevt->fiFlagr[j]=flag_r[j];
+			poutevt->fiXr[j]=xr[j];
+			poutevt->fiYr[j]=yr[j];
+			poutevt->fiTr[j]=tr[j];
+		}
+		
 		poutevt->SetValid(kTRUE);
 		fOutputValid->Fill(1);
 	}

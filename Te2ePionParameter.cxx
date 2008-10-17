@@ -22,33 +22,31 @@
 Te2ePionParameter::Te2ePionParameter() 
 : TGo4Parameter("e2ePionParameter")
 { 
-  scalePx=1;
-  scalePy=1;
-  scalePz=1;
-  xo=0; 
-  yo=0;  
-  to=10000; 
-  U=20;
-  ACCEL=.11;
-  DRIFT=.22;
-  MASS=2;
-  CHARGE=1;
+	Init();
 }
 //***********************************************************
 Te2ePionParameter::Te2ePionParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  scalePx=1;
-  scalePy=1;
-  scalePz=1;
-  xo=0; 
-  yo=0;  
-  to=10000; 
-  U=20;
-  ACCEL=.11;
-  DRIFT=.22;
-  MASS=2;
-  CHARGE=1;
+	Init();
+}
+
+/**
+ * \brief Initialise parameter values
+ */
+void Te2ePionParameter::Init()
+{
+	scalePx=1;
+	scalePy=1;
+	scalePz=1;
+	xo=0; 
+	yo=0;  
+	to=10000; 
+	U=20;
+	ACCEL=.11;
+	DRIFT=.22;
+	MASS=2;
+	CHARGE=1;
 }
 //***********************************************************
 Te2ePionParameter::~Te2ePionParameter() 

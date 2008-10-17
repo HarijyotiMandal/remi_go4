@@ -75,8 +75,8 @@ public:
       TH2I             *fEn_pz;
       TH2I             *fE_e;
       TH2I             *fXy_r;
+	  TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
       TH1I             *fNewtonI;
-      TH1I             *fInputValid;
       TGraph           *fCaligraph;
       //////e2e
       TGraph		*fxGraph1;
@@ -93,6 +93,11 @@ public:
       Te2ePelectronParameter *fParamome;
       Te2ePionParameter *fParamomr;
       UserFunction *fFunction;
+	  
+	  Double_t	PR_MAX; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
+	  Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
+	  Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
+	  Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
 
       Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
       Float_t	EP2EV; // physical constants and conversions

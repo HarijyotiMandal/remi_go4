@@ -24,28 +24,30 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2ePionParameter : public TGo4Parameter {
+class Te2ePionParameter : public TGo4Parameter 
+{
 
-public:
-           Te2ePionParameter();  
-           Te2ePionParameter(const char* name); 
-  virtual ~Te2ePionParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Float_t scalePx; // scaling factor for x momentum
-  Float_t scalePy; // scaling factor for y momentum
-  Float_t scalePz; // scaling factor for z momentum
-  Float_t xo; // x coordinate where Px=0
-  Float_t yo; // y coordinate where Py=0
-  Float_t to; // time where Pz=0
-  Float_t U; // acceleration voltage in V
-  Float_t ACCEL; // acceleration length in m
-  Float_t DRIFT; // drift length in m
-  Int_t MASS; // mass of ion in amu
-  Int_t CHARGE; // charge of ion in e
-
-ClassDef(Te2ePionParameter,1)
+	public:
+		Te2ePionParameter();  
+		Te2ePionParameter(const char* name); 
+		virtual ~Te2ePionParameter();
+		void Init();
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Float_t scalePx; ///< scaling factor for x momentum
+		Float_t scalePy; ///< scaling factor for y momentum
+		Float_t scalePz; ///< scaling factor for z momentum
+		Float_t xo; ///< [mm] x coordinate where Px=0
+		Float_t yo; ///< [mm] y coordinate where Py=0
+		Float_t to; ///< time where Pz=0
+		Float_t U; ///< [V] acceleration voltage 
+		Float_t ACCEL; ///< [m] acceleration length
+		Float_t DRIFT; ///< [m] drift length
+		Int_t MASS; ///< [amu] mass of ion
+		Int_t CHARGE; ///< [e] charge of ion
+	
+	ClassDef(Te2ePionParameter,1)
 };
 
 #endif //SPARPI_H

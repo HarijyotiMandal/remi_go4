@@ -51,13 +51,6 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 		vector<TGo4PolyCond*> fcon_uw; //!< Polygon condition for good Uw positions
 		vector<TGo4PolyCond*> fcon_vw; //!< Polygon condition for good Vw positions
 		
-		vector<TH2I*> fXYuv_con; ///< XY picture from uv layer with condition
-		vector<TH2I*> fXYuw_con; ///< XY picture from uw layer with condition
-		vector<TH2I*> fXYvw_con; ///< XY picture from vw layer with condition
-		vector<TH2I*> fXYuv_mis; ///< XY picture from uv layer missed condition
-		vector<TH2I*> fXYuw_mis; ///< XY picture from uw layer missed condition
-		vector<TH2I*> fXYvw_mis; ///< XY picture from vw layer missed condition
-		
 		TString ShortName; //!< Addition to internal names
 		TString LongName; //!< Addition to titles
 		TString Folder; //!< Folder in object tree

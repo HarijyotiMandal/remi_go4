@@ -173,7 +173,6 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH2I          *fTr1_Te1;
       TH2I          *fTe1Tr1_Te1;
       TH2I          *fTe1Tr1_Te;
-	  TH2I          *fDisabledr; ///< Show ion hits were no valid position from any layer was detected
 	  TH1I          *fOutputValid; ///< Count valid output events
       TGo4MbsEvent  *fInput;
       UserFunction  *fFunction;

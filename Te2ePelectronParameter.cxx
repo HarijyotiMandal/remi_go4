@@ -22,37 +22,34 @@
 Te2ePelectronParameter::Te2ePelectronParameter() 
 : TGo4Parameter("e2ePelectronParameter")
 { 
-  cyclotron = 30;
-  scalePx=1;
-  scalePy=1;
-  scalePz=1;
-  scaleT=1;
-  cutradius=780;
-  U=20;
-  ACCEL=.11;
-  DRIFT=.22;
-  useNewton=kFALSE;
-  NewtonPo=1.2;
-  NewtonEpsilon=1e-4;
-  NewtonMaxI=20;
+	Init();
 }
 //***********************************************************
 Te2ePelectronParameter::Te2ePelectronParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  cyclotron = 30;
-  scalePx=1;
-  scalePy=1;
-  scalePz=1;
-  scaleT=1;
-  cutradius=780;
-  U=20;
-  ACCEL=.11;
-  DRIFT=.22;
-  useNewton=kFALSE;
-  NewtonPo=1.2;
-  NewtonEpsilon=1e-4;
-  NewtonMaxI=20;
+	Init();
+}
+
+/**
+ * \brief Initialise parameter values
+ */
+void Te2ePelectronParameter::Init ()
+{
+	cyclotron = 30;
+	scalePx=1;
+	scalePy=1;
+	scalePz=1;
+	scaleT=1;
+	cutradius=5;
+	U=20;
+	ACCEL=.11;
+	DRIFT=.22;
+	P_Proj=1;
+	useNewton=kFALSE;
+	NewtonPo=1.2;
+	NewtonEpsilon=1e-4;
+	NewtonMaxI=20;
 }
 //***********************************************************
 Te2ePelectronParameter::~Te2ePelectronParameter() 
@@ -73,6 +70,7 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " U="<<U<<endl;
   cout << " ACCEL="<<ACCEL<<endl;
   cout << " DRIFT="<<DRIFT<<endl;
+  cout << " P_Proj=" << P_Proj << endl;
   cout << " useNewton="<<useNewton<<endl;
   cout << " NewtonPo="<<NewtonPo<<endl;
   cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
@@ -96,6 +94,7 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
       U=from->U;
       ACCEL=from->ACCEL;
       DRIFT=from->DRIFT;
+	  P_Proj = from->P_Proj;
       useNewton=from->useNewton;
       NewtonPo=from->NewtonPo;
       NewtonEpsilon=from->NewtonEpsilon;

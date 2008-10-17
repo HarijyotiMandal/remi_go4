@@ -59,30 +59,6 @@ void Te2eUnpackDelaylineHole::Init ()
 	ParaName = "Par " + ShortName + " hole";
 	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
 	
-	// Make Histograms
-	fXYuv_con = vector<TH2I*> (NumHit);
-	fXYuw_con = vector<TH2I*> (NumHit);
-	fXYvw_con = vector<TH2I*> (NumHit);
-	fXYuv_mis = vector<TH2I*> (NumHit);
-	fXYuw_mis = vector<TH2I*> (NumHit);
-	fXYvw_mis = vector<TH2I*> (NumHit);
-	for (i=0; i<NumHit; i++)
-	{
-		I = i+1; //iterator for Go4 internal names
-		HistoName = "xy" + U_label + V_label + "_con";
-		fXYuv_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-		HistoName = "xy" + U_label + V_label + "_mis";
-		fXYuv_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-		HistoName = "xy" + U_label + W_label + "_con";
-		fXYuw_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-		HistoName = "xy" + U_label + W_label + "_mis";
-		fXYuw_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-		HistoName = "xy" + V_label + W_label + "_con";
-		fXYvw_con[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-		HistoName = "xy" + V_label + W_label + "_mis";
-		fXYvw_mis[i] = MakeH2I (HistoName, "", 500, -50, 50, 500, -50, 50, "Unpack/recoil1/abc");
-	}
-	
 	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);
 	fcon_uw = vector<TGo4PolyCond*> (NumHit);
@@ -134,28 +110,13 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
 	
 	// first disable events that are out of "good" regions for each layer
 	if (!fcon_uv[hit]->Test(uv->X(), uv->Y()))
-	{
 		uv->Disable();
-		fXYuv_mis[hit]->Fill(uv->X(), uv->Y());
-	}
-	else
-		fXYuv_con[hit]->Fill(uv->X(), uv->Y());
 		
 	if (!fcon_uw[hit]->Test(uw->X(), uw->Y()))
-	{
 		uw->Disable();
-		fXYuw_mis[hit]->Fill(uw->X(), uw->Y());
-	}
-	else
-		fXYuw_con[hit]->Fill(uw->X(), uw->Y());
 	
 	if (!fcon_vw[hit]->Test(vw->X(), vw->Y()))
-	{
 		vw->Disable();
-		fXYvw_mis[hit]->Fill(vw->X(), vw->Y());
-	}
-	else
-		fXYvw_con[hit]->Fill(vw->X(), vw->Y());
 	
 	if ( (uv->Enabled()) && (uw->Enabled()) && (vw->Enabled()) ) /* valid information from all layers. This is NOT allowed! */
 	{}
