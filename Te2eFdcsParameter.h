@@ -24,19 +24,25 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2eFdcsParameter : public TGo4Parameter {
-
-public:
-           Te2eFdcsParameter();  
-           Te2eFdcsParameter(const char* name); 
-  virtual ~Te2eFdcsParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Float_t scale; // scaling factor for Fdcs
-  Int_t polycon[4]; // manages the handling of the polycons
-
-ClassDef(Te2eFdcsParameter,1)
+/**
+ * \brief Parameter class for the Fdcs step
+ */
+class Te2eFdcsParameter : public TGo4Parameter 
+{
+	
+	public:
+		Te2eFdcsParameter();  
+		Te2eFdcsParameter(const char* name); 
+		virtual ~Te2eFdcsParameter();
+		void Init();
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Float_t scale; ///< scaling factor for Fdcs
+		Int_t polycon[4]; ///< manages the handling of the polycons
+		Float_t P_Proj; ///< [a.u.] Momentum of the projectile
+		
+	ClassDef(Te2eFdcsParameter,1)
 };
 
 #endif //SPARFDCS_H

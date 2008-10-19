@@ -226,8 +226,8 @@ float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Flo
 	Float_t fX=x-xc;
 	Float_t fY=y-yc;
 	Float_t fAngle;
-	if(x == 0) fX=0.001;
-	if(y == 0) fY=0.001;
+	if(fX == 0) fX=0.001;
+	if(fY == 0) fY=0.001;
 	fAngle = atan(fY/fX);
 	if (fX < 0) fAngle=fAngle+3.1414927;
 	if(fAngle < 0) return fAngle+2*3.1415927;

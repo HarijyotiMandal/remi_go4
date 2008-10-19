@@ -22,34 +22,31 @@ class Te2eAnlProc;
 class TGo4FileSource;
 
 class Te2eAnlEvent : public TGo4EventElement
-   {
-   public:
-       Te2eAnlEvent() ;
-       Te2eAnlEvent(const char* name) ;
-      virtual ~Te2eAnlEvent() ;
-      Int_t Init();
-      Int_t Fill();
-      void  Clear(Option_t *t="");  
-/*       virtual Int_t Init(); */
-/*       virtual Int_t Fill(); */
-/*       virtual void  Clear(Option_t *t="");   */
-
-      Bool_t fiFlage[3];
-      Float_t fiPxe[3];
-      Float_t fiPye[3];
-      Float_t fiPze[3];
-      Float_t fiEne[3];
-      Bool_t fiFlagr;
-      Float_t fiPxr;
-      Float_t fiPyr;
-      Float_t fiPzr;
-
-   private:
-      // this object is streamed. Therefore pointers must be excluded!
-      // Otherwise these objects are streamed as well
-      Te2eAnlProc     * fxe2eCP;  //! Don't put this to file
-      TGo4FileSource  * fxe2eFS;  //! Don't put this to file
-
+{
+	public:
+		Te2eAnlEvent() ;
+		Te2eAnlEvent(const char* name) ;
+		virtual ~Te2eAnlEvent() ;
+		Int_t Init();
+		Int_t Fill();
+		void  Clear(Option_t *t="");  
+	
+		Bool_t fiFlage[3];
+		Float_t fiPxe[3];
+		Float_t fiPye[3];
+		Float_t fiPze[3];
+		Float_t fiEne[3];
+		Bool_t fiFlagr;
+		Float_t fiPxr;
+		Float_t fiPyr;
+		Float_t fiPzr;
+	
+	private:
+		// this object is streamed. Therefore pointers must be excluded!
+		// Otherwise these objects are streamed as well
+		Te2eAnlProc     * fxe2eCP;  //! Don't put this to file
+		TGo4FileSource  * fxe2eFS;  //! Don't put this to file
+	
 ClassDef(Te2eAnlEvent,1)         
 };
 #endif //Te2eANLEVENT_H

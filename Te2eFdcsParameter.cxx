@@ -22,22 +22,28 @@
 Te2eFdcsParameter::Te2eFdcsParameter() 
 : TGo4Parameter("e2eFdcsParameter")
 { 
-  scale=1;
-  for (Int_t i=0; i<4; i++)
-  {
-    polycon[i]=0;
-  }
+	Init();
 }
 //***********************************************************
 Te2eFdcsParameter::Te2eFdcsParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  scale=1;
-  for (Int_t i=0; i<4; i++)
-  {
-    polycon[i]=0;
-  }
+	Init();
 }
+
+/**
+ * \brief Initialise parameter values
+ */
+void Te2eFdcsParameter::Init()
+{
+	scale=1;
+	for (Int_t i=0; i<4; i++)
+	{
+		polycon[i]=0;
+	}
+	P_Proj=2.6;
+}
+
 //***********************************************************
 Te2eFdcsParameter::~Te2eFdcsParameter() 
 { 
@@ -47,31 +53,33 @@ Te2eFdcsParameter::~Te2eFdcsParameter()
 //-----------------------------------------------------------
 Int_t Te2eFdcsParameter::PrintParameter(Text_t * n, Int_t)
 {
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scale="<<scale<<endl;
-  for (Int_t i=0; i<4; i++)
-  {
-    cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
-  }
-  return 0;
+	cout << "Parameter " << GetName()<<":" <<endl; 
+	cout << " scale="<<scale<<endl;
+	for (Int_t i=0; i<4; i++)
+	{
+		cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
+	}
+	cout << " P_Proj" << P_Proj << endl;
+	return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eFdcsParameter"))
-  {
-      Te2eFdcsParameter * from;
-      from = (Te2eFdcsParameter *) pp;
-      cout << "**** Te2eFdcsParameter " << GetName() << " updated from auto save file" << endl;
-      scale=from->scale;
-      for (Int_t i=0; i<4; i++)
-      {
-        polycon[i]=from->polycon[i];
-      }
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
+	if(pp->InheritsFrom("Te2eFdcsParameter"))
+	{
+		Te2eFdcsParameter * from;
+		from = (Te2eFdcsParameter *) pp;
+		cout << "**** Te2eFdcsParameter " << GetName() << " updated from auto save file" << endl;
+		scale=from->scale;
+		for (Int_t i=0; i<4; i++)
+		{
+			polycon[i]=from->polycon[i];
+		}
+		P_Proj = from->P_Proj;
+	}
+	else
+		cout << "Wrong parameter object: " << pp->ClassName() << endl;
+	return kTRUE;
 }
 
 ClassImp(Te2eFdcsParameter)
