@@ -109,10 +109,16 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		
 	// histograms related to the angle of the ion
 	fTheta_e1_ci = vector<TH1F*> (ion_angles);
+	fEn_e1_ci = vector<TH1F*> (ion_angles);
+	fEn_e2_ci = vector<TH1F*> (ion_angles);
 	for (i=0; i<ion_angles; i++)
 	{
 		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, "Scattering angle for ion angle condition %1d", i);
-		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 90, 0, 90, "Fdcs/Diss");
+		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 45, 0, 90, "Fdcs/Diss");
+		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, "Energy of first electron for ion angle condition %1d", i);
+		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, "Fdcs/Diss");
+		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, "Energy of second electron for ion angle condition %1d", i);
+		fEn_e2_ci[i] = fFunction->MakeH1F (chis, chead, 20, 0, 20, "Fdcs/Diss");
 	}
 		
 	// other histograms
@@ -276,7 +282,15 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 				if((fabs(Py_e[1] / t_help) < 0.17))
 					fPzr_estreu->Fill(Pz_e[1],Px_e[1],nf);
 			
-				
+			// Dissociation/Ion related spectra
+				fTheta_i->Fill(Pr->ThetaSym(), fParafdcs->scale);
+				for (i=0; i<ion_angles; i++) // go through ion angle conditions
+					if ((fConar_th_i->At(i))->Test(Pr->ThetaSym())
+					{
+						fTheta_e1_ci[i]->Fill(phi_scat, fParafdcs->scale);
+						fEn_e1_ci[i]->Fill(en_e[0], fParafdcs->scale);
+						fEn_e2_ci[i]->Fill(en_e[1], fParafdcs->scale);
+					}
 				
 				for(k=0;k<angles;k++)   //go through for all scattering angles
 					for(l=0;(l<energies);l++)  //go through for all energies
