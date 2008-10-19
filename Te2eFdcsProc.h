@@ -64,13 +64,17 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		TGo4CondArray    *fconar_polycut;
 		TGo4CondArray    *fconar_pr_e2;
 	
+		Int_t	angles, energies;
+		
 		Te2eFdcsParameter *fParafdcs;
 	
 		UserFunction *fFunction;
 		
-		Te2ePxyz *fPr; ///< Contains ion momenta
+		Te2ePxyz *Pr; ///< Contains ion momenta
+		
+		// Members related with dissociation and recoil-ion dependent electron spectra
+		TH1F			*f;
 	
-		Int_t	angles, energies;
 	
 	
 	ClassDef(Te2eFdcsProc,1)   
