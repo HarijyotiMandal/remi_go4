@@ -49,6 +49,8 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	angles=5;
 	energies=9;
 	
+	// number of ion angles to go through
+	ion_angles = 3;
 	
 	cout << "**** Te2eFdcsProc: Create" << endl;
 	
@@ -105,6 +107,15 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		fPzr_cut[i] = fFunction->MakeH1F (chis, chead, 300, -1.5, 1.5, cdir);
 	}
 		
+	// histograms related to the angle of the ion
+	fTheta_e1_ci = vector<TH1F*> (ion_angles);
+	for (i=0; i<ion_angles; i++)
+	{
+		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, "Scattering angle for ion angle condition %1d", i);
+		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 90, 0, 90, "Fdcs/Diss");
+	}
+		
+	// other histograms
 	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
 	fPxy_estreu = fFunction->MakeH2F ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs");
 	fPhi_k   = fFunction->MakeH1F ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs");
@@ -116,6 +127,8 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fScat = fFunction->MakeH1F ("Scat", "Scattering angle", 90, 0, 90, "Fdcs");
 	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
 	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
+	
+	fTheta_i = fFunction->MakeH1F ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -143,6 +156,11 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Double_t yvalues[5]={0,3,3,0,0};
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
 	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
+	
+	// Condition array for ion polar angle
+	Double_t ilowvalues[3] = {0, 35, 70};
+	Double_t ihighvalues[3] = {20, 55, 90};
+	fConar_th_i = fFunction->MakeWinCondArray("c_th_i", ion_angles, ilowvalues, ihighvalues, "Theta_i", "Fdcs");
 	
 	// Create momentum objects
 	Pr = new Te2ePxyz (kTRUE);
