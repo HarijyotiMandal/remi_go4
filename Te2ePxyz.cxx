@@ -146,7 +146,7 @@ Double_t Te2ePxyz::Rho () const
 } 
 
 /**
- * \brief Calculate all angles and the in-planar radius rho
+ * \brief Calculate all angles and the xy-planar radius rho
  */
 void Te2ePxyz::Calculate()
 {
@@ -157,17 +157,17 @@ void Te2ePxyz::Calculate()
 	// calculate Rho
 	mRho = TMath::Sqrt (mData[0]*mData[0] + mData[1]*mData[1]); // Rho = sqrt(x^2 + y^2)
 	// calculate Phi
-	mPhi = TMath::ACos (mData[0]/mRho); // Phi = acos (x/Rho), now reaches from 0 to Pi
-	if (mData[1] < 0) // y < 0, accounts for Phi values between Pi and 2Pi
-		mPhi = TMath::TwoPi() - mPhi;
+	mPhi = TMath::RadToDeg() * TMath::ACos (mData[0]/mRho); // Phi = acos (x/Rho), now reaches from 0 to 180
+	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
+		mPhi = 360 - mPhi;
 	// calculate Theta and ThetaSym
-	mTheta = TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -Pi/2 to Pi/2
-	mThetaSym = TMath::Abs(mTheta); // ThetaSym reaches from 0 to Pi/2
-	if (mData[2] < 0) // if z < 0, accounts for Theta values between Pi/2 and Pi
-		mTheta += TMath::Pi();
+	mTheta = TMath::RadToDeg() * TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -90 to 90
+	mThetaSym = TMath::Abs(mTheta); // ThetaSym reaches from 0 to 90
+	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
+		mTheta += 180;
 	// calculate Theta2Pi
-	if (mPhi >= TMath::Pi())
-		mTheta2Pi = TMath::TwoPi() - mTheta;
+	if (mPhi >= 180)
+		mTheta2Pi = 360 - mTheta;
 	else
 		mTheta2Pi = mTheta;
 }

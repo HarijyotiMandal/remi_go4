@@ -92,7 +92,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl");
 	fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl");
 	fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl");
-	fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,101,700,250,1,5000, "Anl");
+	fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,100,700,250,0,50, "Anl");
 	fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr", 200, -50, 50, 200, -50, 50, "Anl");
 	fXYr_input = fFunction->MakeH2I ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl");
 	

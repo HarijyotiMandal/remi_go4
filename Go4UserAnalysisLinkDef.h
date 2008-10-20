@@ -42,6 +42,8 @@
 #pragma link C++ class Te2ePelectronParameter+;
 #pragma link C++ class Te2ePionParameter+;
 #pragma link C++ class Te2eFdcsParameter+;
+#pragma link C++ class Te2eHistExport+;
+#pragma link C++ class Te2eHistExportParameter+;
 
 #endif
 

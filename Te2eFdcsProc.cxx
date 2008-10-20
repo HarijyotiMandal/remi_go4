@@ -113,13 +113,15 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fEn_e2_ci = vector<TH1F*> (ion_angles);
 	for (i=0; i<ion_angles; i++)
 	{
-		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, "Scattering angle for ion angle condition %1d", i);
-		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 45, 0, 90, "Fdcs/Diss");
-		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, "Energy of first electron for ion angle condition %1d", i);
-		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, "Fdcs/Diss");
-		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, "Energy of second electron for ion angle condition %1d", i);
-		fEn_e2_ci[i] = fFunction->MakeH1F (chis, chead, 20, 0, 20, "Fdcs/Diss");
+		sprintf (cdir, "Fdcs/Diss/th_i_%1d", i);
+		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, cdir, i);
+		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 90, 0, 90, cdir);
+		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, cdir, i);
+		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, cdir);
+		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, cdir, i);
+		fEn_e2_ci[i] = fFunction->MakeH1F (chis, chead, 100, 0, 50, cdir);
 	}
+	fTheta_i = fFunction->MakeH1F ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
 		
 	// other histograms
 	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
@@ -134,7 +136,6 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
 	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
 	
-	fTheta_i = fFunction->MakeH1F ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -285,7 +286,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 			// Dissociation/Ion related spectra
 				fTheta_i->Fill(Pr->ThetaSym(), fParafdcs->scale);
 				for (i=0; i<ion_angles; i++) // go through ion angle conditions
-					if ((fConar_th_i->At(i))->Test(Pr->ThetaSym())
+					if ( (fConar_th_i->At(i))->Test(Pr->ThetaSym()) )
 					{
 						fTheta_e1_ci[i]->Fill(phi_scat, fParafdcs->scale);
 						fEn_e1_ci[i]->Fill(en_e[0], fParafdcs->scale);
@@ -358,15 +359,13 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 							}//for(i=0;i<180;i=i+10)
 							//Rotate back to initial position
 							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);	
-						}//if in c_kk an in c_en_e2
 		
 		
 					//////////////////////////////////////////////////////////////////////
 					//                      cross sections from recoil momentum         //
 					//////////////////////////////////////////////////////////////////////
-						if((fconar_th_e1->At(k))->Test(phi_scat*180/3.1416) && (fconar_en_e2->At(l))->Test(en_e[1]))
-						{
-						// coplanar +/- 10 degrees	
+						
+							// coplanar +/- 10 degrees	
 							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
 							if (t_help == 0) 
 								t_help = 0.001;
