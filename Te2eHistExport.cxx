@@ -14,12 +14,16 @@
 
 #include "Gnuplot.h"
 
-// constructor with no Parameter object
+/**
+ * \brief constructor with no Parameter object
+ */
 Te2eHistExport::Te2eHistExport()
 {
 }
 
-// constructor with Parameter object
+/**
+ * \brief constructor with Parameter object
+ */
 Te2eHistExport::Te2eHistExport(TString parameter_name)
 {
 	// Check if HistExport Parameter exists or create new
@@ -42,7 +46,9 @@ Te2eHistExport::~Te2eHistExport()
 	cout << "deleting Te2eHistExport Member" << endl;
 }
 
-// Export Single Histogram into ASCII file
+/**
+ * \brief Export Single Histogram into ASCII file
+ */
 Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString folder, TString separator) 
 {
 	Int_t i,j;
@@ -80,7 +86,9 @@ Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString f
 	return success;
 }
 
-// Export Single Histogram to EPS via Gnuplot
+/**
+ * \brief Export Single Histogram to EPS via Gnuplot
+ */
 Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
 	std:string command;
@@ -106,7 +114,9 @@ Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString 
 	return success;
 }
 
-// Export Single Histogram to standard output
+/**
+ * \brief Export Single Histogram to standard output
+ */
 void Te2eHistExport::SingleExportCout(TH1* hist)  
 {
 	Int_t i;
@@ -118,7 +128,9 @@ void Te2eHistExport::SingleExportCout(TH1* hist)
 	}
 }
 
-// Export histograms filtered by string "search" into given folder in ASCII format
+/**
+ * \brief Export histograms filtered by string "search" into given folder in ASCII format
+ */
 void Te2eHistExport::AsciiFiltered(TString search, TString folder)
 {
 	Int_t i=0;
@@ -134,7 +146,9 @@ void Te2eHistExport::AsciiFiltered(TString search, TString folder)
 	cout << "*** Te2eHistExport: Saved " << i << " histograms to files\n";
 }
 
-// Export histograms filtered by string "search" into given folder to Gnuplot
+/**
+ * \brief Export histograms filtered by string "search" into given folder to Gnuplot
+ */
 void Te2eHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder)
 {
 	Int_t i=0;
@@ -150,7 +164,9 @@ void Te2eHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TStrin
 	cout << "*** Te2eHistExport: Saved " << i << " histograms to files and produced graphs\n";
 }
 
-// Automatic Export of histograms in the current scope as configured by a parameter
+/**
+ * Automatic Export of histograms in the current scope as configured by a parameter
+ */
 void Te2eHistExport::AutoExport()  
 {
 	if (fParAutoExp->useAutoExport==kTRUE)
