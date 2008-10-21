@@ -2,7 +2,6 @@
 #define SPOINT_INLINE_H
 
 #include "Te2ePoint.h"
-#include <vector>
 
 /**
  * \brief Default constructor
@@ -11,7 +10,6 @@ template <class Type, Int_t DIM>
 		Te2ePoint<Type, DIM>::Te2ePoint ()
 {
 	mEnabled = kTRUE;
-	mData = vector<Type>(DIM);
 	Int_t i;
 	for (i=0; i<DIM; i++)
 		mData[i] = 0;
@@ -24,7 +22,6 @@ template <class Type, Int_t DIM>
 		Te2ePoint<Type, DIM>::Te2ePoint (Bool_t flag)
 {
 	mEnabled = flag;
-	mData = vector<Type>(DIM);
 	Int_t i;
 	for (i=0; i<DIM; i++)
 		mData[i] = 0;
@@ -37,7 +34,6 @@ template <class Type, Int_t DIM>
 		Te2ePoint<Type, DIM>::Te2ePoint (Bool_t flag, Type x1, Type x2, Type x3, Type x4, Type x5)
 {
 	mEnabled=flag;
-	mData = vector<Type>(DIM);
 	if (DIM >= 1) mData[0] = x1;
 	if (DIM >= 2) mData[1] = x2;
 	if (DIM >= 3) mData[2] = x3;

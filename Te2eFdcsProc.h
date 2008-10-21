@@ -20,6 +20,7 @@
 
 #include "UserFunction.h"
 #include "Te2ePxyz.h"
+#include <vector>
 
 class Te2eAnlEvent;
 class Te2eFdcsEvent;

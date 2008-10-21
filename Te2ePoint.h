@@ -2,7 +2,6 @@
 #define SPOINT_H
 
 #include "TMath.h"
-#include <vector.h>
 
 /** 
  * \brief Universal point vector class
@@ -42,7 +41,7 @@ class Te2ePoint
 		
 	protected :
 		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
-		vector<Type> mData; ///< stores the components of the point vector
+		Type mData[DIM]; ///< stores the components of the point vector
 };
 
 #include "Te2ePoint.inline.h"
