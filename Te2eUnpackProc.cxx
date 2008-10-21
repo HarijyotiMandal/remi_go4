@@ -65,7 +65,9 @@ Te2eUnpackProc::Te2eUnpackProc() :
  {
 }
 //***********************************************************
-// this one is used in Te2eUnpackFact.cxx
+/**
+ * \brief Principal constructor, used in Te2eUnpackFact.cxx
+ */
 Te2eUnpackProc::Te2eUnpackProc(const char* name) :
    TGo4EventProcessor(name)
 {
@@ -91,49 +93,22 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 //------------------------//
 
 
-	if(GetParameter("Par elec")==0)
-	{// no auto save, create new
-	    
-	// electron detector parameter
-		fParame = new Te2eDelaylineParameter("Par elec");
-		AddParameter(fParame);
-      
-	// parameters for electron reconstruction
-		fParamDuerr = new Te2eRecoDParameter("Par Duerr reconst");
-		AddParameter(fParamDuerr);
-		fParamRen = new Te2eRecoRParameter("Par Ren reconst");
-		AddParameter(fParamRen);
+	fParame = fFunction->MakeParameter<Te2eDelaylineParameter> ("Par elec", "Unpack");
+	fParamDuerr = fFunction->MakeParameter<Te2eRecoDParameter> ("Par Duerr reconst", "Unpack");
+	fParamRen = fFunction->MakeParameter<Te2eRecoRParameter> ("Par Ren reconst", "Unpack");
       
 #ifdef HEX_ION_DETECTOR
 	// ion detector parameter for the case of a delayline detector
-		fParamr = new Te2eDelaylineParameter("Par rec");
-		AddParameter(fParamr);
-      
+	fParamr = fFunction->MakeParameter<Te2eDelaylineParameter>("Par rec", "Unpack");
+
 #else
 	// ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
-		fParamt = new Te2eTaCParameter("Par tac");
-		AddParameter(fParamt);
-		fParamr = new Te2eWaSParameter("Par rec");
-		AddParameter(fParamr);
+	fParamt = fFunction->MakeParameter<Te2eTaCParameter>("Par tac", "Unpack");
+	fParamr = fFunction->MakeParameter<Te2eWaSParameter>("Par rec", "Unpack");
 #endif
 
-		cout << "**** Te2eUnpackProc: Created parameters" << endl;
-	}
-	else // got them from autosave file, restore pointers
-	{
-		fParame=(Te2eDelaylineParameter *)GetParameter("Par elec");
-		fParamDuerr=(Te2eRecoDParameter *)GetParameter("Par Duerr reconst");
-		fParamRen=(Te2eRecoRParameter *)GetParameter("Par Ren reconst");
-		
-#ifdef HEX_ION_DETECTOR
-		fParamr=(Te2eDelaylineParameter *)GetParameter("Par rec");
-#else
-		fParamt=(Te2eTaCParameter *)GetParameter("Par tac");
-		fParamr=(Te2eWaSParameter *)GetParameter("Par rec");
-#endif
-		cout << "**** Te2eUnpackProc: Restored parameter from autosave" << endl;
-	}
-	
+	cout << "**** Te2eUnpackProc: Created parameters" << endl;
+
 
 // -----------------------------------------------------------------//
 // Creation of histograms (check if restored from auto save file):  //

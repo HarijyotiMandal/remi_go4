@@ -68,7 +68,7 @@ class Te2eIncludeFunctions
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
 			if (xtitle.Length() != 0)
-				histo->GetXAxis()->SetTitle(xtitle);
+				histo->GetXaxis()->SetTitle(xtitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}
@@ -96,7 +96,7 @@ class Te2eIncludeFunctions
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
 			if (xtitle.Length() != 0)
-				histo->GetXAxis()->SetTitle(xtitle);
+				histo->GetXaxis()->SetTitle(xtitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}
@@ -118,9 +118,9 @@ class Te2eIncludeFunctions
 			else 
 				histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
 			if (xtitle.Length() != 0)
-				histo->GetXAxis()->SetTitle(xtitle);
+				histo->GetXaxis()->SetTitle(xtitle);
 			if (ytitle.Length() != 0)
-				histo->GetYAxis()->SetTitle(xtitle);
+				histo->GetYaxis()->SetTitle(xtitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}

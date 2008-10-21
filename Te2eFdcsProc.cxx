@@ -36,7 +36,9 @@
 #include "math.h"
 #include "UserFunction.h"
 //***********************************************************
-// this one is used in Te2eFdcsFact
+/**
+ * \brief Principal constructor, is used in Te2eFdcsFact
+ */
 Te2eFdcsProc::Te2eFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
@@ -121,7 +123,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, cdir, i);
 		fEn_e2_ci[i] = fFunction->MakeH1F (chis, chead, 100, 0, 50, cdir);
 	}
-	fTheta_i = fFunction->MakeH1F ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
+	fTheta_i = fFunction->MakeSinusodialH1<TH1F> ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
 		
 	// other histograms
 	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
