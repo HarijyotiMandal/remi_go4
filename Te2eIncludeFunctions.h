@@ -92,7 +92,7 @@ class Te2eIncludeFunctions
 				borders[i] = xlow + TMath::Sin(TMath::DegToRad() * i * (xup - xlow)/nbinsx) * (xup - xlow);
 			borders[nbinsx] = xup;
 			if (title.Length() != 0) 
-				histo = new HistoType(name, title, nbinsx, xlow, xup);
+				histo = new HistoType(name, title, nbinsx, borders);
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
 			if (xtitle.Length() != 0)
