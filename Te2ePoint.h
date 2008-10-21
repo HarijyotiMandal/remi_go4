@@ -6,6 +6,9 @@
 
 /** 
  * \brief Universal point vector class
+ * 
+ * In most parts re-implemented the Point vector class of Gaspard Petit
+ * See http://www-etud.iro.umontreal.ca/~petitg/cpp/point.html
  */
 
 template <class Type, Int_t DIM>

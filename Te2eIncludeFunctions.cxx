@@ -209,6 +209,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t eleme
 
 /**
  * \brief Rotates a 2-dim vector by angle
+ * \todo This still has to be implemented in the Te2eXY and Te2eXYZ classes as member functions. On the long rung, can be removed here completely
  */
 void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 {
@@ -220,6 +221,9 @@ void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Floa
 	
 /**
  * \brief Gives the azimuthal angle of a 2-dim vector
+ * 
+ * Angle will be in radians and in the range between 0 and 2 Pi
+ * \todo On the long run this function should be removed here and the in-built angles of the Te2eXY and Te2ePxyz classes should be used
  */
 float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
 {
