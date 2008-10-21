@@ -118,7 +118,7 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 }
 
 
-ClassImp(Te2eDelaylineHoleParameter)
+ClassImp(Te2eDelaylineHoleParameter);
 
 
 

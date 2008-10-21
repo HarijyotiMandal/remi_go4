@@ -20,6 +20,9 @@
 class Te2eUnpackProc;
 class TGo4FileSource;
 
+/**
+ * \brief Defines the Event produced by the Unpack step
+ */
 class Te2eUnpackEvent : public TGo4EventElement
    {
    public:
@@ -55,7 +58,7 @@ class Te2eUnpackEvent : public TGo4EventElement
       Te2eUnpackProc * fxe2eEP;  //! Don't put this to file
       TGo4FileSource * fxe2eFS;  //! Don't put this to file
 
-ClassDef(Te2eUnpackEvent,1)         
+ClassDef(Te2eUnpackEvent,1);         
 };
 #endif //Te2eEVENT_H
 

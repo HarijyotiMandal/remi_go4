@@ -122,7 +122,7 @@ Bool_t Te2eParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(Te2eParameter)
+ClassImp(Te2eParameter);
 
 
 

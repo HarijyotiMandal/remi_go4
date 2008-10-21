@@ -21,6 +21,9 @@
 class Te2eAnlProc;
 class TGo4FileSource;
 
+/**
+ * \brief Defines the event produced by the Fdcs step
+ */
 class Te2eAnlEvent : public TGo4EventElement
 {
 	public:
@@ -47,7 +50,7 @@ class Te2eAnlEvent : public TGo4EventElement
 		Te2eAnlProc     * fxe2eCP;  //! Don't put this to file
 		TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 	
-ClassDef(Te2eAnlEvent,1)         
+ClassDef(Te2eAnlEvent,1);         
 };
 #endif //Te2eANLEVENT_H
 

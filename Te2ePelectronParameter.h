@@ -24,6 +24,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class for electron momentum calibration and calculation
+ */
 class Te2ePelectronParameter : public TGo4Parameter 
 {
 
@@ -50,7 +53,7 @@ class Te2ePelectronParameter : public TGo4Parameter
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
 	
-	ClassDef(Te2ePelectronParameter,1)
+	ClassDef(Te2ePelectronParameter,1);
 };
 
 #endif //SPARPE_H

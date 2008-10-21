@@ -28,6 +28,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class controlling the automatic export of histograms
+ */
 class Te2eHistExportParameter : public TGo4Parameter {
 
 public:
@@ -37,13 +40,13 @@ public:
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
-  Bool_t useAutoExport; // Export Histograms at the end of analysis run
-  TString SearchString; // Search string, * finds all histograms
-  TString AsciiFolder; // Folder to store ASCII files
-  Bool_t useGnuplot; // Use Gnuplot to directly create EPS graphs
-  TString EpsFolder; // Folder to store EPS files
+  Bool_t useAutoExport; ///< Export Histograms at the end of analysis run
+  TString SearchString; ///< Search string, * finds all histograms
+  TString AsciiFolder; ///< Folder to store ASCII files
+  Bool_t useGnuplot; ///< Use Gnuplot to directly create EPS graphs
+  TString EpsFolder; ///< Folder to store EPS files
 
-ClassDef(Te2eHistExportParameter,1)
+ClassDef(Te2eHistExportParameter,1);
 };
 
 

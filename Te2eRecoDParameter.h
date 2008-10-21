@@ -24,6 +24,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class for Duerr reconstruction routine
+ */
 class Te2eRecoDParameter : public TGo4Parameter 
 {
 
@@ -39,7 +42,7 @@ public:
   Int_t median_tvsum; // predefined center Time-sum V layer
   Int_t median_twsum; // predefined center Time-sum W layer
 
-ClassDef(Te2eRecoDParameter,1)
+ClassDef(Te2eRecoDParameter,1);
 };
 
 #endif //SPARRECOD_H

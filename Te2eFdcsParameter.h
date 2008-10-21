@@ -42,7 +42,7 @@ class Te2eFdcsParameter : public TGo4Parameter
 		Int_t polycon[4]; ///< manages the handling of the polycons
 		Float_t P_Proj; ///< [a.u.] Momentum of the projectile
 		
-	ClassDef(Te2eFdcsParameter,1)
+	ClassDef(Te2eFdcsParameter,1);
 };
 
 #endif //SPARFDCS_H

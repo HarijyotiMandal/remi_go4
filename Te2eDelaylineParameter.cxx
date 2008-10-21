@@ -119,7 +119,7 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eDelaylineParameter)
+ClassImp(Te2eDelaylineParameter);
 
 
 

@@ -47,11 +47,11 @@ class Te2eIncludeFunctions
 		
 
 		
-/**
- * \brief Function to make parameter
- * 
- * This has to be implemented in Te2eIncludeFunctions.h , because it is a template function.
- */
+		/**
+		* \brief Function to make parameter
+		* 
+		* This has to be implemented in Te2eIncludeFunctions.h , because it is a template function.
+		*/
 		template <class ParameterType> 
 				ParameterType* MakeParameter(TString name, TString folder = "")
 		{
@@ -76,4 +76,7 @@ class Te2eIncludeFunctions
 		TString MakeName(TString name, TString folder = "");
 
 	};
+	
+	
+
 #endif

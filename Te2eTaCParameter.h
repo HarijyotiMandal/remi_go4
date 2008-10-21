@@ -27,6 +27,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class for use of the TAC for ion ToF
+ */
 class Te2eTaCParameter : public TGo4Parameter {
 
 public:
@@ -36,11 +39,11 @@ public:
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
-  Bool_t useTAC; // Was the TAC used for the Time of Flight instead of the TDC?
-  Float_t offTAC; // TAC delay offset
-  Float_t scaleTAC; // ADC to time scale factor
+  Bool_t useTAC; ///< Was the TAC used for the Time of Flight instead of the TDC?
+  Float_t offTAC; ///< TAC delay offset
+  Float_t scaleTAC; ///< ADC to time scale factor
 
-ClassDef(Te2eTaCParameter,1)
+ClassDef(Te2eTaCParameter,1);
 };
 
 

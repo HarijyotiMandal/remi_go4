@@ -29,31 +29,33 @@ class Te2eAnlEvent;
 class Te2eFdcsEvent;
 class Te2eParameter;
 
-class Te2eAnalysis : public TGo4Analysis
-   {
-   public:   
-                     Te2eAnalysis();
-                     Te2eAnalysis(Text_t * input, Int_t type, Int_t port
-                                  , Text_t * out1, Text_t * out2, Text_t * out3
-				  , Bool_t en1, Bool_t en2, Bool_t en3);
-      virtual       ~Te2eAnalysis() ;
-      virtual Int_t UserPreLoop();
-      virtual Int_t UserEventFunc();
-      virtual Int_t UserPostLoop();
-   private:      
-      TFile              *fUserFile;
-      TGo4MbsEvent       *fMbsEvent;
-      Te2eUnpackEvent    *fRawEvent;
-      Te2eAnlEvent       *fAnlEvent;
-      Te2eFdcsEvent      *fFdcsEvent;
-      Te2eParameter      *fPar;
-      TH1D               *fSize;
-      Int_t               fEvents;
-      Int_t               fLastEvent;
-      UserFunction	 *fFunction;
-      Te2eHistExport     *fExport;
+/**
+ * \brief Main analysis class
+ */
 
-ClassDef(Te2eAnalysis,1)
+class Te2eAnalysis : public TGo4Analysis
+{
+	public:   
+		Te2eAnalysis();
+		Te2eAnalysis(Text_t * input, Int_t type, Int_t port , Text_t * out1, Text_t * out2, Text_t * out3, Bool_t en1, Bool_t en2, Bool_t en3);
+		virtual       ~Te2eAnalysis() ;
+		virtual Int_t UserPreLoop();
+		virtual Int_t UserEventFunc();
+		virtual Int_t UserPostLoop();
+	private:      
+		TFile              *fUserFile;
+		TGo4MbsEvent       *fMbsEvent;
+		Te2eUnpackEvent    *fRawEvent;
+		Te2eAnlEvent       *fAnlEvent;
+		Te2eFdcsEvent      *fFdcsEvent;
+		Te2eParameter      *fPar;
+		TH1D               *fSize;
+		Int_t               fEvents;
+		Int_t               fLastEvent;
+		UserFunction	 *fFunction;
+		Te2eHistExport     *fExport;
+	
+	ClassDef(Te2eAnalysis,1);
 };
 #endif //Te2eANALYSIS_H
 

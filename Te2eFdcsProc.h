@@ -26,6 +26,9 @@ class Te2eFdcsEvent;
 class Te2eParameter;
 class Te2eFdcsParameter;
 
+/**
+ * \brief Main class running the Fdcs step
+ */
 class Te2eFdcsProc : public TGo4EventProcessor 
 {
 	public:
@@ -82,7 +85,7 @@ class Te2eFdcsProc : public TGo4EventProcessor
 	
 	
 	
-	ClassDef(Te2eFdcsProc,1)   
+	ClassDef(Te2eFdcsProc,1);   
 };
 #endif //Te2eFDCSPROCESSOR_H
 

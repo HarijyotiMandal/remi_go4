@@ -82,7 +82,7 @@ Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 	return kTRUE;
 }
 
-ClassImp(Te2eFdcsParameter)
+ClassImp(Te2eFdcsParameter);
 
 
 

@@ -57,7 +57,7 @@ class Te2eDelaylineHoleParameter : public TGo4Parameter
 	private:
 		void InitHoleParam();
 
-ClassDef(Te2eDelaylineHoleParameter,1)
+ClassDef(Te2eDelaylineHoleParameter,1);
 };
 
 #endif //SPARDELAY_H

@@ -27,7 +27,7 @@ class Te2eAnlFact : public TGo4EventServerFactory {
       virtual TGo4EventProcessor * CreateEventProcessor(TGo4EventProcessorParameter* par);
       virtual ~Te2eAnlFact() ;
 
-ClassDef(Te2eAnlFact,1)            
+ClassDef(Te2eAnlFact,1);            
 };
 #endif //Te2eANLFACTORY_H
 

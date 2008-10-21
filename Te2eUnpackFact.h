@@ -28,7 +28,7 @@ class Te2eUnpackFact : public TGo4EventServerFactory {
       Te2eUnpackFact(const char* name);
       virtual ~Te2eUnpackFact() ;
 
-ClassDef(Te2eUnpackFact,1)     
+ClassDef(Te2eUnpackFact,1);     
 };
 #endif //Te2eUNPACKFACTORY_H
 

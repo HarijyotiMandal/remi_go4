@@ -29,7 +29,7 @@ class Te2eFdcsFact : public TGo4EventServerFactory {
       virtual TGo4EventProcessor * CreateEventProcessor(TGo4EventProcessorParameter* par);
       virtual ~Te2eFdcsFact() ;
 
-ClassDef(Te2eFdcsFact,1)            
+ClassDef(Te2eFdcsFact,1);            
 };
 #endif //Te2eFDCSFACTORY_H
 

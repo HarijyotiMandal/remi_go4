@@ -24,6 +24,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class for recoil ion momentum calculation and calibration
+ */
 class Te2ePionParameter : public TGo4Parameter 
 {
 
@@ -47,7 +50,7 @@ class Te2ePionParameter : public TGo4Parameter
 		Int_t MASS; ///< [amu] mass of ion
 		Int_t CHARGE; ///< [e] charge of ion
 	
-	ClassDef(Te2ePionParameter,1)
+	ClassDef(Te2ePionParameter,1);
 };
 
 #endif //SPARPI_H

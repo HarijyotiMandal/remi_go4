@@ -98,7 +98,7 @@ Bool_t Te2eRecoRParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eRecoRParameter)
+ClassImp(Te2eRecoRParameter);
 
 
 

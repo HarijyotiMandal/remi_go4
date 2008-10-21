@@ -96,7 +96,7 @@ Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2ePionParameter)
+ClassImp(Te2ePionParameter);
 
 
 

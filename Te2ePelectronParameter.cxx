@@ -105,7 +105,7 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2ePelectronParameter)
+ClassImp(Te2ePelectronParameter);
 
 
 

@@ -24,6 +24,10 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Old parameter class. Deprecated
+ * \todo To be removed once it is safe
+ */
 class Te2eParameter : public TGo4Parameter {
 
 public:
@@ -46,7 +50,7 @@ public:
   Float_t qoff[3];
   Float_t U;  
 
-ClassDef(Te2eParameter,1)
+ClassDef(Te2eParameter,1);
 };
 
 

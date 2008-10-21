@@ -20,42 +20,55 @@
 
 #include "Riostream.h"
 
-
-//***********************************************************
+/**
+ * \brief Default constructor
+ */
 Te2eWaSParameter::Te2eWaSParameter() 
 : TGo4Parameter("Te2eWaSParameter")
 { 
-  ADCscale[0]=1.3;
-  ADCscale[1]=.9;
-  ADCscale[2]=2.3;
-  scalex=2800;
-  scaley=2800;
-  shiftx=-100;
-  shifty=-300;
-  xo=580;
-  yo=450;
-  phi=-150;
-  to=0;
+	Init();
 }
-//***********************************************************
+
+/**
+ * \brief Constructor with a name
+ */
 Te2eWaSParameter::Te2eWaSParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  ADCscale[0]=1.3;
-  ADCscale[1]=.9;
-  ADCscale[2]=2.3;
-  scalex=2800;
-  scaley=2800;
-  shiftx=-100;
-  shifty=-300;
-  xo=580;
-  yo=450;
-  phi=-150;
-  to=0;
+	Init();
+}
+
+/**
+ * \brief Initialise parameter values
+ */
+void Te2eWaSParameter::Init()
+{
+	ADCscale[0]=1.3;
+	ADCscale[1]=.9;
+	ADCscale[2]=2.3;
+	scalex=2800;
+	scaley=2800;
+	shiftx=-100;
+	shifty=-300;
+	xo=580;
+	yo=450;
+	phi=-150;
+	to=0;
 }
 //***********************************************************
 Te2eWaSParameter::~Te2eWaSParameter() 
 { 
+	ADCscale[0]=1.3;
+	ADCscale[1]=.9;
+	ADCscale[2]=2.3;
+	scalex=2800;
+	scaley=2800;
+	shiftx=-100;
+	shifty=-300;
+	xo=580;
+	yo=450;
+	phi=-150;
+	to=0;
 }
 //***********************************************************
 
@@ -102,7 +115,8 @@ Bool_t Te2eWaSParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(Te2eWaSParameter)
+
+ClassImp(Te2eWaSParameter);
 
 
 

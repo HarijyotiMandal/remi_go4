@@ -76,7 +76,7 @@ Bool_t Te2eHistExportParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(Te2eHistExportParameter)
+ClassImp(Te2eHistExportParameter);
 
 
 

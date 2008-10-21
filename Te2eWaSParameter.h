@@ -27,26 +27,31 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
-class Te2eWaSParameter : public TGo4Parameter {
-
-public:
-           Te2eWaSParameter();  
-           Te2eWaSParameter(const char* name); 
-  virtual ~Te2eWaSParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Float_t ADCscale[3]; // Scaling factors for the electrodes Wedge, Strip and Meander
-  Float_t scalex; // Scales X coordinate
-  Float_t scaley; // Scales Y coordinate
-  Float_t shiftx; // X coordinate offset
-  Float_t shifty; // Y coordinate offset
-  Float_t phi; // Angle to rotate image
-  Float_t xo; // X position for rotation point
-  Float_t yo; // Y position for rotation point
-  Float_t to; // Origin for time of flight
-
-ClassDef(Te2eWaSParameter,1)
+/**
+ * \brief Parameter class for a wedge and strip detector
+ */
+class Te2eWaSParameter : public TGo4Parameter 
+{
+	
+	public:
+		Te2eWaSParameter();  
+		Te2eWaSParameter(const char* name); 
+		virtual ~Te2eWaSParameter();
+		void Init();
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Float_t ADCscale[3]; // Scaling factors for the electrodes Wedge, Strip and Meander
+		Float_t scalex; // Scales X coordinate
+		Float_t scaley; // Scales Y coordinate
+		Float_t shiftx; // X coordinate offset
+		Float_t shifty; // Y coordinate offset
+		Float_t phi; // Angle to rotate image
+		Float_t xo; // X position for rotation point
+		Float_t yo; // Y position for rotation point
+		Float_t to; // Origin for time of flight
+	
+	ClassDef(Te2eWaSParameter,1);
 };
 
 

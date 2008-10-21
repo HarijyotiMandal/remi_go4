@@ -20,6 +20,9 @@
 
 class Te2eFdcsProc;
 
+/**
+ * \brief Defines the event produced by the Fdcs step
+ */
 class Te2eFdcsEvent : public TGo4EventElement
    {
    public:
@@ -37,7 +40,7 @@ class Te2eFdcsEvent : public TGo4EventElement
       Te2eFdcsProc     * fxe2eCP;  //! Don't put this to file
       //      TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 
-ClassDef(Te2eFdcsEvent,1)         
+ClassDef(Te2eFdcsEvent,1);         
 };
 #endif //Te2eFDCSEVENT_H
 

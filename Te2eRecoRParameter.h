@@ -24,6 +24,9 @@
 
 #include "Go4StatusBase/TGo4Parameter.h"
 
+/**
+ * \brief Parameter class for Ren reconstruction routine
+ */
 class Te2eRecoRParameter : public TGo4Parameter {
 
 public:
@@ -45,7 +48,7 @@ public:
   Int_t tdcMCP_min; // minimum time (in bins) for a valid MCP signal
   Int_t tdcMCP_max; // maximum time (in bins) for a valid MCP signal
 
-ClassDef(Te2eRecoRParameter,1)
+ClassDef(Te2eRecoRParameter,1);
 };
 
 #endif //SPARRECOD_H

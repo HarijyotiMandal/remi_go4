@@ -40,6 +40,9 @@ class Te2ePionParameter;
 class Te2eAnlEvent;
 class Te2eAnlConstants;
 
+/**
+ * \brief Main class running the Analysis step
+ */
 class Te2eAnlProc : public TGo4EventProcessor {
       
 public:
@@ -107,7 +110,7 @@ public:
       Float_t	prtrans_const; // constant for transversial ion momentum calculation
       Float_t	prlong_const; // constant for longitudinal ion momentum calculation
 
-   ClassDef(Te2eAnlProc,1)
+   ClassDef(Te2eAnlProc,1);
 };
 #endif //Te2eANLPROCESSOR_H
 
