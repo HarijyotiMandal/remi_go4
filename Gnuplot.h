@@ -36,7 +36,11 @@
 
 //declare classes in global namespace
 
-
+/**
+ * \brief handles exceptions within the Gnuplot class
+ * 
+ * This is a light version of the last version of Gnuplot++. It consists only of the basic constructor, the init() routine and the command-passing function cmd()
+ */
 class GnuplotException : public std::runtime_error
 {
     public:
@@ -44,7 +48,11 @@ class GnuplotException : public std::runtime_error
 };
 
 
-
+/**
+ * \brief Provides a interface to pipe commands to the plotting tool Gnuplot
+ * 
+ * 
+ */
 class Gnuplot
 {
 private:
