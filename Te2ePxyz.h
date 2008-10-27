@@ -8,6 +8,7 @@
  * \brief Class to store components of the 3d momentum vector and their angles
  * 
  * All angles necessary for FDCS are calculated at initialisation of object
+ * \todo implement Rotate-function
  */
 class Te2ePxyz : public Te2ePoint<Double_t, 3>
 {
@@ -35,6 +36,7 @@ class Te2ePxyz : public Te2ePoint<Double_t, 3>
 		Double_t Theta2Pi () const;
 		Double_t ThetaSym () const;
 		Double_t Rho () const;
+		Double_t Energy (Double_t mass = 1) const;
 		
 		void SetPhi () const;
 		void SetTheta () const;
@@ -48,6 +50,7 @@ class Te2ePxyz : public Te2ePoint<Double_t, 3>
 		Double_t mThetaSym; ///< Polar angle where the system should be symmetric with respect to the z-Axis
 		Double_t mTheta2Pi; ///< Polar angle over the full surface
 		Double_t mRho; ///< radius in the xy-plane
+		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 };
 
 #endif

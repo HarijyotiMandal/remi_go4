@@ -146,6 +146,15 @@ Double_t Te2ePxyz::Rho () const
 } 
 
 /**
+ * \brief Returns energy of the particle
+ * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle other to a electron/positron
+ */
+Double_t Te2ePxyz::Energy(Double_t mass) const
+{
+	return (mEnergy/mass);
+}
+
+/**
  * \brief Calculate all angles and the xy-planar radius rho
  */
 void Te2ePxyz::Calculate()
@@ -170,6 +179,8 @@ void Te2ePxyz::Calculate()
 		mTheta2Pi = 360 - mTheta;
 	else
 		mTheta2Pi = mTheta;
+	// calculate Energy
+	mEnergy = Length2() / 2; 
 }
 
 

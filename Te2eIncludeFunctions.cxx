@@ -20,6 +20,7 @@ Te2eIncludeFunctions::~Te2eIncludeFunctions()
 
 /**
  * \brief Function to make 1-dimensional integer histograms
+ * \deprecated use MakeH1() instead
  */
 TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
@@ -38,6 +39,7 @@ TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, 
 
 /**
  * \brief Function to make 1-dimensional float histograms
+ * \deprecated use MakeH1() instead
  */
 TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
@@ -55,6 +57,7 @@ TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, D
 
 /**
  * \brief Function to make 2-dimensional integer histograms
+ * \deprecated use MakeH2() instead
  */
 TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 		Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
@@ -73,6 +76,7 @@ TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Do
 
 /**
  * \brief Function to make 2-dimensional float histograms
+ * \deprecated use MakeH2() instead
  */
 TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 			    Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
@@ -223,7 +227,8 @@ void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Floa
  * \brief Gives the azimuthal angle of a 2-dim vector
  * 
  * Angle will be in radians and in the range between 0 and 2 Pi
- * \todo On the long run this function should be removed here and the in-built angles of the Te2eXY and Te2ePxyz classes should be used
+ * \todo On the long run this function should be removed here
+ * \deprecated The in-built angles of the Te2eXY and Te2ePxyz classes should be used
  */
 float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
 {

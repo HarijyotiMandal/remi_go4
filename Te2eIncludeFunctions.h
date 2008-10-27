@@ -22,7 +22,9 @@
  * \brief Provides a set of useful functions for the analysis. 
  * 
  * Should be extended by other classes to use the functions
+ * 
  * For use as a initialised object use UserFunction
+ * \todo Remove the deprecated functions MakeH1I(), MakeH1F(), MakeH2I() and MakeH2F() once they are unused
  */
 class Te2eIncludeFunctions 
 {
@@ -52,12 +54,28 @@ class Te2eIncludeFunctions
 		float AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc);
 	
 		/**
-		 * \brief Function to make general one-dimensional histograms
+		 * \brief Function to make general one-dimensional histograms with equidistant bins
+		 * \tparam HistoType has to be extended class of TH1
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins to create 
+		 * \param xlow Lower boundary of first bin (included)
+		 * \param xup Upper boundary of last bin (excluded)
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
-		 * This has to be implemented inline , because it is a template function.
+		 * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+		 * 
+		 * Example how to create a pointer to a histogram of class \c TH1I using this function:
+		 * \code
+		 * myHistogram = MakeH1<TH1I> ("myname", "mytitle", 10, 0, 10, "myfolder", "xaxis");
+		 * \endcode
+		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "")
+				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
@@ -68,46 +86,110 @@ class Te2eIncludeFunctions
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
 			if (xtitle.Length() != 0)
-				histo->GetXaxis()->SetTitle(xtitle);
+				histo->SetXTitle(xtitle);
+			if (ytitle.Length() != 0)
+				histo->SetYTitle(ytitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}
 		
 		/**
-		 * \brief Function to make one-dimensional histograms with sinosodial binning
+		 * \brief Function to make general one-dimensional histograms with variable bin sizes
+		 * \tparam HistoType has to be extended class of TH1
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins to create 
+		 * \param borders Array with \p nbinsx <tt>+ 1</tt> elements containing the lower boundaries (included) of all bins and the (excluded) upper boundary of the last bin
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
-		 * The range of the histogram is expected to be in degrees
-		 * 
-		 * This has to be implemented inline , because it is a template function.
+		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "")
+				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
+		{
+			TString fullname = MakeName(name, folder);
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			if (histo) 
+				return histo;
+			if (title.Length() != 0) 
+				histo = new HistoType(name, title, nbinsx, borders);
+			else 
+				histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
+			if (xtitle.Length() != 0)
+				histo->SetXTitle(xtitle);
+			if (ytitle.Length() != 0)
+				histo->SetYTitle(ytitle);
+			TGo4Analysis::Instance()->AddHistogram(histo, folder);
+			return histo;
+		}
+		
+		/**
+		 * \brief Function to make one-dimensional histograms with sinusodial binning
+		 * \tparam HistoType has to be extended class of TH1
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins to create 
+		 * \param xlow Lower boundary of first bin in degrees (included)
+		 * \param xup Upper boundary of last bin in degrees (excluded)
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+		 * 
+		 * Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
+		 * 
+		 * This had to be implemented inline, because it is a template function.
+		 */
+		template <class HistoType>
+				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
 			if (histo) 
 				return histo;
 			Double_t borders[nbinsx+1];
-			for (Int_t i=0; i<nbinsx; i++)
-				borders[i] = xlow + TMath::Sin(TMath::DegToRad() * i * (xup - xlow)/nbinsx) * (xup - xlow);
-			borders[nbinsx] = xup;
+			Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
+			Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
+			for (Int_t i=0; i<nbinsx+1; i++)
+				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
 			if (title.Length() != 0) 
 				histo = new HistoType(name, title, nbinsx, borders);
 			else 
-				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
+				histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
 			if (xtitle.Length() != 0)
-				histo->GetXaxis()->SetTitle(xtitle);
+				histo->SetXTitle(xtitle);
+			if (ytitle.Length() != 0)
+				histo->SetYTitle(ytitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}
 		
 		/**
-		 * \brief Function to make general two-dimensional histograms
+		 * \brief Function to make general two-dimensional histograms with equidistant bins
+		 * \tparam HistoType has to be extended class of TH2
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins along \c x axis
+		 * \param xlow Lower boundary of first \c x bin (included)
+		 * \param xup Upper boundary of last \c x bin (excluded)
+		 * \param nbinsy No. of bins along \c y axis
+		 * \param ylow Lower boundary of first \c y bin (included)
+		 * \param yup Upper boundary of last \c y bin (excluded)
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \param ytitle (optional) Title for the Z axis
+		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
-		 * This has to be implemented inline , because it is a template function.
+		 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+		 * 
+		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "")
+				HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
@@ -118,18 +200,29 @@ class Te2eIncludeFunctions
 			else 
 				histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
 			if (xtitle.Length() != 0)
-				histo->GetXaxis()->SetTitle(xtitle);
+				histo->SetXTitle(xtitle);
 			if (ytitle.Length() != 0)
-				histo->GetYaxis()->SetTitle(xtitle);
+				histo->SetYTitle(ytitle);
+			if (ztitle.Length() != 0)
+				histo->SetZTitle(ztitle);
 			TGo4Analysis::Instance()->AddHistogram(histo, folder);
 			return histo;
 		}
 		
 		/**
-		* \brief Function to make parameter
-		* 
-		* This has to be implemented inline , because it is a template function.
-		*/
+		 * \brief Function to make parameter
+		 * \tparam ParameterType has to be extended class of TGo4Parameter
+		 * \param name Internal name of the parameter object in the object browser
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \return Pointer to the desired object. If a parameter object satisfying \p ParameterType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new parameter object is created.
+		 * 
+		 * Example how to create a pointer to a parameter object of class \c TMyParameter using this function:
+		 * \code
+		 * myParameter = MakeParameter<TMyParameter> ("myname", "myfolder");
+		 * \endcode
+		 * 
+		 * This had to be implemented inline, because it is a template function.
+		 */
 		template <class ParameterType> 
 				ParameterType* MakeParameter(TString name, TString folder = "")
 		{

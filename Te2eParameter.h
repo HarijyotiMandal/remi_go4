@@ -27,6 +27,7 @@
 /**
  * \brief Old parameter class. Deprecated
  * \todo To be removed once it is safe
+ * \deprecated Now largely replaced by tailor-made parameter objects
  */
 class Te2eParameter : public TGo4Parameter {
 

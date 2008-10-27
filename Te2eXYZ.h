@@ -6,6 +6,8 @@
 
 /**
  * \brief Simple class to create objects with X, Y and Z properties
+ * 
+ * \note The angle returning functions may not work properly in this class, as this is at the moment no longer developed. Instead Te2ePxyz was designed to especially serve for three-dimensional momentum vectors.
  */
 class Te2eXYZ : public Te2ePoint<Double_t, 3>
 {

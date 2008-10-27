@@ -117,7 +117,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	{
 		sprintf (cdir, "Fdcs/Diss/th_i_%1d", i);
 		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, cdir, i);
-		fTheta_e1_ci[i] = fFunction->MakeH1F (chis, chead, 90, 0, 90, cdir);
+		fTheta_e1_ci[i] = fFunction->MakeSinusodialH1<TH1F> (chis, chead, 500, 0, 90, cdir);
 		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, cdir, i);
 		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, cdir);
 		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, cdir, i);
@@ -138,6 +138,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
 	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
 	
+	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -174,6 +175,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	// Create momentum objects
 	Pr = new Te2ePxyz (kTRUE);
 	
+	cout << "**** Te2eFdcsProc: Created Conditions" << endl;
 }
 //***********************************************************
 Te2eFdcsProc::Te2eFdcsProc() 
@@ -189,12 +191,12 @@ Te2eFdcsProc::~Te2eFdcsProc()
 //-----------------------------------------------------------
 void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt) 
 {
+	Float_t randomhelp = (Float_t)gRandom->Rndm();
 	
 	fInput  = (Te2eAnlEvent*) GetInputEvent();
 	
 	if (fInput->IsValid())
 	{
-	
 		Int_t i,k,l;
 		Float_t t_help;
 		// Electron variables

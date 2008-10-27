@@ -177,7 +177,6 @@ Te2eAnlProc::~Te2eAnlProc()
 
 void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt) 
 {
-
 	fInput  = (Te2eUnpackEvent*) GetInputEvent();
 	
 	if (fInput->IsValid())

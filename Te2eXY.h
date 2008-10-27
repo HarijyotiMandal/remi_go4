@@ -6,6 +6,7 @@
 
 /**
  * \brief Simple class to create objects with X and Y properties
+ * \todo Implement Rotate-function
  */
 class Te2eXY : public Te2ePoint<Double_t, 2>
 {
