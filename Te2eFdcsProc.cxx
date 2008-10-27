@@ -191,7 +191,6 @@ Te2eFdcsProc::~Te2eFdcsProc()
 //-----------------------------------------------------------
 void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt) 
 {
-	Float_t randomhelp = (Float_t)gRandom->Rndm();
 	
 	fInput  = (Te2eAnlEvent*) GetInputEvent();
 	
