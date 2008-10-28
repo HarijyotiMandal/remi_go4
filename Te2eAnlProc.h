@@ -80,6 +80,11 @@ public:
       TH2I             *fXy_r;
 	  TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
       TH1I             *fNewtonI;
+	  
+	  // Histograms after energy sum condition
+		TH2I			*fPxy_con_es;
+		TH1I			*fPz_con_es;
+	  
       TGraph           *fCaligraph;
       //////e2e
       TGraph		*fxGraph1;

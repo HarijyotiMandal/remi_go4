@@ -48,7 +48,39 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	// Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
 
-	// initialise ion spectra boundaries
+	//----------------------//
+	// Initialize constants //
+	//----------------------//
+  
+  // physical constants
+	EMASS = 9.10938215e-31;
+	ECHARGE = 1.602176487e-19;
+	AUP = 1.99285179e-24; // momentum conversion au to SI
+	NANO = 1e-9;
+	MILLI = 1e-3;
+	PI = 3.1415926536;
+	TWOPI = 2. * 3.1415926536;
+	RAD2DEG = 180. / 3.1415926536;
+	AMU = 1.660538782e-27;
+	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
+
+  // constants for Newton algorithm
+	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
+	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
+	n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
+	
+  // constants for old longitudinal momentum calculation
+	pelong_thelp = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
+	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
+	
+  // constant for transversial electron momentum
+	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
+	
+  // constants for ion momentum calculation
+	prtrans_const = fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
+	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
+
+	// boundaries for spectra
 	PR_MAX = 10;
 	PEZ_MIN = -2;
 	PEZ_MAX = 5;
@@ -89,14 +121,17 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	fE_sum_cpsum = 	fFunction->MakeH1I ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies",500,0,250, "Anl/energy");
 	fEn_pz = 		fFunction->MakeH2I ("En_pz", "Energy sum vs. longitudinal momentum e1 and e2",250,1,250,600,-2,4, "Anl/energy");
 	fE_e = 		fFunction->MakeH2I  ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250, "Anl/energy");
-	fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl");
-	fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl");
-	fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl");
-	fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,100,700,250,0,50, "Anl");
-	fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr", 200, -50, 50, 200, -50, 50, "Anl");
-	fXYr_input = fFunction->MakeH2I ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl");
+	fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl/check");
+	fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl/check");
+	fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl/check/check");
+	fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,100,700,250,0,50, "Anl/check");
+	fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr", 200, -50, 50, 200, -50, 50, "Anl/check");
+	fXYr_input = fFunction->MakeH2I ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl/check");
 	
-	fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl");
+	fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl/check");
+	
+	fPxy_con_es = fFunction->MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -PR_MAX, PR_MAX, 100, -PR_MAX, PR_MAX, "Anl/con_es");
+	fPz_con_es = fFunction->MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -PR_MAX, PR_MAX, "Anl/con_es");
 	
 	cout << "**** Te2eAnlProc: Created histograms" << endl;
 
@@ -126,38 +161,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	}
 	else  // got them from autosave file, restore pointers
 		fPicPsum = GetPicture("PicPsum");
-
-  //----------------------//
-  // Initialize constants //
-  //----------------------//
-  
-  // physical constants
-	EMASS = 9.10938215e-31;
-	ECHARGE = 1.602176487e-19;
-	AUP = 1.99285179e-24; // momentum conversion au to SI
-	NANO = 1e-9;
-	MILLI = 1e-3;
-	PI = 3.1415926536;
-	TWOPI = 2. * 3.1415926536;
-	RAD2DEG = 180. / 3.1415926536;
-	AMU = 1.660538782e-27;
-	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
-
-  // constants for Newton algorithm
-	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
-	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
-	n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
-	
-  // constants for old longitudinal momentum calculation
-	pelong_thelp = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
-	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
-	
-  // constant for transversial electron momentum
-	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
-	
-  // constants for ion momentum calculation
-	prtrans_const = fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
-	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
 
 
 }
@@ -351,6 +354,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 			fPxr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_esum
 			fPyr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_esum
 		
+			
+			// Fill some histograms 
+			
 			if(fcon_psum->Test(p_sum))
 			{
 				fE_sum_cpsum->Fill(en_e[0]+en_e[1]);
@@ -362,6 +368,12 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 		
 			fQ_value->Fill(p_sum,pz_r);
 			fE_sum->Fill(en_e[0]+en_e[1]);
+			
+			if (fcon_esum->Test(e_sum))
+			{
+				fPxy_con_es->Fill(px_r, py_r);
+				fPz_con_es->Fill(pz_r);
+			}
 		
 		//----------------------------//
 		// Write data to output event //
