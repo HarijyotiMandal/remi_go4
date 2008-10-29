@@ -48,6 +48,15 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	// Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
 
+	
+	//-----------------------------------------------------------------//
+	// Creation of parameters (check if restored from auto save file): //
+	//-----------------------------------------------------------------//
+
+	fParamome = fFunction->MakeParameter<Te2ePelectronParameter> ("Par momelec", "Anl");
+	fParamomr = fFunction->MakeParameter<Te2ePionParameter> ("Par momrec", "Anl");
+
+	
 	//----------------------//
 	// Initialize constants //
 	//----------------------//
@@ -85,13 +94,6 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	PEZ_MIN = -2;
 	PEZ_MAX = 5;
 	PET_MAX = 2;
-
-  //-----------------------------------------------------------------//
-  // Creation of parameters (check if restored from auto save file): //
-  //-----------------------------------------------------------------//
-
-	fParamome = fFunction->MakeParameter<Te2ePelectronParameter> ("Par momelec", "Anl");
-	fParamomr = fFunction->MakeParameter<Te2ePionParameter> ("Par momrec", "Anl");
 
 
   //-------------------//

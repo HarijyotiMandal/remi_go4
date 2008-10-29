@@ -40,30 +40,35 @@ Te2eUnpackEvent::~Te2eUnpackEvent()
 //-----------------------------------------------------------
 Int_t Te2eUnpackEvent::Init()
 { 
-  Int_t rev=0;
-  //cout << "+++ Init event" << endl;
-  Clear();
-  // is it used by Unpack step as output?
-  if(CheckEventSource("Te2eUnpackProc")){
-    fxe2eEP = (Te2eUnpackProc*)GetEventSource();
-    cout << "**** e2eUnpackEvent init for Unpack step"<< endl;
-  }
-  // or is it used from Analysis step as input
-  else if(CheckEventSource("TGo4FileSource")){
-    fxe2eFS = (TGo4FileSource*)GetEventSource();
-    cout << "**** e2eUnpackEvent init for Analysis step"<< endl;
-  }
-  else          rev=1;
-  return rev;
+	Int_t rev=0;
+	//cout << "+++ Init event" << endl;
+	Clear();
+	// is it used by Unpack step as output?
+	if(CheckEventSource("Te2eUnpackProc"))
+	{
+		fxe2eEP = (Te2eUnpackProc*)GetEventSource();
+		cout << "**** e2eUnpackEvent init for Unpack step"<< endl;
+	}
+	// or is it used from Analysis step as input
+	else if(CheckEventSource("TGo4FileSource"))
+	{
+		fxe2eFS = (TGo4FileSource*)GetEventSource();
+		cout << "**** e2eUnpackEvent init for Analysis step"<< endl;
+	}
+	else          
+		rev=1;
+	return rev;
 }
 //-----------------------------------------------------------
 Int_t Te2eUnpackEvent::Fill()
 { 
-   Int_t rev=0;
-   Clear();
-   if(fxe2eEP)fxe2eEP->e2eUnpack(this);  // user event processing method
-   if(fxe2eFS)fxe2eFS->BuildEvent(this); // method from framework to restore event from file
-   return rev;
+	Int_t rev=0;
+	Clear();
+	if(fxe2eEP)
+		fxe2eEP->e2eUnpack(this);  // user event processing method
+	if(fxe2eFS)
+		fxe2eFS->BuildEvent(this); // method from framework to restore event from file
+	return rev;
 }
 
 //-----------------------------------------------------------
