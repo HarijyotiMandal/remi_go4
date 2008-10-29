@@ -39,6 +39,8 @@ class Te2eIncludeFunctions
 		TH2F* MakeH2F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup,
 											Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "");
 		
+		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
 		TGo4WinCond* MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
 		TGo4PolyCond* MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
@@ -85,11 +87,7 @@ class Te2eIncludeFunctions
 				histo = new HistoType(name, title, nbinsx, xlow, xup);
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
-			if (xtitle.Length() != 0)
-				histo->SetXTitle(xtitle);
-			if (ytitle.Length() != 0)
-				histo->SetYTitle(ytitle);
-			TGo4Analysis::Instance()->AddHistogram(histo, folder);
+			AddHistogram (histo, folder, xtitle, ytitle);
 			return histo;
 		}
 		
@@ -118,11 +116,7 @@ class Te2eIncludeFunctions
 				histo = new HistoType(name, title, nbinsx, borders);
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
-			if (xtitle.Length() != 0)
-				histo->SetXTitle(xtitle);
-			if (ytitle.Length() != 0)
-				histo->SetYTitle(ytitle);
-			TGo4Analysis::Instance()->AddHistogram(histo, folder);
+			AddHistogram (histo, folder, xtitle, ytitle);
 			return histo;
 		}
 		
@@ -159,11 +153,7 @@ class Te2eIncludeFunctions
 				histo = new HistoType(name, title, nbinsx, borders);
 			else 
 				histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
-			if (xtitle.Length() != 0)
-				histo->SetXTitle(xtitle);
-			if (ytitle.Length() != 0)
-				histo->SetYTitle(ytitle);
-			TGo4Analysis::Instance()->AddHistogram(histo, folder);
+			AddHistogram (histo, folder, xtitle, ytitle);
 			return histo;
 		}
 		
@@ -199,13 +189,7 @@ class Te2eIncludeFunctions
 				histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
 			else 
 				histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
-			if (xtitle.Length() != 0)
-				histo->SetXTitle(xtitle);
-			if (ytitle.Length() != 0)
-				histo->SetYTitle(ytitle);
-			if (ztitle.Length() != 0)
-				histo->SetZTitle(ztitle);
-			TGo4Analysis::Instance()->AddHistogram(histo, folder);
+			AddHistogram (histo, folder, xtitle, ytitle, ztitle);
 			return histo;
 		}
 		

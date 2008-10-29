@@ -212,6 +212,23 @@ TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t eleme
 }
 
 /**
+ * \brief Adds a histogram to the object tree and sets axis titles if requested
+ */
+void Te2eIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	if (xtitle.Length() != 0)
+		histo->SetXTitle(xtitle);
+	if (ytitle.Length() != 0)
+		histo->SetYTitle(ytitle);
+	if (ztitle.Length() != 0)
+		histo->SetZTitle(ztitle);
+	if (folder.Length() != 0)
+		TGo4Analysis::Instance()->AddHistogram(histo, folder);
+	else
+		TGo4Analysis::Instance()->AddHistogram(histo);
+}
+
+/**
  * \brief Rotates a 2-dim vector by angle
  * \todo This still has to be implemented in the Te2eXY and Te2eXYZ classes as member functions. On the long rung, can be removed here completely
  */

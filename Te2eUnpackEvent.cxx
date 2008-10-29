@@ -57,6 +57,13 @@ Int_t Te2eUnpackEvent::Init()
 	}
 	else          
 		rev=1;
+	
+	// check for macro file
+	if (fxe2eFS)
+	{
+		cout << "*** Te2eUnpackEvent: Input file is " << fxe2eFS->GetActiveName() << endl;
+	}
+	
 	return rev;
 }
 //-----------------------------------------------------------
