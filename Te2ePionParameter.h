@@ -41,6 +41,8 @@ class Te2ePionParameter : public TGo4Parameter
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
+		Float_t jetX; ///< [mm] x position of the jet
+		Float_t jetPy; ///< [au] Initial momentum of the ions in the jet
 		Float_t xo; ///< [mm] x coordinate where Px=0
 		Float_t yo; ///< [mm] y coordinate where Py=0
 		Float_t to; ///< time where Pz=0

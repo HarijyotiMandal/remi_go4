@@ -137,6 +137,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fScat = fFunction->MakeH1F ("Scat", "Scattering angle", 90, 0, 90, "Fdcs");
 	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
 	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
+	fScatE2 = fFunction->MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs", "Scattering angle", "Energie e2");
 	
 	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
 	
@@ -272,6 +273,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 				fScat->Fill(phi_scat,nf);
 				fEn_e[0]->Fill(en_e[0],nf);
 				fEn_e[1]->Fill(en_e[1],nf);
+				fScatE2->Fill(phi_scat, en_e[1], fParafdcs->scale);
 				fPzr_overl->Fill(Pz_e[1],Pr_e[1],nf);
 				
 			// Cuts through Pzr plot

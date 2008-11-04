@@ -43,6 +43,7 @@ class Te2ePelectronParameter : public TGo4Parameter
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
 		Float_t scaleT; ///< scaling factor for time
+		Float_t deltaT; ///< [ns] allows for finetuning of the electron time of flight coordinate
 		Float_t cutradius; ///< [mm] below this radius all electrons will be cut
 		Float_t U; ///< [V] acceleration voltage
 		Float_t ACCEL; ///< [m] acceleration length

@@ -41,6 +41,7 @@ void Te2ePelectronParameter::Init ()
 	scalePy=1;
 	scalePz=1;
 	scaleT=1;
+	deltaT = 0;
 	cutradius=5;
 	U=20;
 	ACCEL=.11;
@@ -66,6 +67,7 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scalePy="<<scalePy<< endl;
   cout << " scalePz="<<scalePz<<endl;
   cout << " scaleT="<<scaleT<<endl;
+  cout << " deltaT="<<deltaT<<endl;
   cout << " cutradius="<<cutradius<<endl;
   cout << " U="<<U<<endl;
   cout << " ACCEL="<<ACCEL<<endl;
@@ -88,8 +90,9 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
       scalePx=from->scalePx;
       scalePy=from->scalePy;
       scalePz=from->scalePz;
-      scaleT=from->scaleT;
-      cutradius=from->cutradius;
+	  scaleT=from->scaleT;
+	  deltaT=from->deltaT;
+	  cutradius=from->cutradius;
       cyclotron=from->cyclotron;
       U=from->U;
       ACCEL=from->ACCEL;

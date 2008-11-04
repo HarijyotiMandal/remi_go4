@@ -247,7 +247,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 				if (fParamome->useNewton)
 				{
 					// use Newton method to get electron momentum
-					n_te = te[i] * fParamome->scaleT;
+					n_te = (te[i]-fParamome->deltaT) * fParamome->scaleT;
 					n_epsilon = n_te * fParamome->NewtonEpsilon; // threshold value at which the equation should be fulfilled
 					pz_e[i] = fParamome->NewtonPo; // set momentum to start value;
 					n_arg = pz_e[i]*pz_e[i] + n_twomqu;

@@ -43,6 +43,7 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		TH1F             *fFdcs_ion[15][15];
 		TH1F             *fPerp_ion[15][15];
 		TH2F             *fKarte;
+		TH2F			 *fScatE2;
 		TH2F             *fPxy_estreu;
 		TH1F             *fPhi_k;
 		TH2F             *fPzr_estreu;
@@ -84,6 +85,7 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		vector<TH1F*>	fEn_e1_ci; ///< Energy distribution of first electron depending on ion angle conditions
 		vector<TH1F*>	fEn_e2_ci; ///< Energy distribution of second electron depending on ion angle conditions
 	
+		TH1F *fSinustest;
 	
 	
 	ClassDef(Te2eFdcsProc,1);   
