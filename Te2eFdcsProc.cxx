@@ -117,7 +117,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	{
 		sprintf (cdir, "Fdcs/Diss/th_i_%1d", i);
 		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, cdir, i);
-		fTheta_e1_ci[i] = fFunction->MakeSinusodialH1<TH1F> (chis, chead, 500, 0, 90, cdir);
+		fTheta_e1_ci[i] = fFunction->MakeH1<TH1F> (chis, chead, 500, 0, 90, cdir);
 		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, cdir, i);
 		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, cdir);
 		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, cdir, i);
