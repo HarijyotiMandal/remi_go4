@@ -17,6 +17,8 @@
 
 #include "Riostream.h"
 
+#include "ConfigFile.h"
+
 #include "TH1.h"
 #include "TH2.h"
 #include "TGraph.h"
@@ -47,9 +49,19 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Text_t chead[64];
 	Text_t cdir[16];
 	
+	// Initialise constants from Config file
+	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
+	if (FdcsConfig)
+	{
+		angles = FdcsConfig->read<Int_t> ("fdcs_num_scattering_angles");
+		energies = FdcsConfig->read<Int_t> ("fdcs_num_energies_e2");
+	}
+	else 
+	{
 	// number of angles and energies to go through. Without modification of the header file values up to 15 can be chosen
-	angles=5;
-	energies=9;
+		angles=3;
+		energies=9;
+	}
 	
 	// number of ion angles to go through
 	ion_angles = 3;
