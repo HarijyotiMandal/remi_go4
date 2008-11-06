@@ -12,14 +12,14 @@
 #ifndef TE2EFDCSORIENT_H
 #define TE2EFDCSORIENT_H
 
-#include "TH1.h"
+#include <vector>
 
 #include "Te2eIncludeFunctions.h"
 #include "ConfigFile.h"
 
 
 /**
- * Handles special Fdcs spectra for the oriented molecule case
+ * \brief Handles special Fdcs spectra for the oriented molecule case
  * 
  */
 class Te2eFdcsOrient : protected Te2eIncludeFunctions
@@ -28,16 +28,26 @@ class Te2eFdcsOrient : protected Te2eIncludeFunctions
 	public:
 
 		Te2eFdcsOrient();
-		Te2eFdcsOrient(ConfigFile FdcsConf);
+		Te2eFdcsOrient(ConfigFile *FdcsConf);
 		~Te2eFdcsOrient();
 		
 	protected:
 		void Init();
 		
+		TGo4CondArray *fconar_theta_m; ///< Condition Array for molecular axis polar angle
+		TGo4CondArray *fconar_phi_m; ///< Condition Array for molecular axis azimuthal angle
+		TGo4CondArray *fconar_scat; ///< Condition Array for scattering angle
+		TGo4CondArray *fconar_en_e2; ///< Condition Array for second electron energy
 		
+		TH1F *fPhi; ///< Azimuthal angle of molecular axis
 		
-		Int_t mNumThetaI; ///< No. of ion polar angle conditions
-		Int_t mNumPhiI; ///< No. of ion azimuthal angle conditions
+		TH1F *fThetaM_pav; ///< Polar angle of molecular axis for averaged phi_M
+		vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
+		vector<TH1F*>	fEnE1_pav; ///< Energy distribution of first electron for averaged phi_M and varied theta_M
+		vector<TH1F*>	fEnE2_pav; ///< Energy distribution of second electron for averaged phi_M and varied theta_M
+
+		Int_t mNumThetaM; ///< No. of molecular axis polar angle conditions
+		Int_t mNumPhiM; ///< No. of molecular axis azimuthal angle conditions
 		Int_t mNumScat; ///< No. of scattering angle conditions
 		Int_t mNumEn2; ///< No. of second electron energy conditions
 

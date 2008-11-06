@@ -51,6 +51,9 @@
 
 using std::string;
 
+/**
+ * \brief Access to simple ASCII configuration files
+ */
 class ConfigFile {
 // Data
 protected:
