@@ -21,7 +21,7 @@ Te2eFdcsOrient::Te2eFdcsOrient(ConfigFile *FdcsConfig)
 	mNumScat = FdcsConfig->read<Int_t> ("orient_num_scattering_angles");
 	mNumThetaM = FdcsConfig->read<Int_t> ("orient_num_theta_mol");
 	mNumPhiM = FdcsConfig->read<Int_t> ("orient_num_phi_mol");
-	Init();
+	Init(FdcsConfig);
 }
 
 /**
@@ -34,7 +34,7 @@ Te2eFdcsOrient::~Te2eFdcsOrient()
 /**
  * \brief Initialise member objects
  */
-void Te2eFdcsOrient::Init ()
+void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 {
 /*	TString
 	
