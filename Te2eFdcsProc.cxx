@@ -34,6 +34,7 @@
 #include "Te2eFdcsParameter.h"
 #include "Te2eParameter.h"
 #include "Te2ePxyz.h"
+#include "Te2eFdcsOrient.h"
 
 #include "math.h"
 #include "UserFunction.h"
@@ -51,21 +52,10 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 	// Initialise constants from Config file
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
-	if (FdcsConfig)
-	{
-		angles = FdcsConfig->read<Int_t> ("fdcs_num_scattering_angles");
-		energies = FdcsConfig->read<Int_t> ("fdcs_num_energies_e2");
-	}
-	else 
-	{
-	// number of angles and energies to go through. Without modification of the header file values up to 15 can be chosen
-		angles=3;
-		energies=9;
-	}
-	
-	// number of ion angles to go through
-	ion_angles = 3;
-	
+	angles = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
+	energies = FdcsConfig->read ("fdcs_num_energies_e2", 9);
+	mNumElec = FdcsConfig->read ("num_electrons", 2);
+
 	cout << "**** Te2eFdcsProc: Create" << endl;
 	
 	// Creation of pointer to UserFunctions
@@ -121,35 +111,19 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		fPzr_cut[i] = fFunction->MakeH1F (chis, chead, 300, -1.5, 1.5, cdir);
 	}
 		
-	// histograms related to the angle of the ion
-	fTheta_e1_ci = vector<TH1F*> (ion_angles);
-	fEn_e1_ci = vector<TH1F*> (ion_angles);
-	fEn_e2_ci = vector<TH1F*> (ion_angles);
-	for (i=0; i<ion_angles; i++)
-	{
-		sprintf (cdir, "Fdcs/Diss/th_i_%1d", i);
-		sprintf (chis, "Theta_e1_ci_%1d", i); sprintf (chead, cdir, i);
-		fTheta_e1_ci[i] = fFunction->MakeH1<TH1F> (chis, chead, 500, 0, 90, cdir);
-		sprintf (chis, "En_e1_ci_%1d", i); sprintf (chead, cdir, i);
-		fEn_e1_ci[i] = fFunction->MakeH1F (chis, chead, 100, 100, 200, cdir);
-		sprintf (chis, "En_e2_ci_%1d", i); sprintf (chead, cdir, i);
-		fEn_e2_ci[i] = fFunction->MakeH1F (chis, chead, 100, 0, 50, cdir);
-	}
-	fTheta_i = fFunction->MakeSinusodialH1<TH1F> ("Theta_i", "Polar angle of the ion", 20, 0, 90, "Fdcs/Diss");
-		
 	// other histograms
-	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs");
-	fPxy_estreu = fFunction->MakeH2F ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs");
-	fPhi_k   = fFunction->MakeH1F ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs");
-	fPzr_estreu = fFunction->MakeH2F ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs");
-	fPzr_overl = fFunction->MakeH2F ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
-	fPzr_en = fFunction->MakeH2F ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs");
-	fDx_dt = fFunction->MakeH2F ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs");
-	fKk = fFunction->MakeH1F ("Kk","|q|",100,0,2, "Fdcs");
-	fScat = fFunction->MakeH1F ("Scat", "Scattering angle", 90, 0, 90, "Fdcs");
-	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs");
-	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs");
-	fScatE2 = fFunction->MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs", "Scattering angle", "Energie e2");
+	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs/other");
+	fPxy_estreu = fFunction->MakeH2F ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs/other");
+	fPhi_k   = fFunction->MakeH1F ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs/other");
+	fPzr_estreu = fFunction->MakeH2F ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs/other");
+	fPzr_overl = fFunction->MakeH2F ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
+	fPzr_en = fFunction->MakeH2F ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
+	fDx_dt = fFunction->MakeH2F ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs/other");
+	fKk = fFunction->MakeH1F ("Kk","|q|",100,0,2, "Fdcs/other");
+	fScat = fFunction->MakeH1F ("Scat", "Scattering angle", 90, 0, 90, "Fdcs/other");
+	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs/other");
+	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs/other");
+	fScatE2 = fFunction->MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs/other", "Scattering angle", "Energie e2");
 	
 	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
 	
@@ -180,13 +154,14 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
 	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 	
-	// Condition array for ion polar angle
-	Double_t ilowvalues[3] = {0, 35, 70};
-	Double_t ihighvalues[3] = {20, 55, 90};
-	fConar_th_i = fFunction->MakeWinCondArray("c_th_i", ion_angles, ilowvalues, ihighvalues, "Theta_i", "Fdcs");
-	
 	// Create momentum objects
 	Pr = new Te2ePxyz (kTRUE);
+	Pe = vector<Te2ePxyz*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+		Pe[i] = new Te2ePxyz (kTRUE);
+	
+	// Initialise Object for oriented molecules
+	fOriented = new Te2eFdcsOrient (FdcsConfig);
 	
 	cout << "**** Te2eFdcsProc: Created Conditions" << endl;
 }
@@ -237,7 +212,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		Px_r=fInput->fiPxr;  
 		Py_r=fInput->fiPyr;  
 		Pz_r=fInput->fiPzr;  
-		Pr->SetXYZ (Px_r, Py_r, Pz_r);
+		
 	
 		nf=fParafdcs->scale;             ///////////Normalize factor
 		if(nf<0)nf=1.00;
@@ -249,7 +224,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		if(flag_pe[0] && flag_pe[1] && flag_pr)   // only take tripple-coincidences
 		{	
 		
-		
+		/** \todo Use the new Te2ePxyz class for the momentum transfer calulcation, angle determination and rotation */
 			kx = -Px_e[0];
 			ky = -Py_e[0];
 			kr=sqrt(pow(kx,2)+pow(ky,2));
@@ -266,11 +241,12 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		// determine Angle of the scattering-plane
 			phi_k = fFunction->AzimuthalAngle(kx,ky,0,0)*180/3.14;
 	
-	
 		// Rotate all momentum-vectors in the scattering-plane-system
 			fFunction->RotateXY(0,0,-phi_k,Px_e[0],Py_e[0]);		
 			fFunction->RotateXY(0,0,-phi_k,Px_e[1],Py_e[1]);		
+			fFunction->RotateXY(0,0,-phi_k,Px_r,Py_r);
 	
+			
 		// and only when there no other measurement...
 			if ( ( (fParafdcs->polycon[0]==0) || ( (fParafdcs->polycon[0]>0) && ((fconar_polycut->At(0))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[0]<0) && (!(fconar_polycut->At(0))->Test(Pz_e[1],Pr_e[1])) ) ) 
 				&& ( (fParafdcs->polycon[1]==0) || ( (fParafdcs->polycon[1]>0) && ((fconar_polycut->At(1))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[1]<0) && (!(fconar_polycut->At(1))->Test(Pz_e[1],Pr_e[1])) ) ) 
@@ -278,6 +254,15 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pz_e[1],Pr_e[1])) ) ) )
 			{	
 				
+			
+			// fill momentum objects 
+				Pr->SetXYZ (Px_r, Py_r, Pz_r);
+				Pe[0]->SetXYZ (Px_e[0], Py_e[0], Pz_e[0]);
+				Pe[1]->SetXYZ (Px_e[1], Py_e[1], Pz_e[1]);
+				
+			// Run analysis for oriented molecule
+				fOriented->AnalyseEvent(Pr, Pe[0], Pe[1]);
+			
 			// Fill some histograms
 				fKarte->Fill(kk,en_e[1],nf);
 				fPhi_k->Fill(fabs(phi_k),nf);
@@ -299,7 +284,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 					t_help = 0.001;
 				if((fabs(Py_e[1] / t_help) < 0.17))
 					fPzr_estreu->Fill(Pz_e[1],Px_e[1],nf);
-			
+			/*
 			// Dissociation/Ion related spectra
 				fTheta_i->Fill(Pr->ThetaSym(), fParafdcs->scale);
 				for (i=0; i<ion_angles; i++) // go through ion angle conditions
@@ -308,7 +293,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 						fTheta_e1_ci[i]->Fill(phi_scat, fParafdcs->scale);
 						fEn_e1_ci[i]->Fill(en_e[0], fParafdcs->scale);
 						fEn_e2_ci[i]->Fill(en_e[1], fParafdcs->scale);
-					}
+					}*/
 				
 				for(k=0;k<angles;k++)   //go through for all scattering angles
 					for(l=0;(l<energies);l++)  //go through for all energies

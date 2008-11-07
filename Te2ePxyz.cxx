@@ -105,6 +105,15 @@ void Te2ePxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 }
 
 /**
+ * \brief Rotate around x axis
+ */
+void Te2ePxyz::RotateX(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	
+}
+
+/**
  * \brief Returns azimuthal angle
  */
 Double_t Te2ePxyz::Phi () const
@@ -146,12 +155,22 @@ Double_t Te2ePxyz::Rho () const
 } 
 
 /**
- * \brief Returns energy of the particle
- * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle other to a electron/positron
+ * \brief Returns energy of the particle in eV
+ * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle other than electron/positron
  */
 Double_t Te2ePxyz::Energy(Double_t mass) const
 {
 	return (mEnergy/mass);
+}
+
+/**
+ * \brief Returns the modulus of the angle (in degrees) to the xz-plane (scattering plane)
+ */
+Double_t Te2ePxyz::OutOfScatPlane() const
+{
+	Double_t help = TMath::Sqrt(mData[0]*mData[0] + mData[2]*mData[2]); // sqrt (x^2 + z^2)
+	help = TMath::ATan ( mData[1]/help) * TMath::RadToDeg(); // atan (y/help)
+	return TMath::Abs (help);
 }
 
 /**
@@ -179,8 +198,8 @@ void Te2ePxyz::Calculate()
 		mTheta2Pi = 360 - mTheta;
 	else
 		mTheta2Pi = mTheta;
-	// calculate Energy
-	mEnergy = Length2() / 2; 
+	// calculate Energy (in eV)
+	mEnergy = Length2() * 13.6; 
 }
 
 

@@ -31,16 +31,17 @@ class Te2ePxyz : public Te2ePoint<Double_t, 3>
 		void SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalue);
 		void SetPhiThetaR (Double_t phivalue, Double_t thetavalue, Double_t rvalue);
 		
+		void RotateX (Double_t angle);
+		void RotateY (Double_t angle);
+		void RotateZ (Double_t angle);
+		
 		Double_t Phi () const;
 		Double_t Theta () const;
 		Double_t Theta2Pi () const;
 		Double_t ThetaSym () const;
 		Double_t Rho () const;
 		Double_t Energy (Double_t mass = 1) const;
-		
-		void SetPhi () const;
-		void SetTheta () const;
-		void SetRho () const;
+		Double_t OutOfScatPlane () const;
 		
 	private :
 		void Calculate ();

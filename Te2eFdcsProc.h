@@ -20,6 +20,7 @@
 
 #include "UserFunction.h"
 #include "Te2ePxyz.h"
+#include "Te2eFdcsOrient.h"
 #include <vector>
 
 class Te2eAnlEvent;
@@ -69,21 +70,16 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		TGo4CondArray    *fconar_polycut;
 		TGo4CondArray    *fconar_pr_e2;
 	
-		Int_t	angles, energies;
+		Int_t	angles, energies, mNumElec;
 		
 		Te2eFdcsParameter *fParafdcs;
 	
 		UserFunction *fFunction;
 		
-		Te2ePxyz *Pr; ///< Contains ion momenta
+		Te2eFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
 		
-		// Members related with dissociation and recoil-ion dependent electron spectra
-		TH1F			*fTheta_i; ///< Polar angle of recoil ion in molecular frame
-		TGo4CondArray	*fConar_th_i; ///< Window Condition array to select different ion angles
-		Int_t			ion_angles; ///< No. of ion angles selected by fConar_th_i
-		vector<TH1F*>	fTheta_e1_ci; ///< Angular distribution of first electron depending on ion angle conditions
-		vector<TH1F*>	fEn_e1_ci; ///< Energy distribution of first electron depending on ion angle conditions
-		vector<TH1F*>	fEn_e2_ci; ///< Energy distribution of second electron depending on ion angle conditions
+		Te2ePxyz *Pr; ///< Contains ion momenta
+		vector <Te2ePxyz*> Pe; ///< Contains electron momenta
 	
 	
 	ClassDef(Te2eFdcsProc,1);   
