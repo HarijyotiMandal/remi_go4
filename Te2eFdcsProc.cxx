@@ -52,9 +52,10 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 	// Initialise constants from Config file
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
-	angles = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
-	energies = FdcsConfig->read ("fdcs_num_energies_e2", 9);
+	mNumScat = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
+	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
+	bool useOriented = FdcsConfig->read ("use_orient", false);
 
 	cout << "**** Te2eFdcsProc: Create" << endl;
 	
@@ -63,44 +64,35 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 	////// Creation of parameters (check if restored from auto save file):
 	
-	fParafdcs = fFunction->MakeParameter<Te2eFdcsParameter> ("Par fdcs", "Fdcs");
+	fParafdcs = MakeParameter<Te2eFdcsParameter> ("Par fdcs", "Fdcs");
 	
 	//------------------------//
 	// Creation of Histograms //
 	//------------------------//
 		
-	for(i = 0; i<angles; i++)
+	for(i = 0; i<mNumScat; i++)
 	{
-		for(j =0;j<energies;j++)
+		for(j =0;j<mNumEnE2;j++)
 		{
 			sprintf(cdir,"Fdcs/CS/%1d/%1d",i,j);
 
 			sprintf(chis,"Fdcs%1d%1d",i,j); sprintf(chead,"FDCS streu %1d en2 %1d",i,j);
-			fFdcs[i][j] = fFunction->MakeH1F (chis,chead,36,0,360, cdir);
+			fFdcs[i][j] = MakeH1<TH1F> (chis,chead,36,0,360, cdir);
 	
 			sprintf(chis,"Perp%1d%1d",i,j); sprintf(chead,"Perpendicular streu %1d en2 %1d",i,j);
-			fPerp[i][j] = fFunction->MakeH1F (chis,chead,36,0,360, cdir);
+			fPerp[i][j] = MakeH1<TH1F> (chis,chead,36,0,360, cdir);
 	
 			sprintf(chis,"3dplot%1d%1d",i,j); sprintf(chead,"3d - Polarplot streu %1d en2 %1d",i,j);
-			f3dplot[i][j] = fFunction->MakeH2F (chis,chead,19,0,190,37,0,370, cdir);
-	
-			sprintf(chis,"Fdcs_ion%1d%1d",i,j); sprintf(chead,"FDCS_ion streu %1d en2 %1d",i,j);
-			fFdcs_ion[i][j] = fFunction->MakeH1F (chis,chead,36,0,360, cdir);
-	
-			sprintf(chis,"Perp_ion%1d%1d",i,j); sprintf(chead,"Perpendicular_ion streu %1d en2 %1d",i,j);
-			fPerp_ion[i][j] = fFunction->MakeH1F (chis,chead,36,0,360, cdir);
-	
-			sprintf(chis,"3dplot_ion%1d%1d",i,j); sprintf(chead,"3d - Polarplot_ion streu %1d en2 %1d",i,j);
-			f3dplot_ion[i][j] = fFunction->MakeH2F (chis,chead,19,0,190,37,0,370, cdir);
+			f3dplot[i][j] = MakeH2<TH2F> (chis,chead,19,0,190,37,0,370, cdir);
 	
 			sprintf(chis,"Qmag%1d%1d",i,j); sprintf(chead,"q - Magnitude streu %1d en2 %1d",i,j);
-			fQmag[i][j] = fFunction->MakeH1F (chis,chead,100,0,2, cdir);
+			fQmag[i][j] = MakeH1<TH1F> (chis,chead,100,0,2, cdir);
 	
 			sprintf(chis,"Qtheta%1d%1d",i,j); sprintf(chead,"q - Angle streu %1d en2 %1d",i,j);
-			fQtheta[i][j] = fFunction->MakeH1F (chis,chead,90,0,90, cdir);
+			fQtheta[i][j] = MakeH1<TH1F> (chis,chead,90,0,90, cdir);
 	
 			sprintf(chis,"Pxy_recoil%1d%1d",i,j); sprintf(chead,"Transverse recoil momenta streu %1d en2 %1d",i,j);
-			fPxy_recoil[i][j] = fFunction->MakeH2F (chis,chead,125,-2.49,2.50,125,-2.49,2.50, cdir);
+			fPxy_recoil[i][j] = MakeH2<TH2F> (chis,chead,125,-2.49,2.50,125,-2.49,2.50, cdir);
 		}
 	}
 		
@@ -108,22 +100,22 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	for (i=0;i<5;i++)
 	{
 		sprintf (chis, "Pzr_cut%1d", i); sprintf(chead, "Horizontal cut %1d from Pzr_overlayed", i);
-		fPzr_cut[i] = fFunction->MakeH1F (chis, chead, 300, -1.5, 1.5, cdir);
+		fPzr_cut[i] = MakeH1<TH1F> (chis, chead, 300, -1.5, 1.5, cdir);
 	}
 		
 	// other histograms
-	fKarte   = fFunction->MakeH2F ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs/other");
-	fPxy_estreu = fFunction->MakeH2F ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs/other");
-	fPhi_k   = fFunction->MakeH1F ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs/other");
-	fPzr_estreu = fFunction->MakeH2F ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs/other");
-	fPzr_overl = fFunction->MakeH2F ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
-	fPzr_en = fFunction->MakeH2F ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
-	fDx_dt = fFunction->MakeH2F ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs/other");
-	fKk = fFunction->MakeH1F ("Kk","|q|",100,0,2, "Fdcs/other");
-	fScat = fFunction->MakeH1F ("Scat", "Scattering angle", 90, 0, 90, "Fdcs/other");
-	fEn_e[0] = fFunction->MakeH1F ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs/other");
-	fEn_e[1] = fFunction->MakeH1F ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs/other");
-	fScatE2 = fFunction->MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs/other", "Scattering angle", "Energie e2");
+	fKarte   = MakeH2<TH2F> ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs/other");
+	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs/other");
+	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs/other");
+	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs/other");
+	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
+	fPzr_en = MakeH2<TH2F> ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
+	fDx_dt = MakeH2<TH2F> ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs/other");
+	fKk = MakeH1<TH1F> ("Kk","|q|",100,0,2, "Fdcs/other");
+	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", 90, 0, 90, "Fdcs/other");
+	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs/other");
+	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs/other");
+	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs/other", "Scattering angle", "Energie e2");
 	
 	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
 	
@@ -133,26 +125,26 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 	// Condition array for second electron energy
 	Double_t en2values[10]={0., 1.5, 2.5, 3.5, 5., 7., 9.5, 12.5, 16., 20.}; // array of boundary values for condition array. Note that the array has to have one element more than there are conditions in the array
-	fconar_en_e2 = fFunction->MakeIncWinCondArray("c_en_e2", energies, en2values, "En_e2", "Fdcs");
+	fconar_en_e2 = MakeIncWinCondArray("c_en_e2", mNumEnE2, en2values, "En_e2", "Fdcs");
 	
 	// Condition array for momentum transfer
 	Double_t kkvalues[6]={.2, .55, .85, 1.15, 1.5, 1.75}; 
-	fconar_kk = fFunction->MakeIncWinCondArray("c_kk", 5, kkvalues, "Kk", "Fdcs");
+	fconar_kk = MakeIncWinCondArray("c_kk", 5, kkvalues, "Kk", "Fdcs");
 	
 	// Condition array for scattering agle
 	Double_t scatvalues[6]={5., 7., 10., 14., 19., 26.}; 
-	fconar_th_e1 = fFunction->MakeIncWinCondArray("c_th_e1", angles, scatvalues, "Scat", "Fdcs");
+	fconar_th_e1 = MakeIncWinCondArray("c_th_e1", mNumScat, scatvalues, "Scat", "Fdcs");
 			
 	// Condition array for transversal electron momentum
 	Double_t lowvalues[5]={.3, .5, .7, .9, 1.1};
 	Double_t highvalues[5]={.35, .55, .75, .95, 1.15};
-	fconar_pr_e2 = fFunction->MakeWinCondArray("c_pr_e2", 5, lowvalues, highvalues, "", "Fdcs");
+	fconar_pr_e2 = MakeWinCondArray("c_pr_e2", 5, lowvalues, highvalues, "", "Fdcs");
 			
 	// Poly condition array for overlaying of measurements
 	Double_t xvalues[5]={-2,-2,4,4,-2};
 	Double_t yvalues[5]={0,3,3,0,0};
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
-	fconar_polycut = fFunction->MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
+	fconar_polycut = MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 	
 	// Create momentum objects
 	Pr = new Te2ePxyz (kTRUE);
@@ -161,7 +153,8 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		Pe[i] = new Te2ePxyz (kTRUE);
 	
 	// Initialise Object for oriented molecules
-	fOriented = new Te2eFdcsOrient (FdcsConfig);
+	if (useOriented)
+		fOriented = new Te2eFdcsOrient (FdcsConfig);
 	
 	cout << "**** Te2eFdcsProc: Created Conditions" << endl;
 }
@@ -261,7 +254,8 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 				Pe[1]->SetXYZ (Px_e[1], Py_e[1], Pz_e[1]);
 				
 			// Run analysis for oriented molecule
-				fOriented->AnalyseEvent(Pr, Pe[0], Pe[1]);
+				if (fOriented)
+					fOriented->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
 			
 			// Fill some histograms
 				fKarte->Fill(kk,en_e[1],nf);
@@ -284,19 +278,9 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 					t_help = 0.001;
 				if((fabs(Py_e[1] / t_help) < 0.17))
 					fPzr_estreu->Fill(Pz_e[1],Px_e[1],nf);
-			/*
-			// Dissociation/Ion related spectra
-				fTheta_i->Fill(Pr->ThetaSym(), fParafdcs->scale);
-				for (i=0; i<ion_angles; i++) // go through ion angle conditions
-					if ( (fConar_th_i->At(i))->Test(Pr->ThetaSym()) )
-					{
-						fTheta_e1_ci[i]->Fill(phi_scat, fParafdcs->scale);
-						fEn_e1_ci[i]->Fill(en_e[0], fParafdcs->scale);
-						fEn_e2_ci[i]->Fill(en_e[1], fParafdcs->scale);
-					}*/
 				
-				for(k=0;k<angles;k++)   //go through for all scattering angles
-					for(l=0;(l<energies);l++)  //go through for all energies
+				for(k=0;k<mNumScat;k++)   // go through for all scattering angles
+					for(l=0;(l<mNumEnE2);l++)  // go through for all energies
 						if((fconar_th_e1->At(k))->Test(phi_scat) && (fconar_en_e2->At(l))->Test(en_e[1]))
 						{
 							fPxy_recoil[k][l]->Fill(Px_r,Py_r);
@@ -342,7 +326,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 									else 
 										t_help=Pr_e[1];
 									theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],t_help,0,0)*180/3.14;
-								// transform angles
+								// transform mNumScat
 									phi_polar=i-90;
 									if (theta_e[1] >180)
 									{
@@ -362,67 +346,6 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 							//Rotate back to initial position
 							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);	
 		
-		
-					//////////////////////////////////////////////////////////////////////
-					//                      cross sections from recoil momentum         //
-					//////////////////////////////////////////////////////////////////////
-						
-							// coplanar +/- 10 degrees	
-							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-							if (t_help == 0) 
-								t_help = 0.001;
-							if(fabs(Py_e[1] / t_help) < 0.17)
-							{
-								// different representation...   	theta_e[1] = atan(Px_e[1]/Pz_e[1])*180/3.14+180;
-								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-								fFdcs_ion[k][l]->Fill(theta_e[1],nf);		
-							}			
-						// FDCS in perp plane
-							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);		
-							// coplanar +/- 10 degrees	
-							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-							if (t_help == 0) 
-								t_help = 0.001;
-							if(fabs(Py_e[1] / t_help) < 0.17)
-							{
-								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-								fPerp_ion[k][l]->Fill(theta_e[1],nf);		
-							}			
-		
-				
-							
-					// FDCS in 3-d polar-plot
-						//Schulzsche Methode
-							for(i=0;i<180;i=i+10)
-							{
-								t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-								if (t_help == 0) 
-									t_help = 0.001;
-								if(fabs(Py_e[1] / t_help) < 0.17)
-								{
-									if(Px_e[1]<0) 
-										t_help=-Pr_e[1];
-									else 
-										t_help=Pr_e[1];
-									theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],t_help,0,0)*180/3.14;
-									// transform angles
-									phi_polar=i-90;
-									if (theta_e[1] >180)
-									{
-										theta_polar = 360-theta_e[1];
-										phi_polar=phi_polar+180;
-									}
-									else 
-									{
-										theta_polar=theta_e[1];
-										if (phi_polar<0) phi_polar=360+phi_polar;
-									}
-									f3dplot_ion[k][l]->Fill(theta_polar,phi_polar,nf);
-								}
-								fFunction->RotateXY(0,0,10,Px_e[1],Py_e[1]);		
-							}//for(i=0;i<180;i=i+10)
-							//Rotate back to initial position
-							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);	
 						}//if in c_kk an in c_en_e2
 			
 			}//if(fcon_polycut->Test(Pz_e[1],Pr_e[1]))

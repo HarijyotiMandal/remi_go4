@@ -16,6 +16,8 @@
 
 #include "Te2eIncludeFunctions.h"
 #include "Te2ePxyz.h"
+#include "Te2eFdcsParameter.h"
+
 #include "ConfigFile.h"
 
 
@@ -32,7 +34,7 @@ class Te2eFdcsOrient : protected Te2eIncludeFunctions
 		Te2eFdcsOrient(ConfigFile *FdcsConf);
 		~Te2eFdcsOrient();
 		
-		void AnalyseEvent(Te2ePxyz *Pr, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Double_t Scale=1);
+		void AnalyseEvent(Te2ePxyz *Pr, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Te2eFdcsParameter *ParaFdcs);
 		
 	protected:
 		void Init(ConfigFile *FdcsConfig = 0);
@@ -56,7 +58,6 @@ class Te2eFdcsOrient : protected Te2eIncludeFunctions
 		Int_t mNumPhiM;	///< No. of molecular axis azimuthal angle conditions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
-		Double_t mOutOfScatPlane; ///< Maximum angle out of scattering plane
 
 	ClassDef(Te2eFdcsOrient, 1);
 };

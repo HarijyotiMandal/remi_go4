@@ -1,5 +1,8 @@
 #include "Te2eFdcsOrient.h"
+
 #include "Te2ePxyz.h"
+#include "Te2eFdcsParameter.h"
+
 #include "TString.h"
 
 /** 
@@ -39,8 +42,6 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 	mNumScat = FdcsConfig->read ("orient_num_scattering_angles", 1);
 	mNumThetaM = FdcsConfig->read ("orient_num_theta_mol", 1);
 	mNumPhiM = FdcsConfig->read ("orient_num_phi_mol", 1);
-	
-	mOutOfScatPlane = FdcsConfig->read ("orient_fdcs_out_of_scattering_plane", 10.);
 	
 	//-----------------------------------//
 	// Load constants for initialisation //
@@ -125,6 +126,9 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 			}
 		}
 	}
+	
+	cout << "**** Te2eFdcsOrient: Created Histograms" << endl;
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -149,6 +153,7 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
 
+	cout << "**** Te2eFdcsOrient: Created conditions" << endl;
 }
 
 /**
@@ -158,29 +163,29 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
  * \param Pe2 Second electron momentum vector
  * \param Scale scaling factor
  */
-void Te2eFdcsOrient::AnalyseEvent(Te2ePxyz *Mol, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Double_t Scale)
+void Te2eFdcsOrient::AnalyseEvent(Te2ePxyz *Mol, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Te2eFdcsParameter *ParaFdcs)
 {
 	Long_t i, j, k, l; 
 	
 	// fill general spectra
-	fPhiM->Fill(Mol->Phi(), Scale);
-	fThetaM_pav->Fill(Mol->ThetaSym(), Scale);
+	fPhiM->Fill(Mol->Phi(), ParaFdcs->scale);
+	fThetaM_pav->Fill(Mol->ThetaSym(), ParaFdcs->scale);
 	
 	// Producing phiM-averaged spectra
 	for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
 		if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
 		{
-			fEnE1_pav[i]->Fill(Pe1->Energy(), Scale);
-			fEnE2_pav[i]->Fill(Pe2->Energy(), Scale);
-			fThetaE1_pav[i]->Fill(Pe1->Theta(), Scale);
+			fEnE1_pav[i]->Fill(Pe1->Energy(), ParaFdcs->scale);
+			fEnE2_pav[i]->Fill(Pe2->Energy(), ParaFdcs->scale);
+			fThetaE1_pav[i]->Fill(Pe1->Theta(), ParaFdcs->scale);
 			
 			for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 				for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 					if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 					{
 						// coplanar cross section
-						if (Pe2->OutOfScatPlane() < mOutOfScatPlane)
-							fCopl_pav[i][j][k]->Fill(Pe2->Theta2Pi(), Scale);
+						if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							fCopl_pav[i][j][k]->Fill(Pe2->Theta2Pi(), ParaFdcs->scale);
 					}
 		}
 }

@@ -21,6 +21,8 @@
 #include "UserFunction.h"
 #include "Te2ePxyz.h"
 #include "Te2eFdcsOrient.h"
+#include "Te2eIncludeFunctions.h"
+
 #include <vector>
 
 class Te2eAnlEvent;
@@ -31,7 +33,7 @@ class Te2eFdcsParameter;
 /**
  * \brief Main class running the Fdcs step
  */
-class Te2eFdcsProc : public TGo4EventProcessor 
+class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 {
 	public:
 		Te2eFdcsProc() ;
@@ -41,8 +43,6 @@ class Te2eFdcsProc : public TGo4EventProcessor
 	
 		TH1F             *fFdcs[15][15];
 		TH1F             *fPerp[15][15];
-		TH1F             *fFdcs_ion[15][15];
-		TH1F             *fPerp_ion[15][15];
 		TH2F             *fKarte;
 		TH2F			 *fScatE2;
 		TH2F             *fPxy_estreu;
@@ -56,7 +56,6 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		TH1F             *fScat;
 		TH1F             *fEn_e[2];
 		TH2F             *f3dplot[15][15];
-		TH2F             *f3dplot_ion[15][15];
 		TH1F             *fQmag[15][15];
 		TH1F             *fQtheta[15][15];
 		TH2F             *fPxy_recoil[15][15];
@@ -70,7 +69,9 @@ class Te2eFdcsProc : public TGo4EventProcessor
 		TGo4CondArray    *fconar_polycut;
 		TGo4CondArray    *fconar_pr_e2;
 	
-		Int_t	angles, energies, mNumElec;
+		Int_t mNumScat; ///< No. of scattering angle conditions
+		Int_t mNumEnE2; ///< No. of second electron energy conditions 
+		Int_t mNumElec; ///< No. of electrons
 		
 		Te2eFdcsParameter *fParafdcs;
 	

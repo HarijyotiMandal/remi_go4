@@ -41,6 +41,7 @@ class Te2eFdcsParameter : public TGo4Parameter
 		Float_t scale; ///< scaling factor for Fdcs
 		Int_t polycon[4]; ///< manages the handling of the polycons
 		Float_t P_Proj; ///< [a.u.] Momentum of the projectile
+		Float_t OutOfPlane; ///< [deg] Maximum out-of-plane angle for second electron
 		
 	ClassDef(Te2eFdcsParameter,1);
 };

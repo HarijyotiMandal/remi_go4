@@ -38,10 +38,9 @@ void Te2eFdcsParameter::Init()
 {
 	scale=1;
 	for (Int_t i=0; i<4; i++)
-	{
 		polycon[i]=0;
-	}
 	P_Proj=2.6;
+	OutOfPlane = 10.;
 }
 
 //***********************************************************
@@ -59,7 +58,8 @@ Int_t Te2eFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	{
 		cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
 	}
-	cout << " P_Proj" << P_Proj << endl;
+	cout << " P_Proj=" << P_Proj << endl;
+	cout << " OutOfPlane=" << OutOfPlane << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -76,6 +76,7 @@ Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 			polycon[i]=from->polycon[i];
 		}
 		P_Proj = from->P_Proj;
+		OutOfPlane = from->OutOfPlane;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;
