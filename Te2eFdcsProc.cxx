@@ -45,17 +45,61 @@
 Te2eFdcsProc::Te2eFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Int_t i,j;
-	Text_t chis[64];
-	Text_t chead[64];
-	Text_t cdir[16];
+	Long_t i,j;
+	TString hname, htitle, folder, basefolder = "Fdcs";
 	
-	// Initialise constants from Config file
+	//---------------------------------------//
+	// Initialise constants from Config file //
+	//---------------------------------------//
+	
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
 	mNumScat = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
 	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
+	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
 	bool useOriented = FdcsConfig->read ("use_orient", false);
+	
+	Double_t hist_fdcs_min = FdcsConfig->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
+	Double_t hist_fdcs_max = FdcsConfig->read ("fdcs_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
+	Int_t hist_fdcs_bins = FdcsConfig->read ("fdcs_hist_fdcs_bins", 36); // number of bins in a FDCS histogram
+
+	Double_t hist_fdcs3d_phimin = FdcsConfig->read ("fdcs_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_phimax = FdcsConfig->read ("fdcs_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_phibins = FdcsConfig->read ("fdcs_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	
+	Double_t hist_kk_min = FdcsConfig->read ("fdcs_hist_kk_min", 0.); // minimum momentum transfer to plot
+	Double_t hist_kk_max = FdcsConfig->read ("fdcs_hist_kk_max", 2.); // maximum momentum transfer to plot
+	Int_t hist_kk_bins = FdcsConfig->read ("fdcs_hist_kk_bins", 100); // No. bins for momentum transfer plots
+
+	Double_t hist_ktheta_min = FdcsConfig->read ("fdcs_hist_ktheta_min", 0.); // minimum momentum transfer angle to plot
+	Double_t hist_ktheta_max = FdcsConfig->read ("fdcs_hist_ktheta_max", 2.); // maximum momentum transfer angle to plot
+	Int_t hist_ktheta_bins = FdcsConfig->read ("fdcs_hist_ktheta_bins", 100); // No. bins for momentum transfer angle plots
+
+	Double_t hist_scat_min = FdcsConfig->read ("fdcs_hist_scat_min", 0.); // minimum scattering angle to plot
+	Double_t hist_scat_max = FdcsConfig->read ("fdcs_hist_scat_max", 45.); // maximum scattering angle to plot
+	Int_t hist_scat_bins = FdcsConfig->read ("fdcs_hist_scat_bins", 90); // number of bins in scattering angle histograms
+
+	Double_t hist_en1_min = FdcsConfig->read ("fdcs_hist_en1_min", 0.); // minimum first electron energy to plot
+	Double_t hist_en1_max = FdcsConfig->read ("fdcs_hist_en1_max", 200.); // maximum first electron energy to plot
+	Int_t hist_en1_bins = FdcsConfig->read("fdcs_hist_en1_bins", 50); // number of bins in first electron energy histograms
+
+	Double_t hist_en2_min = FdcsConfig->read ("fdcs_hist_en2_min", 0.); // minimum second electron energy to plot
+	Double_t hist_en2_max = FdcsConfig->read ("fdcs_hist_en2_max", 30.); // maximum second electron energy to plot
+	Int_t hist_en2_bins = FdcsConfig->read ("fdcs_hist_en2_bins", 60); // number of bins in second electron energy histograms
+	
+	Double_t hist_pzr_zmin = FdcsConfig->read ("fdcs_hist_pzr_zmin", -1.5); 
+	Double_t hist_pzr_zmax = FdcsConfig->read ("fdcs_hist_pzr_zmax", 1.5); 
+	Int_t hist_pzr_zbins = FdcsConfig->read ("fdcs_hist_pzr_zbins", 300); 
+	Double_t hist_pzr_rmin = FdcsConfig->read ("fdcs_hist_pzr_rmin", 0); 
+	Double_t hist_pzr_rmax = FdcsConfig->read ("fdcs_hist_pzr_rmax", 1.5); 
+	Int_t hist_pzr_rbins = FdcsConfig->read ("fdcs_hist_pzr_rbins", 150); 
+	
+	Double_t hist_recoil_min = FdcsConfig->read ("fdcs_hist_recoil_min", -3);
+	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3);
+	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
 	cout << "**** Te2eFdcsProc: Create" << endl;
 	
@@ -69,53 +113,74 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	//------------------------//
 	// Creation of Histograms //
 	//------------------------//
-		
+	
+
+	fFdcs = vector< vector<TH1F*> > (mNumScat);
+	fPerp = vector< vector<TH1F*> > (mNumScat);
+	f3dplot = vector< vector<TH2F*> > (mNumScat);
+	fQmag = vector< vector<TH1F*> > (mNumScat);
+	fQtheta = vector< vector<TH1F*> > (mNumScat);
+	fPxy_recoil = vector< vector<TH2F*> > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
+		fFdcs[i] = vector<TH1F*> (mNumEnE2);
+		fPerp[i] = vector<TH1F*> (mNumEnE2);
+		f3dplot[i] = vector<TH2F*> (mNumEnE2);
+		fQmag[i] = vector<TH1F*> (mNumEnE2);
+		fQtheta[i] = vector<TH1F*> (mNumEnE2);
+		fPxy_recoil[i] = vector<TH2F*> (mNumEnE2);
 		for(j =0;j<mNumEnE2;j++)
 		{
-			sprintf(cdir,"Fdcs/CS/%1d/%1d",i,j);
+			folder = basefolder + "/CS/" + i + "/" + j;
 
-			sprintf(chis,"Fdcs%1d%1d",i,j); sprintf(chead,"FDCS streu %1d en2 %1d",i,j);
-			fFdcs[i][j] = MakeH1<TH1F> (chis,chead,36,0,360, cdir);
+			hname = "Copl_"; hname += i; hname += j;
+			htitle = "Coplanar FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			fFdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 	
-			sprintf(chis,"Perp%1d%1d",i,j); sprintf(chead,"Perpendicular streu %1d en2 %1d",i,j);
-			fPerp[i][j] = MakeH1<TH1F> (chis,chead,36,0,360, cdir);
+			hname = "Perp_"; hname += i; hname += j;
+			htitle = "Perpendicular FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 	
-			sprintf(chis,"3dplot%1d%1d",i,j); sprintf(chead,"3d - Polarplot streu %1d en2 %1d",i,j);
-			f3dplot[i][j] = MakeH2<TH2F> (chis,chead,19,0,190,37,0,370, cdir);
+			hname = "3dplot_"; hname += i; hname += j;
+			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
+			f3dplot[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder);
 	
-			sprintf(chis,"Qmag%1d%1d",i,j); sprintf(chead,"q - Magnitude streu %1d en2 %1d",i,j);
-			fQmag[i][j] = MakeH1<TH1F> (chis,chead,100,0,2, cdir);
+			hname = "Qmag_"; hname += i; hname += j;
+			htitle = "Magnitude mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
+			fQmag[i][j] = MakeH1<TH1F> (hname, htitle, hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	
-			sprintf(chis,"Qtheta%1d%1d",i,j); sprintf(chead,"q - Angle streu %1d en2 %1d",i,j);
-			fQtheta[i][j] = MakeH1<TH1F> (chis,chead,90,0,90, cdir);
+			hname = "Qtheta_"; hname += i; hname += j;
+			htitle = "Polar angle mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
+			fQtheta[i][j] = MakeH1<TH1F> (hname, htitle, hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 	
-			sprintf(chis,"Pxy_recoil%1d%1d",i,j); sprintf(chead,"Transverse recoil momenta streu %1d en2 %1d",i,j);
-			fPxy_recoil[i][j] = MakeH2<TH2F> (chis,chead,125,-2.49,2.50,125,-2.49,2.50, cdir);
+			hname = "Pxy_rec_"; hname += i; hname += j;
+			htitle = "Transverse recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPxy_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder);
 		}
 	}
 		
-	sprintf (cdir, "Fdcs/Pzr_cut");
-	for (i=0;i<5;i++)
+	folder = basefolder + "/other/Pzr_cut";
+	fPzr_cut = vector<TH1F*> (mNumPzrCuts);
+	for (i=0; i<mNumPzrCuts; i++)
 	{
-		sprintf (chis, "Pzr_cut%1d", i); sprintf(chead, "Horizontal cut %1d from Pzr_overlayed", i);
-		fPzr_cut[i] = MakeH1<TH1F> (chis, chead, 300, -1.5, 1.5, cdir);
+		hname = "Pzr_cut"; hname+= i;
+		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
+		fPzr_cut[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
 	}
 		
 	// other histograms
-	fKarte   = MakeH2<TH2F> ("Karte", "Karte",125,0.01,2.5,120,0.1,24, "Fdcs/other");
-	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta",300,-2.99,3.00,300,-2.99,3.00, "Fdcs/other");
-	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,1,360, "Fdcs/other");
-	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane",400,-1.99,2.00,400,-1.99,2.00, "Fdcs/other");
-	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
-	fPzr_en = MakeH2<TH2F> ("Pzr_en", "Electron Momenta - Energyshells",300,-1.49,1.50,150,0.01,1.50, "Fdcs/other");
-	fDx_dt = MakeH2<TH2F> ("Dx_dt", "Check Dead-Time",300,0,300,500,-499,500, "Fdcs/other");
-	fKk = MakeH1<TH1F> ("Kk","|q|",100,0,2, "Fdcs/other");
-	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", 90, 0, 90, "Fdcs/other");
-	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", 100, 0, 100, "Fdcs/other");
-	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", 100, 0, 100, "Fdcs/other");
-	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", 45, 0 , 45, 30, 0, 30, "Fdcs/other", "Scattering angle", "Energie e2");
+	folder = basefolder + "/other";
+	fKarte   = MakeH2<TH2F> ("Karte", "Energy e2 vs. momentum transfer", hist_kk_bins, hist_kk_min, hist_kk_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "|q|", "En e2");
+	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Px e2", "Py e2");
+	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
+	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax , folder, "Pz e2", "Px e2");
+	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
+	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
+	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+	fEn_e = vector<TH1F*> (mNumElec);
+	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	
 	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
 	
@@ -124,21 +189,22 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	// ---------------------- //
 	
 	// Condition array for second electron energy
-	Double_t en2values[10]={0., 1.5, 2.5, 3.5, 5., 7., 9.5, 12.5, 16., 20.}; // array of boundary values for condition array. Note that the array has to have one element more than there are conditions in the array
+	Double_t en2values[mNumEnE2+1]; 
+	for (i=0; i<=mNumEnE2; i++)
+		en2values[i]=0;
 	fconar_en_e2 = MakeIncWinCondArray("c_en_e2", mNumEnE2, en2values, "En_e2", "Fdcs");
 	
-	// Condition array for momentum transfer
-	Double_t kkvalues[6]={.2, .55, .85, 1.15, 1.5, 1.75}; 
-	fconar_kk = MakeIncWinCondArray("c_kk", 5, kkvalues, "Kk", "Fdcs");
-	
 	// Condition array for scattering agle
-	Double_t scatvalues[6]={5., 7., 10., 14., 19., 26.}; 
+	Double_t scatvalues[mNumScat+1]; 
+	for (i=0; i<=mNumScat; i++)
+		scatvalues[i]=0;
 	fconar_th_e1 = MakeIncWinCondArray("c_th_e1", mNumScat, scatvalues, "Scat", "Fdcs");
 			
 	// Condition array for transversal electron momentum
-	Double_t lowvalues[5]={.3, .5, .7, .9, 1.1};
-	Double_t highvalues[5]={.35, .55, .75, .95, 1.15};
-	fconar_pr_e2 = MakeWinCondArray("c_pr_e2", 5, lowvalues, highvalues, "", "Fdcs");
+	Double_t prvalues[mNumPzrCuts+1];
+	for (i=0; i<=mNumPzrCuts; i++)
+		prvalues[i]=0;
+	fconar_pr_e2 = MakeIncWinCondArray("c_pr_e2", mNumPzrCuts, prvalues, "", "Fdcs");
 			
 	// Poly condition array for overlaying of measurements
 	Double_t xvalues[5]={-2,-2,4,4,-2};
