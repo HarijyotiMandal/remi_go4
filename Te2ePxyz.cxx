@@ -110,7 +110,34 @@ void Te2ePxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 void Te2ePxyz::RotateX(Double_t angle)
 {
 	angle *= TMath::DegToRad();
-	
+	Double_t tempy = mData[1];
+	mData[1] = tempy * TMath::Cos(angle) - mData[2] * TMath::Sin(angle); // y'= y*cos(a) - z*sin(a)
+	mData[2] = tempy * TMath::Sin(angle) - mData[2] * TMath::Cos(angle); // z'= y*sin(a) - z*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Rotate around y axis
+ */
+void Te2ePxyz::RotateY(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	Double_t tempz = mData[2];
+	mData[2] = tempz * TMath::Cos(angle) - mData[0] * TMath::Sin(angle); // z'= z*cos(a) - x*sin(a)
+	mData[0] = tempz * TMath::Sin(angle) - mData[0] * TMath::Cos(angle); // x'= z*sin(a) - x*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Rotate around z axis
+ */
+void Te2ePxyz::RotateZ(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	Double_t tempx = mData[0];
+	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
+	mData[1] = tempx * TMath::Sin(angle) - mData[1] * TMath::Cos(angle); // y'= x*sin(a) - y*cos(a)
+	Calculate();
 }
 
 /**
@@ -122,6 +149,16 @@ Double_t Te2ePxyz::Phi () const
 } 
 
 /**
+ * \brief Returns azimuthal angle for a system symmetric to the xz and yz plane
+ * 
+ * Angle ranges from 0 to 90 deg
+ */
+Double_t Te2ePxyz::PhiSym() const
+{
+	return  (mPhi < 90) ? mPhi : 180 - mPhi;
+}
+
+/**
  * \brief Returns polar angle
  */
 Double_t Te2ePxyz::Theta () const
@@ -131,18 +168,22 @@ Double_t Te2ePxyz::Theta () const
 
 /**
  * \brief Returns polar angle over the hole surface
+ * 
+ * Angle ranges from 0 to 360 deg
  */
 Double_t Te2ePxyz::Theta2Pi () const
 { 
-	return mTheta2Pi; 
+	return (mPhi < 180) ? mTheta : 360-mTheta; 
 } 
 
 /**
  * \brief Returns polar angle when assuming system to be symmetric with respect to the xy-plane
+ * 
+ * Angle ranges from 0 to 90 deg
  */
 Double_t Te2ePxyz::ThetaSym () const
 { 
-	return mThetaSym; 
+	return (mTheta < 90) ? mTheta : 180 - mTheta; 
 } 
 
 
@@ -184,20 +225,14 @@ void Te2ePxyz::Calculate()
 			mData[i] = 0.00001; 
 	// calculate Rho
 	mRho = TMath::Sqrt (mData[0]*mData[0] + mData[1]*mData[1]); // Rho = sqrt(x^2 + y^2)
-	// calculate Phi
+	// calculate Phi and PhySym
 	mPhi = TMath::RadToDeg() * TMath::ACos (mData[0]/mRho); // Phi = acos (x/Rho), now reaches from 0 to 180
 	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
 		mPhi = 360 - mPhi;
 	// calculate Theta and ThetaSym
 	mTheta = TMath::RadToDeg() * TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -90 to 90
-	mThetaSym = TMath::Abs(mTheta); // ThetaSym reaches from 0 to 90
 	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
 		mTheta += 180;
-	// calculate Theta2Pi
-	if (mPhi >= 180)
-		mTheta2Pi = 360 - mTheta;
-	else
-		mTheta2Pi = mTheta;
 	// calculate Energy (in eV)
 	mEnergy = Length2() * 13.6; 
 }

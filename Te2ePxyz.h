@@ -36,6 +36,7 @@ class Te2ePxyz : public Te2ePoint<Double_t, 3>
 		void RotateZ (Double_t angle);
 		
 		Double_t Phi () const;
+		Double_t PhiSym () const;
 		Double_t Theta () const;
 		Double_t Theta2Pi () const;
 		Double_t ThetaSym () const;
@@ -48,8 +49,6 @@ class Te2ePxyz : public Te2ePoint<Double_t, 3>
 		
 		Double_t mPhi; ///< Azimuthal angle phi
 		Double_t mTheta; ///< Polar angle theta
-		Double_t mThetaSym; ///< Polar angle where the system should be symmetric with respect to the z-Axis
-		Double_t mTheta2Pi; ///< Polar angle over the full surface
 		Double_t mRho; ///< radius in the xy-plane
 		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 };

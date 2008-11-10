@@ -41,6 +41,7 @@ void Te2eFdcsParameter::Init()
 		polycon[i]=0;
 	P_Proj=2.6;
 	OutOfPlane = 10.;
+	OrientedAxisTol = 10.;
 }
 
 //***********************************************************
@@ -60,6 +61,7 @@ Int_t Te2eFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	}
 	cout << " P_Proj=" << P_Proj << endl;
 	cout << " OutOfPlane=" << OutOfPlane << endl;
+	cout << " OrientedAxisTol=" << OrientedAxisTol << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -77,6 +79,7 @@ Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		}
 		P_Proj = from->P_Proj;
 		OutOfPlane = from->OutOfPlane;
+		OrientedAxisTol = from->OrientedAxisTol;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;

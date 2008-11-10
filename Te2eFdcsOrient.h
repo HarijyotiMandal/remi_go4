@@ -51,9 +51,24 @@ class Te2eFdcsOrient : protected Te2eIncludeFunctions
 		vector<TH1F*>	fEnE1_pav; ///< Energy distribution of first electron for averaged phi_M and varied theta_M
 		vector<TH1F*>	fEnE2_pav; ///< Energy distribution of second electron for averaged phi_M and varied theta_M
 		
-		vector<vector<vector<TH1F*> > > fCopl_pav; ///< Coplanar hdcs for averaged phi angles
-		vector<vector<vector<TH1F*> > > fPerp_pav; ///< Perpendicular hdcs for averaged phi angles
+		vector< vector< vector<TH1F*> > > fCopl_pav; ///< Coplanar hdcs for averaged phi angles
+		vector< vector< vector<TH1F*> > > fPerp_pav; ///< Perpendicular hdcs for averaged phi angles
+		
+		vector<TH1F*>	fThetaE1_3A; ///< Angular distribution of first electron for 3 axes orientations
+		vector<TH1F*>	fEnE1_3A; ///< Energy distribution of first electron for 3 axes orientations
+		vector<TH1F*>	fEnE2_3A; ///< Energy distribution of second electron for 3 axes orientations
+		
+		vector< vector< vector<TH1F*> > > fCopl_3A; ///< Coplanar fdcs for 3 axes orientations
+		vector< vector< vector<TH1F*> > > fPerp_3A; ///< Perpendicular fdcs for 3 axes orientations
 
+		vector<TH1F*>	fThetaM; ///< Polar angle of molecular axis for each phi_M
+		vector< vector<TH1F*> >	fThetaE1; ///< Angular distribution of first electron for varied phi_M and theta_M
+		vector< vector<TH1F*> >	fEnE1; ///< Energy distribution of first electron for varied phi_M and theta_M
+		vector< vector<TH1F*> >	fEnE2; ///< Energy distribution of second electron for varied phi_M and theta_M
+		
+		vector< vector< vector< vector<TH1F*> > > > fCopl; ///< Coplanar fdcs 
+		vector< vector< vector< vector<TH1F*> > > > fPerp; ///< Perpendicular fdcs 
+		
 		Int_t mNumThetaM;	///< No. of molecular axis polar angle conditions
 		Int_t mNumPhiM;	///< No. of molecular axis azimuthal angle conditions
 		Int_t mNumScat;	///< No. of scattering angle conditions

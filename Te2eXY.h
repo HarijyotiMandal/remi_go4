@@ -20,6 +20,8 @@ class Te2eXY : public Te2ePoint<Double_t, 2>
 		Double_t X () const;
 		Double_t Y () const; 
 		
+		void Rotate (Double_t angle);
+		
 		void SetX (Double_t xvalue);
 		void SetY (Double_t yvalue);
 		

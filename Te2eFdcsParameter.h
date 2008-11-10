@@ -42,6 +42,7 @@ class Te2eFdcsParameter : public TGo4Parameter
 		Int_t polycon[4]; ///< manages the handling of the polycons
 		Float_t P_Proj; ///< [a.u.] Momentum of the projectile
 		Float_t OutOfPlane; ///< [deg] Maximum out-of-plane angle for second electron
+		Float_t OrientedAxisTol; ///< [deg] Maximum off-axis angle for the oriented molecule
 		
 	ClassDef(Te2eFdcsParameter,1);
 };
