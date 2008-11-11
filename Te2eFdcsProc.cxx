@@ -247,41 +247,22 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 	if (fInput->IsValid())
 	{
 		Int_t i,k,l;
-		Float_t t_help;
-		// Electron variables
-		Float_t flag_pe[3], Pz_e[3], Pr_e[3], Px_e[3], Py_e[3], en_e[3], theta_e[3];
 		
+		//-----------------//
+		// Get input event //
+		//-----------------//
 		
-		// Ion variables
-		Float_t flag_pr, Px_r, Py_r, Pz_r;
-		
-		// Momentum-transfer and FDCS-related stuff
-		Float_t kx, ky, kz, kr, kk, kk_ion, phi_scat, phi_k, theta_k, theta_polar, phi_polar;
-		Float_t nf;
-		
-		
-		
+		// electrons
 		for(i=0; i<mNumElec; i++)
 		{
-			flag_pe[i]=fInput->fiFlage[i];  
-			Px_e[i]=fInput->fiPxe[i];  
-			Py_e[i]=fInput->fiPye[i];
-			Pz_e[i]=fInput->fiPze[i];
-			Pr_e[i]=sqrt(pow(Px_e[i],2)+pow(Py_e[i],2));
-			en_e[i]=fInput->fiEne[i];
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
 		}
-		flag_pr=fInput->fiFlagr;  
-		Px_r=fInput->fiPxr;  
-		Py_r=fInput->fiPyr;  
-		Pz_r=fInput->fiPzr;  
+		
+		// ion
 		Pr->SetXYZ(fInput->fiPxr, fInput->fiPyr, fInput->fiPzr);
 		Pr->SetEnabled(fInput->fiFlagr);
 		
-	
-		nf=fParafdcs->scale;             ///////////Normalize factor
-		if(nf<0)nf=1.00;
 		
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		//                calculate FDCS                           //
@@ -290,47 +271,24 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		if(Pe[0]->Enabled() && Pe[1]->Enabled() && Pr->Enabled())   // only take tripple-coincidences
 		{	
 			
-			*Pq = *Po - *Pe[0]; // calculate momentum transfer: q = p_o - p_1
 			
-		/** \todo Use the new Te2ePxyz class for the momentum transfer calulcation, angle determination and rotation */
-			kx = -Px_e[0];
-			ky = -Py_e[0];
-			kr=sqrt(pow(kx,2)+pow(ky,2));
-			kz=sqrt((en_e[0]+en_e[1]+15.8)/13.61)-Pz_e[0];
-	
-			kk=sqrt(pow(kr,2)+pow(kz,2));
-			kk_ion=sqrt(pow(Px_e[1]+Px_r,2)+pow(Pz_e[1]+Pz_r,2));
-	
-	
-			theta_k=atan(kr/kz)*180/3.14;
-			
-		// calculate scattering-angle of the projectile
-			phi_scat = fFunction->AzimuthalAngle(Pz_e[0], Pr_e[0],0,0)*180/3.14;		
-		// determine Angle of the scattering-plane
-			phi_k = fFunction->AzimuthalAngle(kx,ky,0,0)*180/3.14;
-	
-		// Rotate all momentum-vectors in the scattering-plane-system
-			fFunction->RotateXY(0,0,-phi_k,Px_e[0],Py_e[0]);		
-			fFunction->RotateXY(0,0,-phi_k,Px_e[1],Py_e[1]);		
-			fFunction->RotateXY(0,0,-phi_k,Px_r,Py_r);
-			
-			Pr->RotateZ(-1*(Pq->Phi()));
-			Pe[1]->RotateZ(-1*(Pq->Phi()));
-			Pe[0]->RotateZ(-1*(Pq->Phi()));
-	
-			
-		// and only when there no other measurement...
-			if ( ( (fParafdcs->polycon[0]==0) || ( (fParafdcs->polycon[0]>0) && ((fconar_polycut->At(0))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[0]<0) && (!(fconar_polycut->At(0))->Test(Pz_e[1],Pr_e[1])) ) ) 
-				&& ( (fParafdcs->polycon[1]==0) || ( (fParafdcs->polycon[1]>0) && ((fconar_polycut->At(1))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[1]<0) && (!(fconar_polycut->At(1))->Test(Pz_e[1],Pr_e[1])) ) ) 
-				&& ( (fParafdcs->polycon[2]==0) || ( (fParafdcs->polycon[2]>0) && ((fconar_polycut->At(2))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[2]<0) && (!(fconar_polycut->At(2))->Test(Pz_e[1],Pr_e[1])) ) ) 
-				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pz_e[1],Pr_e[1])) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pz_e[1],Pr_e[1])) ) ) )
+		// Check for the polygon conditions to overlay certain measurements. Setting the parameter fParafdcs->polycon[i] determines the behaviour for the condition i (where i is 0, 1, 2, 3). 
+		// 0 will ignore the condition
+		// 1 will test the event for this condition
+		// -1 will test the event for this condition and negate the result
+			if ( ( (fParafdcs->polycon[0]==0) || ( (fParafdcs->polycon[0]>0) && ((fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[0]<0) && (!(fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) 
+				&& ( (fParafdcs->polycon[1]==0) || ( (fParafdcs->polycon[1]>0) && ((fconar_polycut->At(1))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[1]<0) && (!(fconar_polycut->At(1))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) 
+				&& ( (fParafdcs->polycon[2]==0) || ( (fParafdcs->polycon[2]>0) && ((fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[2]<0) && (!(fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) 
+				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) )
 			{	
 				
+			// calculate momentum transfer: q = p_o - p_1	
+				*Pq = *Po - *Pe[0]; 
 			
-			// fill momentum objects 
-// 				Pr->SetXYZ (Px_r, Py_r, Pz_r);
-// 				Pe[0]->SetXYZ (Px_e[0], Py_e[0], Pz_e[0]);
-// 				Pe[1]->SetXYZ (Px_e[1], Py_e[1], Pz_e[1]);
+			// Rotate all momentum-vectors in the scattering-plane-system
+				Pr->RotateZ(-1*(Pq->Phi()));
+				Pe[1]->RotateZ(-1*(Pq->Phi()));
+				Pe[0]->RotateZ(-1*(Pq->Phi()));
 				
 			// Run analysis for oriented molecule
 				if (fOriented)
@@ -339,7 +297,6 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 			// Fill some histograms
 				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), fParafdcs->scale);
 				fPhi_k->Fill(Pq->Phi(), fParafdcs->scale);
-// 				fKk->Fill(kk, fParafdcs->scale);
 				fKk->Fill(Pq->Length(), fParafdcs->scale);
 				fScat->Fill(Pe[0]->Theta(), fParafdcs->scale);
 				fEn_e[0]->Fill(Pe[0]->Energy(), fParafdcs->scale);
@@ -353,87 +310,27 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 						fPzr_cut[i]->Fill(Pe[1]->Z(), fParafdcs->scale);
 	
 				// get events only in scattering-plane
-/*				t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-				if (t_help == 0) 
-					t_help = 0.001;
-				if((fabs(Py_e[1] / t_help) < 0.17))
-					fPzr_estreu->Fill(Pz_e[1],Px_e[1], fParafdcs->scale);*/
 				if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), fParafdcs->scale);
 				
-				for(k=0;k<mNumScat;k++)   // go through for all scattering angles
-					for(l=0;(l<mNumEnE2);l++)  // go through for all energies
+				for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
+					for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
 						if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
 						{
-							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y());
-							fQmag[k][l]->Fill(Pq->Length());
-							fQtheta[k][l]->Fill(Pq->Theta());
-						// coplanar +/- 10 degrees	
-							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-							if (t_help == 0) 
-								t_help = 0.001;
-							if(fabs(Py_e[1] / t_help) < 0.17)
-							{
-								// different representation...   	theta_e[1] = atan(Px_e[1]/Pz_e[1])*180/3.14+180;
-								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-// 								fFdcs[k][l]->Fill(theta_e[1], fParafdcs->scale);		
-							}			
+							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), fParafdcs->scale);
+							fQmag[k][l]->Fill(Pq->Length(), fParafdcs->scale);
+							fQtheta[k][l]->Fill(Pq->Theta(), fParafdcs->scale);
+						// coplanar FDCS
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
 							
 						// FDCS in perp plane
-							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);		
-						// coplanar +/- 10 degrees	
-							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-							if (t_help == 0) 
-								t_help = 0.001;
-							if(fabs(Py_e[1] / t_help) < 0.17)
-							{
-								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-// 								fPerp[k][l]->Fill(theta_e[1], fParafdcs->scale);		
-							}
-							Pe[1]->RotateZ(-90);			
+							Pe[1]->RotateZ(-90);
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
  							Pe[1]->RotateZ(90);
+						// fill 3D plot
 							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), fParafdcs->scale);
-	
-					// -----------------------//	
-					// FDCS in 3-d polar-plot //
-					// -----------------------//	
-						
-						//Schulzsche Methode
-							for(i=0;i<180;i=i+10)
-							{
-									t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
-								if (t_help == 0) 
-									t_help = 0.001;
-								if(fabs(Py_e[1] / t_help) < 0.17)
-								{
-									if(Px_e[1]<0) 
-										t_help=-Pr_e[1];
-									else 
-										t_help=Pr_e[1];
-									theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],t_help,0,0)*180/3.14;
-								// transform mNumScat
-									phi_polar=i-90;
-									if (theta_e[1] >180)
-									{
-										theta_polar = 360-theta_e[1];
-										phi_polar=phi_polar+180;
-									}
-									else 
-									{
-										theta_polar=theta_e[1];
-										if (phi_polar<0) 
-											phi_polar=360+phi_polar;
-									}
-// 									f3dplot[k][l]->Fill(theta_polar,phi_polar, fParafdcs->scale);
-								}
-								fFunction->RotateXY(0,0,10,Px_e[1],Py_e[1]);		
-							}//for(i=0;i<180;i=i+10)
-							//Rotate back to initial position
-							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);	
 		
 						}//if in c_kk an in c_en_e2
 			
