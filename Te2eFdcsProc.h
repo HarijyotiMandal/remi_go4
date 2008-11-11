@@ -18,7 +18,6 @@
 
 #include "TGo4EventProcessor.h"
 
-#include "UserFunction.h"
 #include "Te2ePxyz.h"
 #include "Te2eFdcsOrient.h"
 #include "Te2eIncludeFunctions.h"
@@ -70,10 +69,8 @@ class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		Int_t mNumElec; ///< No. of electrons
 		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
 		
-		Te2eFdcsParameter *fParafdcs;
+		Te2eFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
 	
-		UserFunction *fFunction;
-		
 		Te2eFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
 		
 		Te2ePxyz *Pr; ///< Ion momentum vector

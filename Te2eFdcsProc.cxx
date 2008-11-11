@@ -21,8 +21,6 @@
 
 #include "TH1.h"
 #include "TH2.h"
-#include "TGraph.h"
-#include "TMultiGraph.h"
 #include "TCutG.h"
 
 #include "TGo4WinCond.h"
@@ -32,12 +30,9 @@
 #include "Te2eFdcsEvent.h"
 #include "Te2eAnlEvent.h"
 #include "Te2eFdcsParameter.h"
-#include "Te2eParameter.h"
 #include "Te2ePxyz.h"
 #include "Te2eFdcsOrient.h"
 
-#include "math.h"
-#include "UserFunction.h"
 //***********************************************************
 /**
  * \brief Principal constructor, is used in Te2eFdcsFact
@@ -102,9 +97,6 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
 	cout << "**** Te2eFdcsProc: Create" << endl;
-	
-	// Creation of pointer to UserFunctions
-	fFunction = new UserFunction();
 	
 	////// Creation of parameters (check if restored from auto save file):
 	
