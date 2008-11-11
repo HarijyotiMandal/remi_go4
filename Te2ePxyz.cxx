@@ -112,7 +112,7 @@ void Te2ePxyz::RotateX(Double_t angle)
 	angle *= TMath::DegToRad();
 	Double_t tempy = mData[1];
 	mData[1] = tempy * TMath::Cos(angle) - mData[2] * TMath::Sin(angle); // y'= y*cos(a) - z*sin(a)
-	mData[2] = tempy * TMath::Sin(angle) - mData[2] * TMath::Cos(angle); // z'= y*sin(a) - z*cos(a)
+	mData[2] = tempy * TMath::Sin(angle) + mData[2] * TMath::Cos(angle); // z'= y*sin(a) + z*cos(a)
 	Calculate();
 }
 
@@ -124,7 +124,7 @@ void Te2ePxyz::RotateY(Double_t angle)
 	angle *= TMath::DegToRad();
 	Double_t tempz = mData[2];
 	mData[2] = tempz * TMath::Cos(angle) - mData[0] * TMath::Sin(angle); // z'= z*cos(a) - x*sin(a)
-	mData[0] = tempz * TMath::Sin(angle) - mData[0] * TMath::Cos(angle); // x'= z*sin(a) - x*cos(a)
+	mData[0] = tempz * TMath::Sin(angle) + mData[0] * TMath::Cos(angle); // x'= z*sin(a) + x*cos(a)
 	Calculate();
 }
 
@@ -136,7 +136,7 @@ void Te2ePxyz::RotateZ(Double_t angle)
 	angle *= TMath::DegToRad();
 	Double_t tempx = mData[0];
 	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
-	mData[1] = tempx * TMath::Sin(angle) - mData[1] * TMath::Cos(angle); // y'= x*sin(a) - y*cos(a)
+	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
 	Calculate();
 }
 
@@ -173,7 +173,7 @@ Double_t Te2ePxyz::Theta () const
  */
 Double_t Te2ePxyz::Theta2Pi () const
 { 
-	return (mPhi < 180) ? mTheta : 360-mTheta; 
+	return (mData[0] > 0) ? mTheta : 360-mTheta; // theta becomes > 180 for negative x
 } 
 
 /**
@@ -222,7 +222,7 @@ void Te2ePxyz::Calculate()
 	// if any of the three co-ordinates is zero, set it close to zero to prevent division by zero
 	for (Int_t i=0; i<3; i++)
 		if (mData[i] == 0 )
-			mData[i] = 0.00001; 
+			mData[i] = 1e-7; 
 	// calculate Rho
 	mRho = TMath::Sqrt (mData[0]*mData[0] + mData[1]*mData[1]); // Rho = sqrt(x^2 + y^2)
 	// calculate Phi and PhySym

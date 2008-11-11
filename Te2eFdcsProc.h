@@ -76,8 +76,10 @@ class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		
 		Te2eFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
 		
-		Te2ePxyz *Pr; ///< Contains ion momenta
-		vector <Te2ePxyz*> Pe; ///< Contains electron momenta
+		Te2ePxyz *Pr; ///< Ion momentum vector
+		vector <Te2ePxyz*> Pe; ///< Electron momentum vectors
+		Te2ePxyz *Pq; ///< Momentum transfer
+		Te2ePxyz *Po; ///< Initial momentum vector of the projectile;
 	
 	
 	ClassDef(Te2eFdcsProc,1);   

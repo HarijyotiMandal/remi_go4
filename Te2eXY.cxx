@@ -60,7 +60,7 @@ void Te2eXY::Rotate(Double_t angle)
 	angle *= TMath::DegToRad();
 	Double_t tempx = mData[0];
 	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
-	mData[1] = tempx * TMath::Sin(angle) - mData[1] * TMath::Cos(angle); // y'= x*sin(a) - y*cos(a)
+	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
 }
 
 /**

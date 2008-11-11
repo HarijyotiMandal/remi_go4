@@ -351,10 +351,10 @@ void Te2eFdcsOrient::AnalyseEvent(Te2ePxyz *Mol, Te2ePxyz *Pe1, Te2ePxyz *Pe2, T
 				if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
 					fCopl_3A[i][j][k]->Fill(Pe2->Theta2Pi(), ParaFdcs->scale);
 							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
-				Pe2->RotateZ(90);
+				Pe2->RotateZ(-90);
 				if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
 					fPerp_3A[i][j][k]->Fill(Pe2->Theta2Pi(), ParaFdcs->scale);
-				Pe2->RotateZ(-90);
+				Pe2->RotateZ(90);
 			}
 		}
 		if (i == 1)

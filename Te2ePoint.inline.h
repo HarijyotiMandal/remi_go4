@@ -185,11 +185,18 @@ template <class Type, Int_t DIM>
 	mEnabled = kTRUE;
 } 
 
-/** \brief Sets internal flag to disabeld */
+/** \brief Sets internal flag to disabled */
 template <class Type, Int_t DIM>
 		void Te2ePoint<Type, DIM>::Disable()
 {
 	mEnabled = kFALSE;
+}
+
+/** \brief Sets internal flag */
+template <class Type, Int_t DIM>
+		void Te2ePoint<Type, DIM>::SetEnabled(Bool_t flag)
+{
+	mEnabled = flag;
 }
 
 /** \brief Returns status of internal flag */

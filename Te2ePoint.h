@@ -37,6 +37,7 @@ class Te2ePoint
 		
 		void Disable();
 		void Enable();
+		void SetEnabled(Bool_t flag);
 		Bool_t Enabled() const;
 		
 	protected :

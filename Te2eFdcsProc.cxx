@@ -143,7 +143,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplot[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder);
+			f3dplot[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta", "Phi");
 	
 			hname = "Qmag_"; hname += i; hname += j;
 			htitle = "Magnitude mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -176,7 +176,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax , folder, "Pz e2", "Px e2");
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
-	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
 	fEn_e = vector<TH1F*> (mNumElec);
 	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
@@ -217,10 +217,13 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Pe = vector<Te2ePxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new Te2ePxyz (kTRUE);
+	Po = new Te2ePxyz (0, 0, fParafdcs->P_Proj, kTRUE);
+	Pq = new Te2ePxyz (kTRUE);
 	
 	// Initialise Object for oriented molecules
 	if (useOriented)
 		fOriented = new Te2eFdcsOrient (FdcsConfig);
+
 	
 	cout << "**** Te2eFdcsProc: Created Conditions" << endl;
 }
@@ -258,19 +261,23 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		
 		
 		
-		for(i=0; i<2; i++)
+		for(i=0; i<mNumElec; i++)
 		{
 			flag_pe[i]=fInput->fiFlage[i];  
 			Px_e[i]=fInput->fiPxe[i];  
 			Py_e[i]=fInput->fiPye[i];
 			Pz_e[i]=fInput->fiPze[i];
 			Pr_e[i]=sqrt(pow(Px_e[i],2)+pow(Py_e[i],2));
-			en_e[i]=fInput->fiEne[i];;
+			en_e[i]=fInput->fiEne[i];
+			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+			Pe[i]->SetEnabled (fInput->fiFlage);
 		}
 		flag_pr=fInput->fiFlagr;  
 		Px_r=fInput->fiPxr;  
 		Py_r=fInput->fiPyr;  
 		Pz_r=fInput->fiPzr;  
+		Pr->SetXYZ(fInput->fiPxr, fInput->fiPyr, fInput->fiPzr);
+		Pr->SetEnabled(fInput->fiFlagr);
 		
 	
 		nf=fParafdcs->scale;             ///////////Normalize factor
@@ -280,9 +287,11 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 		//                calculate FDCS                           //
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		
-		if(flag_pe[0] && flag_pe[1] && flag_pr)   // only take tripple-coincidences
+		if(Pe[0]->Enabled() && Pe[1]->Enabled() && Pr->Enabled())   // only take tripple-coincidences
 		{	
-		
+			
+			*Pq = *Po - *Pe[0]; // calculate momentum transfer: q = p_o - p_1
+			
 		/** \todo Use the new Te2ePxyz class for the momentum transfer calulcation, angle determination and rotation */
 			kx = -Px_e[0];
 			ky = -Py_e[0];
@@ -304,6 +313,10 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 			fFunction->RotateXY(0,0,-phi_k,Px_e[0],Py_e[0]);		
 			fFunction->RotateXY(0,0,-phi_k,Px_e[1],Py_e[1]);		
 			fFunction->RotateXY(0,0,-phi_k,Px_r,Py_r);
+			
+			Pr->RotateZ(-1*(Pq->Phi()));
+			Pe[1]->RotateZ(-1*(Pq->Phi()));
+			Pe[0]->RotateZ(-1*(Pq->Phi()));
 	
 			
 		// and only when there no other measurement...
@@ -315,43 +328,46 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 				
 			
 			// fill momentum objects 
-				Pr->SetXYZ (Px_r, Py_r, Pz_r);
-				Pe[0]->SetXYZ (Px_e[0], Py_e[0], Pz_e[0]);
-				Pe[1]->SetXYZ (Px_e[1], Py_e[1], Pz_e[1]);
+// 				Pr->SetXYZ (Px_r, Py_r, Pz_r);
+// 				Pe[0]->SetXYZ (Px_e[0], Py_e[0], Pz_e[0]);
+// 				Pe[1]->SetXYZ (Px_e[1], Py_e[1], Pz_e[1]);
 				
 			// Run analysis for oriented molecule
 				if (fOriented)
 					fOriented->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
 			
 			// Fill some histograms
-				fKarte->Fill(kk,en_e[1],nf);
-				fPhi_k->Fill(fabs(phi_k),nf);
-				fKk->Fill(kk,nf);
-				fScat->Fill(phi_scat,nf);
-				fEn_e[0]->Fill(en_e[0],nf);
-				fEn_e[1]->Fill(en_e[1],nf);
-				fScatE2->Fill(phi_scat, en_e[1], fParafdcs->scale);
-				fPzr_overl->Fill(Pz_e[1],Pr_e[1],nf);
+				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), fParafdcs->scale);
+				fPhi_k->Fill(Pq->Phi(), fParafdcs->scale);
+// 				fKk->Fill(kk, fParafdcs->scale);
+				fKk->Fill(Pq->Length(), fParafdcs->scale);
+				fScat->Fill(Pe[0]->Theta(), fParafdcs->scale);
+				fEn_e[0]->Fill(Pe[0]->Energy(), fParafdcs->scale);
+				fEn_e[1]->Fill(Pe[1]->Energy(), fParafdcs->scale);
+				fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), fParafdcs->scale);
+				fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), fParafdcs->scale);
 				
 			// Cuts through Pzr plot
 				for (i=0;i<5;i++)
-					if ((fconar_pr_e2->At(i))->Test(Pz_e[1]))
-						fPzr_cut[i]->Fill(Pz_e[1],nf);
+					if ((fconar_pr_e2->At(i))->Test(Pe[1]->Rho()))
+						fPzr_cut[i]->Fill(Pe[1]->Z(), fParafdcs->scale);
 	
 				// get events only in scattering-plane
-				t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
+/*				t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
 				if (t_help == 0) 
 					t_help = 0.001;
 				if((fabs(Py_e[1] / t_help) < 0.17))
-					fPzr_estreu->Fill(Pz_e[1],Px_e[1],nf);
+					fPzr_estreu->Fill(Pz_e[1],Px_e[1], fParafdcs->scale);*/
+				if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), fParafdcs->scale);
 				
 				for(k=0;k<mNumScat;k++)   // go through for all scattering angles
 					for(l=0;(l<mNumEnE2);l++)  // go through for all energies
-						if((fconar_th_e1->At(k))->Test(phi_scat) && (fconar_en_e2->At(l))->Test(en_e[1]))
+						if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
 						{
-							fPxy_recoil[k][l]->Fill(Px_r,Py_r);
-							fQmag[k][l]->Fill(kk);
-							fQtheta[k][l]->Fill(phi_scat*10*180/3.14);
+							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y());
+							fQmag[k][l]->Fill(Pq->Length());
+							fQtheta[k][l]->Fill(Pq->Theta());
 						// coplanar +/- 10 degrees	
 							t_help=sqrt(pow(Px_e[1],2)+pow(Pz_e[1],2));
 							if (t_help == 0) 
@@ -360,8 +376,10 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 							{
 								// different representation...   	theta_e[1] = atan(Px_e[1]/Pz_e[1])*180/3.14+180;
 								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-								fFdcs[k][l]->Fill(theta_e[1],nf);		
+// 								fFdcs[k][l]->Fill(theta_e[1], fParafdcs->scale);		
 							}			
+							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
 							
 						// FDCS in perp plane
 							fFunction->RotateXY(0,0,-90,Px_e[1],Py_e[1]);		
@@ -372,8 +390,13 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 							if(fabs(Py_e[1] / t_help) < 0.17)
 							{
 								theta_e[1] = fFunction->AzimuthalAngle(Pz_e[1],Px_e[1],0,0)*180/3.14;
-								fPerp[k][l]->Fill(theta_e[1],nf);		
-							}			
+// 								fPerp[k][l]->Fill(theta_e[1], fParafdcs->scale);		
+							}
+							Pe[1]->RotateZ(-90);			
+							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
+ 							Pe[1]->RotateZ(90);
+							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), fParafdcs->scale);
 	
 					// -----------------------//	
 					// FDCS in 3-d polar-plot //
@@ -405,7 +428,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 										if (phi_polar<0) 
 											phi_polar=360+phi_polar;
 									}
-									f3dplot[k][l]->Fill(theta_polar,phi_polar,nf);
+// 									f3dplot[k][l]->Fill(theta_polar,phi_polar, fParafdcs->scale);
 								}
 								fFunction->RotateXY(0,0,10,Px_e[1],Py_e[1]);		
 							}//for(i=0;i<180;i=i+10)
@@ -416,10 +439,10 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 			
 			}//if(fcon_polycut->Test(Pz_e[1],Pr_e[1]))
 			
-		
+			poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+	
 		} // only take triple coincidences
 		
-	poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 	} //  if (fInput->IsValid())
 
 } // Fdcs Processor
