@@ -89,12 +89,12 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Double_t hist_pzr_zmin = FdcsConfig->read ("fdcs_hist_pzr_zmin", -1.5); 
 	Double_t hist_pzr_zmax = FdcsConfig->read ("fdcs_hist_pzr_zmax", 1.5); 
 	Int_t hist_pzr_zbins = FdcsConfig->read ("fdcs_hist_pzr_zbins", 300); 
-	Double_t hist_pzr_rmin = FdcsConfig->read ("fdcs_hist_pzr_rmin", 0); 
+	Double_t hist_pzr_rmin = FdcsConfig->read ("fdcs_hist_pzr_rmin", 0.); 
 	Double_t hist_pzr_rmax = FdcsConfig->read ("fdcs_hist_pzr_rmax", 1.5); 
 	Int_t hist_pzr_rbins = FdcsConfig->read ("fdcs_hist_pzr_rbins", 150); 
 	
-	Double_t hist_recoil_min = FdcsConfig->read ("fdcs_hist_recoil_min", -3);
-	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3);
+	Double_t hist_recoil_min = FdcsConfig->read ("fdcs_hist_recoil_min", -3.);
+	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3.);
 	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
 	cout << "**** Te2eFdcsProc: Loaded configuration settings" << endl;
@@ -154,7 +154,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	
 			hname = "Pxy_rec_"; hname += i; hname += j;
 			htitle = "Transverse recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
-			fPxy_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder);
+			fPxy_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Px", "recoil Py");
 		}
 	}
 		
@@ -314,7 +314,10 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 	
 				// get events only in scattering-plane
 				if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+				{
 					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), fParafdcs->scale);
+					fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), fParafdcs->scale);
+				}
 				
 				for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
 					for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
