@@ -225,11 +225,11 @@ void Te2ePxyz::Calculate()
 			mData[i] = 1e-7; 
 	// calculate Rho
 	mRho = TMath::Sqrt (mData[0]*mData[0] + mData[1]*mData[1]); // Rho = sqrt(x^2 + y^2)
-	// calculate Phi and PhySym
+	// calculate Phi
 	mPhi = TMath::RadToDeg() * TMath::ACos (mData[0]/mRho); // Phi = acos (x/Rho), now reaches from 0 to 180
 	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
 		mPhi = 360 - mPhi;
-	// calculate Theta and ThetaSym
+	// calculate Theta
 	mTheta = TMath::RadToDeg() * TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -90 to 90
 	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
 		mTheta += 180;

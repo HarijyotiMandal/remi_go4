@@ -21,7 +21,6 @@
 
 #include "TH1.h"
 #include "TH2.h"
-#include "TCutG.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
@@ -42,6 +41,8 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 {
 	Long_t i,j;
 	TString hname, htitle, folder, basefolder = "Fdcs";
+	
+	cout << "**** Te2eFdcsProc: Create" << endl;
 	
 	//---------------------------------------//
 	// Initialise constants from Config file //
@@ -96,9 +97,12 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3);
 	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
-	cout << "**** Te2eFdcsProc: Create" << endl;
+	cout << "**** Te2eFdcsProc: Loaded configuration settings" << endl;
 	
-	////// Creation of parameters (check if restored from auto save file):
+	
+	//------------------------//
+	// Creation of parameters //
+	//------------------------//
 	
 	fParafdcs = MakeParameter<Te2eFdcsParameter> ("Par fdcs", "Fdcs");
 	
@@ -106,7 +110,9 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	// Creation of Histograms //
 	//------------------------//
 	
-
+	// FDCS histograms
+	
+	// initialise first-level vectors
 	fFdcs = vector< vector<TH1F*> > (mNumScat);
 	fPerp = vector< vector<TH1F*> > (mNumScat);
 	f3dplot = vector< vector<TH2F*> > (mNumScat);
@@ -115,6 +121,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fPxy_recoil = vector< vector<TH2F*> > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
+		// initialise second-level vectors
 		fFdcs[i] = vector<TH1F*> (mNumEnE2);
 		fPerp[i] = vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = vector<TH2F*> (mNumEnE2);
@@ -151,6 +158,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 		}
 	}
 		
+	// histograms for cuts through Pzr_overl
 	folder = basefolder + "/other/Pzr_cut";
 	fPzr_cut = vector<TH1F*> (mNumPzrCuts);
 	for (i=0; i<mNumPzrCuts; i++)
@@ -204,7 +212,10 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
 	fconar_polycut = MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 	
-	// Create momentum objects
+	//-------------------------//
+	// Create momentum objects //
+	//-------------------------//
+	
 	Pr = new Te2ePxyz (kTRUE);
 	Pe = vector<Te2ePxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -324,7 +335,7 @@ void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt)
 						// fill 3D plot
 							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), fParafdcs->scale);
 		
-						}//if in c_kk an in c_en_e2
+						}
 			
 			}//if(fcon_polycut->Test(Pz_e[1],Pr_e[1]))
 			
