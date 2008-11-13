@@ -33,7 +33,6 @@ class Te2eFdcsEvent : public TGo4EventElement
       virtual Int_t Fill();
       virtual void  Clear(Option_t *t="");  
 
-      Float_t frData[16];
    private:
       // this object is streamed. Therefore pointers must be excluded!
       // Otherwise these objects are streamed as well

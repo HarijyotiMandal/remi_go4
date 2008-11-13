@@ -67,10 +67,6 @@ Int_t Te2eFdcsEvent::Fill()
 //-----------------------------------------------------------
 void Te2eFdcsEvent::Clear(Option_t *t)
 { 
-//-----------------------------------------------------------
-void* destfield;
-   destfield = (void*) &frData[0];
-   memset(destfield,0, sizeof(frData)); 
 }
 
 
