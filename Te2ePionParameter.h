@@ -51,6 +51,7 @@ class Te2ePionParameter : public TGo4Parameter
 		Float_t DRIFT; ///< [m] drift length
 		Int_t MASS; ///< [amu] mass of ion
 		Int_t CHARGE; ///< [e] charge of ion
+		Int_t MOL_MASS; ///< [amu] mass of the total molecule (only used in dissociation)
 	
 	ClassDef(Te2ePionParameter,1);
 };

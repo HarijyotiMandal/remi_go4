@@ -46,6 +46,7 @@ void Te2ePionParameter::Init()
 	ACCEL=.11;
 	DRIFT=.22;
 	MASS=2;
+	MOL_MASS=2;
 	CHARGE=1;
 }
 //***********************************************************
@@ -57,43 +58,45 @@ Te2ePionParameter::~Te2ePionParameter()
 //-----------------------------------------------------------
 Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
 {
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " xo="<<xo<< endl;
-  cout << " yo="<<yo<< endl;
-  cout << " to="<<to<<endl;
-  cout << " scalePx="<<scalePx<< endl;
-  cout << " scalePy="<<scalePy<< endl;
-  cout << " scalePz="<<scalePz<<endl;
-  cout << " U="<<U<<endl;
-  cout << " ACCEL="<<ACCEL<<endl;
-  cout << " DRIFT="<<DRIFT<<endl;
-  cout << " MASS="<<MASS<<endl;
-  cout << " CHARGE="<<CHARGE<<endl;
-  return 0;
+	cout << "Parameter " << GetName()<<":" <<endl; 
+	cout << " xo="<<xo<< endl;
+	cout << " yo="<<yo<< endl;
+	cout << " to="<<to<<endl;
+	cout << " scalePx="<<scalePx<< endl;
+	cout << " scalePy="<<scalePy<< endl;
+	cout << " scalePz="<<scalePz<<endl;
+	cout << " U="<<U<<endl;
+	cout << " ACCEL="<<ACCEL<<endl;
+	cout << " DRIFT="<<DRIFT<<endl;
+	cout << " MASS="<<MASS<<endl;
+	cout << " MOL_MASS=" << MOL_MASS << endl;
+	cout << " CHARGE="<<CHARGE<<endl;
+	return 0;
 }
 //-----------------------------------------------------------
 Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2ePionParameter"))
-  {
-      Te2ePionParameter * from;
-      from = (Te2ePionParameter *) pp;
-      cout << "**** Te2ePionParameter " << GetName() << " updated from auto save file" << endl;
-      xo=from->xo;
-      yo=from->yo;
-      to=from->to;
-      scalePx=from->scalePx;
-      scalePy=from->scalePy;
-      scalePz=from->scalePz;
-      U=from->U;
-      ACCEL=from->ACCEL;
-      DRIFT=from->DRIFT;
-      MASS=from->MASS;
-      CHARGE=from->CHARGE;
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
+	if(pp->InheritsFrom("Te2ePionParameter"))
+	{
+		Te2ePionParameter * from;
+		from = (Te2ePionParameter *) pp;
+		cout << "**** Te2ePionParameter " << GetName() << " updated from auto save file" << endl;
+		xo=from->xo;
+		yo=from->yo;
+		to=from->to;
+		scalePx=from->scalePx;
+		scalePy=from->scalePy;
+		scalePz=from->scalePz;
+		U=from->U;
+		ACCEL=from->ACCEL;
+		DRIFT=from->DRIFT;
+		MASS=from->MASS;
+		MOL_MASS = from->MOL_MASS;
+		CHARGE=from->CHARGE;
+	}
+	else
+		cout << "Wrong parameter object: " << pp->ClassName() << endl;
+	return kTRUE;
 }
 
 ClassImp(Te2ePionParameter);

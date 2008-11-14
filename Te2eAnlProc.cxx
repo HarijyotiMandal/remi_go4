@@ -18,36 +18,54 @@
 
 #include "TH1.h"
 #include "TH2.h"
-#include "TGraph.h"
-#include "TMultiGraph.h"
 
 #include "TGo4WinCond.h"
-#include "TGo4Picture.h"
 
 #include "Te2eAnlEvent.h"
 #include "Te2eUnpackEvent.h"
-#include "Te2eParameter.h"
 #include "Te2ePelectronParameter.h"
 #include "Te2ePionParameter.h"
 
-#include "math.h"
+#include "TMath.h"
 #include "TRandom3.h"
+
 #include "UserFunction.h"
+#include "ConfigFile.h"
+
 //***********************************************************
 // this one is used in Te2eAnlFact
 Te2eAnlProc::Te2eAnlProc(const char* name)
   :TGo4EventProcessor(name)
 {
 	Int_t j;
+	Long_t i;
 	Text_t chis[64];
 	Text_t chead[64];
 	
-	
 	cout << "**** Te2eAnlProc: Create" << endl;
-
-	// Creation of pointer to UserFunctions
+	
+		// Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
 
+	
+	//----------------------------------------------------//
+	// Load options and constants from configuration file //
+	//----------------------------------------------------//
+	
+	ConfigFile *AnlConf = new ConfigFile("Anl.conf");
+	
+	mNumIon = AnlConf->read ("num_ions", 1);
+	mNumElec = AnlConf->read ("num_electrons", 2);
+	
+	bool UseDissociation = AnlConf->read ("use_dissociation", false);
+
+	mHistPionMax = AnlConf->read ("anl_hist_pion_max", 5.);
+	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
+
+	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0);
+	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250);
+	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -55,11 +73,11 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 
 	fParamome = fFunction->MakeParameter<Te2ePelectronParameter> ("Par momelec", "Anl");
 	fParamomr = fFunction->MakeParameter<Te2ePionParameter> ("Par momrec", "Anl");
-
 	
-	//----------------------//
-	// Initialize constants //
-	//----------------------//
+
+	//----------------------------//
+	// Initialize other constants //
+	//----------------------------//
   
   // physical constants
 	EMASS = 9.10938215e-31;
@@ -90,17 +108,17 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
 
 	// boundaries for spectra
-	PR_MAX = 10;
 	PEZ_MIN = -2;
 	PEZ_MAX = 5;
 	PET_MAX = 2;
 
-
-  //-------------------//
-  // Create histograms //
-  //-------------------//
-	fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum", 500, -PR_MAX, PR_MAX, "Anl/momentum");
-	fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",200, -PR_MAX, PR_MAX, 200, -PR_MAX, PR_MAX, "Anl/momentum");
+	
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+	
+	fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum", 500, -mHistPionMax, mHistPionMax, "Anl/momentum");
+	fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",200, -mHistPionMax, mHistPionMax, 200, -mHistPionMax, mHistPionMax, "Anl/momentum");
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
@@ -132,8 +150,10 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	
 	fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl/check");
 	
-	fPxy_con_es = fFunction->MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -PR_MAX, PR_MAX, 100, -PR_MAX, PR_MAX, "Anl/con_es");
-	fPz_con_es = fFunction->MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -PR_MAX, PR_MAX, "Anl/con_es");
+	fPxy_con_es = fFunction->MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
+	fPz_con_es = fFunction->MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
+	
+	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, mHistPionMax, "Anl/Diss", "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
 	cout << "**** Te2eAnlProc: Created histograms" << endl;
 
@@ -146,24 +166,21 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	fcon_esum= fFunction->MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
 	
 	cout << "**** Te2eAnlProc: Created conditions" << endl;
-
 	
-	if (GetPicture("PicPsum")==0)
-	{// no auto save, create new
-		// in the upper two pads, the condition limits can be set,
-		// in the lower two pads, the resulting histograms are shown
-		fPicPsum = new TGo4Picture("PicPsum","Momentum Sum - transverse components",2,2);
-		fPicPsum->Pic(0,0)->AddObject(fPx_Pxsum);
-		fPicPsum->Pic(0,1)->AddObject(fPx_sum);
-		fPicPsum->Pic(1,0)->AddObject(fPy_Pysum);
-		fPicPsum->Pic(1,1)->AddObject(fPy_sum);
-	
-		fPicPsum->SetDrawOption("COL");
-		AddPicture(fPicPsum);
-	}
-	else  // got them from autosave file, restore pointers
-		fPicPsum = GetPicture("PicPsum");
+	//-------------------------//
+	// Create momentum objects //
+	//-------------------------//
 
+	Pe = vector<Te2ePxyz*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+		Pe[i] = new Te2ePxyz (kTRUE);
+	Pr = vector<Te2ePxyz*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+		Pr[i] = new Te2ePxyz (kTRUE);
+	
+	// Create Dissociation handler if required
+	if (UseDissociation)
+		fDissociation = new Te2eAnlDiss (AnlConf, fParamomr, fParamome);
 
 }
 //***********************************************************
@@ -222,7 +239,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 			flag_e[i]=fInput->fiFlage[i];  
 			xe[i]=fInput->fiXe[i];  
 			ye[i]=fInput->fiYe[i];
-			te[i]=(fInput->fiTe[i]);
+			te[i]=(fInput->fiTe[i]) - fParamome->deltaT;
 		}
 		flag_r=fInput->fiFlagr[0];  
 		xr=fInput->fiXr[0];  
@@ -352,7 +369,7 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 			fPzsum->Fill(p_sum);
 			fPxr_esum->Fill(px_e[0]+px_e[1],px_r);	
 			fPyr_esum->Fill(py_e[0]+py_e[1],py_r);	
-			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*PR_MAX; // creates a random number between -PR_MAX and PR_MAX
+			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPionMax; // creates a random number between -mHistPionMax and mHistPionMax
 			fPxr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_esum
 			fPyr_esum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_esum
 		
@@ -376,6 +393,17 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 				fPxy_con_es->Fill(px_r, py_r);
 				fPz_con_es->Fill(pz_r);
 			}
+			
+			Pr[0]->SetXYZ(px_r, py_r, pz_r);
+			for (i=0; i<mNumElec; i++)
+				Pe[i]->SetXYZ(px_e[i], py_e[i], pz_e[i]);
+			
+			// Analyse dissociation
+			if (fDissociation)
+			{
+				fDissociation->AnalyseDissociation(Pr[0], Pe);
+				fPion_esum->Fill(en_e[0]+en_e[1], Pr[0]->Length());
+			}
 		
 		//----------------------------//
 		// Write data to output event //
@@ -389,9 +417,9 @@ void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt)
 				poutevt->fiEne[i]=en_e[i];
 			}
 			poutevt->fiFlagr=flag_r;
-			poutevt->fiPxr=px_r;
-			poutevt->fiPyr=py_r;
-			poutevt->fiPzr=pz_r;
+			poutevt->fiPxr = Pr[0]->X();
+			poutevt->fiPyr = Pr[0]->Y();
+			poutevt->fiPzr = Pr[0]->Z();
 			if (fcon_esum->Test(e_sum) && fcon_psum->Test(p_sum))  
 				poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 			else  

@@ -46,6 +46,7 @@
 #pragma link C++ class Te2eHistExportParameter+;
 #pragma link C++ class Te2eEventElement;
 #pragma link C++ class Te2eFdcsOrient+;
+#pragma link C++ class Te2eAnlDiss+;
 
 #endif
 

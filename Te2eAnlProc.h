@@ -16,7 +16,13 @@
 #ifndef Te2eANLPROCESSOR_H
 #define Te2eANLPROCESSOR_H
 
+#include <vector>
+
 #include "TGo4EventProcessor.h"
+
+#include "Te2ePxyz.h"
+#include "Te2eAnlDiss.h"
+#include "Te2eIncludeFunctions.h"
 #include "UserFunction.h"
 
 // Global definitions for the analysis
@@ -32,7 +38,6 @@
 
 
 
-
 class Te2eUnpackEvent;
 class Te2eParameter;
 class Te2ePelectronParameter;
@@ -43,79 +48,83 @@ class Te2eAnlConstants;
 /**
  * \brief Main class running the Analysis step
  */
-class Te2eAnlProc : public TGo4EventProcessor {
+class Te2eAnlProc : public TGo4EventProcessor, protected Te2eIncludeFunctions 
+{
       
-public:
-      Te2eAnlProc() ;
-      Te2eAnlProc(const char * name);
-      virtual ~Te2eAnlProc() ;
-
-      void e2eEventAnalysis(Te2eAnlEvent* target);
-
-      TH1I             *fSum1;
-      TH1I             *fSum2;
-      TH1I             *fSum3;
-      TH1I             *fCaliSum1;
-      TH1I             *fPz_e[3];
-      TH2I             *fPzr_e[3];
-      TH2I             *fPxy_e[3];
-      TH1I             *fPz_r;
-      TH2I             *fPxy_r;
-      TH2I             *fQ_value;
-      TH2I             *fPz_sum;
-      TH1I             *fPzsum;
-      TH2I             *fPx_Pxsum;
-      TH1I             *fPx_sum;
-      TH2I             *fPy_Pysum;
-      TH1I             *fPy_sum;
-      TH2I             *fPxr_esum;
-      TH2I             *fPyr_esum;
-      TH2I             *fPhi_ToF;
-      TH2I             *fPhie_phir;
-      TH2I             *fRad_alpha;
-      TH1I             *fE_sum;
-      TH1I             *fE_sum_cpsum;
-      TH2I             *fEn_pz;
-      TH2I             *fE_e;
-      TH2I             *fXy_r;
-	  TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
-      TH1I             *fNewtonI;
+	public:
+		Te2eAnlProc() ;
+		Te2eAnlProc(const char * name);
+		virtual ~Te2eAnlProc() ;
+	
+		void e2eEventAnalysis(Te2eAnlEvent* target);
+	
+		TH1I             *fSum1;
+		TH1I             *fSum2;
+		TH1I             *fSum3;
+		TH1I             *fCaliSum1;
+		TH1I             *fPz_e[3];
+		TH2I             *fPzr_e[3];
+		TH2I             *fPxy_e[3];
+		TH1I             *fPz_r;
+		TH2I             *fPxy_r;
+		TH2I             *fQ_value;
+		TH2I             *fPz_sum;
+		TH1I             *fPzsum;
+		TH2I             *fPx_Pxsum;
+		TH1I             *fPx_sum;
+		TH2I             *fPy_Pysum;
+		TH1I             *fPy_sum;
+		TH2I             *fPxr_esum;
+		TH2I             *fPyr_esum;
+		TH2I             *fPhi_ToF;
+		TH2I             *fPhie_phir;
+		TH2I             *fRad_alpha;
+		TH1I             *fE_sum;
+		TH1I             *fE_sum_cpsum;
+		TH2I             *fEn_pz;
+		TH2I             *fE_e;
+		TH2I             *fXy_r;
+		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
+		TH1I             *fNewtonI; ///< Number of Newton iterations per event
+		TH2I			*fPion_esum; ///< Momentum of the ion plotted versus energy sum
 	  
 	  // Histograms after energy sum condition
-		TH2I			*fPxy_con_es;
-		TH1I			*fPz_con_es;
+		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
+		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
+		
+		// Momentum objects
+		vector<Te2ePxyz*>	Pr; ///< Momenta of the ions
+		vector<Te2ePxyz*>	Pe; ///< Momenta of electrons
 	  
-      TGraph           *fCaligraph;
-      //////e2e
-      TGraph		*fxGraph1;
-      TGraph		*fxGraph2;
-      TMultiGraph*	fxMultiGraph;
-      TGo4Picture      *fPicPsum;
-      /////////
-      Te2eUnpackEvent  *fInput;
-      Te2ePionParameter    *fParam1;
-      Te2eParameter    *fParam2;
-      TGo4WinCond      *fcon_psum;
-      TGo4WinCond      *fcon_esum;
+		Te2eAnlDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+      
+		Te2eUnpackEvent  *fInput; ///< Input event
+		
+		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
+		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
+	
+		Te2ePelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
+		Te2ePionParameter *fParamomr; ///< Parameter object for ion momentum calculation
+		UserFunction *fFunction;
+		
+		Double_t	mHistPionMax; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
+		Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
+		Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
+		Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
+	
+		Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
+		Float_t	EP2EV; // physical constants and conversions
+		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
+		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
+		Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
+		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation
+		Float_t	prlong_const; ///< constant for longitudinal ion momentum calculation
+		
+		Int_t 	mNumElec; ///< No. of electrons to analyse
+		Int_t	mNumIon; ///< No. of ions to analyse
+		
 
-      Te2ePelectronParameter *fParamome;
-      Te2ePionParameter *fParamomr;
-      UserFunction *fFunction;
-	  
-	  Double_t	PR_MAX; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
-	  Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
-	  Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
-	  Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
-
-      Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
-      Float_t	EP2EV; // physical constants and conversions
-      Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
-      Float_t	petrans_const; // constant for transversial electron momentum calculation
-      Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
-      Float_t	prtrans_const; // constant for transversial ion momentum calculation
-      Float_t	prlong_const; // constant for longitudinal ion momentum calculation
-
-   ClassDef(Te2eAnlProc,1);
+	ClassDef(Te2eAnlProc,1);
 };
 #endif //Te2eANLPROCESSOR_H
 
