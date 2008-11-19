@@ -21,7 +21,7 @@ Te2ePxyz::Te2ePxyz (Bool_t flag)
 }
 
 /**
- * \brief Create new 3D object with coordinates xvalue and yvalue 
+ * \brief Create new 3D object with coordinates xvalue, yvalue and zvalue
  */
 Te2ePxyz::Te2ePxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag) 
 	: Te2ePoint<Double_t, 3> (flag, xvalue, yvalue, zvalue)
@@ -30,7 +30,7 @@ Te2ePxyz::Te2ePxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t fl
 } 
 
 /**
- * \brief Assigment operator for downwards compability
+ * \brief Assigment operator for upcast compability
  */
 Te2ePxyz& Te2ePxyz::operator= (const Te2ePoint<Double_t, 3> &point2)
 {

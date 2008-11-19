@@ -35,7 +35,6 @@
 
 
 class Te2eUnpackEvent;
-class Te2eParameter;
 class Te2eDelaylineParameter;
 class Te2eRecoDParameter;
 class Te2eRecoRParameter;

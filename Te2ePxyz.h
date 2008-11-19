@@ -8,7 +8,9 @@
  * \brief Class to store components of the 3d momentum vector and their angles
  * 
  * All angles necessary for FDCS are calculated at initialisation of object
- * \todo implement Rotate-function
+ * \todo implement Rotate-function for arbitrary rotation axis ?
+ * \todo implement SetRhoPhiZ()
+ * \todo implement SetPhiThetaR()
  */
 class Te2ePxyz : public Te2ePoint<Double_t, 3>
 {

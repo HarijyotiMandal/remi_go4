@@ -48,7 +48,6 @@
 #include "TGo4CondArray.h"
 #include "TGo4Picture.h"
 
-#include "Te2eParameter.h"
 #include "Te2eDelaylineParameter.h"
 #include "Te2eRecoDParameter.h"
 #include "Te2eRecoRParameter.h"

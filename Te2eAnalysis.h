@@ -27,7 +27,6 @@ class TGo4MbsEvent;
 class Te2eUnpackEvent;
 class Te2eAnlEvent;
 class Te2eFdcsEvent;
-class Te2eParameter;
 
 /**
  * \brief Main analysis class
@@ -48,7 +47,6 @@ class Te2eAnalysis : public TGo4Analysis
 		Te2eUnpackEvent    *fRawEvent;
 		Te2eAnlEvent       *fAnlEvent;
 		Te2eFdcsEvent      *fFdcsEvent;
-		Te2eParameter      *fPar;
 		TH1D               *fSize;
 		Int_t               fEvents;
 		Int_t               fLastEvent;

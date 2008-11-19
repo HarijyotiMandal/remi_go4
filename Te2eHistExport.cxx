@@ -59,7 +59,7 @@ Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString f
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
 	if (hist->GetDimension()==1)
 	{
-		file_out << "# BinCenter" << separator << "BinWidth" << separator << "Content" << separator << "Error\n";
+		file_out << "# BinCenter" << separator << "Content" << separator << "BinWidth" << separator << "Error\n";
 		for (i=1; i<=hist->GetNbinsX(); i++)
 			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i) << separator << hist->GetBinWidth(i) << separator << hist->GetBinError(i) << endl;
 		if (i>1)
@@ -91,10 +91,10 @@ Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString f
  */
 Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
-	std:string command;
+	std::string command;
 	Bool_t success=kFALSE;
 	filename = targetfolder + hist->GetName();
-	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
+//	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
 	cout << "*** Te2eHistExport: Gnuplot uses file " << datafile << endl;
 	Gnuplot gp = Gnuplot();
 	if (hist->GetDimension()==1)
@@ -102,9 +102,9 @@ Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString 
 		command="set terminal postscript enhanced";
 		gp << command;
 		command="set output \"" + filename + "\"";
-		gp.cmd(command);
+		gp << command;
 		command="plot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w xyerrorbars";
-		gp.cmd(command);
+		gp << command;
 //		command="";
 //		gp.cmd(command);
 		success=kTRUE;

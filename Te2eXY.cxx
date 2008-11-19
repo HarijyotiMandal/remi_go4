@@ -87,4 +87,10 @@ Double_t Te2eXY::Phi () const
 	return atan (mData[1]/mData[0]); 
 } 
 
-//		Double_t R () { return sqrt (X*X + Y*Y); } //!< returns radius
+/**
+ * \brief Returns radius
+ */
+Double_t Te2eXY::R () const
+{ 
+	return Length(); 
+} 

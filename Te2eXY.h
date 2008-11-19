@@ -6,7 +6,6 @@
 
 /**
  * \brief Simple class to create objects with X and Y properties
- * \todo Implement Rotate-function
  */
 class Te2eXY : public Te2ePoint<Double_t, 2>
 {
@@ -26,7 +25,7 @@ class Te2eXY : public Te2ePoint<Double_t, 2>
 		void SetY (Double_t yvalue);
 		
 		Double_t Phi () const;
-//		Double_t R ();
+		Double_t R () const;
 };
 
 #endif

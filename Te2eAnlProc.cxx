@@ -62,8 +62,8 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	mHistPionMax = AnlConf->read ("anl_hist_pion_max", 5.);
 	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
 
-	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0);
-	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250);
+	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
 	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
 	
 	

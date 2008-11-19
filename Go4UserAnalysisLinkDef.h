@@ -19,7 +19,6 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
-#pragma link C++ class Te2eParameter+;
 #pragma link C++ class Te2eAnalysis+;
 #pragma link C++ class Te2eUnpackEvent+;
 #pragma link C++ class Te2eUnpackProc+;

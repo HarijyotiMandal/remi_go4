@@ -230,8 +230,8 @@ void Te2eIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtit
 
 /**
  * \brief Rotates a 2-dim vector by angle
- * \todo This still has to be implemented in the Te2eXY and Te2eXYZ classes as member functions. 
- * \deprecated On the long rung, can be removed here completely
+ * \todo Can be removed here once it is unused
+ * \deprecated The in-built rotations of the Te2eXY and Te2ePxyz classes should be used
  */
 void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 {
