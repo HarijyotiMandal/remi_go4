@@ -25,7 +25,7 @@
 #include "TBenchmark.h"
 
 #include "TGo4Log.h"
-#include "Te2eAnalysis.h"
+#include "TRemiAnalysis.h"
 #include "TGo4AnalysisClient.h"
 #include "Go4EventServerTypes.h"
 
@@ -86,7 +86,7 @@ Text_t fdcs[128];          // output root events
 Text_t asf[128];          // auto save file (batch)
 Text_t filetype[8];       // file type .lmd or .lml
 Text_t *pc,*tmpname,*outname;
-Te2eAnalysis* analysis;
+TRemiAnalysis* analysis;
 
 // some defaults:
 strcpy(serv,"Go4AnalysisServer"); // name (servermode only) 
@@ -200,7 +200,7 @@ TGo4Log::SetIgnoreLevel(1); // set this to 1 to suppress detailed debug output
 TGo4Log::OpenLogfile("e2eLogfile.txt","--Logfile for go4 e2e--",kFALSE);
 TGo4Log::LogfileEnable(kFALSE); // will enable or disable logging all messages
 
-analysis = new Te2eAnalysis(serv,intype,sport,out,anl,fdcs,writeout1,writeout2,writeout3);
+analysis = new TRemiAnalysis(serv,intype,sport,out,anl,fdcs,writeout1,writeout2,writeout3);
 if(servermode)
 {
    //==================== password settings for gui login (for analysis server only)

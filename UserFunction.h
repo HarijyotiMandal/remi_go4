@@ -4,11 +4,11 @@
 #include <string>
 #include "TString.h"
 
-#include "Te2eIncludeFunctions.h"
+#include "TRemiIncludeFunctions.h"
 
 //using namespace std;
 
-class UserFunction : public Te2eIncludeFunctions
+class UserFunction : public TRemiIncludeFunctions
 {
 	public:
 		UserFunction();
