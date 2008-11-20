@@ -24,7 +24,7 @@
  * Should be extended by other classes to use the functions
  * 
  * For use as a initialised object use UserFunction
- * \todo Remove the deprecated functions MakeH1I(), MakeH1F(), MakeH2I() and MakeH2F() once they are unused
+ * \todo When the class UserFunction is deleted, all member functions of TRemiIncludeFunctions can be transfered to protected accessability
  */
 class TRemiIncludeFunctions 
 {
