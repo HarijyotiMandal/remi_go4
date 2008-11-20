@@ -32,8 +32,6 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions();
 		~TRemiIncludeFunctions();
 	
-		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		
 		TGo4WinCond* MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
 		TGo4PolyCond* MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
@@ -219,6 +217,8 @@ class TRemiIncludeFunctions
 	protected:
 		TString MakeName(TString name, TString folder = "");
 
+		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
 	};
 	
 	
