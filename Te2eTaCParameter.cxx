@@ -16,21 +16,21 @@
 
 // Parameter class for TOF measured with TAC
 
-#include "Te2eTaCParameter.h"
+#include "TRemiTaCParameter.h"
 
 #include "Riostream.h"
 
 
 //***********************************************************
-Te2eTaCParameter::Te2eTaCParameter() 
-: TGo4Parameter("Te2eTaCParameter")
+TRemiTaCParameter::TRemiTaCParameter() 
+: TGo4Parameter("TRemiTaCParameter")
 { 
   useTAC=kFALSE;
   offTAC=0;
   scaleTAC=0;
 }
 //***********************************************************
-Te2eTaCParameter::Te2eTaCParameter(const char* name) 
+TRemiTaCParameter::TRemiTaCParameter(const char* name) 
 : TGo4Parameter(name)
 { 
   useTAC=kFALSE;
@@ -38,13 +38,13 @@ Te2eTaCParameter::Te2eTaCParameter(const char* name)
   scaleTAC=0;
 }
 //***********************************************************
-Te2eTaCParameter::~Te2eTaCParameter() 
+TRemiTaCParameter::~TRemiTaCParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eTaCParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiTaCParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useTAC="<<useTAC<<endl;
@@ -53,13 +53,13 @@ Int_t Te2eTaCParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eTaCParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiTaCParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eTaCParameter"))
+  if(pp->InheritsFrom("TRemiTaCParameter"))
   {
-      Te2eTaCParameter * from;
-      from = (Te2eTaCParameter *) pp;
-      cout << "**** Te2eTaCParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiTaCParameter * from;
+      from = (TRemiTaCParameter *) pp;
+      cout << "**** TRemiTaCParameter " << GetName() << " updated from auto save file" << endl;
       useTAC=from->useTAC;
       offTAC=from->offTAC;
       scaleTAC=from->scaleTAC;
@@ -68,7 +68,7 @@ Bool_t Te2eTaCParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(Te2eTaCParameter);
+ClassImp(TRemiTaCParameter);
 
 
 

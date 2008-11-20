@@ -13,7 +13,7 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eFdcsProc.h"
+#include "TRemiFdcsProc.h"
 
 #include "Riostream.h"
 
@@ -26,23 +26,23 @@
 #include "TGo4CondArray.h"
 #include "TGo4PolyCond.h"
 
-#include "Te2eFdcsEvent.h"
-#include "Te2eAnlEvent.h"
-#include "Te2eFdcsParameter.h"
-#include "Te2ePxyz.h"
-#include "Te2eFdcsOrient.h"
+#include "TRemiFdcsEvent.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiFdcsParameter.h"
+#include "TRemiPxyz.h"
+#include "TRemiFdcsOrient.h"
 
 //***********************************************************
 /**
- * \brief Principal constructor, is used in Te2eFdcsFact
+ * \brief Principal constructor, is used in TRemiFdcsFact
  */
-Te2eFdcsProc::Te2eFdcsProc(const char* name)
+TRemiFdcsProc::TRemiFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
 	Long_t i,j;
 	TString hname, htitle, folder, basefolder = "Fdcs";
 	
-	cout << "**** Te2eFdcsProc: Create" << endl;
+	cout << "**** TRemiFdcsProc: Create" << endl;
 	
 	//---------------------------------------//
 	// Initialise constants from Config file //
@@ -97,14 +97,14 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3.);
 	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
-	cout << "**** Te2eFdcsProc: Loaded configuration settings" << endl;
+	cout << "**** TRemiFdcsProc: Loaded configuration settings" << endl;
 	
 	
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
 	
-	fParafdcs = MakeParameter<Te2eFdcsParameter> ("Par fdcs", "Fdcs");
+	fParafdcs = MakeParameter<TRemiFdcsParameter> ("Par fdcs", "Fdcs");
 	
 	//------------------------//
 	// Creation of Histograms //
@@ -134,15 +134,15 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 
 			hname = "Copl_"; hname += i; hname += j;
 			htitle = "Coplanar FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
-			fFdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+			fFdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 	
 			hname = "Perp_"; hname += i; hname += j;
 			htitle = "Perpendicular FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
-			fPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+			fPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplot[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta", "Phi");
+			f3dplot[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 	
 			hname = "Qmag_"; hname += i; hname += j;
 			htitle = "Magnitude mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -165,7 +165,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	{
 		hname = "Pzr_cut"; hname+= i;
 		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
+		fPzr_cut[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Pz e2");
 	}
 		
 	// other histograms
@@ -182,7 +182,7 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	
-	cout << "**** Te2eFdcsProc: Created Histograms" << endl;
+	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -216,36 +216,40 @@ Te2eFdcsProc::Te2eFdcsProc(const char* name)
 	// Create momentum objects //
 	//-------------------------//
 	
-	Pr = new Te2ePxyz (kTRUE);
-	Pe = vector<Te2ePxyz*> (mNumElec);
+	Pr = new TRemiPxyz (kTRUE);
+	Pe = vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		Pe[i] = new Te2ePxyz (kTRUE);
-	Po = new Te2ePxyz (0, 0, fParafdcs->P_Proj, kTRUE);
-	Pq = new Te2ePxyz (kTRUE);
+		Pe[i] = new TRemiPxyz (kTRUE);
+	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
+	Pq = new TRemiPxyz (kTRUE);
 	
 	// Initialise Object for oriented molecules
 	if (useOriented)
-		fOriented = new Te2eFdcsOrient (FdcsConfig);
+		fOriented = new TRemiFdcsOrient (FdcsConfig);
 
 	
-	cout << "**** Te2eFdcsProc: Created Conditions" << endl;
+	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
 }
 //***********************************************************
-Te2eFdcsProc::Te2eFdcsProc() 
+TRemiFdcsProc::TRemiFdcsProc() 
 : TGo4EventProcessor("e2eFdcsProc"),fInput(0)
 { 
 }
 //***********************************************************
-Te2eFdcsProc::~Te2eFdcsProc() 
+TRemiFdcsProc::~TRemiFdcsProc() 
 { 
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-void Te2eFdcsProc::e2eFdcsAnalysis(Te2eFdcsEvent* poutevt) 
+/**
+ * \brief Event processor
+ * 
+ * This functions is called once for every event
+ */
+void TRemiFdcsProc::e2eFdcsAnalysis(TRemiFdcsEvent* poutevt) 
 {
 	
-	fInput  = (Te2eAnlEvent*) GetInputEvent();
+	fInput  = (TRemiAnlEvent*) GetInputEvent();
 	
 	if (fInput->IsValid())
 	{

@@ -1,5 +1,5 @@
 #include "TMath.h"
-#include "Te2eIncludeFunctions.h"
+#include "TRemiIncludeFunctions.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -9,20 +9,20 @@
 #include "TGo4Analysis.h"
 
 
-Te2eIncludeFunctions::Te2eIncludeFunctions()
+TRemiIncludeFunctions::TRemiIncludeFunctions()
 	{
 	}
 
-Te2eIncludeFunctions::~Te2eIncludeFunctions()
+TRemiIncludeFunctions::~TRemiIncludeFunctions()
 	{
-		cout << "deleting Te2eIncludeFunctions Member" << endl;
+		cout << "deleting TRemiIncludeFunctions Member" << endl;
 	}
 
 /**
  * \brief Function to make 1-dimensional integer histograms
  * \deprecated use MakeH1() instead
  */
-TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
+TH1I* TRemiIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(fullname));
@@ -41,7 +41,7 @@ TH1I* Te2eIncludeFunctions::MakeH1I( TString name, TString title, Int_t nbinsx, 
  * \brief Function to make 1-dimensional float histograms
  * \deprecated use MakeH1() instead
  */
-TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
+TH1F* TRemiIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(fullname));
@@ -59,7 +59,7 @@ TH1F* Te2eIncludeFunctions::MakeH1F(TString name, TString title, Int_t nbinsx, D
  * \brief Function to make 2-dimensional integer histograms
  * \deprecated use MakeH2() instead
  */
-TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
+TH2I* TRemiIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 		Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
 { 
 	TString fullname = MakeName(name, folder);
@@ -78,7 +78,7 @@ TH2I* Te2eIncludeFunctions::MakeH2I(TString name, TString title, Int_t nbinsx,Do
  * \brief Function to make 2-dimensional float histograms
  * \deprecated use MakeH2() instead
  */
-TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
+TH2F* TRemiIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Double_t xlow,Double_t xup,
 			    Int_t nbinsy,Double_t ylow,Double_t yup, TString folder)
 { 
 	TString fullname = MakeName(name, folder);
@@ -96,7 +96,7 @@ TH2F* Te2eIncludeFunctions::MakeH2F(TString name, TString title, Int_t nbinsx,Do
 /**
  * \brief Function to make Window conditions
  */
-TGo4WinCond* Te2eIncludeFunctions::MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
 	TString fullname = MakeName(name, folder);
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -123,7 +123,7 @@ TGo4WinCond* Te2eIncludeFunctions::MakeWinCond(TString name, TString title, Doub
 /**
  * \brief Function to make Polygon condition				
  */
-TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -150,7 +150,7 @@ TGo4PolyCond* Te2eIncludeFunctions::MakePolyCond(TString name, TString title, In
 /**
  * \brief Function to make standard window condition array with separated low and high values for each condition
  */
-TGo4CondArray* Te2eIncludeFunctions::MakeWinCondArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakeWinCondArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -172,7 +172,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakeWinCondArray(TString name, Int_t elemen
 /**
  * \brief Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
  */
-TGo4CondArray* Te2eIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -194,7 +194,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakeIncWinCondArray(TString name, Int_t ele
 /**
  * \brief Function to make polygon condition array where all conditions are initialized with the same cut
  */
-TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -214,7 +214,7 @@ TGo4CondArray* Te2eIncludeFunctions::MakePolyCondArray(TString name, Int_t eleme
 /**
  * \brief Adds a histogram to the object tree and sets axis titles if requested
  */
-void Te2eIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle)
+void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
 	if (xtitle.Length() != 0)
 		histo->SetXTitle(xtitle);
@@ -231,9 +231,9 @@ void Te2eIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtit
 /**
  * \brief Rotates a 2-dim vector by angle
  * \todo Can be removed here once it is unused
- * \deprecated The in-built rotations of the Te2eXY and Te2ePxyz classes should be used
+ * \deprecated The in-built rotations of the TRemiXY and TRemiPxyz classes should be used
  */
-void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
+void TRemiIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
 {
 	Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
 	Float_t temp=x;
@@ -246,9 +246,9 @@ void Te2eIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Floa
  * 
  * Angle will be in radians and in the range between 0 and 2 Pi
  * \todo On the long run this function should be removed here
- * \deprecated The in-built angles of the Te2eXY and Te2ePxyz classes should be used
+ * \deprecated The in-built angles of the TRemiXY and TRemiPxyz classes should be used
  */
-float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
+float TRemiIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
 {
 	Float_t fX=x-xc;
 	Float_t fY=y-yc;
@@ -264,7 +264,7 @@ float Te2eIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Flo
 /**
  * \brief Creates a full name from a object name and a folder
  */
-TString Te2eIncludeFunctions::MakeName(TString name, TString folder)
+TString TRemiIncludeFunctions::MakeName(TString name, TString folder)
 {
 	TString fullname;
 	if (folder.Length() != 0) 

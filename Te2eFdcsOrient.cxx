@@ -1,14 +1,14 @@
-#include "Te2eFdcsOrient.h"
+#include "TRemiFdcsOrient.h"
 
-#include "Te2ePxyz.h"
-#include "Te2eFdcsParameter.h"
+#include "TRemiPxyz.h"
+#include "TRemiFdcsParameter.h"
 
 #include "TString.h"
 
 /** 
  * \brief Default constructor
  */
-Te2eFdcsOrient::Te2eFdcsOrient()
+TRemiFdcsOrient::TRemiFdcsOrient()
 {
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
 	Init(FdcsConfig);
@@ -17,7 +17,7 @@ Te2eFdcsOrient::Te2eFdcsOrient()
 /**
  * \brief Constructor with a ConfigFile object being transmitted
  */
-Te2eFdcsOrient::Te2eFdcsOrient(ConfigFile *FdcsConfig)
+TRemiFdcsOrient::TRemiFdcsOrient(ConfigFile *FdcsConfig)
 {
 	Init(FdcsConfig);
 }
@@ -25,14 +25,14 @@ Te2eFdcsOrient::Te2eFdcsOrient(ConfigFile *FdcsConfig)
 /**
  * \brief Destructor
  */
-Te2eFdcsOrient::~Te2eFdcsOrient()
+TRemiFdcsOrient::~TRemiFdcsOrient()
 {
 }
 
 /**
  * \brief Initialise member objects
  */
-void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
+void TRemiFdcsOrient::Init (ConfigFile *FdcsConfig)
 {
 	//-----------------------//
 	// Load member constants //
@@ -174,11 +174,11 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 					folder = basefolder + "/p" + l + "/T" + i + "/S" + j + "/E" + k;
 					name = "O_Copl_"; name += l; name += i; name += j; name += k;
 					title = "Coplanar CS for PhiM "; title = title + l + ", ThetaM " + i + ", Scat " + j + ", En2 " + k;
-					fCopl[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+					fCopl[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 					
 					name = "O_Perp_"; name += l; name += i; name += j; name += k;
 					title = "Perndicular CS for PhiM "; title = title + l + ", ThetaM " + i + ", Scat " + j + ", En2 " + k;
-					fPerp[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+					fPerp[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 				}
 			}
 		}
@@ -234,7 +234,7 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
-	cout << "**** Te2eFdcsOrient: Created Histograms" << endl;
+	cout << "**** TRemiFdcsOrient: Created Histograms" << endl;
 	
 	//-------------------//
 	// Create conditions //
@@ -260,7 +260,7 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
 
-	cout << "**** Te2eFdcsOrient: Created conditions" << endl;
+	cout << "**** TRemiFdcsOrient: Created conditions" << endl;
 }
 
 /**
@@ -268,9 +268,9 @@ void Te2eFdcsOrient::Init (ConfigFile *FdcsConfig)
  * \param Mol Momentum information on a ionic fragment in the molecular frame
  * \param Pe1 First electron momentum vector
  * \param Pe2 Second electron momentum vector
- * \param Scale scaling factor
+ * \param ParaFdcs Parameter object of the Fdcs step
  */
-void Te2eFdcsOrient::AnalyseEvent(Te2ePxyz *Mol, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Te2eFdcsParameter *ParaFdcs)
+void TRemiFdcsOrient::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs)
 {
 	Long_t i, j, k, l; 
 	
@@ -364,5 +364,5 @@ void Te2eFdcsOrient::AnalyseEvent(Te2ePxyz *Mol, Te2ePxyz *Pe1, Te2ePxyz *Pe2, T
 	}
 }
 
-ClassImp(Te2eFdcsOrient);
+ClassImp(TRemiFdcsOrient);
 

@@ -13,19 +13,19 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2ePionParameter.h"
+#include "TRemiPionParameter.h"
 
 #include "Riostream.h"
 
 // Delayline parameter class
 //***********************************************************
-Te2ePionParameter::Te2ePionParameter() 
+TRemiPionParameter::TRemiPionParameter() 
 : TGo4Parameter("e2ePionParameter")
 { 
 	Init();
 }
 //***********************************************************
-Te2ePionParameter::Te2ePionParameter(const char* name) 
+TRemiPionParameter::TRemiPionParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -34,7 +34,7 @@ Te2ePionParameter::Te2ePionParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void Te2ePionParameter::Init()
+void TRemiPionParameter::Init()
 {
 	scalePx=1;
 	scalePy=1;
@@ -50,13 +50,13 @@ void Te2ePionParameter::Init()
 	CHARGE=1;
 }
 //***********************************************************
-Te2ePionParameter::~Te2ePionParameter() 
+TRemiPionParameter::~TRemiPionParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiPionParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
 	cout << " xo="<<xo<< endl;
@@ -74,13 +74,13 @@ Int_t Te2ePionParameter::PrintParameter(Text_t * n, Int_t)
 	return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiPionParameter::UpdateFrom(TGo4Parameter *pp)
 {
-	if(pp->InheritsFrom("Te2ePionParameter"))
+	if(pp->InheritsFrom("TRemiPionParameter"))
 	{
-		Te2ePionParameter * from;
-		from = (Te2ePionParameter *) pp;
-		cout << "**** Te2ePionParameter " << GetName() << " updated from auto save file" << endl;
+		TRemiPionParameter * from;
+		from = (TRemiPionParameter *) pp;
+		cout << "**** TRemiPionParameter " << GetName() << " updated from auto save file" << endl;
 		xo=from->xo;
 		yo=from->yo;
 		to=from->to;
@@ -99,7 +99,7 @@ Bool_t Te2ePionParameter::UpdateFrom(TGo4Parameter *pp)
 	return kTRUE;
 }
 
-ClassImp(Te2ePionParameter);
+ClassImp(TRemiPionParameter);
 
 
 

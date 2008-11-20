@@ -3,7 +3,7 @@
 #include <string.h>
 #include <fstream>
 #include "math.h"
-#include "Te2eHistExport.h"
+#include "TRemiHistExport.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -17,39 +17,39 @@
 /**
  * \brief constructor with no Parameter object
  */
-Te2eHistExport::Te2eHistExport()
+TRemiHistExport::TRemiHistExport()
 {
 }
 
 /**
  * \brief constructor with Parameter object
  */
-Te2eHistExport::Te2eHistExport(TString parameter_name)
+TRemiHistExport::TRemiHistExport(TString parameter_name)
 {
 	// Check if HistExport Parameter exists or create new
 	
 	if (TGo4Analysis::Instance()->GetHistogram(parameter_name) == 0)
 	// create new Parameter
 	{
-		fParAutoExp = new Te2eHistExportParameter(parameter_name);
+		fParAutoExp = new TRemiHistExportParameter(parameter_name);
 		TGo4Analysis::Instance()->AddParameter(fParAutoExp);
 	}
 	else
 	// get from Autosave
 	{
-		fParAutoExp = (Te2eHistExportParameter *)TGo4Analysis::Instance()->GetParameter(parameter_name);
+		fParAutoExp = (TRemiHistExportParameter *)TGo4Analysis::Instance()->GetParameter(parameter_name);
 	}
 }
 
-Te2eHistExport::~Te2eHistExport()
+TRemiHistExport::~TRemiHistExport()
 {
-	cout << "deleting Te2eHistExport Member" << endl;
+	cout << "deleting TRemiHistExport Member" << endl;
 }
 
 /**
  * \brief Export Single Histogram into ASCII file
  */
-Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString folder, TString separator) 
+Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString folder, TString separator) 
 {
 	Int_t i,j;
 	Double_t xcenter, xwidth;
@@ -82,20 +82,20 @@ Bool_t Te2eHistExport::SingleExportAscii(TH1* hist, TString &filename, TString f
 	}
 	file_out.close();
 	if (success == kTRUE)
-		cout << "*** Te2eHistExport: Histogram " << hist->GetName() << " written to " << filename << endl;
+		cout << "*** TRemiHistExport: Histogram " << hist->GetName() << " written to " << filename << endl;
 	return success;
 }
 
 /**
  * \brief Export Single Histogram to EPS via Gnuplot
  */
-Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
+Bool_t TRemiHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
 	std::string command;
 	Bool_t success=kFALSE;
 	filename = targetfolder + hist->GetName();
 //	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
-	cout << "*** Te2eHistExport: Gnuplot uses file " << datafile << endl;
+	cout << "*** TRemiHistExport: Gnuplot uses file " << datafile << endl;
 	Gnuplot gp = Gnuplot();
 	if (hist->GetDimension()==1)
 	{
@@ -110,14 +110,14 @@ Bool_t Te2eHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString 
 		success=kTRUE;
 	}
 	if (success == kTRUE)
-		cout << "*** Te2eHistExport: Histogram " << hist->GetName() << " exported to " << filename << ".eps\n";
+		cout << "*** TRemiHistExport: Histogram " << hist->GetName() << " exported to " << filename << ".eps\n";
 	return success;
 }
 
 /**
  * \brief Export Single Histogram to standard output
  */
-void Te2eHistExport::SingleExportCout(TH1* hist)  
+void TRemiHistExport::SingleExportCout(TH1* hist)  
 {
 	Int_t i;
 	if (hist->GetDimension()==1)
@@ -131,7 +131,7 @@ void Te2eHistExport::SingleExportCout(TH1* hist)
 /**
  * \brief Export histograms filtered by string "search" into given folder in ASCII format
  */
-void Te2eHistExport::AsciiFiltered(TString search, TString folder)
+void TRemiHistExport::AsciiFiltered(TString search, TString folder)
 {
 	Int_t i=0;
 	Bool_t reset=kTRUE;
@@ -143,13 +143,13 @@ void Te2eHistExport::AsciiFiltered(TString search, TString folder)
 		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, folder) == kTRUE) )
 			i++;
 	}
-	cout << "*** Te2eHistExport: Saved " << i << " histograms to files\n";
+	cout << "*** TRemiHistExport: Saved " << i << " histograms to files\n";
 }
 
 /**
  * \brief Export histograms filtered by string "search" into given folder to Gnuplot
  */
-void Te2eHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder)
+void TRemiHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder)
 {
 	Int_t i=0;
 	Bool_t reset=kTRUE;
@@ -161,17 +161,17 @@ void Te2eHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TStrin
 		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, AsciiFolder) == kTRUE) && (SingleExportGnuplot((TH1*)obj, AsciiFilename, EpsFilename , EpsFolder) == kTRUE) )
 			i++;
 	}
-	cout << "*** Te2eHistExport: Saved " << i << " histograms to files and produced graphs\n";
+	cout << "*** TRemiHistExport: Saved " << i << " histograms to files and produced graphs\n";
 }
 
 /**
  * Automatic Export of histograms in the current scope as configured by a parameter
  */
-void Te2eHistExport::AutoExport()  
+void TRemiHistExport::AutoExport()  
 {
 	if (fParAutoExp->useAutoExport==kTRUE)
 	{
-		cout << "*** Te2eHistExport: Starting Histogram export routine\n";
+		cout << "*** TRemiHistExport: Starting Histogram export routine\n";
 		if (fParAutoExp->useGnuplot==kTRUE)
 			GnuplotFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder, fParAutoExp->EpsFolder);
 		else

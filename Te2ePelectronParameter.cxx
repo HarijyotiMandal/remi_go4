@@ -13,19 +13,19 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2ePelectronParameter.h"
+#include "TRemiPelectronParameter.h"
 
 #include "Riostream.h"
 
 // Delayline parameter class
 //***********************************************************
-Te2ePelectronParameter::Te2ePelectronParameter() 
+TRemiPelectronParameter::TRemiPelectronParameter() 
 : TGo4Parameter("e2ePelectronParameter")
 { 
 	Init();
 }
 //***********************************************************
-Te2ePelectronParameter::Te2ePelectronParameter(const char* name) 
+TRemiPelectronParameter::TRemiPelectronParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -34,7 +34,7 @@ Te2ePelectronParameter::Te2ePelectronParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void Te2ePelectronParameter::Init ()
+void TRemiPelectronParameter::Init ()
 {
 	cyclotron = 30;
 	scalePx=1;
@@ -53,13 +53,13 @@ void Te2ePelectronParameter::Init ()
 	NewtonMaxI=20;
 }
 //***********************************************************
-Te2ePelectronParameter::~Te2ePelectronParameter() 
+TRemiPelectronParameter::~TRemiPelectronParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiPelectronParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " cyclotron="<<cyclotron<<endl;
@@ -80,13 +80,13 @@ Int_t Te2ePelectronParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiPelectronParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2ePelectronParameter"))
+  if(pp->InheritsFrom("TRemiPelectronParameter"))
   {
-      Te2ePelectronParameter * from;
-      from = (Te2ePelectronParameter *) pp;
-      cout << "**** Te2ePelectronParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiPelectronParameter * from;
+      from = (TRemiPelectronParameter *) pp;
+      cout << "**** TRemiPelectronParameter " << GetName() << " updated from auto save file" << endl;
       scalePx=from->scalePx;
       scalePy=from->scalePy;
       scalePz=from->scalePz;
@@ -108,7 +108,7 @@ Bool_t Te2ePelectronParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2ePelectronParameter);
+ClassImp(TRemiPelectronParameter);
 
 
 

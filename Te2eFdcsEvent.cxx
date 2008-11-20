@@ -13,37 +13,37 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eFdcsEvent.h"
+#include "TRemiFdcsEvent.h"
 
 #include "Riostream.h"
 
-#include "Te2eFdcsProc.h"
+#include "TRemiFdcsProc.h"
 
 
 //***********************************************************
-Te2eFdcsEvent::Te2eFdcsEvent() 
+TRemiFdcsEvent::TRemiFdcsEvent() 
   :TGo4EventElement(),fxe2eCP(0)
 { 
 }
 //***********************************************************
-Te2eFdcsEvent::Te2eFdcsEvent(const char* name) 
+TRemiFdcsEvent::TRemiFdcsEvent(const char* name) 
   :TGo4EventElement(name),fxe2eCP(0)
 { 
 }
 //***********************************************************
-Te2eFdcsEvent::~Te2eFdcsEvent() 
+TRemiFdcsEvent::~TRemiFdcsEvent() 
 { 
 }
 //***********************************************************
 
 
 //-----------------------------------------------------------
-Int_t Te2eFdcsEvent::Init()
+Int_t TRemiFdcsEvent::Init()
 { 
    // check for different source types
   Int_t rev = 0;
-  if(CheckEventSource("Te2eFdcsProc")){
-    fxe2eCP = (Te2eFdcsProc*)GetEventSource();
+  if(CheckEventSource("TRemiFdcsProc")){
+    fxe2eCP = (TRemiFdcsProc*)GetEventSource();
     cout << "**** e2eFdcsEvent init for Fdcs step"<< endl;
   }
   // This event is never used as input from file
@@ -53,7 +53,7 @@ Int_t Te2eFdcsEvent::Init()
 
 }
 //-----------------------------------------------------------
-Int_t Te2eFdcsEvent::Fill()
+Int_t TRemiFdcsEvent::Fill()
 { 
    // check for different source types
    Int_t rev = 0;
@@ -65,7 +65,7 @@ Int_t Te2eFdcsEvent::Fill()
 
 }
 //-----------------------------------------------------------
-void Te2eFdcsEvent::Clear(Option_t *t)
+void TRemiFdcsEvent::Clear(Option_t *t)
 { 
 }
 

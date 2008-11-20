@@ -13,19 +13,19 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eFdcsParameter.h"
+#include "TRemiFdcsParameter.h"
 
 #include "Riostream.h"
 
 // Fdcs parameter class
 //***********************************************************
-Te2eFdcsParameter::Te2eFdcsParameter() 
+TRemiFdcsParameter::TRemiFdcsParameter() 
 : TGo4Parameter("e2eFdcsParameter")
 { 
 	Init();
 }
 //***********************************************************
-Te2eFdcsParameter::Te2eFdcsParameter(const char* name) 
+TRemiFdcsParameter::TRemiFdcsParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -34,7 +34,7 @@ Te2eFdcsParameter::Te2eFdcsParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void Te2eFdcsParameter::Init()
+void TRemiFdcsParameter::Init()
 {
 	scale=1;
 	for (Int_t i=0; i<4; i++)
@@ -45,13 +45,13 @@ void Te2eFdcsParameter::Init()
 }
 
 //***********************************************************
-Te2eFdcsParameter::~Te2eFdcsParameter() 
+TRemiFdcsParameter::~TRemiFdcsParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eFdcsParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
 	cout << " scale="<<scale<<endl;
@@ -65,13 +65,13 @@ Int_t Te2eFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 {
-	if(pp->InheritsFrom("Te2eFdcsParameter"))
+	if(pp->InheritsFrom("TRemiFdcsParameter"))
 	{
-		Te2eFdcsParameter * from;
-		from = (Te2eFdcsParameter *) pp;
-		cout << "**** Te2eFdcsParameter " << GetName() << " updated from auto save file" << endl;
+		TRemiFdcsParameter * from;
+		from = (TRemiFdcsParameter *) pp;
+		cout << "**** TRemiFdcsParameter " << GetName() << " updated from auto save file" << endl;
 		scale=from->scale;
 		for (Int_t i=0; i<4; i++)
 		{
@@ -86,7 +86,7 @@ Bool_t Te2eFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 	return kTRUE;
 }
 
-ClassImp(Te2eFdcsParameter);
+ClassImp(TRemiFdcsParameter);
 
 
 

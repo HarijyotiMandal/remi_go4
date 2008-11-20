@@ -13,14 +13,14 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eDelaylineParameter.h"
+#include "TRemiDelaylineParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-Te2eDelaylineParameter::Te2eDelaylineParameter() 
+TRemiDelaylineParameter::TRemiDelaylineParameter() 
 : TGo4Parameter("e2eDelaylineParameter")
 { 
 	Init();
@@ -29,7 +29,7 @@ Te2eDelaylineParameter::Te2eDelaylineParameter()
 /**
  * \brief Constructor with name
  */
-Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name) 
+TRemiDelaylineParameter::TRemiDelaylineParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -38,7 +38,7 @@ Te2eDelaylineParameter::Te2eDelaylineParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void Te2eDelaylineParameter::Init()
+void TRemiDelaylineParameter::Init()
 {
   scaleU=1;
   scaleV=0.97;
@@ -60,14 +60,14 @@ void Te2eDelaylineParameter::Init()
 /**
  * \brief Destructor
  */
-Te2eDelaylineParameter::~Te2eDelaylineParameter() 
+TRemiDelaylineParameter::~TRemiDelaylineParameter() 
 { 
 }
 
 /**
  * \brief Print parameters
  */
-Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiDelaylineParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scaleU="<<scaleU<<endl;
@@ -91,13 +91,13 @@ Int_t Te2eDelaylineParameter::PrintParameter(Text_t * n, Int_t)
 /**
  * \brief Update parameters from GUI
  */
-Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eDelaylineParameter"))
+  if(pp->InheritsFrom("TRemiDelaylineParameter"))
   {
-      Te2eDelaylineParameter * from;
-      from = (Te2eDelaylineParameter *) pp;
-      cout << "**** Te2eDelaylineParameter " << GetName() << " updated" << endl;
+      TRemiDelaylineParameter * from;
+      from = (TRemiDelaylineParameter *) pp;
+      cout << "**** TRemiDelaylineParameter " << GetName() << " updated" << endl;
       scaleU=from->scaleU;
       scaleV=from->scaleV;
       scaleW=from->scaleW;
@@ -119,7 +119,7 @@ Bool_t Te2eDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eDelaylineParameter);
+ClassImp(TRemiDelaylineParameter);
 
 
 

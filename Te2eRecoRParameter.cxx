@@ -13,13 +13,13 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eRecoRParameter.h"
+#include "TRemiRecoRParameter.h"
 
 #include "Riostream.h"
 
 // Reconstruction Ren parameter class
 //***********************************************************
-Te2eRecoRParameter::Te2eRecoRParameter() 
+TRemiRecoRParameter::TRemiRecoRParameter() 
 : TGo4Parameter("e2eRecoRParameter")
 { 
   useRenReconst=kFALSE; 
@@ -35,7 +35,7 @@ Te2eRecoRParameter::Te2eRecoRParameter()
   tdcMCP_max=1<<20; 
 }
 //***********************************************************
-Te2eRecoRParameter::Te2eRecoRParameter(const char* name) 
+TRemiRecoRParameter::TRemiRecoRParameter(const char* name) 
 : TGo4Parameter(name)
 { 
   useRenReconst=kFALSE; 
@@ -51,13 +51,13 @@ Te2eRecoRParameter::Te2eRecoRParameter(const char* name)
   tdcMCP_max=1<<20; 
 }
 //***********************************************************
-Te2eRecoRParameter::~Te2eRecoRParameter() 
+TRemiRecoRParameter::~TRemiRecoRParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eRecoRParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiRecoRParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useRenReconst="<<useRenReconst<<endl;
@@ -74,13 +74,13 @@ Int_t Te2eRecoRParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eRecoRParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiRecoRParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eRecoRParameter"))
+  if(pp->InheritsFrom("TRemiRecoRParameter"))
   {
-      Te2eRecoRParameter * from;
-      from = (Te2eRecoRParameter *) pp;
-      cout << "**** Te2eRecoRParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiRecoRParameter * from;
+      from = (TRemiRecoRParameter *) pp;
+      cout << "**** TRemiRecoRParameter " << GetName() << " updated from auto save file" << endl;
       useRenReconst=from->useRenReconst;
       median_tusum=from->median_tusum;
       median_tvsum=from->median_tvsum;
@@ -98,7 +98,7 @@ Bool_t Te2eRecoRParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eRecoRParameter);
+ClassImp(TRemiRecoRParameter);
 
 
 

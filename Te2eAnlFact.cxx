@@ -13,44 +13,44 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eAnlFact.h"
+#include "TRemiAnlFact.h"
 
-#include "Te2eUnpackEvent.h"
-#include "Te2eAnlEvent.h"
-#include "Te2eAnlProc.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiAnlProc.h"
 
 
 //***********************************************************
-Te2eAnlFact::Te2eAnlFact(const char* name)
+TRemiAnlFact::TRemiAnlFact(const char* name)
 : TGo4EventServerFactory(name)
 {}
 //***********************************************************
-Te2eAnlFact::Te2eAnlFact() 
+TRemiAnlFact::TRemiAnlFact() 
 : TGo4EventServerFactory()
 {}
 //***********************************************************
-Te2eAnlFact::~Te2eAnlFact() 
+TRemiAnlFact::~TRemiAnlFact() 
 {}
 //***********************************************************
 
 //-----------------------------------------------------------
-TGo4EventProcessor * Te2eAnlFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
+TGo4EventProcessor * TRemiAnlFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   Te2eAnlProc*    anlproc      = new Te2eAnlProc("e2eAnlProc");
+   TRemiAnlProc*    anlproc      = new TRemiAnlProc("e2eAnlProc");
    return anlproc;
 }
 //-----------------------------------------------------------
-TGo4EventElement * Te2eAnlFact::CreateOutputEvent()
+TGo4EventElement * TRemiAnlFact::CreateOutputEvent()
 { 
-   Te2eAnlEvent* anlevent = new Te2eAnlEvent("e2eAnlEvent");
+   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
    SetOutputEvent(anlevent); // important for some event store implementations!!!
    return anlevent;
 }
 
 //-----------------------------------------------------------
-TGo4EventElement * Te2eAnlFact::CreateInputEvent()
-{  // name is given in Te2eUnpackEvent
-   Te2eUnpackEvent* event = new Te2eUnpackEvent();
+TGo4EventElement * TRemiAnlFact::CreateInputEvent()
+{  // name is given in TRemiUnpackEvent
+   TRemiUnpackEvent* event = new TRemiUnpackEvent();
    return event;
 }
 

@@ -1,14 +1,14 @@
-#include "Te2eUnpackDelaylineHole.h"
-#include "Te2eDelaylineHoleParameter.h"
+#include "TRemiUnpackDelaylineHole.h"
+#include "TRemiDelaylineHoleParameter.h"
 
 #include "TGo4Analysis.h"
 #include "TMath.h"
-#include "Te2eXY.h"
+#include "TRemiXY.h"
 
 /**
  * \brief Default constructor
  */
-Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole ()
+TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole ()
 {
 	ShortName="";
 	LongName="";
@@ -25,7 +25,7 @@ Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole ()
  * 
  * Short name is to be entered, optional are Folder, U_label, V_label and W_label
  */
-Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
+TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -40,7 +40,7 @@ Te2eUnpackDelaylineHole::Te2eUnpackDelaylineHole (TString sname, TString lname, 
 /**
  * \brief Destructor
  */
-Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
+TRemiUnpackDelaylineHole::~TRemiUnpackDelaylineHole ()
 {
 }
 
@@ -48,7 +48,7 @@ Te2eUnpackDelaylineHole::~Te2eUnpackDelaylineHole ()
  * \brief Initialises Parameter center, border and offset parameters for each layer
  */
 
-void Te2eUnpackDelaylineHole::Init ()
+void TRemiUnpackDelaylineHole::Init ()
 {
 	Long_t i, I;
 	TString ParaName, CondName, CondTitle, HistoName, HistoTitle;
@@ -57,7 +57,7 @@ void Te2eUnpackDelaylineHole::Init ()
 	
 	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
-	fParaHole = MakeParameter<Te2eDelaylineHoleParameter> (ParaName, Folder);
+	fParaHole = MakeParameter<TRemiDelaylineHoleParameter> (ParaName, Folder);
 	
 	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);
@@ -103,9 +103,9 @@ void Te2eUnpackDelaylineHole::Init ()
  * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
  * \todo Implement solutions for equal priorities of two or more layers
  */
-Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* vw, Int_t hit = 0)
+TRemiXY* TRemiUnpackDelaylineHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
 {
-	Te2eXY* xy = new Te2eXY (0, 0, kFALSE);
+	TRemiXY* xy = new TRemiXY (0, 0, kFALSE);
 	Bool_t which_prio;
 	
 	// first disable events that are out of "good" regions for each layer
@@ -155,9 +155,9 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* 
  * \brief gives X and Y co-ordinated derived from two valid layer information
  */
 
-Te2eXY* Te2eUnpackDelaylineHole::GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bool_t which_prio)
+TRemiXY* TRemiUnpackDelaylineHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
 {
-	Te2eXY* xy = new Te2eXY (kFALSE);
+	TRemiXY* xy = new TRemiXY (kFALSE);
 	if (xy1->Distance(*xy2) < fParaHole->distancemax)
 	{
 		*xy = *xy1 + *xy2; 
@@ -171,7 +171,7 @@ Te2eXY* Te2eUnpackDelaylineHole::GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bo
 /**
  * \brief Produces corrected value for U-layer coordinate
  */
-Float_t Te2eUnpackDelaylineHole::CorrectUvalue( Float_t value )
+Float_t TRemiUnpackDelaylineHole::CorrectUvalue( Float_t value )
 {
 	if ( (value > -U_border) && (value < (U_center - fParaHole->edge_remove) ) )
 		return (value - U_offset);
@@ -184,7 +184,7 @@ Float_t Te2eUnpackDelaylineHole::CorrectUvalue( Float_t value )
 /**
  * \brief Produces corrected value for V-layer coordinate
  */
-Float_t Te2eUnpackDelaylineHole::CorrectVvalue( Float_t value )
+Float_t TRemiUnpackDelaylineHole::CorrectVvalue( Float_t value )
 {
 	if ( (value > -V_border) && (value < (V_center - fParaHole->edge_remove) ) )
 		return (value - V_offset);
@@ -197,7 +197,7 @@ Float_t Te2eUnpackDelaylineHole::CorrectVvalue( Float_t value )
 /**
  * \brief Produces corrected value for W-layer coordinate
  */
-Float_t Te2eUnpackDelaylineHole::CorrectWvalue( Float_t value )
+Float_t TRemiUnpackDelaylineHole::CorrectWvalue( Float_t value )
 {
 	if ( (value > -W_border) && (value < (W_center - fParaHole->edge_remove) ) )
 		return (value - W_offset);

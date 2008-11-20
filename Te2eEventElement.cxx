@@ -1,4 +1,4 @@
-#include "Te2eEventElement.h"
+#include "TRemiEventElement.h"
 
 #include "TGo4EventElement.h"
 #include "TGo4FileSource.h"
@@ -9,7 +9,7 @@
 /**
  * \brief Default constructor
  */
-Te2eEventElement::Te2eEventElement() : TGo4EventElement()
+TRemiEventElement::TRemiEventElement() : TGo4EventElement()
 {
 }
 
@@ -18,19 +18,19 @@ Te2eEventElement::Te2eEventElement() : TGo4EventElement()
  * 
  * Just puts through the name to the corresponding constructor of TGo4EventElement
  */
-Te2eEventElement::Te2eEventElement(const char* name) : TGo4EventElement(name)
+TRemiEventElement::TRemiEventElement(const char* name) : TGo4EventElement(name)
 {
 }
 
 
-Te2eEventElement::~Te2eEventElement()
+TRemiEventElement::~TRemiEventElement()
 {
 }
 
 /**
  * \brief Runs a macro belonging to current root file event source
  */
-void Te2eEventElement::RunMacro(TGo4FileSource *rootfile) const
+void TRemiEventElement::RunMacro(TGo4FileSource *rootfile) const
 {
 	if (rootfile)
 	{
@@ -49,7 +49,7 @@ void Te2eEventElement::RunMacro(TGo4FileSource *rootfile) const
 		if(fFile) 
 		{
 			fFile.close();
-			cout << "*** Te2eUnpackEvent: Found macro " << filename << endl;
+			cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
 			TString command = ".x " + filename;
 			gROOT->ProcessLine(command);
 		}
@@ -57,5 +57,5 @@ void Te2eEventElement::RunMacro(TGo4FileSource *rootfile) const
 	}
 }
 
-ClassImp(Te2eEventElement);
+ClassImp(TRemiEventElement);
 

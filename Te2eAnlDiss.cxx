@@ -1,18 +1,18 @@
-#include "Te2eAnlDiss.h"
+#include "TRemiAnlDiss.h"
 
 /**
  * \brief Default constructor
  */
-Te2eAnlDiss::Te2eAnlDiss()
+TRemiAnlDiss::TRemiAnlDiss()
 {
 }
 
 /**
  * \brief This constructor is used
- * \param AnlConf ConfigFile object from Te2eAnlProc
+ * \param AnlConf ConfigFile object from TRemiAnlProc
  * \param ParaMomIon Ion momentum parameter object
  */
-Te2eAnlDiss::Te2eAnlDiss(ConfigFile *AnlConf, Te2ePionParameter *ParaMomIon, Te2ePelectronParameter *ParaMomElec, TString NameAdd)
+TRemiAnlDiss::TRemiAnlDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd)
 {
 	mNameAdd = NameAdd;
 	TString folder = "Anl/Diss" + mNameAdd, hname, htitle;
@@ -39,14 +39,14 @@ Te2eAnlDiss::Te2eAnlDiss(ConfigFile *AnlConf, Te2ePionParameter *ParaMomIon, Te2
 	fPxy_i = MakeH2<TH2I> (hname, htitle, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, folder, "Px", "Py");
 	
 	// Initialise Projectile vector
-	Po = Te2ePxyz (0, 0, ParaMomElec->P_Proj, kTRUE);
+	Po = TRemiPxyz (0, 0, ParaMomElec->P_Proj, kTRUE);
 	
 	// Initialise constants
 	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaMomIon->MOL_MASS);
 }
 
 
-Te2eAnlDiss::~Te2eAnlDiss()
+TRemiAnlDiss::~TRemiAnlDiss()
 {
 }
 
@@ -55,7 +55,7 @@ Te2eAnlDiss::~Te2eAnlDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void Te2eAnlDiss::AnalyseDissociation(Te2ePxyz *Pr, vector<Te2ePxyz*> Pe)
+void TRemiAnlDiss::AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe)
 {
 	Int_t i;
 	Pq = Po;
@@ -68,4 +68,4 @@ void Te2eAnlDiss::AnalyseDissociation(Te2ePxyz *Pr, vector<Te2ePxyz*> Pe)
 	fPxy_i->Fill(Pr->X(), Pr->Y());
 }
 
-ClassImp(Te2eAnlDiss);
+ClassImp(TRemiAnlDiss);

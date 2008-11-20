@@ -13,14 +13,14 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eDelaylineHoleParameter.h"
+#include "TRemiDelaylineHoleParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter() 
+TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter() 
 	: TGo4Parameter("e2eDelaylineHoleParameter")
 { 
 	InitHoleParam();
@@ -29,7 +29,7 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter()
 /**
  * \brief Constructor with name
  */
-Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name) 
+TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter(const char* name) 
 	: TGo4Parameter(name)
 { 
 	InitHoleParam();
@@ -38,7 +38,7 @@ Te2eDelaylineHoleParameter::Te2eDelaylineHoleParameter(const char* name)
 /**
  * \brief Initialisation of members
  */
-void Te2eDelaylineHoleParameter::InitHoleParam()
+void TRemiDelaylineHoleParameter::InitHoleParam()
 {
 	U_WIDTH=79;
 	U_HOLE_LEFT=-2.7;
@@ -59,14 +59,14 @@ void Te2eDelaylineHoleParameter::InitHoleParam()
 /**
  * \brief Destructor
  */
-Te2eDelaylineHoleParameter::~Te2eDelaylineHoleParameter() 
+TRemiDelaylineHoleParameter::~TRemiDelaylineHoleParameter() 
 { 
 }
 
 /**
  * \brief Print parameters
  */
-Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " U_WIDTH="<<U_WIDTH<<endl;
@@ -89,13 +89,13 @@ Int_t Te2eDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 /**
  * \brief Update parameters from GUI
  */
-Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eDelaylineHoleParameter"))
+  if(pp->InheritsFrom("TRemiDelaylineHoleParameter"))
   {
-      Te2eDelaylineHoleParameter * from;
-      from = (Te2eDelaylineHoleParameter *) pp;
-      cout << "**** Te2eDelaylineHoleParameter " << GetName() << " updated" << endl;
+      TRemiDelaylineHoleParameter * from;
+      from = (TRemiDelaylineHoleParameter *) pp;
+      cout << "**** TRemiDelaylineHoleParameter " << GetName() << " updated" << endl;
 	  U_WIDTH = from->U_WIDTH;
 	  U_HOLE_LEFT = from->U_HOLE_LEFT;
 	  U_HOLE_RIGHT = from->U_HOLE_RIGHT;
@@ -118,7 +118,7 @@ Bool_t Te2eDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 }
 
 
-ClassImp(Te2eDelaylineHoleParameter);
+ClassImp(TRemiDelaylineHoleParameter);
 
 
 

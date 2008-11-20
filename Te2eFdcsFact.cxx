@@ -13,44 +13,44 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eFdcsFact.h"
+#include "TRemiFdcsFact.h"
 
-#include "Te2eAnlEvent.h"
-#include "Te2eFdcsEvent.h"
-#include "Te2eFdcsProc.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiFdcsEvent.h"
+#include "TRemiFdcsProc.h"
 
 
 //***********************************************************
-Te2eFdcsFact::Te2eFdcsFact(const char* name)
+TRemiFdcsFact::TRemiFdcsFact(const char* name)
 : TGo4EventServerFactory(name)
 {}
 //***********************************************************
-Te2eFdcsFact::Te2eFdcsFact() 
+TRemiFdcsFact::TRemiFdcsFact() 
 : TGo4EventServerFactory()
 {}
 //***********************************************************
-Te2eFdcsFact::~Te2eFdcsFact() 
+TRemiFdcsFact::~TRemiFdcsFact() 
 {}
 //***********************************************************
 
 //-----------------------------------------------------------
-TGo4EventProcessor * Te2eFdcsFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
+TGo4EventProcessor * TRemiFdcsFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   Te2eFdcsProc*    fdcsproc      = new Te2eFdcsProc("e2eFdcsProc");
+   TRemiFdcsProc*    fdcsproc      = new TRemiFdcsProc("e2eFdcsProc");
    return fdcsproc;
 }
 //-----------------------------------------------------------
-TGo4EventElement * Te2eFdcsFact::CreateOutputEvent()
+TGo4EventElement * TRemiFdcsFact::CreateOutputEvent()
 { 
-   Te2eFdcsEvent* fdcsevent = new Te2eFdcsEvent("e2eFdcsEvent");
+   TRemiFdcsEvent* fdcsevent = new TRemiFdcsEvent("e2eFdcsEvent");
    SetOutputEvent(fdcsevent); // important for some event store implementations!!!
    return fdcsevent;
 }
 
 //-----------------------------------------------------------
-TGo4EventElement * Te2eFdcsFact::CreateInputEvent()
-{  // name is given in Te2eAnlEvent
-   Te2eAnlEvent* anlevent = new Te2eAnlEvent("e2eAnlEvent");
+TGo4EventElement * TRemiFdcsFact::CreateInputEvent()
+{  // name is given in TRemiAnlEvent
+   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
    return anlevent;
 }
 

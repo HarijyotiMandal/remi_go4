@@ -13,39 +13,39 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eUnpackFact.h"
+#include "TRemiUnpackFact.h"
 
-#include "Te2eUnpackEvent.h"
-#include "Te2eUnpackProc.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiUnpackProc.h"
 
 
 //***********************************************************
-Te2eUnpackFact::Te2eUnpackFact(const char* name)
+TRemiUnpackFact::TRemiUnpackFact(const char* name)
 : TGo4EventServerFactory(name)
 {
 }
 //***********************************************************
-Te2eUnpackFact::Te2eUnpackFact() 
+TRemiUnpackFact::TRemiUnpackFact() 
 : TGo4EventServerFactory()
 { 
 }
 //***********************************************************
-Te2eUnpackFact::~Te2eUnpackFact() 
+TRemiUnpackFact::~TRemiUnpackFact() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-TGo4EventProcessor * Te2eUnpackFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
+TGo4EventProcessor * TRemiUnpackFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   Te2eUnpackProc* proc = new Te2eUnpackProc("e2eUnpackProc");
+   TRemiUnpackProc* proc = new TRemiUnpackProc("e2eUnpackProc");
    return proc;
 }
 
 //-----------------------------------------------------------
-TGo4EventElement * Te2eUnpackFact::CreateOutputEvent()
-{ // name is given in Te2eUnpackEvent
-   Te2eUnpackEvent * event = new Te2eUnpackEvent();
+TGo4EventElement * TRemiUnpackFact::CreateOutputEvent()
+{ // name is given in TRemiUnpackEvent
+   TRemiUnpackEvent * event = new TRemiUnpackEvent();
    SetOutputEvent(event); // important for some event store implementations!!!
    return event;
 }

@@ -13,7 +13,7 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eAnalysis.h"
+#include "TRemiAnalysis.h"
 
 #include "Riostream.h"
 #include <time.h>
@@ -26,12 +26,12 @@
 #include "TGo4Fitter.h"
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
-#include "Te2eUnpackFact.h"
-#include "Te2eAnlFact.h"
-#include "Te2eFdcsFact.h"
-#include "Te2eUnpackEvent.h"
-#include "Te2eAnlEvent.h"
-#include "Te2eFdcsEvent.h"
+#include "TRemiUnpackFact.h"
+#include "TRemiAnlFact.h"
+#include "TRemiFdcsFact.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiFdcsEvent.h"
 
 #include "Go4EventServer.h"
 
@@ -40,14 +40,14 @@
 //#include "THStack.h"
 
 //***********************************************************
-Te2eAnalysis::Te2eAnalysis()
+TRemiAnalysis::TRemiAnalysis()
 : fUserFile(0),fMbsEvent(0),fRawEvent(0),fAnlEvent(0),fFdcsEvent(0)
 {
-  cout << "Wrong constructor Te2eAnalysis()!" << endl;
+  cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
 //***********************************************************
 // this constructor is used
-Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1, Text_t * out2, Text_t * out3, Bool_t enable1, Bool_t enable2, Bool_t enable3)
+TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1, Text_t * out2, Text_t * out3, Bool_t enable1, Bool_t enable2, Bool_t enable3)
   : fUserFile(0),
     fMbsEvent(0),
     fRawEvent(0),
@@ -60,11 +60,11 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 	// input: input file name (*.lmd)
 	// out1:  output file name of first analysis step  (*.root)
 	// out2:  output file name of second analysis step (*.root)
-	cout << "**** Te2eAnalysis: Create" << endl;
+	cout << "**** TRemiAnalysis: Create" << endl;
 	
 	
 	// Build Histogram Export Object;
-	fExport = new Te2eHistExport("Par Auto HistExport");
+	fExport = new TRemiHistExport("Par Auto HistExport");
 	
 	// Build user function object
 	fFunction = new UserFunction();
@@ -79,18 +79,18 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 	TGo4RevServParameter*        mbsrev;
 	TGo4MbsEventServerParameter* mbsevent;
 	TGo4FileStoreParameter*      store1;
-	Te2eUnpackFact*              factory1;
+	TRemiUnpackFact*              factory1;
 	TGo4AnalysisStep*            step1;
 	TGo4FileSourceParameter*     source2;
 	TGo4FileStoreParameter*      store2;
-	Te2eAnlFact*                 factory2;
+	TRemiAnlFact*                 factory2;
 	TGo4AnalysisStep*            step2;
 	TGo4FileSourceParameter*     source3;
 	TGo4FileStoreParameter*      store3;
-	Te2eFdcsFact*                 factory3;
+	TRemiFdcsFact*                 factory3;
 	TGo4AnalysisStep*            step3;
 	
-	factory1 = new Te2eUnpackFact("UnpackFactory");
+	factory1 = new TRemiUnpackFact("UnpackFactory");
 	store1   = new TGo4FileStoreParameter(out1);
 	switch (type)
 	{
@@ -133,7 +133,7 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 	// second step definitions:
 	// If source is enabled, take output file from step 1 as input.
 	// otherwise we use output event from step 1 (set in factory)
-	factory2 = new Te2eAnlFact("AnalysisFactory");
+	factory2 = new TRemiAnlFact("AnalysisFactory");
 	source2  = new TGo4FileSourceParameter(out1);
 	store2   = new TGo4FileStoreParameter(out2);
 	step2    = new TGo4AnalysisStep("Analysis",factory2,source2,store2,0);
@@ -147,7 +147,7 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 	// third step definitions:
 	// If source is enabled, take output file from step 2 as input.
 	// otherwise we use output event from step 2 (set in factory)
-	factory3 = new Te2eFdcsFact("FdcsFactory");
+	factory3 = new TRemiFdcsFact("FdcsFactory");
 	source3  = new TGo4FileSourceParameter(out2);
 	store3   = new TGo4FileStoreParameter(out3);
 	step3    = new TGo4AnalysisStep("Fdcs",factory3,source3,store3,0);
@@ -163,21 +163,21 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
 }
 
 //***********************************************************
-Te2eAnalysis::~Te2eAnalysis()
+TRemiAnalysis::~TRemiAnalysis()
 {
-  cout << "**** Te2eAnalysis: Delete" << endl;
+  cout << "**** TRemiAnalysis: Delete" << endl;
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eAnalysis::UserPreLoop()
+Int_t TRemiAnalysis::UserPreLoop()
 {
-	cout << "**** Te2eAnalysis: PreLoop" << endl;
+	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
-	fRawEvent = dynamic_cast<Te2eUnpackEvent*> (GetOutputEvent("Unpack"));
-	fAnlEvent = dynamic_cast<Te2eAnlEvent*>    (GetOutputEvent("Analysis"));
-	fFdcsEvent = dynamic_cast<Te2eFdcsEvent*>   (GetOutputEvent("Fdcs"));
+	fRawEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
+	fAnlEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
+	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
 	fEvents=0;
 	fLastEvent=0;
 	
@@ -188,9 +188,9 @@ Int_t Te2eAnalysis::UserPreLoop()
 	return 0;
 }
 //-----------------------------------------------------------
-Int_t Te2eAnalysis::UserPostLoop()
+Int_t TRemiAnalysis::UserPostLoop()
 {
-	cout << "**** Te2eAnalysis: PostLoop" << endl;
+	cout << "**** TRemiAnalysis: PostLoop" << endl;
 	cout << "Last event: " << fLastEvent << " Total events: " << fEvents << endl;
 	if(fMbsEvent)
 	{
@@ -293,7 +293,7 @@ Int_t Te2eAnalysis::UserPostLoop()
 }
 
 //-----------------------------------------------------------
-Int_t Te2eAnalysis::UserEventFunc()
+Int_t TRemiAnalysis::UserEventFunc()
 {
 //// This function is called once for each event.
 	Int_t value = 0;

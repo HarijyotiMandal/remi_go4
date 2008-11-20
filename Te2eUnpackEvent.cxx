@@ -13,40 +13,42 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eUnpackEvent.h"
+#include "TRemiUnpackEvent.h"
 
 #include "Riostream.h"
 
 #include "TGo4FileSource.h"
-#include "Te2eUnpackProc.h"
+#include "TRemiUnpackProc.h"
 
 
 //***********************************************************
-Te2eUnpackEvent::Te2eUnpackEvent() 
-  :TGo4EventElement(),fxe2eEP(0),fxe2eFS(0)
+TRemiUnpackEvent::TRemiUnpackEvent() 
+  :TRemiEventElement(),fxe2eEP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
-Te2eUnpackEvent::Te2eUnpackEvent(const char* name) 
-  :TGo4EventElement(name),fxe2eEP(0),fxe2eFS(0)
+TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
+  :TRemiEventElement(name),fxe2eEP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
-Te2eUnpackEvent::~Te2eUnpackEvent() 
+TRemiUnpackEvent::~TRemiUnpackEvent() 
 { 
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t Te2eUnpackEvent::Init()
+/**
+ * \brief Initialise Unpack Event
+ */
+Int_t TRemiUnpackEvent::Init()
 { 
 	Int_t rev=0;
 	//cout << "+++ Init event" << endl;
 	Clear();
 	// is it used by Unpack step as output?
-	if(CheckEventSource("Te2eUnpackProc"))
+	if(CheckEventSource("TRemiUnpackProc"))
 	{
-		fxe2eEP = (Te2eUnpackProc*)GetEventSource();
+		fxe2eEP = (TRemiUnpackProc*)GetEventSource();
 		cout << "**** e2eUnpackEvent init for Unpack step"<< endl;
 	}
 	// or is it used from Analysis step as input
@@ -58,16 +60,15 @@ Int_t Te2eUnpackEvent::Init()
 	else          
 		rev=1;
 	
-	// check for macro file
-	if (fxe2eFS)
-	{
-		cout << "*** Te2eUnpackEvent: Input file is " << fxe2eFS->GetActiveName() << endl;
-	}
-	
+	// check for macro file and run it if existing
+	RunMacro(fxe2eFS);
 	return rev;
 }
-//-----------------------------------------------------------
-Int_t Te2eUnpackEvent::Fill()
+
+/**
+ * \brief Fill Event with data
+ */
+Int_t TRemiUnpackEvent::Fill()
 { 
 	Int_t rev=0;
 	Clear();
@@ -78,8 +79,10 @@ Int_t Te2eUnpackEvent::Fill()
 	return rev;
 }
 
-//-----------------------------------------------------------
-void  Te2eUnpackEvent::Clear(Option_t *t)
+/**
+ * \brief Clear event contents
+ */
+void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
 void* destfield;
    //cout << "+++ event clear" << endl;

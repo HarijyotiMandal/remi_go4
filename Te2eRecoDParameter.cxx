@@ -13,13 +13,13 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eRecoDParameter.h"
+#include "TRemiRecoDParameter.h"
 
 #include "Riostream.h"
 
 // RecoD parameter class
 //***********************************************************
-Te2eRecoDParameter::Te2eRecoDParameter() 
+TRemiRecoDParameter::TRemiRecoDParameter() 
 : TGo4Parameter("e2eRecoDParameter")
 { 
   useDuerrReconst=kFALSE;
@@ -29,7 +29,7 @@ Te2eRecoDParameter::Te2eRecoDParameter()
   
 }
 //***********************************************************
-Te2eRecoDParameter::Te2eRecoDParameter(const char* name) 
+TRemiRecoDParameter::TRemiRecoDParameter(const char* name) 
 : TGo4Parameter(name)
 { 
   useDuerrReconst=kFALSE;
@@ -38,13 +38,13 @@ Te2eRecoDParameter::Te2eRecoDParameter(const char* name)
   median_twsum=10751;
 }
 //***********************************************************
-Te2eRecoDParameter::~Te2eRecoDParameter() 
+TRemiRecoDParameter::~TRemiRecoDParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eRecoDParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiRecoDParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useDuerrReconst="<<useDuerrReconst<<endl;
@@ -54,13 +54,13 @@ Int_t Te2eRecoDParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eRecoDParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiRecoDParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eRecoDParameter"))
+  if(pp->InheritsFrom("TRemiRecoDParameter"))
   {
-      Te2eRecoDParameter * from;
-      from = (Te2eRecoDParameter *) pp;
-      cout << "**** Te2eRecoDParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiRecoDParameter * from;
+      from = (TRemiRecoDParameter *) pp;
+      cout << "**** TRemiRecoDParameter " << GetName() << " updated from auto save file" << endl;
       median_tusum=from->median_tusum;
       median_tvsum=from->median_tvsum;
       median_twsum=from->median_twsum;
@@ -71,7 +71,7 @@ Bool_t Te2eRecoDParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eRecoDParameter);
+ClassImp(TRemiRecoDParameter);
 
 
 

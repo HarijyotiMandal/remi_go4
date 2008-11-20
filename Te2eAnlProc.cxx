@@ -13,7 +13,7 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eAnlProc.h"
+#include "TRemiAnlProc.h"
 #include "Riostream.h"
 
 #include "TH1.h"
@@ -21,10 +21,10 @@
 
 #include "TGo4WinCond.h"
 
-#include "Te2eAnlEvent.h"
-#include "Te2eUnpackEvent.h"
-#include "Te2ePelectronParameter.h"
-#include "Te2ePionParameter.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiPelectronParameter.h"
+#include "TRemiPionParameter.h"
 
 #include "TMath.h"
 #include "TRandom3.h"
@@ -33,8 +33,8 @@
 #include "ConfigFile.h"
 
 //***********************************************************
-// this one is used in Te2eAnlFact
-Te2eAnlProc::Te2eAnlProc(const char* name)
+// this one is used in TRemiAnlFact
+TRemiAnlProc::TRemiAnlProc(const char* name)
   :TGo4EventProcessor(name)
 {
 	Int_t j;
@@ -42,7 +42,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	Text_t chis[64];
 	Text_t chead[64];
 	
-	cout << "**** Te2eAnlProc: Create" << endl;
+	cout << "**** TRemiAnlProc: Create" << endl;
 	
 		// Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
@@ -71,8 +71,8 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 
-	fParamome = fFunction->MakeParameter<Te2ePelectronParameter> ("Par momelec", "Anl");
-	fParamomr = fFunction->MakeParameter<Te2ePionParameter> ("Par momrec", "Anl");
+	fParamome = fFunction->MakeParameter<TRemiPelectronParameter> ("Par momelec", "Anl");
+	fParamomr = fFunction->MakeParameter<TRemiPionParameter> ("Par momrec", "Anl");
 	
 
 	//----------------------------//
@@ -155,7 +155,7 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, mHistPionMax, "Anl/Diss", "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
-	cout << "**** Te2eAnlProc: Created histograms" << endl;
+	cout << "**** TRemiAnlProc: Created histograms" << endl;
 
 
   //------------------------//
@@ -165,31 +165,31 @@ Te2eAnlProc::Te2eAnlProc(const char* name)
 	fcon_psum= fFunction->MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
 	fcon_esum= fFunction->MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
 	
-	cout << "**** Te2eAnlProc: Created conditions" << endl;
+	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
 	//-------------------------//
 	// Create momentum objects //
 	//-------------------------//
 
-	Pe = vector<Te2ePxyz*> (mNumElec);
+	Pe = vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		Pe[i] = new Te2ePxyz (kTRUE);
-	Pr = vector<Te2ePxyz*> (mNumIon);
+		Pe[i] = new TRemiPxyz (kTRUE);
+	Pr = vector<TRemiPxyz*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-		Pr[i] = new Te2ePxyz (kTRUE);
+		Pr[i] = new TRemiPxyz (kTRUE);
 	
 	// Create Dissociation handler if required
 	if (UseDissociation)
-		fDissociation = new Te2eAnlDiss (AnlConf, fParamomr, fParamome);
+		fDissociation = new TRemiAnlDiss (AnlConf, fParamomr, fParamome);
 
 }
 //***********************************************************
-Te2eAnlProc::Te2eAnlProc() 
+TRemiAnlProc::TRemiAnlProc() 
   : TGo4EventProcessor("e2eAnlProc"),fInput(0)
 { 
 }
 //***********************************************************
-Te2eAnlProc::~Te2eAnlProc() 
+TRemiAnlProc::~TRemiAnlProc() 
 { 
 }
 
@@ -197,9 +197,9 @@ Te2eAnlProc::~Te2eAnlProc()
 // Start of the Event processor //
 //------------------------------//
 
-void Te2eAnlProc::e2eEventAnalysis(Te2eAnlEvent* poutevt) 
+void TRemiAnlProc::e2eEventAnalysis(TRemiAnlEvent* poutevt) 
 {
-	fInput  = (Te2eUnpackEvent*) GetInputEvent();
+	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 	
 	if (fInput->IsValid())
 	{

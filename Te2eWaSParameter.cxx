@@ -16,15 +16,15 @@
 
 // Parameter class for Wedge and Strip detectors
 
-#include "Te2eWaSParameter.h"
+#include "TRemiWaSParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-Te2eWaSParameter::Te2eWaSParameter() 
-: TGo4Parameter("Te2eWaSParameter")
+TRemiWaSParameter::TRemiWaSParameter() 
+: TGo4Parameter("TRemiWaSParameter")
 { 
 	Init();
 }
@@ -32,7 +32,7 @@ Te2eWaSParameter::Te2eWaSParameter()
 /**
  * \brief Constructor with a name
  */
-Te2eWaSParameter::Te2eWaSParameter(const char* name) 
+TRemiWaSParameter::TRemiWaSParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -41,7 +41,7 @@ Te2eWaSParameter::Te2eWaSParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void Te2eWaSParameter::Init()
+void TRemiWaSParameter::Init()
 {
 	ADCscale[0]=1.3;
 	ADCscale[1]=.9;
@@ -56,7 +56,7 @@ void Te2eWaSParameter::Init()
 	to=0;
 }
 //***********************************************************
-Te2eWaSParameter::~Te2eWaSParameter() 
+TRemiWaSParameter::~TRemiWaSParameter() 
 { 
 	ADCscale[0]=1.3;
 	ADCscale[1]=.9;
@@ -73,7 +73,7 @@ Te2eWaSParameter::~Te2eWaSParameter()
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eWaSParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiWaSParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scalex="<<scalex<<endl;
@@ -91,13 +91,13 @@ Int_t Te2eWaSParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eWaSParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eWaSParameter"))
+  if(pp->InheritsFrom("TRemiWaSParameter"))
   {
-      Te2eWaSParameter * from;
-      from = (Te2eWaSParameter *) pp;
-      cout << "**** Te2eWaSParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiWaSParameter * from;
+      from = (TRemiWaSParameter *) pp;
+      cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
       scalex=from->scalex;
       scaley=from->scaley;
       shiftx=from->shiftx;
@@ -116,7 +116,7 @@ Bool_t Te2eWaSParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(Te2eWaSParameter);
+ClassImp(TRemiWaSParameter);
 
 
 

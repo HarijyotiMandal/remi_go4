@@ -1,45 +1,45 @@
-#include "Te2eXY.h"
-#include "Te2ePoint.h"
+#include "TRemiXY.h"
+#include "TRemiPoint.h"
 
 /**
  * \brief Default constructor
  */
-Te2eXY::Te2eXY ()
-	: Te2ePoint<Double_t, 2> ()
+TRemiXY::TRemiXY ()
+	: TRemiPoint<Double_t, 2> ()
 {
 } 
 
 /**
  * \brief Creates new 2d object with flag
  */
-Te2eXY::Te2eXY (Bool_t flag)
-	: Te2ePoint<Double_t, 2> (flag)
+TRemiXY::TRemiXY (Bool_t flag)
+	: TRemiPoint<Double_t, 2> (flag)
 {
 }
 
 /**
  * \brief Create new 2D object with coordinates xvalue and yvalue 
  */
-Te2eXY::Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag) 
-	: Te2ePoint<Double_t, 2> (flag, xvalue, yvalue)
+TRemiXY::TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag) 
+	: TRemiPoint<Double_t, 2> (flag, xvalue, yvalue)
 {
 } 
 
 /**
  * \brief Assigment operator for downwards compability
  */
-Te2eXY& Te2eXY::operator= (const Te2ePoint<Double_t, 2> &point2)
+TRemiXY& TRemiXY::operator= (const TRemiPoint<Double_t, 2> &point2)
 {
 	mData[0] = point2[0];
 	mData[1] = point2[1];
 	mEnabled = point2.Enabled();
-	return *(dynamic_cast<Te2eXY*> (this));
+	return *(dynamic_cast<TRemiXY*> (this));
 }
 
 /**
  * \brief Returns X position 
  */
-Double_t Te2eXY::X () const
+Double_t TRemiXY::X () const
 { 
 	return mData[0]; 
 } 
@@ -47,7 +47,7 @@ Double_t Te2eXY::X () const
 /**
  * \brief Returns Y position 
  */
-Double_t Te2eXY::Y () const
+Double_t TRemiXY::Y () const
 { 
 	return mData[1]; 
 } 
@@ -55,7 +55,7 @@ Double_t Te2eXY::Y () const
 /**
  * \brief Rotate in XY plane
  */
-void Te2eXY::Rotate(Double_t angle)
+void TRemiXY::Rotate(Double_t angle)
 {
 	angle *= TMath::DegToRad();
 	Double_t tempx = mData[0];
@@ -66,7 +66,7 @@ void Te2eXY::Rotate(Double_t angle)
 /**
  * \brief Sets X position
  */
-void Te2eXY::SetX (Double_t xvalue) 
+void TRemiXY::SetX (Double_t xvalue) 
 { 
 	mData[0] = xvalue; 
 } 
@@ -74,7 +74,7 @@ void Te2eXY::SetX (Double_t xvalue)
 /**
  * \brief Sets Y position
  */
-void Te2eXY::SetY (Double_t yvalue)
+void TRemiXY::SetY (Double_t yvalue)
 { 
 	mData[1] = yvalue; 
 }  
@@ -82,7 +82,7 @@ void Te2eXY::SetY (Double_t yvalue)
 /**
  * \brief Returns azimuthal angle
  */
-Double_t Te2eXY::Phi () const
+Double_t TRemiXY::Phi () const
 { 
 	return atan (mData[1]/mData[0]); 
 } 
@@ -90,7 +90,7 @@ Double_t Te2eXY::Phi () const
 /**
  * \brief Returns radius
  */
-Double_t Te2eXY::R () const
+Double_t TRemiXY::R () const
 { 
 	return Length(); 
 } 

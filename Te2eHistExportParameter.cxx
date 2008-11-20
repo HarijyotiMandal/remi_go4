@@ -16,14 +16,14 @@
 
 // Parameter class for TOF measured with TAC
 
-#include "Te2eHistExportParameter.h"
+#include "TRemiHistExportParameter.h"
 
 #include "Riostream.h"
 
 
 //***********************************************************
-Te2eHistExportParameter::Te2eHistExportParameter() 
-: TGo4Parameter("Te2eHistExportParameter")
+TRemiHistExportParameter::TRemiHistExportParameter() 
+: TGo4Parameter("TRemiHistExportParameter")
 { 
   useAutoExport=kFALSE;
   SearchString="*";
@@ -32,7 +32,7 @@ Te2eHistExportParameter::Te2eHistExportParameter()
   EpsFolder="hist/";
 }
 //***********************************************************
-Te2eHistExportParameter::Te2eHistExportParameter(const char* name) 
+TRemiHistExportParameter::TRemiHistExportParameter(const char* name) 
 : TGo4Parameter(name)
 { 
   useAutoExport=kFALSE;
@@ -42,13 +42,13 @@ Te2eHistExportParameter::Te2eHistExportParameter(const char* name)
   EpsFolder="hist/";
 }
 //***********************************************************
-Te2eHistExportParameter::~Te2eHistExportParameter() 
+TRemiHistExportParameter::~TRemiHistExportParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t Te2eHistExportParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiHistExportParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useAutoExport="<<useAutoExport<<endl;
@@ -59,13 +59,13 @@ Int_t Te2eHistExportParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t Te2eHistExportParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiHistExportParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("Te2eHistExportParameter"))
+  if(pp->InheritsFrom("TRemiHistExportParameter"))
   {
-      Te2eHistExportParameter * from;
-      from = (Te2eHistExportParameter *) pp;
-      cout << "**** Te2eHistExportParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiHistExportParameter * from;
+      from = (TRemiHistExportParameter *) pp;
+      cout << "**** TRemiHistExportParameter " << GetName() << " updated from auto save file" << endl;
       useAutoExport=from->useAutoExport;
       SearchString=from->SearchString;
       AsciiFolder=from->AsciiFolder;
@@ -76,7 +76,7 @@ Bool_t Te2eHistExportParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(Te2eHistExportParameter);
+ClassImp(TRemiHistExportParameter);
 
 
 

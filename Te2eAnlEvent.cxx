@@ -13,38 +13,38 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "Te2eAnlEvent.h"
+#include "TRemiAnlEvent.h"
 
 #include "Riostream.h"
 
 #include "TGo4FileSource.h"
-#include "Te2eAnlProc.h"
+#include "TRemiAnlProc.h"
 
 //***********************************************************
-Te2eAnlEvent::Te2eAnlEvent() 
+TRemiAnlEvent::TRemiAnlEvent() 
   :TGo4EventElement(),fxe2eCP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
-Te2eAnlEvent::Te2eAnlEvent(const char* name) 
+TRemiAnlEvent::TRemiAnlEvent(const char* name) 
   :TGo4EventElement(name),fxe2eCP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
-Te2eAnlEvent::~Te2eAnlEvent() 
+TRemiAnlEvent::~TRemiAnlEvent() 
 { 
 }
 //***********************************************************
 
 
 //-----------------------------------------------------------
-Int_t Te2eAnlEvent::Init()
+Int_t TRemiAnlEvent::Init()
 { 
    // check for different source types
   Int_t rev = 0;
   Clear();
-  if(CheckEventSource("Te2eAnlProc")){
-    fxe2eCP = (Te2eAnlProc*)GetEventSource();
+  if(CheckEventSource("TRemiAnlProc")){
+    fxe2eCP = (TRemiAnlProc*)GetEventSource();
     cout << "**** e2eAnlEvent init for Analysis step"<< endl;
   }
   else if(CheckEventSource("TGo4FileSource")){ 
@@ -56,7 +56,7 @@ Int_t Te2eAnlEvent::Init()
 
 }
 //-----------------------------------------------------------
-Int_t Te2eAnlEvent::Fill()
+Int_t TRemiAnlEvent::Fill()
 { 
    // check for different source types
    Int_t rev = 0;
@@ -67,7 +67,7 @@ Int_t Te2eAnlEvent::Fill()
 
 }
 //-----------------------------------------------------------
-void Te2eAnlEvent::Clear(Option_t *t)
+void TRemiAnlEvent::Clear(Option_t *t)
 { 
 //-----------------------------------------------------------
 void* destfield;

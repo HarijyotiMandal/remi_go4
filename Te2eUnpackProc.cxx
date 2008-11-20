@@ -28,7 +28,7 @@
 
 //   ch 8 : ion-det. MCP-signal
 
-#include "Te2eUnpackProc.h"
+#include "TRemiUnpackProc.h"
 
 #include "Riostream.h"
 #include <time.h>
@@ -48,32 +48,32 @@
 #include "TGo4CondArray.h"
 #include "TGo4Picture.h"
 
-#include "Te2eDelaylineParameter.h"
-#include "Te2eRecoDParameter.h"
-#include "Te2eRecoRParameter.h"
-#include "Te2eWaSParameter.h"
-#include "Te2eTaCParameter.h"
-#include "Te2eUnpackEvent.h"
+#include "TRemiDelaylineParameter.h"
+#include "TRemiRecoDParameter.h"
+#include "TRemiRecoRParameter.h"
+#include "TRemiWaSParameter.h"
+#include "TRemiTaCParameter.h"
+#include "TRemiUnpackEvent.h"
 
 #include "reconstruct.h"
 #include "UserFunction.h"
 
 //***********************************************************
-Te2eUnpackProc::Te2eUnpackProc() :
+TRemiUnpackProc::TRemiUnpackProc() :
   TGo4EventProcessor()
  {
 }
 //***********************************************************
 /**
- * \brief Principal constructor, used in Te2eUnpackFact.cxx
+ * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
-Te2eUnpackProc::Te2eUnpackProc(const char* name) :
+TRemiUnpackProc::TRemiUnpackProc(const char* name) :
    TGo4EventProcessor(name)
 {
 	
 	TGo4Log::LogfileEnable(kTRUE);
 	
-	cout << "**** Te2eUnpackProc: Create" << endl;
+	cout << "**** TRemiUnpackProc: Create" << endl;
 	
 	// Definitions
 	
@@ -92,21 +92,21 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 //------------------------//
 
 
-	fParame = fFunction->MakeParameter<Te2eDelaylineParameter> ("Par elec", "Unpack");
-	fParamDuerr = fFunction->MakeParameter<Te2eRecoDParameter> ("Par Duerr reconst", "Unpack");
-	fParamRen = fFunction->MakeParameter<Te2eRecoRParameter> ("Par Ren reconst", "Unpack");
+	fParame = fFunction->MakeParameter<TRemiDelaylineParameter> ("Par elec", "Unpack");
+	fParamDuerr = fFunction->MakeParameter<TRemiRecoDParameter> ("Par Duerr reconst", "Unpack");
+	fParamRen = fFunction->MakeParameter<TRemiRecoRParameter> ("Par Ren reconst", "Unpack");
       
 #ifdef HEX_ION_DETECTOR
 	// ion detector parameter for the case of a delayline detector
-	fParamr = fFunction->MakeParameter<Te2eDelaylineParameter>("Par rec", "Unpack");
+	fParamr = fFunction->MakeParameter<TRemiDelaylineParameter>("Par rec", "Unpack");
 
 #else
 	// ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
-	fParamt = fFunction->MakeParameter<Te2eTaCParameter>("Par tac", "Unpack");
-	fParamr = fFunction->MakeParameter<Te2eWaSParameter>("Par rec", "Unpack");
+	fParamt = fFunction->MakeParameter<TRemiTaCParameter>("Par tac", "Unpack");
+	fParamr = fFunction->MakeParameter<TRemiWaSParameter>("Par rec", "Unpack");
 #endif
 
-	cout << "**** Te2eUnpackProc: Created parameters" << endl;
+	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
 
 // -----------------------------------------------------------------//
@@ -314,7 +314,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	
 	fOutputValid = fFunction->MakeH1I("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
-	cout << "**** Te2eUnpackProc: Created histograms" << endl;
+	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
 //---------------------//
 // Create conditions   //
@@ -361,15 +361,15 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	}
 	
 
-	cout << "**** Te2eUnpackProc: Created conditions" << endl;
+	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 
 	//--------------------------//
 	// Initialise other objects //
 	//--------------------------//
-	fHole = new Te2eUnpackDelaylineHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
-	XY_ab = new Te2eXY (0, 0, kFALSE);
-	XY_ac = new Te2eXY (0, 0, kFALSE);
-	XY_bc = new Te2eXY (0, 0, kFALSE);
+	fHole = new TRemiUnpackDelaylineHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	XY_ab = new TRemiXY (0, 0, kFALSE);
+	XY_ac = new TRemiXY (0, 0, kFALSE);
+	XY_bc = new TRemiXY (0, 0, kFALSE);
 	
 	//----------------------//
 	// Initialise constants //
@@ -379,7 +379,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 } // end of constructor
 //***********************************************************
-Te2eUnpackProc::~Te2eUnpackProc()
+TRemiUnpackProc::~TRemiUnpackProc()
 {
 }
 //***********************************************************
@@ -388,7 +388,7 @@ Te2eUnpackProc::~Te2eUnpackProc()
 // Start of event processor //
 //--------------------------//
 
-void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
+void TRemiUnpackProc::e2eUnpack(TRemiUnpackEvent* poutevt)
 {
   
   TGo4MbsSubEvent* psubevt;
@@ -455,7 +455,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 	}
 	if(fInput->GetTrigger() > num_hit+1)
 	{
-		cout << "**** Te2eUnpackProc: Skip trigger event"<<endl;
+		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
 		return;
 	}
 

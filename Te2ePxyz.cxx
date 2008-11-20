@@ -1,12 +1,12 @@
-#include "Te2ePxyz.h"
-#include "Te2ePoint.h"
+#include "TRemiPxyz.h"
+#include "TRemiPoint.h"
 #include "TMath.h"
 
 /**
  * \brief Default constructor
  */
-Te2ePxyz::Te2ePxyz ()
-	: Te2ePoint<Double_t, 3> ()
+TRemiPxyz::TRemiPxyz ()
+	: TRemiPoint<Double_t, 3> ()
 {
 	Calculate();
 } 
@@ -14,8 +14,8 @@ Te2ePxyz::Te2ePxyz ()
 /**
  * \brief Creates new 3d object with flag
  */
-Te2ePxyz::Te2ePxyz (Bool_t flag)
-	: Te2ePoint<Double_t, 3> (flag)
+TRemiPxyz::TRemiPxyz (Bool_t flag)
+	: TRemiPoint<Double_t, 3> (flag)
 {
 	Calculate();
 }
@@ -23,8 +23,8 @@ Te2ePxyz::Te2ePxyz (Bool_t flag)
 /**
  * \brief Create new 3D object with coordinates xvalue, yvalue and zvalue
  */
-Te2ePxyz::Te2ePxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag) 
-	: Te2ePoint<Double_t, 3> (flag, xvalue, yvalue, zvalue)
+TRemiPxyz::TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag) 
+	: TRemiPoint<Double_t, 3> (flag, xvalue, yvalue, zvalue)
 {
 	Calculate();
 } 
@@ -32,20 +32,20 @@ Te2ePxyz::Te2ePxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t fl
 /**
  * \brief Assigment operator for upcast compability
  */
-Te2ePxyz& Te2ePxyz::operator= (const Te2ePoint<Double_t, 3> &point2)
+TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Double_t, 3> &point2)
 {
 	mData[0] = point2[0];
 	mData[1] = point2[1];
 	mData[2] = point2[2];
 	mEnabled = point2.Enabled();
 	Calculate();
-	return *(dynamic_cast<Te2ePxyz*> (this));
+	return *(dynamic_cast<TRemiPxyz*> (this));
 }
 
 /**
  * \brief Returns X position 
  */
-Double_t Te2ePxyz::X () const
+Double_t TRemiPxyz::X () const
 { 
 	return mData[0]; 
 } 
@@ -53,7 +53,7 @@ Double_t Te2ePxyz::X () const
 /**
  * \brief Returns Y position 
  */
-Double_t Te2ePxyz::Y () const
+Double_t TRemiPxyz::Y () const
 { 
 	return mData[1]; 
 } 
@@ -61,7 +61,7 @@ Double_t Te2ePxyz::Y () const
 /**
  * \brief Returns Z position 
  */
-Double_t Te2ePxyz::Z () const
+Double_t TRemiPxyz::Z () const
 { 
 	return mData[2]; 
 } 
@@ -69,7 +69,7 @@ Double_t Te2ePxyz::Z () const
 /**
  * \brief Sets X position
  */
-void Te2ePxyz::SetX (Double_t xvalue) 
+void TRemiPxyz::SetX (Double_t xvalue) 
 { 
 	mData[0] = xvalue; 
 	Calculate();
@@ -78,7 +78,7 @@ void Te2ePxyz::SetX (Double_t xvalue)
 /**
  * \brief Sets Y position
  */
-void Te2ePxyz::SetY (Double_t yvalue)
+void TRemiPxyz::SetY (Double_t yvalue)
 { 
 	mData[1] = yvalue; 
 	Calculate();
@@ -87,7 +87,7 @@ void Te2ePxyz::SetY (Double_t yvalue)
 /**
  * \brief Sets Z position
  */
-void Te2ePxyz::SetZ (Double_t zvalue)
+void TRemiPxyz::SetZ (Double_t zvalue)
 { 
 	mData[2] = zvalue; 
 	Calculate();
@@ -96,7 +96,7 @@ void Te2ePxyz::SetZ (Double_t zvalue)
 /**
  * \brief Simultaneously sets X, Y and Z values
  */
-void Te2ePxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
+void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 {
 	mData[0] = xvalue;
 	mData[1] = yvalue;
@@ -107,7 +107,7 @@ void Te2ePxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 /**
  * \brief Rotate around x axis
  */
-void Te2ePxyz::RotateX(Double_t angle)
+void TRemiPxyz::RotateX(Double_t angle)
 {
 	angle *= TMath::DegToRad();
 	Double_t tempy = mData[1];
@@ -119,7 +119,7 @@ void Te2ePxyz::RotateX(Double_t angle)
 /**
  * \brief Rotate around y axis
  */
-void Te2ePxyz::RotateY(Double_t angle)
+void TRemiPxyz::RotateY(Double_t angle)
 {
 	angle *= TMath::DegToRad();
 	Double_t tempz = mData[2];
@@ -131,7 +131,7 @@ void Te2ePxyz::RotateY(Double_t angle)
 /**
  * \brief Rotate around z axis
  */
-void Te2ePxyz::RotateZ(Double_t angle)
+void TRemiPxyz::RotateZ(Double_t angle)
 {
 	angle *= TMath::DegToRad();
 	Double_t tempx = mData[0];
@@ -143,7 +143,7 @@ void Te2ePxyz::RotateZ(Double_t angle)
 /**
  * \brief Returns azimuthal angle
  */
-Double_t Te2ePxyz::Phi () const
+Double_t TRemiPxyz::Phi () const
 { 
 	return mPhi; 
 } 
@@ -153,7 +153,7 @@ Double_t Te2ePxyz::Phi () const
  * 
  * Angle ranges from 0 to 90 deg
  */
-Double_t Te2ePxyz::PhiSym() const
+Double_t TRemiPxyz::PhiSym() const
 {
 	return  (mPhi < 90) ? mPhi : 180 - mPhi;
 }
@@ -161,7 +161,7 @@ Double_t Te2ePxyz::PhiSym() const
 /**
  * \brief Returns polar angle
  */
-Double_t Te2ePxyz::Theta () const
+Double_t TRemiPxyz::Theta () const
 { 
 	return mTheta; 
 } 
@@ -171,7 +171,7 @@ Double_t Te2ePxyz::Theta () const
  * 
  * Angle ranges from 0 to 360 deg
  */
-Double_t Te2ePxyz::Theta2Pi () const
+Double_t TRemiPxyz::Theta2Pi () const
 { 
 	return (mData[0] > 0) ? mTheta : 360-mTheta; // theta becomes > 180 for negative x
 } 
@@ -181,7 +181,7 @@ Double_t Te2ePxyz::Theta2Pi () const
  * 
  * Angle ranges from 0 to 90 deg
  */
-Double_t Te2ePxyz::ThetaSym () const
+Double_t TRemiPxyz::ThetaSym () const
 { 
 	return (mTheta < 90) ? mTheta : 180 - mTheta; 
 } 
@@ -190,7 +190,7 @@ Double_t Te2ePxyz::ThetaSym () const
 /**
  * \brief Returns xy-planar radius
  */
-Double_t Te2ePxyz::Rho () const
+Double_t TRemiPxyz::Rho () const
 { 
 	return mRho; 
 } 
@@ -199,7 +199,7 @@ Double_t Te2ePxyz::Rho () const
  * \brief Returns energy of the particle in eV
  * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle other than electron/positron
  */
-Double_t Te2ePxyz::Energy(Double_t mass) const
+Double_t TRemiPxyz::Energy(Double_t mass) const
 {
 	return (mEnergy/mass);
 }
@@ -207,7 +207,7 @@ Double_t Te2ePxyz::Energy(Double_t mass) const
 /**
  * \brief Returns the modulus of the angle (in degrees) to the xz-plane (scattering plane)
  */
-Double_t Te2ePxyz::OutOfScatPlane() const
+Double_t TRemiPxyz::OutOfScatPlane() const
 {
 	Double_t help = TMath::Sqrt(mData[0]*mData[0] + mData[2]*mData[2]); // sqrt (x^2 + z^2)
 	help = TMath::ATan ( mData[1]/help) * TMath::RadToDeg(); // atan (y/help)
@@ -217,7 +217,7 @@ Double_t Te2ePxyz::OutOfScatPlane() const
 /**
  * \brief Calculate all angles and the xy-planar radius rho
  */
-void Te2ePxyz::Calculate()
+void TRemiPxyz::Calculate()
 {
 	// if any of the three co-ordinates is zero, set it close to zero to prevent division by zero
 	for (Int_t i=0; i<3; i++)
