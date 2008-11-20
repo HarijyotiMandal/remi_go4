@@ -16,18 +16,17 @@
 #ifndef TRemiFDCSPROCESSOR_H
 #define TRemiFDCSPROCESSOR_H
 
+#include <vector>
+
 #include "TGo4EventProcessor.h"
 
 #include "TRemiPxyz.h"
-#include "TRemiFdcsOrient.h"
 #include "TRemiIncludeFunctions.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiFdcsParameter.h"
+#include "TRemiFdcsOrient.h"
 
-#include <vector>
-
-class TRemiAnlEvent;
-class TRemiFdcsEvent;
-class TRemiParameter;
-class TRemiFdcsParameter;
+class TRemiFdcsEvent; // This declaration is unavoidable because of a loop inclusion between TRemiFdcsProc and TRemiFdcsEvent
 
 /**
  * \brief Main class running the Fdcs step

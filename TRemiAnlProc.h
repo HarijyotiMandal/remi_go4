@@ -24,6 +24,9 @@
 #include "TRemiAnlDiss.h"
 #include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiPelectronParameter.h"
+#include "TRemiPionParameter.h"
 
 // Global definitions for the analysis
 
@@ -37,13 +40,7 @@
 #define NUM_ION 1
 
 
-
-class TRemiUnpackEvent;
-class TRemiParameter;
-class TRemiPelectronParameter;
-class TRemiPionParameter;
-class TRemiAnlEvent;
-class TRemiAnlConstants;
+class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
 
 /**
  * \brief Main class running the Analysis step

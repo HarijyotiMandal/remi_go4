@@ -14,10 +14,14 @@
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
 #include "TRemiAnlProc.h"
+
 #include "Riostream.h"
+#include "ConfigFile.h"
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TMath.h"
+#include "TRandom3.h"
 
 #include "TGo4WinCond.h"
 
@@ -26,11 +30,7 @@
 #include "TRemiPelectronParameter.h"
 #include "TRemiPionParameter.h"
 
-#include "TMath.h"
-#include "TRandom3.h"
-
 #include "UserFunction.h"
-#include "ConfigFile.h"
 
 //***********************************************************
 // this one is used in TRemiAnlFact
@@ -71,8 +71,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 
-	fParamome = fFunction->MakeParameter<TRemiPelectronParameter> ("Par momelec", "Anl");
-	fParamomr = fFunction->MakeParameter<TRemiPionParameter> ("Par momrec", "Anl");
+	fParamome = MakeParameter<TRemiPelectronParameter> ("Par momelec", "Anl");
+	fParamomr = MakeParameter<TRemiPionParameter> ("Par momrec", "Anl");
 	
 
 	//----------------------------//
@@ -117,41 +117,41 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Create histograms //
 	//-------------------//
 	
-	fPz_r    = 	fFunction->MakeH1I ("Pz_r", "ion - longitudinal momentum", 500, -mHistPionMax, mHistPionMax, "Anl/momentum");
-	fPxy_r   = 	fFunction->MakeH2I ("Pxy_r", "ion - transverse momentum",200, -mHistPionMax, mHistPionMax, 200, -mHistPionMax, mHistPionMax, "Anl/momentum");
+	fPz_r    = MakeH1<TH1I> ("Pz_r", "ion - longitudinal momentum", 500, -mHistPionMax, mHistPionMax, "Anl/momentum");
+	fPxy_r   = MakeH2<TH2I> ("Pxy_r", "ion - transverse momentum",200, -mHistPionMax, mHistPionMax, 200, -mHistPionMax, mHistPionMax, "Anl/momentum");
 	for(j=0;j<3;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = 	fFunction->MakeH1I (chis,chead,550,-1.49,4.00, "Anl/momentum");
+		fPz_e[j] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
 		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = 	fFunction->MakeH2I (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
+		fPzr_e[j] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = 	fFunction->MakeH2I (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
+		fPxy_e[j] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
 	
 	}
-	fPz_sum    = 	fFunction->MakeH2I ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
-	fPzsum    = 	fFunction->MakeH1I ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00, "Anl/momentum/sum");
-	fPx_Pxsum = 	fFunction->MakeH2I ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPx_sum = 	fFunction->MakeH1I ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_Pysum = 	fFunction->MakeH2I ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_sum = 	fFunction->MakeH1I ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
-	fPxr_esum = 	fFunction->MakeH2I ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPyr_esum = 	fFunction->MakeH2I ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fE_sum = 		fFunction->MakeH1I ("E_sum", "Energy - sum",500,0,250, "Anl/energy");
-	fE_sum_cpsum = 	fFunction->MakeH1I ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies",500,0,250, "Anl/energy");
-	fEn_pz = 		fFunction->MakeH2I ("En_pz", "Energy sum vs. longitudinal momentum e1 and e2",250,1,250,600,-2,4, "Anl/energy");
-	fE_e = 		fFunction->MakeH2I  ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250, "Anl/energy");
-	fPhi_ToF = 	fFunction->MakeH2I ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl/check");
-	fQ_value = 	fFunction->MakeH2I ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl/check");
-	fPhie_phir = 	fFunction->MakeH2I ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl/check/check");
-	fRad_alpha = 	fFunction->MakeH2I ("Rad_alpha", "radius vs. # of revolutions",600,100,700,250,0,50, "Anl/check");
-	fXy_r= 		fFunction->MakeH2I ("Xy_r", "xr vs. yr", 200, -50, 50, 200, -50, 50, "Anl/check");
-	fXYr_input = fFunction->MakeH2I ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl/check");
+	fPz_sum    = MakeH2<TH2I> ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
+	fPzsum    = MakeH1<TH1I> ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00, "Anl/momentum/sum");
+	fPx_Pxsum = MakeH2<TH2I> ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fPx_sum = MakeH1<TH1I> ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
+	fPy_Pysum = MakeH2<TH2I> ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fPy_sum = MakeH1<TH1I> ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
+	fPxr_esum = MakeH2<TH2I> ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fPyr_esum = MakeH2<TH2I> ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum",500,0,250, "Anl/energy");
+	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies",500,0,250, "Anl/energy");
+	fEn_pz = MakeH2<TH2I> ("En_pz", "Energy sum vs. longitudinal momentum e1 and e2",250,1,250,600,-2,4, "Anl/energy");
+	fE_e = MakeH2<TH2I>  ("E_e", "Energy electron1 vs electron2",500,1,250,500,1,250, "Anl/energy");
+	fPhi_ToF = MakeH2<TH2I> ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, "Anl/check");
+	fQ_value = MakeH2<TH2I> ("Q_value", "Q_value",201,-1.00,1.00,200,-1.99,2.00, "Anl/check");
+	fPhie_phir = MakeH2<TH2I> ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, "Anl/check/check");
+	fRad_alpha = MakeH2<TH2I> ("Rad_alpha", "radius vs. # of revolutions",600,100,700,250,0,50, "Anl/check");
+	fXy_r= MakeH2<TH2I> ("Xy_r", "xr vs. yr", 200, -50, 50, 200, -50, 50, "Anl/check");
+	fXYr_input = MakeH2<TH2I> ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl/check");
 	
-	fNewtonI =	fFunction->MakeH1I ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl/check");
+	fNewtonI =	MakeH1<TH1I> ("Newton_i", "Newton iterations", 20,.5,20.5, "Anl/check");
 	
-	fPxy_con_es = fFunction->MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
-	fPz_con_es = fFunction->MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
+	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
+	fPz_con_es = MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
 	
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, mHistPionMax, "Anl/Diss", "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
@@ -162,8 +162,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
   // Creation of conditions //
   //------------------------//
 
-	fcon_psum= fFunction->MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
-	fcon_esum= fFunction->MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
+	fcon_psum= MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
+	fcon_esum= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
 	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	

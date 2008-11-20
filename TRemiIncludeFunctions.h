@@ -32,13 +32,6 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions();
 		~TRemiIncludeFunctions();
 	
-		TH1I* MakeH1I(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "");
-		TH1F* MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "");
-		TH2I* MakeH2I(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup,
-											Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "");
-		TH2F* MakeH2F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup,
-											Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "");
-		
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		
 		TGo4WinCond* MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
