@@ -26,11 +26,11 @@
  * For use as a initialised object use UserFunction
  * \todo Remove the deprecated functions MakeH1I(), MakeH1F(), MakeH2I() and MakeH2F() once they are unused
  */
-class Te2eIncludeFunctions 
+class TRemiIncludeFunctions 
 {
 	public:
-		Te2eIncludeFunctions();
-		~Te2eIncludeFunctions();
+		TRemiIncludeFunctions();
+		~TRemiIncludeFunctions();
 	
 		TH1I* MakeH1I(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "");
 		TH1F* MakeH1F(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "");

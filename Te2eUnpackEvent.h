@@ -13,22 +13,22 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eEVENT_H
-#define Te2eEVENT_H
-#include "Te2eEventElement.h"
+#ifndef TRemiEVENT_H
+#define TRemiEVENT_H
+#include "TRemiEventElement.h"
 
-class Te2eUnpackProc;
+class TRemiUnpackProc;
 class TGo4FileSource;
 
 /**
  * \brief Defines the Event produced by the Unpack step
  */
-class Te2eUnpackEvent : public Te2eEventElement
+class TRemiUnpackEvent : public TRemiEventElement
 {
 	public:
-		Te2eUnpackEvent() ;
-		Te2eUnpackEvent(const char* name) ;
-		virtual ~Te2eUnpackEvent() ;
+		TRemiUnpackEvent() ;
+		TRemiUnpackEvent(const char* name) ;
+		virtual ~TRemiUnpackEvent() ;
 		/**
 		* Method called by the event owner (analysis step) to fill the
 		* event element from the set event source. Event source can
@@ -55,12 +55,12 @@ class Te2eUnpackEvent : public Te2eEventElement
 		Float_t fiYr[10];
 		Float_t fiTr[10];
 	private:
-		Te2eUnpackProc * fxe2eEP;  //! Don't put this to file
+		TRemiUnpackProc * fxe2eEP;  //! Don't put this to file
 		TGo4FileSource * fxe2eFS;  //! Don't put this to file
 	
-	ClassDef(Te2eUnpackEvent,2);         
+	ClassDef(TRemiUnpackEvent,2);         
 };
-#endif //Te2eEVENT_H
+#endif //TRemiEVENT_H
 
 
 

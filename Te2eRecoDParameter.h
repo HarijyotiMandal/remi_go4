@@ -27,13 +27,13 @@
 /**
  * \brief Parameter class for Duerr reconstruction routine
  */
-class Te2eRecoDParameter : public TGo4Parameter 
+class TRemiRecoDParameter : public TGo4Parameter 
 {
 
 public:
-           Te2eRecoDParameter();  
-           Te2eRecoDParameter(const char* name); 
-  virtual ~Te2eRecoDParameter();
+           TRemiRecoDParameter();  
+           TRemiRecoDParameter(const char* name); 
+  virtual ~TRemiRecoDParameter();
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
@@ -42,7 +42,7 @@ public:
   Int_t median_tvsum; // predefined center Time-sum V layer
   Int_t median_twsum; // predefined center Time-sum W layer
 
-ClassDef(Te2eRecoDParameter,1);
+ClassDef(TRemiRecoDParameter,1);
 };
 
 #endif //SPARRECOD_H

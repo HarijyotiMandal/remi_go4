@@ -13,8 +13,8 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eUNPACKPROCESSOR_H
-#define Te2eUNPACKPROCESSOR_H
+#ifndef TRemiUNPACKPROCESSOR_H
+#define TRemiUNPACKPROCESSOR_H
 
 // Global definitions for the analysis
 
@@ -30,27 +30,27 @@
 
 #include "TGo4EventProcessor.h"
 
-#include "Te2eUnpackDelaylineHole.h"
+#include "TRemiUnpackDelaylineHole.h"
 
 
 
-class Te2eUnpackEvent;
-class Te2eDelaylineParameter;
-class Te2eRecoDParameter;
-class Te2eRecoRParameter;
-class Te2eWaSParameter;
-class Te2eTaCParameter;
+class TRemiUnpackEvent;
+class TRemiDelaylineParameter;
+class TRemiRecoDParameter;
+class TRemiRecoRParameter;
+class TRemiWaSParameter;
+class TRemiTaCParameter;
 class UserFunction;
 
 /**
  * \brief Main object for the Unpack step
  */
-class Te2eUnpackProc : public TGo4EventProcessor {
+class TRemiUnpackProc : public TGo4EventProcessor {
 	public:
-		Te2eUnpackProc() ;
-		Te2eUnpackProc(const char* name);
-		virtual ~Te2eUnpackProc() ;
-		void e2eUnpack(Te2eUnpackEvent* target);
+		TRemiUnpackProc() ;
+		TRemiUnpackProc(const char* name);
+		virtual ~TRemiUnpackProc() ;
+		void e2eUnpack(TRemiUnpackEvent* target);
 		
 	private:
 		
@@ -117,9 +117,9 @@ class Te2eUnpackProc : public TGo4EventProcessor {
 		TGo4WinCond   *fcon_te[NUM_ELEC];
 		TGo4WinCond   *fcon_rade[NUM_ELEC];
 		TGo4PolyCond   *fPolyCone;
-		Te2eDelaylineParameter  *fParame;
-		Te2eRecoDParameter      *fParamDuerr;
-		Te2eRecoRParameter      *fParamRen;
+		TRemiDelaylineParameter  *fParame;
+		TRemiRecoDParameter      *fParamDuerr;
+		TRemiRecoRParameter      *fParamRen;
 	
 	// Ion related objects
 #ifdef HEX_ION_DETECTOR
@@ -144,17 +144,17 @@ class Te2eUnpackProc : public TGo4EventProcessor {
 		TGo4WinCond   *fcon_tasum;
 		TGo4WinCond   *fcon_tbsum;
 		TGo4WinCond   *fcon_tcsum;
-		Te2eDelaylineParameter  *fParamr; /**< \brief Parameter for ion detector */
-		Te2eUnpackDelaylineHole  *fHole; /**< \brief Handles hole in the detector */
-		Te2eXY*  XYr;
-		Te2eXY*  XY_ab;
-		Te2eXY*  XY_ac;
-		Te2eXY*  XY_bc;
+		TRemiDelaylineParameter  *fParamr; /**< \brief Parameter for ion detector */
+		TRemiUnpackDelaylineHole  *fHole; /**< \brief Handles hole in the detector */
+		TRemiXY*  XYr;
+		TRemiXY*  XY_ab;
+		TRemiXY*  XY_ac;
+		TRemiXY*  XY_bc;
 #else
 		TH2F          *fTr_TAC;
 		TH2I          *fScalefactor;
-		Te2eTaCParameter        *fParamt;
-		Te2eWaSParameter  *fParamr;
+		TRemiTaCParameter        *fParamt;
+		TRemiWaSParameter  *fParamr;
 #endif
 		TH1I          *fPatr[NUM_ION];
 		TH2I          *fXYr[NUM_ION];
@@ -182,7 +182,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
 	// constants
 		Float_t	e_det_pixel2mm, r_det_pixel2mm;
 	
-	ClassDef(Te2eUnpackProc,1);
+	ClassDef(TRemiUnpackProc,1);
 };
 
 #endif //TONLUNPACKPROCESSOR_H

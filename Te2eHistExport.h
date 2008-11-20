@@ -1,5 +1,5 @@
-#ifndef __Te2eHistExport__
-#define __Te2eHistExport__
+#ifndef __TRemiHistExport__
+#define __TRemiHistExport__
 
 #include "Bytes.h"
 #include "Riostream.h"
@@ -11,7 +11,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
-#include "Te2eHistExportParameter.h"
+#include "TRemiHistExportParameter.h"
 
 //using namespace std;
 
@@ -19,12 +19,12 @@
  * \brief Class definition to provide export functions for histograms
  */
 
-class Te2eHistExport 
+class TRemiHistExport 
 {
 	public:
-		Te2eHistExport();
-		Te2eHistExport(TString parameter_name);
-		~Te2eHistExport();
+		TRemiHistExport();
+		TRemiHistExport(TString parameter_name);
+		~TRemiHistExport();
 		Bool_t SingleExportAscii (TH1* hist, TString &filename, TString folder="", TString separator="\t");
 		Bool_t SingleExportGnuplot (TH1* hist, TString datafile, TString &filename, TString targetfolder="", TString labelIntensity="Counts", TString addText="");
 		void SingleExportCout (TH1* hist);
@@ -32,6 +32,6 @@ class Te2eHistExport
 		void GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder);
 		void AutoExport();
 	private:
-		Te2eHistExportParameter *fParAutoExp;
+		TRemiHistExportParameter *fParAutoExp;
 };
 #endif

@@ -2,19 +2,19 @@
 #define SXY_H
 
 #include "TMath.h"
-#include "Te2ePoint.h"
+#include "TRemiPoint.h"
 
 /**
  * \brief Simple class to create objects with X and Y properties
  */
-class Te2eXY : public Te2ePoint<Double_t, 2>
+class TRemiXY : public TRemiPoint<Double_t, 2>
 {
 	public :
-		Te2eXY ();
-		Te2eXY (Bool_t flag);
-		Te2eXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
+		TRemiXY ();
+		TRemiXY (Bool_t flag);
+		TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
 		
-		Te2eXY& operator= (const Te2ePoint<Double_t, 2> &xy2);
+		TRemiXY& operator= (const TRemiPoint<Double_t, 2> &xy2);
 				
 		Double_t X () const;
 		Double_t Y () const; 

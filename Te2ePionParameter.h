@@ -27,13 +27,13 @@
 /**
  * \brief Parameter class for recoil ion momentum calculation and calibration
  */
-class Te2ePionParameter : public TGo4Parameter 
+class TRemiPionParameter : public TGo4Parameter 
 {
 
 	public:
-		Te2ePionParameter();  
-		Te2ePionParameter(const char* name); 
-		virtual ~Te2ePionParameter();
+		TRemiPionParameter();  
+		TRemiPionParameter(const char* name); 
+		virtual ~TRemiPionParameter();
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
@@ -53,7 +53,7 @@ class Te2ePionParameter : public TGo4Parameter
 		Int_t CHARGE; ///< [e] charge of ion
 		Int_t MOL_MASS; ///< [amu] mass of the total molecule (only used in dissociation)
 	
-	ClassDef(Te2ePionParameter,1);
+	ClassDef(TRemiPionParameter,1);
 };
 
 #endif //SPARPI_H

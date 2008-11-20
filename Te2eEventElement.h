@@ -1,5 +1,5 @@
 //
-// C++ Interface: Te2eEventElement
+// C++ Interface: TRemiEventElement
 //
 // Description: 
 //
@@ -20,17 +20,17 @@
  * 
  * Extends Go4's TGo4EventElement by some useful functions. Analysis event elements should extend this class
  */
-class Te2eEventElement : public TGo4EventElement
+class TRemiEventElement : public TGo4EventElement
 {
 	public:
-		Te2eEventElement();
-		Te2eEventElement(const char* name);
-		~Te2eEventElement();
+		TRemiEventElement();
+		TRemiEventElement(const char* name);
+		~TRemiEventElement();
 		
 	protected:
 		void RunMacro(TGo4FileSource *rootfile) const;
 	
-	ClassDef(Te2eEventElement, 1);
+	ClassDef(TRemiEventElement, 1);
 };
 
 #endif

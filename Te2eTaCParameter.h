@@ -30,12 +30,12 @@
 /**
  * \brief Parameter class for use of the TAC for ion ToF
  */
-class Te2eTaCParameter : public TGo4Parameter {
+class TRemiTaCParameter : public TGo4Parameter {
 
 public:
-           Te2eTaCParameter();  
-           Te2eTaCParameter(const char* name); 
-  virtual ~Te2eTaCParameter();
+           TRemiTaCParameter();  
+           TRemiTaCParameter(const char* name); 
+  virtual ~TRemiTaCParameter();
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
@@ -43,7 +43,7 @@ public:
   Float_t offTAC; ///< TAC delay offset
   Float_t scaleTAC; ///< ADC to time scale factor
 
-ClassDef(Te2eTaCParameter,1);
+ClassDef(TRemiTaCParameter,1);
 };
 
 

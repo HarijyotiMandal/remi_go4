@@ -13,23 +13,23 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eANLEVENT_H
-#define Te2eANLEVENT_H
+#ifndef TRemiANLEVENT_H
+#define TRemiANLEVENT_H
 
 #include "TGo4EventElement.h"
 
-class Te2eAnlProc;
+class TRemiAnlProc;
 class TGo4FileSource;
 
 /**
  * \brief Defines the event produced by the Fdcs step
  */
-class Te2eAnlEvent : public TGo4EventElement
+class TRemiAnlEvent : public TGo4EventElement
 {
 	public:
-		Te2eAnlEvent() ;
-		Te2eAnlEvent(const char* name) ;
-		virtual ~Te2eAnlEvent() ;
+		TRemiAnlEvent() ;
+		TRemiAnlEvent(const char* name) ;
+		virtual ~TRemiAnlEvent() ;
 		Int_t Init();
 		Int_t Fill();
 		void  Clear(Option_t *t="");  
@@ -47,12 +47,12 @@ class Te2eAnlEvent : public TGo4EventElement
 	private:
 		// this object is streamed. Therefore pointers must be excluded!
 		// Otherwise these objects are streamed as well
-		Te2eAnlProc     * fxe2eCP;  //! Don't put this to file
+		TRemiAnlProc     * fxe2eCP;  //! Don't put this to file
 		TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 	
-ClassDef(Te2eAnlEvent,1);         
+ClassDef(TRemiAnlEvent,1);         
 };
-#endif //Te2eANLEVENT_H
+#endif //TRemiANLEVENT_H
 
 
 

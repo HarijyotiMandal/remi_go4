@@ -13,23 +13,23 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eANLFACTORY_H
-#define Te2eANLFACTORY_H
+#ifndef TRemiANLFACTORY_H
+#define TRemiANLFACTORY_H
 
 #include "TGo4EventServerFactory.h"
 
-class Te2eAnlFact : public TGo4EventServerFactory {
+class TRemiAnlFact : public TGo4EventServerFactory {
    public:   
-      Te2eAnlFact() ;
-      Te2eAnlFact(const char* name);
+      TRemiAnlFact() ;
+      TRemiAnlFact(const char* name);
       virtual TGo4EventElement   * CreateInputEvent();
       virtual TGo4EventElement   * CreateOutputEvent();
       virtual TGo4EventProcessor * CreateEventProcessor(TGo4EventProcessorParameter* par);
-      virtual ~Te2eAnlFact() ;
+      virtual ~TRemiAnlFact() ;
 
-ClassDef(Te2eAnlFact,1);            
+ClassDef(TRemiAnlFact,1);            
 };
-#endif //Te2eANLFACTORY_H
+#endif //TRemiANLFACTORY_H
 
 
 

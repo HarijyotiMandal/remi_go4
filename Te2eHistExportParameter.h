@@ -31,12 +31,12 @@
 /**
  * \brief Parameter class controlling the automatic export of histograms
  */
-class Te2eHistExportParameter : public TGo4Parameter {
+class TRemiHistExportParameter : public TGo4Parameter {
 
 public:
-           Te2eHistExportParameter();  
-           Te2eHistExportParameter(const char* name); 
-  virtual ~Te2eHistExportParameter();
+           TRemiHistExportParameter();  
+           TRemiHistExportParameter(const char* name); 
+  virtual ~TRemiHistExportParameter();
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
@@ -46,7 +46,7 @@ public:
   Bool_t useGnuplot; ///< Use Gnuplot to directly create EPS graphs
   TString EpsFolder; ///< Folder to store EPS files
 
-ClassDef(Te2eHistExportParameter,1);
+ClassDef(TRemiHistExportParameter,1);
 };
 
 

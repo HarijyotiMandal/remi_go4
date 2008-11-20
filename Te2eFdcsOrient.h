@@ -1,5 +1,5 @@
 //
-// C++ Interface: Te2eFdcsOrient
+// C++ Interface: TRemiFdcsOrient
 //
 // Description: 
 //
@@ -14,9 +14,9 @@
 
 #include <vector>
 
-#include "Te2eIncludeFunctions.h"
-#include "Te2ePxyz.h"
-#include "Te2eFdcsParameter.h"
+#include "TRemiIncludeFunctions.h"
+#include "TRemiPxyz.h"
+#include "TRemiFdcsParameter.h"
 
 #include "ConfigFile.h"
 
@@ -25,16 +25,16 @@
  * \brief Handles special Fdcs spectra for the oriented molecule case
  * 
  */
-class Te2eFdcsOrient : protected Te2eIncludeFunctions
+class TRemiFdcsOrient : protected TRemiIncludeFunctions
 {
 	
 	public:
 
-		Te2eFdcsOrient();
-		Te2eFdcsOrient(ConfigFile *FdcsConf);
-		~Te2eFdcsOrient();
+		TRemiFdcsOrient();
+		TRemiFdcsOrient(ConfigFile *FdcsConf);
+		~TRemiFdcsOrient();
 		
-		void AnalyseEvent(Te2ePxyz *Pr, Te2ePxyz *Pe1, Te2ePxyz *Pe2, Te2eFdcsParameter *ParaFdcs);
+		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs);
 		
 	protected:
 		void Init(ConfigFile *FdcsConfig = 0);
@@ -74,7 +74,7 @@ class Te2eFdcsOrient : protected Te2eIncludeFunctions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
 
-	ClassDef(Te2eFdcsOrient, 1);
+	ClassDef(TRemiFdcsOrient, 1);
 };
 
 #endif

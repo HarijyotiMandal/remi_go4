@@ -27,12 +27,12 @@
 /**
  * \brief Parameter class for Ren reconstruction routine
  */
-class Te2eRecoRParameter : public TGo4Parameter {
+class TRemiRecoRParameter : public TGo4Parameter {
 
 public:
-           Te2eRecoRParameter();  
-           Te2eRecoRParameter(const char* name); 
-  virtual ~Te2eRecoRParameter();
+           TRemiRecoRParameter();  
+           TRemiRecoRParameter(const char* name); 
+  virtual ~TRemiRecoRParameter();
   Int_t PrintParameter(Text_t * n, Int_t);
   Bool_t UpdateFrom(TGo4Parameter *);
 
@@ -48,7 +48,7 @@ public:
   Int_t tdcMCP_min; // minimum time (in bins) for a valid MCP signal
   Int_t tdcMCP_max; // maximum time (in bins) for a valid MCP signal
 
-ClassDef(Te2eRecoRParameter,1);
+ClassDef(TRemiRecoRParameter,1);
 };
 
 #endif //SPARRECOD_H

@@ -27,13 +27,13 @@
 /**
  * \brief Parameter class for the Fdcs step
  */
-class Te2eFdcsParameter : public TGo4Parameter 
+class TRemiFdcsParameter : public TGo4Parameter 
 {
 	
 	public:
-		Te2eFdcsParameter();  
-		Te2eFdcsParameter(const char* name); 
-		virtual ~Te2eFdcsParameter();
+		TRemiFdcsParameter();  
+		TRemiFdcsParameter(const char* name); 
+		virtual ~TRemiFdcsParameter();
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
@@ -44,7 +44,7 @@ class Te2eFdcsParameter : public TGo4Parameter
 		Float_t OutOfPlane; ///< [deg] Maximum out-of-plane angle for second electron
 		Float_t OrientedAxisTol; ///< [deg] Maximum off-axis angle for the oriented molecule
 		
-	ClassDef(Te2eFdcsParameter,1);
+	ClassDef(TRemiFdcsParameter,1);
 };
 
 #endif //SPARFDCS_H

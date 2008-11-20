@@ -30,13 +30,13 @@
 /**
  * \brief Parameter class for a wedge and strip detector
  */
-class Te2eWaSParameter : public TGo4Parameter 
+class TRemiWaSParameter : public TGo4Parameter 
 {
 	
 	public:
-		Te2eWaSParameter();  
-		Te2eWaSParameter(const char* name); 
-		virtual ~Te2eWaSParameter();
+		TRemiWaSParameter();  
+		TRemiWaSParameter(const char* name); 
+		virtual ~TRemiWaSParameter();
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
@@ -51,7 +51,7 @@ class Te2eWaSParameter : public TGo4Parameter
 		Float_t yo; // Y position for rotation point
 		Float_t to; // Origin for time of flight
 	
-	ClassDef(Te2eWaSParameter,1);
+	ClassDef(TRemiWaSParameter,1);
 };
 
 

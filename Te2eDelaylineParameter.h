@@ -28,14 +28,14 @@
  * \brief Parameter class for Delay line detectors
  */
 
-class Te2eDelaylineParameter : public TGo4Parameter 
+class TRemiDelaylineParameter : public TGo4Parameter 
 {
 
 	public:
 		
-		Te2eDelaylineParameter();  
-		Te2eDelaylineParameter(const char* name); 
-		virtual ~Te2eDelaylineParameter();
+		TRemiDelaylineParameter();  
+		TRemiDelaylineParameter(const char* name); 
+		virtual ~TRemiDelaylineParameter();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
@@ -55,7 +55,7 @@ class Te2eDelaylineParameter : public TGo4Parameter
 	private:
 		void Init();
 
-	ClassDef(Te2eDelaylineParameter,1);
+	ClassDef(TRemiDelaylineParameter,1);
 };
 
 #endif //SPARDELAY_H

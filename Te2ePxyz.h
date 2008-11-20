@@ -2,7 +2,7 @@
 #define SPXYZ_H
 
 #include "TMath.h"
-#include "Te2ePoint.h"
+#include "TRemiPoint.h"
 
 /**
  * \brief Class to store components of the 3d momentum vector and their angles
@@ -12,14 +12,14 @@
  * \todo implement SetRhoPhiZ()
  * \todo implement SetPhiThetaR()
  */
-class Te2ePxyz : public Te2ePoint<Double_t, 3>
+class TRemiPxyz : public TRemiPoint<Double_t, 3>
 {
 	public :
-		Te2ePxyz ();
-		Te2ePxyz (Bool_t flag);
-		Te2ePxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
+		TRemiPxyz ();
+		TRemiPxyz (Bool_t flag);
+		TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
 		
-		Te2ePxyz& operator= (const Te2ePoint<Double_t, 3> &xyz2);
+		TRemiPxyz& operator= (const TRemiPoint<Double_t, 3> &xyz2);
 				
 		Double_t X () const;
 		Double_t Y () const; 

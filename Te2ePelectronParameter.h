@@ -27,13 +27,13 @@
 /**
  * \brief Parameter class for electron momentum calibration and calculation
  */
-class Te2ePelectronParameter : public TGo4Parameter 
+class TRemiPelectronParameter : public TGo4Parameter 
 {
 
 	public:
-		Te2ePelectronParameter();  
-		Te2ePelectronParameter(const char* name); 
-		virtual ~Te2ePelectronParameter();
+		TRemiPelectronParameter();  
+		TRemiPelectronParameter(const char* name); 
+		virtual ~TRemiPelectronParameter();
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
@@ -54,7 +54,7 @@ class Te2ePelectronParameter : public TGo4Parameter
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
 	
-	ClassDef(Te2ePelectronParameter,1);
+	ClassDef(TRemiPelectronParameter,1);
 };
 
 #endif //SPARPE_H

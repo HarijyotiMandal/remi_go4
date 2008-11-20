@@ -13,16 +13,16 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eANLPROCESSOR_H
-#define Te2eANLPROCESSOR_H
+#ifndef TRemiANLPROCESSOR_H
+#define TRemiANLPROCESSOR_H
 
 #include <vector>
 
 #include "TGo4EventProcessor.h"
 
-#include "Te2ePxyz.h"
-#include "Te2eAnlDiss.h"
-#include "Te2eIncludeFunctions.h"
+#include "TRemiPxyz.h"
+#include "TRemiAnlDiss.h"
+#include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
 
 // Global definitions for the analysis
@@ -38,25 +38,25 @@
 
 
 
-class Te2eUnpackEvent;
-class Te2eParameter;
-class Te2ePelectronParameter;
-class Te2ePionParameter;
-class Te2eAnlEvent;
-class Te2eAnlConstants;
+class TRemiUnpackEvent;
+class TRemiParameter;
+class TRemiPelectronParameter;
+class TRemiPionParameter;
+class TRemiAnlEvent;
+class TRemiAnlConstants;
 
 /**
  * \brief Main class running the Analysis step
  */
-class Te2eAnlProc : public TGo4EventProcessor, protected Te2eIncludeFunctions 
+class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
 {
       
 	public:
-		Te2eAnlProc() ;
-		Te2eAnlProc(const char * name);
-		virtual ~Te2eAnlProc() ;
+		TRemiAnlProc() ;
+		TRemiAnlProc(const char * name);
+		virtual ~TRemiAnlProc() ;
 	
-		void e2eEventAnalysis(Te2eAnlEvent* target);
+		void e2eEventAnalysis(TRemiAnlEvent* target);
 	
 		TH1I             *fSum1;
 		TH1I             *fSum2;
@@ -93,18 +93,18 @@ class Te2eAnlProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
 		// Momentum objects
-		vector<Te2ePxyz*>	Pr; ///< Momenta of the ions
-		vector<Te2ePxyz*>	Pe; ///< Momenta of electrons
+		vector<TRemiPxyz*>	Pr; ///< Momenta of the ions
+		vector<TRemiPxyz*>	Pe; ///< Momenta of electrons
 	  
-		Te2eAnlDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiAnlDiss		*fDissociation; ///< Object to calculated momentum from dissociation
       
-		Te2eUnpackEvent  *fInput; ///< Input event
+		TRemiUnpackEvent  *fInput; ///< Input event
 		
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
 	
-		Te2ePelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
-		Te2ePionParameter *fParamomr; ///< Parameter object for ion momentum calculation
+		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
+		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation
 		UserFunction *fFunction;
 		
 		Double_t	mHistPionMax; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
@@ -124,9 +124,9 @@ class Te2eAnlProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		Int_t	mNumIon; ///< No. of ions to analyse
 		
 
-	ClassDef(Te2eAnlProc,1);
+	ClassDef(TRemiAnlProc,1);
 };
-#endif //Te2eANLPROCESSOR_H
+#endif //TRemiANLPROCESSOR_H
 
 
 

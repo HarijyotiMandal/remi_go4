@@ -13,22 +13,22 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eFDCSEVENT_H
-#define Te2eFDCSEVENT_H
+#ifndef TRemiFDCSEVENT_H
+#define TRemiFDCSEVENT_H
 
 #include "TGo4EventElement.h"
 
-class Te2eFdcsProc;
+class TRemiFdcsProc;
 
 /**
  * \brief Defines the event produced by the Fdcs step
  */
-class Te2eFdcsEvent : public TGo4EventElement
+class TRemiFdcsEvent : public TGo4EventElement
    {
    public:
-       Te2eFdcsEvent();
-       Te2eFdcsEvent(const char* name) ;
-      virtual ~Te2eFdcsEvent();
+       TRemiFdcsEvent();
+       TRemiFdcsEvent(const char* name) ;
+      virtual ~TRemiFdcsEvent();
       virtual Int_t Init();
       virtual Int_t Fill();
       virtual void  Clear(Option_t *t="");  
@@ -36,12 +36,12 @@ class Te2eFdcsEvent : public TGo4EventElement
    private:
       // this object is streamed. Therefore pointers must be excluded!
       // Otherwise these objects are streamed as well
-      Te2eFdcsProc     * fxe2eCP;  //! Don't put this to file
+      TRemiFdcsProc     * fxe2eCP;  //! Don't put this to file
       //      TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 
-ClassDef(Te2eFdcsEvent,1);         
+ClassDef(TRemiFdcsEvent,1);         
 };
-#endif //Te2eFDCSEVENT_H
+#endif //TRemiFDCSEVENT_H
 
 
 

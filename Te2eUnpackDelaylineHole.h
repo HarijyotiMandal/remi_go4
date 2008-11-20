@@ -8,26 +8,26 @@
 
 #include "TGo4PolyCond.h"
 
-#include "Te2eDelaylineHoleParameter.h"
-#include "Te2eDelaylineParameter.h"
-#include "Te2eIncludeFunctions.h"
-#include "Te2eXY.h"
+#include "TRemiDelaylineHoleParameter.h"
+#include "TRemiDelaylineParameter.h"
+#include "TRemiIncludeFunctions.h"
+#include "TRemiXY.h"
 
 
 /**
  * \brief Special class to reconstruct a hole in a delayline parameter
  */
 
-class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
+class TRemiUnpackDelaylineHole : protected TRemiIncludeFunctions
 {
 	public :
-		Te2eUnpackDelaylineHole(); 
-		Te2eUnpackDelaylineHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
-		virtual ~Te2eUnpackDelaylineHole();
+		TRemiUnpackDelaylineHole(); 
+		TRemiUnpackDelaylineHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
+		virtual ~TRemiUnpackDelaylineHole();
 		
-		Te2eXY* GetXYwithHole (Te2eXY* uv, Te2eXY* uw, Te2eXY* vw, Int_t hit);
+		TRemiXY* GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit);
 		
-		Te2eDelaylineHoleParameter* fParaHole; //!< User parameter for the hole 
+		TRemiDelaylineHoleParameter* fParaHole; //!< User parameter for the hole 
 	
 		Float_t CorrectUvalue( Float_t value );
 		Float_t CorrectVvalue( Float_t value );
@@ -35,7 +35,7 @@ class Te2eUnpackDelaylineHole : protected Te2eIncludeFunctions
 
 	protected :
 		void Init();
-		Te2eXY* GetXYfromTwoLayers(Te2eXY* xy1, Te2eXY* xy2, Bool_t which_prio = 0); 
+		TRemiXY* GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio = 0); 
 		
 		Float_t U_border; //!< Outer border of the U co-ordinate 
 		Float_t U_center; //!< Center of U-layer in signal frame

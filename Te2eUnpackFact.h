@@ -13,24 +13,24 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eUNPACKFACTORY_H
-#define Te2eUNPACKFACTORY_H
+#ifndef TRemiUNPACKFACTORY_H
+#define TRemiUNPACKFACTORY_H
 
 #include "TGo4EventServerFactory.h"
 
-class Te2eUnpackEvent;
+class TRemiUnpackEvent;
 
-class Te2eUnpackFact : public TGo4EventServerFactory {
+class TRemiUnpackFact : public TGo4EventServerFactory {
    public:
       virtual TGo4EventElement   * CreateOutputEvent();
       virtual TGo4EventProcessor * CreateEventProcessor(TGo4EventProcessorParameter* par);
-      Te2eUnpackFact() ;
-      Te2eUnpackFact(const char* name);
-      virtual ~Te2eUnpackFact() ;
+      TRemiUnpackFact() ;
+      TRemiUnpackFact(const char* name);
+      virtual ~TRemiUnpackFact() ;
 
-ClassDef(Te2eUnpackFact,1);     
+ClassDef(TRemiUnpackFact,1);     
 };
-#endif //Te2eUNPACKFACTORY_H
+#endif //TRemiUNPACKFACTORY_H
 
 
 

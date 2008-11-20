@@ -13,32 +13,32 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef Te2eFDCSPROCESSOR_H
-#define Te2eFDCSPROCESSOR_H
+#ifndef TRemiFDCSPROCESSOR_H
+#define TRemiFDCSPROCESSOR_H
 
 #include "TGo4EventProcessor.h"
 
-#include "Te2ePxyz.h"
-#include "Te2eFdcsOrient.h"
-#include "Te2eIncludeFunctions.h"
+#include "TRemiPxyz.h"
+#include "TRemiFdcsOrient.h"
+#include "TRemiIncludeFunctions.h"
 
 #include <vector>
 
-class Te2eAnlEvent;
-class Te2eFdcsEvent;
-class Te2eParameter;
-class Te2eFdcsParameter;
+class TRemiAnlEvent;
+class TRemiFdcsEvent;
+class TRemiParameter;
+class TRemiFdcsParameter;
 
 /**
  * \brief Main class running the Fdcs step
  */
-class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
+class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 {
 	public:
-		Te2eFdcsProc() ;
-		Te2eFdcsProc(const char* name);
-		void e2eFdcsAnalysis(Te2eFdcsEvent* target);
-		virtual ~Te2eFdcsProc() ;
+		TRemiFdcsProc() ;
+		TRemiFdcsProc(const char* name);
+		void e2eFdcsAnalysis(TRemiFdcsEvent* target);
+		virtual ~TRemiFdcsProc() ;
 	
 		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		vector< vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plae
@@ -58,7 +58,7 @@ class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		vector< vector<TH2F*> >		fPxy_recoil; ///< transverse momentum of recoil ion
 		
 		/////////
-		Te2eAnlEvent		*fInput; ///< Input event
+		TRemiAnlEvent		*fInput; ///< Input event
 		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
 		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
 		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
@@ -69,19 +69,19 @@ class Te2eFdcsProc : public TGo4EventProcessor, protected Te2eIncludeFunctions
 		Int_t mNumElec; ///< No. of electrons
 		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
 		
-		Te2eFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
+		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
 	
-		Te2eFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
+		TRemiFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
 		
-		Te2ePxyz *Pr; ///< Ion momentum vector
-		vector <Te2ePxyz*> Pe; ///< Electron momentum vectors
-		Te2ePxyz *Pq; ///< Momentum transfer
-		Te2ePxyz *Po; ///< Initial momentum vector of the projectile;
+		TRemiPxyz *Pr; ///< Ion momentum vector
+		vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
+		TRemiPxyz *Pq; ///< Momentum transfer
+		TRemiPxyz *Po; ///< Initial momentum vector of the projectile;
 	
 	
-	ClassDef(Te2eFdcsProc,1);   
+	ClassDef(TRemiFdcsProc,1);   
 };
-#endif //Te2eFDCSPROCESSOR_H
+#endif //TRemiFDCSPROCESSOR_H
 
 
 
