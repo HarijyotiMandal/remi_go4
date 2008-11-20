@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiAnlEvent::TRemiAnlEvent() 
-  :TGo4EventElement(),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(),fxe2eCP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
 TRemiAnlEvent::TRemiAnlEvent(const char* name) 
-  :TGo4EventElement(name),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(name),fxe2eCP(0),fxe2eFS(0)
 { 
 }
 //***********************************************************
@@ -40,30 +40,35 @@ TRemiAnlEvent::~TRemiAnlEvent()
 //-----------------------------------------------------------
 Int_t TRemiAnlEvent::Init()
 { 
-   // check for different source types
-  Int_t rev = 0;
-  Clear();
-  if(CheckEventSource("TRemiAnlProc")){
-    fxe2eCP = (TRemiAnlProc*)GetEventSource();
-    cout << "**** e2eAnlEvent init for Analysis step"<< endl;
-  }
-  else if(CheckEventSource("TGo4FileSource")){ 
-    fxe2eFS = (TGo4FileSource*)GetEventSource();
-    cout << "**** e2eAnlEvent init for Fdcs step"<< endl;
-  }
-  else     rev=1;
-  return rev;
+	// check for different source types
+	Int_t rev = 0;
+	Clear();
+	if(CheckEventSource("TRemiAnlProc"))
+	{
+		fxe2eCP = (TRemiAnlProc*)GetEventSource();
+		cout << "**** e2eAnlEvent init for Analysis step"<< endl;
+	}
+	else if(CheckEventSource("TGo4FileSource"))
+	{ 
+		fxe2eFS = (TGo4FileSource*)GetEventSource();
+		cout << "**** e2eAnlEvent init for Fdcs step"<< endl;
+	}
+	else     rev=1;
+	
+		// check for macro file and run it if existing
+	RunMacro(fxe2eFS);
+	return rev;
 
 }
 //-----------------------------------------------------------
 Int_t TRemiAnlEvent::Fill()
 { 
-   // check for different source types
-   Int_t rev = 0;
-   Clear();
-   if(fxe2eCP)fxe2eCP->AnlProcessor(this);
-   if(fxe2eFS)fxe2eFS->BuildEvent(this);
-   return rev;
+	// check for different source types
+	Int_t rev = 0;
+	Clear();
+	if(fxe2eCP)fxe2eCP->AnlProcessor(this);
+	if(fxe2eFS)fxe2eFS->BuildEvent(this);
+	return rev;
 
 }
 //-----------------------------------------------------------
@@ -71,25 +76,24 @@ void TRemiAnlEvent::Clear(Option_t *t)
 { 
 //-----------------------------------------------------------
 void* destfield;
-   destfield = (void*) &fiFlage[0];
-   memset(destfield,0, sizeof(fiFlage)); 
-   destfield = (void*) &fiPxe[0];
-   memset(destfield,0, sizeof(fiPxe));
-   destfield = (void*) &fiPye[0];
-   memset(destfield,0, sizeof(fiPye)); 
-   destfield = (void*) &fiPze[0];
-   memset(destfield,0, sizeof(fiPze));
-   destfield = (void*) &fiEne[0];
-   memset(destfield,0, sizeof(fiEne));
-   destfield = (void*) &fiFlagr;
-   memset(destfield,0, sizeof(fiFlagr)); 
-   destfield = (void*) &fiPxr;
-   memset(destfield,0, sizeof(fiPxr));
-   destfield = (void*) &fiPyr;
-   memset(destfield,0, sizeof(fiPyr)); 
-   destfield = (void*) &fiPzr;
-   memset(destfield,0, sizeof(fiPzr)); 
-
+	destfield = (void*) &fiFlage[0];
+	memset(destfield,0, sizeof(fiFlage)); 
+	destfield = (void*) &fiPxe[0];
+	memset(destfield,0, sizeof(fiPxe));
+	destfield = (void*) &fiPye[0];
+	memset(destfield,0, sizeof(fiPye)); 
+	destfield = (void*) &fiPze[0];
+	memset(destfield,0, sizeof(fiPze));
+	destfield = (void*) &fiEne[0];
+	memset(destfield,0, sizeof(fiEne));
+	destfield = (void*) &fiFlagr;
+	memset(destfield,0, sizeof(fiFlagr)); 
+	destfield = (void*) &fiPxr;
+	memset(destfield,0, sizeof(fiPxr));
+	destfield = (void*) &fiPyr;
+	memset(destfield,0, sizeof(fiPyr)); 
+	destfield = (void*) &fiPzr;
+	memset(destfield,0, sizeof(fiPzr)); 
 
 }
 

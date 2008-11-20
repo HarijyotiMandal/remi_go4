@@ -16,14 +16,13 @@
 #ifndef TRemiFDCSEVENT_H
 #define TRemiFDCSEVENT_H
 
-#include "TGo4EventElement.h"
-
-class TRemiFdcsProc;
+#include "TRemiEventElement.h"
+#include "TRemiFdcsProc.h"
 
 /**
  * \brief Defines the event produced by the Fdcs step
  */
-class TRemiFdcsEvent : public TGo4EventElement
+class TRemiFdcsEvent : public TRemiEventElement
    {
    public:
        TRemiFdcsEvent();

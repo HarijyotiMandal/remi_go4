@@ -17,14 +17,15 @@
 #define TRemiANLEVENT_H
 
 #include "TGo4EventElement.h"
+#include "TGo4FileSource.h"
 
-class TRemiAnlProc;
-class TGo4FileSource;
+#include "TRemiAnlProc.h"
+#include "TRemiEventElement.h"
 
 /**
- * \brief Defines the event produced by the Fdcs step
+ * \brief Defines the event produced by the Analysis step
  */
-class TRemiAnlEvent : public TGo4EventElement
+class TRemiAnlEvent : public TRemiEventElement
 {
 	public:
 		TRemiAnlEvent() ;

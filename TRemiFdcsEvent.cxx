@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiFdcsEvent::TRemiFdcsEvent() 
-  :TGo4EventElement(),fxe2eCP(0)
+  :TRemiEventElement(),fxe2eCP(0)
 { 
 }
 //***********************************************************
 TRemiFdcsEvent::TRemiFdcsEvent(const char* name) 
-  :TGo4EventElement(name),fxe2eCP(0)
+  :TRemiEventElement(name),fxe2eCP(0)
 { 
 }
 //***********************************************************
