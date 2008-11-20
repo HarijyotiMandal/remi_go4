@@ -31,21 +31,20 @@
 #include "TGo4EventProcessor.h"
 
 #include "TRemiUnpackDelaylineHole.h"
-
-
-
-class TRemiUnpackEvent;
-class TRemiDelaylineParameter;
-class TRemiRecoDParameter;
-class TRemiRecoRParameter;
-class TRemiWaSParameter;
-class TRemiTaCParameter;
-class UserFunction;
+#include "TRemiIncludeFunctions.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiDelaylineParameter.h"
+#include "TRemiRecoDParameter.h"
+#include "TRemiRecoRParameter.h"
+#include "TRemiWaSParameter.h"
+#include "TRemiTaCParameter.h"
+#include "UserFunction.h"
 
 /**
  * \brief Main object for the Unpack step
  */
-class TRemiUnpackProc : public TGo4EventProcessor {
+class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
+{
 	public:
 		TRemiUnpackProc() ;
 		TRemiUnpackProc(const char* name);
