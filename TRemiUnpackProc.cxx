@@ -388,7 +388,7 @@ TRemiUnpackProc::~TRemiUnpackProc()
 // Start of event processor //
 //--------------------------//
 
-void TRemiUnpackProc::e2eUnpack(TRemiUnpackEvent* poutevt)
+void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 {
   
   TGo4MbsSubEvent* psubevt;

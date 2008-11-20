@@ -197,7 +197,7 @@ TRemiAnlProc::~TRemiAnlProc()
 // Start of the Event processor //
 //------------------------------//
 
-void TRemiAnlProc::e2eEventAnalysis(TRemiAnlEvent* poutevt) 
+void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt) 
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 	

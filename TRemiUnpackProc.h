@@ -50,7 +50,7 @@ class TRemiUnpackProc : public TGo4EventProcessor {
 		TRemiUnpackProc() ;
 		TRemiUnpackProc(const char* name);
 		virtual ~TRemiUnpackProc() ;
-		void e2eUnpack(TRemiUnpackEvent* target);
+		void UnpackProcessor(TRemiUnpackEvent* target);
 		
 	private:
 		

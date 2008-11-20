@@ -73,7 +73,7 @@ Int_t TRemiUnpackEvent::Fill()
 	Int_t rev=0;
 	Clear();
 	if(fxe2eEP)
-		fxe2eEP->e2eUnpack(this);  // user event processing method
+		fxe2eEP->UnpackProcessor(this);  // user event processing method
 	if(fxe2eFS)
 		fxe2eFS->BuildEvent(this); // method from framework to restore event from file
 	return rev;

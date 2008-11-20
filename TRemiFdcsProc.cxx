@@ -246,7 +246,7 @@ TRemiFdcsProc::~TRemiFdcsProc()
  * 
  * This functions is called once for every event
  */
-void TRemiFdcsProc::e2eFdcsAnalysis(TRemiFdcsEvent* poutevt) 
+void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt) 
 {
 	
 	fInput  = (TRemiAnlEvent*) GetInputEvent();

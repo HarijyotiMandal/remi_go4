@@ -37,7 +37,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	public:
 		TRemiFdcsProc() ;
 		TRemiFdcsProc(const char* name);
-		void e2eFdcsAnalysis(TRemiFdcsEvent* target);
+		void FdcsProcessor (TRemiFdcsEvent* target);
 		virtual ~TRemiFdcsProc() ;
 	
 		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane

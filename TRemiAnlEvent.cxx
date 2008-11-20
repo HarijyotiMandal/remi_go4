@@ -61,7 +61,7 @@ Int_t TRemiAnlEvent::Fill()
    // check for different source types
    Int_t rev = 0;
    Clear();
-   if(fxe2eCP)fxe2eCP->e2eEventAnalysis(this);
+   if(fxe2eCP)fxe2eCP->AnlProcessor(this);
    if(fxe2eFS)fxe2eFS->BuildEvent(this);
    return rev;
 

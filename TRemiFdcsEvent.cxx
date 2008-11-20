@@ -58,7 +58,7 @@ Int_t TRemiFdcsEvent::Fill()
    // check for different source types
    Int_t rev = 0;
    Clear();
-   if(fxe2eCP)fxe2eCP->e2eFdcsAnalysis(this);
+   if(fxe2eCP)fxe2eCP->FdcsProcessor(this);
    // This event is never used as input from file
    //   if(fxe2eFS)fxe2eFS->BuildEvent(this);
    return rev;

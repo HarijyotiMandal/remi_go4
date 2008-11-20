@@ -26,14 +26,14 @@
 #include "TGo4Fitter.h"
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
+#include "Go4EventServer.h"
+
 #include "TRemiUnpackFact.h"
 #include "TRemiAnlFact.h"
 #include "TRemiFdcsFact.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiFdcsEvent.h"
-
-#include "Go4EventServer.h"
 
 #include "UserFunction.h"
 

@@ -56,7 +56,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiAnlProc(const char * name);
 		virtual ~TRemiAnlProc() ;
 	
-		void e2eEventAnalysis(TRemiAnlEvent* target);
+		void AnlProcessor(TRemiAnlEvent* target);
 	
 		TH1I             *fSum1;
 		TH1I             *fSum2;
