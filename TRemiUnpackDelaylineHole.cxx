@@ -1,5 +1,5 @@
-#include "TRemiUnpackDelaylineHole.h"
-#include "TRemiDelaylineHoleParameter.h"
+#include "TRemiUnpackHexAnodeHole.h"
+#include "TRemiHexAnodeHoleParameter.h"
 
 #include "TGo4Analysis.h"
 #include "TMath.h"
@@ -8,7 +8,7 @@
 /**
  * \brief Default constructor
  */
-TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole ()
+TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole ()
 {
 	ShortName="";
 	LongName="";
@@ -25,7 +25,7 @@ TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole ()
  * 
  * Short name is to be entered, optional are Folder, U_label, V_label and W_label
  */
-TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
+TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -40,7 +40,7 @@ TRemiUnpackDelaylineHole::TRemiUnpackDelaylineHole (TString sname, TString lname
 /**
  * \brief Destructor
  */
-TRemiUnpackDelaylineHole::~TRemiUnpackDelaylineHole ()
+TRemiUnpackHexAnodeHole::~TRemiUnpackHexAnodeHole ()
 {
 }
 
@@ -48,7 +48,7 @@ TRemiUnpackDelaylineHole::~TRemiUnpackDelaylineHole ()
  * \brief Initialises Parameter center, border and offset parameters for each layer
  */
 
-void TRemiUnpackDelaylineHole::Init ()
+void TRemiUnpackHexAnodeHole::Init ()
 {
 	Long_t i, I;
 	TString ParaName, CondName, CondTitle, HistoName, HistoTitle;
@@ -57,7 +57,7 @@ void TRemiUnpackDelaylineHole::Init ()
 	
 	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
-	fParaHole = MakeParameter<TRemiDelaylineHoleParameter> (ParaName, Folder);
+	fParaHole = MakeParameter<TRemiHexAnodeHoleParameter> (ParaName, Folder);
 	
 	// Make Conditions
 	fcon_uv = vector<TGo4PolyCond*> (NumHit);
@@ -103,7 +103,7 @@ void TRemiUnpackDelaylineHole::Init ()
  * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
  * \todo Implement solutions for equal priorities of two or more layers
  */
-TRemiXY* TRemiUnpackDelaylineHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
+TRemiXY* TRemiUnpackHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
 {
 	TRemiXY* xy = new TRemiXY (0, 0, kFALSE);
 	Bool_t which_prio;
@@ -155,7 +155,7 @@ TRemiXY* TRemiUnpackDelaylineHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRem
  * \brief gives X and Y co-ordinated derived from two valid layer information
  */
 
-TRemiXY* TRemiUnpackDelaylineHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
+TRemiXY* TRemiUnpackHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
 {
 	TRemiXY* xy = new TRemiXY (kFALSE);
 	if (xy1->Distance(*xy2) < fParaHole->distancemax)
@@ -171,7 +171,7 @@ TRemiXY* TRemiUnpackDelaylineHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2
 /**
  * \brief Produces corrected value for U-layer coordinate
  */
-Float_t TRemiUnpackDelaylineHole::CorrectUvalue( Float_t value )
+Float_t TRemiUnpackHexAnodeHole::CorrectUvalue( Float_t value )
 {
 	if ( (value > -U_border) && (value < (U_center - fParaHole->edge_remove) ) )
 		return (value - U_offset);
@@ -184,7 +184,7 @@ Float_t TRemiUnpackDelaylineHole::CorrectUvalue( Float_t value )
 /**
  * \brief Produces corrected value for V-layer coordinate
  */
-Float_t TRemiUnpackDelaylineHole::CorrectVvalue( Float_t value )
+Float_t TRemiUnpackHexAnodeHole::CorrectVvalue( Float_t value )
 {
 	if ( (value > -V_border) && (value < (V_center - fParaHole->edge_remove) ) )
 		return (value - V_offset);
@@ -197,7 +197,7 @@ Float_t TRemiUnpackDelaylineHole::CorrectVvalue( Float_t value )
 /**
  * \brief Produces corrected value for W-layer coordinate
  */
-Float_t TRemiUnpackDelaylineHole::CorrectWvalue( Float_t value )
+Float_t TRemiUnpackHexAnodeHole::CorrectWvalue( Float_t value )
 {
 	if ( (value > -W_border) && (value < (W_center - fParaHole->edge_remove) ) )
 		return (value - W_offset);

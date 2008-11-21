@@ -13,15 +13,15 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiDelaylineParameter.h"
+#include "TRemiHexAnodeParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-TRemiDelaylineParameter::TRemiDelaylineParameter() 
-: TGo4Parameter("e2eDelaylineParameter")
+TRemiHexAnodeParameter::TRemiHexAnodeParameter() 
+: TGo4Parameter("e2eHexAnodeParameter")
 { 
 	Init();
 }
@@ -29,7 +29,7 @@ TRemiDelaylineParameter::TRemiDelaylineParameter()
 /**
  * \brief Constructor with name
  */
-TRemiDelaylineParameter::TRemiDelaylineParameter(const char* name) 
+TRemiHexAnodeParameter::TRemiHexAnodeParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -38,7 +38,7 @@ TRemiDelaylineParameter::TRemiDelaylineParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void TRemiDelaylineParameter::Init()
+void TRemiHexAnodeParameter::Init()
 {
   scaleU=1;
   scaleV=0.97;
@@ -60,14 +60,14 @@ void TRemiDelaylineParameter::Init()
 /**
  * \brief Destructor
  */
-TRemiDelaylineParameter::~TRemiDelaylineParameter() 
+TRemiHexAnodeParameter::~TRemiHexAnodeParameter() 
 { 
 }
 
 /**
  * \brief Print parameters
  */
-Int_t TRemiDelaylineParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scaleU="<<scaleU<<endl;
@@ -91,13 +91,13 @@ Int_t TRemiDelaylineParameter::PrintParameter(Text_t * n, Int_t)
 /**
  * \brief Update parameters from GUI
  */
-Bool_t TRemiDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiHexAnodeParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("TRemiDelaylineParameter"))
+  if(pp->InheritsFrom("TRemiHexAnodeParameter"))
   {
-      TRemiDelaylineParameter * from;
-      from = (TRemiDelaylineParameter *) pp;
-      cout << "**** TRemiDelaylineParameter " << GetName() << " updated" << endl;
+      TRemiHexAnodeParameter * from;
+      from = (TRemiHexAnodeParameter *) pp;
+      cout << "**** TRemiHexAnodeParameter " << GetName() << " updated" << endl;
       scaleU=from->scaleU;
       scaleV=from->scaleV;
       scaleW=from->scaleW;
@@ -119,7 +119,7 @@ Bool_t TRemiDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
   return kTRUE;
 }
 
-ClassImp(TRemiDelaylineParameter);
+ClassImp(TRemiHexAnodeParameter);
 
 
 

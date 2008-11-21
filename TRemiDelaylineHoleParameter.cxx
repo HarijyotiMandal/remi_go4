@@ -13,15 +13,15 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiDelaylineHoleParameter.h"
+#include "TRemiHexAnodeHoleParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter() 
-	: TGo4Parameter("e2eDelaylineHoleParameter")
+TRemiHexAnodeHoleParameter::TRemiHexAnodeHoleParameter() 
+	: TGo4Parameter("e2eHexAnodeHoleParameter")
 { 
 	InitHoleParam();
 }
@@ -29,7 +29,7 @@ TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter()
 /**
  * \brief Constructor with name
  */
-TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter(const char* name) 
+TRemiHexAnodeHoleParameter::TRemiHexAnodeHoleParameter(const char* name) 
 	: TGo4Parameter(name)
 { 
 	InitHoleParam();
@@ -38,7 +38,7 @@ TRemiDelaylineHoleParameter::TRemiDelaylineHoleParameter(const char* name)
 /**
  * \brief Initialisation of members
  */
-void TRemiDelaylineHoleParameter::InitHoleParam()
+void TRemiHexAnodeHoleParameter::InitHoleParam()
 {
 	U_WIDTH=79;
 	U_HOLE_LEFT=-2.7;
@@ -59,14 +59,14 @@ void TRemiDelaylineHoleParameter::InitHoleParam()
 /**
  * \brief Destructor
  */
-TRemiDelaylineHoleParameter::~TRemiDelaylineHoleParameter() 
+TRemiHexAnodeHoleParameter::~TRemiHexAnodeHoleParameter() 
 { 
 }
 
 /**
  * \brief Print parameters
  */
-Int_t TRemiDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiHexAnodeHoleParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " U_WIDTH="<<U_WIDTH<<endl;
@@ -89,13 +89,13 @@ Int_t TRemiDelaylineHoleParameter::PrintParameter(Text_t * n, Int_t)
 /**
  * \brief Update parameters from GUI
  */
-Bool_t TRemiDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiHexAnodeHoleParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("TRemiDelaylineHoleParameter"))
+  if(pp->InheritsFrom("TRemiHexAnodeHoleParameter"))
   {
-      TRemiDelaylineHoleParameter * from;
-      from = (TRemiDelaylineHoleParameter *) pp;
-      cout << "**** TRemiDelaylineHoleParameter " << GetName() << " updated" << endl;
+      TRemiHexAnodeHoleParameter * from;
+      from = (TRemiHexAnodeHoleParameter *) pp;
+      cout << "**** TRemiHexAnodeHoleParameter " << GetName() << " updated" << endl;
 	  U_WIDTH = from->U_WIDTH;
 	  U_HOLE_LEFT = from->U_HOLE_LEFT;
 	  U_HOLE_RIGHT = from->U_HOLE_RIGHT;
@@ -118,7 +118,7 @@ Bool_t TRemiDelaylineHoleParameter::UpdateFrom(TGo4Parameter *pp)
 }
 
 
-ClassImp(TRemiDelaylineHoleParameter);
+ClassImp(TRemiHexAnodeHoleParameter);
 
 
 

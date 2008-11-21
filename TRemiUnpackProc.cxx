@@ -48,7 +48,7 @@
 #include "TGo4CondArray.h"
 #include "TGo4Picture.h"
 
-#include "TRemiDelaylineParameter.h"
+#include "TRemiHexAnodeParameter.h"
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
 #include "TRemiWaSParameter.h"
@@ -92,13 +92,13 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 //------------------------//
 
 
-	fParame = MakeParameter<TRemiDelaylineParameter> ("Par elec", "Unpack");
+	fParame = MakeParameter<TRemiHexAnodeParameter> ("Par elec", "Unpack");
 	fParamDuerr = MakeParameter<TRemiRecoDParameter> ("Par Duerr reconst", "Unpack");
 	fParamRen = MakeParameter<TRemiRecoRParameter> ("Par Ren reconst", "Unpack");
       
 #ifdef HEX_ION_DETECTOR
 	// ion detector parameter for the case of a delayline detector
-	fParamr = MakeParameter<TRemiDelaylineParameter>("Par rec", "Unpack");
+	fParamr = MakeParameter<TRemiHexAnodeParameter>("Par rec", "Unpack");
 
 #else
 	// ion detector parameter for the case of a wedge-and-strip detector (also allowing for Tac)
@@ -365,7 +365,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//--------------------------//
 	// Initialise other objects //
 	//--------------------------//
-	fHole = new TRemiUnpackDelaylineHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	fHole = new TRemiUnpackHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
 	XY_ab = new TRemiXY (0, 0, kFALSE);
 	XY_ac = new TRemiXY (0, 0, kFALSE);
 	XY_bc = new TRemiXY (0, 0, kFALSE);

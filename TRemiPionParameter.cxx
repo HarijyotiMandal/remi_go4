@@ -17,7 +17,7 @@
 
 #include "Riostream.h"
 
-// Delayline parameter class
+// HexAnode parameter class
 //***********************************************************
 TRemiPionParameter::TRemiPionParameter() 
 : TGo4Parameter("e2ePionParameter")
