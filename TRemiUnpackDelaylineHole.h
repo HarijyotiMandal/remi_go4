@@ -8,8 +8,8 @@
 
 #include "TGo4PolyCond.h"
 
-#include "TRemiDelaylineHoleParameter.h"
-#include "TRemiDelaylineParameter.h"
+#include "TRemiHexAnodeHoleParameter.h"
+#include "TRemiHexAnodeParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiXY.h"
 
@@ -18,16 +18,16 @@
  * \brief Special class to reconstruct a hole in a delayline parameter
  */
 
-class TRemiUnpackDelaylineHole : protected TRemiIncludeFunctions
+class TRemiUnpackHexAnodeHole : protected TRemiIncludeFunctions
 {
 	public :
-		TRemiUnpackDelaylineHole(); 
-		TRemiUnpackDelaylineHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
-		virtual ~TRemiUnpackDelaylineHole();
+		TRemiUnpackHexAnodeHole(); 
+		TRemiUnpackHexAnodeHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
+		virtual ~TRemiUnpackHexAnodeHole();
 		
 		TRemiXY* GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit);
 		
-		TRemiDelaylineHoleParameter* fParaHole; //!< User parameter for the hole 
+		TRemiHexAnodeHoleParameter* fParaHole; //!< User parameter for the hole 
 	
 		Float_t CorrectUvalue( Float_t value );
 		Float_t CorrectVvalue( Float_t value );

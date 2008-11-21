@@ -28,14 +28,14 @@
  * \brief Parameter class for Delay line detectors
  */
 
-class TRemiDelaylineParameter : public TGo4Parameter 
+class TRemiHexAnodeParameter : public TGo4Parameter 
 {
 
 	public:
 		
-		TRemiDelaylineParameter();  
-		TRemiDelaylineParameter(const char* name); 
-		virtual ~TRemiDelaylineParameter();
+		TRemiHexAnodeParameter();  
+		TRemiHexAnodeParameter(const char* name); 
+		virtual ~TRemiHexAnodeParameter();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
@@ -55,7 +55,7 @@ class TRemiDelaylineParameter : public TGo4Parameter
 	private:
 		void Init();
 
-	ClassDef(TRemiDelaylineParameter,1);
+	ClassDef(TRemiHexAnodeParameter,1);
 };
 
 #endif //SPARDELAY_H

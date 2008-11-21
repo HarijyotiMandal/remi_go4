@@ -28,13 +28,13 @@
  * \brief Parameter class for Delay line detectors with hole
  */
 
-class TRemiDelaylineHoleParameter : public TGo4Parameter
+class TRemiHexAnodeHoleParameter : public TGo4Parameter
 {
 
 	public:
-		TRemiDelaylineHoleParameter();  
-		TRemiDelaylineHoleParameter(const char* name); 
-		virtual ~TRemiDelaylineHoleParameter();
+		TRemiHexAnodeHoleParameter();  
+		TRemiHexAnodeHoleParameter(const char* name); 
+		virtual ~TRemiHexAnodeHoleParameter();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
   
@@ -57,7 +57,7 @@ class TRemiDelaylineHoleParameter : public TGo4Parameter
 	private:
 		void InitHoleParam();
 
-ClassDef(TRemiDelaylineHoleParameter,1);
+ClassDef(TRemiHexAnodeHoleParameter,1);
 };
 
 #endif //SPARDELAY_H

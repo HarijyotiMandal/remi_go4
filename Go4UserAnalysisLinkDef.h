@@ -31,9 +31,9 @@
 #pragma link C++ class TRemiFdcsEvent+;
 #pragma link C++ class TRemiFdcsProc+;
 #pragma link C++ class TRemiFdcsFact+;
-#pragma link C++ class TRemiDelaylineParameter+;
-#pragma link C++ class TRemiDelaylineHoleParameter+;
-#pragma link C++ class TRemiUnpackDelaylineHole+;
+#pragma link C++ class TRemiHexAnodeParameter+;
+#pragma link C++ class TRemiHexAnodeHoleParameter+;
+#pragma link C++ class TRemiUnpackHexAnodeHole+;
 #pragma link C++ class TRemiRecoDParameter+;
 #pragma link C++ class TRemiRecoRParameter+;
 #pragma link C++ class TRemiWaSParameter+;

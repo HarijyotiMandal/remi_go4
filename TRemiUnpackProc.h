@@ -30,10 +30,10 @@
 
 #include "TGo4EventProcessor.h"
 
-#include "TRemiUnpackDelaylineHole.h"
+#include "TRemiUnpackHexAnodeHole.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
-#include "TRemiDelaylineParameter.h"
+#include "TRemiHexAnodeParameter.h"
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
 #include "TRemiWaSParameter.h"
@@ -116,7 +116,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4WinCond   *fcon_te[NUM_ELEC];
 		TGo4WinCond   *fcon_rade[NUM_ELEC];
 		TGo4PolyCond   *fPolyCone;
-		TRemiDelaylineParameter  *fParame;
+		TRemiHexAnodeParameter  *fParame;
 		TRemiRecoDParameter      *fParamDuerr;
 		TRemiRecoRParameter      *fParamRen;
 	
@@ -143,8 +143,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4WinCond   *fcon_tasum;
 		TGo4WinCond   *fcon_tbsum;
 		TGo4WinCond   *fcon_tcsum;
-		TRemiDelaylineParameter  *fParamr; /**< \brief Parameter for ion detector */
-		TRemiUnpackDelaylineHole  *fHole; /**< \brief Handles hole in the detector */
+		TRemiHexAnodeParameter  *fParamr; /**< \brief Parameter for ion detector */
+		TRemiUnpackHexAnodeHole  *fHole; /**< \brief Handles hole in the detector */
 		TRemiXY*  XYr;
 		TRemiXY*  XY_ab;
 		TRemiXY*  XY_ac;
