@@ -38,6 +38,7 @@ TRemiTofParameter::~TRemiTofParameter()
  */
 Int_t TRemiTofParameter::PrintParameter(Text_t * n, Int_t)
 {
+	return 0;
 }
 
 /**
@@ -45,7 +46,10 @@ Int_t TRemiTofParameter::PrintParameter(Text_t * n, Int_t)
  */
 Bool_t TRemiTofParameter::UpdateFrom(TGo4Parameter *)
 {
+	return 0;
 }
+
+ClassImp(TRemiTofParameter);
 
 
 

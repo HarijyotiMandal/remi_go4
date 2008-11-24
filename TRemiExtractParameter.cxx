@@ -38,6 +38,7 @@ TRemiExtractParameter::~TRemiExtractParameter()
  */
 Int_t TRemiExtractParameter::PrintParameter(Text_t * n, Int_t)
 {
+	return 0;
 }
 
 /**
@@ -45,7 +46,9 @@ Int_t TRemiExtractParameter::PrintParameter(Text_t * n, Int_t)
  */
 Bool_t TRemiExtractParameter::UpdateFrom(TGo4Parameter *)
 {
+	return 0;
 }
 
+ClassImp(TRemiExtractParameter);
 
 

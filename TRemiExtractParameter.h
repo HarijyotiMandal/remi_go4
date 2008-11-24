@@ -25,7 +25,7 @@ class TRemiExtractParameter : public TGo4Parameter
 	private:
 		void Init();
 		
-ClassDef(TRemiExtractParameter,1)
+	ClassDef(TRemiExtractParameter,1);
 };
 
 

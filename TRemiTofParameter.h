@@ -27,7 +27,7 @@ class TRemiTofParameter : public TGo4Parameter
 	private:
 		void Init();
 
-ClassDef(TRemiTofParameter,1)
+	ClassDef(TRemiTofParameter,1);
 };
 
 

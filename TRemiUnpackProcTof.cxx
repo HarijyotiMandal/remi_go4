@@ -40,5 +40,7 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
  */
 Double_t* TRemiUnpackProcTof::GetTof()
 {
+	return 0;
 }
 
+ClassImp(TRemiUnpackProcTof);

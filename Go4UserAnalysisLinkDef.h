@@ -22,6 +22,7 @@
 #pragma link C++ class TRemiAnalysis+;
 #pragma link C++ class TRemiEventElement;
 #pragma link C++ class TRemiIncludeFunctions+;
+#pragma link C++ class TRemiHistExport+;
 #pragma link C++ class TRemiUnpackEvent+;
 #pragma link C++ class TRemiUnpackProc+;
 #pragma link C++ class TRemiUnpackProcTof+;
@@ -47,8 +48,9 @@
 #pragma link C++ class TRemiPelectronParameter+;
 #pragma link C++ class TRemiPionParameter+;
 #pragma link C++ class TRemiFdcsParameter+;
-#pragma link C++ class TRemiHistExport+;
 #pragma link C++ class TRemiHistExportParameter+;
+#pragma link C++ class TRemiTofParameter+;
+#pragma link C++ class TRemiExtractParameter+;
 #pragma link C++ class UserFunction+;
 
 #endif

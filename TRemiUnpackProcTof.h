@@ -25,8 +25,10 @@ class TRemiUnpackProcTof
 		void InitTof();
 		TString ShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString LongName; //!< Is added to the internatl descripton of all created analysis objects for this detector 
-		Double_t* Tof //!< Current time-of-flight
+		Double_t* Tof; //!< Current time-of-flight
 		TH1I** fTof; //!< Basic histograms for time-of-flight 
+		
+	ClassDef(TRemiUnpackProcTof, 1);
 };
 
 #endif
