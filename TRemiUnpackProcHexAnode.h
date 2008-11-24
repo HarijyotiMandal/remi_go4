@@ -8,7 +8,7 @@
 #include "TRemiDelaylineParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcDuerr.h"
-#include "TRemiUnpackRen.h"
+#include "TRemiUnpackProcRen.h"
 #include "TRemiXY.h"
 
 /**
@@ -29,7 +29,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackTof
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
 		TRemiUnpackProcDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
-		TRemiUnpackRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
+		TRemiUnpackProcRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 	
 	protected :
 		void InitDelayline();
