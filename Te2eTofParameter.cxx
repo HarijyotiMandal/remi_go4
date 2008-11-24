@@ -1,19 +1,19 @@
 
-#include "Te2eTofParameter.h"
+#include "TRemiTofParameter.h"
 
 #include "TString.h"
 
 /**
  * \brief Default constructor
  */
-Te2eTofParameter::Te2eTofParameter()
+TRemiTofParameter::TRemiTofParameter()
 {
 }
 
 /**
  * \brief Constructor with name initialization
  */
-Te2eTofParameter::Te2eTofParameter(TString name)
+TRemiTofParameter::TRemiTofParameter(TString name)
 {
 }
 
@@ -22,28 +22,28 @@ Te2eTofParameter::Te2eTofParameter(TString name)
  * 
  * Called by either constructor
  */
-void Te2eTofParameter::Init()
+void TRemiTofParameter::Init()
 {
 }
 
 /**
  * \brief Destructor
  */
-Te2eTofParameter::~Te2eTofParameter()
+TRemiTofParameter::~TRemiTofParameter()
 {
 }
 
 /**
  * \brief Print parameter values to STDOUT
  */
-Int_t Te2eTofParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiTofParameter::PrintParameter(Text_t * n, Int_t)
 {
 }
 
 /**
  * \brief Update parameter values 
  */
-Bool_t Te2eTofParameter::UpdateFrom(TGo4Parameter *)
+Bool_t TRemiTofParameter::UpdateFrom(TGo4Parameter *)
 {
 }
 

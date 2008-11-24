@@ -8,12 +8,12 @@
  * \brief Parameter class for Time-of-flight extraction from raw data
  */
 
-class Te2eTofParameter : public TGo4Parameter 
+class TRemiTofParameter : public TGo4Parameter 
 {
 	public:
-		Te2eTofParameter();  
-		Te2eTofParameter(TString name); 
-		virtual ~Te2eTofParameter();
+		TRemiTofParameter();  
+		TRemiTofParameter(TString name); 
+		virtual ~TRemiTofParameter();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *); 
 
@@ -27,7 +27,7 @@ class Te2eTofParameter : public TGo4Parameter
 	private:
 		void Init();
 
-ClassDef(Te2eTofParameter,1)
+ClassDef(TRemiTofParameter,1)
 };
 
 
