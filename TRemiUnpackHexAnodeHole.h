@@ -18,12 +18,12 @@
  * \brief Special class to reconstruct a hole in a delayline parameter
  */
 
-class TRemiUnpackHexAnodeHole : protected TRemiIncludeFunctions
+class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 {
 	public :
-		TRemiUnpackHexAnodeHole(); 
-		TRemiUnpackHexAnodeHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
-		virtual ~TRemiUnpackHexAnodeHole();
+		TRemiUnpackProcHexAnodeHole(); 
+		TRemiUnpackProcHexAnodeHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
+		virtual ~TRemiUnpackProcHexAnodeHole();
 		
 		TRemiXY* GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit);
 		

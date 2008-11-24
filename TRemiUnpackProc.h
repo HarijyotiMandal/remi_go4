@@ -30,7 +30,7 @@
 
 #include "TGo4EventProcessor.h"
 
-#include "TRemiUnpackHexAnodeHole.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiHexAnodeParameter.h"
@@ -145,7 +145,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4WinCond   *fcon_tbsum;
 		TGo4WinCond   *fcon_tcsum;
 		TRemiHexAnodeParameter  *fParamr; /**< \brief Parameter for ion detector */
-		TRemiUnpackHexAnodeHole  *fHole; /**< \brief Handles hole in the detector */
+		TRemiUnpackProcHexAnodeHole  *fHole; /**< \brief Handles hole in the detector */
 		TRemiXY*  XYr;
 		TRemiXY*  XY_ab;
 		TRemiXY*  XY_ac;

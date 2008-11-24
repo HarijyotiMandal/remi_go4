@@ -365,7 +365,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//--------------------------//
 	// Initialise other objects //
 	//--------------------------//
-	fHole = new TRemiUnpackHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
 	XY_ab = new TRemiXY (0, 0, kFALSE);
 	XY_ac = new TRemiXY (0, 0, kFALSE);
 	XY_bc = new TRemiXY (0, 0, kFALSE);

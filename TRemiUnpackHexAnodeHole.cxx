@@ -1,4 +1,4 @@
-#include "TRemiUnpackHexAnodeHole.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiHexAnodeHoleParameter.h"
 
 #include "TGo4Analysis.h"
@@ -8,7 +8,7 @@
 /**
  * \brief Default constructor
  */
-TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole ()
+TRemiUnpackProcHexAnodeHole::TRemiUnpackProcHexAnodeHole ()
 {
 	ShortName="";
 	LongName="";
@@ -25,7 +25,7 @@ TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole ()
  * 
  * Short name is to be entered, optional are Folder, U_label, V_label and W_label
  */
-TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
+TRemiUnpackProcHexAnodeHole::TRemiUnpackProcHexAnodeHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -40,7 +40,7 @@ TRemiUnpackHexAnodeHole::TRemiUnpackHexAnodeHole (TString sname, TString lname, 
 /**
  * \brief Destructor
  */
-TRemiUnpackHexAnodeHole::~TRemiUnpackHexAnodeHole ()
+TRemiUnpackProcHexAnodeHole::~TRemiUnpackProcHexAnodeHole ()
 {
 }
 
@@ -48,7 +48,7 @@ TRemiUnpackHexAnodeHole::~TRemiUnpackHexAnodeHole ()
  * \brief Initialises Parameter center, border and offset parameters for each layer
  */
 
-void TRemiUnpackHexAnodeHole::Init ()
+void TRemiUnpackProcHexAnodeHole::Init ()
 {
 	Long_t i, I;
 	TString ParaName, CondName, CondTitle, HistoName, HistoTitle;
@@ -103,7 +103,7 @@ void TRemiUnpackHexAnodeHole::Init ()
  * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
  * \todo Implement solutions for equal priorities of two or more layers
  */
-TRemiXY* TRemiUnpackHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
+TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
 {
 	TRemiXY* xy = new TRemiXY (0, 0, kFALSE);
 	Bool_t which_prio;
@@ -155,7 +155,7 @@ TRemiXY* TRemiUnpackHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemi
  * \brief gives X and Y co-ordinated derived from two valid layer information
  */
 
-TRemiXY* TRemiUnpackHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
+TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
 {
 	TRemiXY* xy = new TRemiXY (kFALSE);
 	if (xy1->Distance(*xy2) < fParaHole->distancemax)
@@ -171,7 +171,7 @@ TRemiXY* TRemiUnpackHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2,
 /**
  * \brief Produces corrected value for U-layer coordinate
  */
-Float_t TRemiUnpackHexAnodeHole::CorrectUvalue( Float_t value )
+Float_t TRemiUnpackProcHexAnodeHole::CorrectUvalue( Float_t value )
 {
 	if ( (value > -U_border) && (value < (U_center - fParaHole->edge_remove) ) )
 		return (value - U_offset);
@@ -184,7 +184,7 @@ Float_t TRemiUnpackHexAnodeHole::CorrectUvalue( Float_t value )
 /**
  * \brief Produces corrected value for V-layer coordinate
  */
-Float_t TRemiUnpackHexAnodeHole::CorrectVvalue( Float_t value )
+Float_t TRemiUnpackProcHexAnodeHole::CorrectVvalue( Float_t value )
 {
 	if ( (value > -V_border) && (value < (V_center - fParaHole->edge_remove) ) )
 		return (value - V_offset);
@@ -197,7 +197,7 @@ Float_t TRemiUnpackHexAnodeHole::CorrectVvalue( Float_t value )
 /**
  * \brief Produces corrected value for W-layer coordinate
  */
-Float_t TRemiUnpackHexAnodeHole::CorrectWvalue( Float_t value )
+Float_t TRemiUnpackProcHexAnodeHole::CorrectWvalue( Float_t value )
 {
 	if ( (value > -W_border) && (value < (W_center - fParaHole->edge_remove) ) )
 		return (value - W_offset);
