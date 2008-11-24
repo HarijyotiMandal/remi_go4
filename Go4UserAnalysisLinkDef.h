@@ -20,20 +20,26 @@
 #pragma link off all functions;
 
 #pragma link C++ class TRemiAnalysis+;
+#pragma link C++ class TRemiEventElement;
+#pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiUnpackEvent+;
 #pragma link C++ class TRemiUnpackProc+;
+#pragma link C++ class TRemiUnpackProcTof+;
+#pragma link C++ class TRemiUnpackProcHexAnodeHole+;
+#pragma link C++ class TRemiUnpackProcExtract+;
+#pragma link C++ class TRemiUnpackProcDuerr+;
+#pragma link C++ class TRemiUnpackProcRen+;
 #pragma link C++ class TRemiUnpackFact+;
 #pragma link C++ class TRemiAnlEvent+;
 #pragma link C++ class TRemiAnlProc+;
+#pragma link C++ class TRemiAnlProcDiss+;
 #pragma link C++ class TRemiAnlFact+;
-#pragma link C++ class UserFunction+;
-#pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiFdcsEvent+;
 #pragma link C++ class TRemiFdcsProc+;
+#pragma link C++ class TRemiFdcsProcAlign+;
 #pragma link C++ class TRemiFdcsFact+;
 #pragma link C++ class TRemiHexAnodeParameter+;
 #pragma link C++ class TRemiHexAnodeHoleParameter+;
-#pragma link C++ class TRemiUnpackHexAnodeHole+;
 #pragma link C++ class TRemiRecoDParameter+;
 #pragma link C++ class TRemiRecoRParameter+;
 #pragma link C++ class TRemiWaSParameter+;
@@ -43,9 +49,7 @@
 #pragma link C++ class TRemiFdcsParameter+;
 #pragma link C++ class TRemiHistExport+;
 #pragma link C++ class TRemiHistExportParameter+;
-#pragma link C++ class TRemiEventElement;
-#pragma link C++ class TRemiFdcsOrient+;
-#pragma link C++ class TRemiAnlDiss+;
+#pragma link C++ class UserFunction+;
 
 #endif
 

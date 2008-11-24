@@ -4,7 +4,7 @@
 #include "TString.h"
 #include "TH1I.h"
 
-#include "TRemiUnpackTof.h"
+#include "TRemiUnpackProcTof.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcDuerr.h"
@@ -14,10 +14,10 @@
 /**
  * \brief Extended class to get event information from single detector
  * 
- * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackTof
+ * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackProcTof
  */
 
-class TRemiUnpackProcHexAnode : public TRemiUnpackTof
+class TRemiUnpackProcHexAnode : public TRemiUnpackProcTof
 {
 	public :
 		TRemiUnpackProcHexAnode(); 

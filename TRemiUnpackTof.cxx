@@ -1,11 +1,11 @@
-#include "TRemiUnpackTof.h"
+#include "TRemiUnpackProcTof.h"
 
 /**
  * \brief Default constructor
  * 
  * Is used by objects of derived classes
  */
-TRemiUnpackTof::TRemiUnpackTof()
+TRemiUnpackProcTof::TRemiUnpackProcTof()
 {
 	InitTof();
 }
@@ -13,7 +13,7 @@ TRemiUnpackTof::TRemiUnpackTof()
 /**
  * \brief Constructor directly build a object of this class
  */
-TRemiUnpackTof::TRemiUnpackTof(TString sname, TString lname)
+TRemiUnpackProcTof::TRemiUnpackProcTof(TString sname, TString lname)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -23,7 +23,7 @@ TRemiUnpackTof::TRemiUnpackTof(TString sname, TString lname)
 /**
  * \brief Initialize histograms and other dependent objects related to time-of-flight
  */
-void TRemiUnpackTof::InitTof()
+void TRemiUnpackProcTof::InitTof()
 {
 	
 }
@@ -31,14 +31,14 @@ void TRemiUnpackTof::InitTof()
 /**
  * \brief Destructor
  */
-TRemiUnpackTof::~TRemiUnpackTof()
+TRemiUnpackProcTof::~TRemiUnpackProcTof()
 {
 }
 
 /**
  * \brief calculate Tofs of current event
  */
-Double_t* TRemiUnpackTof::GetTof()
+Double_t* TRemiUnpackProcTof::GetTof()
 {
 }
 

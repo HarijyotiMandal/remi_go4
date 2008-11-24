@@ -12,12 +12,12 @@
  * Provides method for time of flight calculation
  */
 
-class TRemiUnpackTof
+class TRemiUnpackProcTof
 {
 	public :
-		TRemiUnpackTof(); 
-		TRemiUnpackTof(TString sname, TString lname); 
-		virtual ~TRemiUnpackTof();
+		TRemiUnpackProcTof(); 
+		TRemiUnpackProcTof(TString sname, TString lname); 
+		virtual ~TRemiUnpackProcTof();
 		Double_t* GetTof();
 		TRemiTofParameter *fParaTof; //!< User parameter for the Tof calculation 
 	
