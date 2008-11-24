@@ -2,6 +2,8 @@
 /**
  * \file 
  * \brief Include header for condition and parameter setting macros
+ * 
+ * File extension .h is avoided to avoid compilation of this file when "make" is called
  */
 
 /**

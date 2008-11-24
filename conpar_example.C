@@ -7,7 +7,7 @@
  * Note: The name of the main function in this script file has to be identical to the file name
  */
 
-#include "ConPar.h"
+#include "ConPar.Ch"
 
 /**
  * \brief Main function. Has to carry the name of the file
