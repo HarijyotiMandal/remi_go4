@@ -180,7 +180,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	// Create Dissociation handler if required
 	if (UseDissociation)
-		fDissociation = new TRemiAnlDiss (AnlConf, fParamomr, fParamome);
+		fDissociation = new TRemiAnlProcDiss (AnlConf, fParamomr, fParamome);
 
 }
 //***********************************************************

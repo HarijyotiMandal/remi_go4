@@ -1,9 +1,9 @@
-#include "TRemiAnlDiss.h"
+#include "TRemiAnlProcDiss.h"
 
 /**
  * \brief Default constructor
  */
-TRemiAnlDiss::TRemiAnlDiss()
+TRemiAnlProcDiss::TRemiAnlProcDiss()
 {
 }
 
@@ -12,7 +12,7 @@ TRemiAnlDiss::TRemiAnlDiss()
  * \param AnlConf ConfigFile object from TRemiAnlProc
  * \param ParaMomIon Ion momentum parameter object
  */
-TRemiAnlDiss::TRemiAnlDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd)
+TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd)
 {
 	mNameAdd = NameAdd;
 	TString folder = "Anl/Diss" + mNameAdd, hname, htitle;
@@ -46,7 +46,7 @@ TRemiAnlDiss::TRemiAnlDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, 
 }
 
 
-TRemiAnlDiss::~TRemiAnlDiss()
+TRemiAnlProcDiss::~TRemiAnlProcDiss()
 {
 }
 
@@ -55,7 +55,7 @@ TRemiAnlDiss::~TRemiAnlDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlDiss::AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe)
+void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe)
 {
 	Int_t i;
 	Pq = Po;
@@ -68,4 +68,4 @@ void TRemiAnlDiss::AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe)
 	fPxy_i->Fill(Pr->X(), Pr->Y());
 }
 
-ClassImp(TRemiAnlDiss);
+ClassImp(TRemiAnlProcDiss);

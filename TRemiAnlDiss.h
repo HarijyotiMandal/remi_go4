@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiAnlDiss
+// C++ Interface: TRemiAnlProcDiss
 //
 // Description: 
 //
@@ -29,13 +29,13 @@
  * \brief Handles momentum of dissociated molecules
  *
  */
-class TRemiAnlDiss : protected TRemiIncludeFunctions
+class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiAnlDiss();
-		TRemiAnlDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd = "");
+		TRemiAnlProcDiss();
+		TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd = "");
 	
-		~TRemiAnlDiss();
+		~TRemiAnlProcDiss();
 		
 		void AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe);
 		
@@ -53,7 +53,7 @@ class TRemiAnlDiss : protected TRemiIncludeFunctions
 		
 		TString mNameAdd; ///< String to add to histogram names etc
 	
-	ClassDef(TRemiAnlDiss, 1);
+	ClassDef(TRemiAnlProcDiss, 1);
 };
 
 #endif
