@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiFdcsOrient
+// C++ Interface: TRemiFdcsProcAlign
 //
 // Description: 
 //
@@ -25,14 +25,14 @@
  * \brief Handles special Fdcs spectra for the oriented molecule case
  * 
  */
-class TRemiFdcsOrient : protected TRemiIncludeFunctions
+class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 {
 	
 	public:
 
-		TRemiFdcsOrient();
-		TRemiFdcsOrient(ConfigFile *FdcsConf);
-		~TRemiFdcsOrient();
+		TRemiFdcsProcAlign();
+		TRemiFdcsProcAlign(ConfigFile *FdcsConf);
+		~TRemiFdcsProcAlign();
 		
 		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs);
 		
@@ -74,7 +74,7 @@ class TRemiFdcsOrient : protected TRemiIncludeFunctions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
 
-	ClassDef(TRemiFdcsOrient, 1);
+	ClassDef(TRemiFdcsProcAlign, 1);
 };
 
 #endif

@@ -1,4 +1,4 @@
-#include "TRemiFdcsOrient.h"
+#include "TRemiFdcsProcAlign.h"
 
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
@@ -8,7 +8,7 @@
 /** 
  * \brief Default constructor
  */
-TRemiFdcsOrient::TRemiFdcsOrient()
+TRemiFdcsProcAlign::TRemiFdcsProcAlign()
 {
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
 	Init(FdcsConfig);
@@ -17,7 +17,7 @@ TRemiFdcsOrient::TRemiFdcsOrient()
 /**
  * \brief Constructor with a ConfigFile object being transmitted
  */
-TRemiFdcsOrient::TRemiFdcsOrient(ConfigFile *FdcsConfig)
+TRemiFdcsProcAlign::TRemiFdcsProcAlign(ConfigFile *FdcsConfig)
 {
 	Init(FdcsConfig);
 }
@@ -25,14 +25,14 @@ TRemiFdcsOrient::TRemiFdcsOrient(ConfigFile *FdcsConfig)
 /**
  * \brief Destructor
  */
-TRemiFdcsOrient::~TRemiFdcsOrient()
+TRemiFdcsProcAlign::~TRemiFdcsProcAlign()
 {
 }
 
 /**
  * \brief Initialise member objects
  */
-void TRemiFdcsOrient::Init (ConfigFile *FdcsConfig)
+void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 {
 	//-----------------------//
 	// Load member constants //
@@ -234,7 +234,7 @@ void TRemiFdcsOrient::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
-	cout << "**** TRemiFdcsOrient: Created Histograms" << endl;
+	cout << "**** TRemiFdcsProcAlign: Created Histograms" << endl;
 	
 	//-------------------//
 	// Create conditions //
@@ -260,7 +260,7 @@ void TRemiFdcsOrient::Init (ConfigFile *FdcsConfig)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
 
-	cout << "**** TRemiFdcsOrient: Created conditions" << endl;
+	cout << "**** TRemiFdcsProcAlign: Created conditions" << endl;
 }
 
 /**
@@ -270,7 +270,7 @@ void TRemiFdcsOrient::Init (ConfigFile *FdcsConfig)
  * \param Pe2 Second electron momentum vector
  * \param ParaFdcs Parameter object of the Fdcs step
  */
-void TRemiFdcsOrient::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs)
+void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs)
 {
 	Long_t i, j, k, l; 
 	
@@ -364,5 +364,5 @@ void TRemiFdcsOrient::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe
 	}
 }
 
-ClassImp(TRemiFdcsOrient);
+ClassImp(TRemiFdcsProcAlign);
 

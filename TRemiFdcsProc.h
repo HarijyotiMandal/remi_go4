@@ -24,7 +24,7 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiFdcsParameter.h"
-#include "TRemiFdcsOrient.h"
+#include "TRemiFdcsProcAlign.h"
 
 class TRemiFdcsEvent; // This declaration is unavoidable because of a loop inclusion between TRemiFdcsProc and TRemiFdcsEvent
 
@@ -70,7 +70,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
 	
-		TRemiFdcsOrient *fOriented; ///< handles all spectra related to oriented molecules
+		TRemiFdcsProcAlign *fOriented; ///< handles all spectra related to oriented molecules
 		
 		TRemiPxyz *Pr; ///< Ion momentum vector
 		vector <TRemiPxyz*> Pe; ///< Electron momentum vectors

@@ -30,7 +30,7 @@
 #include "TRemiAnlEvent.h"
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
-#include "TRemiFdcsOrient.h"
+#include "TRemiFdcsProcAlign.h"
 
 //***********************************************************
 /**
@@ -225,7 +225,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 	// Initialise Object for oriented molecules
 	if (useOriented)
-		fOriented = new TRemiFdcsOrient (FdcsConfig);
+		fOriented = new TRemiFdcsProcAlign (FdcsConfig);
 
 	
 	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
