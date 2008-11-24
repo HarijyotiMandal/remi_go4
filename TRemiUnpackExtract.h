@@ -9,11 +9,11 @@
  * \brief Basic class for event extraction from TDC and ADC raw data
  */
 
-class TRemiUnpackExtract
+class TRemiUnpackProcExtract
 {
 	public :
-		TRemiUnpackExtract();
-		~TRemiUnpackExtract();
+		TRemiUnpackProcExtract();
+		~TRemiUnpackProcExtract();
 		Int_t** Extract(TGo4MbsEvent* fInput); 
 		TRemiExtractParameter* fParaExtract; /**< User parameter for VME event extraction */
 	
