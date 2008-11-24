@@ -10,7 +10,7 @@
 
 /**
  * \brief Old class to provide some functions for the analysis
- * \deprecated Many tasks can be done with simplly using Te2eIncludeFunctions as a base class. The reconstruct functions should move into a newly founded class for the Ren reconstruction
+ * \deprecated Many tasks can be done with simplly using TRemiIncludeFunctions as a base class. The reconstruct functions should move into a newly founded class for the Ren reconstruction
  */
 class UserFunction : public TRemiIncludeFunctions
 {

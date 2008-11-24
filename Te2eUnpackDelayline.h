@@ -4,36 +4,36 @@
 #include "TString.h"
 #include "TH1I.h"
 
-#include "Te2eUnpackTof.h"
-#include "Te2eDelaylineParameter.h"
-#include "Te2eUnpackDelaylineHole.h"
-#include "Te2eUnpackDuerr.h"
-#include "Te2eUnpackRen.h"
-#include "Te2eXY.h"
+#include "TRemiUnpackTof.h"
+#include "TRemiDelaylineParameter.h"
+#include "TRemiUnpackDelaylineHole.h"
+#include "TRemiUnpackDuerr.h"
+#include "TRemiUnpackRen.h"
+#include "TRemiXY.h"
 
 /**
  * \brief Extended class to get event information from single detector
  * 
- * Provides method for position calculation and inherits method for time-of-flight calculation from class Te2eUnpackTof
+ * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackTof
  */
 
-class Te2eUnpackDelayline : public Te2eUnpackTof
+class TRemiUnpackDelayline : public TRemiUnpackTof
 {
 	public :
-		Te2eUnpackDelayline(); 
-		Te2eUnpackDelayline(TString sname, TString lname, TString ulabel='U', TString vlabel='V', TString wlabel='W', Bool_t hole=kFALSE); 
-		virtual ~Te2eUnpackDelayline();
+		TRemiUnpackDelayline(); 
+		TRemiUnpackDelayline(TString sname, TString lname, TString ulabel='U', TString vlabel='V', TString wlabel='W', Bool_t hole=kFALSE); 
+		virtual ~TRemiUnpackDelayline();
 		void CalculatePosition();
-		Te2eXY** GetPosition();
+		TRemiXY** GetPosition();
 		Bool_t* GetFlag();
-		Te2eDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
-		Te2eUnpackDelaylineHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
-		Te2eUnpackDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
-		Te2eUnpackRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
+		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
+		TRemiUnpackDelaylineHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
+		TRemiUnpackDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
+		TRemiUnpackRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 	
 	protected :
 		void InitDelayline();
-		Te2eXY** fPos; /**< Object to store X and Y positions */
+		TRemiXY** fPos; /**< Object to store X and Y positions */
 		Bool_t* Flag; /**< Flags if hit is considered 'good' */
 		Bool_t is_hole; /**< Delayline has hole or not */
 		TString U_label; /**< label for U layer in internal names */

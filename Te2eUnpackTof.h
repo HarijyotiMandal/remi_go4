@@ -4,7 +4,7 @@
 #include "TString.h"
 #include "TH1I.h"
 
-#include "Te2eTofParameter.h"
+#include "TRemiTofParameter.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -12,14 +12,14 @@
  * Provides method for time of flight calculation
  */
 
-class Te2eUnpackTof
+class TRemiUnpackTof
 {
 	public :
-		Te2eUnpackTof(); 
-		Te2eUnpackTof(TString sname, TString lname); 
-		virtual ~Te2eUnpackTof();
+		TRemiUnpackTof(); 
+		TRemiUnpackTof(TString sname, TString lname); 
+		virtual ~TRemiUnpackTof();
 		Double_t* GetTof();
-		Te2eTofParameter *fParaTof; //!< User parameter for the Tof calculation 
+		TRemiTofParameter *fParaTof; //!< User parameter for the Tof calculation 
 	
 	protected :
 		void InitTof();
