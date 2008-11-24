@@ -1,7 +1,7 @@
 #ifndef SREN_H
 #define SREN_H
 
-#include "Te2eRecoRParameter.h"
+#include "TRemiRecoRParameter.h"
 
 /**
  * \brief Handling reconstruction of events on a delayline detector with the method of X. Ren
@@ -9,7 +9,7 @@
 class TRemiUnpackProcRen
 {
 	public :
-		Te2eRecoRParameter* fParaRen;
+		TRemiRecoRParameter* fParaRen;
 };
 
 #endif
