@@ -6,7 +6,7 @@
 /**
  * \brief Handling reconstruction of events on a delayline detector with the method of M. Duerr (derived from A. Czasch)
  */
-class e2eUnpackProcDuerr
+class TRemiUnpackProcDuerr
 {
 	public :
 		Te2eRecoDParameter* fParaDuerr;
