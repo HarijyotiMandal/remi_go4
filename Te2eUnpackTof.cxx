@@ -1,11 +1,11 @@
-#include "Te2eUnpackTof.h"
+#include "TRemiUnpackTof.h"
 
 /**
  * \brief Default constructor
  * 
  * Is used by objects of derived classes
  */
-Te2eUnpackTof::Te2eUnpackTof()
+TRemiUnpackTof::TRemiUnpackTof()
 {
 	InitTof();
 }
@@ -13,7 +13,7 @@ Te2eUnpackTof::Te2eUnpackTof()
 /**
  * \brief Constructor directly build a object of this class
  */
-Te2eUnpackTof::Te2eUnpackTof(TString sname, TString lname)
+TRemiUnpackTof::TRemiUnpackTof(TString sname, TString lname)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -23,7 +23,7 @@ Te2eUnpackTof::Te2eUnpackTof(TString sname, TString lname)
 /**
  * \brief Initialize histograms and other dependent objects related to time-of-flight
  */
-void Te2eUnpackTof::InitTof()
+void TRemiUnpackTof::InitTof()
 {
 	
 }
@@ -31,14 +31,14 @@ void Te2eUnpackTof::InitTof()
 /**
  * \brief Destructor
  */
-Te2eUnpackTof::~Te2eUnpackTof()
+TRemiUnpackTof::~TRemiUnpackTof()
 {
 }
 
 /**
  * \brief calculate Tofs of current event
  */
-Double_t* Te2eUnpackTof::GetTof()
+Double_t* TRemiUnpackTof::GetTof()
 {
 }
 

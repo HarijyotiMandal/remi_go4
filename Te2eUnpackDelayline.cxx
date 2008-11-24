@@ -1,11 +1,11 @@
-#include "Te2eUnpackDelayline.h"
+#include "TRemiUnpackDelayline.h"
 
 /**
  * \brief Default constructor
  * 
  * Is used by objects of derived classes
  */
-Te2eUnpackDelayline::Te2eUnpackDelayline()
+TRemiUnpackDelayline::TRemiUnpackDelayline()
 {
 	ShortName="";
 	LongName="";
@@ -18,7 +18,7 @@ Te2eUnpackDelayline::Te2eUnpackDelayline()
 /**
  * \brief Constructor to directly build a object of this class
  */
-Te2eUnpackDelayline::Te2eUnpackDelayline(TString sname, TString lname, TString ulabel, TString vlabel, TString wlabel, Bool_t hole)
+TRemiUnpackDelayline::TRemiUnpackDelayline(TString sname, TString lname, TString ulabel, TString vlabel, TString wlabel, Bool_t hole)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -31,7 +31,7 @@ Te2eUnpackDelayline::Te2eUnpackDelayline(TString sname, TString lname, TString u
 /**
  * \brief Initialize histograms and other dependent objects related to delayline position calculation
  */
-void Te2eUnpackDelayline::InitDelayline()
+void TRemiUnpackDelayline::InitDelayline()
 {
 	
 }
@@ -39,26 +39,26 @@ void Te2eUnpackDelayline::InitDelayline()
 /**
  * \brief Destructor
  */
-Te2eUnpackDelayline::~Te2eUnpackDelayline()
+TRemiUnpackDelayline::~TRemiUnpackDelayline()
 {
 }
 
 /**
  * \brief calculate positions of current event
  */
-void Te2eUnpackDelayline::CalculatePosition()
+void TRemiUnpackDelayline::CalculatePosition()
 {
 }
 
 /**
  * \brief Returns positions of current event
  */
-Te2eXY** Te2eUnpackDelayline::GetPosition()
+TRemiXY** TRemiUnpackDelayline::GetPosition()
 { return fPos; }
 
 /**
  * \brief Returns flags of current event
  */
-Bool_t* Te2eUnpackDelayline::GetFlag()
+Bool_t* TRemiUnpackDelayline::GetFlag()
 { return Flag; }
 

@@ -1,23 +1,23 @@
-#include "Te2eUnpackExtract.h"
+#include "TRemiUnpackExtract.h"
 
 /**
  * \brief Default constructor
  */
-Te2eUnpackExtract::Te2eUnpackExtract ()
+TRemiUnpackExtract::TRemiUnpackExtract ()
 {
 }
 
 /**
  * \brief Destructor
  */
-Te2eUnpackExtract::~Te2eUnpackExtract ()
+TRemiUnpackExtract::~TRemiUnpackExtract ()
 {
 }
 
 /**
  * \brief Extract the raw data from the MBS event 
  */
-Int_t** Te2eUnpackExtract::Extract(TGo4MbsEvent* fInput)
+Int_t** TRemiUnpackExtract::Extract(TGo4MbsEvent* fInput)
 {
 }
 
