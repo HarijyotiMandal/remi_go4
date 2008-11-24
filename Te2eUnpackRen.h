@@ -6,7 +6,7 @@
 /**
  * \brief Handling reconstruction of events on a delayline detector with the method of X. Ren
  */
-class Te2eUnpackRen
+class e2eUnpackProcRen
 {
 	public :
 		Te2eRecoRParameter* fParaRen;
