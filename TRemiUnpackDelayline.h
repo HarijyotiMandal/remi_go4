@@ -6,7 +6,7 @@
 
 #include "TRemiUnpackTof.h"
 #include "TRemiDelaylineParameter.h"
-#include "TRemiUnpackDelaylineHole.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackDuerr.h"
 #include "TRemiUnpackRen.h"
 #include "TRemiXY.h"
@@ -17,17 +17,17 @@
  * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackTof
  */
 
-class TRemiUnpackDelayline : public TRemiUnpackTof
+class TRemiUnpackProcHexAnode : public TRemiUnpackTof
 {
 	public :
-		TRemiUnpackDelayline(); 
-		TRemiUnpackDelayline(TString sname, TString lname, TString ulabel='U', TString vlabel='V', TString wlabel='W', Bool_t hole=kFALSE); 
-		virtual ~TRemiUnpackDelayline();
+		TRemiUnpackProcHexAnode(); 
+		TRemiUnpackProcHexAnode(TString sname, TString lname, TString ulabel='U', TString vlabel='V', TString wlabel='W', Bool_t hole=kFALSE); 
+		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
 		TRemiXY** GetPosition();
 		Bool_t* GetFlag();
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
-		TRemiUnpackDelaylineHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
+		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
 		TRemiUnpackDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
 		TRemiUnpackRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 	

@@ -1,11 +1,11 @@
-#include "TRemiUnpackDelayline.h"
+#include "TRemiUnpackProcHexAnode.h"
 
 /**
  * \brief Default constructor
  * 
  * Is used by objects of derived classes
  */
-TRemiUnpackDelayline::TRemiUnpackDelayline()
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 {
 	ShortName="";
 	LongName="";
@@ -18,7 +18,7 @@ TRemiUnpackDelayline::TRemiUnpackDelayline()
 /**
  * \brief Constructor to directly build a object of this class
  */
-TRemiUnpackDelayline::TRemiUnpackDelayline(TString sname, TString lname, TString ulabel, TString vlabel, TString wlabel, Bool_t hole)
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString sname, TString lname, TString ulabel, TString vlabel, TString wlabel, Bool_t hole)
 {
 	ShortName=sname;
 	LongName=lname;
@@ -31,7 +31,7 @@ TRemiUnpackDelayline::TRemiUnpackDelayline(TString sname, TString lname, TString
 /**
  * \brief Initialize histograms and other dependent objects related to delayline position calculation
  */
-void TRemiUnpackDelayline::InitDelayline()
+void TRemiUnpackProcHexAnode::InitDelayline()
 {
 	
 }
@@ -39,26 +39,26 @@ void TRemiUnpackDelayline::InitDelayline()
 /**
  * \brief Destructor
  */
-TRemiUnpackDelayline::~TRemiUnpackDelayline()
+TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
 {
 }
 
 /**
  * \brief calculate positions of current event
  */
-void TRemiUnpackDelayline::CalculatePosition()
+void TRemiUnpackProcHexAnode::CalculatePosition()
 {
 }
 
 /**
  * \brief Returns positions of current event
  */
-TRemiXY** TRemiUnpackDelayline::GetPosition()
+TRemiXY** TRemiUnpackProcHexAnode::GetPosition()
 { return fPos; }
 
 /**
  * \brief Returns flags of current event
  */
-Bool_t* TRemiUnpackDelayline::GetFlag()
+Bool_t* TRemiUnpackProcHexAnode::GetFlag()
 { return Flag; }
 
