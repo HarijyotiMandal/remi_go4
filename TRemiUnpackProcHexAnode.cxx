@@ -12,7 +12,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 	U_label="U";
 	V_label="V";
 	W_label="W";
-	InitDelayline();
+	InitHexAnode();
 }
 
 /**
@@ -25,13 +25,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString sname, TString lname, T
 	U_label=ulabel;
 	V_label=vlabel;
 	W_label=wlabel;
-	InitDelayline();
+	InitHexAnode();
 }
 
 /**
  * \brief Initialize histograms and other dependent objects related to delayline position calculation
  */
-void TRemiUnpackProcHexAnode::InitDelayline()
+void TRemiUnpackProcHexAnode::InitHexAnode()
 {
 	
 }

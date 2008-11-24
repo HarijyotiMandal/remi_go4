@@ -5,7 +5,7 @@
 #include "TH1I.h"
 
 #include "TRemiUnpackTof.h"
-#include "TRemiDelaylineParameter.h"
+#include "TRemiHexAnodeParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcDuerr.h"
 #include "TRemiUnpackProcRen.h"
@@ -26,16 +26,16 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackTof
 		void CalculatePosition();
 		TRemiXY** GetPosition();
 		Bool_t* GetFlag();
-		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
+		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
 		TRemiUnpackProcDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
 		TRemiUnpackProcRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 	
 	protected :
-		void InitDelayline();
+		void InitHexAnode();
 		TRemiXY** fPos; /**< Object to store X and Y positions */
 		Bool_t* Flag; /**< Flags if hit is considered 'good' */
-		Bool_t is_hole; /**< Delayline has hole or not */
+		Bool_t is_hole; /**< HexAnode has hole or not */
 		TString U_label; /**< label for U layer in internal names */
 		TString V_label; /**< label for V layer in internal names */
 		TString W_label; /**< label for W layer in internal names */
