@@ -27,17 +27,22 @@
 // number of ions detected
 #define NUM_ION 1
 
+#include "ConfigFile.h"
 
 #include "TGo4EventProcessor.h"
+
+#include "TString.h"
 
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
+#include "TRemiUnpackProcExtract.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
 #include "TRemiWaSParameter.h"
 #include "TRemiTaCParameter.h"
+#include "TRemiExtracted.h"
 
 #include "UserFunction.h"
 
@@ -53,8 +58,17 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		void UnpackProcessor(TRemiUnpackEvent* target);
 		
 	private:
+		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		
-	// global constants for input data, minimum is 1 for all numbers
+		Int_t mNumElec;	///< No. of Electrons
+		Int_t mNumIon;	///< No. of Ions
+		
+		TString mDetElec;	///< Type of electron detector
+		TString mDetIon;	///< Type of ion detector
+		
+		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
+	
+		// global constants for input data, minimum is 1 for all numbers
 		static const Int_t    num_chan=16;  	// number of TDC channels, maximum 16
 		static const Int_t    num_adc_chan=16; 	// number of ADC channels, maximum 16
 		static const Int_t    num_hit=10; 		// Total number of TDC hits to be considered. This should be larger or equal than both NUM_ELEC and NUM_ION

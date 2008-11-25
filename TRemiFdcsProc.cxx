@@ -15,9 +15,9 @@
 //----------------------------------------------------------------
 #include "TRemiFdcsProc.h"
 
-#include "Riostream.h"
-
 #include "ConfigFile.h"
+
+#include "Riostream.h"
 
 #include "TH1.h"
 #include "TH2.h"

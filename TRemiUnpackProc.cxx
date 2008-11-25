@@ -30,33 +30,21 @@
 
 #include "TRemiUnpackProc.h"
 
+#include "ConfigFile.h"
+
 #include "Riostream.h"
-#include <time.h>
 
 #include "TH1.h"
 #include "TH2.h"
 #include "TCutG.h"
 #include "TRandom3.h"
-#include "snprintf.h"
-
-#include "s_filhe_swap.h"
-#include "s_bufhe_swap.h"
 
 #include "TGo4MbsEvent.h"
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
-#include "TGo4Picture.h"
-
-#include "TRemiHexAnodeParameter.h"
-#include "TRemiRecoDParameter.h"
-#include "TRemiRecoRParameter.h"
-#include "TRemiWaSParameter.h"
-#include "TRemiTaCParameter.h"
-#include "TRemiUnpackEvent.h"
 
 #include "reconstruct.h"
-#include "UserFunction.h"
 
 //***********************************************************
 TRemiUnpackProc::TRemiUnpackProc() :
@@ -83,6 +71,18 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Text_t cdir[32];
 	Int_t i,j;
 
+	
+	//----------------------------------//
+	// Read information fro config file //
+	//----------------------------------//
+	
+	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
+	
+	mNumIon = UnpackConf->read ("num_ion", 1);
+	mNumElec = UnpackConf->read ("num_elec", 1);
+	
+	mDetIon = UnpackConf->read<TString> ("unp_dettype_ions", "wedgeandstrip");
+	mDetElec = UnpackConf->read<TString> ("unp_dettype_electrons", "delayline");
   
   // Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
@@ -365,6 +365,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//--------------------------//
 	// Initialise other objects //
 	//--------------------------//
+	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
+	fExtractedEvent = new TRemiExtracted (UnpackConf);
+	
 	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
 	XY_ab = new TRemiXY (0, 0, kFALSE);
 	XY_ac = new TRemiXY (0, 0, kFALSE);

@@ -1,9 +1,20 @@
 #include "TRemiUnpackProcExtract.h"
 
+#include <vector>
+
+#include "ConfigFile.h"
+
 /**
- * \brief Default constructor
+ * \brief Default constructor. Not usable!
  */
 TRemiUnpackProcExtract::TRemiUnpackProcExtract ()
+{
+}
+
+/**
+ * \brief Constructor to be used
+ */
+TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 {
 }
 
@@ -17,7 +28,8 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
 /**
  * \brief Extract the raw data from the MBS event 
  */
-Int_t** TRemiUnpackProcExtract::Extract(TGo4MbsEvent* fInput)
+void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
 }
 
+ClassImp(TRemiUnpackProcExtract);
