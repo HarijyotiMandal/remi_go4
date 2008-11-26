@@ -20,10 +20,10 @@ TRemiExtracted::TRemiExtracted(ConfigFile *UnpackConf)
 	Int_t num_tdc_chan = UnpackConf->read ("num_tdc_chan", 16);
 	Int_t num_tdc_hits = UnpackConf->read ("num_tdc_hits", 10);
 	
-	mADC = vector<Int_t> (num_adc_chan);
-	mTDC = vector< vector<Int_t> > (num_tdc_chan);
+	ADC = vector<Int_t> (num_adc_chan);
+	TDC = vector< vector<Int_t> > (num_tdc_chan);
 	for (Int_t i=0; i<num_tdc_chan; i++)
-		mTDC[i] = vector<Int_t> (num_tdc_hits);
+		TDC[i] = vector<Int_t> (num_tdc_hits);
 }
 
 

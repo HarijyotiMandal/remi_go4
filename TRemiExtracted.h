@@ -29,9 +29,8 @@ class TRemiExtracted
 	
 		~TRemiExtracted();
 		
-	private:
-		vector<Int_t> mADC;	///< contents of the ADC channels
-		vector< vector<Int_t> > mTDC;	///< contents of the TDC channels
+		vector<Int_t> ADC;	///< contents of the ADC channels
+		vector< vector<Int_t> > TDC;	///< contents of the TDC channels
 };
 
 #endif

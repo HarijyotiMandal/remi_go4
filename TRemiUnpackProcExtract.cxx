@@ -16,6 +16,14 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract ()
  */
 TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 {
+	//------------------------------------------//
+	// Read information from configuration file //
+	//------------------------------------------//
+
+	mNumAdcChan = UnpackConf->read ("mNumAdcChan", 16);
+	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
+	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
+	
 }
 
 /**
@@ -30,6 +38,119 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
+	TGo4MbsSubEvent* psubevt;
+  
+
+	Int_t value=0, channel=0;
+	Int_t lwords,i,j,k, test, temp;
+	Int_t *pdata;
+	Int_t hit[mNumTdcChan];
+	
+	// ****** VME-Module declarations ******
+	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
+	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[20]={-1};
+	
+	if(Input == 0)
+	{
+		cout << "AnlProc: no input event !"<< endl;
+		return;
+	}
+	if(Input->GetTrigger() > mNumTdcHits+1)
+	{
+		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
+		return;
+	}
+
+	Input->ResetIterator();
+
+	while((psubevt = Input->NextSubEvent()) != 0) 				// loop over subevents
+	{
+		pdata=psubevt->GetDataField();					// get datafield
+
+		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
+
+		if(psubevt->GetSubcrate() == 0)
+		{
+			adc_c=0;
+			tdc_c=0;
+			i = 0;
+
+			for(i=0; i< lwords; i++)
+				switch(*pdata >> 27) 		// sorting via GEO-adress
+			{
+				case 0: TDCEvent[tdc_c] = *pdata;
+				tdc_c++;
+				pdata++;
+				break;
+
+				case 1:	ADCEvent[adc_c] = *pdata;
+				adc_c++;
+				pdata++;
+				break;
+
+				default: cout << "no valid data " << endl;
+				pdata++;
+				break;
+			} // switch(*pdata >> 27)
+			
+		} // if(psubevt->GetSubcrate() == 0)
+	} // while((psubevt = Input->NextSubEvent()) != 0)
+  
+	for(i = 0; i<adc_c; i++)
+	{
+		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
+		channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
+
+		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
+		if( value < 200 )		value = 0xffffffff;
+
+		adc_reg[channel]=value;				// ADC values are written in adc_reg[]
+		// corresponding to the ADC frontend
+	}
+
+	/***** Sorting of ADC-Data**********/
+	for (i=0; i<mNumAdcChan;i++)
+		Output->ADC[i]=adc_reg[i];
+
+	/***** Sorting of TDC Multihit-Data**********/
+	for(i=0; i<mNumTdcChan; i++)
+	{
+		for(j=0; j<mNumTdcHits; j++) 
+			Output->TDC[i][j] = (-1);
+		
+		hit[i]=0;
+	}
+
+	for(i = 0; i<tdc_c; i++)
+	{
+		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
+		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
+
+		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0))
+		{
+			Output->TDC[channel][hit[channel]]=value;
+			hit[channel]++;
+		}
+		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
+	} // for(i = 0; i<tdc_c; i++)
+  
+	for(i=0; i<mNumTdcChan; i++)
+	{
+		k=0;
+		while(k<(hit[i]-1))
+		{
+			test=Output->TDC[i][k];
+			for(j=k+1; j<hit[i]; j++)
+				if(test>Output->TDC[i][j])
+			{
+				temp=test;
+				test=Output->TDC[i][j];
+				Output->TDC[i][j]=temp;
+			}
+			Output->TDC[i][k]=test;
+			k++;
+		}
+	}
 }
 
 ClassImp(TRemiUnpackProcExtract);
