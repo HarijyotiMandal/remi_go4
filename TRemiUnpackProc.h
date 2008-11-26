@@ -90,10 +90,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		static const Int_t tdc_c1=13;
 		static const Int_t tdc_c2=14;
 		
-	// objects for raw data
-		TH1I          *fRawTdc[num_chan][num_hit]; 
-		TH1I          *fAdc[num_adc_chan];
-		
 	// electron related objects
 		TH1F          *fTusum[NUM_ELEC];
 		TH1F          *fTvsum[NUM_ELEC];

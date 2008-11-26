@@ -69,12 +69,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Text_t chis[64];
 	Text_t chead[128];
 	Text_t cdir[32];
-	Int_t i,j;
+	Int_t j;
 
 	
-	//----------------------------------//
-	// Read information fro config file //
-	//----------------------------------//
+	//-----------------------------------//
+	// Read information from config file //
+	//-----------------------------------//
 	
 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
 	
@@ -87,10 +87,10 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
   // Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
 
-//------------------------//
-// Creation of parameters //
-//------------------------//
-
+	
+	//------------------------//
+	// Creation of parameters //
+	//------------------------//
 
 	fParame = MakeParameter<TRemiHexAnodeParameter> ("Par elec", "Unpack");
 	fParamDuerr = MakeParameter<TRemiRecoDParameter> ("Par Duerr reconst", "Unpack");
@@ -108,31 +108,24 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
+	
+	//--------------------//
+	// Initialise objects //
+	//--------------------//
+	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
+	fExtractedEvent = new TRemiExtracted (UnpackConf);
+	
+	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
+	XY_ab = new TRemiXY (0, 0, kFALSE);
+	XY_ac = new TRemiXY (0, 0, kFALSE);
+	XY_bc = new TRemiXY (0, 0, kFALSE);
+	
 
-// -----------------------------------------------------------------//
-// Creation of histograms (check if restored from auto save file):  //
-// -----------------------------------------------------------------//
-
-// ---- histograms for RAW data ----- //
-    
-	for(j = 0; j<num_hit; j++)  // loop through all TDC hits
-	{
-		for(i =0;i<num_chan;i++) // loop through all TDC channels for raw histograms
-		{
-			sprintf(chis,"RawTdc%02d%1d",i,j+1);  sprintf(chead,"TDC channel %1d Hit %1d",i,j+1);
-			sprintf(cdir,"raw/TDC/Hit%1d",j+1);
-			fRawTdc[i][j] = MakeH1<TH1I> (chis,chead,1<<12,1,1<<21,cdir);
-		}
-	}
-        
-	for(j=0; j<num_adc_chan; j++)
-	{
-		sprintf(chis, "ADC%1d", j+1); sprintf(chead, "ADC channel %1d", j+1);
-		fAdc[j] = MakeH1<TH1I> (chis, chead, 1000,1,5000,"raw/ADC");
-	}
-        
-
-// ---- histograms for the electrons ----- //
+	// -----------------------------------------------------------------//
+	// Creation of histograms (check if restored from auto save file):  //
+	// -----------------------------------------------------------------//
+	
+	// ---- histograms for the electrons ----- //
 
 	for(j = 0; j<NUM_ELEC; j++)  // loop through all electron hits
 	{
@@ -362,17 +355,6 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 
-	//--------------------------//
-	// Initialise other objects //
-	//--------------------------//
-	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
-	fExtractedEvent = new TRemiExtracted (UnpackConf);
-	
-	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
-	XY_ab = new TRemiXY (0, 0, kFALSE);
-	XY_ac = new TRemiXY (0, 0, kFALSE);
-	XY_bc = new TRemiXY (0, 0, kFALSE);
-	
 	//----------------------//
 	// Initialise constants //
 	//----------------------//
@@ -393,22 +375,14 @@ TRemiUnpackProc::~TRemiUnpackProc()
 void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 {
   
-  TGo4MbsSubEvent* psubevt;
 
-  Int_t value=0, channel=0;
-  Int_t lwords,i,j,k;
-  Int_t *pdata;
-  Int_t hit[num_chan];
-  Int_t tdc[num_chan][num_hit];
-  Int_t adc[num_adc_chan];
-  Int_t test, temp, choice;
+  Int_t i, j;
+  Int_t choice;
   Int_t last_pulser_hit;
+  Int_t adc[num_adc_chan];
+  Int_t tdc[num_chan][num_hit];
 
   Int_t rtdc[16][3];              /////////reconstruct tdc////////////
-
-  // ****** VME-Module declarations ******
-  Int_t adc_c=0,tdc_c=0, adc_reg[num_adc_chan]={-1};
-  Int_t TDCEvent[num_hit*num_chan]={-1},ADCEvent[20]={-1};
 
 
   // Electron variables
@@ -448,109 +422,19 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //---------------------//
 
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
+	
+	fExtractor->Extract(fInput, fExtractedEvent);
+	
+	for (i=0; i<num_adc_chan; i++)
+		adc[i] = fExtractedEvent->ADC[i];
+	for (i=0; i<num_chan; i++)
+		for (j=0; j<num_hit; j++)
+			tdc[i][j] = fExtractedEvent->TDC[i][j];
 
-
-	if(fInput == 0)
-	{
-		cout << "AnlProc: no input event !"<< endl;
-		return;
-	}
-	if(fInput->GetTrigger() > num_hit+1)
-	{
-		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
-		return;
-	}
-
-	fInput->ResetIterator();
-
-	while((psubevt = fInput->NextSubEvent()) != 0) 				// loop over subevents
-	{
-		pdata=psubevt->GetDataField();					// get datafield
-
-		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
-
-		if(psubevt->GetSubcrate() == 0)
-		{
-			adc_c=0;
-			tdc_c=0;
-			i = 0;
-
-			for(i=0; i< lwords; i++)
-				switch(*pdata >> 27) 		// sorting via GEO-adress
-				{
-					case 0: TDCEvent[tdc_c] = *pdata;
-						tdc_c++;
-						pdata++;
-					break;
-
-					case 1:	ADCEvent[adc_c] = *pdata;
-						adc_c++;
-						pdata++;
-					break;
-
-					default: cout << "no valid data " << endl;
-						pdata++;
-					break;
-				} // switch(*pdata >> 27)
-			
-		} // if(psubevt->GetSubcrate() == 0)
-	} // while((psubevt = fInput->NextSubEvent()) != 0)
-  
-	for(i = 0; i<adc_c; i++)
-	{
-		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
-		channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
-
-		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
-		if( value < 200 )		value = 0xffffffff;
-
-		adc_reg[channel]=value;				// ADC values are written in adc_reg[]
-		// corresponding to the ADC frontend
-	}
-
-  /***** Sorting of ADC-Data**********/
-	for (i=0; i<num_adc_chan;i++)
-		adc[i]=adc_reg[i];
-
-  /***** Sorting of TDC Multihit-Data**********/
-	for(i=0; i<num_chan; i++)
-	{
-		for(j=0; j<num_hit; j++) 
-			tdc[i][j] = (-1);
-		
-		hit[i]=0;
-	}
-
-	for(i = 0; i<tdc_c; i++)
-	{
-		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
-		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
-
-		if((channel < num_chan) && (value < (1<<21)) && (value >= 0))
-		{
-			tdc[channel][hit[channel]]=value;
-			hit[channel]++;
-		}
-		if (hit[channel]>num_hit) hit[channel]=num_hit;
-	} // for(i = 0; i<tdc_c; i++)
-  
-	for(i=0; i<num_chan; i++)
-	{
-		k=0;
-		while(k<(hit[i]-1))
-		{
-			test=tdc[i][k];
-			for(j=k+1; j<hit[i]; j++)
-				if(test>tdc[i][j])
-				{
-					temp=test;
-					test=tdc[i][j];
-					tdc[i][j]=temp;
-				}
-			tdc[i][k]=test;
-			k++;
-		}
-	}
+	for(i=0;i<num_chan;i++)
+		for(j=0;j<num_hit;j++)
+			rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
+	
 	
 //************Find the proper time of the pulser ************\n";
    i=0;
@@ -559,20 +443,9 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
    last_pulser_hit=i-1;
    fCounter->Fill((last_pulser_hit+1)*10);
 
-//********** Fill ADC-spectra *********\n";
-  for(i=0;i<num_adc_chan;i++)
-	if(adc[i]>0 && adc[i] < 3840)  
-		fAdc[i]->Fill(adc[i]);
 
-
-  // now fill tdc histograms
-  for(i=0;i<num_chan;i++)
-      	for(j=0;j<num_hit;j++)
-      	{
-		fRawTdc[i][j]->Fill(tdc[i][j]);
-		rtdc[i][j]=tdc[i][j];      ////////////for reconstruction
-	}
-  b_tstart=(fcon_tstart->Test(tdc[tdc_e_mcp][0]));
+	
+	b_tstart=(fcon_tstart->Test(tdc[tdc_e_mcp][0]));
 
   if(b_tstart)  //Zeitsignal 1.Hit vorhanden
   {

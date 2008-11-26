@@ -1,3 +1,9 @@
+/*
+GENERiC analysis code for Reaction Microscopes
+
+Interface file for class TRemiUnpackProcExtract
+*/
+
 #ifndef SEXTR_H
 #define SEXTR_H
 
@@ -10,7 +16,6 @@
 #include "TGo4EventProcessor.h"
 
 #include "TRemiIncludeFunctions.h"
-#include "TRemiExtractParameter.h"
 #include "TRemiExtracted.h"
 
 /**
@@ -24,7 +29,6 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 		TRemiUnpackProcExtract(ConfigFile* UnpackConf);
 		~TRemiUnpackProcExtract();
 		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output); 
-		TRemiExtractParameter* fParaExtract; ///< User parameter for VME event extraction 
 	
 	private :
 		vector< vector<TH1I*> > fTDCraw; ///< TDC raw data histograms 

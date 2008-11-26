@@ -1,8 +1,10 @@
+/*
+GENERiC analysis code for Reaction Microscopes
+
+Implementation file for class TRemiUnpackProcExtract
+*/
 #include "TRemiUnpackProcExtract.h"
 
-#include <vector>
-
-#include "ConfigFile.h"
 
 /**
  * \brief Default constructor. Not usable!
@@ -24,6 +26,42 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
 	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
 	
+	Double_t hist_raw_tdc_min = UnpackConf->read ("unp_hist_raw_tdc_min", 1);
+	Double_t hist_raw_tdc_max = UnpackConf->read ("unp_hist_raw_tdc_max", 5000);
+	Int_t hist_raw_tdc_bins = UnpackConf->read ("unp_hist_raw_tdc_bins", 1000);
+	
+	Double_t hist_raw_adc_min = UnpackConf->read ("unp_hist_raw_adc_min", 1);
+	Double_t hist_raw_adc_max = UnpackConf->read ("unp_hist_raw_adc_max", 1<<21);
+	Int_t hist_raw_adc_bins = UnpackConf->read ("unp_hist_raw_adc_bins", 1<<12);
+	
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+	
+	TString hname, htitle, folder, basefolder = "raw";
+	
+	fADCraw = vector<TH1I*> (mNumAdcChan);
+	folder = basefolder + "/ADC";
+	for (Long_t i=0; i<mNumAdcChan; i++)
+	{
+		hname = "Adc_"; hname += i;
+		htitle = "ADC channel "; htitle += i;
+		fADCraw[i] = MakeH1<TH1I> (hname, htitle, hist_raw_adc_bins, hist_raw_adc_min, hist_raw_adc_max, folder);
+	}
+	
+	fTDCraw = vector< vector<TH1I*> > (mNumTdcChan);
+	for (Long_t i=0; i<mNumTdcChan; i++)
+		fTDCraw[i] = vector<TH1I*> (mNumTdcHits);
+	for (Long_t j=0; j<mNumTdcHits; j++)
+	{
+		folder = basefolder + "/TDC/Hit_" + (j+1);
+		for (Long_t i=0; i<mNumTdcChan; i++)
+		{
+			hname = "Tdc_"; hname = hname + i + "_" + (j+1);
+			htitle = "Tdc channel "; htitle = htitle + i + " hit " + (j+1);
+			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
+		}
+	}
 }
 
 /**
@@ -35,6 +73,8 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
 
 /**
  * \brief Extract the raw data from the MBS event 
+ * 
+ * Consists of a almost unchanged piece of code from the original e2e source code. Up to now it is uncertain if this is VME-specific or working with any MBS event file
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
@@ -48,8 +88,15 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
-	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[20]={-1};
+	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
 	
+	for (Int_t j=0; j<mNumTdcHits; j++)
+		for (Int_t i=0; i<mNumTdcChan; i++)
+			Output->TDC[i][j] = -1;
+	
+	for (Int_t i=0; i<mNumAdcChan; i++)
+		Output->ADC[i] = -1;
+			
 	if(Input == 0)
 	{
 		cout << "AnlProc: no input event !"<< endl;
@@ -110,7 +157,10 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	/***** Sorting of ADC-Data**********/
 	for (i=0; i<mNumAdcChan;i++)
+	{
 		Output->ADC[i]=adc_reg[i];
+		fADCraw[i]->Fill(Output->ADC[i]); // Fill ADC histograms
+	}
 
 	/***** Sorting of TDC Multihit-Data**********/
 	for(i=0; i<mNumTdcChan; i++)
@@ -151,6 +201,12 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			k++;
 		}
 	}
+	
+	// Fill TDC histograms
+	for (Int_t j=0; j<mNumTdcHits; j++)
+		for (Int_t i=0; i<mNumTdcChan; i++)
+			fTDCraw[i][j]->Fill(Output->TDC[i][j]);
+
 }
 
 ClassImp(TRemiUnpackProcExtract);
