@@ -293,9 +293,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				*Pq = *Po - *Pe[0]; 
 			
 			// Rotate all momentum-vectors in the scattering-plane-system
-				Pr->RotateZ(-1*(Pq->Phi()));
-				Pe[1]->RotateZ(-1*(Pq->Phi()));
-				Pe[0]->RotateZ(-1*(Pq->Phi()));
+				Pr->RotateZ( -1*(Pq->Phi()) );
+				Pe[1]->RotateZ( -1*(Pq->Phi()) );
+				Pe[0]->RotateZ( -1*(Pq->Phi()) );
 				
 			// Run analysis for oriented molecule
 				if (fOriented)
@@ -339,7 +339,8 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
  							Pe[1]->RotateZ(90);
-						// fill 3D plot
+							
+						// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), fParafdcs->scale);
 		
 						}

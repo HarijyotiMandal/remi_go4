@@ -48,7 +48,7 @@ class TRemiIncludeFunctions
 	
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins
-		 * \tparam HistoType has to be extended class of TH1
+		 * \param HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -84,7 +84,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with variable bin sizes
-		 * \tparam HistoType has to be extended class of TH1
+		 * \param HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -113,7 +113,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make one-dimensional histograms with sinusodial binning
-		 * \tparam HistoType has to be extended class of TH1
+		 * \param HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -150,7 +150,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make general two-dimensional histograms with equidistant bins
-		 * \tparam HistoType has to be extended class of TH2
+		 * \param HistoType has to be extended class of TH2
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins along \c x axis
@@ -231,7 +231,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make parameter
-		 * \tparam ParameterType has to be extended class of TGo4Parameter
+		 * \param ParameterType has to be extended class of TGo4Parameter
 		 * \param name Internal name of the parameter object in the object browser
 		 * \param folder (optional) Internal path in the object browser were to add this histogram
 		 * \return Pointer to the desired object. If a parameter object satisfying \p ParameterType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new parameter object is created.
