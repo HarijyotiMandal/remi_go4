@@ -10,7 +10,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 /**
  * \brief Constructor to directly build a object of this class using configuration file
  */
-TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcTof(UnpackConf, particle)
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
 {
 }
 
@@ -23,20 +23,10 @@ TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
 
 /**
  * \brief calculate positions of current event
+ * 
  */
 void TRemiUnpackProcHexAnode::CalculatePosition()
 {
 }
 
-/**
- * \brief Returns positions of current event
- */
-vector<TRemiXY*> TRemiUnpackProcHexAnode::GetPosition()
-{ return mPos; }
-
-/**
- * \brief Returns flags of current event
- */
-vector<Bool_t> TRemiUnpackProcHexAnode::GetFlag()
-{ return mFlag; }
 
