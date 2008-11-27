@@ -1,6 +1,10 @@
 #ifndef SDELAY_H
 #define SDELAY_H
 
+#include <vector.h>
+
+#include "ConfigFile.h"
+
 #include "TString.h"
 #include "TH1I.h"
 
@@ -21,24 +25,23 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcTof
 {
 	public :
 		TRemiUnpackProcHexAnode(); 
-		TRemiUnpackProcHexAnode(TString sname, TString lname, TString ulabel='U', TString vlabel='V', TString wlabel='W', Bool_t hole=kFALSE); 
+		TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle);
 		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
-		TRemiXY** GetPosition();
-		Bool_t* GetFlag();
+		vector<TRemiXY*> GetPosition();
+		vector<Bool_t> GetFlag();
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
-		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when is_hole is true. */
+		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		TRemiUnpackProcDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
 		TRemiUnpackProcRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 	
 	protected :
-		void InitHexAnode();
-		TRemiXY** fPos; /**< Object to store X and Y positions */
-		Bool_t* Flag; /**< Flags if hit is considered 'good' */
-		Bool_t is_hole; /**< HexAnode has hole or not */
-		TString U_label; /**< label for U layer in internal names */
-		TString V_label; /**< label for V layer in internal names */
-		TString W_label; /**< label for W layer in internal names */
+		vector<TRemiXY*> mPos; /**< Object to store X and Y positions */
+		vector<Bool_t> mFlag; /**< Flags if hit is considered 'good' */
+		Bool_t mIsHole; /**< HexAnode has hole or not */
+		TString mUlabel; /**< label for U layer in internal names */
+		TString mVlabel; /**< label for V layer in internal names */
+		TString mWlabel; /**< label for W layer in internal names */
 };
 
 #endif

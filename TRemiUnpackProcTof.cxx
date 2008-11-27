@@ -1,30 +1,54 @@
 #include "TRemiUnpackProcTof.h"
 
 /**
- * \brief Default constructor
+ * \brief Default constructor. Not to be used!
  * 
  * Is used by objects of derived classes
  */
 TRemiUnpackProcTof::TRemiUnpackProcTof()
 {
-	InitTof();
 }
 
 /**
- * \brief Constructor directly build a object of this class
+ * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(TString sname, TString lname)
+TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 {
-	ShortName=sname;
-	LongName=lname;
-	InitTof();
-}
-
-/**
- * \brief Initialize histograms and other dependent objects related to time-of-flight
- */
-void TRemiUnpackProcTof::InitTof()
-{
+	//------------------------------------------//
+	// Read information from configuration file //
+	//------------------------------------------//
+	
+	TString fieldname, basename="unp_";
+	basename = basename + particle + "_";
+	
+	fieldname = basename + "shortname";
+	mShortName = UnpackConf->read (fieldname.Data(), TString(particle(0, 3)));
+	fieldname = basename + "longname";
+	mLongName = UnpackConf->read (fieldname.Data(), particle);
+	
+	fieldname = "num_"; fieldname += particle;
+	mNumHits = UnpackConf->read (fieldname.Data(), 1);
+	
+	fieldname = basename + "hist_tof_min";
+	Double_t hist_tof_min = UnpackConf->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+	
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+	TString hname, htitle, folder, basefolder = "Unpack";
+	
+	fTof = vector<TH1I*> (mNumHits);
+	for (Long_t i=0; i<mNumHits; i++)
+	{
+		folder = basefolder + "/" + mShortName + (i+1);
+		hname = "Tof"; hname = hname + mShortName + (i+1);
+		htitle = mLongName + " time-of-flight " + (i+1);
+		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	}
 	
 }
 
@@ -38,9 +62,23 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
 /**
  * \brief calculate Tofs of current event
  */
-Double_t* TRemiUnpackProcTof::GetTof()
+void TRemiUnpackProcTof::CalculateTof()
 {
-	return 0;
+// 	for (Int_t i=0; i<mNumHits; i++)
+// 	{
+// 		mTof[i]=fParaTof->TDC_CHAN2NS * (Float_t)(tdc[tdc_e_mcp][i] - tdc[tdc_pulser][last_pulser_hit]) - fParame->to;
+// 		fTe[i]->Fill(Tofe[i]);
+// 		b_te[i] = fcon_te[i]->Test(Tofe[i]);
+// 	}
+
+}
+
+/**
+ * \brief return Tofs of current event
+ */
+vector<Double_t> TRemiUnpackProcTof::GetTof() const
+{
+	return mTof;
 }
 
 ClassImp(TRemiUnpackProcTof);

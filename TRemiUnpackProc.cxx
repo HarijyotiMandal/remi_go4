@@ -81,8 +81,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mNumIon = UnpackConf->read ("num_ion", 1);
 	mNumElec = UnpackConf->read ("num_elec", 1);
 	
-	mDetIon = UnpackConf->read<TString> ("unp_dettype_ions", "wedgeandstrip");
-	mDetElec = UnpackConf->read<TString> ("unp_dettype_electrons", "delayline");
+	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
+	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
   
   // Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
@@ -114,6 +114,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//--------------------//
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
+	
+	if (mDetElec == "hexanode")
+		fElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
 	
 	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
 	XY_ab = new TRemiXY (0, 0, kFALSE);

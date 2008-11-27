@@ -29,8 +29,8 @@ class TRemiExtracted
 	
 		~TRemiExtracted();
 		
-		vector<Int_t> ADC;	///< contents of the ADC channels
-		vector< vector<Int_t> > TDC;	///< contents of the TDC channels
+		vector<Int_t> ADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
+		vector< vector<Int_t> > TDC;	///< contents of the TDC channels. Size of the array give by the values num_tdc_chan und num_tdc_hits in the configuration file
 };
 
 #endif

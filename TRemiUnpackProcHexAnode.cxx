@@ -1,39 +1,17 @@
 #include "TRemiUnpackProcHexAnode.h"
 
 /**
- * \brief Default constructor
- * 
- * Is used by objects of derived classes
+ * \brief Default constructor. Not to be used!
  */
 TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 {
-	ShortName="";
-	LongName="";
-	U_label="U";
-	V_label="V";
-	W_label="W";
-	InitHexAnode();
 }
 
 /**
- * \brief Constructor to directly build a object of this class
+ * \brief Constructor to directly build a object of this class using configuration file
  */
-TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString sname, TString lname, TString ulabel, TString vlabel, TString wlabel, Bool_t hole)
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcTof(UnpackConf, particle)
 {
-	ShortName=sname;
-	LongName=lname;
-	U_label=ulabel;
-	V_label=vlabel;
-	W_label=wlabel;
-	InitHexAnode();
-}
-
-/**
- * \brief Initialize histograms and other dependent objects related to delayline position calculation
- */
-void TRemiUnpackProcHexAnode::InitHexAnode()
-{
-	
 }
 
 /**
@@ -53,12 +31,12 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 /**
  * \brief Returns positions of current event
  */
-TRemiXY** TRemiUnpackProcHexAnode::GetPosition()
-{ return fPos; }
+vector<TRemiXY*> TRemiUnpackProcHexAnode::GetPosition()
+{ return mPos; }
 
 /**
  * \brief Returns flags of current event
  */
-Bool_t* TRemiUnpackProcHexAnode::GetFlag()
-{ return Flag; }
+vector<Bool_t> TRemiUnpackProcHexAnode::GetFlag()
+{ return mFlag; }
 
