@@ -38,6 +38,7 @@
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackParameter.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
@@ -59,6 +60,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		void UnpackProcessor(TRemiUnpackEvent* target);
 		
 	private:
+		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		

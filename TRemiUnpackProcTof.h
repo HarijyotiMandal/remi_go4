@@ -8,7 +8,6 @@
 #include "TString.h"
 #include "TH1I.h"
 
-#include "TRemiTofParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtracted.h"
 
@@ -38,6 +37,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		Int_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
+		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		vector<Double_t> mTof; //!< Current time-of-flight
 		

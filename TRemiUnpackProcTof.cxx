@@ -31,6 +31,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
+	mTdcBins2ns = UnpackConf->read ("unp_tdc_bin2ns", 1.);
 	
 	fieldname = basename + "hist_tof_min";
 	Double_t hist_tof_min = UnpackConf->read (fieldname.Data(), 0.);
@@ -73,8 +74,8 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	for (Int_t i=0; i<mNumHits; i++)
  	{
- 		mTof[i]=fParaTof->TDC_CHAN2NS * (Float_t)(tdc[tdc_e_mcp][i] - tdc[tdc_pulser][last_pulser_hit]) - fParame->to;
- 		fTe[i]->Fill(Tofe[i]);
+ 		mTof[i] = mTdcBins2ns * (Float_t)(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) - fParame->to;
+ 		fTof[i]->Fill(mTof[i]);
  		b_te[i] = fcon_te[i]->Test(Tofe[i]);
  	}
 

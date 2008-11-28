@@ -93,6 +93,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
+	
+	fParaUnpack = MakeParameter<TRemiUnpackParameter>("Par unpack global", "Unpack");
 
 	fParame = MakeParameter<TRemiHexAnodeParameter> ("Par elec", "Unpack");
 	fParamDuerr = MakeParameter<TRemiRecoDParameter> ("Par Duerr reconst", "Unpack");
@@ -119,7 +121,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	if (mDetElec == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, fParaUnpack, "electrons");
 		fElectron = ElectronHex;
 	}
 	
