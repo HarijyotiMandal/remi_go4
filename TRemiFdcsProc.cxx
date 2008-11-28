@@ -53,7 +53,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
-	bool useOriented = FdcsConfig->read ("use_orient", false);
+	mUseAligned = FdcsConfig->read ("use_aligned", false);
 	
 	Double_t hist_fdcs_min = FdcsConfig->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
 	Double_t hist_fdcs_max = FdcsConfig->read ("fdcs_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
@@ -224,8 +224,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Pq = new TRemiPxyz (kTRUE);
 	
 	// Initialise Object for oriented molecules
-	if (useOriented)
-		fOriented = new TRemiFdcsProcAlign (FdcsConfig);
+	if (mUseAligned)
+		fAligned = new TRemiFdcsProcAlign (FdcsConfig);
 
 	
 	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
@@ -289,6 +289,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) )
 			{	
 				
+				
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 
 			
@@ -298,8 +299,8 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				Pe[0]->RotateZ( -1*(Pq->Phi()) );
 				
 			// Run analysis for oriented molecule
-				if (fOriented)
-					fOriented->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
+				if (mUseAligned)
+					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
 			
 			// Fill some histograms
 				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), fParafdcs->scale);

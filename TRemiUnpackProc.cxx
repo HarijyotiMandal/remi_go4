@@ -44,6 +44,8 @@
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
 
+#include "TRemiUnpackProcHexAnode.h"
+
 #include "reconstruct.h"
 
 //***********************************************************
@@ -116,7 +118,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
 	
 	if (mDetElec == "hexanode")
-		fElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+	{
+		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+		fElectron = ElectronHex;
+	}
+	
 	
 	fHole = new TRemiUnpackProcHexAnodeHole ("r", "recoil ion", 1, "A", "B", "C", "Unpack");
 	XY_ab = new TRemiXY (0, 0, kFALSE);

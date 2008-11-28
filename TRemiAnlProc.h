@@ -55,6 +55,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 		void AnlProcessor(TRemiAnlEvent* target);
 	
+	private:
+		
 		TH1I             *fSum1;
 		TH1I             *fSum2;
 		TH1I             *fSum3;
@@ -83,7 +85,6 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I             *fXy_r;
 		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
 		TH1I             *fNewtonI; ///< Number of Newton iterations per event
-		TH2I			*fPion_esum; ///< Momentum of the ion plotted versus energy sum
 	  
 	  // Histograms after energy sum condition
 		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
@@ -108,6 +109,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
 		Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
 		Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
+		
+		bool mUseDissociation;
 	
 		Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
 		Float_t	EP2EV; // physical constants and conversions

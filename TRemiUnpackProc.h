@@ -36,8 +36,8 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiUnpackProcExtract.h"
+#include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
-#include "TRemiUnpackProcHexAnode.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
@@ -60,8 +60,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	private:
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
-		TRemiUnpackProcHexAnode* fElectronHex; ///< Produces time-of-flight and position for electrons from Hex Anode
-//		TRemiUnpackProcDelayline* fElectronHex; ///< Produces time-of-flight and position for electrons from Delay Line
+		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions

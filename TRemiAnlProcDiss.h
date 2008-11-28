@@ -44,6 +44,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		
 		TH1*	fPz_i; ///< longitudinal momentum
 		TH2*	fPxy_i; ///< transversal momentum
+		TH2I*	fPion_esum; ///< Momentum of the ion plotted versus energy sum
 		
 		TRemiPxyz	Po; ///< Projectile momentum
 		TRemiPxyz	Pq; ///< temporary momentum object for momentum transfer

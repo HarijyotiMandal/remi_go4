@@ -39,6 +39,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		void FdcsProcessor (TRemiFdcsEvent* target);
 		virtual ~TRemiFdcsProc() ;
 	
+	private:
 		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		vector< vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plae
 		TH2F*		fKarte; ///< Momentum transfer vs. second electron energy
@@ -70,7 +71,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
 	
-		TRemiFdcsProcAlign *fOriented; ///< handles all spectra related to oriented molecules
+		bool	mUseAligned;	///< Do analysis for aligned molecules
+		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
 		
 		TRemiPxyz *Pr; ///< Ion momentum vector
 		vector <TRemiPxyz*> Pe; ///< Electron momentum vectors

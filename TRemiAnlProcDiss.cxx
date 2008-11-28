@@ -27,6 +27,11 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *Para
 	Double_t hist_pion_max = AnlConf->read ("anl_hist_pion_max", 5.);
 	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
 	
+	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
+	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -37,6 +42,8 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *Para
 	hname = "Pxy_I" + mNameAdd;
 	htitle = "Transversal ion momentum in molecular frame " + mNameAdd;
 	fPxy_i = MakeH2<TH2I> (hname, htitle, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, folder, "Px", "Py");
+	
+	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, hist_pion_max, folder, "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, ParaMomElec->P_Proj, kTRUE);
@@ -66,6 +73,7 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe)
 	// Fill some histograms
 	fPz_i->Fill(Pr->Z());
 	fPxy_i->Fill(Pr->X(), Pr->Y());
+	fPion_esum->Fill(Pe[0]->Energy() + Pe[1]->Energy(), Pr->Length());
 }
 
 ClassImp(TRemiAnlProcDiss);

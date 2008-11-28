@@ -57,7 +57,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	mNumIon = AnlConf->read ("num_ions", 1);
 	mNumElec = AnlConf->read ("num_electrons", 2);
 	
-	bool UseDissociation = AnlConf->read ("use_dissociation", false);
+	mUseDissociation = AnlConf->read ("use_dissociation", false);
 
 	mHistPionMax = AnlConf->read ("anl_hist_pion_max", 5.);
 	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
@@ -153,7 +153,6 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
 	fPz_con_es = MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
 	
-	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, mHistPionMax, "Anl/Diss", "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
 	cout << "**** TRemiAnlProc: Created histograms" << endl;
 
@@ -179,7 +178,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		Pr[i] = new TRemiPxyz (kTRUE);
 	
 	// Create Dissociation handler if required
-	if (UseDissociation)
+	if (mUseDissociation)
 		fDissociation = new TRemiAnlProcDiss (AnlConf, fParamomr, fParamome);
 
 }
@@ -399,10 +398,9 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				Pe[i]->SetXYZ(px_e[i], py_e[i], pz_e[i]);
 			
 			// Analyse dissociation
-			if (fDissociation)
+			if (mUseDissociation)
 			{
 				fDissociation->AnalyseDissociation(Pr[0], Pe);
-				fPion_esum->Fill(en_e[0]+en_e[1], Pr[0]->Length());
 			}
 		
 		//----------------------------//

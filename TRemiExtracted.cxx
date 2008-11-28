@@ -26,7 +26,6 @@ TRemiExtracted::TRemiExtracted(ConfigFile *UnpackConf)
 		TDC[i] = vector<Int_t> (num_tdc_hits);
 }
 
-
 TRemiExtracted::~TRemiExtracted()
 {
 }

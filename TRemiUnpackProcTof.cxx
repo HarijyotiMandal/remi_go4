@@ -18,7 +18,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	// Read information from configuration file //
 	//------------------------------------------//
 	
-	TString fieldname, basename="unp_";
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", parname;
+	
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "shortname";
@@ -28,6 +29,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	fieldname = "num_"; fieldname += particle;
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
+	fieldname = basename + "tdc_mcp";
+	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
 	
 	fieldname = basename + "hist_tof_min";
 	Double_t hist_tof_min = UnpackConf->read (fieldname.Data(), 0.);
@@ -37,10 +40,14 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
 	
 	//-------------------//
+	// Create Parameters //
+	//-------------------//
+	parname = "Par "; parname = parname + mShortName + " tof";
+	fParaTof = MakeParameter<TRemiTofParameter>(parname, basefolder);
+	
+	//-------------------//
 	// Create histograms //
 	//-------------------//
-	TString hname, htitle, folder, basefolder = "Unpack";
-	
 	fTof = vector<TH1I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
@@ -64,12 +71,12 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
  */
 void TRemiUnpackProcTof::CalculateTof()
 {
-// 	for (Int_t i=0; i<mNumHits; i++)
-// 	{
-// 		mTof[i]=fParaTof->TDC_CHAN2NS * (Float_t)(tdc[tdc_e_mcp][i] - tdc[tdc_pulser][last_pulser_hit]) - fParame->to;
-// 		fTe[i]->Fill(Tofe[i]);
-// 		b_te[i] = fcon_te[i]->Test(Tofe[i]);
-// 	}
+	for (Int_t i=0; i<mNumHits; i++)
+ 	{
+ 		mTof[i]=fParaTof->TDC_CHAN2NS * (Float_t)(tdc[tdc_e_mcp][i] - tdc[tdc_pulser][last_pulser_hit]) - fParame->to;
+ 		fTe[i]->Fill(Tofe[i]);
+ 		b_te[i] = fcon_te[i]->Test(Tofe[i]);
+ 	}
 
 }
 

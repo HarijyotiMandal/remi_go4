@@ -259,7 +259,7 @@ class TRemiIncludeFunctions
 			return parameter;
 		}
 	
-	protected:
+	private:
 		TString MakeName(TString name, TString folder = "");
 
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");

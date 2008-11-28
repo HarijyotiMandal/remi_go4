@@ -10,6 +10,7 @@
 
 #include "TRemiTofParameter.h"
 #include "TRemiIncludeFunctions.h"
+#include "TRemiExtracted.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -32,12 +33,15 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TRemiTofParameter *fParaTof; //!< User parameter for the Tof calculation 
 	
 	protected :
-		TString mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
-		TString mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
+		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
+		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
-		Int_t mNumHits; ///< No. of hits to be considered for this detector
+		Int_t	mNumHits;	///< No. of hits to be considered for this detector
+		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		
 		vector<Double_t> mTof; //!< Current time-of-flight
+		
+		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		
 		vector<TH1I*> fTof; //!< Basic histograms for time-of-flight 
 		
