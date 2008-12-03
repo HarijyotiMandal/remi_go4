@@ -64,6 +64,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
 		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions

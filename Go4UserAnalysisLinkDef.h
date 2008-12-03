@@ -51,7 +51,7 @@
 #pragma link C++ class TRemiPionParameter+;
 #pragma link C++ class TRemiFdcsParameter+;
 #pragma link C++ class TRemiHistExportParameter+;
-#pragma link C++ class TRemiTofParameter+;
+#pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class UserFunction+;
 
 #endif

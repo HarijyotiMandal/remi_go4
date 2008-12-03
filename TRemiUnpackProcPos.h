@@ -14,6 +14,8 @@
 
 #include "TRemiXY.h"
 
+#include "TGo4PolyCond.h"
+
 #include <vector>
 
 /**
@@ -31,13 +33,22 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		~TRemiUnpackProcPos();
 		
 		virtual void CalculatePosition() = 0; ///< Has to be overwritten by extended classes
-		vector<TRemiXY*> GetPosition();
-		vector<Bool_t> GetFlag();
+		
+		void FillPosHistograms() const;
+		
+		vector<TRemiXY*> GetPosition() const;
+		vector<Bool_t> GetFlagPos() const;
 	
 	protected:
 		vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
-		vector<Bool_t> mFlag; ///< Flags if hit is considered 'good' 
-		Bool_t mIsHole; ///< HexAnode has hole or not 
+		vector<Bool_t> mFlagPos; ///< Flags if hit is considered 'good' 
+		Bool_t mIsHole; ///< Detector has hole or not 
+		
+		vector<TH2I*>	fXY;	///< Position spectra
+		vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
+		vector<TH2I*>	fRad_Tof;	///< Spectra showing radius vs. time-of-flight
+		
+		vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 
 	ClassDef(TRemiUnpackProcPos, 1);
 };

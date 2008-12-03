@@ -72,6 +72,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Text_t chead[128];
 	Text_t cdir[32];
 	Int_t j;
+	TString basefolder = "Unpack", folder;
 
 	
 	//-----------------------------------//
@@ -85,6 +86,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
+	
+	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
+	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
   
   // Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
@@ -94,7 +98,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Creation of parameters //
 	//------------------------//
 	
-	fParaUnpack = MakeParameter<TRemiUnpackParameter>("Par unpack global", "Unpack");
+	fParaUnpack = MakeParameter<TRemiUnpackParameter>(parname_global, basefolder);
 
 	fParame = MakeParameter<TRemiHexAnodeParameter> ("Par elec", "Unpack");
 	fParamDuerr = MakeParameter<TRemiRecoDParameter> ("Par Duerr reconst", "Unpack");
@@ -119,9 +123,15 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
 	
+	if (mDetIon == "hexanode")
+	{
+		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
+		fRecoil = IonHex;
+	}
+	
 	if (mDetElec == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, fParaUnpack, "electrons");
+		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
 		fElectron = ElectronHex;
 	}
 	
@@ -323,8 +333,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
-	// Condition to allow Analysis for an event
-	fcon_tstart= MakeWinCond("c_tstart", "Condition t_start", 0, 2200000, "RawTdc11", "Unpack/TDC");
+	// Condition to select good TDC channel contents
+	folder = basefolder + "/TDC";
+	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder);
 	
 	// Time-sum conditions for electrons
 	fcon_tusum= MakeWinCond("c_tusum", "Condition Time sum U-Layer", 11792, 12232, "tu_sum1", "Unpack/TDC" );
@@ -435,6 +446,16 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
 	
 	fExtractor->Extract(fInput, fExtractedEvent);
+	
+// Now starts new unpack step
+	
+	fElectron->SetInput(fExtractedEvent);
+	fElectron->CalculateTof();
+	
+	fRecoil->SetInput(fExtractedEvent);
+	fRecoil->CalculateTof();
+
+// in the following, the old things are still kept	
 	
 	for (i=0; i<num_adc_chan; i++)
 		adc[i] = fExtractedEvent->ADC[i];

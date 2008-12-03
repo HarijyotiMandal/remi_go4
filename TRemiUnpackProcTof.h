@@ -8,8 +8,11 @@
 #include "TString.h"
 #include "TH1I.h"
 
+#include "TGo4WinCond.h"
+
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtracted.h"
+#include "TRemiUnpackParameter.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -27,9 +30,11 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TRemiUnpackProcTof(); 
 		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle); 
 		virtual ~TRemiUnpackProcTof();
+		void SetInput (TRemiExtracted *Input);
 		void CalculateTof();
 		vector<Double_t> GetTof() const;
-		TRemiTofParameter *fParaTof; //!< User parameter for the Tof calculation 
+		Double_t GetTof(Int_t index) const;
+		Bool_t GetFlagTof(Int_t index) const;
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
@@ -40,8 +45,12 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		vector<Double_t> mTof; //!< Current time-of-flight
+		vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		
 		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
+		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
+		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
+		vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
 		vector<TH1I*> fTof; //!< Basic histograms for time-of-flight 
 		

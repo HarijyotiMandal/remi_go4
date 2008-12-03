@@ -34,6 +34,8 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	Double_t hist_raw_adc_max = UnpackConf->read ("unp_hist_raw_adc_max", 1<<21);
 	Int_t hist_raw_adc_bins = UnpackConf->read ("unp_hist_raw_adc_bins", 1<<12);
 	
+	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tpulser");
+	
 	mTdcChanPulser = UnpackConf->read("unp_pulser_tdc", 0);
 	
 	//-------------------//
@@ -65,13 +67,14 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 		}
 	}
 	
-	fCounter = MakeH1<TH1I>("PulseCount", "Hit of the Pulser", 10, 0, 10, basefolder);
+	folder = basefolder + "/TDC";
+	fCounter = MakeH1<TH1I>("PulseCount", "Hit of the Pulser", 10, 0, 10, folder);
 	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
 	
-	fcon_tpulser = MakeWinCond("con_tpulser", "Time window for the pulser", 0, 2200000, "Tdc_0_1", "Unpack/TDC");
+	fcon_tpulser = MakeWinCond(condname_tstart, "Time window for the pulser", 0, 2200000, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 }
 
 /**
@@ -219,7 +222,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	// Find the proper time of the pulser
 	i=0;
-	while(i<num_hit && fcon_tpulser->Test(Output->TDC[mTdcChanPulser][i]))
+	while(i<mNumTdcHits && fcon_tpulser->Test(Output->TDC[mTdcChanPulser][i]))
 		i++;
 	Output->PulserTime = Output->TDC[mTdcChanPulser][i-1];
 	fCounter->Fill(i); // Fill puls counter histogram

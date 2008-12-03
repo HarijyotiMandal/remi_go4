@@ -42,7 +42,7 @@ TRemiUnpackParameter::~TRemiUnpackParameter()
 /**
  * \brief Initialise values
  */
-TRemiUnpackParameter::Init()
+void TRemiUnpackParameter::Init()
 {
 	to = 0;
 }
