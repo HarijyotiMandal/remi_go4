@@ -8,6 +8,8 @@
 #include "TString.h"
 #include "TH1I.h"
 
+#include "TGo4WinCond.h"
+
 #include "TRemiUnpackProcPos.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
@@ -41,6 +43,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
 		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
 		vector<TH1I*>	fTsum_w;	///< Time sum spectra W-wire
+		vector<TH1I*>	fUwire;	///< U wire spectra
+		vector<TH1I*>	fVwire;	///< V wire spectra
+		vector<TH1I*>	fWwire; ///< W wire spectra
 		vector<TH1I*>	fPattern;	///< Signal pattern 
 		vector<TH2I*>	fXY_uv;	///< Two dimensional spectra from UV layer
 		vector<TH2I*>	fXY_uw;	///< Two dimensional spectra from UW layer
@@ -48,6 +53,13 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fYvw_yuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fYuw_yvw;	///< Spectrum to check overlap of different layers
+		TH2I*	fXuv_xuw;	///< Spectrum to check overlap of different layers
+		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
+		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
+		
+		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
+		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
+		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
 
 };
 
