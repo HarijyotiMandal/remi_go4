@@ -54,7 +54,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
-		hname = "Tof_"; hname = hname + mShortName + (i+1);
+		hname = "Tof_" + mShortName + (i+1);
 		htitle = mLongName + " time-of-flight " + (i+1);
 		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	}
@@ -70,9 +70,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	folder = basefolder + "/" + mShortName;
 	for (Long_t i=0; i<mNumHits; i++)
 	{
-		cname = "c_Tof"; cname = cname + mShortName + (i+1);
+		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
-		hname = "Tof"; hname = hname + mShortName + (i+1);
+		hname = "Tof_" + mShortName + (i+1);
 		fcon_Tof[i] = MakeWinCond(cname, ctitle, 0, 200, hname, folder);
 	}
 	

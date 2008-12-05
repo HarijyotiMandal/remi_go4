@@ -97,15 +97,15 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		// Histogramm for the wire co-ordinates
 		hname = mUlabel + (i+1);
 		htitle = mUlabel + " wire hit " + (i+1);
-		fUwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder);
+		fUwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
 		
 		hname = mVlabel + (i+1);
 		htitle = mVlabel + " wire hit " + (i+1);
-		fVwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder);
+		fVwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
 		
 		hname = mWlabel + (i+1);
 		htitle = mWlabel + " wire hit " + (i+1);
-		fWwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder);
+		fWwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
 		
 		// Time-sum spectra
 		hname = "Tsum_"; hname += mUlabel + (i+1);
@@ -227,7 +227,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	// Create pattern (contains information, which layer has a valid count)
 	for(Int_t i=0; i<mNumHits; i++)
 	{
-
+		mPos[i]->Disable();
 		miss_u[i] = 0;
 		miss_v[i] = 0;
 		miss_w[i] = 0;
@@ -274,7 +274,10 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		
 		if(mFlagPos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 		{
-			mFlagPos[i]=kFALSE;
+			mXY_uv->Disable();
+			mXY_uw->Disable();
+			mXY_vw->Disable();
+			
 			tsum_u[i] = fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_v[i] = fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_w[i] = fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
@@ -332,7 +335,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			*mPos[i] = *mXY_vw;
 		else if(mXY_uw->Enabled())
 			*mPos[i] = *mXY_uw;
-		else if(flag_uv[i])
+		else if(mXY_uv->Enabled())
 			*mPos[i] = *mXY_uv;
 	} // for(Int_t i=0; i<mNumHits; i++)
 }
