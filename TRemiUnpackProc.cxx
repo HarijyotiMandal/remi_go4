@@ -451,9 +451,13 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	
 	fElectron->SetInput(fExtractedEvent);
 	fElectron->CalculateTof();
+	fElectron->CalculatePosition();
+	fElectron->FillPosHistograms();
 	
 	fRecoil->SetInput(fExtractedEvent);
 	fRecoil->CalculateTof();
+	fRecoil->CalculatePosition();
+	fRecoil->FillPosHistograms();
 
 // in the following, the old things are still kept	
 	
@@ -498,7 +502,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
     //////////////////////Reconstruct Events method M. Duerr END///////////////////////
 
 
-// Create electron pattern (contains information, which layer has a valid electron count)\n";
+// Create electron pattern (contains information, which layer has a valid electron count)
 
       for(i=0;i<NUM_ELEC;i++)
       {

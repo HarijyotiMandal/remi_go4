@@ -30,15 +30,32 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle);
 		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
+		
 	protected :
+		void GetXYwithUVWlayer (Int_t Hit);
+		
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
 		TString mWlabel; /**< label for W layer in internal names */
+		
+		Int_t mTdcChanU1; ///< Tdc channel of delay-line signal u1
+		Int_t mTdcChanU2; ///< Tdc channel of delay-line signal u2
+		Int_t mTdcChanV1; ///< Tdc channel of delay-line signal v1
+		Int_t mTdcChanV2; ///< Tdc channel of delay-line signal v2
+		Int_t mTdcChanW1; ///< Tdc channel of delay-line signal w1
+		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
+		
+		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
 
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
+		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		TRemiUnpackProcDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
 		TRemiUnpackProcRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
+		
+		TRemiXY*	mXY_uv;	///< Object to save current co-ordinates from UV layer
+		TRemiXY*	mXY_uw;	///< Object to save current co-ordinates from UW layer
+		TRemiXY*	mXY_vw;	///< Object to save current co-ordinates from VW layer
 	
 		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
 		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
@@ -57,6 +74,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
 		
+		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
 		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
