@@ -609,7 +609,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 		    else
 		    {
 		    // if no position was alocated randomly choose one layer to produce the position
-			choice=(Int_t)(3.*gRandom->Rndm());
+			choice=(Int_t)(3*gRandom->Rndm());
 			switch (choice) 
 			{
 				case 0 :

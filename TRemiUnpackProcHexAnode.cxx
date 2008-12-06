@@ -303,7 +303,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			if(b_tsum_u[i] && b_tsum_v[i])	//positions from uv - layer
 			{
 				mXY_uv->SetX( u[i] - fParaPos->xo[i] );
-				mXY_uv->SetY( 0.57735 * u[i] + 1.1547 * v[i] - fParaPos->yo[i] );
+				mXY_uv->SetY( 0.57735 * u[i] - 1.1547 * v[i] - fParaPos->yo[i] );
 				mXY_uv->Rotate(fParaPos->phi);
 				mXY_uv->Enable();
 				fXY_uv[i]->Fill(mXY_uv->X(), mXY_uv->Y());
@@ -312,7 +312,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			if(b_tsum_u[i] && b_tsum_w[i])	//positions from uw - layer
 			{
 				mXY_uw->SetX( u[i]-fParaPos->xo[i] );
-				mXY_uw->SetY( -0.57735 * u[i] + 1.1547 * w[i] - fParaPos->yo[i] );
+				mXY_uw->SetY( -0.57735 * u[i] - 1.1547 * w[i] - fParaPos->yo[i] );
 				mXY_uw->Rotate(fParaPos->phi);
 				mXY_uw->Enable();
 				fXY_uw[i]->Fill(mXY_uw->X(), mXY_uw->Y());
@@ -320,8 +320,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			if(b_tsum_v[i] && b_tsum_w[i])	//positions from vw - layer
 			{
-				mXY_vw->SetX( -v[i] + w[i]-fParaPos->xo[i] );
-				mXY_vw->SetY( 0.57735 * v[i] + 0.57735 * w[i] - fParaPos->yo[i] );
+				mXY_vw->SetX( v[i] - w[i]-fParaPos->xo[i] );
+				mXY_vw->SetY( - 0.57735 * v[i] - 0.57735 * w[i] - fParaPos->yo[i] );
 				mXY_vw->Rotate(fParaPos->phi);
 				mXY_vw->Enable();
 				fXY_vw[i]->Fill(mXY_vw->X(), mXY_vw->Y());
