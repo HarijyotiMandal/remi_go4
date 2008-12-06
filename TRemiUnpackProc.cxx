@@ -298,12 +298,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 #ifdef HEX_ION_DETECTOR
 	
 	// Histograms to check behaviour of the delay line anode for ions
-	fYab_yac = MakeH2<TH2I> ("Yab_Yac","y(ab) - y(ac) vs y(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fYbc_yab = MakeH2<TH2I> ("Ybc_Yab","y(bc) - y(ab) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fYac_ybc = MakeH2<TH2I> ("Yac_Ybc","y(ac) - y(bc) vs y(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fXab_xac = MakeH2<TH2I> ("Xab_Xac","x(ab) - x(ac) vs x(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fXbc_xab = MakeH2<TH2I> ("Xbc_Xab","x(bc) - x(ab) vs x(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
-	fXac_xbc = MakeH2<TH2I> ("Xac_Xbc","x(ac) - x(bc) vs x(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYab_yac = MakeH2<TH2I> ("Yab_Yac_","y(ab) - y(ac) vs y(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYbc_yab = MakeH2<TH2I> ("Ybc_Yab_","y(bc) - y(ab) vs y(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fYac_ybc = MakeH2<TH2I> ("Yac_Ybc_","y(ac) - y(bc) vs y(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXab_xac = MakeH2<TH2I> ("Xab_Xac_","x(ab) - x(ac) vs x(ac)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXbc_xab = MakeH2<TH2I> ("Xbc_Xab_","x(bc) - x(ab) vs x(ab)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
+	fXac_xbc = MakeH2<TH2I> ("Xac_Xbc_","x(ac) - x(bc) vs x(bc)",100, -5, 5, 250, -50, 50, "Unpack/r_check");
 	
 #else
 	// Histograms related to the ADC
