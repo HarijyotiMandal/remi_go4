@@ -50,8 +50,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
-		TRemiUnpackProcDuerr* fRecoDuerr; /**< Object handling reconstruction of events with the method of M. Duerr */
-		TRemiUnpackProcRen* fRecoRen; /**< Object handling reconstruction of events with the methods of X. Ren */
 		
 		TRemiXY*	mXY_uv;	///< Object to save current co-ordinates from UV layer
 		TRemiXY*	mXY_uw;	///< Object to save current co-ordinates from UW layer
@@ -60,6 +58,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
 		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
 		vector<TH1I*>	fTsum_w;	///< Time sum spectra W-wire
+		vector<TH2I*>	fU_Tsum_u;	///< Time sum vs. coordinate U-wire
+		vector<TH2I*>	fV_Tsum_v;	///< Time sum vs. coordinate V-wire
+		vector<TH2I*>	fW_Tsum_w;	///< Time sum vs. coordinate W-wire
 		vector<TH1I*>	fUwire;	///< U wire spectra
 		vector<TH1I*>	fVwire;	///< V wire spectra
 		vector<TH1I*>	fWwire; ///< W wire spectra

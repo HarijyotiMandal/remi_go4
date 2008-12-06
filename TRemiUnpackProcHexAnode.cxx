@@ -61,6 +61,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
+	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " pos";
 	fParaPos = MakeParameter<TRemiHexAnodeParameter>(paraname, basefolder);
 	
@@ -70,6 +71,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fTsum_u = vector<TH1I*> (mNumHits);
 	fTsum_v = vector<TH1I*> (mNumHits);
 	fTsum_w = vector<TH1I*> (mNumHits);
+	fU_Tsum_u = vector<TH2I*> (mNumHits);
+	fV_Tsum_v = vector<TH2I*> (mNumHits);
+	fW_Tsum_w = vector<TH2I*> (mNumHits);
 	fUwire = vector<TH1I*> (mNumHits);
 	fVwire = vector<TH1I*> (mNumHits);
 	fWwire = vector<TH1I*> (mNumHits);
@@ -108,17 +112,29 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fWwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
 		
 		// Time-sum spectra
-		hname = "Tsum_"; hname += mUlabel + (i+1);
-		htitle = "Time sum "; htitle = htitle + mUlabel + " wire hit " + (i+1);
+		hname = "Tsum_" + mUlabel + (i+1);
+		htitle = "Time sum " + mUlabel + " wire hit " + (i+1);
 		fTsum_u[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
 	
-		hname = "Tsum_"; hname += mVlabel + (i+1);
-		htitle = "Time sum "; htitle = htitle + mVlabel + " wire hit " + (i+1);
+		hname = "Tsum_" + mVlabel + (i+1);
+		htitle = "Time sum " + mVlabel + " wire hit " + (i+1);
 		fTsum_v[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
 	
-		hname = "Tsum_"; hname += mWlabel + (i+1);
-		htitle = "Time sum "; htitle = htitle + mWlabel + " wire hit " + (i+1);
+		hname = "Tsum_" + mWlabel + (i+1);
+		htitle = "Time sum " + mWlabel + " wire hit " + (i+1);
 		fTsum_w[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+		
+		hname = "TsumCo_" + mUlabel + (i+1);
+		htitle = "Time sum vs. coordinate " + mUlabel + " wire hit " + (i+1);
+		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+	
+		hname = "TsumCo_" + mVlabel + (i+1);
+		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
+		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+	
+		hname = "Tsum_" + mWlabel + (i+1);
+		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
+		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
 		
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
@@ -186,6 +202,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	ctitle = "Time sum condition " + mWlabel + " wire";
 	hname = "Tsum_" + mWlabel + "1";
 	fconTsum_w = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	
+	//-----------------------------//
+	// Initialise hole environment //
+	//-----------------------------//
+	folder = basefolder + "/" + mShortName;
+	fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHits, mUlabel, mVlabel, mWlabel, folder);
 	
 	//---------------------------------//
 	// Initialise other member objects //
@@ -297,12 +319,21 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			u[i] = mDET_PX2MM * fParaPos->scaleU * ((Float_t)(fRawData->TDC[mTdcChanU1][i]-fRawData->TDC[mTdcChanU2][i]) + (Float_t)random.Rndm()-0.5);
 			v[i] = mDET_PX2MM * fParaPos->scaleV * ((Float_t)(fRawData->TDC[mTdcChanV1][i]-fRawData->TDC[mTdcChanV2][i]) + (Float_t)random.Rndm()-0.5);
 			w[i] = mDET_PX2MM * fParaPos->scaleW * ((Float_t)(fRawData->TDC[mTdcChanW1][i]-fRawData->TDC[mTdcChanW2][i]) + (Float_t)random.Rndm()-0.5) + fParaPos->shiftW;
+			
+			// Insert hole if activated
+			if (mIsHole)
+			{
+				u[i] = fHole->CorrectUvalue(u[i]);
+				v[i] = fHole->CorrectVvalue(v[i]);
+				w[i] = fHole->CorrectWvalue(w[i]);
+			}
+			
 			fUwire[i]->Fill(u[i]);
 			fVwire[i]->Fill(v[i]);
 			fWwire[i]->Fill(w[i]);
-// 			fUTusum[i]->Fill(u[i],tsum_u[i]);
-// 			fVTvsum[i]->Fill(v[i],tsum_v[i]);
-// 			fWTwsum[i]->Fill(w[i],tsum_w[i]);
+ 			fU_Tsum_u[i]->Fill(tsum_u[i], u[i]);
+			fV_Tsum_v[i]->Fill(tsum_v[i], v[i]);
+			fW_Tsum_w[i]->Fill(tsum_w[i], w[i]);
 
 			if(b_tsum_u[i] && b_tsum_v[i])	//positions from uv - layer
 			{
@@ -349,14 +380,19 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			fXuw_xvw->Fill (mXY_uw->X() - mXY_vw->X(), mXY_vw->X());
 		}
 					
-		if(mXY_uv->Enabled() && mXY_uw->Enabled() && mXY_vw->Enabled())
-			GetXYwithUVWlayer(i); // the function tries to locate the electron position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
-		else if(mXY_vw->Enabled())
-			*mPos[i] = *mXY_vw;
-		else if(mXY_uw->Enabled())
-			*mPos[i] = *mXY_uw;
-		else if(mXY_uv->Enabled())
-			*mPos[i] = *mXY_uv;
+		if (mIsHole)
+			mPos[i] = fHole->GetXYwithHole(mXY_uv, mXY_uw, mXY_vw, i);
+		else
+		{
+			if(mXY_uv->Enabled() && mXY_uw->Enabled() && mXY_vw->Enabled())
+				GetXYwithUVWlayer(i); // the function tries to locate the electron position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
+			else if(mXY_vw->Enabled())
+				*mPos[i] = *mXY_vw;
+			else if(mXY_uw->Enabled())
+				*mPos[i] = *mXY_uw;
+			else if(mXY_uv->Enabled())
+				*mPos[i] = *mXY_uv;
+		}
 		
 	} // for(Int_t i=0; i<mNumHits; i++)
 }

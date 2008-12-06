@@ -70,19 +70,19 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 		// Condition for UV
 		CondName = "Poly_" + U_label + V_label + I;
 		CondTitle = "Polygon condition for " + U_label + V_label + "-layer hit " + I;
-		HistoName = U_label + V_label + I;
+		HistoName = "XY_" + U_label + V_label + I;
 		fcon_uv[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
 		
 		// Condition for UW
 		CondName = "Poly_" + U_label + W_label + I;
 		CondTitle = "Polygon condition for " + U_label + W_label + "-layer hit " + I;
-		HistoName = U_label + W_label + I;
+		HistoName = "XY_" + U_label + W_label + I;
 		fcon_uw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
 		
 		// Condition for VW
 		CondName = "Poly_" + V_label + W_label + I;
 		CondTitle = "Polygon condition for " + V_label + W_label + "-layer hit " + I;
-		HistoName = V_label + W_label + I;
+		HistoName = "XY_" + V_label + W_label + I;
 		fcon_vw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
 	}
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
@@ -150,6 +150,7 @@ TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, T
 	
 	return xy;
 }
+
 
 /** 
  * \brief gives X and Y co-ordinated derived from two valid layer information
