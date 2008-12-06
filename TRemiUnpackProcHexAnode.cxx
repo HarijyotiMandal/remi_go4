@@ -132,7 +132,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
 		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
 	
-		hname = "Tsum_" + mWlabel + (i+1);
+		hname = "TsumCo_" + mWlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
 		
