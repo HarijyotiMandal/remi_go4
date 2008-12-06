@@ -328,7 +328,23 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			}
 		}  //END if(mFlagPos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 
-
+		// Fill spectra to check layer overlap
+		if (mXY_uv->Enabled() && mXY_uw->Enabled())
+		{
+			fYuv_yuw->Fill (mXY_uv->Y() - mXY_uw->Y(), mXY_uw->Y());
+			fXuv_xuw->Fill (mXY_uv->X() - mXY_uw->X(), mXY_uw->X());
+		}
+		if (mXY_vw->Enabled() && mXY_uv->Enabled())
+		{
+			fYvw_yuv->Fill (mXY_vw->Y() - mXY_uv->Y(), mXY_uv->Y());
+			fXvw_xuv->Fill (mXY_vw->X() - mXY_uv->X(), mXY_uv->X());
+		}
+		if (mXY_uw->Enabled() && mXY_vw->Enabled())
+		{
+			fYuw_yvw->Fill (mXY_uw->Y() - mXY_vw->Y(), mXY_vw->Y());
+			fXuw_xvw->Fill (mXY_uw->X() - mXY_vw->X(), mXY_vw->X());
+		}
+					
 		if(mXY_uv->Enabled() && mXY_uw->Enabled() && mXY_vw->Enabled())
 			GetXYwithUVWlayer(i); // the function tries to locate the electron position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
 		else if(mXY_vw->Enabled())
@@ -337,6 +353,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			*mPos[i] = *mXY_uw;
 		else if(mXY_uv->Enabled())
 			*mPos[i] = *mXY_uv;
+		
 	} // for(Int_t i=0; i<mNumHits; i++)
 }
 
