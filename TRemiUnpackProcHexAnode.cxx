@@ -278,6 +278,10 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			mXY_uw->Disable();
 			mXY_vw->Disable();
 			
+			tsum_u[i] = 0;
+			tsum_v[i] = 0;
+			tsum_w[i] = 0;
+			
 			tsum_u[i] = fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_v[i] = fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_w[i] = fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
