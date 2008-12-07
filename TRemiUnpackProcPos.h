@@ -46,7 +46,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		vector<TH2I*>	fXY;	///< Position spectra
 		vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
-		vector<TH2I*>	fRad_Tof;	///< Spectra showing radius vs. time-of-flight
+		vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
+		vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
 		
 		vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 

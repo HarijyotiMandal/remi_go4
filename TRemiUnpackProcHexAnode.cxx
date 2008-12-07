@@ -126,15 +126,15 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		
 		hname = "TsumCo_" + mUlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mUlabel + " wire hit " + (i+1);
-		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder);
 	
 		hname = "TsumCo_" + mVlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
-		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder);
 	
 		hname = "TsumCo_" + mWlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
-		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder);
+		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder);
 		
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
@@ -331,9 +331,9 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			fUwire[i]->Fill(u[i]);
 			fVwire[i]->Fill(v[i]);
 			fWwire[i]->Fill(w[i]);
- 			fU_Tsum_u[i]->Fill(tsum_u[i], u[i]);
-			fV_Tsum_v[i]->Fill(tsum_v[i], v[i]);
-			fW_Tsum_w[i]->Fill(tsum_w[i], w[i]);
+			fU_Tsum_u[i]->Fill(u[i], tsum_u[i]);
+			fV_Tsum_v[i]->Fill(v[i], tsum_v[i]);
+			fW_Tsum_w[i]->Fill(w[i], tsum_w[i]);
 
 			if(b_tsum_u[i] && b_tsum_v[i])	//positions from uv - layer
 			{

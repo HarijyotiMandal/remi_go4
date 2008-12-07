@@ -102,6 +102,7 @@ void TRemiUnpackProcHexAnodeHole::Init ()
  * 
  * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
  * \todo Implement solutions for equal priorities of two or more layers
+ * \todo Change this function to return a RemiXY object, not a pointer
  */
 TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
 {
@@ -154,6 +155,7 @@ TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, T
 
 /** 
  * \brief gives X and Y co-ordinated derived from two valid layer information
+ * \todo Change this function to return a RemiXY object, not a pointer
  */
 
 TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)

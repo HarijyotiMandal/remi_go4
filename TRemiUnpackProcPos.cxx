@@ -46,17 +46,21 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
-		hname = "XY_"; hname = hname + mShortName + (i+1);
+		hname = "XY_" + mShortName + (i+1);
 		htitle = mLongName + " position " + (i+1);
 		fXY[i] = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 		
-		hname = "XY_ct_"; hname = hname + mShortName + (i+1);
+		hname = "XY_ct_" + mShortName + (i+1);
 		htitle = mLongName + " position with time-of-flight condition " + (i+1);
 		fXY_ct[i] = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "RadTof_"; hname = hname + mShortName + (i+1);
-		htitle = mLongName + " radius vs. time-of-flight " + (i+1);
-		fRad_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
+		hname = "X_Tof_" + mShortName + (i+1);
+		htitle = mLongName + " X vs. time-of-flight " + (i+1);
+		fX_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
+	
+		hname = "Y_Tof_" + mShortName + (i+1);
+		htitle = mLongName + " Y vs. time-of-flight " + (i+1);
+		fY_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
 	}
 	
 	//-------------------//
@@ -102,7 +106,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			if (mFlagTof[i]) // If time-of-flight condition is fulfilled
 			{
 				fXY_ct[i]->Fill(mPos[i]->X(), mPos[i]->Y());
-				fRad_Tof[i]->Fill(mPos[i]->R(), mTof[i]);
+				fX_Tof[i]->Fill(mTof[i], mPos[i]->X());
+				fY_Tof[i]->Fill(mTof[i], mPos[i]->Y());
 			}
 		}
 	}
@@ -115,10 +120,16 @@ vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
 { return mPos; }
 
 /**
- * \brief Returns flags of current event
+ * \brief Returns position flags (depending on polygon conditions) of current event
  */
 vector<Bool_t> TRemiUnpackProcPos::GetFlagPos() const
-{ return mFlagPos; }
+{ 
+	// first check polygon conditions
+	for (Int_t i=0; i<mNumHits; i++)
+		mFlagPos[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
+	// then return vector of booleans
+	return mFlagPos; 
+}
 
 
 ClassImp(TRemiUnpackProcPos);
