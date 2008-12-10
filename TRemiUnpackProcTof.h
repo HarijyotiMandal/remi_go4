@@ -36,6 +36,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		vector<Double_t> GetTof() const;
 		Double_t GetTof(Int_t index) const;
 		Bool_t GetFlagTof(Int_t index) const;
+		void SetTof(vector<Double_t> tof);
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
@@ -43,22 +44,17 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		Int_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
-		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
-		Bool_t mUseTAC; ///< If the TAC was used for time of flight information
-
 		vector<Double_t> mTof; //!< Current time-of-flight
 		vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		
 		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
-		TRemiTacParameter	*fParaTac; ///< Parameter handling time-of-flight calculation with TAC
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
 		vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
-		vector<TH2I*>	fTof_TAC;	///< Histogram to check TAC calibration
 		
 	ClassDef(TRemiUnpackProcTof, 1);
 };

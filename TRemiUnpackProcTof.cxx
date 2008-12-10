@@ -27,9 +27,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "longname";
 	mLongName = UnpackConf->read<std::string> (fieldname.Data(), particle.Data());
 	
-	fieldname = basename + "use_tac";
-	mUseTAC = UnpackConf->read (fieldname.Data(), false);
-	
 	fieldname = "num_"; fieldname += particle;
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_mcp";
@@ -45,38 +42,17 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
 	
-	Double_t hist_tac_min, hist_tac_max; Int_t hist_tac_bins;
-	if (mUseTAC) 
-	{
-		fieldname = basename + "adc_tac";
-		mAdcChanTac = UnpackConf->read (fieldname.Data(), 1);
-		
-		fieldname = basename + "hist_tac_min";
-		hist_tac_min = UnpackConf->read(fieldname.Data(), 0.);
-		fieldname = basename + "hist_tac_max";
-		hist_tac_max = UnpackConf->read(fieldname.Data(), 10000.);
-		fieldname = basename + "hist_tac_bins";
-		hist_tac_bins = UnpackConf->read(fieldname.Data(), 1000);
-	}
 	
 	//-------------------//
 	// Create Parameters //
 	//-------------------//
 	fParaGlobal = MakeParameter<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
 	
-	if (mUseTAC)
-	{
-		TString parname = "Par " + mShortName + " TAC";
-		folder = basefolder + "/ " + mShortName;
-		fParaTac = MakeParameter<TRemiTacParameter> (parname, folder);
-	}
 	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
 	fTof = vector<TH1I*> (mNumHits);
-	if (mUseTAC)
-		fTof_TAC = vector<TH2I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
@@ -84,12 +60,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		htitle = mLongName + " time-of-flight " + (i+1);
 		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 		
-		if (mUseTAC)
-		{
-			hname = "Tof_TAC_" + mShortName + (i+1);
-			htitle = "Tof vs. TAC " + mLongName + " " + (i+1);
-			fTof_TAC[i] = MakeH2<TH2I> (hname, htitle, hist_tac_bins, hist_tac_min, hist_tac_max, hist_tac_bins, hist_tac_min, hist_tac_max, folder, "TAC value (scaled)", "Tof - offsetTAC");
-		}
 	}
 	
 	
@@ -150,6 +120,7 @@ void TRemiUnpackProcTof::CalculateTof()
 			mTof[i] = 0;
 			mFlagTof[i] = kFALSE; 
 		}
+		
 	}
 
 }
@@ -184,6 +155,13 @@ Bool_t TRemiUnpackProcTof::GetFlagTof(Int_t index) const
 		return 0;
 }
 		
+/**
+ * \brief Set the internal vector of time-of-flight values to a new value
+ */
+void TRemiUnpackProcTof::SetTof(vector<Double_t> tof)
+{
+	mTof = tof;
+}
 
 
 ClassImp(TRemiUnpackProcTof);

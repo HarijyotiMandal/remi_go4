@@ -67,7 +67,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	// Definitions
 	
-	Int_t j;
+	Long_t j;
 	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle;
 
 	
@@ -104,13 +104,37 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Double_t e_hist_phi_max = UnpackConf->read ("unp_electrons_hist_phi_max", 360.);
 	Double_t e_hist_phi_bins = UnpackConf->read ("unp_electrons_hist_phi_bins", 180);
 	
-  
+	Double_t r_hist_tof_min = UnpackConf->read ("unp_ions_hist_tof_min", 0.);
+	Double_t r_hist_tof_max = UnpackConf->read ("unp_ions_hist_tof_max", 5000.);
+	Int_t r_hist_tof_bins = UnpackConf->read ("unp_ions_hist_tof_bins", 1000);
+	
+	Double_t r_hist_xy_min = UnpackConf->read ("unp_ions_hist_xy_min", -50.);
+	Double_t r_hist_xy_max = UnpackConf->read ("unp_ions_hist_xy_max", 50.);
+	Int_t r_hist_xy_bins = UnpackConf->read ("unp_ions_hist_xy_bins", 100);
+	
+	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
+	
+	Double_t r_hist_tac_min, r_hist_tac_max; Int_t r_hist_tac_bins;
+	if (mUseTac) 
+	{
+		mAdcChanTac = UnpackConf->read ("unp_ions_adc_tac", 1);
+		
+		r_hist_tac_min = UnpackConf->read("unp_ions_hist_tac_min", 0.);
+		r_hist_tac_max = UnpackConf->read("unp_ions_hist_tac_max", 10000.);
+		mTacRange = r_hist_tac_max - r_hist_tac_min;
+		r_hist_tac_bins = UnpackConf->read("unp_ions_hist_tac_bins", 1000);
+	}
+
+	
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
 	
 	fParaUnpack = MakeParameter<TRemiUnpackParameter>(parname_global, basefolder);
 
+	if (mUseTac)
+		fParaTac = MakeParameter<TRemiTacParameter> ("Par r TAC", "Unpack/r");
+	
 	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
 	
@@ -141,7 +165,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Here special histograms for the unpack step can be created
 	
 	// ---- histograms for the electrons ----- //
-	for(j = 0; j<NUM_ELEC; j++)  // loop through all electron hits
+	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
 	{
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
 		
@@ -154,31 +178,35 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 		
 		hname = "xy_center_" + e_shortname +(j+1); 
-		htitle = "Checking " + e_longname + " hit " + (j+1) " center, radius condition applies";
+		htitle = "Checking " + e_longname + " hit " + (j+1) + " center, radius condition applies";
 		fXye_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
 		
 		hname = "Phixy_" + e_shortname + (j+1); 
-		htitle = "Azimuthal angle " + e_longname " hit " + (j+1) +", radius condition applies";
+		htitle = "Azimuthal angle " + e_longname + " hit " + (j+1) +", radius condition applies";
 		fPhixy_e[j] = MakeH1<TH1I> (hname, htitle, e_hist_phi_bins, e_hist_phi_min, e_hist_phi_max, folder);
 	}
 
 	// Histograms to check behaviour of the delay line anode for electrons
 	folder = basefolder + "/e_check";
-	fDuDt = MakeH2<TH2I> ("DuDt", "Coordinate Difference vs ToF Difference", 200,0,200,1000,-50,50, "Unpack/e_check");
-	fDvDt = MakeH2<TH2I> ("DvDt","Coordinate Difference vs ToF Difference",200,0,200,1000,-50,50, "Unpack/e_check");
-	fDwDt = MakeH2<TH2I> ("DwDt","Coordinate Difference vs ToF Difference",200,0,200,1000,-50,50, "Unpack/e_check");
+	fDuDt = MakeH2<TH2I> ("DuDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "U e2 - U e1 [mm]");
+	fDvDt = MakeH2<TH2I> ("DvDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "V e2 - V e1 [mm]");
+	fDwDt = MakeH2<TH2I> ("DwDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "W e2 - W e1 [mm]");
 
 //---- Histograms for the recoil ion ----//
+	
+	if (mUseTac)
+		fTr_TAC = MakeH2<TH2I> ("Tof_Tac_r", "Tof vs. TAC for the recoil ion", r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, folder, "TAC value (scaled)", "Tof - offsetTAC");
 
-	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1","recoil ion ToF vs. electron 1 ToF",1000,1,50000,1250,1,1250, "Unpack/coin");
-	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1","ToF recoil minus electron 1 vs ToF electron 1",1000,1,50000,6250,1,1250, "Unpack/coin");
-	fTe1Tr1_Te = MakeH2<TH2I> ("Te1Tr_Te","ToF recoil minus electron 1 vs ToF electron 1 and 2",1000,1,50000,1250,1,25000, "Unpack/coin");
+
+	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
+	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1", "ToF electron 1 vs. ToF recoil ion minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF e1");
+	fTe1Tr1_Te = MakeH2<TH2I> ("Te1Tr_Te", "ToF electron 1 and 2 vs. ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF electrons");
 	
 	// Histograms with triple coicnidences
-	fXYr_triple = MakeH2<TH2I> ("XYr_triple", "XY recoil ion with triple coincidence", 500, -50, 50, 500, -50, 50, "Unpack/coin");
-	fXr_Tr_triple = MakeH2<TH2I> ("Xr_Tr_triple", "Xr vs. Tr with triple coincidence", 500, 0, 5000, 250, -50, 50, "Unpack/coin");
-	fYr_Tr_triple = MakeH2<TH2I> ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", 500, 0, 5000, 250, -50, 50, "Unpack/coin");
-	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", 5000,1,5000, "Unpack/coin");
+	fXYr_triple = MakeH2<TH2I> ("XYr_triple", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "X [mm]", "Y [mm]");
+	fXr_Tr_triple = MakeH2<TH2I> ("Xr_Tr_triple", "Xr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "X ion [mm]");
+	fYr_Tr_triple = MakeH2<TH2I> ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "Y ion [mm]");
+	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
 	
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
@@ -192,8 +220,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions
-		sprintf(cname, "c_rade%1d", j+1); sprintf(chead, "Condition electron %1d radius", j+1); sprintf(chis, "Rade%1d", j+1);
-		fcon_rade[j]= MakeWinCond(cname, chead, 38, 68, chis, "Unpack");
+		cname = "c_rad_" + e_shortname + (j+1);
+		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
+		hname = hname = "Rad_e" + (j+1);
+		folder = basefolder + "/" + e_shortname;
+		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	
 
@@ -266,6 +297,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//-------------------------------//
 	fElectron->SetInput(fExtractedEvent);
 	fElectron->CalculateTof();
+	mTof_e = fElectron->GetTof();
 	fElectron->CalculatePosition();
 	fElectron->FillPosHistograms();
 	
@@ -274,6 +306,24 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//--------------------------//
 	fRecoil->SetInput(fExtractedEvent);
 	fRecoil->CalculateTof();
+	mTof_r = fRecoil->GetTof();
+	
+	// Calculate ToF via TAC if necessary
+	if (mUseTac)
+	{
+		Double_t tactr= mTof_e[0] + fExtractedEvent->ADC[mAdcChanTac] * fParaTac->scaleTAC;
+		fTr_TAC->Fill(tactr, mTof_r[0] - fParaTac->offsetTAC);
+		TRandom3 random(0);
+		rnd = ((Float_t)random->Rndm())*(mTacRange);		
+		fTr_TAC->Fill(rnd,rnd);
+		if((fParaTac->replaceTof)==1) // use TAC for TOF measurement
+		{
+			mTof_r[0]=tactr;
+			fRecoil->SetTof(mTof_r);
+		}
+
+	}
+	
 	fRecoil->CalculatePosition();
 	fRecoil->FillPosHistograms();
 

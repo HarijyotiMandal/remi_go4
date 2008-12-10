@@ -40,8 +40,9 @@ TRemiTacParameter::TRemiTacParameter(const char* name)
  */
 void TRemiTacParameter::Init()
 {
-	offsetTAC=0;
-	scaleTAC=0;
+	replaceTof = kFALSE;
+	offsetTAC = 0;
+	scaleTAC = 1;
 }
 
 TRemiTacParameter::~TRemiTacParameter() 
@@ -53,6 +54,7 @@ TRemiTacParameter::~TRemiTacParameter()
 Int_t TRemiTacParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName() << ":" <<endl; 
+	cout << " replaceTof" << replaceTof << endl;
 	cout << " offsetTAC=" << offsetTAC << endl;
 	cout << " scaleTAC=" << scaleTAC << endl;
 	return 0;
@@ -65,6 +67,7 @@ Bool_t TRemiTacParameter::UpdateFrom(TGo4Parameter *pp)
 		TRemiTacParameter * from;
 		from = (TRemiTacParameter *) pp;
 		cout << "**** TRemiTacParameter " << GetName() << " updated from auto save file" << endl;
+		replaceTof = from->replaceTof;
 		offsetTAC = from->offsetTAC;
 		scaleTAC = from->scaleTAC;
 	}
