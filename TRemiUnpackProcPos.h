@@ -37,11 +37,10 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		void FillPosHistograms() const;
 		
 		vector<TRemiXY*> GetPosition() const;
-		vector<Bool_t> GetFlagPos() const;
+		vector<Bool_t> TestPosCond() const;
 	
 	protected:
 		vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
-		vector<Bool_t> mFlagPos; ///< Flags if hit is considered 'good' 
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
 		vector<TH2I*>	fXY;	///< Position spectra

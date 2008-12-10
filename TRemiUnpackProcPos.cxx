@@ -42,7 +42,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	fXY = vector<TH2I*> (mNumHits);
 	fXY_ct = vector<TH2I*> (mNumHits);
-	fRad_Tof = vector<TH2I*> (mNumHits);
+	fX_Tof = vector<TH2I*> (mNumHits);
+	fY_Tof = vector<TH2I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
@@ -81,7 +82,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//----------------------------------//
 	// Create other objects and vectors //
 	//----------------------------------//
-	mFlagPos = vector<Bool_t> (mNumHits);
 	mPos = vector<TRemiXY*> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -122,13 +122,19 @@ vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event
  */
-vector<Bool_t> TRemiUnpackProcPos::GetFlagPos() const
+vector<Bool_t> TRemiUnpackProcPos::TestPosCond() const
 { 
+	vector<Bool_t> flags (mNumHits);
 	// first check polygon conditions
 	for (Int_t i=0; i<mNumHits; i++)
-		mFlagPos[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
+	{
+		if (mPos[i]->Enabled())
+			flags[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
+		else
+			flags[i] = kFALSE;
+	}
 	// then return vector of booleans
-	return mFlagPos; 
+	return flags; 
 }
 
 

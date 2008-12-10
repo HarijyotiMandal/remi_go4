@@ -44,6 +44,8 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
+		Bool_t mUseTAC; ///< If the TAC was used for time of flight information
+
 		vector<Double_t> mTof; //!< Current time-of-flight
 		vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		

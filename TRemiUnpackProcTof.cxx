@@ -27,6 +27,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "longname";
 	mLongName = UnpackConf->read<std::string> (fieldname.Data(), particle.Data());
 	
+	fieldname = basename + "use_tac";
+	mUseTAC = UnpackConf->read (fieldname.Data(), false);
+	
 	fieldname = "num_"; fieldname += particle;
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_mcp";

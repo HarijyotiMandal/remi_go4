@@ -240,7 +240,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	
 	Int_t miss_u[mNumHits], miss_v[mNumHits], miss_w[mNumHits];
 	Int_t pattern[mNumHits];
-	Bool_t flag_uv[mNumHits], flag_uw[mNumHits], flag_vw[mNumHits];
+	Bool_t flag_uv[mNumHits], flag_uw[mNumHits], flag_vw[mNumHits], flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
 	Bool_t b_tsum_u[mNumHits], b_tsum_v[mNumHits], b_tsum_w[mNumHits];
 	Double_t u[mNumHits], v[mNumHits], w[mNumHits];
@@ -254,10 +254,10 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		miss_v[i] = 0;
 		miss_w[i] = 0;
 		pattern[i] = 0;
-		mFlagPos[i] = kFALSE;
 		flag_uv[i] = kFALSE;
 		flag_uw[i] = kFALSE;
 		flag_vw[i] = kFALSE;
+		flag_pos[i] = kFALSE;
 		
 		pattern[i] =
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanU1][i]) ? 0x1  : 0) +
@@ -267,7 +267,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanW1][i]) ? 0x10 : 0) +
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanW2][i]) ? 0x20 : 0);
 		if(pattern[i]==63) 
-			mFlagPos[i] = kTRUE;
+			flag_pos[i] = kTRUE;
 		else if (pattern[i]==15 || pattern[i]==31 || pattern[i]==47)
 		{
 			flag_uv[i] = kTRUE; 
@@ -294,7 +294,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 	// checking time sum for each layer
 		
-		if(mFlagPos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+		if(flag_pos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
 		{
 			mXY_uv->Disable();
 			mXY_uw->Disable();
