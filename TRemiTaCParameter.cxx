@@ -16,21 +16,21 @@
 
 // Parameter class for TOF measured with TAC
 
-#include "TRemiTaCParameter.h"
+#include "TRemiTacParameter.h"
 
 #include "Riostream.h"
 
 
 //***********************************************************
-TRemiTaCParameter::TRemiTaCParameter() 
-: TGo4Parameter("TRemiTaCParameter")
+TRemiTacParameter::TRemiTacParameter() 
+: TGo4Parameter("TRemiTacParameter")
 { 
   useTAC=kFALSE;
   offTAC=0;
   scaleTAC=0;
 }
 //***********************************************************
-TRemiTaCParameter::TRemiTaCParameter(const char* name) 
+TRemiTacParameter::TRemiTacParameter(const char* name) 
 : TGo4Parameter(name)
 { 
   useTAC=kFALSE;
@@ -38,13 +38,13 @@ TRemiTaCParameter::TRemiTaCParameter(const char* name)
   scaleTAC=0;
 }
 //***********************************************************
-TRemiTaCParameter::~TRemiTaCParameter() 
+TRemiTacParameter::~TRemiTacParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t TRemiTaCParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiTacParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " useTAC="<<useTAC<<endl;
@@ -53,13 +53,13 @@ Int_t TRemiTaCParameter::PrintParameter(Text_t * n, Int_t)
   return 0;
 }
 //-----------------------------------------------------------
-Bool_t TRemiTaCParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiTacParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("TRemiTaCParameter"))
+  if(pp->InheritsFrom("TRemiTacParameter"))
   {
-      TRemiTaCParameter * from;
-      from = (TRemiTaCParameter *) pp;
-      cout << "**** TRemiTaCParameter " << GetName() << " updated from auto save file" << endl;
+      TRemiTacParameter * from;
+      from = (TRemiTacParameter *) pp;
+      cout << "**** TRemiTacParameter " << GetName() << " updated from auto save file" << endl;
       useTAC=from->useTAC;
       offTAC=from->offTAC;
       scaleTAC=from->scaleTAC;
@@ -68,7 +68,7 @@ Bool_t TRemiTaCParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "Wrong parameter object: " << pp->ClassName() << endl;
   return kTRUE;
 }
-ClassImp(TRemiTaCParameter);
+ClassImp(TRemiTacParameter);
 
 
 

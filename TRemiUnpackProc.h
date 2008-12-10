@@ -43,7 +43,7 @@
 #include "TRemiRecoDParameter.h"
 #include "TRemiRecoRParameter.h"
 #include "TRemiWaSParameter.h"
-#include "TRemiTaCParameter.h"
+#include "TRemiTacParameter.h"
 #include "TRemiExtracted.h"
 
 #include "UserFunction.h"
@@ -169,7 +169,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 #else
 		TH2F          *fTr_TAC;
 		TH2I          *fScalefactor;
-		TRemiTaCParameter        *fParamt;
+		TRemiTacParameter        *fParamt;
 		TRemiWaSParameter  *fParamr;
 #endif
 		TH1I          *fPatr[NUM_ION];
