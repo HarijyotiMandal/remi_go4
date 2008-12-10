@@ -46,7 +46,7 @@
 #pragma link C++ class TRemiRecoDParameter+;
 #pragma link C++ class TRemiRecoRParameter+;
 #pragma link C++ class TRemiWaSParameter+;
-#pragma link C++ class TRemiTaCParameter+;
+#pragma link C++ class TRemiTacParameter+;
 #pragma link C++ class TRemiPelectronParameter+;
 #pragma link C++ class TRemiPionParameter+;
 #pragma link C++ class TRemiFdcsParameter+;

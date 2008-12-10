@@ -30,20 +30,23 @@
 /**
  * \brief Parameter class for use of the TAC for ion ToF
  */
-class TRemiTacParameter : public TGo4Parameter {
-
-public:
-           TRemiTacParameter();  
-           TRemiTacParameter(const char* name); 
-  virtual ~TRemiTacParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Bool_t useTAC; ///< Was the TAC used for the Time of Flight instead of the TDC?
-  Float_t offTAC; ///< TAC delay offset
-  Float_t scaleTAC; ///< ADC to time scale factor
-
-ClassDef(TRemiTacParameter,1);
+class TRemiTacParameter : public TGo4Parameter 
+{
+	
+	public:
+		TRemiTacParameter();  
+		TRemiTacParameter(const char* name); 
+		virtual ~TRemiTacParameter();
+		void Init();
+		
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Bool_t useTAC; ///< Was the TAC used for the Time of Flight instead of the TDC?
+		Float_t offsetTAC; ///< TAC delay offset
+		Float_t scaleTAC; ///< ADC to time scale factor
+	
+	ClassDef(TRemiTacParameter,1);
 };
 
 

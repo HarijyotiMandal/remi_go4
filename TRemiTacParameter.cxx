@@ -25,19 +25,25 @@
 TRemiTacParameter::TRemiTacParameter() 
 : TGo4Parameter("TRemiTacParameter")
 { 
-  useTAC=kFALSE;
-  offTAC=0;
-  scaleTAC=0;
+	Init ();
 }
 //***********************************************************
 TRemiTacParameter::TRemiTacParameter(const char* name) 
 : TGo4Parameter(name)
 { 
-  useTAC=kFALSE;
-  offTAC=0;
-  scaleTAC=0;
+	Init();
 }
 //***********************************************************
+
+/**
+ * \brief Set initial values
+ */
+void TRemiTacParameter::Init()
+{
+	offsetTAC=0;
+	scaleTAC=0;
+}
+
 TRemiTacParameter::~TRemiTacParameter() 
 { 
 }
@@ -46,27 +52,25 @@ TRemiTacParameter::~TRemiTacParameter()
 //-----------------------------------------------------------
 Int_t TRemiTacParameter::PrintParameter(Text_t * n, Int_t)
 {
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " useTAC="<<useTAC<<endl;
-  cout << " offTAC="<<offTAC<<endl;
-  cout << " scaleTAC="<<scaleTAC<<endl;
-  return 0;
+	cout << "Parameter " << GetName() << ":" <<endl; 
+	cout << " offsetTAC=" << offsetTAC << endl;
+	cout << " scaleTAC=" << scaleTAC << endl;
+	return 0;
 }
 //-----------------------------------------------------------
 Bool_t TRemiTacParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("TRemiTacParameter"))
-  {
-      TRemiTacParameter * from;
-      from = (TRemiTacParameter *) pp;
-      cout << "**** TRemiTacParameter " << GetName() << " updated from auto save file" << endl;
-      useTAC=from->useTAC;
-      offTAC=from->offTAC;
-      scaleTAC=from->scaleTAC;
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
+	if(pp->InheritsFrom("TRemiTacParameter"))
+	{
+		TRemiTacParameter * from;
+		from = (TRemiTacParameter *) pp;
+		cout << "**** TRemiTacParameter " << GetName() << " updated from auto save file" << endl;
+		offsetTAC = from->offsetTAC;
+		scaleTAC = from->scaleTAC;
+	}
+	else
+		cout << "Wrong parameter object: " << pp->ClassName() << endl;
+	return kTRUE;
 }
 ClassImp(TRemiTacParameter);
 

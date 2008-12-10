@@ -31,6 +31,8 @@ class TRemiUnpackProcTac : protected TRemiIncludeFunctions
 	
 		~TRemiUnpackProcTac();
 		
+		Double_t GetTofWithTac();
+		
 		
 	protected:
 		TRemiTacParameter *fParaTac;

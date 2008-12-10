@@ -13,6 +13,7 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtracted.h"
 #include "TRemiUnpackParameter.h"
+#include "TRemiTacParameter.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -42,6 +43,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		Int_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
+		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		Bool_t mUseTAC; ///< If the TAC was used for time of flight information
@@ -51,10 +53,12 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
+		TRemiTacParameter	*fParaTac; ///< Parameter handling time-of-flight calculation with TAC
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
-		vector<TH1I*> fTof; //!< Basic histograms for time-of-flight 
+		vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
+		vector<TH2I*>	fTof_TAC;	///< Histogram to check TAC calibration
 		
 	ClassDef(TRemiUnpackProcTof, 1);
 };
