@@ -117,12 +117,22 @@ void TRemiUnpackProcTof::CalculateTof()
 		}
 		else
 		{
-			mTof[i] = 0;
+			mTof[i] = -1;
 			mFlagTof[i] = kFALSE; 
 		}
 		
 	}
 
+}
+
+/**
+ * \brief Test time-of-flight window conditions
+ */
+void TRemiUnpackProcTof::TestTofCond()
+{
+	for (i=0; i<mNumHits; i++)
+	{
+	}
 }
 
 /**
@@ -142,6 +152,14 @@ Double_t TRemiUnpackProcTof::GetTof(Int_t index) const
 		return mTof[index];
 	else
 		return 0;
+}
+
+/**
+ * \brief returns the vector of boolean values for the Time-of-flight condition flags
+ */
+vector<Bool_t> TRemiUnpackProcTof::GetFlagTof() const
+{
+	return mFlagTof;
 }
 
 /**
