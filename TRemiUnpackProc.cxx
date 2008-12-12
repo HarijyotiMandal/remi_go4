@@ -164,6 +164,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// ------------------------//
 	// Here special histograms for the unpack step can be created
 	
+	fXYe_ctr = vector<TH2I*> (mNumElec);
+	fRadet = vector<TH2I*> (mNumElec);
+	fRade = vector<TH1I*> (mNumElec);
+	fXye_check_c = vector<TH2I*> (mNumElec);
+	fPhixy_e = vector<TH1I*> (mNumElec);
 	// ---- histograms for the electrons ----- //
 	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
 	{
@@ -218,6 +223,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
+	fcon_rade = vector<TGo4WinCond*> (mNumElec);
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions
