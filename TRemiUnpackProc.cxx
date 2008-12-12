@@ -30,23 +30,10 @@
 
 #include "TRemiUnpackProc.h"
 
-#include "ConfigFile.h"
-
-#include "Riostream.h"
-
-#include "TH1.h"
-#include "TH2.h"
-#include "TCutG.h"
 #include "TRandom3.h"
-
-#include "TGo4MbsEvent.h"
-#include "TGo4WinCond.h"
-#include "TGo4PolyCond.h"
-#include "TGo4CondArray.h"
 
 #include "TRemiUnpackProcHexAnode.h"
 
-#include "reconstruct.h"
 
 //***********************************************************
 TRemiUnpackProc::TRemiUnpackProc() :
@@ -138,9 +125,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
 	
-	//--------------------//
-	// Initialise objects //
-	//--------------------//
+	//--------------------------------//
+	// Initialise objects and vectors //
+	//--------------------------------//
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
 	
@@ -158,6 +145,19 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fRecoil = IonHex;
 	}
 	
+	// Electron vectors
+	mPos_e = vector<TRemiXY*> (mNumElec);
+	mTof_e = vector<Double_t> (mNumElec);
+	mCondPos_e = vector<Bool_t> (mNumElec);
+	mCondTof_e = vector<Bool_t> (mNumElec);
+	mFlagGood_e = vector<Bool_t> (mNumElec);
+	
+	// Recoil ion vectors
+	mPos_r = vector<TRemiXY*> (mNumIon);
+	mTof_r = vector<Double_t> (mNumIon);
+	mCondPos_r = vector<Bool_t> (mNumIon);
+	mCondTof_r = vector<Bool_t> (mNumIon);
+	
 
 	// ------------------------//
 	// Creation of histograms  //
@@ -169,6 +169,10 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
 		
+		hname = "XYe"; hname = hname + (j+1) + "_ctr";
+		htitle = "Electronm position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
 		hname = "Rad_Tof_%1d" + e_shortname + (j+1); 
 		htitle = e_longname + " radius vs. TOF hit " + (j+1);
 		fRadet[j] = MakeH2<TH2I> (hname, htitle, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins/2, 0, e_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
@@ -184,20 +188,17 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		hname = "Phixy_" + e_shortname + (j+1); 
 		htitle = "Azimuthal angle " + e_longname + " hit " + (j+1) +", radius condition applies";
 		fPhixy_e[j] = MakeH1<TH1I> (hname, htitle, e_hist_phi_bins, e_hist_phi_min, e_hist_phi_max, folder);
+		
 	}
 
-	// Histograms to check behaviour of the delay line anode for electrons
-	folder = basefolder + "/e_check";
-	fDuDt = MakeH2<TH2I> ("DuDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "U e2 - U e1 [mm]");
-	fDvDt = MakeH2<TH2I> ("DvDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "V e2 - V e1 [mm]");
-	fDwDt = MakeH2<TH2I> ("DwDt", "Coordinate Difference vs ToF Difference", e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins, 2*e_hist_xy_min, 2*e_hist_xy_max, "Unpack/e_check", "ToF e2 - Tof e1 [ns]", "W e2 - W e1 [mm]");
 
-//---- Histograms for the recoil ion ----//
+	//---- Histograms for the recoil ion ----//
 	
 	if (mUseTac)
 		fTr_TAC = MakeH2<TH2I> ("Tof_Tac_r", "Tof vs. TAC for the recoil ion", r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, folder, "TAC value (scaled)", "Tof - offsetTAC");
 
 
+	// Histograms combing electron and recoil ion
 	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
 	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1", "ToF electron 1 vs. ToF recoil ion minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF e1");
 	fTe1Tr1_Te = MakeH2<TH2I> ("Te1Tr_Te", "ToF electron 1 and 2 vs. ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF electrons");
@@ -245,46 +246,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 {
   
 
-  Int_t i, j;
-  Int_t choice;
-  Int_t last_pulser_hit;
-  Int_t adc[num_adc_chan];
-  Int_t tdc[num_chan][num_hit];
-
-  Int_t rtdc[16][3];              /////////reconstruct tdc////////////
-
-
-  // Electron variables
-  Int_t pat_e[NUM_ELEC]={0}, tusum[NUM_ELEC]={0}, tvsum[NUM_ELEC]={0}, twsum[NUM_ELEC]={0};;
-  Bool_t b_tstart=kFALSE, b_tusum[NUM_ELEC]={kFALSE}, b_tvsum[NUM_ELEC]={kFALSE}, b_twsum[NUM_ELEC]={kFALSE};
-  Bool_t b_te[NUM_ELEC]={kFALSE};
-  Bool_t flag_uv[NUM_ELEC]={kFALSE}, flag_uw[NUM_ELEC]={kFALSE}, flag_vw[NUM_ELEC]={kFALSE}, flag_e[NUM_ELEC]={kFALSE};
-  Float_t u[NUM_ELEC], v[NUM_ELEC], w[NUM_ELEC], xuv[NUM_ELEC], xuw[NUM_ELEC], xvw[NUM_ELEC], yuv[NUM_ELEC], yuw[NUM_ELEC], yvw[NUM_ELEC], xe[NUM_ELEC], ye[NUM_ELEC], Tofe[NUM_ELEC], rade[NUM_ELEC];
-  Int_t miss_u[NUM_ELEC], miss_v[NUM_ELEC], miss_w[NUM_ELEC];
-  
-  // ion variables
-#ifdef HEX_ION_DETECTOR
-  // for delayline detector
-  Int_t tasum[NUM_ION]={0}, tbsum[NUM_ION]={0}, tcsum[NUM_ION]={0};;
-  Bool_t b_tasum[NUM_ION]={kFALSE}, b_tbsum[NUM_ION]={kFALSE}, b_tcsum[NUM_ION]={kFALSE};
-  Bool_t flag_ab[NUM_ION]={kFALSE}, flag_ac[NUM_ION]={kFALSE}, flag_bc[NUM_ION]={kFALSE}, flag_r[NUM_ION]={kFALSE};
-  Float_t a[NUM_ION], b[NUM_ION], c[NUM_ION], xab[NUM_ION], xac[NUM_ION], xbc[NUM_ION], yab[NUM_ION], yac[NUM_ION], ybc[NUM_ION];
-  Int_t miss_a[NUM_ION], miss_b[NUM_ION], miss_c[NUM_ION];
-#else
-  // for wedge and strip detector
-  Float_t q[3],qsum,tactr,rnd;
-#endif
-  Int_t pat_r[NUM_ION]={0};
-  Bool_t b_poly_r[NUM_ION]={kFALSE};
-  Bool_t b_tr[NUM_ION]={kFALSE};
-  Float_t xr[NUM_ION], yr[NUM_ION], tr[NUM_ION], radr[NUM_ION];
-
-  /////////////////Reconstruct XY method X.G. Ren variables///////////////
-  Float_t lxuv[3], lyuv[3], lxuw[3], lyuw[3], lxvw[3], lyvw[3];
-  Float_t lxe[3], lye[3], rr;
-  Bool_t flag_le[3]={kFALSE,kFALSE,kFALSE};
-  /////////////////Reconstruct XY method X.G. Ren variables END ///////////////
-
+	Int_t i, j;
 
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
@@ -296,14 +258,25 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// Get information for electrons //
 	//-------------------------------//
 	fElectron->SetInput(fExtractedEvent);
+	
+	// Time of flight
 	fElectron->CalculateTof();
+	fElectron->FillTofHistograms();
+	fElectron->TestTofCond();
 	mTof_e = fElectron->GetTof();
+	mCondTof_e = fElectron->GetCondTof();
+	
+	// Position
 	fElectron->CalculatePosition();
 	fElectron->FillPosHistograms();
+	mPos_e = fElectron->GetPosition();
+	mCondPos_e = fElectron->GetCondPos();
 	
 	//--------------------------//
 	// Get information for ions //
 	//--------------------------//
+	
+	// Time of flight
 	fRecoil->SetInput(fExtractedEvent);
 	fRecoil->CalculateTof();
 	mTof_r = fRecoil->GetTof();
@@ -314,130 +287,96 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 		Double_t tactr= mTof_e[0] + fExtractedEvent->ADC[mAdcChanTac] * fParaTac->scaleTAC;
 		fTr_TAC->Fill(tactr, mTof_r[0] - fParaTac->offsetTAC);
 		TRandom3 random(0);
-		rnd = ((Float_t)random->Rndm())*(mTacRange);		
+		Double_t rnd = ((Float_t)random.Rndm())*(mTacRange);		
 		fTr_TAC->Fill(rnd,rnd);
 		if((fParaTac->replaceTof)==1) // use TAC for TOF measurement
 		{
 			mTof_r[0]=tactr;
 			fRecoil->SetTof(mTof_r);
 		}
-
 	}
+	
+	fRecoil->FillTofHistograms();
+	fRecoil->TestTofCond();
+	mCondTof_r = fRecoil->GetCondTof();
 	
 	fRecoil->CalculatePosition();
 	fRecoil->FillPosHistograms();
 
-	
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                  calculate recoil ion Time-of-Flight              //
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	for (j=0; j<NUM_ION; j++)
+
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
+	//                  Handle Coincidences and other stuff              //
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
+
+	// Here flag for good electron (time + pos + correct ion) is set !!
+    for(i=0; i<mNumElec; i++)
 	{
-		tr[j] = (tdc[tdc_r_mcp][j] - tdc[tdc_pulser][last_pulser_hit]) * fParame->TDC_CHAN2NS - fParame->to; // the recoil ion time-of-flight is corrected by the same t0 as the electron, because this defines time of reaction
-		fTr[j]->Fill(tr[j]);
-		
-#ifndef HEX_ION_DETECTOR
-// TAC can conly be used without hexion detector
-		if((fParamt->useTAC)==1)   // use TAC for TOF measurement
-		{
-			tactr=Tofe[0]+adc[3]*(fParamt->scaleTAC)+(fParamt->offTAC);
-			fTr_TAC->Fill(tactr,tr);
-			rnd = ((Float_t)gRandom->Rndm())*10000;		
-			fTr_TAC->Fill(rnd,rnd);	
-			tr=tactr;
-		}
-#endif
-		b_tr[j]=fcon_tr[j]->Test(tr[j]);
-	}
-
-
-
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-// //                  Handle Coincidences and other stuff              //
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
-// Here flag for good electron (time+pos) is set !!
-        for(i=0;i<NUM_ELEC;i++)
-	{
- 		if(flag_e[i] && b_te[i])
+ 		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled())
  		{
-			if (b_tr[0] && (flag_r[0]))
+			mFlagGood_e[i] = kTRUE;
+			
+			// Fill histograms to check center of electron distirbution
+			if ( fcon_rade[i]->Test(mPos_e[i]->R()) ) 
 			{
-				rade[i]=sqrt( pow(xe[i], 2) + pow(ye[i], 2) );
-				if (fcon_rade[i]->Test(rade[i])) 
-					fXYe_ctr[i]->Fill(xe[i],ye[i]);
-				fRadet[i]->Fill(Tofe[i],rade[i]);
-				fRade[i]->Fill(rade[i]);
+				fXye_check_c[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
+				fPhixy_e[i]->Fill(mPos_e[i]->Phi());
 			}
+			// Fill Radius histograms
+			fRadet[i]->Fill(mTof_e[i], mPos_e[i]->R());
+			fRade[i]->Fill(mPos_e[i]->R());
+			
+			// Fill electron position spectrum with Ion ToF consition
+			if (mCondTof_r[0])
+				fXYe_ctr[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
 		}
-		else flag_e[i]=kFALSE;
+		else 
+			mFlagGood_e[i] = kFALSE;
 	}
 	
-
-
-
-// fill check for center histograms for the electrons
-  if(b_tr[0] && (flag_r[0]))
-      for(i=0;i<NUM_ELEC;i++)
-	  if(flag_e[i] && (fcon_rade[i]->Test(rade[i])))
-	  {
-	      fXye_check_c[i]->Fill(xe[i],ye[i]);
-	      // calculate azimuthal angle
-	      fPhixy_e[i]->Fill(fFunction->AzimuthalAngle(xe[i],ye[i],0,0)*180/3.14);
-	  }
 	
-// Fill Histograms to relate electron and ion time of flights
-     fTr1_Te1->Fill(tr[0],Tofe[0]);
-	fTe1Tr1_Te1->Fill(tr[0]-Tofe[0],Tofe[0]);
-
-	if(flag_e[0] && flag_e[1])
+	// Fill Histograms to relate electron and ion time of flights
+	if (mFlagGood_e[0])
 	{
-	    fTe1Tr1_Te->Fill(tr[0]-Tofe[1],Tofe[0]);
-	    fTe1Tr1_Te->Fill(tr[0]-Tofe[1],Tofe[1]);
+		fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
+		fTe1Tr1_Te1->Fill(mTof_r[0] - mTof_e[0], mTof_e[0]);
+
+		if(mFlagGood_e[1])
+		{
+			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[0]);
+			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[1]);
+			
+			// Triple coincidences
+			if (mCondTof_r[0] && mCondPos_r[0])
+				fXYr_triple->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
+			fXr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->X());
+			fYr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->Y());
+			fTr_triple->Fill(mTof_r[0]);
+
+		}
 	}
 
-// Histogram to check for lost electrons
-	if((flag_uv[0] && flag_uv[1]) || (flag_uw[0] && flag_uw[1]))
-	    fDuDt->Fill(Tofe[1]-Tofe[0],u[1]-u[0]);
-
-	if((flag_uv[0] && flag_uv[1]) || (flag_vw[0] && flag_vw[1]))
-	    fDvDt->Fill(Tofe[1]-Tofe[0],v[1]-v[0]);
-
-	if((flag_uw[0] && flag_uw[1]) || (flag_vw[0] && flag_vw[1]))
-	    fDwDt->Fill(Tofe[1]-Tofe[0],w[1]-w[0]);
-
-// Show histograms fulfilling triple conicidences
-	
-	if ( (flag_e[0]) && (flag_e[1]) && (flag_r[0]) )
-	{
-		if (b_tr[0])
-			fXYr_triple->Fill(xr[0],yr[0]);
-		fXr_Tr_triple->Fill(tr[0],xr[0]);
-		fYr_Tr_triple->Fill(tr[0],yr[0]);
-		fTr_triple->Fill(tr[0]);
-	}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	if (b_tr[0] && flag_r[0] && b_poly_r[0] && flag_e[0] && flag_e[1])  // only write true coincidences to event
+	if (mFlagGood_e[0] && mFlagGood_e[1] && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
 	{
 
-		for(i=0; i<NUM_ELEC; i++)
+		for(i=0; i<mNumElec; i++)
 		{
-			poutevt->fiFlage[i]=flag_e[i];
-			poutevt->fiXe[i]=xe[i];
-			poutevt->fiYe[i]=ye[i];
-			poutevt->fiTe[i]=Tofe[i];
+			poutevt->fiFlage[i] = mFlagGood_e[i];
+			poutevt->fiXe[i] = mPos_e[i]->X();
+			poutevt->fiYe[i] = mPos_e[i]->Y();
+			poutevt->fiTe[i] = mTof_e[i];
 		}
-		for(j=0; j<NUM_ION; j++)
+		for(j=0; j<mNumIon; j++)
 		{
-			poutevt->fiFlagr[j]=flag_r[j];
-			poutevt->fiXr[j]=xr[j];
-			poutevt->fiYr[j]=yr[j];
-			poutevt->fiTr[j]=tr[j];
+			poutevt->fiFlagr[j] = mPos_r[j]->Enabled();
+			poutevt->fiXr[j] = mPos_r[j]->X();
+			poutevt->fiYr[j] = mPos_r[j]->Y();
+			poutevt->fiTr[j] = mTof_r[j];
 		}
 		
 		poutevt->SetValid(kTRUE);

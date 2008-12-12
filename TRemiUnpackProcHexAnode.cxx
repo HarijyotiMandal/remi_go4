@@ -58,6 +58,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = UnpackConf->read (fieldname.Data(), 5000);
 	
+	fieldname = basename + "hist_tof_max";
+	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+
+	
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
@@ -180,6 +186,36 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	htitle = hytitle + " vs. " + hxtitle;
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
 	
+	// Histograms to check for lost events
+	if (mNumHits>1)
+	{
+		folder = basefolder + "/" + mShortName + "_check/lost";
+		fDuDt = vector<TH2I*> (mNumHits-1);
+		fDvDt = vector<TH2I*> (mNumHits-1);
+		fDwDt = vector<TH2I*> (mNumHits-1);
+		for (Long_t i=0; i<mNumHits-1; i++)
+		{
+			hname = "DuDt_" + mShortName + (i+1) + (i+2);
+			htitle = mUlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
+			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
+			hytitle = mUlabel + " " + mShortName + (i+2) + " - " + mUlabel + " " + mShortName + (i+1) + " [mm]";
+			fDuDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
+			
+			hname = "DvDt_" + mShortName + (i+1) + (i+2);
+			htitle = mVlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
+			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
+			hytitle = mVlabel + " " + mShortName + (i+2) + " - " + mVlabel + " " + mShortName + (i+1) + " [mm]";
+			fDvDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
+			
+			hname = "DwDt_" + mShortName + (i+1) + (i+2);
+			htitle = mWlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
+			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
+			hytitle = mWlabel + " " + mShortName + (i+2) + " - " + mWlabel + " " + mShortName + (i+1) + " [mm]";
+			fDwDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
+		}
+	}
+	
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -215,7 +251,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mXY_uv = new TRemiXY (0, 0, kFALSE);
 	mXY_uw = new TRemiXY (0, 0, kFALSE);
 	mXY_vw = new TRemiXY (0, 0, kFALSE);
-
+	mFlag_Tsum_u = vector<Bool_t> (mNumHits);
+	mFlag_Tsum_v = vector<Bool_t> (mNumHits);
+	mFlag_Tsum_w = vector<Bool_t> (mNumHits);
+	mU = vector<Double_t> (mNumHits);
+	mV = vector<Double_t> (mNumHits);
+	mW = vector<Double_t> (mNumHits);
 	
 	//----------------------//
 	// Initialise constants //
@@ -240,10 +281,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	
 	Int_t miss_u[mNumHits], miss_v[mNumHits], miss_w[mNumHits];
 	Int_t pattern[mNumHits];
-	Bool_t flag_uv[mNumHits], flag_uw[mNumHits], flag_vw[mNumHits], flag_pos[mNumHits];
+	Bool_t flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
-	Bool_t b_tsum_u[mNumHits], b_tsum_v[mNumHits], b_tsum_w[mNumHits];
-	Double_t u[mNumHits], v[mNumHits], w[mNumHits];
 	TRandom3 random(0);
 	
 	// Create pattern (contains information, which layer has a valid count)
@@ -254,9 +293,6 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		miss_v[i] = 0;
 		miss_w[i] = 0;
 		pattern[i] = 0;
-		flag_uv[i] = kFALSE;
-		flag_uw[i] = kFALSE;
-		flag_vw[i] = kFALSE;
 		flag_pos[i] = kFALSE;
 		
 		pattern[i] =
@@ -269,20 +305,11 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		if(pattern[i]==63) 
 			flag_pos[i] = kTRUE;
 		else if (pattern[i]==15 || pattern[i]==31 || pattern[i]==47)
-		{
-			flag_uv[i] = kTRUE; 
 			miss_w[i] = 1;
-		}
 		else if (pattern[i]==51 || pattern[i]==55 || pattern[i]==59)
-		{
-			flag_uw[i] = kTRUE; 
 			miss_v[i] = 1;
-		}
 		else if (pattern[i]==60 || pattern[i]==61 || pattern[i]==62)
-		{
-			flag_vw[i] = kTRUE; 
 			miss_u[i] = 1;
-		}
 		else 
 		{
 			miss_w[i] = 1; 
@@ -294,7 +321,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 	// checking time sum for each layer
 		
-		if(flag_pos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+		if(flag_pos[i] || (!miss_u[i]) || (!miss_v[i]) || (!miss_w[i]) )
 		{
 			mXY_uv->Disable();
 			mXY_uw->Disable();
@@ -312,56 +339,56 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			fTsum_v[i]->Fill(tsum_v[i]);
 			fTsum_w[i]->Fill(tsum_w[i]);
 
-			b_tsum_u[i]=fconTsum_u->Test(tsum_u[i]);
-			b_tsum_v[i]=fconTsum_v->Test(tsum_v[i]);
-			b_tsum_w[i]=fconTsum_w->Test(tsum_w[i]);
+			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]);
+			mFlag_Tsum_v[i] = fconTsum_v->Test(tsum_v[i]);
+			mFlag_Tsum_w[i] = fconTsum_w->Test(tsum_w[i]);
 
-			u[i] = mDET_PX2MM * fParaPos->scaleU * ((Float_t)(fRawData->TDC[mTdcChanU1][i]-fRawData->TDC[mTdcChanU2][i]) + (Float_t)random.Rndm()-0.5);
-			v[i] = mDET_PX2MM * fParaPos->scaleV * ((Float_t)(fRawData->TDC[mTdcChanV1][i]-fRawData->TDC[mTdcChanV2][i]) + (Float_t)random.Rndm()-0.5);
-			w[i] = mDET_PX2MM * fParaPos->scaleW * ((Float_t)(fRawData->TDC[mTdcChanW1][i]-fRawData->TDC[mTdcChanW2][i]) + (Float_t)random.Rndm()-0.5) + fParaPos->shiftW;
+			mU[i] = mDET_PX2MM * fParaPos->scaleU * ((Float_t)(fRawData->TDC[mTdcChanU1][i]-fRawData->TDC[mTdcChanU2][i]) + (Float_t)random.Rndm()-0.5);
+			mV[i] = mDET_PX2MM * fParaPos->scaleV * ((Float_t)(fRawData->TDC[mTdcChanV1][i]-fRawData->TDC[mTdcChanV2][i]) + (Float_t)random.Rndm()-0.5);
+			mW[i] = mDET_PX2MM * fParaPos->scaleW * ((Float_t)(fRawData->TDC[mTdcChanW1][i]-fRawData->TDC[mTdcChanW2][i]) + (Float_t)random.Rndm()-0.5) + fParaPos->shiftW;
 			
 			// Insert hole if activated
 			if (mIsHole)
 			{
-				u[i] = fHole->CorrectUvalue(u[i]);
-				v[i] = fHole->CorrectVvalue(v[i]);
-				w[i] = fHole->CorrectWvalue(w[i]);
+				mU[i] = fHole->CorrectUvalue(mU[i]);
+				mV[i] = fHole->CorrectVvalue(mV[i]);
+				mW[i] = fHole->CorrectWvalue(mW[i]);
 			}
 			
-			fUwire[i]->Fill(u[i]);
-			fVwire[i]->Fill(v[i]);
-			fWwire[i]->Fill(w[i]);
-			fU_Tsum_u[i]->Fill(u[i], tsum_u[i]);
-			fV_Tsum_v[i]->Fill(v[i], tsum_v[i]);
-			fW_Tsum_w[i]->Fill(w[i], tsum_w[i]);
+			fUwire[i]->Fill(mU[i]);
+			fVwire[i]->Fill(mV[i]);
+			fWwire[i]->Fill(mW[i]);
+			fU_Tsum_u[i]->Fill(mU[i], tsum_u[i]);
+			fV_Tsum_v[i]->Fill(mV[i], tsum_v[i]);
+			fW_Tsum_w[i]->Fill(mW[i], tsum_w[i]);
 
-			if(b_tsum_u[i] && b_tsum_v[i])	//positions from uv - layer
+			if(mFlag_Tsum_u[i] && mFlag_Tsum_v[i])	//positions from uv - layer
 			{
-				mXY_uv->SetX( u[i] - fParaPos->xo[i] );
-				mXY_uv->SetY( 0.57735 * u[i] - 1.1547 * v[i] - fParaPos->yo[i] );
+				mXY_uv->SetX( mU[i] - fParaPos->xo[i] );
+				mXY_uv->SetY( 0.57735 * mU[i] - 1.1547 * mV[i] - fParaPos->yo[i] );
 				mXY_uv->Rotate(fParaPos->phi);
 				mXY_uv->Enable();
 				fXY_uv[i]->Fill(mXY_uv->X(), mXY_uv->Y());
 			}
 
-			if(b_tsum_u[i] && b_tsum_w[i])	//positions from uw - layer
+			if(mFlag_Tsum_u[i] && mFlag_Tsum_w[i])	//positions from uw - layer
 			{
-				mXY_uw->SetX( u[i]-fParaPos->xo[i] );
-				mXY_uw->SetY( -0.57735 * u[i] - 1.1547 * w[i] - fParaPos->yo[i] );
+				mXY_uw->SetX( mU[i]-fParaPos->xo[i] );
+				mXY_uw->SetY( -0.57735 * mU[i] - 1.1547 * mW[i] - fParaPos->yo[i] );
 				mXY_uw->Rotate(fParaPos->phi);
 				mXY_uw->Enable();
 				fXY_uw[i]->Fill(mXY_uw->X(), mXY_uw->Y());
 			}
 
-			if(b_tsum_v[i] && b_tsum_w[i])	//positions from vw - layer
+			if(mFlag_Tsum_v[i] && mFlag_Tsum_w[i])	//positions from vw - layer
 			{
-				mXY_vw->SetX( v[i] - w[i]-fParaPos->xo[i] );
-				mXY_vw->SetY( - 0.57735 * v[i] - 0.57735 * w[i] - fParaPos->yo[i] );
+				mXY_vw->SetX( mV[i] - mW[i]-fParaPos->xo[i] );
+				mXY_vw->SetY( - 0.57735 * mV[i] - 0.57735 * mW[i] - fParaPos->yo[i] );
 				mXY_vw->Rotate(fParaPos->phi);
 				mXY_vw->Enable();
 				fXY_vw[i]->Fill(mXY_vw->X(), mXY_vw->Y());
 			}
-		}  //END if(mFlagPos[i] || flag_uv[i]|| flag_uw[i]|| flag_vw[i])
+		}  //END if(mFlagPos[i] || mFlag_uv[i]|| mFlag_uw[i]|| mFlag_vw[i])
 
 		// Fill spectra to check layer overlap
 		if (mXY_uv->Enabled() && mXY_uw->Enabled())
@@ -395,6 +422,19 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		}
 		
 	} // for(Int_t i=0; i<mNumHits; i++)
+	
+	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
+	for (Int_t i=0; i<mNumHits-1; i++)
+	{
+		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])
+			fDuDt[i]->Fill(mTof[i+1]-mTof[i], mU[i+1]-mU[i]);
+	
+		if (mFlag_Tsum_v[i] && mFlag_Tsum_v[i+1])
+			fDvDt[i]->Fill(mTof[i+1]-mTof[i], mV[i+1]-mV[i]);
+	
+		if (mFlag_Tsum_w[i] && mFlag_Tsum_w[i+1]) 
+			fDwDt[i]->Fill(mTof[i+1]-mTof[i], mW[i+1]-mW[i]);
+	}
 }
 
 /**
@@ -451,3 +491,5 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 
 }
 
+		
+ClassImp(TRemiUnpackProcHexAnode);

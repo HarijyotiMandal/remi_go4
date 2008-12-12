@@ -54,6 +54,14 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiXY*	mXY_uv;	///< Object to save current co-ordinates from UV layer
 		TRemiXY*	mXY_uw;	///< Object to save current co-ordinates from UW layer
 		TRemiXY*	mXY_vw;	///< Object to save current co-ordinates from VW layer
+		
+		vector<Bool_t>	mFlag_Tsum_u;	///< Flag if U wire time sum is fulfilled
+		vector<Bool_t>	mFlag_Tsum_v;	///< Flag if V wire time sum is fulfilled
+		vector<Bool_t>	mFlag_Tsum_w;	///< Flag if W wire time sum is fulfilled
+		
+		vector<Double_t> mU;	///< U coordinate values
+		vector<Double_t> mV;	///< V coordinate values
+		vector<Double_t> mW;	///< W coordinate values
 	
 		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
 		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
@@ -74,6 +82,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fXuv_xuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
+		vector<TH2I*>	fDuDt;	///< Histogram to show time difference of adjacent hits vs. their U-coordinate difference
+		vector<TH2I*>	fDvDt;	///< Histogram to show time difference of adjacent hits vs. their V-coordinate difference
+		vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire

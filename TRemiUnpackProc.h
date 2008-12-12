@@ -18,20 +18,12 @@
 
 // Global definitions for the analysis
 
-// use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
-#define HEX_ION_DETECTOR
-
-// number of electrons detected
-#define NUM_ELEC 2
-
-// number of ions detected
-#define NUM_ION 1
 
 #include "ConfigFile.h"
 
-#include "TGo4EventProcessor.h"
-
 #include "TString.h"
+
+#include "TGo4EventProcessor.h"
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
@@ -39,14 +31,9 @@
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackParameter.h"
-#include "TRemiHexAnodeParameter.h"
-#include "TRemiRecoDParameter.h"
-#include "TRemiRecoRParameter.h"
-#include "TRemiWaSParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiExtracted.h"
 
-#include "UserFunction.h"
 
 /**
  * \brief Main object for the Unpack step
@@ -80,25 +67,28 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 		
 	// electron related objects
-		vector <TH1I*>	fRade;
-		vector <TH2I*>	fXye_check_c;
-		vector <TH1I*>	fPhixy_e;
-		vector <TH2I*>	fXYe_ctr;
-		vector <TH2I*>	fRadet;
-		TH2I          *fDuDt;
-		TH2I          *fDvDt;
-		TH2I          *fDwDt;
-		vector<TGo4WinCond*>	fcon_rade;
-		vector<Double_t>	mTof_e;
-		vector<TRemiXY*>	mPos_e;
+		vector <TH1I*>	fRade;	///< Histograms for the electron radii
+		vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
+		vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
+		vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+		vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
+		vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
+		vector<TRemiXY*>	mPos_e;	///< Position of the electrons
+		vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
+		vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
+		vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
 		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
 		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
-		vector<Double_t>	mTof_r;
-		vector<TRemiXY*>	mPos_r;
+		vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
+		vector<TRemiXY*>	mPos_r;	///< Position of the ions
+		vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
+		vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 	// other objects
+		
 		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
 		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
@@ -108,8 +98,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTe1Tr1_Te;
 		TH1I          *fOutputValid; ///< Count valid output events
 		
-		TGo4MbsEvent  *fInput;
-		UserFunction  *fFunction;
+		TGo4MbsEvent  *fInput;	///< Input event
 	
 	
 	ClassDef(TRemiUnpackProc,1);

@@ -112,14 +112,9 @@ void TRemiUnpackProcTof::CalculateTof()
 		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 		{
 			mTof[i] = mTdcBins2ns * static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) - fParaGlobal->to;
-			fTof[i]->Fill(mTof[i]);
-			mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
 		}
 		else
-		{
 			mTof[i] = -1;
-			mFlagTof[i] = kFALSE; 
-		}
 		
 	}
 
@@ -130,9 +125,17 @@ void TRemiUnpackProcTof::CalculateTof()
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	for (i=0; i<mNumHits; i++)
-	{
-	}
+	for (Int_t i=0; i<mNumHits; i++)
+		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
+}
+
+/**
+ * \brief Fill time-of-flight histograms
+ */
+void TRemiUnpackProcTof::FillTofHistograms()
+{
+	for (Int_t i=0; i<mNumHits; i++)
+		fTof[i]->Fill(mTof[i]);
 }
 
 /**
@@ -144,35 +147,13 @@ vector<Double_t> TRemiUnpackProcTof::GetTof() const
 }
 
 /**
- * \brief returns a single Tof
- */
-Double_t TRemiUnpackProcTof::GetTof(Int_t index) const
-{
-	if (index < mNumHits)
-		return mTof[index];
-	else
-		return 0;
-}
-
-/**
  * \brief returns the vector of boolean values for the Time-of-flight condition flags
  */
-vector<Bool_t> TRemiUnpackProcTof::GetFlagTof() const
+vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
 {
 	return mFlagTof;
 }
 
-/**
- * \brief returns a single boolean value if the targeted time-of-flight is in its desired range
- */
-Bool_t TRemiUnpackProcTof::GetFlagTof(Int_t index) const
-{
-	if (index < mNumHits)
-		return mFlagTof[index];
-	else
-		return 0;
-}
-		
 /**
  * \brief Set the internal vector of time-of-flight values to a new value
  */

@@ -122,7 +122,7 @@ vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event
  */
-vector<Bool_t> TRemiUnpackProcPos::TestPosCond() const
+vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
 { 
 	vector<Bool_t> flags (mNumHits);
 	// first check polygon conditions

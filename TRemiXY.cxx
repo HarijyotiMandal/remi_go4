@@ -84,7 +84,10 @@ void TRemiXY::SetY (Double_t yvalue)
  */
 Double_t TRemiXY::Phi () const
 { 
-	return atan (mData[1]/mData[0]); 
+	Double_t phi = TMath::RadToDeg() * TMath::ACos (mData[0]/Length()); // Phi = acos (x/Rho), now reaches from 0 to 180
+	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
+		phi = 360 - phi;
+	return phi; 
 } 
 
 /**

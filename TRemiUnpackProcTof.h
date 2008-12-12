@@ -33,9 +33,10 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		virtual ~TRemiUnpackProcTof();
 		void SetInput (TRemiExtracted *Input);
 		void CalculateTof();
+		void TestTofCond();
+		void FillTofHistograms();
 		vector<Double_t> GetTof() const;
-		Double_t GetTof(Int_t index) const;
-		Bool_t GetFlagTof(Int_t index) const;
+		vector<Bool_t> GetCondTof() const;
 		void SetTof(vector<Double_t> tof);
 	
 	protected :

@@ -37,7 +37,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		void FillPosHistograms() const;
 		
 		vector<TRemiXY*> GetPosition() const;
-		vector<Bool_t> TestPosCond() const;
+		vector<Bool_t> GetCondPos() const;
 	
 	protected:
 		vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
