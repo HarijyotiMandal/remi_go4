@@ -48,7 +48,7 @@ class TRemiIncludeFunctions
 	
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins
-		 * \param HistoType has to be extended class of TH1
+		 * \tparam HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
