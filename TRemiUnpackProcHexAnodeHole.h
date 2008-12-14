@@ -35,7 +35,7 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 
 	protected :
 		void Init();
-		TRemiXY* GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio = 0); 
+		void GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio = 0); 
 		
 		Float_t U_border; //!< Outer border of the U co-ordinate 
 		Float_t U_center; //!< Center of U-layer in signal frame
@@ -57,6 +57,8 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 		TString U_label; //!< label for U layer in internal names 
 		TString V_label; //!< label for V layer in internal names 
 		TString W_label; //!< label for W layer in internal names 
+		
+		TRemiXY* mXY;	///< current XY coordinates
 		
 		Int_t NumHit; //!< Number of hits to be considered
 		

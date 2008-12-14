@@ -86,6 +86,11 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 		HistoName = "XY_" + V_label + W_label + I;
 		fcon_vw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 	}
+	
+	// Make objects
+	mXY = new TRemiXY(0, 0, kFALSE);
+	
+	// Initialise constants
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
 	U_offset = (fParaHole->U_HOLE_RIGHT - fParaHole->U_HOLE_LEFT)/2;
 	U_border = fParaHole->U_WIDTH/2 - U_offset;
@@ -107,8 +112,8 @@ void TRemiUnpackProcHexAnodeHole::Init ()
  */
 TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
 {
-	TRemiXY* xy = new TRemiXY (0, 0, kFALSE);
 	Bool_t which_prio;
+	mXY->Disable();
 	
 	// first disable events that are out of "good" regions for each layer
 	if (!fcon_uv[hit]->Test(uv->X(), uv->Y()))
@@ -126,31 +131,31 @@ TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, T
 	else if ( (uv->Enabled()) && (uw->Enabled()) )  /* Valid information from uv and uw layer */
 	{
 		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 0 : 1;
-		xy = GetXYfromTwoLayers(uv, uw, which_prio);
+		GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
 	else if ( (uv->Enabled()) && (vw->Enabled()) )  /* Valid information from uv and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 0 : 1;
-		xy = GetXYfromTwoLayers(uv, vw, which_prio);
+		GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
 	else if ( (uw->Enabled()) && (vw->Enabled()) )  /* Valid information from uw and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 0 : 1;
-		xy = GetXYfromTwoLayers(uw, vw, which_prio);
+		GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
 	else if (uv->Enabled()) /* only uv is valid */
-		xy = uv;
+		*mXY = *uv;
 	
 	else if (uw->Enabled()) /* only uw is valid */
-		xy = uw;
+		*mXY = *uw;
 	
 	else if (vw->Enabled()) /* only vw is valid */
-		xy = vw;
+		*mXY = *vw;
 	
-	return xy;
+	return mXY;
 }
 
 
@@ -159,17 +164,15 @@ TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, T
  * \todo Change this function to return a RemiXY object, not a pointer
  */
 
-TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
+void TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
 {
-	TRemiXY* xy = new TRemiXY (kFALSE);
 	if (xy1->Distance(*xy2) < fParaHole->distancemax)
 	{
-		*xy = *xy1 + *xy2; 
-		*xy /= 2; // Set XY in the center of the two coordinate pairs
+		*mXY = *xy1 + *xy2; 
+		*mXY /= 2; // Set XY in the center of the two coordinate pairs
 	}
 	else
-		xy = (which_prio == 0) ? xy1 : xy2;
-	return xy;
+		*mXY = (which_prio == 0) ? *xy1 : *xy2;
 }
 
 /**
