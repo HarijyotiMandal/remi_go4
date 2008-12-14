@@ -147,6 +147,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	// Electron vectors
 	mPos_e = vector<TRemiXY*> (mNumElec);
+	for (j=0; j<mNumElec; j++)
+		mPos_e[j] = new TRemiXY (kFALSE);
 	mTof_e = vector<Double_t> (mNumElec);
 	mCondPos_e = vector<Bool_t> (mNumElec);
 	mCondTof_e = vector<Bool_t> (mNumElec);
@@ -154,6 +156,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	// Recoil ion vectors
 	mPos_r = vector<TRemiXY*> (mNumIon);
+	for (j=0; j<mNumIon; j++)
+		mPos_r[j] = new TRemiXY (kFALSE);
 	mTof_r = vector<Double_t> (mNumIon);
 	mCondPos_r = vector<Bool_t> (mNumIon);
 	mCondTof_r = vector<Bool_t> (mNumIon);
@@ -164,12 +168,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// ------------------------//
 	// Here special histograms for the unpack step can be created
 	
+	// ---- histograms for the electrons ----- //
 	fXYe_ctr = vector<TH2I*> (mNumElec);
 	fRadet = vector<TH2I*> (mNumElec);
 	fRade = vector<TH1I*> (mNumElec);
 	fXye_check_c = vector<TH2I*> (mNumElec);
 	fPhixy_e = vector<TH1I*> (mNumElec);
-	// ---- histograms for the electrons ----- //
 	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
 	{
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
