@@ -71,7 +71,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
-		cname = "poly_"; cname = cname + mShortName + (i+1);
+		cname = "Poly_"; cname = cname + mShortName + (i+1);
 		ctitle = "Polygon condition for "; ctitle = ctitle + mLongName + " " + (i+1);
 		Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
 		Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};

@@ -10,13 +10,13 @@
  */
 TRemiUnpackProcHexAnodeHole::TRemiUnpackProcHexAnodeHole ()
 {
-	ShortName="";
-	LongName="";
-	NumHit=1;
-	Folder="";
-	U_label="U";
-	V_label="V";
-	W_label="W";
+	ShortName = "";
+	LongName = "";
+	NumHit = 1;
+	Folder = "";
+	U_label = "U";
+	V_label = "V";
+	W_label = "W";
 	Init();
 }
 
@@ -27,13 +27,13 @@ TRemiUnpackProcHexAnodeHole::TRemiUnpackProcHexAnodeHole ()
  */
 TRemiUnpackProcHexAnodeHole::TRemiUnpackProcHexAnodeHole (TString sname, TString lname, Int_t numhit,  TString ulabel, TString vlabel, TString wlabel, TString folder)
 {
-	ShortName=sname;
-	LongName=lname;
-	NumHit=numhit;
-	Folder=folder;
-	U_label=ulabel;
-	V_label=vlabel;
-	W_label=wlabel;
+	ShortName = sname;
+	LongName = lname;
+	NumHit = numhit;
+	Folder = folder;
+	U_label = ulabel;
+	V_label = vlabel;
+	W_label = wlabel;
 	Init();
 }
 
