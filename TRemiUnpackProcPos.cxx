@@ -75,7 +75,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		ctitle = "Polygon condition for "; ctitle = ctitle + mLongName + " " + (i+1);
 		Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
 		Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
-		hname = "XY_ct"; hname = hname + mShortName + (i+1);
+		hname = "XY_ct_"; hname = hname + mShortName + (i+1);
 		fcon_pos[i] = MakePolyCond(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	}
 	

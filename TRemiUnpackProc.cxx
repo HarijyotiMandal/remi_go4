@@ -235,8 +235,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Electron radius conditions
 		cname = "c_rad_" + e_shortname + (j+1);
 		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
-		hname = hname = "Rad_e" + (j+1);
-		folder = basefolder + "/" + e_shortname;
+		hname = hname = "Rad_" + e_shortname + (j+1);
+		folder = basefolder + "/" + e_shortname + (j+1);
 		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	
@@ -312,8 +312,11 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->TestTofCond();
 	mCondTof_r = fRecoil->GetCondTof();
 	
+	// Position
 	fRecoil->CalculatePosition();
 	fRecoil->FillPosHistograms();
+	mPos_r = fRecoil->GetPosition();
+	mCondPos_r = fRecoil->GetCondPos();
 
 
 
