@@ -62,6 +62,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+	
+	fieldname = basename + "use_reconstruct";
+	mUseReconstruct = UnpackConf->read (fieldname.Data(), false);
 
 	
 	//-----------------//
@@ -70,6 +73,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " hexanode";
 	fParaPos = MakeParameter<TRemiHexAnodeParameter>(paraname, folder);
+	
+	if (mUseReconstruct)
+	{
+		paraname = "Par "; paraname = paraname + mShortName + " reconstruct";
+		fParaReconst = MakeParameter<TRemiReconstructParameter>(paraname, folder);
+	}
 	
 	//-------------------//
 	// Create histograms //
@@ -288,6 +297,10 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
 	TRandom3 random(0);
 	
+	// Perform reconstruction on Raw-Data
+	if (mUseReconstruct)
+		ReconstructRaw();
+	
 	// Create pattern (contains information, which layer has a valid count)
 	for(Int_t i=0; i<mNumHits; i++)
 	{
@@ -492,6 +505,16 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		}
 	}
 
+}
+
+/**
+ * \brief Reconstruction routines applied before any position finding
+ */
+void TRemiUnpackProcHexAnode::ReconstructRaw ()
+{
+	if (fParaReconst->useTsumCheckHits)
+	{
+	}
 }
 
 		

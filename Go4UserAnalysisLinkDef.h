@@ -53,6 +53,7 @@
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class UserFunction+;
+#pragma link C++ class TRemiReconstructParameter+;
 
 #endif
 

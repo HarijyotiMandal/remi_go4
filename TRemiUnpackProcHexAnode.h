@@ -12,6 +12,7 @@
 
 #include "TRemiUnpackProcPos.h"
 #include "TRemiHexAnodeParameter.h"
+#include "TRemiReconstructParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcDuerr.h"
 #include "TRemiUnpackProcRen.h"
@@ -33,6 +34,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 	protected :
 		void GetXYwithUVWlayer (Int_t Hit);
+		
+		void ReconstructRaw ();
 		
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
@@ -90,6 +93,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
 		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
+
+		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
+		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
 
 };
 
