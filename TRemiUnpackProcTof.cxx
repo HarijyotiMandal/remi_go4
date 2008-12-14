@@ -71,9 +71,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = vector <TGo4WinCond*> (mNumHits);
-	folder = basefolder + "/" + mShortName;
 	for (Long_t i=0; i<mNumHits; i++)
 	{
+		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
 		hname = "Tof_" + mShortName + (i+1);

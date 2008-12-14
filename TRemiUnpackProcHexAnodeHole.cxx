@@ -51,7 +51,7 @@ TRemiUnpackProcHexAnodeHole::~TRemiUnpackProcHexAnodeHole ()
 void TRemiUnpackProcHexAnodeHole::Init ()
 {
 	Long_t i, I;
-	TString ParaName, CondName, CondTitle, HistoName, HistoTitle;
+	TString ParaName, CondName, CondTitle, HistoName, HistoTitle, ConFolder;
 	Double_t Xvalues[5] = {-2, -2, 2, 2, -2};
 	Double_t Yvalues[5] = {-2, 2, 2, -2 ,-2};
 	
@@ -66,24 +66,25 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 	for (i=0; i<NumHit; i++)
 	{
 		I = i+1; //iterator for Go4 internal names
+		ConFolder = Folder + "/" + I; //
 		
 		// Condition for UV
 		CondName = "Poly_" + U_label + V_label + I;
 		CondTitle = "Polygon condition for " + U_label + V_label + "-layer hit " + I;
 		HistoName = "XY_" + U_label + V_label + I;
-		fcon_uv[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
+		fcon_uv[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 		
 		// Condition for UW
 		CondName = "Poly_" + U_label + W_label + I;
 		CondTitle = "Polygon condition for " + U_label + W_label + "-layer hit " + I;
 		HistoName = "XY_" + U_label + W_label + I;
-		fcon_uw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
+		fcon_uw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 		
 		// Condition for VW
 		CondName = "Poly_" + V_label + W_label + I;
 		CondTitle = "Polygon condition for " + V_label + W_label + "-layer hit " + I;
 		HistoName = "XY_" + V_label + W_label + I;
-		fcon_vw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, Folder); 
+		fcon_vw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 	}
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
 	U_offset = (fParaHole->U_HOLE_RIGHT - fParaHole->U_HOLE_LEFT)/2;

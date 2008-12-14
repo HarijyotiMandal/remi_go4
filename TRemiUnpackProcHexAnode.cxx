@@ -68,8 +68,8 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Make Parameters //
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
-	paraname = "Par "; paraname = paraname + mShortName + " pos";
-	fParaPos = MakeParameter<TRemiHexAnodeParameter>(paraname, basefolder);
+	paraname = "Par "; paraname = paraname + mShortName + " hexanode";
+	fParaPos = MakeParameter<TRemiHexAnodeParameter>(paraname, folder);
 	
 	//-------------------//
 	// Create histograms //
@@ -242,8 +242,11 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-----------------------------//
 	// Initialise hole environment //
 	//-----------------------------//
-	folder = basefolder + "/" + mShortName;
-	fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHits, mUlabel, mVlabel, mWlabel, folder);
+	if (mIsHole)
+	{
+		folder = basefolder + "/" + mShortName;
+		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHits, mUlabel, mVlabel, mWlabel, folder);
+	}
 	
 	//---------------------------------//
 	// Initialise other member objects //

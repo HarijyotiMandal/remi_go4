@@ -64,8 +64,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
 	
-	mNumIon = UnpackConf->read ("num_ion", 1);
-	mNumElec = UnpackConf->read ("num_elec", 1);
+	mNumIon = UnpackConf->read ("num_ions", 1);
+	mNumElec = UnpackConf->read ("num_electrons", 1);
 	
 	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
@@ -182,15 +182,15 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		htitle = "Electronm position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
 		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "Rad_Tof_%1d" + e_shortname + (j+1); 
+		hname = "Rad_Tof_" + e_shortname + (j+1); 
 		htitle = e_longname + " radius vs. TOF hit " + (j+1);
 		fRadet[j] = MakeH2<TH2I> (hname, htitle, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins/2, 0, e_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
 		
-		hname = "Rad_e" + (j+1); 
+		hname = "Rad_" + e_shortname + (j+1); 
 		htitle = e_longname + " radius hit " + (j+1);
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 		
-		hname = "xy_center_" + e_shortname +(j+1); 
+		hname = "xy_center_" + e_shortname + (j+1); 
 		htitle = "Checking " + e_longname + " hit " + (j+1) + " center, radius condition applies";
 		fXye_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
 		
@@ -202,9 +202,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 
 	//---- Histograms for the recoil ion ----//
-	
 	if (mUseTac)
+	{
+		folder = basefolder + "/" + r_shortname + "1";
 		fTr_TAC = MakeH2<TH2I> ("Tof_Tac_r", "Tof vs. TAC for the recoil ion", r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, folder, "TAC value (scaled)", "Tof - offsetTAC");
+	}
 
 
 	// Histograms combing electron and recoil ion
