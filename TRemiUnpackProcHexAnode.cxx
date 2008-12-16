@@ -76,7 +76,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	
 	if (mUseReconstruct)
 	{
-		paraname = "Par "; paraname = paraname + mShortName + " reconstruct";
+		paraname = "Par " + mShortName + " reconstruct";
 		fParaReconst = MakeParameter<TRemiReconstructParameter>(paraname, folder);
 	}
 	
@@ -269,6 +269,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mU = vector<Double_t> (mNumHits);
 	mV = vector<Double_t> (mNumHits);
 	mW = vector<Double_t> (mNumHits);
+	
+	if (mUseReconstruct)
+		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
 	
 	//----------------------//
 	// Initialise constants //
@@ -514,6 +517,9 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 {
 	if (fParaReconst->useTsumCheckHits)
 	{
+		fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fconTsum_u);
+		fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fconTsum_v);
+		fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fconTsum_w);
 	}
 }
 

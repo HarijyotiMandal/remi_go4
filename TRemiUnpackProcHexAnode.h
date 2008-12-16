@@ -14,8 +14,7 @@
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiReconstructParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
-#include "TRemiUnpackProcDuerr.h"
-#include "TRemiUnpackProcRen.h"
+#include "TRemiUnpackProcReconstruct.h"
 #include "TRemiXY.h"
 
 /**
@@ -95,6 +94,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
 
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
+		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
 
 };
