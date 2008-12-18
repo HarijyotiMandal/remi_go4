@@ -72,12 +72,13 @@ class TValidTimeSum
 			else
 				return ( IndexSum() < righthandside.IndexSum() );
 		}
-	private :
+		
 		Double_t mData1; ///< Tdc contents 1
 		Double_t mData2; ///< Tdc contents 2
 		Int_t mIndex1; ///< Index of Tdc contents 1
 		Int_t mIndex2; ///< Index of Tdc contents 2
 };
+
 
 
 
