@@ -254,21 +254,26 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		fXYr_input->Fill(xr, yr);
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                  time differences                       //
+//      Newton iteration of momenta and time origin        //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		
 		// differences from raw TOFs
 		d_te=te[1]-te[0];
 		d_tr=tr-te[0];
 		
-		
-		// Iteration precicion
-		n_delta = n_psum * fParanewt->NewtonDelta;
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
+		// p_sum at current to
+		n_psum = ;
+		// Iteration precicion
+		n_delta = n_psum * fParanewt->NewtonDelta;
 		
 		while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) )
 		{
+			// reference all times to first hit
+			te[0]=n_to;
+			te[1]=d_te+n_to;
+			tr=d_tr+n_to;
 	
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //             calculate electron momenta                  //
@@ -280,6 +285,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				{
 					flag_e[i]=kFALSE;
 					rade[i]=sqrt(pow(xe[i],2)+pow(ye[i],2));
+
 			
 			// Longitudinal momentum in a.u. with Newton
 							
@@ -308,7 +314,6 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 					// final scaling of Pz
 					pz_e[i] *= fParamome->scalePz; 
 	
-	
 			// Transversal momentum in a.u.
 					
 					if (rade[i] >= fParamome->cutradius )
@@ -335,8 +340,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                calculate ion momenta                    //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-			
-			tr=te[0]+d_tr
+						
 			
 		// transverse momenta
 			xr_d = (xr - fParamomr->xo ) * fParamomr->scalePx;
