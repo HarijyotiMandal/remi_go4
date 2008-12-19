@@ -251,7 +251,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 //             calculate electron momenta                  //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-		for(i=0; i<3; i++)
+		for(i=0; i<NUM_ELEC; i++)
 		{
 			if(flag_e[i])
 			{
