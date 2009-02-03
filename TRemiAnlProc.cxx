@@ -263,12 +263,9 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
-		// p_sum at current to
-		n_psum = ;
-		// Iteration precicion
-		n_delta = n_psum * fParanewt->NewtonDelta;
 		
-		while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) )
+		
+		do
 		{
 			// reference all times to first hit
 			te[0]=n_to;
@@ -355,8 +352,13 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			t_help=tr;
 			//	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
 			pz_r = prlong_const * (t_help - fParamomr->to ) * fParamomr->scalePz;
+			
+		// p_sum at current to
+		n_psum = pz_e[0] + pz_e[1] + pz_r;
+		// Iteration precicion
+		n_delta = n_psum * fParanewt->NewtonDelta;
 		
-		}// while(to iteration)
+		}while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) );// while(to iteration)
 		
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                final momentum spectra                   //
