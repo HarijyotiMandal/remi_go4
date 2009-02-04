@@ -263,7 +263,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
-		
+		n_ti = 0;
 		
 		do
 		{
@@ -290,7 +290,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 					// threshold value at which the equation should be fulfilled
 					n_epsilon = n_te * fParamome->NewtonEpsilon; 
 					// set momentum to start value;
-					pz_e[i] = fParamome->NewtonPo; 
+					pz_e[i] = fParamome->NewtonPo;
 					n_arg = pz_e[i]*pz_e[i] + n_twomqu;
 					n_sqrtarg = sqrt(n_arg);
 					// value of the funktion tof at current pz
@@ -350,13 +350,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			
 		// longitudinal momentum
 			t_help=tr;
-			//	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
+		//	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
 			pz_r = prlong_const * (t_help - fParamomr->to ) * fParamomr->scalePz;
+
 			
 		// p_sum at current to
 		n_psum = pz_e[0] + pz_e[1] + pz_r;
 		// Iteration precicion
 		n_delta = n_psum * fParanewt->NewtonDelta;
+		n_ti++;
 		
 		}while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) );// while(to iteration)
 		
