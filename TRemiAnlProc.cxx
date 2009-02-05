@@ -215,7 +215,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Float_t d_te, d_tr, t_0;
 		
 		// Electron variables
-		Float_t t_help, xx, phi_h, alpha;
+		Float_t t_help, xx_1, xx_2, phi_h, alpha;
 		Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], u[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
 		
 		// Ion variables
@@ -264,6 +264,18 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
 		n_ti = 0;
+		
+		// longitudinal momenta for Newton method
+		t_help1 = n_to * pelong_thelp * (fParamome->scaleT);
+		t_help2 = (n_to+d_te) * pelong_thelp * (fParamome->scaleT);
+		xx_1=A1+B1/(t_help1)+C1*(t_help1)+D1*sin(t_help1);
+		xx_2=A1+B1/(t_help2)+C1*(t_help2)+D1*sin(t_help2);
+		pz_e[0] = (fParamome->scalePz) * xx_1 * pelong_p;
+		pz_e[1] = (fParamome->scalePz) * xx_2 * pelong_p;
+		pz_r = prlong_const * ( (n_to + d_tr) - fParamomr->to ) * fParamomr->scalePz;
+		
+		// value of p_sum at current to
+		n_psum = n_pz - pz_e[0] - pz_e[1] - pz_r;
 		
 		do
 		{
@@ -349,16 +361,16 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			phi_r= fFunction->AzimuthalAngle(px_r,py_r,0,0);
 			
 		// longitudinal momentum
-			t_help=tr;
-		//	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
+			t_help=tr; //	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
 			pz_r = prlong_const * (t_help - fParamomr->to ) * fParamomr->scalePz;
 
-			
+		n_ti++;
 		// p_sum at current to
 		n_psum = pz_e[0] + pz_e[1] + pz_r;
 		// Iteration precicion
 		n_delta = n_psum * fParanewt->NewtonDelta;
-		n_ti++;
+		
+		
 		
 		}while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) );// while(to iteration)
 		
