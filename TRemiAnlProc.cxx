@@ -265,18 +265,6 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		n_to = fParanewt->NewtonTo;
 		n_ti = 0;
 		
-		// longitudinal momenta for Newton method
-		t_help1 = n_to * pelong_thelp * (fParamome->scaleT);
-		t_help2 = (n_to+d_te) * pelong_thelp * (fParamome->scaleT);
-		xx_1=A1+B1/(t_help1)+C1*(t_help1)+D1*sin(t_help1);
-		xx_2=A1+B1/(t_help2)+C1*(t_help2)+D1*sin(t_help2);
-		pz_e[0] = (fParamome->scalePz) * xx_1 * pelong_p;
-		pz_e[1] = (fParamome->scalePz) * xx_2 * pelong_p;
-		pz_r = prlong_const * ( (n_to + d_tr) - fParamomr->to ) * fParamomr->scalePz;
-		
-		// value of p_sum at current to
-		n_psum = n_pz - pz_e[0] - pz_e[1] - pz_r;
-		
 		do
 		{
 			// reference all times to first hit
@@ -370,6 +358,14 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// Iteration precicion
 		n_delta = n_psum * fParanewt->NewtonDelta;
 		
+		// longitudinal momenta for Newton method
+		t_help1 = n_to * pelong_thelp * (fParamome->scaleT);
+		t_help2 = (n_to+d_te) * pelong_thelp * (fParamome->scaleT);
+		xx_1=A1+B1/(t_help1)+C1*(t_help1)+D1*sin(t_help1);
+		xx_2=A1+B1/(t_help2)+C1*(t_help2)+D1*sin(t_help2);
+		pz_e[0] = (fParamome->scalePz) * xx_1 * pelong_p;
+		pz_e[1] = (fParamome->scalePz) * xx_2 * pelong_p;
+		pz_r = prlong_const * ( (n_to + d_tr) - fParamomr->to ) * fParamomr->scalePz;
 		
 		
 		}while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) );// while(to iteration)
