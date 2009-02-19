@@ -79,14 +79,7 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
   TGo4FileStoreParameter*      store1;
   Te2eUnpackFact*              factory1;
   TGo4AnalysisStep*            step1;
-  TGo4FileSourceParameter*     source2;
-  TGo4FileStoreParameter*      store2;
-  Te2eAnlFact*                 factory2;
-  TGo4AnalysisStep*            step2;
-  TGo4FileSourceParameter*     source3;
-  TGo4FileStoreParameter*      store3;
-  Te2eFdcsFact*                 factory3;
-  TGo4AnalysisStep*            step3;
+  
 
   factory1 = new Te2eUnpackFact("UnpackFactory");
   store1   = new TGo4FileStoreParameter(out1);
@@ -127,36 +120,6 @@ Te2eAnalysis::Te2eAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1
   step1->SetProcessEnabled(kTRUE);
   step1->SetErrorStopEnabled(kTRUE);
 
-// second step definitions:
-// If source is enabled, take output file from step 1 as input.
-// otherwise we use output event from step 1 (set in factory)
-  factory2 = new Te2eAnlFact("AnalysisFactory");
-  source2  = new TGo4FileSourceParameter(out1);
-  store2   = new TGo4FileStoreParameter(out2);
-  step2    = new TGo4AnalysisStep("Analysis",factory2,source2,store2,0);
-  store2->SetOverwriteMode(kTRUE);
-  step2->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-  step2->SetStoreEnabled(enable2);
-  step2->SetProcessEnabled(kTRUE);
-  step2->SetErrorStopEnabled(kTRUE);
-  AddAnalysisStep(step2);
-
-// third step definitions:
-// If source is enabled, take output file from step 2 as input.
-// otherwise we use output event from step 2 (set in factory)
-  factory3 = new Te2eFdcsFact("FdcsFactory");
-  source3  = new TGo4FileSourceParameter(out2);
-  store3   = new TGo4FileStoreParameter(out3);
-  step3    = new TGo4AnalysisStep("Fdcs",factory3,source3,store3,0);
-  store3->SetOverwriteMode(kTRUE);
-  step3->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-  step3->SetStoreEnabled(enable3);
-  step3->SetProcessEnabled(kTRUE);
-  step3->SetErrorStopEnabled(kTRUE);
-  AddAnalysisStep(step3);
-
-
-
 }
 
 //***********************************************************
@@ -173,8 +136,6 @@ Int_t Te2eAnalysis::UserPreLoop()
    // we update the pointers to the current event structures here:
    fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
    fRawEvent = dynamic_cast<Te2eUnpackEvent*> (GetOutputEvent("Unpack"));
-   fAnlEvent = dynamic_cast<Te2eAnlEvent*>    (GetOutputEvent("Analysis"));
-   fFdcsEvent = dynamic_cast<Te2eFdcsEvent*>   (GetOutputEvent("Fdcs"));
    fEvents=0;
    fLastEvent=0;
 
