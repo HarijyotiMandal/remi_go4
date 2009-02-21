@@ -24,15 +24,9 @@
 #pragma link C++ class Te2eUnpackEvent+;
 #pragma link C++ class Te2eUnpackProc+;
 #pragma link C++ class Te2eUnpackFact+;
-#pragma link C++ class Te2eAnlEvent+;
-#pragma link C++ class Te2eAnlProc+;
-#pragma link C++ class Te2eAnlFact+;
 #pragma link C++ class UserFunction+;
 #pragma link C++ class Te2eHistExport+;
 #pragma link C++ class Te2eHistExportParameter+;
-#pragma link C++ class Te2eFdcsEvent+;
-#pragma link C++ class Te2eFdcsProc+;
-#pragma link C++ class Te2eFdcsFact+;
 #pragma link C++ class Te2eDelaylineParameter+;
 #pragma link C++ class Te2eRecoDParameter+;
 #pragma link C++ class Te2eRecoRParameter+;
@@ -41,7 +35,6 @@
 #pragma link C++ class Te2eTaCParameter+;
 #pragma link C++ class Te2ePelectronParameter+;
 #pragma link C++ class Te2ePionParameter+;
-#pragma link C++ class Te2eFdcsParameter+;
 #pragma link C++ class Gnuplot+;
 
 #endif

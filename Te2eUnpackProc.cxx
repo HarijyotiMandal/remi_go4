@@ -36,6 +36,7 @@
 #include "TH1.h"
 #include "TH2.h"
 #include "TCutG.h"
+#include "TF2.h"
 #include "TRandom3.h"
 #include "snprintf.h"
 
@@ -160,11 +161,14 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   // virtual count variables
   Int_t hits, i, j, k;
-  Float_t rnd_x, rnd_y, q[3], qsum, cent_x, cent_y;
+  Float_t q[3], qsum, cent_x, cent_y;
+  Double_t rnd_x, rnd_y;
   // position variables
   Float_t xr, yr;
   
   TRandom3 random(0);
+  TF2 *f2 = new TF2("f2","pow(x,2)+pow(y,2)",0,1,0,1);
+  f2->GetRandom2(rnd_x,rnd_y);
 
 
 //----------------------//

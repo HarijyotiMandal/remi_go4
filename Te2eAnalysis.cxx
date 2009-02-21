@@ -27,12 +27,8 @@
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
 #include "Te2eUnpackFact.h"
-#include "Te2eAnlFact.h"
-#include "Te2eFdcsFact.h"
 #include "Te2eParameter.h"
 #include "Te2eUnpackEvent.h"
-#include "Te2eAnlEvent.h"
-#include "Te2eFdcsEvent.h"
 
 #include "Go4EventServer.h"
 
