@@ -121,8 +121,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	// Histograms for the recoil ion
 	fXYr = fFunction->MakeH2I ("XYr","position image",250,1,1000,250,1,1000, "Unpack");
 	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","calculated position image",250,1,1000,250,1,1000, "Unpack");
-	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack");
-	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,1,1000, "Unpack");
+	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,-500,500, "Unpack");
+	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,-500,500, "Unpack");
 	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack");
 
 	// other Histograms
@@ -199,11 +199,12 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			// count 'charge' in each 'electrode'
 			if(fPolyStrip->Test(cent_x,cent_y)) 	q[0]++;
 			if(fPolyWedge->Test(cent_x,cent_y)) 	q[1]++;
-			if( (fPolyMeander1->Test(cent_x,cent_y)) || (fPolyMeander2->Test(cent_x,cent_y)) )	q[3]++;
+			if( (fPolyMeander1->Test(cent_x,cent_y)) || (fPolyMeander2->Test(cent_x,cent_y)) )	q[2]++;
 		}
 		// calculate ONE position from each disc
 		if((q[0] || q[1] || q[2])!=0){ // only if all signals are present
 			qsum=q[0]+q[1]+q[2];
+			cout << q[0] << " " << q[1] << " " << q[2] << " " << qsum << endl;
 			for(k=0;k<3;k++){
 				q[k]=(fParamr->ADCscale[i])*q[k];
 			}
