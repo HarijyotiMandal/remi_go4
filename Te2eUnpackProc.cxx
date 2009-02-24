@@ -202,7 +202,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			if( (fPolyMeander1->Test(cent_x,cent_y)) || (fPolyMeander2->Test(cent_x,cent_y)) )	q[2]++;
 		}
 		// calculate ONE position from each disc
-		if((q[0] || q[1] || q[2])!=0){ // only if all signals are present
+		if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
 			qsum=q[0]+q[1]+q[2];
 			cout << q[0] << " " << q[1] << " " << q[2] << " " << qsum << endl;
 			for(k=0;k<3;k++){
