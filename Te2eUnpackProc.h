@@ -49,7 +49,8 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH1I          *fReconstruct;
 	  TGo4PolyCond	*fPolyStrip;
 	  TGo4PolyCond	*fPolyWedge;
-	  TGo4PolyCond	*fPolyMeander;
+	  TGo4PolyCond	*fPolyMeander1;
+	  TGo4PolyCond	*fPolyMeander2;
       TGo4MbsEvent  *fInput;
       Te2eWaSParameter        *fParamr;
       Te2eSimParameter        *fParasim;

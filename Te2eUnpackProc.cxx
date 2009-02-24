@@ -38,6 +38,7 @@
 #include "TCutG.h"
 #include "TF2.h"
 #include "TRandom3.h"
+#include "TMath.h"
 #include "snprintf.h"
 
 #include "s_filhe_swap.h"
@@ -118,11 +119,11 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // -----------------------------------------------------------------//
 
 	// Histograms for the recoil ion
-	fXYr = fFunction->MakeH2I ("XYr","recoil ion position",250,1,1000,250,1,1000, "Unpack/recoil");
-	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","recoil ion position",250,1,1000,250,1,1000, "Unpack/recoil");
-	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack/recoil");
-	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,1,1000, "Unpack/recoil");
-	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack/recoil");
+	fXYr = fFunction->MakeH2I ("XYr","position image",250,1,1000,250,1,1000, "Unpack");
+	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","calculated position image",250,1,1000,250,1,1000, "Unpack");
+	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,1,1000, "Unpack");
+	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,1,1000, "Unpack");
+	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack");
 
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
@@ -142,7 +143,9 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	
 	fPolyWedge= fFunction->MakePolyCond("Poly_Wedge", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
 	
-	fPolyMeander= fFunction->MakePolyCond("Poly_Meander", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
+	fPolyMeander1= fFunction->MakePolyCond("Poly_Meander1", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
+	
+	fPolyMeander2= fFunction->MakePolyCond("Poly_Meander2", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
 
 	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
@@ -161,15 +164,18 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   // virtual count variables
   Int_t hits, i, j, k;
-  Float_t q[3], qsum, cent_x, cent_y;
+  Float_t q[3], qsum, radius, cent_x, cent_y;
   Double_t rnd_x, rnd_y;
   // position variables
   Float_t xr, yr;
+
+  radius=(fParasim->holedim)/2;
   
   TRandom3 random(0);
-  TF2 *f2 = new TF2("f2","pow(x,2)+pow(y,2)",0,1,0,1);
-  f2->GetRandom2(rnd_x,rnd_y);
-
+//   TF1 *frad = new TF1("frad","y",0,radius);
+//   TF1 *fang = new TF1("fang","frad*cos(x)",0,TMath::TwoPi());
+//   TF2 *f2 = new TF2("f2","fang");
+//   f2->GetRandom2(rnd_x,rnd_y);
 
 //----------------------//
 //   Start Simulation   //
@@ -187,13 +193,13 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			cent_x=500+i+rnd_x;
 			cent_y=500+j+rnd_y;
 			// actual creation and filling of histogram
-			if(((pow(rnd_x,2)+pow(rnd_y,2))<(pow((fParasim->holedim)/2,2)))
+			if(((pow(rnd_x,2)+pow(rnd_y,2))<(pow(radius,2)))
 				&&((pow(i,2)+pow(j,2))<pow(425,2))
 			  	&&((j || i)!= 0)) fXYr->Fill(cent_x,cent_y);
 			// count 'charge' in each 'electrode'
 			if(fPolyStrip->Test(cent_x,cent_y)) 	q[0]++;
 			if(fPolyWedge->Test(cent_x,cent_y)) 	q[1]++;
-			if(fPolyMeander->Test(cent_x,cent_y))	q[3]++;
+			if( (fPolyMeander1->Test(cent_x,cent_y)) || (fPolyMeander2->Test(cent_x,cent_y)) )	q[3]++;
 		}
 		// calculate ONE position from each disc
 		if((q[0] || q[1] || q[2])!=0){ // only if all signals are present
@@ -204,8 +210,8 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
 			yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
 			fXYr_ctr->Fill(xr,yr);
-			fXr->Fill(xr);
-			fYr->Fill(yr);
+			fXr->Fill(xr-500+i);
+			fYr->Fill(yr-500+j);
 		}
 		for(k=0;k<3;k++){
 			q[k]=0;
