@@ -121,10 +121,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	// Histograms for the recoil ion
 	fXYr = fFunction->MakeH2I ("XYr","position image",250,1,1000,250,1,1000, "Unpack");
 	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","calculated position image",125,1,1000,125,1,1000, "Unpack");
-	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",500,-500,500, "Unpack");
-	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",500,-500,500, "Unpack");
+	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",125,-500,500, "Unpack");
+	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",125,-500,500, "Unpack");
 	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack");
-	fQMiss_x = fFunction->MakeH2I ("QMiss_x","x-position vs. missing charge",125,1,1000,250,1,2000, "Unpack");
+	fQMiss_x = fFunction->MakeH2I ("QMiss_x","x-position vs. missing charge",125,1,1000,250,1,3000, "Unpack");
 
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
@@ -211,7 +211,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
 			
 			for(k=0;k<3;k++){
-				q[k]=(fParamr->ADCscale[k])*q[k];
+				q[k]*=(fParamr->ADCscale[k]);
 			}
 			xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
 			yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
