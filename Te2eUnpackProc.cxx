@@ -87,10 +87,10 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		
       fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
-      fParamr->scalex=2000;
-      fParamr->scaley=2000;
-      fParamr->shiftx=100;
-      fParamr->shifty=100;
+      fParamr->scalex=1500;
+      fParamr->scaley=1500;
+      fParamr->shiftx=-50;
+      fParamr->shifty=-100;
       fParamr->xo=580;
       fParamr->yo=450;
       fParamr->phi=0;
@@ -124,7 +124,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",125,-500,500, "Unpack");
 	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",125,-500,500, "Unpack");
 	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack");
-	fQMiss_x = fFunction->MakeH2I ("QMiss_x","x-position vs. missing charge",125,1,1000,250,1,3000, "Unpack");
+	fQMiss_x = fFunction->MakeH2I ("QMiss_x","x-position vs. missing charge",126,0,1000,10,0,1, "Unpack");
 
 	// other Histograms
 	fReconstruct = fFunction->MakeH1I ("Reconstruct","Reconstruct Event Counter",2001, -1000,1000, "Unpack");
@@ -218,7 +218,7 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 			fXYr_ctr->Fill(xr,yr);
 			fXr->Fill(xr-500+i);
 			fYr->Fill(yr-500+j);
-			fQMiss_x->Fill(xr,qnot);
+			fQMiss_x->Fill(xr,qnot/qsum);
 		}
 	}
   }
