@@ -42,6 +42,7 @@ class Te2eUnpackProc : public TGo4EventProcessor {
       TH1I          *fPatr;
       TH2I          *fXYr;
       TH2I          *fXYr_ctr;
+	  TH2I			*fQMiss_x;
       TH1I          *fXr;
       TH1I          *fYr;
       TH1I          *fTr;
