@@ -87,16 +87,16 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 		
       fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
-      fParamr->scalex=1;
-      fParamr->scaley=1;
-      fParamr->shiftx=0;
-      fParamr->shifty=0;
+      fParamr->scalex=2000;
+      fParamr->scaley=2000;
+      fParamr->shiftx=500;
+      fParamr->shifty=500;
       fParamr->xo=580;
       fParamr->yo=450;
       fParamr->phi=0;
-      fParamr->ADCscale[0]=1; 
-      fParamr->ADCscale[1]=1; 
-      fParamr->ADCscale[2]=1;
+      fParamr->ADCscale[0]=1.3; 
+      fParamr->ADCscale[1]=0.9; 
+      fParamr->ADCscale[2]=2.3;
 	  
       cout << "**** Te2eUnpackProc: Created parameter" << endl;
 
@@ -146,6 +146,12 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	fPolyMeander1= fFunction->MakePolyCond("Poly_Meander1", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
 	
 	fPolyMeander2= fFunction->MakePolyCond("Poly_Meander2", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
+	
+	// load detector poly condition
+	gROOT->ProcessLine(".x Poly_Wedge.C(1,0,1)");
+	gROOT->ProcessLine(".x Poly_Strip.C(1,0,1)");
+	gROOT->ProcessLine(".x Poly_Meander1.C(1,0,1)");
+	gROOT->ProcessLine(".x Poly_Meander2.C(1,0,1)");
 
 	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
@@ -163,8 +169,8 @@ Te2eUnpackProc::~Te2eUnpackProc()
 void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   // virtual count variables
-  Int_t hits, i, j, k;
-  Float_t q[3], qsum, radius, cent_x, cent_y;
+  Int_t hits, i, j, k, q[3], qsum;
+  Float_t radius, cent_x, cent_y;
   Double_t rnd_x, rnd_y;
   // position variables
   Float_t xr, yr;
@@ -184,7 +190,9 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
   // create equally spaced charge discs and fill with counts
   for(i=-450;i<500;i+=(fParasim->holespace)){
 	for(j=-450;j<500;j+=(fParasim->holespace)){
-
+		for(k=0;k<3;k++){
+			q[k]=0;
+		}
 		for(hits=0;hits<10000;hits++){
 			// random numbers for each disc
 			rnd_x=((Float_t)random.Rndm()-0.5)*(fParasim->holedim);
@@ -204,18 +212,14 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 		// calculate ONE position from each disc
 		if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
 			qsum=q[0]+q[1]+q[2];
-			cout << q[0] << " " << q[1] << " " << q[2] << " " << qsum << endl;
 			for(k=0;k<3;k++){
-				q[k]=(fParamr->ADCscale[i])*q[k];
+				q[k]=(fParamr->ADCscale[k])*q[k];
 			}
 			xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
 			yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
 			fXYr_ctr->Fill(xr,yr);
 			fXr->Fill(xr-500+i);
 			fYr->Fill(yr-500+j);
-		}
-		for(k=0;k<3;k++){
-			q[k]=0;
 		}
 	}
   }

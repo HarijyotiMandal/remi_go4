@@ -8,10 +8,10 @@ TGo4WinCond*   win;
 TGo4PolyCond*  pol;
 TGo4CondArray* ar;
 Double_t  x[2000],y[2000];
-#ifndef __GO4ANAMACRO__
-cout << "Macro Poly_Meander1 can execute only in analysis" << endl;
-return kFALSE;
-#endif
+// #ifndef __GO4ANAMACRO__
+// cout << "Macro Poly_Meander1 can execute only in analysis" << endl;
+// return kFALSE;
+// #endif
 con=(TGo4Condition *)go4->GetObject("Poly_Meander1","Go4");
 if(!con){
 cout << "Poly_Meander1.C: could not find Poly_Meander1" << endl;

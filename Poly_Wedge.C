@@ -8,10 +8,10 @@ TGo4WinCond*   win;
 TGo4PolyCond*  pol;
 TGo4CondArray* ar;
 Double_t  x[2000],y[2000];
-#ifndef __GO4ANAMACRO__
-cout << "Macro Poly_Wedge can execute only in analysis" << endl;
-return kFALSE;
-#endif
+// #ifndef __GO4ANAMACRO__
+// cout << "Macro Poly_Wedge can execute only in analysis" << endl;
+// return kFALSE;
+// #endif
 con=(TGo4Condition *)go4->GetObject("Poly_Wedge","Go4");
 if(!con){
 cout << "Poly_Wedge.C: could not find Poly_Wedge" << endl;
