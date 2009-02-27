@@ -38,6 +38,8 @@ public:
 
   Float_t holedim; // hole diameter [mm]
   Float_t holespace; // hole spacing [mm]
+  Float_t detdia; // pattern diameter [mm]
+  Int_t counts; // number of counts in each disc
 
 ClassDef(Te2eSimParameter,1);
 };

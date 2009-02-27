@@ -27,6 +27,8 @@ Te2eSimParameter::Te2eSimParameter()
 { 
   holedim=2;
   holespace=5;
+  detdia=1;
+  counts=20000;
 }
 //***********************************************************
 Te2eSimParameter::Te2eSimParameter(const char* name) 
@@ -34,6 +36,8 @@ Te2eSimParameter::Te2eSimParameter(const char* name)
 { 
 	holedim=2;
 	holespace=5;
+	detdia=1;
+	counts=20000;
 }
 //***********************************************************
 Te2eSimParameter::~Te2eSimParameter() 
@@ -47,6 +51,8 @@ Int_t Te2eSimParameter::PrintParameter(Text_t * n, Int_t)
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " holedim="<<holedim<<endl;
   cout << " holespace="<<holespace<<endl;
+  cout << " detdia="<<detdia<<endl;
+  cout << " counts="<<counts<<endl;
   return 0;
 }
 //-----------------------------------------------------------
@@ -59,6 +65,8 @@ Bool_t Te2eSimParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "**** Te2eSimParameter " << GetName() << " updated from auto save file" << endl;
       holedim=from->holedim;
       holespace=from->holespace;
+	  detdia=from->detdia;
+	  counts=from->counts;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

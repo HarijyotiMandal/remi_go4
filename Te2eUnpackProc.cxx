@@ -84,13 +84,15 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 	  AddParameter(fParasim);
 	  fParasim->holedim=90;
 	  fParasim->holespace=100;
+	  fParasim->detdia=400;
+	  fParasim->counts=40000;
 		
       fParamr = new Te2eWaSParameter("Par rec");
       AddParameter(fParamr);
-      fParamr->scalex=1500;
-      fParamr->scaley=1500;
-      fParamr->shiftx=-50;
-      fParamr->shifty=-100;
+      fParamr->scalex=2000;
+      fParamr->scaley=2000;
+      fParamr->shiftx=-200;
+      fParamr->shifty=-350;
       fParamr->xo=580;
       fParamr->yo=450;
       fParamr->phi=0;
@@ -120,7 +122,8 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 
 	// Histograms for the recoil ion
 	fXYr = fFunction->MakeH2I ("XYr","position image",250,1,1000,250,1,1000, "Unpack");
-	fXYr_ctr = fFunction->MakeH2I ("XYr_ctr","calculated position image",125,1,1000,125,1,1000, "Unpack");
+	fXYr_real = fFunction->MakeH2I ("XYr_real","calculated position image w gap",125,1,1000,125,1,1000, "Unpack");
+	fXYr_ideal = fFunction->MakeH2I ("XYr_ideal","calculated position image wo gap",125,1,1000,125,1,1000, "Unpack");
 	fXr = fFunction->MakeH1I ("Xr","recoil ion x-position",125,-500,500, "Unpack");
 	fYr = fFunction->MakeH1I ("Yr","recoil ion y-position",125,-500,500, "Unpack");
 	fTr = fFunction->MakeH1I ("Tr","recoil ion Time-of-Flight corrected by electron t0",8000,1,80000, "Unpack");
@@ -137,23 +140,16 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
-	// Poly condition array for overlaying of measurements
-	Double_t xvalues[9]={410,391,408,476,550,560,538,477,411}; // X values for polygon points
-	Double_t yvalues[9]={307,392,486,540,480,388,302,250,305}; // Y values for polygon points
-	fPolyStrip= fFunction->MakePolyCond("Poly_Strip", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
-	
-	fPolyWedge= fFunction->MakePolyCond("Poly_Wedge", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
-	
-	fPolyMeander1= fFunction->MakePolyCond("Poly_Meander1", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
-	
-	fPolyMeander2= fFunction->MakePolyCond("Poly_Meander2", "Polygon condition electrons", 9, xvalues, yvalues, "Unpack", "XYr");
-	
-	// load detector poly condition
-	gROOT->ProcessLine(".x Poly_Wedge.C(1,0,1)");
-	gROOT->ProcessLine(".x Poly_Strip.C(1,0,1)");
-	gROOT->ProcessLine(".x Poly_Meander1.C(1,0,1)");
-	gROOT->ProcessLine(".x Poly_Meander2.C(1,0,1)");
+	// Poly condition array for detector electrodes
+	Double_t xvalues[5]={-2,-2,4,4,-2};
+	Double_t yvalues[5]={0,3,3,0,0};
+	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
 
+	fPolyWaSH= fFunction->MakePolyCondArray("Poly_WaSH", 4, cut, "Unpack", "XYr");
+	
+	// load detector poly condition array
+	gROOT->ProcessLine(".x Poly_WaSH.C(1,0,1)");
+	
 	cout << "**** Te2eUnpackProc: Created conditions" << endl;
 
 }
@@ -170,55 +166,60 @@ Te2eUnpackProc::~Te2eUnpackProc()
 void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 {
   // virtual count variables
-  Int_t hits, i, j, k, q[3], qsum, qnot;
-  Float_t radius, cent_x, cent_y;
-  Double_t rnd_x, rnd_y;
+  Int_t hits, i, j, k, q[3], qsum, qsum_id, qnot;
+  Float_t radius, cent_x, cent_y, rnd_phi, rnd_rad, test;
   // position variables
-  Float_t xr, yr;
+  Float_t xr, yr, xr_id, yr_id;
 
   radius=(fParasim->holedim)/2;
   
   TRandom3 random(0);
+  TRandom3 gaussian(0);
+  test = gaussian.Gaus();
 
 //----------------------//
 //   Start Simulation   //
 //----------------------//
 
   // create equally spaced charge discs and fill with counts
-  for(i=-450;i<500;i+=(fParasim->holespace)){
-	for(j=-450;j<500;j+=(fParasim->holespace)){
+  for(i=-500;i<500;i+=(fParasim->holespace)){
+	for(j=-500;j<500;j+=(fParasim->holespace)){
 		// clear 'charges'
 		for(k=0;k<3;k++) q[k]=0;
 		qnot=0;
-		for(hits=0;hits<10000;hits++){
+		for(hits=0;hits<40000;hits++){
 			// random numbers for hit in each disc
-			rnd_x=((Float_t)random.Rndm()-0.5)*(fParasim->holedim);
-			rnd_y=((Float_t)random.Rndm()-0.5)*(fParasim->holedim);
+			rnd_phi=((Float_t)random.Rndm())*TMath::TwoPi();
+			rnd_rad=radius*sqrt((Float_t)random.Rndm());
 			// each count is centered to disc position
-			cent_x=500+i+rnd_x;
-			cent_y=500+j+rnd_y;
+			cent_x=500+i+(rnd_rad*cos(rnd_phi));
+			cent_y=500+j+(rnd_rad*sin(rnd_phi));
 			// actual creation and filling of histogram
-			if(((pow(rnd_x,2)+pow(rnd_y,2))<(pow(radius,2))) &&((pow(i,2)+pow(j,2))<pow(425,2)) &&( j != 0)){ 
+			if(((pow(i,2)+pow(j,2)+pow(radius,2))<pow((fParasim->detdia),2)) && ( i != 0)){
 				fXYr->Fill(cent_x,cent_y);
 				// count 'charge' in each 'electrode'
-				if(fPolyStrip->Test(cent_x,cent_y)) q[0]++;
-				else if(fPolyWedge->Test(cent_x,cent_y)) q[1]++;
-				else if( (fPolyMeander1->Test(cent_x,cent_y)) || (fPolyMeander2->Test(cent_x,cent_y)) )	q[2]++; else qnot++;
+				if((fPolyWaSH->At(0))->Test(cent_x,cent_y)) q[0]++;
+				else if((fPolyWaSH->At(1))->Test(cent_x,cent_y)) q[1]++;
+				else if( ((fPolyWaSH->At(2))->Test(cent_x,cent_y)) || ((fPolyWaSH->At(3))->Test(cent_x,cent_y)) )	q[2]++;
+				else qnot++;
 			}
 		}
 		// calculate ONE position from each disc
-		qsum=q[0]+q[1]+q[2];
+		qsum=q[0]+q[1]+q[2];	// real Q-sum
+		qsum_id=qsum+qnot;		// ideal Q-sum
 		if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
-			
 			for(k=0;k<3;k++){
 				q[k]*=(fParamr->ADCscale[k]);
 			}
 			xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
 			yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
-			fXYr_ctr->Fill(xr,yr);
+			xr_id=q[0]*(fParamr->scalex)/qsum_id + (fParamr->shiftx);
+			yr_id=q[1]*(fParamr->scaley)/qsum_id + (fParamr->shifty);
+			fXYr_real->Fill(xr,yr);
+			fXYr_ideal->Fill(xr_id,yr_id);
 			fXr->Fill(xr-500+i);
 			fYr->Fill(yr-500+j);
-			fQMiss_x->Fill(xr,qnot/qsum);
+			fQMiss_x->Fill(xr,(qnot/qsum));
 		}
 	}
   }
