@@ -293,12 +293,13 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 
 			
-			// Rotate all momentum-vectors in the scattering-plane-system
+			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
 				Pe[1]->RotateZ( -1*(Pq->Phi()) );
 				Pe[0]->RotateZ( -1*(Pq->Phi()) );
+				*Pq = *Po - *Pe[0]; // re-calculate momentum transfer
 				
-			// Run analysis for oriented molecule
+			// Run analysis for aligned molecule
 				if (mUseAligned)
 					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
 			

@@ -43,8 +43,6 @@
 #pragma link C++ class TRemiHexAnodeParameter+;
 #pragma link C++ class TRemiHexAnodeHoleParameter+;
 #pragma link C++ class TRemiReconstructParameter+;
-#pragma link C++ class TRemiRecoDParameter+;
-#pragma link C++ class TRemiRecoRParameter+;
 #pragma link C++ class TRemiWaSParameter+;
 #pragma link C++ class TRemiTacParameter+;
 #pragma link C++ class TRemiPelectronParameter+;
