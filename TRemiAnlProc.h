@@ -27,6 +27,7 @@
 #include "TRemiUnpackEvent.h"
 #include "TRemiPelectronParameter.h"
 #include "TRemiPionParameter.h"
+#include "TRemiNewtonParameter.h"
 
 // Global definitions for the analysis
 
@@ -86,6 +87,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
 		TH1I             *fNewtonMomI; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
+		TH1F			 *fNewtonTo;
+		TH1F			 *fTdiffe1e2;
+		TH1F			 *fTdiffe1r;
 		
 	  // Histograms after energy sum condition
 		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
@@ -104,6 +108,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
 		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation
+		TRemiNewtonParameter *fParanewt; ///< Parameter object for time origin with NI
 		UserFunction *fFunction;
 		
 		Double_t	mHistPionMax; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
@@ -117,7 +122,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Float_t	EP2EV; // physical constants and conversions
 		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
 		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
-		Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
+		Float_t	pelong_thelp1, pelong_thelp2, pelong_p; // constants for old longitudinal electron momentum calculation
 		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation
 		Float_t	prlong_const; ///< constant for longitudinal ion momentum calculation
 		

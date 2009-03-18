@@ -98,7 +98,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
 	
   // constants for old longitudinal momentum calculation
-	pelong_thelp = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
+	pelong_thelp1 = (Float_t) sqrt(2 * EMASS / (fParamome->U * ECHARGE)) * NANO * fParamome->ACCEL;
+	pelong_thelp2 = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
 	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
 	
   // constant for transversial electron momentum
@@ -151,6 +152,9 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	fNewtonMomI =	MakeH1<TH1I> ("Newton_mom_i", "Newton iterations for momentum", 20,.5,20.5, "Anl/check");
 	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 20,.5,20.5, "Anl/check");
+	fNewtonTo   =	MakeH1<TH1F> ("Newton_to", "To spectrum from NI", 500,0,500, "Anl/check");
+	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 500,0,500, "Anl/check");
+	fTdiffe1r   =	MakeH1<TH1F> ("Tdiffe1r", "time diff between e1 and r", 500,0,500, "Anl/check");
 	
 	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
 	fPz_con_es = MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
@@ -260,10 +264,12 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// differences from raw TOFs
 		d_te=te[1]-te[0];
 		d_tr=tr-te[0];
+		fTdiffe1e2->Fill(d_te);
+		fTdiffe1r->Fill(d_tr);
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
-		n_ti = 0;
+		nt_i = 0;
 		
 		do
 		{
@@ -352,14 +358,18 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			t_help=tr; //	t_help = (fParamomr->qoff[0])*tac[0]+te[0];
 			pz_r = prlong_const * (t_help - fParamomr->to ) * fParamomr->scalePz;
 
-		n_ti++;
+		nt_i++;
 		// p_sum at current to
 		n_psum = pz_e[0] + pz_e[1] + pz_r;
 		// Iteration precicion
 		n_delta = n_psum * fParanewt->NewtonDelta;
 		
-		// longitudinal momenta for Newton method
 		
+		// dpsum/dto
+		n_dpsum = (-B1 * pelong_thelp1/pow(n_to,2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos(n_to * pelong_thelp2))*pelong_p + (-B1 * pelong_thelp1/pow((n_to + d_te),2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos((n_to + d_te)*pelong_thelp2))*pelong_p + prlong_const;
+			
+		// Newton step to get new to
+		n_to = n_to - n_psum/n_dpsum;
 		
 		}while( (nt_i < fParanewt->NewtonItNum) && (n_delta < fabs(n_psum)) );// while(to iteration)
 		
