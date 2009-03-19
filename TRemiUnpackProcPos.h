@@ -48,6 +48,9 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
 		vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
 		
+		vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
+		vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
+
 		vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 
 	ClassDef(TRemiUnpackProcPos, 1);

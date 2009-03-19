@@ -12,7 +12,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos()
  */
 TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle): TRemiUnpackProcTof(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, hxtitle, hytitle;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -64,6 +64,30 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		fY_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
 	}
 	
+	// Histograms to check for lost events
+	if (mNumHits>1)
+	{
+		folder = basefolder + "/" + mShortName + "_check/lost";
+		fDxDt = vector<TH2I*> (mNumHits-1);
+		fDyDt = vector<TH2I*> (mNumHits-1);
+		for (Long_t i=0; i<mNumHits-1; i++)
+		{
+			hname = "DxDt_" + mShortName + (i+1) + (i+2);
+			htitle = "X coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
+			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
+			hytitle = "X " + mShortName + (i+2) + " - X " + mShortName + (i+1) + " [mm]";
+			fDxDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
+			
+			hname = "DyDt_" + mShortName + (i+1) + (i+2);
+			htitle = "Y coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
+			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
+			hytitle = "Y " + mShortName + (i+2) + " - Y " + mShortName + (i+1) + " [mm]";
+			fDyDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
+			
+		}
+	}
+
+	
 	//-------------------//
 	// Create Conditions //
 	//-------------------//
@@ -111,6 +135,17 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			}
 		}
 	}
+	
+	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
+	for (Int_t i=0; i<mNumHits-1; i++)
+	{
+		if (mPos[i]->Enabled() && mPos[i+1]->Enabled())
+		{
+			fDxDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1]->X()-mPos[i]->X());
+			fDyDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1]->Y()-mPos[i]->Y());
+		}
+	}
+
 }
 
 /**

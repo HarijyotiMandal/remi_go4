@@ -36,6 +36,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		void ReconstructRaw ();
 		
+		void SwapEvents (Int_t hit1, Int_t hit2);
+		void SwapNumbers (Int_t &one, Int_t &two);
+		
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
 		TString mWlabel; /**< label for W layer in internal names */
@@ -48,7 +51,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
 		
 		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
-
+		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
@@ -87,6 +90,15 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH2I*>	fDuDt;	///< Histogram to show time difference of adjacent hits vs. their U-coordinate difference
 		vector<TH2I*>	fDvDt;	///< Histogram to show time difference of adjacent hits vs. their V-coordinate difference
 		vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
+		
+		// Reconstruction histograms
+		vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U layer
+		vector<TH1I*>	fRecoSwapV;	///< Histograms to count swapped signals for V layer
+		vector<TH1I*>	fRecoSwapW;	///< Histograms to count swapped signals for W layer
+		vector<TH1I*>	fRecoDelayU;	///< Histograms to count reconstructed delayline signals for U layer
+		vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V layer
+		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W layer
+		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire

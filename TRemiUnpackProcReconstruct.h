@@ -33,10 +33,13 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 		TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, TString particle);
 		~TRemiUnpackProcReconstruct();
 		
-		void TsumCheckHits(vector<Int_t> &TdcData1, vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit);
+		Int_t TsumCheckHits(vector<Int_t> &TdcData1, vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit);
+		Int_t RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter);
+		Int_t RecoMCP(Int_t Delayline1, Int_t Delayline2, Int_t &McpData, Double_t TsumCenter);
 	
 	private:
 		TRemiReconstructParameter*	fParaReconst; ///< Parameter for reconstruction of this particle
+		TGo4WinCond*	fcon_tstart;	///< Condition for a valid Tdc contents
 };
 
 /**
@@ -68,9 +71,9 @@ class TValidTimeSum
 		bool operator< (TValidTimeSum &righthandside)
 		{
 			if (IndexSum() == righthandside.IndexSum())
-				return (MinData() < righthandside.MinData());
+				return (MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
 			else
-				return ( IndexSum() < righthandside.IndexSum() );
+				return ( IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
 		}
 		
 		Double_t mData1; ///< Tdc contents 1
