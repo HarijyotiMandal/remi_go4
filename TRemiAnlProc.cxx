@@ -153,7 +153,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fNewtonMomI =	MakeH1<TH1I> ("Newton_mom_i", "Newton iterations for momentum", 20,.5,20.5, "Anl/check");
 	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 20,.5,20.5, "Anl/check");
 	fNewtonTo   =	MakeH1<TH1F> ("Newton_to", "To spectrum from NI", 500,0,500, "Anl/check");
-	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 500,0,500, "Anl/check");
+	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 5000,0,2500, "Anl/check");
 	fTdiffe1r   =	MakeH1<TH1F> ("Tdiffe1r", "time diff between e1 and r", 5000,0,25000, "Anl/check");
 	
 	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
@@ -268,7 +268,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		n_to = fParanewt->NewtonTo;
 		n_po = fParanewt->NewtonPoSum;
 		// Iteration precicion
-		n_delta = n_po * fParanewt->NewtonDelta;
+		n_delta = fParanewt->NewtonDelta;
 		nt_i = 0;
 		
 		do
@@ -360,7 +360,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 
 		nt_i++;
 		// p_sum at current to
-		n_psum = n_po - pz_e[0] + pz_e[1] + pz_r;
+		n_psum = - n_po + (pz_e[0] + pz_e[1] + pz_r);
 		
 		// dpsum/dto
 		n_dpsum = (-B1 * pelong_thelp1/pow(n_to,2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos(n_to * pelong_thelp2))*pelong_p + (-B1 * pelong_thelp1/pow((n_to + d_te),2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos((n_to + d_te)*pelong_thelp2))*pelong_p + prlong_const;

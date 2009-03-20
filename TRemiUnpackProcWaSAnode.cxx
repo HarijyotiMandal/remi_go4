@@ -64,7 +64,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
-		fPattern[i] = MakeH1<TH1I> (hname, htitle, 64, 0, 64, folder);
+		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
 	}
 	
 	//----------------------//

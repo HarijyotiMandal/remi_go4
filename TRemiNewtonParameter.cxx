@@ -20,7 +20,7 @@
 // HexAnode parameter class
 //***********************************************************
 TRemiNewtonParameter::TRemiNewtonParameter() 
-: TGo4Parameter("e2eNewtonParameter")
+: TGo4Parameter("TRemiNewtonParameter")
 { 
 	Init();
 }
@@ -36,9 +36,9 @@ TRemiNewtonParameter::TRemiNewtonParameter(const char* name)
  */
 void TRemiNewtonParameter::Init ()
 {
-	NewtonTo=1.2;
+	NewtonTo=100;
 	NewtonPoSum=2.71;
-	NewtonDelta=1e-4;
+	NewtonDelta=1e-5;
 	NewtonItNum=20;
 }
 //***********************************************************

@@ -246,6 +246,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
+	
+	gROOT->ProcessLine(".x conpar_example.C()");
 
 } // end of constructor
 //***********************************************************
