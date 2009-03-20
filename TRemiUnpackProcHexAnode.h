@@ -99,6 +99,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V layer
 		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W layer
 		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
+		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire

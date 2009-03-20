@@ -41,6 +41,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create histograms //
 	//-------------------//
 	fXY = vector<TH2I*> (mNumHits);
+	fX = vector<TH1I*> (mNumHits);
+	fY = vector<TH1I*> (mNumHits);
 	fXY_ct = vector<TH2I*> (mNumHits);
 	fX_Tof = vector<TH2I*> (mNumHits);
 	fY_Tof = vector<TH2I*> (mNumHits);
@@ -50,6 +52,14 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		hname = "XY_" + mShortName + (i+1);
 		htitle = mLongName + " position " + (i+1);
 		fXY[i] = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+		
+		hname = "X_" + mShortName + (i+1);
+		htitle = mLongName + " X coordinate hit " + (i+1);
+		fX[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
+		
+		hname = "Y_" + mShortName + (i+1);
+		htitle = mLongName + " Y coordinate hit " + (i+1);
+		fY[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
 		
 		hname = "XY_ct_" + mShortName + (i+1);
 		htitle = mLongName + " position with time-of-flight condition " + (i+1);
@@ -127,6 +137,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		if (mPos[i]->Enabled())
 		{
 			fXY[i]->Fill(mPos[i]->X(), mPos[i]->Y());
+			fX[i]->Fill(mPos[i]->X());
+			fY[i]->Fill(mPos[i]->Y());
 			if (mFlagTof[i]) // If time-of-flight condition is fulfilled
 			{
 				fXY_ct[i]->Fill(mPos[i]->X(), mPos[i]->Y());

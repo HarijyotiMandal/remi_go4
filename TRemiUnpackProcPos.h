@@ -44,6 +44,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
 		vector<TH2I*>	fXY;	///< Position spectra
+		vector<TH1I*>	fX;	///< X coordinate spectra
+		vector<TH1I*>	fY;	///< Y coordinate spectra
 		vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
 		vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
 		vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
