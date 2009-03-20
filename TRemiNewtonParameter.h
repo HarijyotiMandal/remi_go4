@@ -38,7 +38,8 @@ class TRemiNewtonParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
-		Float_t NewtonTo; ///< [ns] T_0 value to initialise Newton method
+		Float_t NewtonTo; ///< [ns] T_0 value to initialise momentum Newton method
+		Float_t NewtonPoSum; ///< [a.u.] P_0 to initialize time origin Newton method
 		Float_t NewtonDelta; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonItNum; ///< maximum number of Newton iterations
 	

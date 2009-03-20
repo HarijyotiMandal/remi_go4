@@ -37,6 +37,7 @@ TRemiNewtonParameter::TRemiNewtonParameter(const char* name)
 void TRemiNewtonParameter::Init ()
 {
 	NewtonTo=1.2;
+	NewtonPoSum=2.71;
 	NewtonDelta=1e-4;
 	NewtonItNum=20;
 }
@@ -50,6 +51,7 @@ TRemiNewtonParameter::~TRemiNewtonParameter()
 Int_t TRemiNewtonParameter::PrintParameter(Text_t * n, Int_t)
 {
   cout << " NewtonTo="<<NewtonTo<<endl;
+  cout << " NewtonPoSum="<<NewtonPoSum<<endl;
   cout << " NewtonDelta="<<NewtonDelta<<endl;
   cout << " NewtonItNum="<<NewtonItNum<<endl;
   return 0;
@@ -63,6 +65,7 @@ Bool_t TRemiNewtonParameter::UpdateFrom(TGo4Parameter *pp)
 	  from = (TRemiNewtonParameter *) pp;
 	  cout << "**** TRemiNewtonParameter " << GetName() << " updated from auto save file" << endl;
 	  NewtonTo=from->NewtonTo;
+	  NewtonPoSum=from->NewtonPoSum;
       NewtonDelta=from->NewtonDelta;
       NewtonItNum=from->NewtonItNum;
   }

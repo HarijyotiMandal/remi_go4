@@ -33,6 +33,7 @@
 #include "TRandom3.h"
 
 #include "TRemiUnpackProcHexAnode.h"
+#include "TRemiUnpackProcWaSAnode.h"
 
 
 //***********************************************************
