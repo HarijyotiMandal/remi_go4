@@ -1,6 +1,6 @@
 //---------------------------------------------------------------
 //        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
+//                     23-Sep-2004
 //---------------------------------------------------------------
 //	 The GSI Online Offline Object Oriented (Go4) Project
 //	 Experiment Data Processing at DVEE department, GSI
@@ -13,9 +13,6 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-
-// Parameter class for Wedge and Strip detectors
-
 #ifndef SPARWAS_H
 #define SPARWAS_H
 
@@ -41,15 +38,19 @@ class TRemiWaSParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
-		Float_t ADCscale[3]; // Scaling factors for the electrodes Wedge, Strip and Meander
-		Float_t scalex; // Scales X coordinate
-		Float_t scaley; // Scales Y coordinate
-		Float_t shiftx; // X coordinate offset
-		Float_t shifty; // Y coordinate offset
-		Float_t phi; // Angle to rotate image
-		Float_t xo; // X position for rotation point
-		Float_t yo; // Y position for rotation point
-		Float_t to; // Origin for time of flight
+		Float_t ADCscale[3]; ///< Scaling factors for the electrodes Wedge, Strip and Meander
+		Float_t scalex; ///< Scales X coordinate
+		Float_t scaley; ///< Scales Y coordinate
+		Float_t phi; ///< Angle to rotate image
+		Float_t xo; ///< X origin
+		Float_t yo; ///< Y origin
+		Float_t to; ///< Origin for time of flight
+		Float_t SIZE_MM; ///< [mm] real detector size
+		Float_t SIZE_PIXEL; ///< pixel size
+		Bool_t useCR; ///< Wether to use cross-talk reconstruction
+		Float_t mw; ///< cross-talk strength factor meander-wedge 
+		Float_t ms; ///< cross-talk strength factor meander-strip
+		Float_t ws; ///< cross-talk strength factor wedge-strip
 	
 	ClassDef(TRemiWaSParameter,1);
 };

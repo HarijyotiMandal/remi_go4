@@ -14,26 +14,27 @@
  */
 Bool_t conpar_example()
 {
-	#ifndef __GO4ANAMACRO__
-	cout << "Macro can execute only in analysis" << endl;
-	return kFALSE;
-	#endif
+// 	#ifndef __GO4ANAMACRO__
+// 	cout << "Macro can execute only in analysis" << endl;
+// 	return kFALSE;
+// 	#endif
 	Double_t x[200], y[200]; // need this definition for PolyConditions
 
 	// Set Window conditions
 	
-	SetWindowCondition("c_tasum", 4099.32,4392.59);
-	SetWindowCondition("c_tbsum", 4152.17,4840.21);
-	SetWindowCondition("c_tcsum", 3961.05,4840.21);
+	SetWindowCondition("c_Tsum_u", 9788.14,12245.8);
+	SetWindowCondition("c_Tsum_v", 10042.4,12076.3);
+	SetWindowCondition("c_Tsum_w", 10211.9,13093.2);
+	
+	SetWindowCondition("c_Tof_e1", 12669.5,15127.1);
+	SetWindowCondition("c_Tof_e2", 12245.8,17669.5);
+	SetWindowCondition("c_Tof_r1", 27012.7,29046.6);
 
-	SetWindowConditionInArray("c_th_i", 0, 0, 20);
-	SetWindowConditionInArray("c_th_i", 1, 40, 50);
-	SetWindowConditionInArray("c_th_i", 2, 85, 90);
 	
 	
 	// Set parameter values
 	
-	TRemiDelaylineParameter* Parr = GetParameter<TRemiDelaylineParameter> ("Par rec", "TRemiDelaylineParameter");
+	TRemiHexAnodeParameter* Parr = GetParameter<TRemiHexAnodeParameter> ("Par e hexanode", "TRemiHexAnodeParameter");
 	if (Parr)
 	{
 		Parr->scaleU=1.02;
@@ -48,39 +49,34 @@ Bool_t conpar_example()
 		Parr->SIZE_MM=80;
 	}
 	
-	TRemiDelaylineHoleParameter* Parrh = GetParameter<TRemiDelaylineHoleParameter> ("Par r hole", "TRemiDelaylineHoleParameter");
+	TRemiWaSParameter* Parrh = GetParameter<TRemiWaSParameter> ("Par r WaS", "TRemiWaSParameter");
 	if (Parrh)
 	{
-		Parrh->U_WIDTH=79;
-		Parrh->U_HOLE_LEFT=-2.7;
-		Parrh->U_HOLE_RIGHT=4.9;
-		Parrh->V_WIDTH=80.6;
-		Parrh->V_HOLE_LEFT=-3.95;
-		Parrh->V_HOLE_RIGHT=3.95;
-		Parrh->W_WIDTH=80.6;
-		Parrh->W_HOLE_LEFT=-3;
-		Parrh->W_HOLE_RIGHT=5;
-		Parrh->edge_remove=3.;
-		Parrh->distancemax=.5;
-		Parrh->Prio_uv=3;
-		Parrh->Prio_uw=1;
-		Parrh->Prio_vw=2;
+		Parrh->ADCscale[0]=1.3;
+		Parrh->ADCscale[1]=.9;
+		Parrh->ADCscale[2]=2.3;
+		Parrh->scalex=5000;
+		Parrh->scaley=5000;
+		Parrh->xo=53;
+		Parrh->yo=50;
+		Parrh->phi=-145;
+		Parrh->to=0;
+		Parrh->SIZE_MM=40;
+		Parrh->SIZE_PIXEL=1000;
+		Parrh->useCR=0; 
+		Parrh->mw=0;
+		Parrh->ms=0;
+		Parrh->ws=0;
 	}
 	
-	
-	// Set Polygon conditions
-	
-	// Poly_r1
-   x[0] = -34.385114; y[0] = 7.874016;
-   x[1] = -34.385114; y[1] = 8.120079;
-   x[2] = -33.778318; y[2] = -21.899607;
-   x[3] = -10.113269; y[3] = -35.925197;
-   x[4] = 1.213592; y[4] = -38.877953;
-   x[5] = 22.855987; y[5] = -20.915355;
-   x[6] = 22.451457; y[6] = 10.334646;
-   x[7] = -5.056634; y[7] = 27.066930;
-   x[8] = -34.385114; y[8] = 7.874016;
-	SetPolyCondition("Poly_r1", 9, x, y);
+	TRemiNewtonParameter* Parrn = GetParameter<TRemiNewtonParameter> ("Par newton", "TRemiNewtonParameter");
+	if (Parrn)
+	{
+		Parrn->NewtonTo=100;
+		Parrn->NewtonPoSum=2.71;
+		Parrn->NewtonDelta=1e-5;
+		Parrn->NewtonItNum=20;
+	}
 	
 	return kTRUE;
 

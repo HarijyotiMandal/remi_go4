@@ -33,6 +33,7 @@
 #include "TRandom3.h"
 
 #include "TRemiUnpackProcHexAnode.h"
+#include "TRemiUnpackProcWaSAnode.h"
 
 
 //***********************************************************
@@ -136,6 +137,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
 		fElectron = ElectronHex;
+	}else if (mDetElec == "was"){
+		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
+		fElectron = ElectronWaS;
 	}
 	
 	// Ion detector object
@@ -143,6 +147,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
 		fRecoil = IonHex;
+	}else if (mDetIon == "was"){
+		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
+		fRecoil = IonWaS;
 	}
 	
 	// Electron vectors
@@ -233,15 +240,17 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions
-		cname = "c_Rad_" + e_shortname + "/" + (j+1);
+		cname = "c_Rad_" + e_shortname + (j+1);
 		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
 		hname = hname = "Rad_" + e_shortname + (j+1);
-		folder = basefolder + "/" + e_shortname + (j+1);
+		folder = basefolder + "/" + e_shortname + "/" + (j+1);
 		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
+	
+	gROOT->ProcessLine(".x conpar_example.C()");
 
 } // end of constructor
 //***********************************************************

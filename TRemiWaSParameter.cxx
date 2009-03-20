@@ -46,29 +46,22 @@ void TRemiWaSParameter::Init()
 	ADCscale[0]=1.3;
 	ADCscale[1]=.9;
 	ADCscale[2]=2.3;
-	scalex=2800;
-	scaley=2800;
-	shiftx=-100;
-	shifty=-300;
-	xo=580;
-	yo=450;
-	phi=-150;
+	scalex=5000;
+	scaley=5000;
+	xo=53;
+	yo=50;
+	phi=-145;
 	to=0;
+	SIZE_MM=40;
+	SIZE_PIXEL=1000;
+	useCR=0; 
+	mw=0;
+	ms=0;
+	ws=0;
 }
 //***********************************************************
 TRemiWaSParameter::~TRemiWaSParameter() 
 { 
-	ADCscale[0]=1.3;
-	ADCscale[1]=.9;
-	ADCscale[2]=2.3;
-	scalex=2800;
-	scaley=2800;
-	shiftx=-100;
-	shifty=-300;
-	xo=580;
-	yo=450;
-	phi=-150;
-	to=0;
 }
 //***********************************************************
 
@@ -78,12 +71,16 @@ Int_t TRemiWaSParameter::PrintParameter(Text_t * n, Int_t)
   cout << "Parameter " << GetName()<<":" <<endl; 
   cout << " scalex="<<scalex<<endl;
   cout << " scaley="<<scaley<< endl;
-  cout << " shiftx="<<shiftx<<endl;
-  cout << " shifty="<<shifty<<endl;
   cout << " phi="<<phi<<endl;
   cout << " to="<<to<<endl;
   cout << " xo="<<xo<<endl;
   cout << " yo="<<yo<<endl;
+  cout << " SIZE_MM="<<SIZE_MM<<endl;
+  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
+  cout << " useCR="<<useCR<<endl;
+  cout << " mw="<<mw<<endl;
+  cout << " ms="<<ms<<endl;
+  cout << " ws="<<ws<<endl;
   for(Int_t i=0;i<3;i++)
   {
   	cout << " ADCscale["<<i<<"]="<<ADCscale[i]<<endl;
@@ -100,12 +97,16 @@ Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
       cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
       scalex=from->scalex;
       scaley=from->scaley;
-      shiftx=from->shiftx;
-      shifty=from->shifty;
       phi=from->phi;
       xo=from->xo;
       yo=from->yo;
       to=from->to;
+	  SIZE_MM=from->SIZE_MM;
+	  SIZE_PIXEL=from->SIZE_PIXEL;
+	  useCR=from->useCR;
+	  mw=from->mw;
+	  ms=from->ms;
+	  ws=from->ws;
       for(Int_t i=0;i<3;i++)
       {
 	  ADCscale[i]=from->ADCscale[i];
