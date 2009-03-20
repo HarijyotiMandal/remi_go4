@@ -237,10 +237,10 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions
-		cname = "c_Rad_" + e_shortname + "/" + (j+1);
+		cname = "c_Rad_" + e_shortname + (j+1);
 		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
 		hname = hname = "Rad_" + e_shortname + (j+1);
-		folder = basefolder + "/" + e_shortname + (j+1);
+		folder = basefolder + "/" + e_shortname + "/" + (j+1);
 		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	

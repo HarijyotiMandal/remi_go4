@@ -1,0 +1,115 @@
+#ifndef SDELAY_H
+#define SDELAY_H
+
+#include <vector.h>
+
+#include "ConfigFile.h"
+
+#include "TString.h"
+#include "TH1I.h"
+
+#include "TGo4WinCond.h"
+
+#include "TRemiUnpackProcPos.h"
+#include "TRemiHexAnodeParameter.h"
+#include "TRemiReconstructParameter.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackProcReconstruct.h"
+#include "TRemiXY.h"
+
+/**
+ * \brief Extended class to get event information from single detector
+ * 
+ * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackProcTof
+ */
+
+class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
+{
+	public :
+		TRemiUnpackProcHexAnode(); 
+		TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle);
+		virtual ~TRemiUnpackProcHexAnode();
+		void CalculatePosition();
+		
+	protected :
+		void GetXYwithUVWlayer (Int_t Hit);
+		
+		void ReconstructRaw ();
+		
+		void SwapEvents (Int_t hit1, Int_t hit2);
+		void SwapNumbers (Int_t &one, Int_t &two);
+		
+		TString mUlabel; /**< label for U layer in internal names */
+		TString mVlabel; /**< label for V layer in internal names */
+		TString mWlabel; /**< label for W layer in internal names */
+		
+		Int_t mTdcChanU1; ///< Tdc channel of delay-line signal u1
+		Int_t mTdcChanU2; ///< Tdc channel of delay-line signal u2
+		Int_t mTdcChanV1; ///< Tdc channel of delay-line signal v1
+		Int_t mTdcChanV2; ///< Tdc channel of delay-line signal v2
+		Int_t mTdcChanW1; ///< Tdc channel of delay-line signal w1
+		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
+		
+		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
+		
+		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
+		
+		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
+		
+		TRemiXY*	mXY_uv;	///< Object to save current co-ordinates from UV layer
+		TRemiXY*	mXY_uw;	///< Object to save current co-ordinates from UW layer
+		TRemiXY*	mXY_vw;	///< Object to save current co-ordinates from VW layer
+		
+		vector<Bool_t>	mFlag_Tsum_u;	///< Flag if U wire time sum is fulfilled
+		vector<Bool_t>	mFlag_Tsum_v;	///< Flag if V wire time sum is fulfilled
+		vector<Bool_t>	mFlag_Tsum_w;	///< Flag if W wire time sum is fulfilled
+		
+		vector<Double_t> mU;	///< U coordinate values
+		vector<Double_t> mV;	///< V coordinate values
+		vector<Double_t> mW;	///< W coordinate values
+	
+		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
+		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
+		vector<TH1I*>	fTsum_w;	///< Time sum spectra W-wire
+		vector<TH2I*>	fU_Tsum_u;	///< Time sum vs. coordinate U-wire
+		vector<TH2I*>	fV_Tsum_v;	///< Time sum vs. coordinate V-wire
+		vector<TH2I*>	fW_Tsum_w;	///< Time sum vs. coordinate W-wire
+		vector<TH1I*>	fUwire;	///< U wire spectra
+		vector<TH1I*>	fVwire;	///< V wire spectra
+		vector<TH1I*>	fWwire; ///< W wire spectra
+		vector<TH1I*>	fPattern;	///< Signal pattern 
+		vector<TH2I*>	fXY_uv;	///< Two dimensional spectra from UV layer
+		vector<TH2I*>	fXY_uw;	///< Two dimensional spectra from UW layer
+		vector<TH2I*>	fXY_vw;	///< Two dimensional spectra from VW layer
+		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
+		TH2I*	fYvw_yuv;	///< Spectrum to check overlap of different layers
+		TH2I*	fYuw_yvw;	///< Spectrum to check overlap of different layers
+		TH2I*	fXuv_xuw;	///< Spectrum to check overlap of different layers
+		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
+		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
+		vector<TH2I*>	fDuDt;	///< Histogram to show time difference of adjacent hits vs. their U-coordinate difference
+		vector<TH2I*>	fDvDt;	///< Histogram to show time difference of adjacent hits vs. their V-coordinate difference
+		vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
+		
+		// Reconstruction histograms
+		vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U layer
+		vector<TH1I*>	fRecoSwapV;	///< Histograms to count swapped signals for V layer
+		vector<TH1I*>	fRecoSwapW;	///< Histograms to count swapped signals for W layer
+		vector<TH1I*>	fRecoDelayU;	///< Histograms to count reconstructed delayline signals for U layer
+		vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V layer
+		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W layer
+		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
+		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
+		
+		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
+		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
+		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
+		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
+
+		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
+		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
+		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
+
+};
+
+#endif

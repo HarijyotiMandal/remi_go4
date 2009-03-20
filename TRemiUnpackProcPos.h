@@ -1,0 +1,61 @@
+//
+// C++ Interface: TRemiUnpackProcPos
+//
+// Description: 
+//
+//
+// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
+//
+//
+#ifndef TREMIUNPACKPROCPOS_H
+#define TREMIUNPACKPROCPOS_H
+
+#include "TRemiUnpackProcTof.h"
+
+#include "TRemiXY.h"
+
+#include "TGo4PolyCond.h"
+
+#include <vector>
+
+/**
+ * \brief Abstract base class for all position-sensitive detector read-out classes
+ * 
+ * Provides the pure virtual function CalculatePosition() which is used in TRemiUnpackProc::UnpackProcessor() to calculate a particle's position. The implementation of this function has to be made in each extended class for each detector type
+ */
+class TRemiUnpackProcPos : public TRemiUnpackProcTof
+{
+	public:
+		TRemiUnpackProcPos();
+		
+		TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle);
+	
+		~TRemiUnpackProcPos();
+		
+		virtual void CalculatePosition() = 0; ///< Has to be overwritten by extended classes
+		
+		void FillPosHistograms() const;
+		
+		vector<TRemiXY*> GetPosition() const;
+		vector<Bool_t> GetCondPos() const;
+	
+	protected:
+		vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
+		Bool_t mIsHole; ///< Detector has hole or not 
+		
+		vector<TH2I*>	fXY;	///< Position spectra
+		vector<TH1I*>	fX;	///< X coordinate spectra
+		vector<TH1I*>	fY;	///< Y coordinate spectra
+		vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
+		vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
+		vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
+		
+		vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
+		vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
+
+		vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
+
+	ClassDef(TRemiUnpackProcPos, 1);
+};
+
+#endif
