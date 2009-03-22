@@ -14,23 +14,32 @@
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
+#include "TRemiXY.h"
 
 #include "ConfigFile.h"
 
+#include <vector>
+
 /**
- * \brief Main class to calculate a particles momentum
+ * \brief Main class to calculate a particle's momentum
 */
 class TRemiAnlMomentum : protected TRemiIncludeFunctions
 {
 	public:
 		TRemiAnlMomentum(ConfigFile *AnlConf);
-		
 		TRemiAnlMomentum();
-	
 		~TRemiAnlMomentum();
 		
+		void	SetInput (vector<Double_t> Tof, vector<TRemiXY*> Pos);
+		
+		void	CalculateMomentum ();
+		void	FillMomentumHistograms ();
+		vector<TRemiPxyz*>	GetMomentum ();
+		
 	protected:
-		TRemiPxyz *mMomentum; ///< Momentum vector of current particle
+		vector<TRemiPxyz*>	mMomentum;	///< Momentum vectors of current particle
+		
+		Int_t	mNumHits;	///< Number of hits to consider
 	
 	ClassDef(TRemiAnlMomentum, 1);
 };

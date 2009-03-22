@@ -137,7 +137,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
 		fElectron = ElectronHex;
-	}else if (mDetElec == "wedgeandstrip"){
+	}
+	else if (mDetElec == "wedgeandstrip")
+	{
 		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
 		fElectron = ElectronWaS;
 	}
@@ -147,7 +149,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
 		fRecoil = IonHex;
-	}else if (mDetIon == "wedgeandstrip"){
+	}
+	else if (mDetIon == "wedgeandstrip")
+	{
 		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
 		fRecoil = IonWaS;
 	}
