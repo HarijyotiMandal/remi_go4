@@ -1,5 +1,5 @@
-#ifndef SDELAY_H
-#define SDELAY_H
+#ifndef SDELAYHEX_H
+#define SDELAYHEX_H
 
 #include <vector.h>
 
@@ -18,7 +18,7 @@
 #include "TRemiXY.h"
 
 /**
- * \brief Extended class to get event information from single detector
+ * \brief Extended class to get event information from a single 3-wire hexagonal delayline detector
  * 
  * Provides method for position calculation and inherits method for time-of-flight calculation from class TRemiUnpackProcTof
  */
@@ -92,12 +92,12 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
 		
 		// Reconstruction histograms
-		vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U layer
-		vector<TH1I*>	fRecoSwapV;	///< Histograms to count swapped signals for V layer
-		vector<TH1I*>	fRecoSwapW;	///< Histograms to count swapped signals for W layer
-		vector<TH1I*>	fRecoDelayU;	///< Histograms to count reconstructed delayline signals for U layer
-		vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V layer
-		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W layer
+		vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U wire
+		vector<TH1I*>	fRecoSwapV;	///< Histograms to count swapped signals for V wire
+		vector<TH1I*>	fRecoSwapW;	///< Histograms to count swapped signals for W wire
+		vector<TH1I*>	fRecoDelayU;	///< Histograms to count reconstructed delayline signals for U wire
+		vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V wire
+		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W wire
 		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		

@@ -45,14 +45,12 @@ void TRemiHexAnodeParameter::Init()
   scaleW=0.95;
   shiftW=-2;
   distancemax=1;
-  to=144.26;
   for (Int_t i=0; i<3; i++)
   {
     xo[i]=0;
     yo[i]=0;
   }
   phi=0;
-  TDC_CHAN2NS=.025;
   SIZE_PIXEL=9850;
   SIZE_MM=80;
 }
@@ -76,7 +74,6 @@ Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
   cout << " shiftW="<<shiftW<<endl;
   cout << " distancemax="<<distancemax<<endl;
   cout << " phi="<<phi<<endl;
-  cout << " to="<<to<<endl;
   for (Int_t i=0; i<3; i++)
   {
     cout << " xo["<<i<<"]="<<xo[i]<<endl;
@@ -84,7 +81,6 @@ Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
   }
   cout << " SIZE_MM="<<SIZE_MM<<endl;
   cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
-  cout << " TDC_CHAN2NS="<<TDC_CHAN2NS<<endl;
   return 0;
 }
 
@@ -109,10 +105,8 @@ Bool_t TRemiHexAnodeParameter::UpdateFrom(TGo4Parameter *pp)
         xo[i]=from->xo[i];
         yo[i]=from->yo[i];
       }
-      to=from->to;
       SIZE_MM=from->SIZE_MM;
       SIZE_PIXEL=from->SIZE_PIXEL;
-      TDC_CHAN2NS=from->TDC_CHAN2NS;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

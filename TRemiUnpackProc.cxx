@@ -34,6 +34,7 @@
 
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcWaSAnode.h"
+#include "TRemiUnpackProcDelayline.h"
 
 
 //***********************************************************
@@ -138,6 +139,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
 		fElectron = ElectronHex;
 	}
+	else if (mDetElec == "delayline")
+	{
+		TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (UnpackConf, "electrons");
+		fElectron = ElectronDel;
+	}
 	else if (mDetElec == "wedgeandstrip")
 	{
 		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
@@ -149,6 +155,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	{
 		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
 		fRecoil = IonHex;
+	}
+	else if (mDetIon == "delayline")
+	{
+		TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (UnpackConf, "ions");
+		fRecoil = IonDel;
 	}
 	else if (mDetIon == "wedgeandstrip")
 	{

@@ -13,8 +13,8 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#ifndef SPARDELAY_H
-#define SPARDELAY_H
+#ifndef SPARDELAYHEX_H
+#define SPARDELAYHEX_H
 
 #include "TGo4Parameter.h"
 
@@ -25,7 +25,7 @@
 #include "Go4StatusBase/TGo4Parameter.h"
 
 /**
- * \brief Parameter class for Delay line detectors
+ * \brief Parameter class for hexagonal Delay line detectors (Hex Anodes) with three layers
  */
 
 class TRemiHexAnodeParameter : public TGo4Parameter 
@@ -47,8 +47,6 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		Float_t xo[3]; ///< [mm] Defines center of distribution 
 		Float_t yo[3]; ///< [mm] Defines center of distribution
 		Float_t phi; ///< [degrees] Angle to rotate 
-		Float_t to; ///< [ns] Origin of time axis (or delay time if TAC is used)
-		Float_t TDC_CHAN2NS; ///< Factor to convert channels into nanosecons
 		Float_t SIZE_PIXEL; ///< detector size in elementary pixel
 		Float_t SIZE_MM; ///< [mm] real detector size
 		
