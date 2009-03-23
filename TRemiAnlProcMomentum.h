@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiAnlMomentum
+// C++ Interface: TRemiAnlProcMomentum
 //
 // Description: 
 //
@@ -12,23 +12,26 @@
 #ifndef TREMIANLMOMENTUM_H
 #define TREMIANLMOMENTUM_H
 
+#include "TRemiMomentumParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
 #include "TRemiXY.h"
 
 #include "ConfigFile.h"
 
+#include "TString.h"
+
 #include <vector>
 
 /**
  * \brief Main class to calculate a particle's momentum
 */
-class TRemiAnlMomentum : protected TRemiIncludeFunctions
+class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiAnlMomentum(ConfigFile *AnlConf);
-		TRemiAnlMomentum();
-		~TRemiAnlMomentum();
+		TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle);
+		TRemiAnlProcMomentum();
+		~TRemiAnlProcMomentum();
 		
 		void	SetInput (vector<Double_t> Tof, vector<TRemiXY*> Pos);
 		
@@ -37,11 +40,18 @@ class TRemiAnlMomentum : protected TRemiIncludeFunctions
 		vector<TRemiPxyz*>	GetMomentum ();
 		
 	protected:
+		vector<TRemiXY*>	mPos;	///< XY Positions of current particle
+		vector<Double_t>	mTof;	///< Time of flights of current particle
 		vector<TRemiPxyz*>	mMomentum;	///< Momentum vectors of current particle
 		
+		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
+		
 		Int_t	mNumHits;	///< Number of hits to consider
+		
+		TString	mShortName;	///< Short name to identify particle in internal object namespace
+		TString	mLongName;	///< Long name to identify particle in object descriptions
 	
-	ClassDef(TRemiAnlMomentum, 1);
+	ClassDef(TRemiAnlProcMomentum, 1);
 };
 
 #endif

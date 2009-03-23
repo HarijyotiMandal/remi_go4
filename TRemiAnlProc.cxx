@@ -177,6 +177,9 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	for (i=0; i<mNumIon; i++)
 		Pr[i] = new TRemiPxyz (kTRUE);
 	
+	fMomElectron = new TRemiAnlProcMomentum (AnlConf, "electrons");
+	fMomIon = new TRemiAnlProcMomentum (AnlConf, "ions");
+	
 	// Create Dissociation handler if required
 	if (mUseDissociation)
 		fDissociation = new TRemiAnlProcDiss (AnlConf, fParamomr, fParamome);

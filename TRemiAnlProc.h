@@ -20,6 +20,7 @@
 
 #include "TGo4EventProcessor.h"
 
+#include "TRemiAnlProcMomentum.h"
 #include "TRemiPxyz.h"
 #include "TRemiAnlProcDiss.h"
 #include "TRemiIncludeFunctions.h"
@@ -95,6 +96,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		vector<TRemiPxyz*>	Pe; ///< Momenta of electrons
 	  
 		TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+		
+		TRemiAnlProcMomentum	*fMomElectron;	///< Object for electron momentum calculation 
+		TRemiAnlProcMomentum	*fMomIon;	///< Object for ion momentum calculation
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
