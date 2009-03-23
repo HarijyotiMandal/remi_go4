@@ -46,10 +46,24 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
+		vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
+		
 		Int_t	mNumHits;	///< Number of hits to consider
 		
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
+		
+		Double_t	mNewton_dm;	///< Constant for Newton's method: drift length * mass
+		Double_t	mNewton_twoam;	///< Constant for Newton's method: 2 * acceleration length * mass
+		Double_t	mNewton_twomq;	///< Constant for Newton's method: 2 * mass * charge
+		
+		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
+		
+		Double_t	mEMASS;	///< Electron rest mass
+		Double_t	mECHARGE;	///< Elementary charge
+		Double_t	mAUP;	///< Momentum conversion a.u. into SI
+		Double_t	mNANO;	///< Alias for 1e-9
+		Double_t	mMILLI;	///< Alias for 1e-3
 	
 	ClassDef(TRemiAnlProcMomentum, 1);
 };

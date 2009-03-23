@@ -41,11 +41,13 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
+		Float_t scaleT;	///< scaling factor for time-of-flight
 		Float_t shiftT;	///< [ns] allows for fine tuning of the time offset
 		Float_t shiftX;	///< [mm] shift in position space in x-direction
 		Float_t shiftY;	///< [mm] shift in position space in y-direction
 		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
+		Float_t MinRadius; ///< [mm] minimum radius to be processed
 		Float_t MagneticField;	///< [Gs] applied magnetic field
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
