@@ -96,13 +96,16 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fXY_uw = vector<TH2I*> (mNumHits);
 	fXY_vw = vector<TH2I*> (mNumHits);
 	fPattern = vector<TH1I*> (mNumHits);
-	fRecoSwapU = vector<TH1I*> (mNumHits);
-	fRecoSwapV = vector<TH1I*> (mNumHits);
-	fRecoSwapW = vector<TH1I*> (mNumHits);
-	fRecoDelayU = vector<TH1I*> (mNumHits);
-	fRecoDelayV = vector<TH1I*> (mNumHits);
-	fRecoDelayW = vector<TH1I*> (mNumHits);
-	fRecoMcp = vector<TH1I*> (mNumHits);
+	if (mUseReconstruct)
+	{
+		fRecoSwapU = vector<TH1I*> (mNumHits);
+		fRecoSwapV = vector<TH1I*> (mNumHits);
+		fRecoSwapW = vector<TH1I*> (mNumHits);
+		fRecoDelayU = vector<TH1I*> (mNumHits);
+		fRecoDelayV = vector<TH1I*> (mNumHits);
+		fRecoDelayW = vector<TH1I*> (mNumHits);
+		fRecoMcp = vector<TH1I*> (mNumHits);
+	}
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel;
@@ -169,43 +172,50 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		hytitle = mWlabel + " [mm]";
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 		
-		// Reconstruction spectra
-		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
-		hname = "RecoSwap_" + mUlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
-		fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		hname = "RecoSwap_" + mVlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
-		fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		hname = "RecoSwap_" + mWlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
-		fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
-		hname = "RecoDel_" + mUlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mUlabel + " layer, hit " + (i+1);
-		fRecoDelayU[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoDel_" + mVlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mVlabel + " layer, hit " + (i+1);
-		fRecoDelayV[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoDel_" + mWlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mWlabel + " layer, hit " + (i+1);
-		fRecoDelayW[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoMcp_" + mShortName + (i+1);
-		htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
-		hxtitle = "0: none, 1: from " + mUlabel + ", 2: from " + mVlabel + ", 3: from " + mWlabel;
-		fRecoMcp[i] = MakeH1<TH1I>(hname, htitle, 4, 0, 4, folder, hxtitle);
+		if (mUseReconstruct)
+		{
+			// Reconstruction spectra
+			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
+			hname = "RecoSwap_" + mUlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
+			fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
+	
+			hname = "RecoSwap_" + mVlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
+			fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
+	
+			hname = "RecoSwap_" + mWlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
+			fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
+	
+			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
+			hname = "RecoDel_" + mUlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mUlabel + " layer, hit " + (i+1);
+			fRecoDelayU[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoDel_" + mVlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mVlabel + " layer, hit " + (i+1);
+			fRecoDelayV[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoDel_" + mWlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mWlabel + " layer, hit " + (i+1);
+			fRecoDelayW[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoMcp_" + mShortName + (i+1);
+			htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
+			hxtitle = "0: none, 1: from " + mUlabel + ", 2: from " + mVlabel + ", 3: from " + mWlabel;
+			fRecoMcp[i] = MakeH1<TH1I>(hname, htitle, 4, 0, 4, folder, hxtitle);
+		}
 
 	}
-	folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
-	hname = "RecoSort_" + mShortName;
-	htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-	fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
+	
+	if (mUseReconstruct)
+	{
+		folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
+		hname = "RecoSort_" + mShortName;
+		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
+		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
+	}
 	
 	
 	// Histograms for layer overlay check
