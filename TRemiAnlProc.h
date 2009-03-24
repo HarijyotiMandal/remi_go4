@@ -92,8 +92,13 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
 		// Momentum objects
-		vector<TRemiPxyz*>	Pr; ///< Momenta of the ions
-		vector<TRemiPxyz*>	Pe; ///< Momenta of electrons
+		vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
+		vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		
+		vector<TRemiXY*>	mPosIon;	///< Positions of the ions
+		vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
+		vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
+		vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
 		TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
 		

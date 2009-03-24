@@ -48,14 +48,14 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
 		Float_t MinRadius; ///< [mm] minimum radius to be processed
-		Float_t MagneticField;	///< [Gs] applied magnetic field
+		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
-		Float_t U; ///< [V] acceleration voltage 
+		Float_t U; ///< [V] acceleration voltage. Use correct sign! 
 		Float_t ACCEL; ///< [m] acceleration length
 		Float_t DRIFT; ///< [m] drift length
-		Int_t MASS; ///< [a.u.] mass of particle
+		Int_t MASS; ///< [a.u.] mass of particle. Use correct sign! 
 		Int_t CHARGE; ///< [e] charge of particle
 	
 	ClassDef(TRemiMomentumParameter,1);

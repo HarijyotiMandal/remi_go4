@@ -105,6 +105,17 @@ void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 }
 
 /**
+ * \brief Sets the vector values from zylindric coordinate input
+ */
+void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalue)
+{
+	mData[0] = TMath::Cos(phivalue) * rhovalue;
+	mData[1] = TMath::Sin(phivalue) * rhovalue;
+	mData[2] = zvalue;
+	Calculate();
+}
+
+/**
  * \brief Rotate around x axis
  */
 void TRemiPxyz::RotateX(Double_t angle)

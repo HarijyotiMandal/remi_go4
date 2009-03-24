@@ -23,6 +23,7 @@ class TRemiXY : public TRemiPoint<Double_t, 2>
 		
 		void SetX (Double_t xvalue);
 		void SetY (Double_t yvalue);
+		void SetXY (Double_t xvalue, Double_t yvalue);
 		
 		Double_t Phi () const;
 		Double_t R () const;

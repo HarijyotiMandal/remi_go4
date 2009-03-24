@@ -46,6 +46,10 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
+		vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
+		vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
+		vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
+		
 		vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
 		
 		Int_t	mNumHits;	///< Number of hits to consider
@@ -64,6 +68,11 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		Double_t	mAUP;	///< Momentum conversion a.u. into SI
 		Double_t	mNANO;	///< Alias for 1e-9
 		Double_t	mMILLI;	///< Alias for 1e-3
+		Double_t	mGS2T;	///< Alias for conversion Gauss to Tesla (1e-4)
+		
+		Double_t	mMASS;	///< Mass of current particle in SI
+		Double_t	mCHARGE;	///< Charge of current particle in SI
+		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
 	
 	ClassDef(TRemiAnlProcMomentum, 1);
 };

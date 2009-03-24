@@ -167,15 +167,25 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
 	//-------------------------//
-	// Create momentum objects //
+	// Create member objects //
 	//-------------------------//
 
-	Pe = vector<TRemiPxyz*> (mNumElec);
+	mMomElec = vector<TRemiPxyz*> (mNumElec);
+	mPosElec = vector<TRemiXY*> (mNumElec);
+	mTofElec = vector<Double_t> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		Pe[i] = new TRemiPxyz (kTRUE);
-	Pr = vector<TRemiPxyz*> (mNumIon);
+	{
+		mMomElec[i] = new TRemiPxyz (kTRUE);
+		mPosElec[i] = new TRemiXY (kFALSE);
+	}
+	mMomIon = vector<TRemiPxyz*> (mNumIon);
+	mPosIon = vector<TRemiXY*> (mNumIon);
+	mTofIon = vector<Double_t> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-		Pr[i] = new TRemiPxyz (kTRUE);
+	{
+		mMomIon[i] = new TRemiPxyz (kTRUE);
+		mPosIon[i] = new TRemiXY (kFALSE);
+	}
 	
 	fMomElectron = new TRemiAnlProcMomentum (AnlConf, "electrons");
 	fMomIon = new TRemiAnlProcMomentum (AnlConf, "ions");
@@ -236,19 +246,48 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 
 	
 	// Read input data
-		for(i=0; i<NUM_ELEC; i++)
+		for(i=0; i<mNumElec; i++)
 		{
+			
 			flag_e[i]=fInput->fiFlage[i];  
 			xe[i]=fInput->fiXe[i];  
 			ye[i]=fInput->fiYe[i];
 			te[i]=(fInput->fiTe[i]) - fParamome->deltaT;
+			
+			if (fInput->fiFlage[i])
+			{
+				mPosElec[i]->Enable();
+				mPosElec[i]->SetXY(fInput->fiXe[i], fInput->fiYe[i]);
+				mTofElec[i] = fInput->fiTe[i];
+			}
+			else
+				mPosElec[i]->Disable();
 		}
 		flag_r=fInput->fiFlagr[0];  
 		xr=fInput->fiXr[0];  
 		yr=fInput->fiYr[0];
 		tr=fInput->fiTr[0];
+		for (i=0; i<mNumIon; i++)
+		{
+			if (fInput->fiFlagr)
+			{
+				mPosIon[i]->Enable();
+				mPosIon[i]->SetXY(fInput->fiXr[i], fInput->fiYr[i]);
+			}
+			else
+				mPosIon[i]->Disable();
+		}
 
 		fXYr_input->Fill(xr, yr);
+		
+		//--------------------------//
+		// new momentum calculation //
+		//--------------------------//
+		
+		fMomElectron->SetInput(mTofElec, mPosElec);
+		fMomElectron->CalculateMomentum();
+		fMomElectron->FillMomentumHistograms();
+		mMomElec = fMomElectron->GetMomentum();
 						 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //             calculate electron momenta                  //
@@ -396,14 +435,14 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fPz_con_es->Fill(pz_r);
 			}
 			
-			Pr[0]->SetXYZ(px_r, py_r, pz_r);
+			mMomIon[0]->SetXYZ(px_r, py_r, pz_r);
 			for (i=0; i<mNumElec; i++)
-				Pe[i]->SetXYZ(px_e[i], py_e[i], pz_e[i]);
+				mMomElec[i]->SetXYZ(px_e[i], py_e[i], pz_e[i]);
 			
 			// Analyse dissociation
 			if (mUseDissociation)
 			{
-				fDissociation->AnalyseDissociation(Pr[0], Pe);
+				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
 			}
 		
 		//----------------------------//
@@ -418,9 +457,9 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				poutevt->fiEne[i]=en_e[i];
 			}
 			poutevt->fiFlagr=flag_r;
-			poutevt->fiPxr = Pr[0]->X();
-			poutevt->fiPyr = Pr[0]->Y();
-			poutevt->fiPzr = Pr[0]->Z();
+			poutevt->fiPxr = mMomIon[0]->X();
+			poutevt->fiPyr = mMomIon[0]->Y();
+			poutevt->fiPzr = mMomIon[0]->Z();
 			if (fcon_esum->Test(e_sum) && fcon_psum->Test(p_sum))  
 				poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 			else  

@@ -80,6 +80,15 @@ void TRemiXY::SetY (Double_t yvalue)
 }  
 
 /**
+ * \brief Sets both X and y position
+ */
+void TRemiXY::SetXY (Double_t xvalue, Double_t yvalue)
+{
+	mData[0] = xvalue;
+	mData[1] = yvalue;
+}
+
+/**
  * \brief Returns azimuthal angle
  */
 Double_t TRemiXY::Phi () const
