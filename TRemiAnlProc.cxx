@@ -15,38 +15,25 @@
 //----------------------------------------------------------------
 #include "TRemiAnlProc.h"
 
-#include "Riostream.h"
 #include "ConfigFile.h"
 
-#include "TH1.h"
-#include "TH2.h"
+#include "Riostream.h"
 #include "TMath.h"
 #include "TRandom3.h"
-
-#include "TGo4WinCond.h"
-
-#include "TRemiAnlEvent.h"
-#include "TRemiUnpackEvent.h"
-#include "TRemiPelectronParameter.h"
-#include "TRemiPionParameter.h"
-
-#include "UserFunction.h"
 
 //***********************************************************
 // this one is used in TRemiAnlFact
 TRemiAnlProc::TRemiAnlProc(const char* name)
   :TGo4EventProcessor(name)
 {
+	TString basefolder = "Anl", folder, hname, htitle, hxtitle, hytitle;
 	Int_t j;
 	Long_t i;
-	Text_t chis[64];
-	Text_t chead[64];
 	
 	cout << "**** TRemiAnlProc: Create" << endl;
 	
 		// Creation of pointer to UserFunctions
 	fFunction = new UserFunction();
-
 	
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
@@ -57,22 +44,49 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	mNumIon = AnlConf->read ("num_ions", 1);
 	mNumElec = AnlConf->read ("num_electrons", 2);
 	
+	TString parname_global = AnlConf->read<std::string> ("anl_parname_global", "Par analysis global");
+	
 	mUseDissociation = AnlConf->read ("use_dissociation", false);
 
-	mHistPionMax = AnlConf->read ("anl_hist_pion_max", 5.);
-	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
-
+	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
 	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
 	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	
+	// Constants for momentum sum spectra
+	Double_t hist_sum_plong_min = AnlConf->read ("anl_hist_sum_plong_min", -1.); 
+	Double_t hist_sum_plong_max = AnlConf->read ("anl_hist_sum_plong_max", 1.); 
+	Int_t hist_sum_plong_bins = AnlConf->read ("anl_hist_sum_plong_bins", 100);
+	
+	Double_t hist_sum_ptrans_max = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
+	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
+	
+	// Constants for ion momentum spectra
+	basename = "anl_ion_";
+	
+	fieldname = basename + "shortname";
+	TString ion_short = AnlConf->read (fieldname.Data(), TString(Particle(0, 3)));
+	fieldname = basename + "longname";
+	TString ion_long = AnlConf->read<std::string> (fieldname.Data(), Particle.Data());
+	
+	fieldname = basename + "hist_plong_min";
+	Double_t hist_plong_min = AnlConf->read(fieldname.Data(), -1.);
+	fieldname = basename + "hist_plong_max";
+	Double_t hist_plong_max = AnlConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_plong_bins";
+	Int_t hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
+	
+	fieldname = basename + "hist_ptrans_max";
+	Double_t hist_ptrans_max = AnlConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_ptrans_bins";
+	Int_t hist_ptrans_bins = AnlConf->read(fieldname.Data(), 100);
 	
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 
-	fParamome = MakeParameter<TRemiPelectronParameter> ("Par momelec", "Anl");
-	fParamomr = MakeParameter<TRemiPionParameter> ("Par momrec", "Anl");
+	fParaAnl = MakeParameter<TRemiAnlParameter> (parname_global, basefolder);
 	
 
 	//----------------------------//
@@ -91,51 +105,26 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	AMU = 1.660538782e-27;
 	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
 
-  // constants for Newton algorithm
-	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
-	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
-	n_twomqu = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
-	
-  // constants for old longitudinal momentum calculation
-	pelong_thelp = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
-	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
-	
-  // constant for transversial electron momentum
-	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
-	
-  // constants for ion momentum calculation
-	prtrans_const = fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
-	prlong_const = fParamomr->U * fParamomr->CHARGE / fParamomr->ACCEL * (Float_t) ( ECHARGE * NANO / AUP );
-
-	// boundaries for spectra
-	PEZ_MIN = -2;
-	PEZ_MAX = 5;
-	PET_MAX = 2;
-
 	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
 	
-	fPz_r    = MakeH1<TH1I> ("Pz_r", "ion - longitudinal momentum", 500, -mHistPionMax, mHistPionMax, "Anl/momentum");
-	fPxy_r   = MakeH2<TH2I> ("Pxy_r", "ion - transverse momentum",200, -mHistPionMax, mHistPionMax, 200, -mHistPionMax, mHistPionMax, "Anl/momentum");
-	for(j=0;j<3;j++)
-	{
-		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
-		fPz_e[j] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
-		sprintf(chis,"Pzr_e%1d",j+1);  sprintf(chead,"electron %1d - pz vs. pr",j+1);
-		fPzr_e[j] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
-		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
-		fPxy_e[j] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
+	// Momentum sum histograms
+	folder = basefolder + "/mom/sum";
 	
-	}
-	fPz_sum    = MakeH2<TH2I> ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
-	fPzsum    = MakeH1<TH1I> ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00, "Anl/momentum/sum");
-	fPx_Pxsum = MakeH2<TH2I> ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPx_sum = MakeH1<TH1I> ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_Pysum = MakeH2<TH2I> ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_sum = MakeH1<TH1I> ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
-	fPxr_esum = MakeH2<TH2I> ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	hname = "Pz" + ion_short + "_Pzsum";
+	htitle = "Longitudinal momentum " + ion_long + " vs. momentum sum";
+	hytitle = "Pz_" + ion_short;
+	fPz_Pzsum    = MakeH2<TH2I> (hname, htitle, hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "Sum(Pz) [a.u.]", hytitle);
+	
+	fPzsum    = MakeH1<TH1I> ("Pzsum", "Longitudinal momentum sum", hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, folder, "Sum(Pz) [a.u.]");
+	
+	fPx_Pxsum = MakeH2<TH2I> ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/mom/sum");
+	fPx_sum = MakeH1<TH1I> ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl/mom/sum");
+	fPy_Pysum = MakeH2<TH2I> ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/mom/sum");
+	fPy_sum = MakeH1<TH1I> ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl/mom/sum");
+	fPxr_esum = MakeH2<TH2I> ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/mom/sum");
 	fPyr_esum = MakeH2<TH2I> ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum",500,0,250, "Anl/energy");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies",500,0,250, "Anl/energy");

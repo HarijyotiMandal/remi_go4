@@ -16,9 +16,7 @@
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
 
-#include <vector>
 
-#include "TGo4EventProcessor.h"
 
 #include "TRemiAnlProcMomentum.h"
 #include "TRemiPxyz.h"
@@ -26,20 +24,15 @@
 #include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
-#include "TRemiPelectronParameter.h"
-#include "TRemiPionParameter.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiAnlParameter.h"
 
-// Global definitions for the analysis
+#include "TGo4EventProcessor.h"
+#include "TGo4WinCond.h"
 
-// use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
-#define HEX_ION_DETECTOR
+#include "TString.h"
 
-// number of electrons detected
-#define NUM_ELEC 2
-
-// number of ions detected
-#define NUM_ION 1
-
+#include <vector>
 
 class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
 
@@ -58,34 +51,22 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 	private:
 		
-		TH1I             *fSum1;
-		TH1I             *fSum2;
-		TH1I             *fSum3;
-		TH1I             *fCaliSum1;
-		TH1I             *fPz_e[3];
-		TH2I             *fPzr_e[3];
-		TH2I             *fPxy_e[3];
-		TH1I             *fPz_r;
-		TH2I             *fPxy_r;
 		TH2I             *fQ_value;
-		TH2I             *fPz_sum;
-		TH1I             *fPzsum;
-		TH2I             *fPx_Pxsum;
-		TH1I             *fPx_sum;
-		TH2I             *fPy_Pysum;
-		TH1I             *fPy_sum;
-		TH2I             *fPxr_esum;
-		TH2I             *fPyr_esum;
-		TH2I             *fPhi_ToF;
-		TH2I             *fPhie_phir;
-		TH2I             *fRad_alpha;
-		TH1I             *fE_sum;
-		TH1I             *fE_sum_cpsum;
-		TH2I             *fEn_pz;
-		TH2I             *fE_e;
-		TH2I             *fXy_r;
-		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
-		TH1I             *fNewtonI; ///< Number of Newton iterations per event
+		TH2I             *fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
+		TH1I             *fPzsum;	///< Histogram for longitudinal momentum sum
+		TH2I             *fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum
+		TH1I             *fPx_sum;	///< Histogram for x-momentum sum
+		TH2I             *fPy_Pysum;	///< Histogram for y-momentum ion vs. sum
+		TH1I             *fPy_sum;	///< Histogram for y-momentum sum
+		TH2I             *fPxr_Pxesum;	///< Histogram for ion calibration x-direction
+		TH2I             *fPyr_Pyesum;	///< Histogram for ion calibration y-direction
+		TH2I             *fRad_alpha;	///< Histogram for fine tuning of electron cyclotron motion calibration
+		TH1I             *fE_sum;	///< Histogram showing energy sum
+		TH1I             *fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
+		TH2I             *fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
+		TH2I             *fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
+		TH2I             *fXYr_input;	///< Display ion position picture as it comes from Unpack step
+		TH2I             *fXyr_scaled;	///< Histogram showing ion position after scaling and shifting
 	  
 	  // Histograms after energy sum condition
 		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
@@ -95,39 +76,27 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
 		vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
 		
+		// Input objects
 		vector<TRemiXY*>	mPosIon;	///< Positions of the ions
 		vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
 		vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
-		TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiAnlProcDiss	*fDissociation; ///< Object to calculated momentum from dissociation
 		
-		TRemiAnlProcMomentum	*fMomElectron;	///< Object for electron momentum calculation 
-		TRemiAnlProcMomentum	*fMomIon;	///< Object for ion momentum calculation
+		TRemiAnlParameter	*fParaAnl;	///< Global parameter for analysis step
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
 	
-		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
-		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation
 		UserFunction *fFunction;
-		
-		Double_t	mHistPionMax; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
-		Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
-		Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
-		Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
 		
 		bool mUseDissociation;
 	
 		Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
 		Float_t	EP2EV; // physical constants and conversions
-		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
-		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
-		Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
-		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation
-		Float_t	prlong_const; ///< constant for longitudinal ion momentum calculation
 		
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
