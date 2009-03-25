@@ -85,13 +85,17 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I             *fE_e;
 		TH2I             *fXy_r;
 		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
-		TH1I             *fNewtonMomI; ///< Number of Newton iterations per event for momentum calculation
+		TH1I             *fNewtonMomEi; ///< Number of Newton iterations per event for momentum calculation
+		TH1I             *fNewtonMomRi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
 		TH1F			 *fNewtonTo;
 		TH1F			 *fTdiffe1e2;
 		TH1F			 *fTdiffe1r;
 		
-	  // Histograms after energy sum condition
+		// Picture
+		TGo4Picture		 *fnewton; ///< Picture for Newton Iteration calibration
+		
+		// Histograms after energy sum condition
 		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
 		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
@@ -118,9 +122,10 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		bool mUseDissociation;
 	
-		Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
+		Double_t	EMASS, IMASS, ECHARGE, ICHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
 		Float_t	EP2EV; // physical constants and conversions
 		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
+		Float_t	ni_twoam, ni_twomqu, ni_dm, ni_arg, ni_sqrtarg; // constants for Newton method
 		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
 		Float_t	pelong_thelp1, pelong_thelp2, pelong_p; // constants for old longitudinal electron momentum calculation
 		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation

@@ -14,10 +14,10 @@
  */
 Bool_t conpar_example()
 {
-// 	#ifndef __GO4ANAMACRO__
-// 	cout << "Macro can execute only in analysis" << endl;
-// 	return kFALSE;
-// 	#endif
+	#ifndef __GO4ANAMACRO__
+	cout << "Macro can execute only in analysis" << endl;
+	return kFALSE;
+	#endif
 	Double_t x[200], y[200]; // need this definition for PolyConditions
 
 	// Set Window conditions
@@ -40,7 +40,7 @@ Bool_t conpar_example()
 		Parr->scaleU=1.02;
 		Parr->scaleV=1.02;
 		Parr->scaleW=.96;
-		Parr->shiftW=-0.3;
+		Parr->shiftW=1.9;
 		Parr->distancemax=1.;
 		Parr->xo[0]=0;
 		Parr->yo[0]=0;
@@ -76,6 +76,22 @@ Bool_t conpar_example()
 		Parrn->NewtonPoSum=2.71;
 		Parrn->NewtonDelta=1e-5;
 		Parrn->NewtonItNum=20;
+	}
+	
+	TRemiPionParameter* Parrm = GetParameter<TRemiPionParameter> ("Par momrec", "TRemiPionParameter");
+	if (Parrm)
+	{
+		Parrm->to=14800;
+		Parrm->MASS=4;
+		Parrm->NewtonPo=10;
+	}
+	
+	TRemiPelectronParameter* Parre = GetParameter<TRemiPelectronParameter> ("Par momelec", "TRemiPelectronParameter");
+	if (Parre)
+	{
+		Parre->scalePz=1.;
+		Parre->scaleT=1.;
+		Parre->P_Proj=2.71;
 	}
 	
 	return kTRUE;
