@@ -73,6 +73,7 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		Double_t	mMASS;	///< Mass of current particle in SI
 		Double_t	mCHARGE;	///< Charge of current particle in SI
 		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
+		Double_t	mACCEL_DIRECTION;	///< Direction of acceleration
 	
 	ClassDef(TRemiAnlProcMomentum, 1);
 };

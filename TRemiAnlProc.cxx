@@ -273,6 +273,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			{
 				mPosIon[i]->Enable();
 				mPosIon[i]->SetXY(fInput->fiXr[i], fInput->fiYr[i]);
+				mTofIon[i] = fInput->fiTr[i];
 			}
 			else
 				mPosIon[i]->Disable();
@@ -288,6 +289,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		fMomElectron->CalculateMomentum();
 		fMomElectron->FillMomentumHistograms();
 		mMomElec = fMomElectron->GetMomentum();
+		
+		fMomIon->SetInput(mTofIon, mPosIon);
+		fMomIon->CalculateMomentum();
+		fMomIon->FillMomentumHistograms();
+		mMomIon = fMomIon->GetMomentum();
 						 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //             calculate electron momenta                  //

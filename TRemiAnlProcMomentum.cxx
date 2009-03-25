@@ -65,6 +65,7 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
 	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
 	mCHARGE_ABS = TMath::Abs(mCHARGE);
+	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
 
   // constants for Newton algorithm
 	mNewton_dm = fParaMom->DRIFT * static_cast<Float_t> (mMASS / mNANO / mAUP);
@@ -96,7 +97,7 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 		
 		hname = "PlongPtrans_" + mShortName + (i+1);
 		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPlongPtrans[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		fPlongPtrans[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 		
 		hname = "NewtonI_" + mShortName + (i+1);
 		htitle = "Newton iterations to get " + mLongName + " " + (i+1) + " longitudinal momentum";
@@ -176,35 +177,36 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 			n_pz = fParaMom->NewtonPo; // set momentum to start value;
 			n_arg = n_pz*n_pz + mNewton_twomq;
 			n_sqrtarg = sqrt(n_arg);
-			n_tof = n_tof_input - mNewton_dm / n_sqrtarg - mNewton_twoam / ( n_pz + n_sqrtarg ); // value of the function tof at initial pz
+			n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
 			n_i = 0;
 			while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 			{
-				n_dtof = mNewton_dm * n_pz / pow(n_arg, 1.5) + mNewton_twoam / (n_arg + n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+				n_dtof = - mNewton_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * mNewton_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
 				n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
 				n_i++;
 				n_arg = n_pz*n_pz + mNewton_twomq;
 				n_sqrtarg = sqrt(n_arg);
-				n_tof = n_tof_input - mNewton_dm / n_sqrtarg - mNewton_twoam / ( n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+				n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
 			}
 			fNewtonI[i]->Fill(n_i); // iterations spectrum
 
 		// Transverse momentum in au
 				
-			mPos[i]->SetXY (mPos[i]->X() - fParaMom->shiftX, mPos[i]->Y() - fParaMom->shiftX);
+			mPos[i]->SetXY (mPos[i]->X() - fParaMom->shiftX, mPos[i]->Y() - fParaMom->shiftY);
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
-				
+				pr = mPos[i]->R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
+				phi = mPos[i]->Phi(); // phi is in degrees
 			}
 			else // full calculation using magnetic field
 			{	
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
 				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
-				alpha = fmod(alpha, TMath::TwoPi());
+				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
 				pr = mPtrans_const * b_field * mPos[i]->R() / ( fabs(sin(0.5*alpha)) );
-				phi = fmod(mPos[i]->Phi() + TMath::Sign( alpha / 2, fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), TMath::TwoPi()); // calculation of phi. The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				phi = fmod(mPos[i]->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 			}
 			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
 			

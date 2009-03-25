@@ -105,10 +105,14 @@ void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 }
 
 /**
- * \brief Sets the vector values from zylindric coordinate input
+ * \brief Sets the vector values from cylindric coordinate input
+ * \param rhovalue radial component in xy plane
+ * \param phivalue azimuthal angle in degrees!
+ * \param zvalue Z component
  */
 void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalue)
 {
+	phivalue *= TMath::DegToRad();
 	mData[0] = TMath::Cos(phivalue) * rhovalue;
 	mData[1] = TMath::Sin(phivalue) * rhovalue;
 	mData[2] = zvalue;
@@ -117,6 +121,7 @@ void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalu
 
 /**
  * \brief Rotate around x axis
+ * \param angle in degrees!
  */
 void TRemiPxyz::RotateX(Double_t angle)
 {
@@ -129,6 +134,7 @@ void TRemiPxyz::RotateX(Double_t angle)
 
 /**
  * \brief Rotate around y axis
+ * \param angle in degrees!
  */
 void TRemiPxyz::RotateY(Double_t angle)
 {
@@ -141,6 +147,7 @@ void TRemiPxyz::RotateY(Double_t angle)
 
 /**
  * \brief Rotate around z axis
+ * \param angle in degrees!
  */
 void TRemiPxyz::RotateZ(Double_t angle)
 {
@@ -153,6 +160,7 @@ void TRemiPxyz::RotateZ(Double_t angle)
 
 /**
  * \brief Returns azimuthal angle
+ * \return Phi in degrees ranging from 0 to 360
  */
 Double_t TRemiPxyz::Phi () const
 { 
@@ -161,8 +169,7 @@ Double_t TRemiPxyz::Phi () const
 
 /**
  * \brief Returns azimuthal angle for a system symmetric to the xz and yz plane
- * 
- * Angle ranges from 0 to 90 deg
+ * \return Angle ranges from 0 to 90 deg
  */
 Double_t TRemiPxyz::PhiSym() const
 {
@@ -171,6 +178,7 @@ Double_t TRemiPxyz::PhiSym() const
 
 /**
  * \brief Returns polar angle
+ * \return Theta in degrees ranging from 0 to 180
  */
 Double_t TRemiPxyz::Theta () const
 { 
@@ -179,8 +187,7 @@ Double_t TRemiPxyz::Theta () const
 
 /**
  * \brief Returns polar angle over the hole surface
- * 
- * Angle ranges from 0 to 360 deg
+ * \return Angle ranges from 0 to 360 deg
  */
 Double_t TRemiPxyz::Theta2Pi () const
 { 
@@ -189,8 +196,7 @@ Double_t TRemiPxyz::Theta2Pi () const
 
 /**
  * \brief Returns polar angle when assuming system to be symmetric with respect to the xy-plane
- * 
- * Angle ranges from 0 to 90 deg
+ * \return Angle ranges from 0 to 90 deg
  */
 Double_t TRemiPxyz::ThetaSym () const
 { 

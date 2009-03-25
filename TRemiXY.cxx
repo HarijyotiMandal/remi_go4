@@ -54,6 +54,7 @@ Double_t TRemiXY::Y () const
 
 /**
  * \brief Rotate in XY plane
+ * \param angle in degrees!
  */
 void TRemiXY::Rotate(Double_t angle)
 {
@@ -90,6 +91,7 @@ void TRemiXY::SetXY (Double_t xvalue, Double_t yvalue)
 
 /**
  * \brief Returns azimuthal angle
+ * \return Phi in degrees
  */
 Double_t TRemiXY::Phi () const
 { 
