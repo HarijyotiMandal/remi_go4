@@ -16,11 +16,11 @@
 #ifndef TRemiANLEVENT_H
 #define TRemiANLEVENT_H
 
-#include "TGo4EventElement.h"
-#include "TGo4FileSource.h"
-
 #include "TRemiAnlProc.h"
 #include "TRemiEventElement.h"
+
+class TRemiAnlProc; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
+
 
 /**
  * \brief Defines the event produced by the Analysis step
@@ -35,15 +35,14 @@ class TRemiAnlEvent : public TRemiEventElement
 		Int_t Fill();
 		void  Clear(Option_t *t="");  
 	
-		Bool_t fiFlage[3];
-		Float_t fiPxe[3];
-		Float_t fiPye[3];
-		Float_t fiPze[3];
-		Float_t fiEne[3];
-		Bool_t fiFlagr;
-		Float_t fiPxr;
-		Float_t fiPyr;
-		Float_t fiPzr;
+		Bool_t fiFlage[10];
+		Float_t fiPxe[10];
+		Float_t fiPye[10];
+		Float_t fiPze[10];
+		Bool_t fiFlagr[10];
+		Float_t fiPxr[10];
+		Float_t fiPyr[10];
+		Float_t fiPzr[10];
 	
 	private:
 		// this object is streamed. Therefore pointers must be excluded!

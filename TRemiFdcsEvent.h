@@ -19,6 +19,8 @@
 #include "TRemiEventElement.h"
 #include "TRemiFdcsProc.h"
 
+class TRemiFdcsProc; // This declaration is unavoidable because of a loop inclusion between TRemiFdcsProc and TRemiFdcsEvent
+
 /**
  * \brief Defines the event produced by the Fdcs step
  */

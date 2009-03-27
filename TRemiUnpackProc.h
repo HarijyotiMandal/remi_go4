@@ -34,6 +34,8 @@
 #include "TRemiTacParameter.h"
 #include "TRemiExtracted.h"
 
+class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
+
 
 /**
  * \brief Main object for the Unpack step

@@ -15,10 +15,12 @@
 //----------------------------------------------------------------
 #ifndef TRemiEVENT_H
 #define TRemiEVENT_H
-#include "TRemiEventElement.h"
 
-class TRemiUnpackProc;
-class TGo4FileSource;
+#include "TRemiEventElement.h"
+#include "TRemiUnpackProc.h"
+
+class TRemiUnpackProc; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
+
 
 /**
  * \brief Defines the Event produced by the Unpack step

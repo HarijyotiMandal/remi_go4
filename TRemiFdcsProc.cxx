@@ -267,8 +267,8 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		}
 		
 		// ion
-		Pr->SetXYZ(fInput->fiPxr, fInput->fiPyr, fInput->fiPzr);
-		Pr->SetEnabled(fInput->fiFlagr);
+		Pr->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
+		Pr->SetEnabled(fInput->fiFlagr[0]);
 		
 		
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//

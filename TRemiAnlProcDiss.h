@@ -12,18 +12,19 @@
 #ifndef TE2EANLDISS_H
 #define TE2EANLDISS_H
 
-#include <vector>
+#include "TRemiIncludeFunctions.h"
+#include "TRemiPxyz.h"
+#include "TRemiMomentumParameter.h"
+#include "TRemiDissociationParameter.h"
+#include "TRemiAnlParameter.h"
+
+#include "ConfigFile.h"
 
 #include "TString.h"
 #include "TH1.h"
 #include "TH2.h"
 
-#include "TRemiIncludeFunctions.h"
-#include "TRemiPxyz.h"
-#include "TRemiPionParameter.h"
-#include "TRemiPelectronParameter.h"
-
-#include "ConfigFile.h"
+#include <vector>
 
 /**
  * \brief Handles momentum of dissociated molecules
@@ -33,14 +34,16 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 {
 	public:
 		TRemiAnlProcDiss();
-		TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd = "");
+		TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd = "");
 	
 		~TRemiAnlProcDiss();
 		
 		void AnalyseDissociation(TRemiPxyz *Pr, vector<TRemiPxyz*> Pe);
 		
 	protected:
-		TRemiPionParameter	*fParaMomIon; ///< Ion momentum parameter object;
+		TRemiMomentumParameter*	fParaMomIon; 	///< Ion momentum parameter object;
+		TRemiDissociationParameter*	fParaDiss;	///< Parameter object for dissociation
+		TRemiAnlParameter*	fParaAnl;	///< Global parameter object for analysis step
 		
 		TH1*	fPz_i; ///< longitudinal momentum
 		TH2*	fPxy_i; ///< transversal momentum

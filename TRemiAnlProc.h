@@ -16,8 +16,6 @@
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
 
-
-
 #include "TRemiAnlProcMomentum.h"
 #include "TRemiPxyz.h"
 #include "TRemiAnlProcDiss.h"
@@ -26,6 +24,7 @@
 #include "TRemiUnpackEvent.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiAnlParameter.h"
+#include "TRemiMomentumParameter.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
@@ -51,30 +50,31 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 	private:
 		
-		TH2I             *fQ_value;
-		TH2I             *fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
-		TH1I             *fPzsum;	///< Histogram for longitudinal momentum sum
-		TH2I             *fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum
-		TH1I             *fPx_sum;	///< Histogram for x-momentum sum
-		TH2I             *fPy_Pysum;	///< Histogram for y-momentum ion vs. sum
-		TH1I             *fPy_sum;	///< Histogram for y-momentum sum
-		TH2I             *fPxr_Pxesum;	///< Histogram for ion calibration x-direction
-		TH2I             *fPyr_Pyesum;	///< Histogram for ion calibration y-direction
-		TH2I             *fRad_alpha;	///< Histogram for fine tuning of electron cyclotron motion calibration
-		TH1I             *fE_sum;	///< Histogram showing energy sum
-		TH1I             *fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
-		TH2I             *fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
-		TH2I             *fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
-		TH2I             *fXYr_input;	///< Display ion position picture as it comes from Unpack step
-		TH2I             *fXyr_scaled;	///< Histogram showing ion position after scaling and shifting
+		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
+		TH1I*	fPz_sum;	///< Histogram for longitudinal momentum sum
+		TH2I*	fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum
+		TH1I*	fPx_sum;	///< Histogram for x-momentum sum
+		TH2I*	fPy_Pysum;	///< Histogram for y-momentum ion vs. sum
+		TH1I*	fPy_sum;	///< Histogram for y-momentum sum
+		TH2I*	fPxr_Pxesum;	///< Histogram for ion calibration x-direction
+		TH2I*	fPyr_Pyesum;	///< Histogram for ion calibration y-direction
+		TH1I*	fE_sum;	///< Histogram showing energy sum
+		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
+		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
+		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
+		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
+		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 	  
 	  // Histograms after energy sum condition
-		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
-		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
+		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
+		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
 		// Momentum objects
 		vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
 		vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		
+		TRemiPxyz*	mMomSum; ///< Total momentum sum
+		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
 		
 		// Input objects
 		vector<TRemiXY*>	mPosIon;	///< Positions of the ions
@@ -82,9 +82,14 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
-		TRemiAnlProcDiss	*fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiAnlProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
+		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		
-		TRemiAnlParameter	*fParaAnl;	///< Global parameter for analysis step
+		TRemiAnlProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
+		
+		TRemiAnlParameter*	fParaAnl;	///< Global parameter for analysis step
+		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
+		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
@@ -95,11 +100,10 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		bool mUseDissociation;
 	
-		Double_t	EMASS, ECHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
-		Float_t	EP2EV; // physical constants and conversions
-		
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
+		
+		Double_t mHistPsumMax; ///< Maximum momentum value in transverse sum plots
 		
 
 	ClassDef(TRemiAnlProc,1);

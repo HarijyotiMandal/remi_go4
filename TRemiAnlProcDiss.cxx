@@ -10,31 +10,45 @@ TRemiAnlProcDiss::TRemiAnlProcDiss()
 /**
  * \brief This constructor is used
  * \param AnlConf ConfigFile object from TRemiAnlProc
- * \param ParaMomIon Ion momentum parameter object
+ * \param NameAdd Name addition that is added to histogram and folder names
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd)
+TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 {
 	mNameAdd = NameAdd;
-	TString folder = "Anl/Diss" + mNameAdd, hname, htitle;
-	
-	fParaMomIon = ParaMomIon;
+	TString basefolder= "Anl", folder, hname, htitle, paraname;
 	
 	//----------------//
 	// Read constants //
 	//----------------//
 	mNumElec = AnlConf->read("num_electrons", 2);
 	
-	Double_t hist_pion_max = AnlConf->read ("anl_hist_pion_max", 5.);
-	Int_t hist_pion_bins = AnlConf->read ("anl_hist_pion_bins", 100);
+	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
+	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
 	
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
 	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
 	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	
+	TString ion_short = AnlConf->read<TString> ("anl_ions_shortname", "I");
+	
+	TString parname_global = AnlConf->read<std::string>("anl_parname_global");
 
+	//-----------------//
+	// Make Parameters //
+	//-----------------//
+	paraname = "Par " + ion_short + " momentum";
+	fParaMomIon = MakeParameter<TRemiMomentumParameter> (paraname, basefolder); // Ion momentum object should already exist. In this case it is taken from the Analysis thread
+	
+	paraname = "Par " + ion_short + " dissocation";
+	fParaDiss = MakeParameter<TRemiDissociationParameter> (paraname, basefolder);
+	
+	fParaAnl = MakeParameter<TRemiAnlParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread
 	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+	folder = basefolder + "/Diss" + mNameAdd;
+			
 	hname = "Pz_I" + mNameAdd;
 	htitle = "Longituginal Ion momentum in molecular frame " + mNameAdd;
 	fPz_i = MakeH1<TH1I> (hname, htitle, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, folder);
@@ -46,10 +60,10 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *Para
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, hist_pion_max, folder, "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
 	// Initialise Projectile vector
-	Po = TRemiPxyz (0, 0, ParaMomElec->P_Proj, kTRUE);
+	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
 	
 	// Initialise constants
-	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaMomIon->MOL_MASS);
+	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);
 }
 
 

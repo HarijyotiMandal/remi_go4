@@ -32,7 +32,7 @@ TRemiDissociationParameter::~TRemiDissociationParameter()
  */
 void TRemiDissociationParameter::Init()
 {
-	MOL_MASS = 0;
+	MOL_MASS = 2;
 }
 
 /**

@@ -31,8 +31,7 @@ class TRemiAnlParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t) const;
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
-	protected:
-		
+		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile (in z-direction)
 	
 	ClassDef(TRemiAnlParameter, 1);
 };

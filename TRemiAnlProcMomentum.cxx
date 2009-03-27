@@ -40,6 +40,13 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = AnlConf->read(fieldname.Data(), 21);
+	
+	fieldname = basename + "hist_alpha_min";
+	Double_t hist_alpha_min = AnlConf->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_alpha_max";
+	Double_t hist_alpha_max = AnlConf->read (fieldname.Data(), 1.);
+	fieldname = basename + "hist_alpha_bins";
+	Int_t hist_alpha_bins = AnlConf->read (fieldname.Data(), 100);
 
 	
 	//-----------------//
@@ -83,6 +90,7 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	fPlongPtrans = vector<TH2I*> (mNumHits);
 	fPxy = vector <TH2I*> (mNumHits);
 	fNewtonI = vector <TH1I*> (mNumHits);
+	fRad_alpha = vector <TH2I*> (mNumHits);
 	for (i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/mom/" + mShortName + (i+1);
@@ -99,9 +107,17 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
 		fPlongPtrans[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 		
+		hname = "Rad_alpha_" + mShortName + (i+1);
+		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
+		hxtitle = "Tof_" + mShortName + (i+1) + " / T_c = alpha / (2 Pi)";
+		hytitle = "Rad_" + mShortName + (i+1) + " [mm]";
+		fRad_alpha[i] = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, 250, 0, 50, folder, hxtitle, hytitle);
+	
 		hname = "NewtonI_" + mShortName + (i+1);
 		htitle = "Newton iterations to get " + mLongName + " " + (i+1) + " longitudinal momentum";
 		fNewtonI[i] = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins, folder);
+		
+
 	}
 
 	//-----------------------//
@@ -203,10 +219,12 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
 				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
+				fRad_alpha[i]->Fill(alpha/TMath::TwoPi(), mPos[i]->R());
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
 				pr = mPtrans_const * b_field * mPos[i]->R() / ( fabs(sin(0.5*alpha)) );
 				phi = fmod(mPos[i]->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				
 			}
 			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
 			
@@ -234,6 +252,7 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 			fPlongPtrans[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
 			fPxy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
 		}
+// 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
 	}
 }
 

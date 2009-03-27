@@ -51,6 +51,8 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
 		
 		vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
+		vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+
 		
 		Int_t	mNumHits;	///< Number of hits to consider
 		
