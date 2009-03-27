@@ -16,9 +16,10 @@
 #ifndef TRemiANALYSIS_H
 #define TRemiANALYSIS_H
 
-#include "TGo4Analysis.h"
-#include "UserFunction.h"
 #include "TRemiHistExport.h"
+#include "TRemiIncludeFunctions.h"
+
+#include "TGo4Analysis.h"
 
 
 class TFile;
@@ -32,7 +33,7 @@ class TRemiFdcsEvent;
  * \brief Main analysis class
  */
 
-class TRemiAnalysis : public TGo4Analysis
+class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 {
 	public:   
 		TRemiAnalysis();
@@ -50,7 +51,6 @@ class TRemiAnalysis : public TGo4Analysis
 		TH1D               *fSize;
 		Int_t               fEvents;
 		Int_t               fLastEvent;
-		UserFunction	 *fFunction;
 		TRemiHistExport     *fExport;
 	
 	ClassDef(TRemiAnalysis,1);

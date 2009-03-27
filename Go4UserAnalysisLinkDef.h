@@ -49,15 +49,12 @@
 #pragma link C++ class TRemiReconstructParameter+;
 #pragma link C++ class TRemiWaSParameter+;
 #pragma link C++ class TRemiTacParameter+;
-#pragma link C++ class TRemiPelectronParameter+;
-#pragma link C++ class TRemiPionParameter+;
 #pragma link C++ class TRemiFdcsParameter+;
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class TRemiAnlParameter+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
-#pragma link C++ class UserFunction+;
 
 #endif
 

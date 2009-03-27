@@ -31,9 +31,6 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	cout << "**** TRemiAnlProc: Create" << endl;
 	
-		// Creation of pointer to UserFunctions
-	fFunction = new UserFunction();
-	
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//

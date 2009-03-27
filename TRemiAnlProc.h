@@ -20,7 +20,6 @@
 #include "TRemiPxyz.h"
 #include "TRemiAnlProcDiss.h"
 #include "TRemiIncludeFunctions.h"
-#include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiAnlParameter.h"
@@ -96,9 +95,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
 	
-		UserFunction *fFunction;
-		
-		bool mUseDissociation;
+		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
 	
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse

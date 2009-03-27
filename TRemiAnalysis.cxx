@@ -35,8 +35,6 @@
 #include "TRemiAnlEvent.h"
 #include "TRemiFdcsEvent.h"
 
-#include "UserFunction.h"
-
 //#include "THStack.h"
 
 //***********************************************************
@@ -65,9 +63,6 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
-	
-	// Build user function object
-	fFunction = new UserFunction();
 	
 	// the step definitions can be changed in the GUI
 	// first step definitions:
@@ -183,7 +178,7 @@ Int_t TRemiAnalysis::UserPreLoop()
 	
 	
 	// create histogram for UserEventFunc
-	fSize = fFunction->MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
+	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
 	
 	return 0;
 }
@@ -320,17 +315,24 @@ Int_t TRemiAnalysis::UserEventFunc()
 			s_filhe* fileheader=fMbsEvent->GetMbsSourceHeader();
 			if(fileheader)
 			{
-				string filename;
-				cout <<"\nInput file is: "<< fileheader->filhe_file << endl;
-				filename = "par/"+fFunction->Stripper((string)fileheader->filhe_file);
-				cout << "Looking for makro " << filename  << endl;
-		
-				if(fFunction->CheckMakro(filename))
+				TString filename = (TString)fileheader->filhe_file;
+				cout <<"\nInput file is: "<< filename << endl;
+				Int_t a=-1,b;
+				do
 				{
-					cout << "outname\t\t" << filename << endl;
-					cout << "Makro " << filename << "found" << endl;
-					filename=".x "+filename;
-					const char *command=filename.c_str();
+					b = a; // b gets last value of a
+					a = filename.Index(".", b + 1); // start searching for next dot starting from last occurence
+				}
+				while (a != -1);
+				filename.Resize(b); // truncate filename up to the last dot
+				filename += ".C";
+				cout << "Looking for makro " << filename  << endl;
+				ifstream fFile(filename);
+				if(fFile) 
+				{
+					fFile.close();
+					cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
+					TString command = ".x " + filename;
 					gROOT->ProcessLine(command);
 				}
 			}
