@@ -154,39 +154,6 @@ void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xti
 }
 
 /**
- * \brief Rotates a 2-dim vector by angle
- * \todo Can be removed here once it is unused
- * \deprecated The in-built rotations of the TRemiXY and TRemiPxyz classes should be used
- */
-void TRemiIncludeFunctions::RotateXY(Float_t fXc, Float_t fYc, Float_t angle,Float_t& x, Float_t& y)
-{
-	Float_t fAngle= (Float_t)angle * 3.1415926/180.0;
-	Float_t temp=x;
-	x=cos(fAngle)*(temp-fXc) - sin(fAngle)*(y-fYc) + fXc;
-	y=sin(fAngle)*(temp-fXc) + cos(fAngle)*(y-fYc) + fYc;
-}
-	
-/**
- * \brief Gives the azimuthal angle of a 2-dim vector
- * 
- * Angle will be in radians and in the range between 0 and 2 Pi
- * \todo On the long run this function should be removed here
- * \deprecated The in-built angles of the TRemiXY and TRemiPxyz classes should be used
- */
-float TRemiIncludeFunctions::AzimuthalAngle(Float_t x, Float_t y, Float_t xc, Float_t yc)
-{
-	Float_t fX=x-xc;
-	Float_t fY=y-yc;
-	Float_t fAngle;
-	if(fX == 0) fX=0.001;
-	if(fY == 0) fY=0.001;
-	fAngle = atan(fY/fX);
-	if (fX < 0) fAngle=fAngle+3.1414927;
-	if(fAngle < 0) return fAngle+2*3.1415927;
-	else return fAngle;
-}
-	
-/**
  * \brief Creates a full name from a object name and a folder
  */
 TString TRemiIncludeFunctions::MakeName(TString name, TString folder)

@@ -9,7 +9,6 @@
  * 
  * All angles necessary for FDCS are calculated at initialisation of object
  * \todo implement Rotate-function for arbitrary rotation axis ?
- * \todo implement SetRhoPhiZ()
  * \todo implement SetPhiThetaR()
  */
 class TRemiPxyz : public TRemiPoint<Double_t, 3>
