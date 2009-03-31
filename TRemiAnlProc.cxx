@@ -190,6 +190,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	htitle = ion_long + " - longitudinal momentum with energy sum condition";
 	fPz_con_es = MakeH1<TH1I> (hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
 	
+	// Histogram for jet velocity
+	folder = basefolder + "/check";
+	fJetVelocity = MakeH2<TH2I> ("JetVelocity", "Determine jet velocity if more than one type of ion available", 1000, 0, 5000, 250, 0, 50, folder, "Xi = 2 |sin(omega*t/2)| / omega [ns]", "Rad_r [mm]");
+	
+
 	
 	cout << "**** TRemiAnlProc: Created histograms" << endl;
 
@@ -306,6 +311,18 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		fMomIon->FillMomentumHistograms();
 		mMomIon = fMomIon->GetMomentum();
 						 
+		//------------------//
+		// other histograms //
+		//------------------//
+		
+		// obtaining jet velocity
+		if (fParaMomIon->MagneticField==0)
+			fJetVelocity->Fill(mTofIon[0], mPosIon[i]->R());
+		else
+		{
+			Float_t omega = 1.602176487e-19/9.10938215e-31 * fParaMomIon->CHARGE / fParaMomIon->MASS * fParaMomIon->MagneticField * 1e-4;
+			fJetVelocity->Fill(2*TMath::Abs(TMath::Sin(omega*mTofIon[0]*1e-9/2))/omega/1e-9, mPosIon[0]->R());
+		}
 
 		//----------------------------------------//
 		// spectra with valid triple coincidences //

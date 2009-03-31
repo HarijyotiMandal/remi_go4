@@ -139,11 +139,11 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			fXY[i]->Fill(mPos[i]->X(), mPos[i]->Y());
 			fX[i]->Fill(mPos[i]->X());
 			fY[i]->Fill(mPos[i]->Y());
+			fX_Tof[i]->Fill(mTof[i], mPos[i]->X());
+			fY_Tof[i]->Fill(mTof[i], mPos[i]->Y());
 			if (mFlagTof[i]) // If time-of-flight condition is fulfilled
 			{
 				fXY_ct[i]->Fill(mPos[i]->X(), mPos[i]->Y());
-				fX_Tof[i]->Fill(mTof[i], mPos[i]->X());
-				fY_Tof[i]->Fill(mTof[i], mPos[i]->Y());
 			}
 		}
 	}

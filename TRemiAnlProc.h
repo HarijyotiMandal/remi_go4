@@ -64,6 +64,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 	  
+		TH2I*	fJetVelocity;	///< Histogram to determine jet velocity if more than one ion species available
+
 	  // Histograms after energy sum condition
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
 		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition

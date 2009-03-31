@@ -1,21 +1,22 @@
 #ifndef SDELAYHEX_H
 #define SDELAYHEX_H
 
-#include <vector.h>
-
-#include "ConfigFile.h"
-
-#include "TString.h"
-#include "TH1I.h"
-
-#include "TGo4WinCond.h"
-
 #include "TRemiUnpackProcPos.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiReconstructParameter.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcReconstruct.h"
 #include "TRemiXY.h"
+
+#include "ConfigFile.h"
+
+#include "TGo4WinCond.h"
+#include "TGo4Picture.h"
+
+#include "TString.h"
+#include "TH1I.h"
+
+#include <vector.h>
 
 /**
  * \brief Extended class to get event information from a single 3-wire hexagonal delayline detector
@@ -67,6 +68,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<Double_t> mU;	///< U coordinate values
 		vector<Double_t> mV;	///< V coordinate values
 		vector<Double_t> mW;	///< W coordinate values
+		
+		TGo4Picture*	fPicOverlap;	///< Picture for HexAnode layer overlap check
+		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 	
 		vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
 		vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire

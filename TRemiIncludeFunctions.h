@@ -1,20 +1,20 @@
 #ifndef __IncludeFunction__
 #define __IncludeFunction__
 
-#include "Riostream.h"
-#include "TString.h"
-#include "TMath.h"
-#include "TH1.h"
-#include "TH2.h"
 
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
 #include "TGo4WinCond.h"
-#include "TGo4Parameter.h"
+#include "TGo4Parameter.h
+#icnlude "TGo4Picture.h"
 
 #include "TGo4Analysis.h"
 
-
+#include "TH1.h"
+#include "TH2.h"
+#include "TString.h"
+#include "TMath.h"
+#include "Riostream.h"
 
 //using namespace std;
 
@@ -41,6 +41,8 @@ class TRemiIncludeFunctions
 		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder = "");
 	
 		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
+		
+		TGo4Picture* MakePicture(TString name, TString title, Int_t numY=1, Int_t numX=1);
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins

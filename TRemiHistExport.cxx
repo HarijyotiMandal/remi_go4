@@ -59,21 +59,21 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
 	if (hist->GetDimension()==1)
 	{
-		file_out << "# BinCenter" << separator << "Content" << separator << "BinWidth" << separator << "Error\n";
+		file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error\n";
 		for (i=1; i<=hist->GetNbinsX(); i++)
-			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i) << separator << hist->GetBinWidth(i) << separator << hist->GetBinError(i) << endl;
+			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i) << separator << hist->GetBinWidth(i)/2 << separator << hist->GetBinError(i) << endl;
 		if (i>1)
 			success=kTRUE;
 	}
 	else if (hist->GetDimension()==2)
 	{
-		file_out << "# xBinCenter" << separator << "xBinWidth" << separator << "yBinCenter" << separator << "yBinWidth" << separator << "Content" << separator << "Error" << endl;
+		file_out << "# xBinCenter" << separator << "yBinCenter" << separator << "Content" << separator << "xBinHalfWidth" << separator << "yBinHalfWidth" << separator << "Error" << endl;
 		for (i=1; i <= hist->GetNbinsX(); i++)
 		{
 			xcenter = hist->GetXaxis()->GetBinCenter(i);
-			xwidth = hist->GetXaxis()->GetBinWidth(i);
+			xwidth = hist->GetXaxis()->GetBinWidth(i)/2;
 			for (j=1; j <= hist->GetNbinsY(); j++)
-				file_out << xcenter << separator << xwidth << separator << hist->GetYaxis()->GetBinCenter(j) << separator << hist->GetYaxis()->GetBinWidth(j) << separator << hist->GetBinContent(i,j) << separator << hist->GetBinError(i,j) << endl;
+				file_out << xcenter << separator << hist->GetYaxis()->GetBinCenter(j) << separator << hist->GetBinContent(i,j) << separator << xwidth << separator << hist->GetYaxis()->GetBinWidth(j)/2 << separator << hist->GetBinError(i,j) << endl;
 			if (j>1)
 				file_out << endl; // produce a blank line after each set of Ybins for a certain Xbin
 		}

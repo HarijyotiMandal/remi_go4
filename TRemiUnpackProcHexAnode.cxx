@@ -286,7 +286,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		}
 	}
 	
-	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -309,6 +308,11 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	ctitle = "Time sum condition " + mWlabel + " wire";
 	hname = "Tsum_" + mWlabel + "1";
 	fconTsum_w = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	
+	//-----------------//
+	// Create pictures //
+	//-----------------//
+	
 	
 	//-----------------------------//
 	// Initialise hole environment //
