@@ -40,6 +40,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void SwapEvents (Int_t hit1, Int_t hit2);
 		void SwapNumbers (Int_t &one, Int_t &two);
 		
+		void FindBestScalefactors(Int_t hit);
+		
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
 		TString mWlabel; /**< label for W layer in internal names */
@@ -104,6 +106,14 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W wire
 		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
+		
+		// Hex anode scale factor optimisation
+		Bool_t	mUseScalef;	///< Use scale factor optimisation?
+		Float_t	mScalefMin;	///< Minimum value to look for best scale factors
+		Float_t	mScalefMax;	///< Maxmimum value to look for best scale factors
+		Float_t	mScalefStepsize;	///< Stepsize when looking for best scale factors
+		Float_t	mScalefMinerror;	///< Minimal error achieved with scale factors
+		TH2I*	fScalefactors;	///< Histograms showing optimal scale factors for each event
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire

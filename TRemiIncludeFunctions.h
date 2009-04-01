@@ -5,14 +5,15 @@
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
 #include "TGo4WinCond.h"
-#include "TGo4Parameter.h
-#icnlude "TGo4Picture.h"
+#include "TGo4Parameter.h"
+#include "TGo4Picture.h"
 
 #include "TGo4Analysis.h"
 
 #include "TH1.h"
 #include "TH2.h"
 #include "TString.h"
+#include "TObject.h"
 #include "TMath.h"
 #include "Riostream.h"
 
@@ -42,7 +43,11 @@ class TRemiIncludeFunctions
 	
 		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
 		
-		TGo4Picture* MakePicture(TString name, TString title, Int_t numY=1, Int_t numX=1);
+		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
+		
+		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		
+		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins
@@ -261,6 +266,7 @@ class TRemiIncludeFunctions
 		TString MakeName(TString name, TString folder = "");
 
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		void AddCondition (TGo4Condition* cond, TString folder);
 		
 	};
 	

@@ -14,7 +14,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
  */
 TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -65,6 +65,21 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = UnpackConf->read (fieldname.Data(), false);
+	
+	fieldname = basename + "use_scalef";
+	mUseScalef = UnpackConf->read (fieldname.Data(), false);
+	
+	if (mUseScalef)
+	{
+		fieldname = basename + "scalef_min";
+		mScalefMin = UnpackConf->read (fieldname.Data(), .9);
+		fieldname = basename + "scalef_max";
+		mScalefMax = UnpackConf->read (fieldname.Data(), 1.1);
+		fieldname = basename + "scalef_stepsize";
+		mScalefStepsize = UnpackConf->read (fieldname.Data(), .1);
+		fieldname = basename + "scalef_minerror";
+		mScalefMinerror = UnpackConf->read (fieldname.Data(), 1.);
+	}
 
 	
 	//-----------------//
@@ -257,6 +272,16 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	htitle = hytitle + " vs. " + hxtitle;
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
 	
+	if (mUseScalef)
+	{
+		hname = "Scalef_" + mShortName;
+		htitle = "Find best hex anode scalefactors for " + mLongName + ", " + mUlabel + " factor set to 1";
+		hxtitle = mVlabel + " scale factor";
+		hytitle = mWlabel + " scale factor";
+		Int_t bins = static_cast<Int_t> ( (mScalefMax - mScalefMin) / mScalefStepsize );
+		fScalefactors = MakeH2<TH2I> (hname, htitle, bins, mScalefMin, mScalefMax, bins, mScalefMin, mScalefMax, folder, hxtitle, hytitle);
+	}
+	
 	// Histograms to check for lost events
 	if (mNumHits>1)
 	{
@@ -312,7 +337,26 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-----------------//
 	// Create pictures //
 	//-----------------//
+	folder = basefolder;
 	
+	// picture for layer overlay check
+	pname = "Overlap_" + mShortName;
+	ptitle = "Check overlap of hex-anode layers for " + mLongName;
+	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
+	AddHistToPicture(fYuv_yuw, fPicOverlap, 0, 1);
+	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 2);
+	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 0);
+	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 1);
+	AddHistToPicture(fXuw_xvw, fPicOverlap, 1, 2);
+	
+	// picture with Time Sums
+	pname = "TimeSums_" + mShortName;
+	ptitle = "Time sum conditions for " + mLongName;
+	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 3);
+	AddCondToPicture(fconTsum_u, fPicOverlap, 0, 0);
+	AddCondToPicture(fconTsum_v, fPicOverlap, 0, 1);
+	AddCondToPicture(fconTsum_w, fPicOverlap, 0, 2);
 	
 	//-----------------------------//
 	// Initialise hole environment //
@@ -499,6 +543,10 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			fYuw_yvw->Fill (mXY_uw->Y() - mXY_vw->Y(), mXY_vw->Y());
 			fXuw_xvw->Fill (mXY_uw->X() - mXY_vw->X(), mXY_vw->X());
 		}
+		
+		// Run scale factor optimisation if requested
+		if ( (mUseScalef) && (mFlag_Tsum_u[i]) && (mFlag_Tsum_v[i]) && (mFlag_Tsum_w[i]) )
+			FindBestScalefactors (i);
 					
 		if (mIsHole)
 			mPos[i] = fHole->GetXYwithHole(mXY_uv, mXY_uw, mXY_vw, i);
@@ -688,6 +736,31 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	}
 	
 	
+}
+
+/**
+ * \brief Produces histogram to see distribution of best scale factors
+ * 
+ * This bases on the section "How to obtain scalefactors" on page 7 of Achim Czasch documentation for hexanodes
+ */
+void TRemiUnpackProcHexAnode::FindBestScalefactors(Int_t hit)
+{
+	Float_t this_u, this_v, this_w, scale_v, scale_w, best_scale_v=0, best_scale_w=0, error, minerror = mScalefMinerror;
+	this_u = mU[hit]/fParaPos->scaleU; // un-apply current scale factor for u
+	for (scale_v = mScalefMin; scale_v < mScalefMax; scale_v += mScalefStepsize)
+		for (scale_w = mScalefMin; scale_w < mScalefMax; scale_w += mScalefStepsize)
+		{
+			this_v = mV[hit] / fParaPos->scaleV * scale_v;
+			this_w = mW[hit] / fParaPos->scaleW * scale_w;
+			error = TMath::Abs(this_v - this_u - this_w);
+			if (error < minerror)
+			{
+				minerror = error;
+				best_scale_v = scale_v;
+				best_scale_w = scale_w;
+			}
+		}
+	fScalefactors->Fill(best_scale_v, best_scale_w);
 }
 
 /**
