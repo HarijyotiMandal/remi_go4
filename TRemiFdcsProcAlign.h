@@ -34,7 +34,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TRemiFdcsProcAlign(ConfigFile *FdcsConf);
 		~TRemiFdcsProcAlign();
 		
-		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs);
+		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs, Float_t scale_current=1);
 		
 	protected:
 		void Init(ConfigFile *FdcsConfig = 0);

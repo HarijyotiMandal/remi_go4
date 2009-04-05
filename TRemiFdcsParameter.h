@@ -38,11 +38,17 @@ class TRemiFdcsParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
-		Float_t scale; ///< scaling factor for Fdcs
-		Int_t polycon[4]; ///< manages the handling of the polycons
-		Float_t P_Proj; ///< [a.u.] Momentum of the projectile
-		Float_t OutOfPlane; ///< [deg] Maximum out-of-plane angle for second electron
-		Float_t OrientedAxisTol; ///< [deg] Maximum off-axis angle for the oriented molecule
+		Int_t	polycon[4];	///< manages the handling of the polycons
+		Float_t	scale_1;	///< scale factor where only the first poly condtion applies
+		Float_t scale_2;	///< scale factor where only the second poly condition applies
+		Float_t	scale_3;	///< scale factor where only the third poly condition applies
+		Float_t scale_12;	///< scale factor where the first and second poly conditions apply
+		Float_t scale_13;	///< scale factor where the first and third poly condtions apply
+		Float_t scale_23;	///< scale factor where the second and third poly conditions apply
+		Float_t	scale_123;	///< scale factor where all poly conditions apply
+		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile
+		Float_t	OutOfPlane;	///< [deg] Maximum out-of-plane angle for second electron
+		Float_t	OrientedAxisTol;	///< [deg] Maximum off-axis angle for the oriented molecule
 		
 	ClassDef(TRemiFdcsParameter,1);
 };

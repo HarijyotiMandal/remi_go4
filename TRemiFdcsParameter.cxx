@@ -36,7 +36,13 @@ TRemiFdcsParameter::TRemiFdcsParameter(const char* name)
  */
 void TRemiFdcsParameter::Init()
 {
-	scale=1;
+	scale_1 = 1;
+	scale_2 = 1;
+	scale_3 = 1;
+	scale_12 = 1;
+	scale_13 = 1;
+	scale_23 = 1;
+	scale_123 = 1;
 	for (Int_t i=0; i<4; i++)
 		polycon[i]=0;
 	P_Proj=2.6;
@@ -54,7 +60,13 @@ TRemiFdcsParameter::~TRemiFdcsParameter()
 Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
-	cout << " scale="<<scale<<endl;
+	cout << " scale_1=" << scale_1 << endl;
+	cout << " scale_2=" << scale_2 << endl;
+	cout << " scale_3=" << scale_3 << endl;
+	cout << " scale_12=" << scale_12 << endl;
+	cout << " scale_13=" << scale_13 << endl;
+	cout << " scale_23=" << scale_23 << endl;
+	cout << " scale_123=" << scale_123 << endl;
 	for (Int_t i=0; i<4; i++)
 	{
 		cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
@@ -72,7 +84,13 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		TRemiFdcsParameter * from;
 		from = (TRemiFdcsParameter *) pp;
 		cout << "**** TRemiFdcsParameter " << GetName() << " updated from auto save file" << endl;
-		scale=from->scale;
+		scale_1 = from->scale_1;
+		scale_2 = from->scale_2;
+		scale_3 = from->scale_3;
+		scale_12 = from->scale_12;
+		scale_13 = from->scale_13;
+		scale_23 = from->scale_23;
+		scale_123 = from->scale_123;
 		for (Int_t i=0; i<4; i++)
 		{
 			polycon[i]=from->polycon[i];

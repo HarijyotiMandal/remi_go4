@@ -135,6 +135,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Copl_"; hname += i; hname += j;
 			htitle = "Coplanar FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fFdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
+			
+			if ((i==0) && (j==0))
+				fFdcs[0][0]->SetDefaultSumw2(); // Activate weighted errors for all following histograms. This only has to be done for the very first histogram!
 	
 			hname = "Perp_"; hname += i; hname += j;
 			htitle = "Perpendicular FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -288,6 +291,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				&& ( (fParafdcs->polycon[2]==0) || ( (fParafdcs->polycon[2]>0) && ((fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[2]<0) && (!(fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) 
 				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) )
 			{	
+				Double_t scale_current; // Current scale factor to apply for this event
+				
+				// Choose scale factor
 				
 				
 			// calculate momentum transfer: q = p_o - p_1	
@@ -301,49 +307,49 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				
 			// Run analysis for aligned molecule
 				if (mUseAligned)
-					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs);
+					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs, scale_current);
 			
 			// Fill some histograms
-				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), fParafdcs->scale);
-				fPhi_k->Fill(Pq->Phi(), fParafdcs->scale);
-				fKk->Fill(Pq->Length(), fParafdcs->scale);
-				fScat->Fill(Pe[0]->Theta(), fParafdcs->scale);
-				fEn_e[0]->Fill(Pe[0]->Energy(), fParafdcs->scale);
-				fEn_e[1]->Fill(Pe[1]->Energy(), fParafdcs->scale);
-				fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), fParafdcs->scale);
-				fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), fParafdcs->scale);
+				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
+				fPhi_k->Fill(Pq->Phi(), scale_current);
+				fKk->Fill(Pq->Length(), scale_current);
+				fScat->Fill(Pe[0]->Theta(), scale_current);
+				fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
+				fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+				fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
+				fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 				
 			// Cuts through Pzr plot
 				for (i=0;i<5;i++)
 					if ((fconar_pr_e2->At(i))->Test(Pe[1]->Rho()))
-						fPzr_cut[i]->Fill(Pe[1]->Z(), fParafdcs->scale);
+						fPzr_cut[i]->Fill(Pe[1]->Z(), scale_current);
 	
 				// get events only in scattering-plane
 				if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 				{
-					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), fParafdcs->scale);
-					fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), fParafdcs->scale);
+					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
+					fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), scale_current);
 				}
 				
 				for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
 					for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
 						if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
 						{
-							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), fParafdcs->scale);
-							fQmag[k][l]->Fill(Pq->Length(), fParafdcs->scale);
-							fQtheta[k][l]->Fill(Pq->Theta(), fParafdcs->scale);
+							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
+							fQmag[k][l]->Fill(Pq->Length(), scale_current);
+							fQtheta[k][l]->Fill(Pq->Theta(), scale_current);
 						// coplanar FDCS
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
+								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
 							
 						// FDCS in perp plane
 							Pe[1]->RotateZ(-90);
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), fParafdcs->scale);
+								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
  							Pe[1]->RotateZ(90);
 							
 						// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
-							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), fParafdcs->scale);
+							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
 		
 						}
 			
