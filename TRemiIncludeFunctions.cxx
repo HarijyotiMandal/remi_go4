@@ -191,8 +191,8 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(cond->GetLinkedHistogram());
 		if (hist != 0)
 		{
-			picture->Pic(posY, posX)->AddObject(hist);
 			picture->Pic(posY, posX)->AddObject(cond);
+			picture->Pic(posY, posX)->AddObject(hist);
 		}
 	}
 }

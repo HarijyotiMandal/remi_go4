@@ -293,7 +293,41 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			{	
 				Double_t scale_current; // Current scale factor to apply for this event
 				
-				// Choose scale factor
+			// Choose scale factor. The if statements are arranged in a logical tree so that for each event only three Test calls to the polygon conditions are made.
+				if ( (fconar_polycut->At(1))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+				{
+					if ( (fconar_polycut->At(2))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+					{ // 1 true, 2 true
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+							scale_current = fParafdcs->scale_123;
+						else 
+							scale_current = fParafdcs->scale_12;
+					}
+					else 
+					{ // 1 true, 2 false
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+							scale_current = fParafdcs->scale_13;
+						else 
+							scale_current = fParafdcs->scale_1;
+					}
+				}
+				else 
+				{
+					if ( (fconar_polycut->At(2))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+					{ // 1 false, 2 true
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+							scale_current = fParafdcs->scale_23;
+						else 
+							scale_current = fParafdcs->scale_2;
+					}
+					else
+					{ // 1 false, 2 false
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+							scale_current = fParafdcs->scale_3;
+						else
+							scale_current = 0; // all false. This case should usually not happen if at least one of three conditions 1,2,3 has been applied through the fParafdcs->polycon parameters
+					}
+				}
 				
 				
 			// calculate momentum transfer: q = p_o - p_1	
