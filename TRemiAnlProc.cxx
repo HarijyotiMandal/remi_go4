@@ -83,16 +83,18 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
   
   // physical constants
 	EMASS = 9.10938215e-31;
-	IMASS = fParamomr->MASS * AUP;
 	ECHARGE = 1.602176487e-19;
-	ICHARGE = fParamomr->CHARGE * 27.211;
-	AUP = 1.99285179e-24; // momentum conversion au to SI
 	NANO = 1e-9;
 	MILLI = 1e-3;
 	PI = 3.1415926536;
 	TWOPI = 2. * 3.1415926536;
 	RAD2DEG = 180. / 3.1415926536;
+	AUP = 1.99285179e-24; // momentum conversion a.u. to SI
 	AMU = 1.660538782e-27;
+	
+	IMASS = fParamomr->MASS * AMU;
+	ICHARGE = fParamomr->CHARGE * ECHARGE;
+
 	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
 
   // constants for Newton algorithm
@@ -100,14 +102,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
 	n_twomqu  = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
 	
-	ni_dm = fParamome->DRIFT * (Float_t) (IMASS / NANO / AUP);
+	ni_dm = fParamomr->DRIFT * (Float_t) (IMASS / NANO / AUP);
 	ni_twoam = 2 * fParamomr->ACCEL * (Float_t) (IMASS / NANO / AUP);
 	ni_twomqu = 2 * fParamomr->U * (Float_t) (IMASS * ICHARGE / (AUP*AUP) );
 	
   // constants for old longitudinal momentum calculation
-	pelong_thelp1 = (Float_t) sqrt(2 * EMASS / (fParamome->U * ECHARGE)) * NANO * fParamome->ACCEL;
-	pelong_thelp2 = (Float_t) sqrt(fParamome->U * ECHARGE / (2 * EMASS)) * NANO / fParamome->ACCEL;
-	pelong_p = (Float_t) (sqrt(2 * ECHARGE * EMASS * fParamome->U) / AUP );
+	pelong_thelp = fParamome->ACCEL * (Float_t) (sqrt(2 * EMASS / (fParamome->U * ECHARGE)) / NANO );
+	pelong_p = (Float_t) ( (ICHARGE * fParamomr->U / fParamomr->ACCEL) * ( 2*EMASS*NANO / (AUP*AUP) ) );
 	
   // constant for transversial electron momentum
 	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
@@ -395,25 +396,25 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 							
 			ni_te = tr * fParamomr->scaleT;
 			// threshold value at which the equation should be fulfilled
-			ni_epsilon = n_te * fParamomr->NewtonEpsilon; 
+			ni_epsilon = ni_te * fParamomr->NewtonEpsilon;
 			// set momentum to start value;
 			pz_r = fParamomr->NewtonPo;
-			ni_arg = pow(pz_r,2) + n_twomqu;
+			ni_arg = pz_r*pz_r + ni_twomqu;
 			ni_sqrtarg = sqrt(ni_arg);
 			// value of the funktion tof at current pz
-			ni_tof = ni_te - ni_dm / n_sqrtarg - n_twoam / ( pz_r + n_sqrtarg );
+			ni_tof = ni_te - ni_dm / ni_sqrtarg - ni_twoam / (ni_sqrtarg - pz_r);
 			ni_i = 0;
 			while ( (ni_i < fParamomr->NewtonMaxI) && (ni_epsilon < fabs(ni_tof) ) )
 			{
 				// value of the derivative dtof/dpz at current pz
-				ni_dtof = ni_dm * pz_r / pow(ni_arg, 1.5) + n_twoam / (ni_arg + pz_r * ni_sqrtarg); 
+				ni_dtof = ni_dm * pz_r / pow(ni_arg, 1.5) - ni_twoam / (ni_arg - pz_r * ni_sqrtarg); 
 				// Newton step to get new pz
 				pz_r = pz_r - ni_tof / ni_dtof; 
 				ni_i++;
-				ni_arg = pz_r*pz_r + n_twomqu;
+				ni_arg = pz_r*pz_r + ni_twomqu;
 				ni_sqrtarg = sqrt(ni_arg);
 				// value of the funktion tof at current pz
-				ni_tof = ni_te - ni_dm / ni_sqrtarg - n_twoam / ( pz_r + ni_sqrtarg ); 
+				ni_tof = ni_te - ni_dm / ni_sqrtarg - ni_twoam / ( ni_sqrtarg - pz_r); 
 			}
 			// final scaling of Pz
 			pz_r *= fParamomr->scalePz; 
@@ -421,13 +422,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 
 		nt_i++;
 		// p_sum at current to
-		n_psum = - n_po + (pz_e[0] + pz_e[1] + pz_r);
+		n_psum = n_po - (pz_e[0] + pz_e[1] + pz_r);
 		
 		// dpsum/dto
-		n_dpsum = (-B1 * pelong_thelp1/pow(n_to,2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos(n_to * pelong_thelp2))*pelong_p + (-B1 * pelong_thelp1/pow((n_to + d_te),2) + C1*pelong_thelp2 + D1*pelong_thelp2*cos((n_to + d_te)*pelong_thelp2))*pelong_p + prlong_const;
-		
-		if ( n_dpsum == 0 ) n_dpsum = 0.00001;
-			
+		n_dpsum = ( sqrt(n_twomqu)*( ( -pelong_thelp*B1/(te[0]*te[0]) + C1/pelong_thelp + D1*cos(te[0]/pelong_thelp)/pelong_thelp ) + ( -pelong_thelp*B1/(te[1]*te[1]) + C1/pelong_thelp + D1*cos(te[1]/pelong_thelp)/pelong_thelp ) ) + prlong_const );
+					
 		// Newton step to get new to
 		n_to = n_to - n_psum/n_dpsum;
 		
@@ -436,7 +435,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                final momentum spectra                   //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-		
+		 
 	// iterations spectra
 		fNewtonMomEi->Fill(np_i);
 		fNewtonMomRi->Fill(ni_i);

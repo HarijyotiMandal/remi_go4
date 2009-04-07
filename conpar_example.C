@@ -72,7 +72,7 @@ Bool_t conpar_example()
 	TRemiNewtonParameter* Parrn = GetParameter<TRemiNewtonParameter> ("Par newton", "TRemiNewtonParameter");
 	if (Parrn)
 	{
-		Parrn->NewtonTo=100;
+		Parrn->NewtonTo=10;
 		Parrn->NewtonPoSum=2.71;
 		Parrn->NewtonDelta=1e-5;
 		Parrn->NewtonItNum=20;

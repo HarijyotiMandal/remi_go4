@@ -51,7 +51,7 @@ void TRemiPionParameter::Init()
 	CHARGE=1;
 	
 	NewtonPo=1.2;
-	NewtonEpsilon=1e-4;
+	NewtonEpsilon=1e-6;
 	NewtonMaxI=20;
 }
 //***********************************************************
