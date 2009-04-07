@@ -162,6 +162,14 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hytitle = "Pz_" + electron_short + " [a.u.]";
 	fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "E_sum [eV]", hytitle);
 	
+	htitle = "X momentum of " + electron_long + "s vs. Energy sum";
+	hytitle = "Px_" + electron_short + " [a.u.]";
+	fEn_px = MakeH2<TH2I> ("En_px", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "E_sum [eV]", hytitle);
+	
+	htitle = "Y momentum of " + electron_long + "s vs. Energy sum";
+	hytitle = "Py_" + electron_short + " [a.u.]";
+	fEn_py = MakeH2<TH2I> ("En_py", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "E_sum [eV]", hytitle);
+	
 	hname = "En_" + electron_short + "1_" + electron_short + "2";
 	htitle = "Energy " + electron_long + " 2 vs. " + electron_long + " 1";
 	hxtitle = "En_" + electron_short + "1 [eV]";
@@ -353,7 +361,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			{
 				fE_sum_cpsum->Fill(energy_sum);
 				for (i=0; i<mNumElec; i++)
+				{
 					fEn_pz->Fill(energy_sum, mMomElec[i]->Z());
+					fEn_px->Fill(energy_sum, mMomElec[i]->X());
+					fEn_py->Fill(energy_sum, mMomElec[i]->Y());
+				}
 				fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
 			}
 			

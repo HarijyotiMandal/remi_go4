@@ -60,6 +60,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fE_sum;	///< Histogram showing energy sum
 		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
 		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
+		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
+		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
 		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
