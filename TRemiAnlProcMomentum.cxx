@@ -188,7 +188,8 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 		
 		// Longitudinal momentum in au
 		
-			n_tof_input = (mTof[i] - fParaMom->shiftT) * fParaMom->scaleT;
+			mTof[i] = (mTof[i] - fParaMom->shiftT);
+			n_tof_input = mTof[i] * fParaMom->scaleT;
 			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
 			n_pz = fParaMom->NewtonPo; // set momentum to start value;
 			n_arg = n_pz*n_pz + mNewton_twomq;
