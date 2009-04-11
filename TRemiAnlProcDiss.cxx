@@ -39,7 +39,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	paraname = "Par " + ion_short + " momentum";
 	fParaMomIon = MakeParameter<TRemiMomentumParameter> (paraname, basefolder); // Ion momentum object should already exist. In this case it is taken from the Analysis thread
 	
-	paraname = "Par " + ion_short + " dissocation";
+	paraname = "Par " + ion_short + " dissociation";
 	fParaDiss = MakeParameter<TRemiDissociationParameter> (paraname, basefolder);
 	
 	fParaAnl = MakeParameter<TRemiAnlParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread

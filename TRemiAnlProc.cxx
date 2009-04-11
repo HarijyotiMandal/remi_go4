@@ -54,7 +54,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	Double_t hist_sum_plong_max = AnlConf->read ("anl_hist_sum_plong_max", 1.); 
 	Int_t hist_sum_plong_bins = AnlConf->read ("anl_hist_sum_plong_bins", 100);
 	
-	mHistPsumMax = AnlConf->read ("anl_mHistPsumMax", 1.); 
+	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
 	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
 	
 	// Constants for ion momentum spectra
