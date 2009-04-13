@@ -100,7 +100,7 @@ class TRemiIncludeFunctions
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
+				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Float_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
@@ -132,15 +132,15 @@ class TRemiIncludeFunctions
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
+				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
 			if (histo) 
 				return histo;
-			Double_t borders[nbinsx+1];
-			Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
-			Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
+			Float_t borders[nbinsx+1];
+			Float_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
+			Float_t cxup = TMath::Cos(TMath::DegToRad() * xup);
 			for (Int_t i=0; i<nbinsx+1; i++)
 				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
 			if (title.Length() != 0) 
