@@ -38,38 +38,41 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	// Load member constants //
 	//-----------------------//
 	
-	mNumEn2 = FdcsConfig->read ("orient_num_energies_e2", 1);
-	mNumScat = FdcsConfig->read ("orient_num_scattering_angles", 1);
-	mNumThetaM = FdcsConfig->read ("orient_num_theta_mol", 1);
-	mNumPhiM = FdcsConfig->read ("orient_num_phi_mol", 1);
+	mNumEn2 = FdcsConfig->read ("align_num_energies_e2", 1);
+	mNumScat = FdcsConfig->read ("align_num_scattering_angles", 1);
+	mNumThetaM = FdcsConfig->read ("align_num_theta_mol", 1);
+	mNumPhiM = FdcsConfig->read ("align_num_phi_mol", 1);
 	
 	//-----------------------------------//
 	// Load constants for initialisation //
 	//-----------------------------------//
 	 
-	Double_t hist_fdcs_min = FdcsConfig->read ("orient_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
-	Double_t hist_fdcs_max = FdcsConfig->read ("orient_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
-	Int_t hist_fdcs_bins = FdcsConfig->read ("orient_hist_fdcs_bins", 20); // number of bins in a FDCS histogram
+	Double_t hist_fdcs_min = FdcsConfig->read ("align_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
+	Double_t hist_fdcs_max = FdcsConfig->read ("align_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
+	Int_t hist_fdcs_bins = FdcsConfig->read ("align_hist_fdcs_bins", 20); // number of bins in a FDCS histogram
 
-	Double_t hist_scat_min = FdcsConfig->read ("orient_hist_scat_min", 0.); // minimum scattering angle to plot
-	Double_t hist_scat_max = FdcsConfig->read ("orient_hist_scat_max", 45.); // maximum scattering angle to plot
-	Int_t hist_scat_bins = FdcsConfig->read ("orient_hist_scat_bins", 90); // number of bins in scattering angle histograms
+	Double_t hist_scat_min = FdcsConfig->read ("align_hist_scat_min", 0.); // minimum scattering angle to plot
+	Double_t hist_scat_max = FdcsConfig->read ("align_hist_scat_max", 45.); // maximum scattering angle to plot
+	Int_t hist_scat_bins = FdcsConfig->read ("align_hist_scat_bins", 90); // number of bins in scattering angle histograms
 
-	Double_t hist_en1_min = FdcsConfig->read ("orient_hist_en1_min", 0.); // minimum first electron energy to plot
-	Double_t hist_en1_max = FdcsConfig->read ("orient_hist_en1_max", 200.); // maximum first electron energy to plot
-	Int_t hist_en1_bins = FdcsConfig->read("orient_hist_en1_bins", 50); // number of bins in first electron energy histograms
+	Double_t hist_en1_min = FdcsConfig->read ("align_hist_en1_min", 0.); // minimum first electron energy to plot
+	Double_t hist_en1_max = FdcsConfig->read ("align_hist_en1_max", 200.); // maximum first electron energy to plot
+	Int_t hist_en1_bins = FdcsConfig->read("align_hist_en1_bins", 50); // number of bins in first electron energy histograms
 	
-	Double_t hist_en2_min = FdcsConfig->read ("orient_hist_en2_min", 0.); // minimum second electron energy to plot
-	Double_t hist_en2_max = FdcsConfig->read ("orient_hist_en2_max", 30.); // maximum second electron energy to plot
-	Int_t hist_en2_bins = FdcsConfig->read ("orient_hist_en2_bins", 60); // number of bins in second electron energy histograms
+	Double_t hist_en2_min = FdcsConfig->read ("align_hist_en2_min", 0.); // minimum second electron energy to plot
+	Double_t hist_en2_max = FdcsConfig->read ("align_hist_en2_max", 30.); // maximum second electron energy to plot
+	Int_t hist_en2_bins = FdcsConfig->read ("align_hist_en2_bins", 60); // number of bins in second electron energy histograms
 
-	Double_t hist_thetaM_min = FdcsConfig->read ("orient_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot
-	Double_t hist_thetaM_max = FdcsConfig->read ("orient_hist_thetaM_max", 90.); // maximum polar angle of mol. axis to plot
-	Int_t hist_thetaM_bins = FdcsConfig->read ("orient_hist_thetaM_bins", 90); // number of bins in polar angle of mol. axis histograms
+	Double_t hist_thetaM_min = FdcsConfig->read ("align_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot
+	Double_t hist_thetaM_max = FdcsConfig->read ("align_hist_thetaM_max", 90.); // maximum polar angle of mol. axis to plot
+	Int_t hist_thetaM_bins = FdcsConfig->read ("align_hist_thetaM_bins", 90); // number of bins in polar angle of mol. axis histograms
 
-	Double_t hist_phiM_min = FdcsConfig->read ("orient_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot
-	Double_t hist_phiM_max = FdcsConfig->read ("orient_hist_phiM_max", 180.); // maximum azimuthal angle of mol. axis to plot
-	Int_t hist_phiM_bins = FdcsConfig->read ("orient_hist_phiM_bins", 90); // number of bins in azimuthal angle of mol. axis histograms
+	Double_t hist_phiM_min = FdcsConfig->read ("align_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot
+	Double_t hist_phiM_max = FdcsConfig->read ("align_hist_phiM_max", 180.); // maximum azimuthal angle of mol. axis to plot
+	Int_t hist_phiM_bins = FdcsConfig->read ("align_hist_phiM_bins", 90); // number of bins in azimuthal angle of mol. axis histograms
+	
+	Double_t hist_mom_max = FdcsConfig->read ("align_hist_mom_max", 10.); // Maximum absolute momentum value of fragment ion
+	Int_t hist_mom_bins = FdcsConfig->read ("align_hist_mom_bins", 100); // number of bins for momentum value hist.
 
 	//-------------------//
 	// Create histograms //
@@ -234,6 +237,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
+	// additional histograms
+	folder = basefolder;
+	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, 0, hist_mom_max, folder);
+	
 	cout << "**** TRemiFdcsProcAlign: Created Histograms" << endl;
 	
 	//-------------------//
@@ -259,6 +266,8 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	for (i=0; i<=mNumEn2; i++)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
+	
+	fcon_mom = MakeWinCond("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", folder);
 
 	cout << "**** TRemiFdcsProcAlign: Created conditions" << endl;
 }
@@ -275,93 +284,103 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 {
 	Long_t i, j, k, l; 
 	
-	// fill general spectra
-	fPhiM->Fill(Mol->PhiSym(), scale_current);
-	fThetaM_pav->Fill(Mol->ThetaSym(), scale_current);
+	// fill ion momentum spectrum
+	Double_t ion_mom = Mol->Length();
+	fMomM->Fill(ion_mom, scale_current);
 	
-	// Producing phiM-averaged spectra
-	for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
-		if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
-		{
-			fEnE1_pav[i]->Fill(Pe1->Energy(), scale_current);
-			fEnE2_pav[i]->Fill(Pe2->Energy(), scale_current);
-			fThetaE1_pav[i]->Fill(Pe1->Theta(), scale_current);
+	// then only proceed, if momentum condition is fulfilled
+	if (fcon_mom->Test(ion_mom))
+	{
+		
+		// fill general spectra
+		fPhiM->Fill(Mol->PhiSym(), scale_current);
+		fThetaM_pav->Fill(Mol->ThetaSym(), scale_current);
+		
+		
+		// Producing phiM-averaged spectra
+		for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
+			if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
+			{
+				fEnE1_pav[i]->Fill(Pe1->Energy(), scale_current);
+				fEnE2_pav[i]->Fill(Pe2->Energy(), scale_current);
+				fThetaE1_pav[i]->Fill(Pe1->Theta(), scale_current);
+				
+				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
+					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+						{
+							// coplanar cross section
+							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								fCopl_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
+							Pe2->RotateZ(90);
+							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								fPerp_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							Pe2->RotateZ(-90);
+						}
+			}
 			
-			for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
-				for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
-					if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+		// producing spectra depending on phiM and thetaM
+		for (l=0; l<mNumPhiM; l++) // loop through Phi_M angle conditions
+			if ( (fconar_phi_m->At(l))->Test(Mol->PhiSym()) )
+			{
+				fThetaM[l]->Fill(Mol->ThetaSym(), scale_current);
+				
+				for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
+					if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
+				{
+					fEnE1[l][i]->Fill(Pe1->Energy(), scale_current);
+					fEnE2[l][i]->Fill(Pe2->Energy(), scale_current);
+					fThetaE1[l][i]->Fill(Pe1->Theta(), scale_current);
+				
+					for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
+						for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+							if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 					{
-						// coplanar cross section
+							// coplanar cross section
 						if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-							fCopl_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-						// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
+							fCopl[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
 						Pe2->RotateZ(90);
 						if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-							fPerp_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							fPerp[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 						Pe2->RotateZ(-90);
 					}
-		}
-		
-	// producing spectra depending on phiM and thetaM
-	for (l=0; l<mNumPhiM; l++) // loop through Phi_M angle conditions
-		if ( (fconar_phi_m->At(l))->Test(Mol->PhiSym()) )
+				}
+			}
+			
+		// producing spectra for special axes cases
+		for (i=0; i<3; i++)
 		{
-			fThetaM[l]->Fill(Mol->ThetaSym(), scale_current);
-			
-			for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
-				if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
+			if (i == 1)
+				Mol->RotateY(90); // generate coplanar-perpendicular situation
+			else if (i == 2)
+				Mol->RotateX(90); // generate fully perpendicular situation
+			if (Mol->ThetaSym() < ParaFdcs->OrientedAxisTol)
 			{
-				fEnE1[l][i]->Fill(Pe1->Energy(), scale_current);
-				fEnE2[l][i]->Fill(Pe2->Energy(), scale_current);
-				fThetaE1[l][i]->Fill(Pe1->Theta(), scale_current);
-			
+				fEnE1_3A[i]->Fill(Pe1->Energy(), scale_current);
+				fEnE2_3A[i]->Fill(Pe2->Energy(), scale_current);
+				fThetaE1_3A[i]->Fill(Pe1->Theta(), scale_current);
+					
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 				{
-						// coplanar cross section
+								// coplanar cross section
 					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-						fCopl[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-						// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
-					Pe2->RotateZ(90);
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-						fPerp[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+						fCopl_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+								// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
 					Pe2->RotateZ(-90);
+					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+						fPerp_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+					Pe2->RotateZ(90);
 				}
 			}
+			if (i == 1)
+				Mol->RotateY(-90); // rotate back after coplanar-perpendicular situation
+			else if (i == 2)
+				Mol->RotateX(-90); // rotate back after fully perpendicular situation
 		}
-		
-	// producing spectra for special axes cases
-	for (i=0; i<3; i++)
-	{
-		if (i == 1)
-			Mol->RotateY(90); // generate coplanar-perpendicular situation
-		else if (i == 2)
-			Mol->RotateX(90); // generate fully perpendicular situation
-		if (Mol->ThetaSym() < ParaFdcs->OrientedAxisTol)
-		{
-			fEnE1_3A[i]->Fill(Pe1->Energy(), scale_current);
-			fEnE2_3A[i]->Fill(Pe2->Energy(), scale_current);
-			fThetaE1_3A[i]->Fill(Pe1->Theta(), scale_current);
-				
-			for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
-				for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
-					if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
-			{
-							// coplanar cross section
-				if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-					fCopl_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
-				Pe2->RotateZ(-90);
-				if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-					fPerp_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-				Pe2->RotateZ(90);
-			}
-		}
-		if (i == 1)
-			Mol->RotateY(-90); // rotate back after coplanar-perpendicular situation
-		else if (i == 2)
-			Mol->RotateX(-90); // rotate back after fully perpendicular situation
 	}
 }
 

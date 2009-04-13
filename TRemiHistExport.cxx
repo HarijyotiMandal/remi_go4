@@ -86,6 +86,35 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 	return success;
 }
 
+
+/**
+ * \brief Export Single Fdcs Histogram into ASCII file
+ */
+Bool_t TRemiHistExport::SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder, TString separator) 
+{
+	Int_t i;
+	Double_t normalise;
+	Bool_t success=kFALSE;
+	filename = folder + hist->GetName() + ".dat";
+	normalise = hist->Integral(1, binary_end);
+	ofstream file_out(filename);
+	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+	file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
+	if (hist->GetDimension()==1)
+	{
+		file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error\n";
+		for (i=1; i<=hist->GetNbinsX(); i++)
+			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i)/normalise << separator << hist->GetBinWidth(i)/2 << separator << hist->GetBinError(i)/normalise << endl;
+		if (i>1)
+			success=kTRUE;
+	}
+	file_out.close();
+	if (success == kTRUE)
+		cout << "*** TRemiHistExport: Histogram " << hist->GetName() << " written to " << filename << endl;
+	return success;
+}
+
+
 /**
  * \brief Export Single Histogram to EPS via Gnuplot
  */
@@ -147,6 +176,24 @@ void TRemiHistExport::AsciiFiltered(TString search, TString folder)
 }
 
 /**
+ * \brief Export FDCS histograms filtered by string "search" into given folder in ASCII format
+ */
+void TRemiHistExport::AsciiFdcsFiltered(TString search, Int_t binary_end, TString folder)
+{
+	Int_t i=0;
+	Bool_t reset=kTRUE;
+	TObject *obj;
+	TString AsciiFilename="";
+	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
+	{
+		reset=kFALSE;
+		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder) == kTRUE) )
+			i++;
+	}
+	cout << "*** TRemiHistExport: Saved " << i << " histograms to files\n";
+}
+
+/**
  * \brief Export histograms filtered by string "search" into given folder to Gnuplot
  */
 void TRemiHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder)
@@ -155,7 +202,7 @@ void TRemiHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TStri
 	Bool_t reset=kTRUE;
 	TString AsciiFilename="", EpsFilename="";
 	TObject *obj;
-	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(fParAutoExp->SearchString, "Histograms", reset) ) != 0 )
+	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
 	{
 		reset=kFALSE;
 		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, AsciiFolder) == kTRUE) && (SingleExportGnuplot((TH1*)obj, AsciiFilename, EpsFilename , EpsFolder) == kTRUE) )

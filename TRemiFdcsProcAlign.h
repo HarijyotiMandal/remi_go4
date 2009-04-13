@@ -12,13 +12,13 @@
 #ifndef TE2EFDCSORIENT_H
 #define TE2EFDCSORIENT_H
 
-#include <vector>
-
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
 
 #include "ConfigFile.h"
+
+#include <vector>
 
 
 /**
@@ -44,7 +44,10 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TGo4CondArray *fconar_scat; ///< Condition Array for scattering angle
 		TGo4CondArray *fconar_en_e2; ///< Condition Array for second electron energy
 		
+		TGo4WinCond	*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
+		
 		TH1F *fPhiM; ///< Azimuthal angle of molecular axis
+		TH1F *fMomM;	///< Absolute momentum of fragment ion
 		
 		TH1F *fThetaM_pav; ///< Polar angle of molecular axis for averaged phi_M
 		vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
