@@ -55,6 +55,7 @@
 #pragma link C++ class TRemiAnlParameter+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
+#pragma link C++ class ConfigFile+;
 
 #endif
 

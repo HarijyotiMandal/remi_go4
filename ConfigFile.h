@@ -43,6 +43,8 @@
 #ifndef CONFIGFILE_H
 #define CONFIGFILE_H
 
+#include "TObject.h"
+
 #include <string>
 #include <map>
 #include <iostream>
@@ -133,6 +135,8 @@ public:
 		string key;
 		key_not_found( const string& key_ = string() )
 			: key(key_) {} };
+		
+	ClassDef(ConfigFile, 1);
 };
 
 
