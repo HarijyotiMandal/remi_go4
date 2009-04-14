@@ -69,6 +69,16 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		vector< vector<TH1F*> >	fEnE1; ///< Energy distribution of first electron for varied phi_M and theta_M
 		vector< vector<TH1F*> >	fEnE2; ///< Energy distribution of second electron for varied phi_M and theta_M
 		
+		Int_t	mNumAlign;	///< No. of alignments to study
+		
+		vector<Double_t>	mAlignPhi;	///< Phi angles of molecular axis
+		vector<Double_t>	mAlignTheta;	///< Theta angles of molecular axis
+		
+		vector< vector< vector<TH1F*> > > fCopl_Align;	///< Coplanar fdcs for aligned molecules
+		vector< vector< vector<TH1F*> > > fPerp_Align;	///< Perpendicular plane fdcs for for aligned molecules
+		vector< vector< vector<TH1F*> > > fNorm_Align;	///< Normal plane fdcs for aligned molecules
+		vector< vector< vector<TH2F*> > > f3dplot_Align;	///< 3D plots for aligned molecules
+
 		vector< vector< vector< vector<TH1F*> > > > fCopl; ///< Coplanar fdcs 
 		vector< vector< vector< vector<TH1F*> > > > fPerp; ///< Perpendicular fdcs 
 		
@@ -76,6 +86,8 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		Int_t mNumPhiM;	///< No. of molecular axis azimuthal angle conditions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
+		
+
 
 	ClassDef(TRemiFdcsProcAlign, 1);
 };
