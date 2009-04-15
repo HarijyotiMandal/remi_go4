@@ -56,6 +56,8 @@
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
 #pragma link C++ class ConfigFile+;
+#pragma link C++ class Gnuplot+;
+#pragma link C++ class GnuplotException+;
 
 #endif
 

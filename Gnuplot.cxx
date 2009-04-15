@@ -463,3 +463,5 @@ std::string Gnuplot::create_tmpfile(std::ofstream &tmp)
 
 	return name;
 }
+
+ClassImp (Gnuplot);
