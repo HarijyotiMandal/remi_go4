@@ -40,8 +40,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	
 	mNumEn2 = FdcsConfig->read ("align_num_energies_e2", 1);
 	mNumScat = FdcsConfig->read ("align_num_scattering_angles", 1);
-	mNumThetaM = FdcsConfig->read ("align_num_theta_mol", 1);
-	mNumPhiM = FdcsConfig->read ("align_num_phi_mol", 1);
+	mNumThetaM = FdcsConfig->read ("align_num_phi_mol", 1);
 	
 	//-----------------------------------//
 	// Load constants for initialisation //
@@ -83,12 +82,14 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	
 	mNumAlign = FdcsConfig->read ("align_num_alignments", 0);	// number of alignments of molecular axis
 
+	mNumOrien = FdcsConfig->read ("orien_num_orientations", 0);	// number of orientations of molecular axis
+
 	//-------------------//
 	// Create histograms //
 	//-------------------//
 	
 	TString basefolder, folder, name, title, axisname;
-	Long_t i, j, k, l; // loop variables, have to be Long_t because TString additions will fail with Int_t
+	Long_t i, j, k; // loop variables, have to be Long_t because TString additions will fail with Int_t
 	
 	basefolder = "Fdcs/O"; folder = basefolder;
 	fPhiM = MakeH1<TH1F> ("O_PhiM", "Azimuthal angle of mol. axis", hist_phiM_bins, hist_phiM_min, hist_phiM_max, folder);
@@ -139,113 +140,6 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
-	// Histograms distinguishing both phi and theta
-	
-	fThetaM = vector<TH1F*> (mNumPhiM);
-	fEnE1 = vector< vector<TH1F*> > (mNumPhiM);
-	fEnE2 = vector< vector<TH1F*> > (mNumPhiM);
-	fThetaE1 = vector< vector<TH1F*> > (mNumPhiM);
-	fCopl = vector< vector<vector<vector<TH1F*> > > > (mNumPhiM);
-	fPerp = vector< vector<vector<vector<TH1F*> > > > (mNumPhiM);
-	for (l=0; l<mNumPhiM; l++) // loop over phi angles of molecular axis
-	{
-		folder = basefolder + "/p" + l;
-		name = "O_ThetaM_"; name += l;
-		title = "Polar angle of mol. axis with PhiM "; title += l;
-		fThetaM[l] = MakeSinusodialH1<TH1F> (name , title, hist_thetaM_bins, hist_thetaM_min, hist_thetaM_max, folder);
-		
-		fThetaE1[l] = vector<TH1F*> (mNumThetaM);
-		fEnE1[l] = vector<TH1F*> (mNumThetaM);
-		fEnE2[l] = vector<TH1F*> (mNumThetaM);
-		fCopl[l] = vector<vector<vector<TH1F*> > > (mNumThetaM);
-		fPerp[l] = vector<vector<vector<TH1F*> > > (mNumThetaM);
-		for (i=0; i<mNumThetaM; i++) // loop over theta angles of molecular axis
-		{
-			folder = basefolder + "/p" + l + "/T" + i;
-			
-			name = "O_Scat_"; name += l; name += i; 
-			title = "Scattering angle for PhiM "; title = title + l +", ThetaM " + i;
-			fThetaE1[l][i] = MakeSinusodialH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
-			
-			name = "O_EnE1_"; name += l; name += i;
-			title = "First electron energy for PhiM "; title = title + l +", ThetaM " + i;
-			fEnE1[l][i] = MakeH1<TH1F> (name, title, hist_en1_bins, hist_en1_min, hist_en1_max, folder);
-			
-			name = "O_EnE2_"; name += l; name += i;
-			title = "Second electron energy for PhiM "; title = title + l +", ThetaM " + i;
-			fEnE2[l][i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
-			
-			fCopl[l][i] = vector<vector<TH1F*> > (mNumScat);
-			fPerp[l][i] = vector<vector<TH1F*> > (mNumScat);
-			for (j=0; j<mNumScat; j++) // loop over scattering angles
-			{
-				fCopl[l][i][j] = vector<TH1F*> (mNumEn2);
-				fPerp[l][i][j] = vector<TH1F*> (mNumEn2);
-				for (k=0; k<mNumEn2; k++) // loop over second electron energies
-				{
-					folder = basefolder + "/p" + l + "/T" + i + "/S" + j + "/E" + k;
-					name = "O_Copl_"; name += l; name += i; name += j; name += k;
-					title = "Coplanar CS for PhiM "; title = title + l + ", ThetaM " + i + ", Scat " + j + ", En2 " + k;
-					fCopl[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
-					
-					name = "O_Perp_"; name += l; name += i; name += j; name += k;
-					title = "Perndicular CS for PhiM "; title = title + l + ", ThetaM " + i + ", Scat " + j + ", En2 " + k;
-					fPerp[l][i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
-				}
-			}
-		}
-	}
-	
-	// Histograms for orientation of the molecule along one of the 3 axes
-	
-	fThetaE1_3A = vector<TH1F*> (mNumThetaM);
-	fEnE1_3A = vector<TH1F*> (mNumThetaM);
-	fEnE2_3A = vector<TH1F*> (mNumThetaM);
-	fCopl_3A = vector<vector<vector<TH1F*> > > (mNumThetaM);
-	fPerp_3A = vector<vector<vector<TH1F*> > > (mNumThetaM);
-	for (i=0; i<3; i++) // loop over three cases
-	{
-		switch (i)
-		{
-			case 0 : axisname = "colinear molecule"; break;
-			case 1 : axisname = "coplanar-perpendicular molecule"; break;
-			case 2 : axisname = "fully perpendicular molecule"; break;
-			default: break;
-		}
-		folder = basefolder + "/axes/"; folder += i;
-		
-		name = "O_Scat_3A_"; name += i; 
-		title = "Scattering angle for " + axisname;
-		fThetaE1_3A[i] = MakeSinusodialH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
-		
-		name = "O_EnE1_3A_"; name += i;
-		title = "First electron energy for " + axisname;
-		fEnE1_3A[i] = MakeH1<TH1F> (name, title, hist_en1_bins, hist_en1_min, hist_en1_max, folder);
-		
-		name = "O_EnE2_3A_"; name += i;
-		title = "Second electron energy " + axisname;
-		fEnE2_3A[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
-		
-		fCopl_3A[i] = vector<vector<TH1F*> > (mNumScat);
-		fPerp_3A[i] = vector<vector<TH1F*> > (mNumScat);
-		for (j=0; j<mNumScat; j++) // loop over scattering angles
-		{
-			fCopl_3A[i][j] = vector<TH1F*> (mNumEn2);
-			fPerp_3A[i][j] = vector<TH1F*> (mNumEn2);
-			for (k=0; k<mNumEn2; k++) // loop over second electron energies
-			{
-				folder = basefolder + "/axes/" + i + "/S" + j + "/E" + k;
-				name = "O_Copl_3A_"; name += i; name += j; name += k;
-				title = "Coplanar CS for " + axisname + ", Scat " + j + ", En2 " + k;
-				fCopl_3A[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
-				
-				name = "O_Perp_3A_"; name += i; name += j; name += k;
-				title = "Perpendicular CS for averaged PhiM, ThetaM "; title = title + i + ", Scat " + j + ", En2 " + k;
-				fPerp_3A[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
-			}
-		}
-	}
-	
 	//--------------------------------------------------------------//
 	// Histograms and constants for aligned molecular axis analysis //
 	//--------------------------------------------------------------//
@@ -254,6 +148,9 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		TString fieldname, basename="align_";
 		mAlignPhi = vector<Double_t> (mNumAlign);
 		mAlignTheta = vector<Double_t> (mNumAlign);
+		fThetaE1_Align = vector<TH1F*> (mNumAlign);
+		fEnE1_Align = vector<TH1F*> (mNumAlign);
+		fEnE2_Align = vector<TH1F*> (mNumAlign);
 		fCopl_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
 		fPerp_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
 		fNorm_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
@@ -267,6 +164,21 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			mAlignTheta[i] = FdcsConfig->read(fieldname.Data(), 0.);
 			
 			// make histograms
+			folder = basefolder + "/align/" + i + "/other";
+			
+			name = "A_Scat_"; name += i;
+			title = "Scattering angle for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
+			fThetaE1_Align[i] = MakeH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+			
+			name = "A_EnE1_"; name += i;
+			title = "First electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
+			fEnE1_Align[i] = MakeH1<TH1F> (name, title, hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+			
+			name = "A_EnE2_"; name += i;
+			title = "Second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
+			fEnE2_Align[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+			
+			
 			fCopl_Align[i] = vector< vector<TH1F*> > (mNumScat);
 			fPerp_Align[i] = vector< vector<TH1F*> > (mNumScat);
 			fNorm_Align[i] = vector< vector<TH1F*> > (mNumScat);
@@ -302,6 +214,80 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
+	//--------------------------------------------------------------//
+	// Histograms and constants for oriented molecular axis analysis //
+	//--------------------------------------------------------------//
+	if (mNumOrien>0)
+	{
+		TString fieldname, basename="orien_";
+		mOrienPhi = vector<Double_t> (mNumOrien);
+		mOrienTheta = vector<Double_t> (mNumOrien);
+		fThetaE1_Orien = vector<TH1F*> (mNumOrien);
+		fEnE1_Orien = vector<TH1F*> (mNumOrien);
+		fEnE2_Orien = vector<TH1F*> (mNumOrien);
+		fCopl_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
+		fPerp_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
+		fNorm_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
+		f3dplot_Orien = vector< vector< vector<TH2F*> > > (mNumOrien);
+		for (i=0; i<mNumOrien; i++) // loop over orienments
+		{
+			// Read current phi an theta angle from config file
+			fieldname = basename + "mol_phi_" + i;
+			mOrienPhi[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			fieldname = basename + "mol_theta_" + i;
+			mOrienTheta[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			
+			// make histograms
+			folder = basefolder + "/orien/" + i + "/other";
+			
+			name = "Or_Scat_"; name += i;
+			title = "Scattering angle for phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i];
+			fThetaE1_Orien[i] = MakeH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+			
+			name = "Or_EnE1_"; name += i;
+			title = "First electron energy for phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i];
+			fEnE1_Orien[i] = MakeH1<TH1F> (name, title, hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+			
+			name = "Or_EnE2_"; name += i;
+			title = "Second electron energy for phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i];
+			fEnE2_Orien[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+			
+			
+			fCopl_Orien[i] = vector< vector<TH1F*> > (mNumScat);
+			fPerp_Orien[i] = vector< vector<TH1F*> > (mNumScat);
+			fNorm_Orien[i] = vector< vector<TH1F*> > (mNumScat);
+			f3dplot_Orien[i] = vector< vector<TH2F*> > (mNumScat);
+			for (j=0; j<mNumScat; j++)
+			{
+				fCopl_Orien[i][j] = vector<TH1F*> (mNumEn2);
+				fPerp_Orien[i][j] = vector<TH1F*> (mNumEn2);
+				fNorm_Orien[i][j] = vector<TH1F*> (mNumEn2);
+				f3dplot_Orien[i][j] = vector<TH2F*> (mNumEn2);
+				for (k=0; k<mNumEn2; k++)
+				{
+					folder = basefolder + "/orien/" + i + "/S" + j + "/E" + k;
+					
+					name = "Or_Copl_"; name+= i; name+= j; name+= k;
+					title = "Coplanar Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					fCopl_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+					
+					name = "Or_Perp_"; name+= i; name+= j; name+= k;
+					title = "Perpendicular plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					fPerp_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+					
+					name = "Or_Norm_"; name+= i; name+= j; name+= k;
+					title = "Normal plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					fNorm_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+					
+					name = "Or_3D_"; name+= i; name+= j; name+= k;
+					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					f3dplot_Orien[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					
+				}
+			}
+		}
+	}
+	
 	// additional histograms
 	folder = basefolder;
 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, 0, hist_mom_max, folder);
@@ -316,11 +302,6 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	for (i=0; i<=mNumThetaM; i++)
 		thetaM_values[i] = 0;
 	fconar_theta_m = MakeIncWinCondArray("O_c_thetaM", mNumThetaM, thetaM_values, "O_ThetaM_pav", basefolder);
-	
-	Double_t phiM_values[mNumPhiM+1];
-	for (i=0; i<=mNumPhiM; i++)
-		phiM_values[i] = 0;
-	fconar_phi_m = MakeIncWinCondArray("O_c_phiM", mNumPhiM, phiM_values, "O_PhiM", basefolder);
 	
 	Double_t scat_values[mNumScat+1];
 	for (i=0; i<=mNumScat; i++)
@@ -347,7 +328,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
  */
 void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs, Float_t scale_current)
 {
-	Long_t i, j, k, l; 
+	Long_t i, j, k; 
 	
 	// fill ion momentum spectrum
 	Double_t ion_mom = Mol->Length();
@@ -385,78 +366,19 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						}
 			}
 			
-		// producing spectra depending on phiM and thetaM
-		for (l=0; l<mNumPhiM; l++) // loop through Phi_M angle conditions
-			if ( (fconar_phi_m->At(l))->Test(Mol->PhiSym()) )
-			{
-				fThetaM[l]->Fill(Mol->ThetaSym(), scale_current);
-				
-				for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions
-					if ( (fconar_theta_m->At(i))->Test(Mol->ThetaSym()) )
-				{
-					fEnE1[l][i]->Fill(Pe1->Energy(), scale_current);
-					fEnE2[l][i]->Fill(Pe2->Energy(), scale_current);
-					fThetaE1[l][i]->Fill(Pe1->Theta(), scale_current);
-				
-					for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
-						for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
-							if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
-					{
-							// coplanar cross section
-						if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-							fCopl[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
-						Pe2->RotateZ(90);
-						if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-							fPerp[l][i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-						Pe2->RotateZ(-90);
-					}
-				}
-			}
-			
-		// producing spectra for special axes cases
-		for (i=0; i<3; i++)
-		{
-			if (i == 1)
-				Mol->RotateY(90); // generate coplanar-perpendicular situation
-			else if (i == 2)
-				Mol->RotateX(90); // generate fully perpendicular situation
-			if (Mol->ThetaSym() < ParaFdcs->OrientedAxisTol)
-			{
-				fEnE1_3A[i]->Fill(Pe1->Energy(), scale_current);
-				fEnE2_3A[i]->Fill(Pe2->Energy(), scale_current);
-				fThetaE1_3A[i]->Fill(Pe1->Theta(), scale_current);
-					
-				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
-					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
-						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
-				{
-								// coplanar cross section
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-						fCopl_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-								// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
-					Pe2->RotateZ(-90);
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
-						fPerp_3A[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-					Pe2->RotateZ(90);
-				}
-			}
-			if (i == 1)
-				Mol->RotateY(-90); // rotate back after coplanar-perpendicular situation
-			else if (i == 2)
-				Mol->RotateX(-90); // rotate back after fully perpendicular situation
-		}
-		
-		// producing spectra for aligned casxes
+		// producing spectra for aligned molecules
 		for (i=0; i<mNumAlign; i++)
 		{
 			// rotate coordinate system for molecule
 			Mol->RotateZ(-mAlignPhi[i]);
 			Mol->RotateY(-mAlignTheta[i]);
 			
-			if (Mol->ThetaSym() < ParaFdcs->OrientedAxisTol)
+			if (Mol->ThetaSym() < ParaFdcs->AlignedAxisTol) 
 			{
-					
+				fEnE1_Align[i]->Fill(Pe1->Energy(), scale_current);
+				fEnE2_Align[i]->Fill(Pe2->Energy(), scale_current);
+				fThetaE1_Align[i]->Fill(Pe1->Theta(), scale_current);
+				
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
@@ -471,13 +393,9 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 								fPerp_Align[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							Pe2->RotateZ(90);
 							
-							// normal plane cross section (rotate second electron momentum, obtain cross section and rotate back)
-							Pe2->RotateY(-90);
-							Pe2->RotateZ(-90);
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							// normal plane cross section (plot phi angle if theta is close to 90 deg)
+							if (Pe2->ThetaSym() > (90 - ParaFdcs->OutOfPlane) )
 								fNorm_Align[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
-							Pe2->RotateZ(90);
-							Pe2->RotateY(90);
 							
 							// 3d plot
 							f3dplot_Align[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
@@ -488,6 +406,53 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			Mol->RotateY(mAlignTheta[i]);
 			Mol->RotateZ(mAlignPhi[i]);
 		}
+		
+		
+		// producing spectra for oriented molecules
+		for (i=0; i<mNumOrien; i++)
+		{
+			// rotate coordinate system for molecule
+			Mol->RotateZ(-mOrienPhi[i]);
+			Mol->RotateY(-mOrienTheta[i]);
+			
+			if (Mol->Theta() < ParaFdcs->OrientedAxisTol)
+			{
+				fEnE1_Orien[i]->Fill(Pe1->Energy(), scale_current);
+				fEnE2_Orien[i]->Fill(Pe2->Energy(), scale_current);
+				fThetaE1_Orien[i]->Fill(Pe1->Theta(), scale_current);
+				
+				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
+					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+						{
+							// coplanar cross section
+							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								fCopl_Orien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+									
+							// perpendicular plane cross section (rotate second electron momentum, obtain cross section and rotate back)
+							Pe2->RotateZ(-90);
+							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								fPerp_Orien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							Pe2->RotateZ(90);
+									
+							// normal plane cross section (rotate second electron momentum, obtain cross section and rotate back)
+							Pe2->RotateY(-90);
+							Pe2->RotateZ(-90);
+							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								fNorm_Orien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
+							Pe2->RotateZ(90);
+							Pe2->RotateY(90);
+									
+									// 3d plot
+							f3dplot_Orien[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
+						}
+			}
+			
+			// rotate molecule back into scattering plane system
+			Mol->RotateY(mOrienTheta[i]);
+			Mol->RotateZ(mOrienPhi[i]);
+		}
+
 	}
 }
 

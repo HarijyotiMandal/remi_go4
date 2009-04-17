@@ -60,7 +60,9 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	}
 	file_in.close();
 	
-	Int_t num_alignment = use_alignments.Length();
+	TString delim = "_";
+	TObjArray* str_align = use_alignments.Tokenize(delim);
+	Int_t num_alignment = str_align->GetEntriesFast();
 	TArrayD normalise (num_alignment);
 	Double_t normalise_av=0;
 	TString str_alignment[num_alignment];
@@ -70,7 +72,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	TString tester, search;
 	for (Int_t al=0; al<num_alignment; al++)
 	{
-		str_alignment[al] = TString(use_alignments(al,1));
+		str_alignment[al] = (dynamic_cast<TObjString*>(str_align->At(al)))->String();
 		reset = kTRUE;
 		
 		// get Angles from TextFile
@@ -155,8 +157,8 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise_av) == kTRUE) )
 				{
- 					out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"Average alignment\" with lines ls 100 , \\"<< endl;
-					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls 100 ";
+ 					out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"Average alignment\" with lines ls 10000 , \\"<< endl;
+					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls 10000 ";
 					i++;
 				}
 				else
@@ -172,7 +174,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"Phi_M = " << phi_mol[al] << "{/Symbol \\260} Theta_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
+						out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
 						out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls " << linestyle[al];
 						i++;
 					}

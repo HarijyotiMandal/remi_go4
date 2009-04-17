@@ -1,0 +1,2 @@
+Or_Copl_	Copl_	Scattering
+Or_Perp_	Perp_	Perpendicular

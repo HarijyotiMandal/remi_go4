@@ -47,6 +47,7 @@ void TRemiFdcsParameter::Init()
 		polycon[i]=0;
 	P_Proj=2.6;
 	OutOfPlane = 10.;
+	AlignedAxisTol = 10.;
 	OrientedAxisTol = 10.;
 }
 
@@ -73,6 +74,7 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	}
 	cout << " P_Proj=" << P_Proj << endl;
 	cout << " OutOfPlane=" << OutOfPlane << endl;
+	cout << " AlignedAxisTol=" << AlignedAxisTol << endl;
 	cout << " OrientedAxisTol=" << OrientedAxisTol << endl;
 	return 0;
 }
@@ -97,6 +99,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		}
 		P_Proj = from->P_Proj;
 		OutOfPlane = from->OutOfPlane;
+		AlignedAxisTol = from->AlignedAxisTol;
 		OrientedAxisTol = from->OrientedAxisTol;
 	}
 	else
