@@ -46,12 +46,12 @@ Int_t TRemiAnlEvent::Init()
 	if(CheckEventSource("TRemiAnlProc"))
 	{
 		fxe2eCP = (TRemiAnlProc*)GetEventSource();
-		cout << "**** e2eAnlEvent init for Analysis step"<< endl;
+		cout << "**** TRemiAnlEvent init for Analysis step"<< endl;
 	}
 	else if(CheckEventSource("TGo4FileSource"))
 	{ 
 		fxe2eFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** e2eAnlEvent init for Fdcs step"<< endl;
+		cout << "**** TRemiAnlEvent init for Fdcs step"<< endl;
 	}
 	else     rev=1;
 	
