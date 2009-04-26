@@ -40,8 +40,6 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual ~TRemiFdcsProc() ;
 	
 	private:
-		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
-		vector< vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plae
 		TH2F*		fKarte; ///< Momentum transfer vs. second electron energy
 		TH2F*		fScatE2; ///< Scattering angle vs. second electron energy
 		TH2F*		fPxy_estreu; ///< Transverse second electron momentum in scattering plane
@@ -52,10 +50,17 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
 		vector<TH1F*>		fEn_e; ///< Energy of electrons
+		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
+		vector< vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
+		vector< vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
 		vector< vector<TH2F*> >		f3dplot; ///< 3d plots
 		vector< vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
 		vector< vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition
-		vector< vector<TH2F*> >		fPxy_recoil; ///< transverse momentum of recoil ion
+		vector< vector<TH2F*> >		fPe_copl;	///< Second electron momentum in scattering plane
+		vector< vector<TH2F*> >		fPxy_recoil;	///< transverse momentum of recoil ion
+		vector< vector<TH2F*> >		fPxz_recoil;	///< Scattering plane momentum of recoil ion
+		vector< vector<TH2F*> >		fPyz_recoil;	///< Perpendicular plane momentum of recoil ion
+		vector< vector<TH1F*> >		fP_recoil;	///< Absolute value of ion momentum
 		
 		/////////
 		TRemiAnlEvent		*fInput; ///< Input event

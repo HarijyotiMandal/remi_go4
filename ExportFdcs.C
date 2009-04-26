@@ -6,47 +6,137 @@
 /**
  * \brief Export Single Fdcs Histogram into ASCII file
  */
-Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder="", TString separator="\t") 
+Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder="", Double_t normalise=0., TString separator="\t") 
 {
 	Int_t i;
-	Double_t normalise;
 	Bool_t success=kFALSE;
-	filename = folder + hist->GetName() + ".dat";
-	normalise = hist->Integral(1, binary_end);
-	ofstream file_out(filename);
-	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
-	file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
-	if (hist->GetDimension()==1)
+	filename = folder + filename + hist->GetName() + ".dat";
+	if (normalise==0.)
+		normalise = hist->Integral(1, binary_end);
+	if (normalise!=0.)
 	{
-		file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error\n";
-		for (i=1; i<=hist->GetNbinsX(); i++)
-			file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i)/normalise << separator << hist->GetBinWidth(i)/2 << separator << hist->GetBinError(i)/normalise << endl;
-		if (i>1)
-			success=kTRUE;
+		ofstream file_out(filename);
+		file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+		file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
+		if (hist->GetDimension()==1)
+		{
+			file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error\n";
+			for (i=1; i<=hist->GetNbinsX(); i++)
+				file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i)/normalise << separator << hist->GetBinWidth(i)/2 << separator << hist->GetBinError(i)/normalise << endl;
+			if (i>1)
+				success=kTRUE;
+		}
+		file_out.close();
 	}
-	file_out.close();
 	if (success == kTRUE)
 		cout << "*** " << __FILE__ << ": Histogram " << hist->GetName() << " written to " << filename << endl;
 	return success;
 }
 
 
-Bool_t ExportFdcs(TString search="*Copl*", TString folder="", Int_t binary_end = 18)
+Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TString linestyle="010", Int_t binary_end = 18)
 {
-#ifndef __GO4ANAMACRO__
+/*#ifndef __GO4ANAMACRO__
 	cout << "Macro can execute only in analysis" << endl;
 	return kFALSE;
-#endif
+#endif*/
 	Int_t i=0;
 	Bool_t reset=kTRUE;
 	TObject *obj;
 	TString AsciiFilename="";
-	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
+	Double_t normalise=0;
+	
+	// read file with histogram names
+	vector<TString> histnames (0);
+	vector<TString> histtitles (0);
+	TString in, in2;
+	ifstream file_in ("ExportFdcsHistnames.txt");
+	while (file_in>>in>>in2)
 	{
-		reset=kFALSE;
-		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder) == kTRUE) )
-			i++;
+		histnames.push_back(in);
+		histtitles.push_back(in2);
 	}
+	file_in.close();
+
+	// find normaliser
+	TString search = histnames[0] + normaliser;
+	if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) )
+	{
+		normalise = (dynamic_cast<TH1*>(obj))->Integral(0, binary_end);
+	}
+
+	// Get Condition arrays for angles and energies
+	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_th_e1", "Conditions", kTRUE) );
+	TGo4CondArray *con_energies = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_en_e2", "Conditions", kTRUE) );
+	
+	Text_t anglestring[20];
+	Text_t energystring[20];
+	Int_t MAXLINE = 200;
+	TString gpfilename, psfilename, gpcommand;
+	
+	// read gnuplot template
+	ifstream in_gp ("FdcsPlotTemplate.gp");
+	vector<TString> PlotTemplate (0);
+	Text_t stin[200];
+	while (in_gp.getline(stin,MAXLINE))
+	{
+		PlotTemplate.push_back(TString(stin));
+	}
+	in_gp.close();
+
+	for (Long_t an=0; an<con_angles->GetNumberOfConditions(); an++) // loop over angles
+	{
+		sprintf (anglestring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp());
+		for (Long_t en=0; en<con_energies->GetNumberOfConditions(); en++) // loop over energies
+		{
+			sprintf (energystring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXUp());
+			
+			for (Int_t hi=0; hi<histnames.size(); hi++) // loop over histograms
+			{
+				// prepare Gnuplot file
+				gpfilename = folder + histnames[hi] + an + en + ".gp";
+				psfilename = folder + histnames[hi] + an + en + ".ps";
+				ofstream out_gp (gpfilename);
+				out_gp << "# Gnuplot script to plot Fdcs for aligned molecules" << endl;
+				out_gp << "# Generated by GENERiC anaylsis code from a Go4 session" << endl;
+				out_gp << endl;
+				out_gp << "# Produces plots for " << histtitles[hi] << " plane" << endl;
+				out_gp << "# Scattering angle: " << anglestring << endl;
+				out_gp << "# Second electron energy: " << energystring << endl;
+				
+				for (Int_t j=0; j<PlotTemplate.size(); j++)
+					out_gp << PlotTemplate[j] << endl;
+				
+				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
+				out_gp << "set output \"" << psfilename << "\"" << endl;
+				
+				search = histnames[hi] +  an + en;
+				AsciiFilename = "";
+				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
+				{
+					out_gp << "plot \"" << AsciiFilename << "\" u 1:2 title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
+					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls " << linestyle;
+					i++;
+				}
+				
+				// run gnuplot file
+				out_gp.close();
+				gpcommand = "gnuplot " + gpfilename;
+				system (gpcommand.Data());
+				cout << "***" << __FILE__ << ": written and processed " << gpfilename << endl;
+
+			}
+		}
+	}
+	
+	
+// 	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
+// 	{
+// 		reset=kFALSE;
+// 		AsciiFilename="";
+// 		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
+// 			i++;
+// 	}
 	cout << "*** " << __FILE__ << ": Saved " << i << " histograms to files\n";
 	return kTRUE;
 }

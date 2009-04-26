@@ -47,6 +47,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		
 		TH1F *fPhiM; ///< Azimuthal angle of molecular axis
 		TH1F *fMomM;	///< Absolute momentum of fragment ion
+		TH2F *fEnI_EnE2;	///< Ion energy vs. emitted electron energy
 		
 		TH1F *fThetaM_pav; ///< Polar angle of molecular axis for averaged phi_M
 		vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
@@ -89,6 +90,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
 		
+		Int_t mIonMass;	///< Mass of the ion in au
 
 
 	ClassDef(TRemiFdcsProcAlign, 1);

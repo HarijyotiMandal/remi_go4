@@ -43,6 +43,7 @@ void TRemiFdcsParameter::Init()
 	scale_13 = 1;
 	scale_23 = 1;
 	scale_123 = 1;
+	scale_default = 1;
 	for (Int_t i=0; i<4; i++)
 		polycon[i]=0;
 	P_Proj=2.6;
@@ -68,6 +69,7 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	cout << " scale_13=" << scale_13 << endl;
 	cout << " scale_23=" << scale_23 << endl;
 	cout << " scale_123=" << scale_123 << endl;
+	cout << " scale_default=" << scale_default << endl;
 	for (Int_t i=0; i<4; i++)
 	{
 		cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
@@ -93,6 +95,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		scale_13 = from->scale_13;
 		scale_23 = from->scale_23;
 		scale_123 = from->scale_123;
+		scale_default = from->scale_default;
 		for (Int_t i=0; i<4; i++)
 		{
 			polycon[i]=from->polycon[i];

@@ -46,6 +46,7 @@ class TRemiFdcsParameter : public TGo4Parameter
 		Float_t scale_13;	///< scale factor where the first and third poly condtions apply
 		Float_t scale_23;	///< scale factor where the second and third poly conditions apply
 		Float_t	scale_123;	///< scale factor where all poly conditions apply
+		Float_t	scale_default;	///< scale factor where no poly conditions applies
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile
 		Float_t	OutOfPlane;	///< [deg] Maximum out-of-plane angle for second electron
 		Float_t	AlignedAxisTol;	///< [deg] Maximum off-axis angle for the aligned molecule

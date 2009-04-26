@@ -6,7 +6,7 @@
 /**
  * \brief Export Single Fdcs Histogram into ASCII file
  */
-Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder="", Double_t normalise=0., TString separator="\t") 
+Bool_t SingleFdcsExportAsciiAl(TH1* hist, TString &filename, Int_t binary_end, TString folder="", Double_t normalise=0., TString separator="\t") 
 {
 	Int_t i;
 	Bool_t success=kFALSE;
@@ -155,7 +155,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				// start with average
 				search = histnames_av[hi] +  an + en;
 				AsciiFilename = "";
-				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise_av) == kTRUE) )
+				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiAl((TH1*)obj, AsciiFilename, binary_end, folder, normalise_av) == kTRUE) )
 				{
  					out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"Average alignment\" with lines ls 10000 , \\"<< endl;
 					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls 10000 ";
@@ -171,7 +171,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				{
 					search = histnames[hi] + str_alignment[al] + an + en;
 					AsciiFilename = "";
-					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
+					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiAl((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
 						out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
@@ -193,7 +193,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 /*	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
 	{
 		reset=kFALSE;
-		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder) == kTRUE) )
+		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAsciiAl((TH1*)obj, AsciiFilename, binary_end, folder) == kTRUE) )
 			i++;
 	}*/
 	cout << "*** " << __FILE__ << ": Saved " << i << " histograms to files\n";

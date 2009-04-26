@@ -115,38 +115,54 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// initialise first-level vectors
 	fFdcs = vector< vector<TH1F*> > (mNumScat);
 	fPerp = vector< vector<TH1F*> > (mNumScat);
+	fNorm = vector< vector<TH1F*> > (mNumScat);
 	f3dplot = vector< vector<TH2F*> > (mNumScat);
 	fQmag = vector< vector<TH1F*> > (mNumScat);
 	fQtheta = vector< vector<TH1F*> > (mNumScat);
+	fPe_copl = vector< vector<TH2F*> > (mNumScat);
+	fP_recoil = vector< vector<TH1F*> > (mNumScat);
 	fPxy_recoil = vector< vector<TH2F*> > (mNumScat);
+	fPxz_recoil = vector< vector<TH2F*> > (mNumScat);
+	fPyz_recoil = vector< vector<TH2F*> > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
 		// initialise second-level vectors
 		fFdcs[i] = vector<TH1F*> (mNumEnE2);
 		fPerp[i] = vector<TH1F*> (mNumEnE2);
+		fNorm[i] = vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = vector<TH2F*> (mNumEnE2);
 		fQmag[i] = vector<TH1F*> (mNumEnE2);
 		fQtheta[i] = vector<TH1F*> (mNumEnE2);
+		fPe_copl[i] = vector<TH2F*> (mNumEnE2);
+		fP_recoil[i] = vector<TH1F*> (mNumEnE2);
 		fPxy_recoil[i] = vector<TH2F*> (mNumEnE2);
+		fPxz_recoil[i] = vector<TH2F*> (mNumEnE2);
+		fPyz_recoil[i] = vector<TH2F*> (mNumEnE2);
 		for(j =0;j<mNumEnE2;j++)
 		{
-			folder = basefolder + "/CS/" + i + "/" + j;
+			folder = basefolder + "/CS/S" + i + "/E" + j;
 
 			hname = "Copl_"; hname += i; hname += j;
-			htitle = "Coplanar FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			htitle = "Scattering plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fFdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 			
 			if ((i==0) && (j==0))
 				fFdcs[0][0]->SetDefaultSumw2(); // Activate weighted errors for all following histograms. This only has to be done for the very first histogram!
 	
 			hname = "Perp_"; hname += i; hname += j;
-			htitle = "Perpendicular FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			htitle = "Perpendicular plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
+	
+			hname = "Norm_"; hname += i; hname += j;
+			htitle = "Normal plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			fNorm[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
 			f3dplot[i][j] = MakeSphericalH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 	
+			folder = basefolder + "/CS/S" + i + "/E" + j + "/info";
+			
 			hname = "Qmag_"; hname += i; hname += j;
 			htitle = "Magnitude mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
 			fQmag[i][j] = MakeH1<TH1F> (hname, htitle, hist_kk_bins, hist_kk_min, hist_kk_max, folder);
@@ -155,9 +171,25 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			htitle = "Polar angle mom. transfer, Scat "; htitle = htitle + i + ", En2 " + j;
 			fQtheta[i][j] = MakeH1<TH1F> (hname, htitle, hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 	
+			hname = "Pe_copl_"; hname += i; hname += j;
+			htitle = "Electron coplanar momentum, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPe_copl[i][j] = MakeH2<TH2F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax, folder, "electron Pz", "electron Px");
+			
+			hname = "P_rec_"; hname += i; hname += j;
+			htitle = "Recoil ion momentum, Scat "; htitle = htitle + i + ", En2 " + j;
+			fP_recoil[i][j] = MakeH1<TH1F> (hname, htitle, hist_recoil_bins, 0, hist_recoil_max, folder);
+	
 			hname = "Pxy_rec_"; hname += i; hname += j;
 			htitle = "Transverse recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPxy_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Px", "recoil Py");
+			
+			hname = "Pxz_rec_"; hname += i; hname += j;
+			htitle = "Scattering plane recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPxz_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Pz", "recoil Px");
+			
+			hname = "Pyz_rec_"; hname += i; hname += j;
+			htitle = "Perpendicular plane recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPyz_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Pz", "recoil Py");
 		}
 	}
 		
@@ -176,7 +208,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fKarte   = MakeH2<TH2F> ("Karte", "Energy e2 vs. momentum transfer", hist_kk_bins, hist_kk_min, hist_kk_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "|q|", "En e2");
 	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Px e2", "Py e2");
 	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
-	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax , folder, "Pz e2", "Px e2");
+	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax , folder, "Pz e2", "Px e2");
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
@@ -325,13 +357,14 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
 							scale_current = fParafdcs->scale_3;
 						else
-							scale_current = 0; // all false. This case should usually not happen if at least one of three conditions 1,2,3 has been applied through the fParafdcs->polycon parameters
+							scale_current = fParafdcs->scale_default; // all false. This case should usually not happen if at least one of three conditions 1,2,3 has been applied through the fParafdcs->polycon parameters
 					}
 				}
 				
 				
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 
+				fPhi_k->Fill(Pq->Phi(), scale_current);
 			
 			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
@@ -345,7 +378,6 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			
 			// Fill some histograms
 				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
-				fPhi_k->Fill(Pq->Phi(), scale_current);
 				fKk->Fill(Pq->Length(), scale_current);
 				fScat->Fill(Pe[0]->Theta(), scale_current);
 				fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
@@ -369,18 +401,32 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
 						if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
 						{
+							// info histograms
 							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
+							fPxz_recoil[k][l]->Fill(Pr->Z(),Pr->X(), scale_current);
+							fPyz_recoil[k][l]->Fill(Pr->Z(),Pr->Y(), scale_current);
+							fP_recoil[k][l]->Fill(Pr->Length(), scale_current);
 							fQmag[k][l]->Fill(Pq->Length(), scale_current);
 							fQtheta[k][l]->Fill(Pq->Theta(), scale_current);
+							
 						// coplanar FDCS
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+							{
 								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
+								fPe_copl[k][l]->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
+							}
 							
 						// FDCS in perp plane
 							Pe[1]->RotateZ(-90);
 							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
  							Pe[1]->RotateZ(90);
+							
+							// normal plane cross section (plot phi angle if theta is close to 90 deg)
+							if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
+								fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
+
+
 							
 						// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);

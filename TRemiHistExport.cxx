@@ -57,6 +57,7 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 	filename = folder + hist->GetName() + ".dat";
 	ofstream file_out(filename);
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+	file_out << "# Total count: " << hist->Integral();
 	if (hist->GetDimension()==1)
 	{
 		file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error\n";
