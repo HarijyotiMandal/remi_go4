@@ -49,21 +49,21 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
 		
-		vector<Bool_t>	mFlag_Tsum_x;	///< Flag if x wire time sum is fulfilled
-		vector<Bool_t>	mFlag_Tsum_y;	///< Flag if y wire time sum is fulfilled
+		std::vector<Bool_t>	mFlag_Tsum_x;	///< Flag if x wire time sum is fulfilled
+		std::vector<Bool_t>	mFlag_Tsum_y;	///< Flag if y wire time sum is fulfilled
 		
-		vector<TH1I*>	fTsum_x;	///< Time sum spectra x-wire
-		vector<TH1I*>	fTsum_y;	///< Time sum spectra y-wire
-		vector<TH2I*>	fX_Tsum_x;	///< Time sum vs. coordinate X-wire
-		vector<TH2I*>	fY_Tsum_y;	///< Time sum vs. coordinate Y-wire
-		vector<TH1I*>	fPattern;	///< Signal pattern 
+		std::vector<TH1I*>	fTsum_x;	///< Time sum spectra x-wire
+		std::vector<TH1I*>	fTsum_y;	///< Time sum spectra y-wire
+		std::vector<TH2I*>	fX_Tsum_x;	///< Time sum vs. coordinate X-wire
+		std::vector<TH2I*>	fY_Tsum_y;	///< Time sum vs. coordinate Y-wire
+		std::vector<TH1I*>	fPattern;	///< Signal pattern 
 		
 		// Reconstruction histograms
-		vector<TH1I*>	fRecoSwapX;	///< Histograms to count swapped signals for X wire
-		vector<TH1I*>	fRecoSwapY;	///< Histograms to count swapped signals for Y wire
-		vector<TH1I*>	fRecoDelayX;	///< Histograms to count reconstructed delayline signals for X wire
-		vector<TH1I*>	fRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
-		vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
+		std::vector<TH1I*>	fRecoSwapX;	///< Histograms to count swapped signals for X wire
+		std::vector<TH1I*>	fRecoSwapY;	///< Histograms to count swapped signals for Y wire
+		std::vector<TH1I*>	fRecoDelayX;	///< Histograms to count reconstructed delayline signals for X wire
+		std::vector<TH1I*>	fRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
+		std::vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents

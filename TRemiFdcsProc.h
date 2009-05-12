@@ -46,21 +46,21 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fPhi_k; ///< Azimuthal angle of momentum transfer
 		TH2F*		fPzr_estreu; ///< Second electron momentum in scattering plane
 		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
-		vector<TH1F*>		fPzr_cut; ///< Cuts through fPzr_overl
+		std::vector<TH1F*>		fPzr_cut; ///< Cuts through fPzr_overl
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
-		vector<TH1F*>		fEn_e; ///< Energy of electrons
-		vector< vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
-		vector< vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
-		vector< vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
-		vector< vector<TH2F*> >		f3dplot; ///< 3d plots
-		vector< vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
-		vector< vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition
-		vector< vector<TH2F*> >		fPe_copl;	///< Second electron momentum in scattering plane
-		vector< vector<TH2F*> >		fPxy_recoil;	///< transverse momentum of recoil ion
-		vector< vector<TH2F*> >		fPxz_recoil;	///< Scattering plane momentum of recoil ion
-		vector< vector<TH2F*> >		fPyz_recoil;	///< Perpendicular plane momentum of recoil ion
-		vector< vector<TH1F*> >		fP_recoil;	///< Absolute value of ion momentum
+		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
+		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
+		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
+		std::vector< std::vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
+		std::vector< std::vector<TH2F*> >		f3dplot; ///< 3d plots
+		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
+		std::vector< std::vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition
+		std::vector< std::vector<TH2F*> >		fPe_copl;	///< Second electron momentum in scattering plane
+		std::vector< std::vector<TH2F*> >		fPxy_recoil;	///< transverse momentum of recoil ion
+		std::vector< std::vector<TH2F*> >		fPxz_recoil;	///< Scattering plane momentum of recoil ion
+		std::vector< std::vector<TH2F*> >		fPyz_recoil;	///< Perpendicular plane momentum of recoil ion
+		std::vector< std::vector<TH1F*> >		fP_recoil;	///< Absolute value of ion momentum
 		
 		/////////
 		TRemiAnlEvent		*fInput; ///< Input event
@@ -79,10 +79,10 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
 		
-		TRemiPxyz *Pr; ///< Ion momentum vector
-		vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
+		TRemiPxyz *Pr; ///< Ion momentum std::vector
+		std::vector <TRemiPxyz*> Pe; ///< Electron momentum std::vectors
 		TRemiPxyz *Pq; ///< Momentum transfer
-		TRemiPxyz *Po; ///< Initial momentum vector of the projectile;
+		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 	
 	
 	ClassDef(TRemiFdcsProc,1);   

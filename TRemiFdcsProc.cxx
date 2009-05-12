@@ -112,32 +112,32 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 	// FDCS histograms
 	
-	// initialise first-level vectors
-	fFdcs = vector< vector<TH1F*> > (mNumScat);
-	fPerp = vector< vector<TH1F*> > (mNumScat);
-	fNorm = vector< vector<TH1F*> > (mNumScat);
-	f3dplot = vector< vector<TH2F*> > (mNumScat);
-	fQmag = vector< vector<TH1F*> > (mNumScat);
-	fQtheta = vector< vector<TH1F*> > (mNumScat);
-	fPe_copl = vector< vector<TH2F*> > (mNumScat);
-	fP_recoil = vector< vector<TH1F*> > (mNumScat);
-	fPxy_recoil = vector< vector<TH2F*> > (mNumScat);
-	fPxz_recoil = vector< vector<TH2F*> > (mNumScat);
-	fPyz_recoil = vector< vector<TH2F*> > (mNumScat);
+	// initialise first-level std::vectors
+	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
+	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
+	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
+	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
+	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
+	fQtheta = std::vector< std::vector<TH1F*> > (mNumScat);
+	fPe_copl = std::vector< std::vector<TH2F*> > (mNumScat);
+	fP_recoil = std::vector< std::vector<TH1F*> > (mNumScat);
+	fPxy_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPxz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPyz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
-		// initialise second-level vectors
-		fFdcs[i] = vector<TH1F*> (mNumEnE2);
-		fPerp[i] = vector<TH1F*> (mNumEnE2);
-		fNorm[i] = vector<TH1F*> (mNumEnE2);
-		f3dplot[i] = vector<TH2F*> (mNumEnE2);
-		fQmag[i] = vector<TH1F*> (mNumEnE2);
-		fQtheta[i] = vector<TH1F*> (mNumEnE2);
-		fPe_copl[i] = vector<TH2F*> (mNumEnE2);
-		fP_recoil[i] = vector<TH1F*> (mNumEnE2);
-		fPxy_recoil[i] = vector<TH2F*> (mNumEnE2);
-		fPxz_recoil[i] = vector<TH2F*> (mNumEnE2);
-		fPyz_recoil[i] = vector<TH2F*> (mNumEnE2);
+		// initialise second-level std::vectors
+		fFdcs[i] = std::vector<TH1F*> (mNumEnE2);
+		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
+		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
+		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
+		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
+		fQtheta[i] = std::vector<TH1F*> (mNumEnE2);
+		fPe_copl[i] = std::vector<TH2F*> (mNumEnE2);
+		fP_recoil[i] = std::vector<TH1F*> (mNumEnE2);
+		fPxy_recoil[i] = std::vector<TH2F*> (mNumEnE2);
+		fPxz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
+		fPyz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		for(j =0;j<mNumEnE2;j++)
 		{
 			folder = basefolder + "/CS/S" + i + "/E" + j;
@@ -195,7 +195,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		
 	// histograms for cuts through Pzr_overl
 	folder = basefolder + "/other/Pzr_cut";
-	fPzr_cut = vector<TH1F*> (mNumPzrCuts);
+	fPzr_cut = std::vector<TH1F*> (mNumPzrCuts);
 	for (i=0; i<mNumPzrCuts; i++)
 	{
 		hname = "Pzr_cut"; hname+= i;
@@ -212,7 +212,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
-	fEn_e = vector<TH1F*> (mNumElec);
+	fEn_e = std::vector<TH1F*> (mNumElec);
 	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
@@ -252,7 +252,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	//-------------------------//
 	
 	Pr = new TRemiPxyz (kTRUE);
-	Pe = vector<TRemiPxyz*> (mNumElec);
+	Pe = std::vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new TRemiPxyz (kTRUE);
 	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
@@ -366,7 +366,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				*Pq = *Po - *Pe[0]; 
 				fPhi_k->Fill(Pq->Phi(), scale_current);
 			
-			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
+			// Rotate all momentum-std::vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
 				Pe[1]->RotateZ( -1*(Pq->Phi()) );
 				Pe[0]->RotateZ( -1*(Pq->Phi()) );

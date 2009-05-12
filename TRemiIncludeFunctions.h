@@ -127,7 +127,7 @@ class TRemiIncludeFunctions
 		 * \param ytitle (optional) Title for the Y axis
 		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
-		 * Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
+		 * Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a std::vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
 		 * 
 		 * This had to be implemented inline, because it is a template function.
 		 */

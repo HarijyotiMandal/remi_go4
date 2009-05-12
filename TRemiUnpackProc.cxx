@@ -128,7 +128,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	
 	//--------------------------------//
-	// Initialise objects and vectors //
+	// Initialise objects and std::vectors //
 	//--------------------------------//
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
@@ -167,22 +167,22 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fRecoil = IonWaS;
 	}
 	
-	// Electron vectors
-	mPos_e = vector<TRemiXY*> (mNumElec);
+	// Electron std::vectors
+	mPos_e = std::vector<TRemiXY*> (mNumElec);
 	for (j=0; j<mNumElec; j++)
 		mPos_e[j] = new TRemiXY (kFALSE);
-	mTof_e = vector<Double_t> (mNumElec);
-	mCondPos_e = vector<Bool_t> (mNumElec);
-	mCondTof_e = vector<Bool_t> (mNumElec);
-	mFlagGood_e = vector<Bool_t> (mNumElec);
+	mTof_e = std::vector<Double_t> (mNumElec);
+	mCondPos_e = std::vector<Bool_t> (mNumElec);
+	mCondTof_e = std::vector<Bool_t> (mNumElec);
+	mFlagGood_e = std::vector<Bool_t> (mNumElec);
 	
-	// Recoil ion vectors
-	mPos_r = vector<TRemiXY*> (mNumIon);
+	// Recoil ion std::vectors
+	mPos_r = std::vector<TRemiXY*> (mNumIon);
 	for (j=0; j<mNumIon; j++)
 		mPos_r[j] = new TRemiXY (kFALSE);
-	mTof_r = vector<Double_t> (mNumIon);
-	mCondPos_r = vector<Bool_t> (mNumIon);
-	mCondTof_r = vector<Bool_t> (mNumIon);
+	mTof_r = std::vector<Double_t> (mNumIon);
+	mCondPos_r = std::vector<Bool_t> (mNumIon);
+	mCondTof_r = std::vector<Bool_t> (mNumIon);
 	
 
 	// ------------------------//
@@ -191,11 +191,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Here special histograms for the unpack step can be created
 	
 	// ---- histograms for the electrons ----- //
-	fXYe_ctr = vector<TH2I*> (mNumElec);
-	fRadet = vector<TH2I*> (mNumElec);
-	fRade = vector<TH1I*> (mNumElec);
-	fXye_check_c = vector<TH2I*> (mNumElec);
-	fPhixy_e = vector<TH1I*> (mNumElec);
+	fXYe_ctr = std::vector<TH2I*> (mNumElec);
+	fRadet = std::vector<TH2I*> (mNumElec);
+	fRade = std::vector<TH1I*> (mNumElec);
+	fXye_check_c = std::vector<TH2I*> (mNumElec);
+	fPhixy_e = std::vector<TH1I*> (mNumElec);
 	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
 	{
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
@@ -251,7 +251,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
-	fcon_rade = vector<TGo4WinCond*> (mNumElec);
+	fcon_rade = std::vector<TGo4WinCond*> (mNumElec);
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions

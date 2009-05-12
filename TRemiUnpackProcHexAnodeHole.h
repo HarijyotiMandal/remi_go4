@@ -47,9 +47,9 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 		Float_t W_center; //!< Center of W-layer in signal frame
 		Float_t W_offset; //!< Shift of W-layer border with respect to real dimensions
 		
-		vector<TGo4PolyCond*> fcon_uv; //!< Polygon condition for good Uv positions
-		vector<TGo4PolyCond*> fcon_uw; //!< Polygon condition for good Uw positions
-		vector<TGo4PolyCond*> fcon_vw; //!< Polygon condition for good Vw positions
+		std::vector<TGo4PolyCond*> fcon_uv; //!< Polygon condition for good Uv positions
+		std::vector<TGo4PolyCond*> fcon_uw; //!< Polygon condition for good Uw positions
+		std::vector<TGo4PolyCond*> fcon_vw; //!< Polygon condition for good Vw positions
 		
 		TString ShortName; //!< Addition to internal names
 		TString LongName; //!< Addition to titles

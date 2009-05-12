@@ -86,11 +86,11 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	// Create histograms //
 	//-------------------//
 	
-	fPlong = vector<TH1I*> (mNumHits);
-	fPlongPtrans = vector<TH2I*> (mNumHits);
-	fPxy = vector <TH2I*> (mNumHits);
-	fNewtonI = vector <TH1I*> (mNumHits);
-	fRad_alpha = vector <TH2I*> (mNumHits);
+	fPlong = std::vector<TH1I*> (mNumHits);
+	fPlongPtrans = std::vector<TH2I*> (mNumHits);
+	fPxy = std::vector <TH2I*> (mNumHits);
+	fNewtonI = std::vector <TH1I*> (mNumHits);
+	fRad_alpha = std::vector <TH2I*> (mNumHits);
 	for (i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/mom/" + mShortName + (i+1);
@@ -123,9 +123,9 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
-	mPos = vector<TRemiXY*> (mNumHits);
-	mTof = vector<Double_t> (mNumHits);
-	mMomentum = vector<TRemiPxyz*> (mNumHits);
+	mPos = std::vector<TRemiXY*> (mNumHits);
+	mTof = std::vector<Double_t> (mNumHits);
+	mMomentum = std::vector<TRemiPxyz*> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
 		mPos[i] = new TRemiXY (kFALSE);
@@ -151,9 +151,9 @@ TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
  * \param Tof Vector with time-of-flight values of particles
  * \param Pos Vector with position information of particles
  * 
- * The size of both vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
+ * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
  */
-void TRemiAnlProcMomentum::SetInput(vector<Double_t> Tof, vector<TRemiXY*> Pos)
+void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos)
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -258,9 +258,9 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 }
 
 /**
- * \brief Returns a vector of the 3-D momenta for this kind of particle
+ * \brief Returns a std::vector of the 3-D momenta for this kind of particle
  */
-vector<TRemiPxyz*> TRemiAnlProcMomentum::GetMomentum()
+std::vector<TRemiPxyz*> TRemiAnlProcMomentum::GetMomentum()
 {
 	return mMomentum;
 }

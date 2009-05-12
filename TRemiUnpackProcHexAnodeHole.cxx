@@ -60,9 +60,9 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 	fParaHole = MakeParameter<TRemiHexAnodeHoleParameter> (ParaName, Folder);
 	
 	// Make Conditions
-	fcon_uv = vector<TGo4PolyCond*> (NumHit);
-	fcon_uw = vector<TGo4PolyCond*> (NumHit);
-	fcon_vw = vector<TGo4PolyCond*> (NumHit);
+	fcon_uv = std::vector<TGo4PolyCond*> (NumHit);
+	fcon_uw = std::vector<TGo4PolyCond*> (NumHit);
+	fcon_vw = std::vector<TGo4PolyCond*> (NumHit);
 	for (i=0; i<NumHit; i++)
 	{
 		I = i+1; //iterator for Go4 internal names

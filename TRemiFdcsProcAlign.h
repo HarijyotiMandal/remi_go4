@@ -50,40 +50,40 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TH2F *fEnI_EnE2;	///< Ion energy vs. emitted electron energy
 		
 		TH1F *fThetaM_pav; ///< Polar angle of molecular axis for averaged phi_M
-		vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
-		vector<TH1F*>	fEnE1_pav; ///< Energy distribution of first electron for averaged phi_M and varied theta_M
-		vector<TH1F*>	fEnE2_pav; ///< Energy distribution of second electron for averaged phi_M and varied theta_M
+		std::vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
+		std::vector<TH1F*>	fEnE1_pav; ///< Energy distribution of first electron for averaged phi_M and varied theta_M
+		std::vector<TH1F*>	fEnE2_pav; ///< Energy distribution of second electron for averaged phi_M and varied theta_M
 		
-		vector< vector< vector<TH1F*> > > fCopl_pav; ///< Coplanar hdcs for averaged phi angles
-		vector< vector< vector<TH1F*> > > fPerp_pav; ///< Perpendicular hdcs for averaged phi angles
+		std::vector< std::vector< std::vector<TH1F*> > > fCopl_pav; ///< Coplanar hdcs for averaged phi angles
+		std::vector< std::vector< std::vector<TH1F*> > > fPerp_pav; ///< Perpendicular hdcs for averaged phi angles
 		
 		Int_t	mNumAlign;	///< No. of alignments to study
 		
-		vector<Double_t>	mAlignPhi;	///< Phi angles of molecular axis
-		vector<Double_t>	mAlignTheta;	///< Theta angles of molecular axis
+		std::vector<Double_t>	mAlignPhi;	///< Phi angles of molecular axis
+		std::vector<Double_t>	mAlignTheta;	///< Theta angles of molecular axis
 		
-		vector<TH1F*>	fThetaE1_Align; ///< Angular distribution of first electron for aligned molecules
-		vector<TH1F*>	fEnE1_Align; ///< Energy distribution of first electron for aligned molecules
-		vector<TH1F*>	fEnE2_Align; ///< Energy distribution of second electron for aligned molecules
+		std::vector<TH1F*>	fThetaE1_Align; ///< Angular distribution of first electron for aligned molecules
+		std::vector<TH1F*>	fEnE1_Align; ///< Energy distribution of first electron for aligned molecules
+		std::vector<TH1F*>	fEnE2_Align; ///< Energy distribution of second electron for aligned molecules
 		
-		vector< vector< vector<TH1F*> > > fCopl_Align;	///< Coplanar fdcs for aligned molecules
-		vector< vector< vector<TH1F*> > > fPerp_Align;	///< Perpendicular plane fdcs for for aligned molecules
-		vector< vector< vector<TH1F*> > > fNorm_Align;	///< Normal plane fdcs for aligned molecules
-		vector< vector< vector<TH2F*> > > f3dplot_Align;	///< 3D plots for aligned molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fCopl_Align;	///< Coplanar fdcs for aligned molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fPerp_Align;	///< Perpendicular plane fdcs for for aligned molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fNorm_Align;	///< Normal plane fdcs for aligned molecules
+		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_Align;	///< 3D plots for aligned molecules
 
 		Int_t	mNumOrien;	///< No. of orientations to study
 		
-		vector<Double_t>	mOrienPhi;	///< Phi angles of molecular axis
-		vector<Double_t>	mOrienTheta;	///< Theta angles of molecular axis
+		std::vector<Double_t>	mOrienPhi;	///< Phi angles of molecular axis
+		std::vector<Double_t>	mOrienTheta;	///< Theta angles of molecular axis
 		
-		vector<TH1F*>	fThetaE1_Orien; ///< Angular distribution of first electron for oriented molecules
-		vector<TH1F*>	fEnE1_Orien; ///< Energy distribution of first electron for oriented molecules
-		vector<TH1F*>	fEnE2_Orien; ///< Energy distribution of second electron for oriented molecules
+		std::vector<TH1F*>	fThetaE1_Orien; ///< Angular distribution of first electron for oriented molecules
+		std::vector<TH1F*>	fEnE1_Orien; ///< Energy distribution of first electron for oriented molecules
+		std::vector<TH1F*>	fEnE2_Orien; ///< Energy distribution of second electron for oriented molecules
 		
-		vector< vector< vector<TH1F*> > > fCopl_Orien;	///< Coplanar fdcs for oriented molecules
-		vector< vector< vector<TH1F*> > > fPerp_Orien;	///< Perpendicular plane fdcs for for oriented molecules
-		vector< vector< vector<TH1F*> > > fNorm_Orien;	///< Normal plane fdcs for oriented molecules
-		vector< vector< vector<TH2F*> > > f3dplot_Orien;	///< 3D plots for oriented molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fCopl_Orien;	///< Coplanar fdcs for oriented molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fPerp_Orien;	///< Perpendicular plane fdcs for for oriented molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fNorm_Orien;	///< Normal plane fdcs for oriented molecules
+		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_Orien;	///< 3D plots for oriented molecules
 
 		
 		Int_t mNumThetaM;	///< No. of molecular axis azimuthal angle conditions

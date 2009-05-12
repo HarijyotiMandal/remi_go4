@@ -33,25 +33,25 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		TRemiAnlProcMomentum();
 		~TRemiAnlProcMomentum();
 		
-		void	SetInput (vector<Double_t> Tof, vector<TRemiXY*> Pos);
+		void	SetInput (std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos);
 		
 		void	CalculateMomentum ();
 		void	FillMomentumHistograms ();
-		vector<TRemiPxyz*>	GetMomentum ();
+		std::vector<TRemiPxyz*>	GetMomentum ();
 		
 	protected:
-		vector<TRemiXY*>	mPos;	///< XY Positions of current particle
-		vector<Double_t>	mTof;	///< Time of flights of current particle
-		vector<TRemiPxyz*>	mMomentum;	///< Momentum vectors of current particle
+		std::vector<TRemiXY*>	mPos;	///< XY Positions of current particle
+		std::vector<Double_t>	mTof;	///< Time of flights of current particle
+		std::vector<TRemiPxyz*>	mMomentum;	///< Momentum std::vectors of current particle
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
-		vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
-		vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
+		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
+		std::vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
 		
-		vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
-		vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
+		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 
 		
 		Int_t	mNumHits;	///< Number of hits to consider

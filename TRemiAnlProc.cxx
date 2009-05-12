@@ -216,17 +216,17 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 
-	mMomElec = vector<TRemiPxyz*> (mNumElec);
-	mPosElec = vector<TRemiXY*> (mNumElec);
-	mTofElec = vector<Double_t> (mNumElec);
+	mMomElec = std::vector<TRemiPxyz*> (mNumElec);
+	mPosElec = std::vector<TRemiXY*> (mNumElec);
+	mTofElec = std::vector<Double_t> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
 		mMomElec[i] = new TRemiPxyz (kTRUE);
 		mPosElec[i] = new TRemiXY (kFALSE);
 	}
-	mMomIon = vector<TRemiPxyz*> (mNumIon);
-	mPosIon = vector<TRemiXY*> (mNumIon);
-	mTofIon = vector<Double_t> (mNumIon);
+	mMomIon = std::vector<TRemiPxyz*> (mNumIon);
+	mPosIon = std::vector<TRemiXY*> (mNumIon);
+	mTofIon = std::vector<Double_t> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
 		mMomIon[i] = new TRemiPxyz (kTRUE);

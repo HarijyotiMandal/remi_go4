@@ -35,9 +35,9 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		void CalculateTof();
 		void TestTofCond();
 		void FillTofHistograms();
-		vector<Double_t> GetTof() const;
-		vector<Bool_t> GetCondTof() const;
-		void SetTof(vector<Double_t> tof);
+		std::vector<Double_t> GetTof() const;
+		std::vector<Bool_t> GetCondTof() const;
+		void SetTof(std::vector<Double_t> tof);
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
@@ -47,15 +47,15 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
-		vector<Double_t> mTof; //!< Current time-of-flight
-		vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
+		std::vector<Double_t> mTof; //!< Current time-of-flight
+		std::vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		
 		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
-		vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
+		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
-		vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
+		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
 		
 	ClassDef(TRemiUnpackProcTof, 1);
 };

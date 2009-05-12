@@ -44,7 +44,7 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	
 	TString hname, htitle, folder, basefolder = "raw";
 	
-	fADCraw = vector<TH1I*> (mNumAdcChan);
+	fADCraw = std::vector<TH1I*> (mNumAdcChan);
 	folder = basefolder + "/ADC";
 	for (Long_t i=0; i<mNumAdcChan; i++)
 	{
@@ -53,9 +53,9 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 		fADCraw[i] = MakeH1<TH1I> (hname, htitle, hist_raw_adc_bins, hist_raw_adc_min, hist_raw_adc_max, folder);
 	}
 	
-	fTDCraw = vector< vector<TH1I*> > (mNumTdcChan);
+	fTDCraw = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 	for (Long_t i=0; i<mNumTdcChan; i++)
-		fTDCraw[i] = vector<TH1I*> (mNumTdcHits);
+		fTDCraw[i] = std::vector<TH1I*> (mNumTdcHits);
 	for (Long_t j=0; j<mNumTdcHits; j++)
 	{
 		folder = basefolder + "/TDC/Hit_" + (j+1);

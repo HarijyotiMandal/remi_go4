@@ -52,7 +52,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fTof = vector<TH1I*> (mNumHits);
+	fTof = std::vector<TH1I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
@@ -70,7 +70,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 	
 	// Conditions for the particles' times-of-flight
-	fcon_Tof = vector <TGo4WinCond*> (mNumHits);
+	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
@@ -81,10 +81,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	}
 	
 	//-----------------------//
-	// Create member vectors //
+	// Create member std::vectors //
 	//-----------------------//
-	mTof = vector<Double_t>(mNumHits);
-	mFlagTof = vector<Bool_t>(mNumHits);
+	mTof = std::vector<Double_t>(mNumHits);
+	mFlagTof = std::vector<Bool_t>(mNumHits);
 }
 
 /**
@@ -141,23 +141,23 @@ void TRemiUnpackProcTof::FillTofHistograms()
 /**
  * \brief returns Tofs of current event
  */
-vector<Double_t> TRemiUnpackProcTof::GetTof() const
+std::vector<Double_t> TRemiUnpackProcTof::GetTof() const
 {
 	return mTof;
 }
 
 /**
- * \brief returns the vector of boolean values for the Time-of-flight condition flags
+ * \brief returns the std::vector of boolean values for the Time-of-flight condition flags
  */
-vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
+std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
 {
 	return mFlagTof;
 }
 
 /**
- * \brief Set the internal vector of time-of-flight values to a new value
+ * \brief Set the internal std::vector of time-of-flight values to a new value
  */
-void TRemiUnpackProcTof::SetTof(vector<Double_t> tof)
+void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 {
 	mTof = tof;
 }

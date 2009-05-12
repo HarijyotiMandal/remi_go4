@@ -104,11 +104,11 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	folder = basefolder + "/pav";
 	fThetaM_pav = MakeSinusodialH1<TH1F> ("O_ThetaM_pav", "Polar angle of mol. axis for averaged PhiM", hist_thetaM_bins, hist_thetaM_min, hist_thetaM_max, folder);
 	
-	fThetaE1_pav = vector<TH1F*> (mNumThetaM);
-	fEnE1_pav = vector<TH1F*> (mNumThetaM);
-	fEnE2_pav = vector<TH1F*> (mNumThetaM);
-	fCopl_pav = vector<vector<vector<TH1F*> > > (mNumThetaM);
-	fPerp_pav = vector<vector<vector<TH1F*> > > (mNumThetaM);
+	fThetaE1_pav = std::vector<TH1F*> (mNumThetaM);
+	fEnE1_pav = std::vector<TH1F*> (mNumThetaM);
+	fEnE2_pav = std::vector<TH1F*> (mNumThetaM);
+	fCopl_pav = std::vector<vector<vector<TH1F*> > > (mNumThetaM);
+	fPerp_pav = std::vector<vector<vector<TH1F*> > > (mNumThetaM);
 	for (i=0; i<mNumThetaM; i++) // loop over theta angles of molecular axis
 	{
 		folder = basefolder + "/pav/T"; folder += i;
@@ -125,12 +125,12 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		title = "Second electron energy for averaged PhiM, ThetaM condition "; title += i;
 		fEnE2_pav[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 		
-		fCopl_pav[i] = vector<vector<TH1F*> > (mNumScat);
-		fPerp_pav[i] = vector<vector<TH1F*> > (mNumScat);
+		fCopl_pav[i] = std::vector<vector<TH1F*> > (mNumScat);
+		fPerp_pav[i] = std::vector<vector<TH1F*> > (mNumScat);
 		for (j=0; j<mNumScat; j++) // loop over scattering angles
 		{
-			fCopl_pav[i][j] = vector<TH1F*> (mNumEn2);
-			fPerp_pav[i][j] = vector<TH1F*> (mNumEn2);
+			fCopl_pav[i][j] = std::vector<TH1F*> (mNumEn2);
+			fPerp_pav[i][j] = std::vector<TH1F*> (mNumEn2);
 			for (k=0; k<mNumEn2; k++) // loop over second electron energies
 			{
 				folder = basefolder + "/pav/T" + i + "/S" + j + "/E" + k;
@@ -151,15 +151,15 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	if (mNumAlign>0)
 	{
 		TString fieldname, basename="align_";
-		mAlignPhi = vector<Double_t> (mNumAlign);
-		mAlignTheta = vector<Double_t> (mNumAlign);
-		fThetaE1_Align = vector<TH1F*> (mNumAlign);
-		fEnE1_Align = vector<TH1F*> (mNumAlign);
-		fEnE2_Align = vector<TH1F*> (mNumAlign);
-		fCopl_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
-		fPerp_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
-		fNorm_Align = vector< vector< vector<TH1F*> > > (mNumAlign);
-		f3dplot_Align = vector< vector< vector<TH2F*> > > (mNumAlign);
+		mAlignPhi = std::vector<Double_t> (mNumAlign);
+		mAlignTheta = std::vector<Double_t> (mNumAlign);
+		fThetaE1_Align = std::vector<TH1F*> (mNumAlign);
+		fEnE1_Align = std::vector<TH1F*> (mNumAlign);
+		fEnE2_Align = std::vector<TH1F*> (mNumAlign);
+		fCopl_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
+		fPerp_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
+		fNorm_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
+		f3dplot_Align = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
 		for (i=0; i<mNumAlign; i++) // loop over alignments
 		{
 			// Read current phi an theta angle from config file
@@ -184,16 +184,16 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fEnE2_Align[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 			
 			
-			fCopl_Align[i] = vector< vector<TH1F*> > (mNumScat);
-			fPerp_Align[i] = vector< vector<TH1F*> > (mNumScat);
-			fNorm_Align[i] = vector< vector<TH1F*> > (mNumScat);
-			f3dplot_Align[i] = vector< vector<TH2F*> > (mNumScat);
+			fCopl_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			fPerp_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			fNorm_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			f3dplot_Align[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			for (j=0; j<mNumScat; j++)
 			{
-				fCopl_Align[i][j] = vector<TH1F*> (mNumEn2);
-				fPerp_Align[i][j] = vector<TH1F*> (mNumEn2);
-				fNorm_Align[i][j] = vector<TH1F*> (mNumEn2);
-				f3dplot_Align[i][j] = vector<TH2F*> (mNumEn2);
+				fCopl_Align[i][j] = std::vector<TH1F*> (mNumEn2);
+				fPerp_Align[i][j] = std::vector<TH1F*> (mNumEn2);
+				fNorm_Align[i][j] = std::vector<TH1F*> (mNumEn2);
+				f3dplot_Align[i][j] = std::vector<TH2F*> (mNumEn2);
 				for (k=0; k<mNumEn2; k++)
 				{
 					folder = basefolder + "/align/" + i + "/S" + j + "/E" + k;
@@ -225,15 +225,15 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	if (mNumOrien>0)
 	{
 		TString fieldname, basename="orien_";
-		mOrienPhi = vector<Double_t> (mNumOrien);
-		mOrienTheta = vector<Double_t> (mNumOrien);
-		fThetaE1_Orien = vector<TH1F*> (mNumOrien);
-		fEnE1_Orien = vector<TH1F*> (mNumOrien);
-		fEnE2_Orien = vector<TH1F*> (mNumOrien);
-		fCopl_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
-		fPerp_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
-		fNorm_Orien = vector< vector< vector<TH1F*> > > (mNumOrien);
-		f3dplot_Orien = vector< vector< vector<TH2F*> > > (mNumOrien);
+		mOrienPhi = std::vector<Double_t> (mNumOrien);
+		mOrienTheta = std::vector<Double_t> (mNumOrien);
+		fThetaE1_Orien = std::vector<TH1F*> (mNumOrien);
+		fEnE1_Orien = std::vector<TH1F*> (mNumOrien);
+		fEnE2_Orien = std::vector<TH1F*> (mNumOrien);
+		fCopl_Orien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
+		fPerp_Orien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
+		fNorm_Orien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
+		f3dplot_Orien = std::vector< std::vector< std::vector<TH2F*> > > (mNumOrien);
 		for (i=0; i<mNumOrien; i++) // loop over orienments
 		{
 			// Read current phi an theta angle from config file
@@ -258,16 +258,16 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fEnE2_Orien[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 			
 			
-			fCopl_Orien[i] = vector< vector<TH1F*> > (mNumScat);
-			fPerp_Orien[i] = vector< vector<TH1F*> > (mNumScat);
-			fNorm_Orien[i] = vector< vector<TH1F*> > (mNumScat);
-			f3dplot_Orien[i] = vector< vector<TH2F*> > (mNumScat);
+			fCopl_Orien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			fPerp_Orien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			fNorm_Orien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
+			f3dplot_Orien[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			for (j=0; j<mNumScat; j++)
 			{
-				fCopl_Orien[i][j] = vector<TH1F*> (mNumEn2);
-				fPerp_Orien[i][j] = vector<TH1F*> (mNumEn2);
-				fNorm_Orien[i][j] = vector<TH1F*> (mNumEn2);
-				f3dplot_Orien[i][j] = vector<TH2F*> (mNumEn2);
+				fCopl_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
+				fPerp_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
+				fNorm_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
+				f3dplot_Orien[i][j] = std::vector<TH2F*> (mNumEn2);
 				for (k=0; k<mNumEn2; k++)
 				{
 					folder = basefolder + "/orien/" + i + "/S" + j + "/E" + k;
@@ -329,8 +329,8 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 /**
  * \brief Runs the analysis on an event with oriented molecule information
  * \param Mol Momentum information on a ionic fragment in the molecular frame
- * \param Pe1 First electron momentum vector
- * \param Pe2 Second electron momentum vector
+ * \param Pe1 First electron momentum std::vector
+ * \param Pe2 Second electron momentum std::vector
  * \param ParaFdcs Parameter object of the Fdcs step
  * \param current_scale Current Fdcs scale factor for event
  */

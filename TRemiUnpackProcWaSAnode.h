@@ -40,10 +40,10 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 
 		TRemiWaSParameter* fParaPos; /**< User parameter for the position calculation */
 		
-		vector<TH1I*>	fXr;	///< X coordinate spectrum
-		vector<TH1I*>	fYr;	///< Y coordinate spectrum
+		std::vector<TH1I*>	fXr;	///< X coordinate spectrum
+		std::vector<TH1I*>	fYr;	///< Y coordinate spectrum
 		
-		vector<TH1I*>	fPattern;	///< Signal pattern 
+		std::vector<TH1I*>	fPattern;	///< Signal pattern 
 
 };
 

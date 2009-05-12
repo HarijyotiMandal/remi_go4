@@ -40,12 +40,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fXY = vector<TH2I*> (mNumHits);
-	fX = vector<TH1I*> (mNumHits);
-	fY = vector<TH1I*> (mNumHits);
-	fXY_ct = vector<TH2I*> (mNumHits);
-	fX_Tof = vector<TH2I*> (mNumHits);
-	fY_Tof = vector<TH2I*> (mNumHits);
+	fXY = std::vector<TH2I*> (mNumHits);
+	fX = std::vector<TH1I*> (mNumHits);
+	fY = std::vector<TH1I*> (mNumHits);
+	fXY_ct = std::vector<TH2I*> (mNumHits);
+	fX_Tof = std::vector<TH2I*> (mNumHits);
+	fY_Tof = std::vector<TH2I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
@@ -78,8 +78,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	if (mNumHits>1)
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
-		fDxDt = vector<TH2I*> (mNumHits-1);
-		fDyDt = vector<TH2I*> (mNumHits-1);
+		fDxDt = std::vector<TH2I*> (mNumHits-1);
+		fDyDt = std::vector<TH2I*> (mNumHits-1);
 		for (Long_t i=0; i<mNumHits-1; i++)
 		{
 			hname = "DxDt_" + mShortName + (i+1) + (i+2);
@@ -101,7 +101,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create Conditions //
 	//-------------------//
-	fcon_pos = vector<TGo4PolyCond*> (mNumHits);
+	fcon_pos = std::vector<TGo4PolyCond*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
@@ -114,9 +114,9 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	}
 	
 	//----------------------------------//
-	// Create other objects and vectors //
+	// Create other objects and std::vectors //
 	//----------------------------------//
-	mPos = vector<TRemiXY*> (mNumHits);
+	mPos = std::vector<TRemiXY*> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
 		mPos[i] = new TRemiXY (kFALSE);
@@ -163,15 +163,15 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 /**
  * \brief Returns positions of current event
  */
-vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
+std::vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
 { return mPos; }
 
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event
  */
-vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
+std::vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
 { 
-	vector<Bool_t> flags (mNumHits);
+	std::vector<Bool_t> flags (mNumHits);
 	// first check polygon conditions
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -180,7 +180,7 @@ vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
 		else
 			flags[i] = kFALSE;
 	}
-	// then return vector of booleans
+	// then return std::vector of booleans
 	return flags; 
 }
 

@@ -105,7 +105,7 @@ void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 }
 
 /**
- * \brief Sets the vector values from cylindric coordinate input
+ * \brief Sets the std::vector values from cylindric coordinate input
  * \param rhovalue radial component in xy plane
  * \param phivalue azimuthal angle in degrees!
  * \param zvalue Z component

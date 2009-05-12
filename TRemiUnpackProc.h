@@ -69,25 +69,25 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 		
 	// electron related objects
-		vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
-		vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
-		vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		vector<TRemiXY*>	mPos_e;	///< Position of the electrons
-		vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
-		vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
-		vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
+		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
+		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
+		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
+		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
+		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
+		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
+		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
+		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
 		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
 		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
-		vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
-		vector<TRemiXY*>	mPos_r;	///< Position of the ions
-		vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
-		vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
+		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
+		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
+		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 	// other objects
 		

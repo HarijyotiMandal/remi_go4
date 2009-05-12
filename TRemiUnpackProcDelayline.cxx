@@ -72,18 +72,18 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fTsum_x = vector<TH1I*> (mNumHits);
-	fTsum_y = vector<TH1I*> (mNumHits);
-	fX_Tsum_x = vector<TH2I*> (mNumHits);
-	fY_Tsum_y = vector<TH2I*> (mNumHits);
-	fPattern = vector<TH1I*> (mNumHits);
+	fTsum_x = std::vector<TH1I*> (mNumHits);
+	fTsum_y = std::vector<TH1I*> (mNumHits);
+	fX_Tsum_x = std::vector<TH2I*> (mNumHits);
+	fY_Tsum_y = std::vector<TH2I*> (mNumHits);
+	fPattern = std::vector<TH1I*> (mNumHits);
 	if (mUseReconstruct)
 	{
-		fRecoSwapX = vector<TH1I*> (mNumHits);
-		fRecoSwapY = vector<TH1I*> (mNumHits);
-		fRecoDelayX = vector<TH1I*> (mNumHits);
-		fRecoDelayY = vector<TH1I*> (mNumHits);
-		fRecoMcp = vector<TH1I*> (mNumHits);
+		fRecoSwapX = std::vector<TH1I*> (mNumHits);
+		fRecoSwapY = std::vector<TH1I*> (mNumHits);
+		fRecoDelayX = std::vector<TH1I*> (mNumHits);
+		fRecoDelayY = std::vector<TH1I*> (mNumHits);
+		fRecoMcp = std::vector<TH1I*> (mNumHits);
 	}
 	for (Long_t i=0; i<mNumHits; i++)
 	{
@@ -177,8 +177,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
-	mFlag_Tsum_x = vector<Bool_t> (mNumHits);
-	mFlag_Tsum_y = vector<Bool_t> (mNumHits);
+	mFlag_Tsum_x = std::vector<Bool_t> (mNumHits);
+	mFlag_Tsum_y = std::vector<Bool_t> (mNumHits);
 	
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
