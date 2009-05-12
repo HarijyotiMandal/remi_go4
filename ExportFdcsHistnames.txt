@@ -1,0 +1,3 @@
+Copl_	Scattering
+Perp_	Perpendicular
+Norm_	Normal
