@@ -12,7 +12,7 @@
 #ifndef TREMIEXTRACTED_H
 #define TREMIEXTRACTED_H
 
-#include <vector.h>
+#include <vector>
 
 #include "ConfigFile.h"
 

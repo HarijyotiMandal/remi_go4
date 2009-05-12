@@ -21,7 +21,7 @@
 
 #include "ConfigFile.h"
 
-#include <vector.h>
+#include <vector>
 
 /**
  * \brief Handles reconstruction of lost events in the unpack step

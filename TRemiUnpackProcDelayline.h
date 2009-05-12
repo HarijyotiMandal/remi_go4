@@ -1,7 +1,7 @@
 #ifndef SDELAY_H
 #define SDELAY_H
 
-#include <vector.h>
+#include <vector>
 
 #include "ConfigFile.h"
 

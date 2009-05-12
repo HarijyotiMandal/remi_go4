@@ -7,7 +7,7 @@ Interface file for class TRemiUnpackProcExtract
 #ifndef SEXTR_H
 #define SEXTR_H
 
-#include <vector.h>
+#include <vector>
 
 #include "ConfigFile.h"
 

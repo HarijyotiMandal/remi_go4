@@ -1,7 +1,7 @@
 #ifndef STOF_H
 #define STOF_H
 
-#include <vector.h>
+#include <vector>
 
 #include "ConfigFile.h"
 

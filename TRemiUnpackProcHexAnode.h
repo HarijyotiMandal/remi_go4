@@ -16,7 +16,7 @@
 #include "TString.h"
 #include "TH1I.h"
 
-#include <vector.h>
+#include <vector>
 
 /**
  * \brief Extended class to get event information from a single 3-wire hexagonal delayline detector
