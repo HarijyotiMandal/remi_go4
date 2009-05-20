@@ -34,7 +34,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TRemiFdcsProcAlign(ConfigFile *FdcsConf);
 		~TRemiFdcsProcAlign();
 		
-		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiFdcsParameter *ParaFdcs, Float_t scale_current=1);
+		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFdcsParameter *ParaFdcs, Float_t scale_current=1);
 		
 	protected:
 		void Init(ConfigFile *FdcsConfig = 0);
@@ -71,6 +71,15 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector< std::vector<TH1F*> > > fNorm_Align;	///< Normal plane fdcs for aligned molecules
 		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_Align;	///< 3D plots for aligned molecules
 
+		std::vector<TH1F*>	fThetaE1_qAlign; ///< Angular distribution of first electron for aligned molecules with respect to q
+		std::vector<TH1F*>	fEnE1_qAlign; ///< Energy distribution of first electron for aligned molecules with respect to q
+		std::vector<TH1F*>	fEnE2_qAlign; ///< Energy distribution of second electron for aligned molecules with respect to q
+		
+		std::vector< std::vector< std::vector<TH1F*> > > fCopl_qAlign;	///< Coplanar fdcs for aligned molecules with respect to q
+		std::vector< std::vector< std::vector<TH1F*> > > fPerp_qAlign;	///< Perpendicular plane fdcs for for aligned molecules with respect to q
+		std::vector< std::vector< std::vector<TH1F*> > > fNorm_qAlign;	///< Normal plane fdcs for aligned molecules with respect to q
+		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_qAlign;	///< 3D plots for aligned molecules with respect to q
+
 		Int_t	mNumOrien;	///< No. of orientations to study
 		
 		std::vector<Double_t>	mOrienPhi;	///< Phi angles of molecular axis
@@ -84,6 +93,15 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector< std::vector<TH1F*> > > fPerp_Orien;	///< Perpendicular plane fdcs for for oriented molecules
 		std::vector< std::vector< std::vector<TH1F*> > > fNorm_Orien;	///< Normal plane fdcs for oriented molecules
 		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_Orien;	///< 3D plots for oriented molecules
+
+		std::vector<TH1F*>	fThetaE1_qOrien; ///< Angular distribution of first electron for oriented molecules with respect to q
+		std::vector<TH1F*>	fEnE1_qOrien; ///< Energy distribution of first electron for oriented molecules with respect to q
+		std::vector<TH1F*>	fEnE2_qOrien; ///< Energy distribution of second electron for oriented molecules with respect to q
+		
+		std::vector< std::vector< std::vector<TH1F*> > > fCopl_qOrien;	///< Coplanar fdcs for oriented molecules with respect to q
+		std::vector< std::vector< std::vector<TH1F*> > > fPerp_qOrien;	///< Perpendicular plane fdcs for for oriented with respect to q molecules
+		std::vector< std::vector< std::vector<TH1F*> > > fNorm_qOrien;	///< Normal plane fdcs for oriented molecules with respect to q
+		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_qOrien;	///< 3D plots for oriented molecules with respect to q
 
 		
 		Int_t mNumThetaM;	///< No. of molecular axis azimuthal angle conditions

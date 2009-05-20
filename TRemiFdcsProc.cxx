@@ -374,7 +374,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				
 			// Run analysis for aligned molecule
 				if (mUseAligned)
-					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], fParafdcs, scale_current);
+					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], Pq, fParafdcs, scale_current);
 			
 			// Fill some histograms
 				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
