@@ -506,10 +506,16 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						}
 			}
 			
+			// rotate molecule back into scattering plane system
+			Mol->RotateY(mOrienTheta[i]);
+			Mol->RotateZ(mOrienPhi[i]);
+			
 			// now produce spectra for alignments relative to the momentum transfer
 			
 			// rotate coordinate system for molecule so that alignment angles are relative to the momentum transfer
 			Mol->RotateY(-1*(Pq->Theta()));
+			Mol->RotateZ(-mOrienPhi[i]);
+			Mol->RotateY(-mOrienTheta[i]);
 			
 			if (Mol->ThetaSym() < ParaFdcs->AlignedAxisTol) 
 			{
@@ -540,12 +546,10 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				}
 			}
 			
-			// rotate back into fixed axes system
-			Mol->RotateY(Pq->Theta());
-			
 			// rotate molecule back into scattering plane system
-			Mol->RotateY(mAlignTheta[i]);
-			Mol->RotateZ(mAlignPhi[i]);
+			Mol->RotateY(mOrienTheta[i]);
+			Mol->RotateZ(mOrienPhi[i]);
+			Mol->RotateY(Pq->Theta());
 		}
 		
 		
@@ -585,10 +589,16 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						}
 			}
 			
+			// rotate molecule back into scattering plane system
+			Mol->RotateY(mOrienTheta[i]);
+			Mol->RotateZ(mOrienPhi[i]);
+			
 			// now produce spectra for alignments relative to the momentum transfer
 			
 			// rotate coordinate system for molecule so that alignment angles are relative to the momentum transfer
 			Mol->RotateY(-1*(Pq->Theta()));
+			Mol->RotateZ(-mOrienPhi[i]);
+			Mol->RotateY(-mOrienTheta[i]);
 			
 			if (Mol->Theta() < ParaFdcs->OrientedAxisTol)
 			{
@@ -619,12 +629,10 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				}
 			}
 			
-			// rotate back into fixed axes system
-			Mol->RotateY(Pq->Theta());
-			
 			// rotate molecule back into scattering plane system
 			Mol->RotateY(mOrienTheta[i]);
 			Mol->RotateZ(mOrienPhi[i]);
+			Mol->RotateY(Pq->Theta());
 		}
 
 	}
