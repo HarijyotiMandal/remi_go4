@@ -11,12 +11,14 @@ Bool_t SingleFdcsExportAsciiO(TH1* hist, TString &filename, Int_t binary_end, TS
 	Int_t i;
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
+	Double_t binary_recoil = hist->Integral(1, binary_end)/hist->Integral(binary_end, hist->GetNbinsX());
 	if (normalise==0.)
 		 normalise = hist->Integral(1, binary_end);
 	if (normalise!=0.)
 	{
 		ofstream file_out(filename);
 		file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+		file_out << "# Binary-to-recoil ratio: " << binary_recoil << endl;
 		file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
 		if (hist->GetDimension()==1)
 		{
