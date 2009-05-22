@@ -162,7 +162,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fNewtonMomRi =	MakeH1<TH1I> ("Newton_mom_ri", "Newton iterations for recoil momentum", 20,.5,20.5, "Anl/check/Newton");
 	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 20,.5,20.5, "Anl/check/Newton");
 	fNewtonTo   =	MakeH1<TH1F> ("Newton_to", "To spectrum from NI", 500,0,500, "Anl/check/Newton");
-	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 5000,0,2500, "Anl/check/Newton");
+	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 4000,-2000,2000, "Anl/check/Newton");
 	fTdiffe1r   =	MakeH1<TH1F> ("Tdiffe1r", "time diff between e1 and r", 5000,0,25000, "Anl/check/Newton");
 	
 	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
@@ -294,8 +294,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// differences from raw TOFs
 		d_te=te[1]-te[0];
 		d_tr=tr-te[0];
-		fTdiffe1e2->Fill(d_te);
-		fTdiffe1r->Fill(d_tr);
+		fTdiffe1e2->Fill(d_tr);
+		fTdiffe1r->Fill(d_te);
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;

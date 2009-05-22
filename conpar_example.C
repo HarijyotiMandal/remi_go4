@@ -22,13 +22,13 @@ Bool_t conpar_example()
 
 	// Set Window conditions
 	
-	SetWindowCondition("c_Tsum_u", 9788.14,12245.8);
-	SetWindowCondition("c_Tsum_v", 10042.4,12076.3);
-	SetWindowCondition("c_Tsum_w", 10211.9,13093.2);
+	SetWindowCondition("c_Tsum_u", 5182.29,7656.25);
+	SetWindowCondition("c_Tsum_v", 5507.81,7526.04);
+	SetWindowCondition("c_Tsum_w", 5182.29,8046.87);
 	
-	SetWindowCondition("c_Tof_e1", 12669.5,15127.1);
-	SetWindowCondition("c_Tof_e2", 12245.8,17669.5);
-	SetWindowCondition("c_Tof_r1", 27012.7,29046.6);
+	SetWindowCondition("c_Tof_e1", 12669.5,15127.1,"true");
+	SetWindowCondition("c_Tof_e2", 12245.8,17669.5,"true");
+	SetWindowCondition("c_Tof_r1", 27012.7,29046.6,"true");
 
 	
 	
@@ -72,7 +72,7 @@ Bool_t conpar_example()
 	TRemiNewtonParameter* Parrn = GetParameter<TRemiNewtonParameter> ("Par newton", "TRemiNewtonParameter");
 	if (Parrn)
 	{
-		Parrn->NewtonTo=10;
+		Parrn->NewtonTo=100;
 		Parrn->NewtonPoSum=2.71;
 		Parrn->NewtonDelta=1e-5;
 		Parrn->NewtonItNum=20;
