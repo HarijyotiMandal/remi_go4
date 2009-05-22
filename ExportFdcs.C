@@ -49,12 +49,15 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	// read file with histogram names
 	vector<TString> histnames (0);
 	vector<TString> histtitles (0);
+	vector<Int_t> hist_use_accept (0);
 	TString in, in2;
+	Bool_t in4;
 	ifstream file_in ("ExportFdcsHistnames.txt");
-	while (file_in>>in>>in2)
+	while (file_in>>in>>in2>>in4)
 	{
 		histnames.push_back(in);
 		histtitles.push_back(in2);
+		hist_use_accept.push_back(in4);
 	}
 	file_in.close();
 
@@ -69,8 +72,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_th_e1", "Conditions", kTRUE) );
 	TGo4CondArray *con_energies = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_en_e2", "Conditions", kTRUE) );
 	
-	Text_t anglestring[20];
-	Text_t energystring[20];
+	Text_t anglestring[50];
+	Text_t energystring[50];
 	Int_t MAXLINE = 200;
 	TString gpfilename, psfilename, gpcommand;
 	
@@ -84,12 +87,36 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	}
 	in_gp.close();
 
+	Double_t an_up, an_down, en_up, en_down, en_centre, accept, qtheta;
+	TString using_value, using_error;
 	for (Long_t an=0; an<con_angles->GetNumberOfConditions(); an++) // loop over angles
 	{
-		sprintf (anglestring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp());
+		an_down =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow();
+		an_up =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp();
+		sprintf (anglestring, "(%3.1f {/Symbol \\261} %3.1f)", (an_up+an_down)/2, (an_up-an_down)/2);
 		for (Long_t en=0; en<con_energies->GetNumberOfConditions(); en++) // loop over energies
 		{
-			sprintf (energystring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXUp());
+			en_down = (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow();
+			en_up = (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXUp();
+			en_centre = (en_up+en_down)/2;
+			sprintf (energystring, "(%3.1f {/Symbol \\261} %3.1f)", en_centre, (en_up-en_down)/2);
+			
+			// calculate acceptance
+			if (en_centre) 
+				accept = TMath::ASin(.25/TMath::Sqrt(en_centre/13.6))*TMath::RadToDeg();
+			else
+				accept = 0;
+			
+			// Determine angle of q
+			search = "Qtheta_"; search = search + an + en;
+			if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", kTRUE)) && (obj->InheritsFrom("TH1")) )
+			{
+				qtheta = (dynamic_cast<TH1*>(obj))->GetMean();
+			}
+			else
+			{
+				qtheta = 0;
+			}
 			
 			for (Int_t hi=0; hi<histnames.size(); hi++) // loop over histograms
 			{
@@ -107,6 +134,28 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
 				
+				// Mark areas of no acceptance
+				if (hist_use_accept[hi])
+				{
+					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
+					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
+					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
+					using_value = "u 1:((abs(90 - int($1)%180 )<"; using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_error = using_value + ":4";
+				}
+				else
+				{
+					using_value = "u 1:2";
+					using_error = "u 1:2:4";
+				}
+				
+				// Insert arrow to indicate momentum transfer
+				if (qtheta)
+				{
+					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
+					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+				}
+				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				
@@ -114,8 +163,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
 				{
-					out_gp << "plot \"" << AsciiFilename << "\" u 1:2 title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
-					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls " << linestyle;
+					out_gp << "plot \"" << AsciiFilename << "\" " << using_value << " title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
+					out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle;
 					i++;
 				}
 				

@@ -57,3 +57,11 @@ set style line 103 lt 4 lc rgb "gray60" lw 3 pt 0
 set style line 113 lt 4 lc rgb "pink" lw 3 pt 0
 set style line 123 lt 4 lc rgb "gold" lw 3 pt 0
 
+set style rectangle back fc rgb "grey90" fs solid noborder
+
+set xtics 60
+set mxtics 6
+
+# styles for q arrow
+set style line 20000 lt 1 lc rgb "black" lw 5 pt 0
+set style arrow 1 filled front ls 20000 

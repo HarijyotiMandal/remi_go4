@@ -11,7 +11,7 @@ Bool_t SingleFdcsExportAsciiO(TH1* hist, TString &filename, Int_t binary_end, TS
 	Int_t i;
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
-	Double_t binary_recoil = hist->Integral(1, binary_end)/hist->Integral(binary_end, hist->GetNbinsX());
+	Double_t binary_recoil = hist->Integral(1, binary_end)/binary_end/(hist->Integral(binary_end+1, hist->GetNbinsX())/(hist->GetNbinsX()-binary_end));
 	if (normalise==0.)
 		 normalise = hist->Integral(1, binary_end);
 	if (normalise!=0.)
@@ -46,19 +46,21 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 	Bool_t reset=kTRUE;
 	TObject *obj;
 	TString AsciiFilename="", fieldname;
-// 	ConfigFile *FdcsConf = new ConfigFile ("Fdcs.conf");
 	
 	// read file with histogram names
 	vector<TString> histnames (0);
 	vector<TString> histnames_av (0);
 	vector<TString> histtitles (0);
+	vector<Int_t> hist_use_accept (0);
 	TString in, in2, in3;
+	Bool_t in4;
 	ifstream file_in ("ExportFdcsOrientedHistnames.txt");
-	while (file_in>>in>>in2>>in3)
+	while (file_in>>in>>in2>>in3>>in4)
 	{
 		histnames.push_back(in);
 		histnames_av.push_back(in2);
 		histtitles.push_back(in3);
+		hist_use_accept.push_back(in4);
 	}
 	file_in.close();
 	
@@ -111,12 +113,12 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_scat", "Conditions", kTRUE) );
 	TGo4CondArray *con_energies = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_enE2", "Conditions", kTRUE) );
 	
-	Text_t anglestring[20];
-	Text_t energystring[20];
+	Text_t anglestring[50];
+	Text_t energystring[50];
 	Int_t MAXLINE = 200;
 	TString gpfilename, psfilename, gpcommand;
 	
-	// read gnuplot temlate
+	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
 	Text_t stin[200];
@@ -126,12 +128,33 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 	}
 	in_gp.close();
 	
+	Double_t an_up, an_down, en_up, en_down, en_centre, accept, qtheta;
+	TString using_value, using_error;
 	for (Long_t an=0; an<con_angles->GetNumberOfConditions(); an++) // loop over angles
 	{
-		sprintf (anglestring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp());
+		an_down =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow();
+		an_up =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp();
+		sprintf (anglestring, "(%3.1f {/Symbol \\261} %3.1f)", (an_up+an_down)/2, (an_up-an_down)/2);
 		for (Long_t en=0; en<con_energies->GetNumberOfConditions(); en++) // loop over energies
 		{
-			sprintf (energystring, "%2.0f...%2.0f", (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow(), (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXUp());
+			en_down = (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow();
+			en_up = (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXUp();
+			en_centre = (en_up+en_down)/2;
+			sprintf (energystring, "(%3.1f {/Symbol \\261} %3.1f)", en_centre, (en_up-en_down)/2);
+			
+			// calculate acceptance
+			accept = TMath::ASin(.25/TMath::Sqrt(en_centre/13.6))*TMath::RadToDeg();
+			
+			// Determine angle of q
+			search = "Qtheta_"; search = search + an + en;
+			if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", kTRUE)) && (obj->InheritsFrom("TH1")) )
+			{
+				qtheta = (dynamic_cast<TH1*>(obj))->GetMean();
+			}
+			else
+			{
+				qtheta = 0;
+			}
 			
 			for (Int_t hi=0; hi<histnames.size(); hi++) // loop over histograms
 			{
@@ -149,6 +172,28 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
 				
+				// Mark areas of no acceptance
+				if (hist_use_accept[hi])
+				{
+					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
+					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
+					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
+					using_value = "u 1:((abs(90 - int($1)%180 )<"; using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_error = using_value + ":4";
+				}
+				else
+				{
+					using_value = "u 1:2";
+					using_error = "u 1:2:4";
+				}
+				
+				// Insert arrow to indicate momentum transfer
+				if (qtheta)
+				{
+					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
+					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+				}
+				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
@@ -159,8 +204,8 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiO((TH1*)obj, AsciiFilename, binary_end, folder, normalise_av) == kTRUE) )
 				{
- 					out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"Average orientation\" with lines ls 10000 , \\"<< endl;
-					out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls 10000 ";
+ 					out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"Average orientation\" with lines ls 10000 , \\"<< endl;
+					out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls 10000 ";
 					i++;
 				}
 				else
@@ -176,8 +221,8 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiO((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls " << linestyle[al];
+						out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
+						out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle[al];
 						i++;
 					}
 				}
@@ -192,12 +237,6 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 	}
 	
 	
-/*	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
-	{
-		reset=kFALSE;
-		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder) == kTRUE) )
-			i++;
-	}*/
 	cout << "*** " << __FILE__ << ": Saved " << i << " histograms to files\n";
 	return kTRUE;
 }
