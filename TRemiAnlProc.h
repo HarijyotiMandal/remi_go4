@@ -109,6 +109,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
+		TGo4WinCond      *fcon_tdiff; ///< Condition on time difference
 	
 		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
 		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation

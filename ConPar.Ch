@@ -28,10 +28,11 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 	win=dynamic_cast<TGo4WinCond *> con;
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
+	win->Enable();
 	cout << __FILE__ << ": Set window condition " << name << " to new values\n";
 }
 
-void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue,const Text_t* return_val)
+void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue,Bool_t return_val)
 {
 	TGo4Condition* con;
 	TGo4WinCond*   win;
@@ -50,8 +51,8 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 	win=dynamic_cast<TGo4WinCond *> con;
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
-	if(return_val=="true") 	win->Disable(kTRUE);
-	if(return_val=="false")	win->Disable(kFALSE);
+	win->Disable(return_val);
+	
 	cout << __FILE__ << ": Set window condition " << name << " to new values\n";
 }
 
