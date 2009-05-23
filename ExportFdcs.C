@@ -17,6 +17,8 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	{
 		ofstream file_out(filename);
 		file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+		file_out << "# Binary-to-recoil ratio: " << binary_recoil << endl;
+		file_out << "# Last bin belonging to binary peak: " << binary_end << endl;
 		file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
 		if (hist->GetDimension()==1)
 		{
@@ -67,6 +69,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	{
 		normalise = (dynamic_cast<TH1*>(obj))->Integral(0, binary_end);
 	}
+	else
+		normalise = 1. // don't normalise plots if no normaliser is given/found
 
 	// Get Condition arrays for angles and energies
 	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_th_e1", "Conditions", kTRUE) );
@@ -130,6 +134,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				out_gp << "# Produces plots for " << histtitles[hi] << " plane" << endl;
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
+// 				if (normaliser.Length!=0)
+					out_gp << "# Normalising histogram: " << normaliser << endl;
 				
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
