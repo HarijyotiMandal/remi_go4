@@ -1,0 +1,67 @@
+##########################################
+# Configuration file for FDCS step
+#
+# Conventions: 
+# - All angles are expected to be in degrees
+# - All energies are expected to be in eV
+# - All momenta are expected in a.u.
+# - Properties containing "bins" or "num" are usually integers
+# - Min. and max. values of histograms are usually doubles
+# 
+
+num_electrons = 2		# number of electron to analyse
+
+fdcs_num_scattering_angles = 5	# number of scattering angle conditions
+fdcs_num_energies_e2 = 5		# number of second electron energies
+fdcs_num_pzr_cuts = 5		# number of cuts through momentum space to check overlap over measurements
+
+fdcs_hist_fdcs_min = 0		# minimum angle in a FDCS histogram
+fdcs_hist_fdcs_max = 360		# maximum angle in a FDCS histogram
+fdcs_hist_fdcs_bins = 36		# number of bins in a FDCS histogram
+
+fdcs_hist_fdcs3d_phimin = 0		# minimum azimuthal angle in FDCS 3D plot
+fdcs_hist_fdcs3d_phimax = 180		# maximum azimuthal angle in FDCS 3D plot
+fdcs_hist_fdcs3d_phibins = 18		# number of bins for azimuthal angles in FDCS 3D plot
+fdcs_hist_fdcs3d_thetamin = 0		# minimum polar angle in FDCS 3D plot
+fdcs_hist_fdcs3d_thetamax = 360		# maximum polar angle in FDCS 3D plot
+fdcs_hist_fdcs3d_thetabins = 36		# number of bins for polar angles in FDCS 3D plot
+
+fdcs_hist_kk_min = 0		# minimum momentum transfer to plot 
+fdcs_hist_kk_max = 2		# maximum momentum transfer to plot
+fdcs_hist_kk_bins = 100		# number of bins for momentum transfer plots
+
+fdcs_hist_ktheta_min = 0		# minimum momentum transfer polar angle to plot 
+fdcs_hist_ktheta_max = 90		# maximum momentum transfer polar angle to plot
+fdcs_hist_ktheta_bins = 45		# number of bins for momentum transfer polar angle plots
+
+fdcs_hist_scat_min = 0		# minimum scattering angle to plot
+fdcs_hist_scat_max = 45		# maximum scattering angle to plot
+fdcs_hist_scat_bins = 300		# number of bins in scattering angle histograms
+
+fdcs_hist_en1_min = 100		# minimum first electron energy to plot
+fdcs_hist_en1_max = 200		# maximum first electron energy to plot
+fdcs_hist_en1_bins = 50		# number of bins in first electron energy histograms
+
+fdcs_hist_en2_min = 0		# minimum second electron energy to plot
+fdcs_hist_en2_max = 30		# maximum second electron energy to plot
+fdcs_hist_en2_bins = 60		# number of bins in second electron energy histograms
+
+fdcs_hist_pzr_zmin = -1.5		# minimum Pz in Pz vs. Pr plots for second electron
+fdcs_hist_pzr_zmax = 1.5		# maximum Pz in Pz vs. Pr plots for second electron
+fdcs_hist_pzr_zbins = 300		# number of Pz bins in Pz in Pz vs. Pr plots for second electron
+fdcs_hist_pzr_rmin = 0		# minimum Pr in Pz vs. Pr plots for second electron
+fdcs_hist_pzr_rmax = 2		# maximum Pr in Pz vs. Pr plots for second electron
+fdcs_hist_pzr_rbins = 200		# number of Pr bins in Pz in Pz vs. Pr plots for second electron
+
+fdcs_hist_recoil_min = -10		# minimum recoil momentum to plot
+fdcs_hist_recoil_max = 10		# maximum recoil momentum to plot
+fdcs_hist_recoil_bins = 100		# No. of recoil momentum bins
+
+
+###########################################
+# Settings for aligned molecules section #
+###########################################
+
+use_aligned = false		# setting this to true will activate oriented molecule analysis
+
+
