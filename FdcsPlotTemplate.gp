@@ -65,3 +65,6 @@ set mxtics 6
 # styles for q arrow
 set style line 20000 lt 1 lc rgb "black" lw 5 pt 0
 set style arrow 1 filled front ls 20000 
+
+# label displaying ion parameters
+set label 10 at graph .5, graph .965 center front

@@ -121,6 +121,13 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 	Int_t MAXLINE = 200;
 	TString gpfilename, psfilename, gpcommand;
 	
+	// get uncertainty of molecular orientation
+	TRemiFdcsParameter *para_fdcs = dynamic_cast<TRemiFdcsParameter*>( TGo4Analysis::Instance()->NextMatchingObject("Par fdcs", "Parameters", kTRUE) );
+	Long_t AngleTolerance = static_cast<Long_t>(para_fdcs->OrientedAxisTol);
+	
+	// get ion momentum condition
+	TGo4WinCond *con_ion = dynamic_cast<TGo4WinCond*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_IonMom", "Conditions", kTRUE) );
+	
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
@@ -171,8 +178,10 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 				out_gp << "# Produces plots for " << histtitles[hi] << " plane" << endl;
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
-// 				if (normaliser.Length!=0)
- 					out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "#" << endl;
+				out_gp << "# Angular tolerance for molecular orientation: p/m " << AngleTolerance << endl;
+				out_gp << "# Using ions with " << con_ion->GetXLow() << " to " << con_ion->GetXUp() << " a.u." << endl;
 				
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
@@ -200,6 +209,7 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
+				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n pi  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
 

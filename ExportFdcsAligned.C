@@ -11,6 +11,7 @@ Bool_t SingleFdcsExportAsciiAl(TH1* hist, TString &filename, Int_t binary_end, T
 	Int_t i;
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
+	Double_t binary_recoil = hist->Integral(1, binary_end)/binary_end/(hist->Integral(binary_end+1, hist->GetNbinsX())/(hist->GetNbinsX()-binary_end));
 	if (normalise==0.)
 		 normalise = hist->Integral(1, binary_end);
 	if (normalise!=0.)
@@ -119,6 +120,13 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	Int_t MAXLINE = 200;
 	TString gpfilename, psfilename, gpcommand;
 	
+	// get uncertainty of molecular orientation
+	TRemiFdcsParameter *para_fdcs = dynamic_cast<TRemiFdcsParameter*>( TGo4Analysis::Instance()->NextMatchingObject("Par fdcs", "Parameters", kTRUE) );
+	Long_t AngleTolerance = static_cast<Long_t>(para_fdcs->OrientedAxisTol);
+	
+	// get ion momentum condition
+	TGo4WinCond *con_ion = dynamic_cast<TGo4WinCond*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_IonMom", "Conditions", kTRUE) );
+	
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
@@ -169,8 +177,10 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				out_gp << "# Produces plots for " << histtitles[hi] << " plane" << endl;
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
-// 				if (normaliser.Length!=0)
-					out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "#" << endl;
+				out_gp << "# Angular tolerance for molecular orientation: p/m " << AngleTolerance << endl;
+				out_gp << "# Using ions with " << con_ion->GetXLow() << " to " << con_ion->GetXUp() << " a.u." << endl;
 				
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
@@ -181,7 +191,8 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
-					using_value = "u 1:((abs(90 - int($1)%180 )<"; using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
+					using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
 					using_error = using_value + ":4";
 				}
 				else
@@ -198,6 +209,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
+				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n pi  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
 
@@ -224,8 +236,8 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiAl((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" u 1:2 title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" u 1:2:4 notitle with yerrorbars ls " << linestyle[al];
+						out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
+						out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle[al];
 						i++;
 					}
 				}
