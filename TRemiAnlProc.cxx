@@ -279,7 +279,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			flag_e[i]=fInput->fiFlage[i];  
 			xe[i]=fInput->fiXe[i];  
 			ye[i]=fInput->fiYe[i];
-			te[i]=(fInput->fiTe[i]) - fParamome->deltaT;
+			te[i]=(fInput->fiTe[i]) - fParamome->deltaT;	// <= !!! ATTENTION !!!
 		}
 		flag_r=fInput->fiFlagr[0];  
 		xr=fInput->fiXr[0];  
@@ -315,69 +315,127 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			tr=d_tr+n_to;
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//             calculate electron momenta                  //
+//          calculate momenta for hexanode hits            //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
-				for(i=0; i<NUM_ELEC; i++)
+			
+		//============================================//
+		// first hit on positron detector => positron //
+		//============================================//
+				if(flag_e[0])
 				{
-					if(flag_e[i])
+					flag_e[0]=kFALSE;
+					rade[0]=sqrt(pow(xe[0],2)+pow(ye[0],2));
+
+			
+			// Longitudinal momentum in a.u. with Newton
+							
+					n_te = te[0] * fParamome->scaleT;
+					// threshold value at which the equation should be fulfilled
+					n_epsilon = n_te * fParamome->NewtonEpsilon; 
+					// set momentum to start value;
+					pz_e[0] = fParamome->NewtonPo;
+					n_arg = pz_e[0]*pz_e[0] + n_twomqu;
+					n_sqrtarg = sqrt(n_arg);
+					// value of the funktion tof at current pz
+					n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[0] + n_sqrtarg );
+					np_i = 0;
+					while ( (np_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 					{
-						flag_e[i]=kFALSE;
-						rade[i]=sqrt(pow(xe[i],2)+pow(ye[i],2));
-	
-				
-				// Longitudinal momentum in a.u. with Newton
-								
-						n_te = (te[i]-fParamome->deltaT) * fParamome->scaleT;
-						// threshold value at which the equation should be fulfilled
-						n_epsilon = n_te * fParamome->NewtonEpsilon; 
-						// set momentum to start value;
-						pz_e[i] = fParamome->NewtonPo;
-						n_arg = pz_e[i]*pz_e[i] + n_twomqu;
+						// value of the derivative dtof/dpz at current pz
+						n_dtof = n_dm * pz_e[0] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_e[0] * n_sqrtarg); 
+						// Newton step to get new pz
+						pz_e[0] = pz_e[0] - n_tof / n_dtof; 
+						np_i++;
+						n_arg = pz_e[0]*pz_e[0] + n_twomqu;
 						n_sqrtarg = sqrt(n_arg);
 						// value of the funktion tof at current pz
-						n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[i] + n_sqrtarg );
-						np_i = 0;
-						while ( (np_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
-						{
-							// value of the derivative dtof/dpz at current pz
-							n_dtof = n_dm * pz_e[i] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_e[i] * n_sqrtarg); 
-							// Newton step to get new pz
-							pz_e[i] = pz_e[i] - n_tof / n_dtof; 
-							np_i++;
-							n_arg = pz_e[i]*pz_e[i] + n_twomqu;
-							n_sqrtarg = sqrt(n_arg);
-							// value of the funktion tof at current pz
-							n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[i] + n_sqrtarg ); 
-						}
-						// final scaling of Pz
-						pz_e[i] *= fParamome->scalePz; 
-		
-				// Transversal momentum in a.u.
-						
-						if (rade[i] >= fParamome->cutradius )
-						{
-							flag_e[i]=kTRUE;
-							// angle due to cyclotron motion
-							alpha = TWOPI * te[i] / (fParamome->cyclotron);
-							alpha = fmod((Double_t)alpha, TWOPI);
-							if (alpha == 0) alpha = alpha + 0.001;
-							pr_e[i] = petrans_const * rade[i] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
-							phi_h = fFunction->AzimuthalAngle(xe[i],ye[i],0,0);
-							// azimuth in rad
-							phi_e[i] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);
-							px_e[i] = fParamome->scalePx * pr_e[i] * cos(phi_e[i]);
-							py_e[i] = fParamome->scalePy * pr_e[i] * sin(phi_e[i]);			
-						}
-						//else return;
-						
-						// Electron Energy
-						en_e[i]=EP2EV*(pow(pz_e[i],2)+pow(pr_e[i],2));
+						n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[0] + n_sqrtarg ); 
 					}
-				}//for(i=0; i<NUM_ELEC; i++) 
+					// final scaling of Pz
+					pz_e[0] *= fParamome->scalePz; 
+	
+			// Transversal momentum in a.u.
+					
+					if (rade[0] >= fParamome->cutradius )
+					{
+						flag_e[0]=kTRUE;
+						// angle due to cyclotron motion
+						alpha = TWOPI * te[0] / (fParamome->cyclotron);
+						alpha = fmod((Double_t)alpha, TWOPI);
+						if (alpha == 0) alpha = alpha + 0.001;
+						pr_e[0] = petrans_const * rade[0] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
+						phi_h = fFunction->AzimuthalAngle(xe[0],ye[0],0,0);
+						// azimuth in rad
+						phi_e[0] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);
+						px_e[0] = fParamome->scalePx * pr_e[0] * cos(phi_e[0]);
+						py_e[0] = fParamome->scalePy * pr_e[0] * sin(phi_e[0]);			
+					}
+					//else return;
+					
+					// Electron Energy
+					en_e[0]=EP2EV*(pow(pz_e[0],2)+pow(pr_e[0],2));
+				}
+				
+		//===========================================//
+		// second hit on positron detector => recoil //
+		//===========================================//
+				if(flag_e[1])
+				{
+					flag_e[1]=kFALSE;
+					rade[1]=sqrt(pow(xe[1],2)+pow(ye[1],2));
+
+			
+			// Longitudinal momentum in a.u. with Newton
+							
+					n_te = te[1] * fParamome->scaleT;
+					// threshold value at which the equation should be fulfilled
+					n_epsilon = n_te * fParamome->NewtonEpsilon; 
+					// set momentum to start value;
+					pz_e[1] = fParamome->NewtonPo;
+					n_arg = pz_e[1]*pz_e[1] + n_twomqu;
+					n_sqrtarg = sqrt(n_arg);
+					// value of the funktion tof at current pz
+					n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[1] + n_sqrtarg );
+					np_i = 0;
+					while ( (np_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
+					{
+						// value of the derivative dtof/dpz at current pz
+						n_dtof = n_dm * pz_e[1] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_e[1] * n_sqrtarg); 
+						// Newton step to get new pz
+						pz_e[1] = pz_e[1] - n_tof / n_dtof; 
+						np_i++;
+						n_arg = pz_e[1]*pz_e[1] + n_twomqu;
+						n_sqrtarg = sqrt(n_arg);
+						// value of the funktion tof at current pz
+						n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[1] + n_sqrtarg ); 
+					}
+					// final scaling of Pz
+					pz_e[1] *= fParamome->scalePz; 
+	
+			// Transversal momentum in a.u.
+					
+					if (rade[1] >= fParamome->cutradius )
+					{
+						flag_e[1]=kTRUE;
+						// angle due to cyclotron motion
+						alpha = TWOPI * te[1] / (fParamome->cyclotron);
+						alpha = fmod((Double_t)alpha, TWOPI);
+						if (alpha == 0) alpha = alpha + 0.001;
+						pr_e[1] = petrans_const * rade[1] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
+						phi_h = fFunction->AzimuthalAngle(xe[1],ye[1],0,0);
+						// azimuth in rad
+						phi_e[1] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);
+						px_e[1] = fParamome->scalePx * pr_e[1] * cos(phi_e[1]);
+						py_e[1] = fParamome->scalePy * pr_e[1] * sin(phi_e[1]);			
+					}
+					//else return;
+					
+					// Electron Energy
+					en_e[1]=EP2EV*(pow(pz_e[1],2)+pow(pr_e[1],2));
+				}
 		
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-//                calculate ion momenta                    //
+//            calculate momentum for WaSH hit              //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 							
 				

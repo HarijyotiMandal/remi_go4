@@ -1,0 +1,125 @@
+//---------------------------------------------------------------
+//        Go4 Release Package v2.8-0 (build 20800) 
+//                      23-Sep-2004
+//---------------------------------------------------------------
+//	 The GSI Online Offline Object Oriented (Go4) Project
+//	 Experiment Data Processing at DVEE department, GSI
+//---------------------------------------------------------------
+//
+//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
+//                    Planckstr. 1, 64291 Darmstadt, Germany
+//Contact:            http://go4.gsi.de
+//----------------------------------------------------------------
+//This software can be used under the license agreements as stated
+//in Go4License.txt file which is part of the distribution.
+//----------------------------------------------------------------
+#ifndef TRemiUNPACKPROCESSOR_H
+#define TRemiUNPACKPROCESSOR_H
+
+// Global definitions for the analysis
+
+
+#include "ConfigFile.h"
+
+#include "TString.h"
+
+#include "TGo4EventProcessor.h"
+
+#include "TRemiIncludeFunctions.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiUnpackProcExtract.h"
+#include "TRemiUnpackProcPos.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackParameter.h"
+#include "TRemiTacParameter.h"
+#include "TRemiExtracted.h"
+
+
+/**
+ * \brief Main object for the Unpack step
+ */
+class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
+{
+	public:
+		TRemiUnpackProc() ;
+		TRemiUnpackProc(const char* name);
+		virtual ~TRemiUnpackProc() ;
+		void UnpackProcessor(TRemiUnpackEvent* target);
+		
+	private:
+		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		
+		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
+		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for ions
+		TRemiUnpackProcPos* fPositron; ///< Produces time-of-flight and position for ions
+		
+		Int_t mNumElec;	///< No. of Electrons
+		Int_t mNumIon;	///< No. of Ions
+		Int_t mNumPos;	///< No. of Ions
+		
+		TString mDetElec;	///< Type of electron detector
+		TString mDetIon;	///< Type of ion detector
+		TString mDetPos;	///< Type of positron detector
+		
+		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
+		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
+		Double_t mTacRange;	///< Range of the TAC values
+		
+		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
+	
+		
+	// electron related objects
+		vector <TH1I*>	fRade;	///< Histograms for the electron radii
+		vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
+		vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
+		vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+		vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
+		vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
+		vector<TRemiXY*>	mPos_e;	///< Position of the electrons
+		vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
+		vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
+		vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
+		
+	// positron related objects
+		vector <TH1I*>	fRadp;	///< Histograms for the electron radii
+		vector <TH2I*>	fXyp_check_c;	///< Histograms to check electron distribution center
+		vector <TH1I*>	fPhixy_p;	///< Histograms for azimuthal angle of electron
+		vector <TH2I*>	fXYp_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		vector <TH2I*>	fRadpt;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+		vector<TGo4WinCond*>	fcon_radp;	///< Conditions for the electron radii
+		vector<Double_t>	mTof_p;	///< Time-of-flight of the electrons
+		vector<TRemiXY*>	mPos_p;	///< Position of the electrons
+		vector<Bool_t>	mCondTof_p;	///< Is Electron ToF condition fulfilled?
+		vector<Bool_t>	mCondPos_p;	///< Is Electron position condition fulfilled?
+		vector<Bool_t>	mFlagGood_p;	///< Flag for valid coincidence
+	
+	// Ion related objects
+		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
+		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
+		vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
+		vector<TRemiXY*>	mPos_r;	///< Position of the ions
+		vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
+		vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
+		
+	// other objects
+		
+		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
+		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
+		TH2I          *fXr_Tr_triple; 
+		TH2I          *fYr_Tr_triple;
+		TH2I          *fTr1_Te1;
+		TH2I          *fTe1Tr1_Te1;
+		TH2I          *fTe1Tr1_Te;
+		TH1I          *fOutputValid; ///< Count valid output events
+		
+		TGo4MbsEvent  *fInput;	///< Input event
+	
+	
+	ClassDef(TRemiUnpackProc,1);
+};
+
+#endif //TONLUNPACKPROCESSOR_H
+
+//----------------------------END OF GO4 SOURCE FILE ---------------------
