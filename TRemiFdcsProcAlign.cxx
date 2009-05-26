@@ -547,8 +547,8 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			}
 			
 			// rotate molecule back into scattering plane system
-			Mol->RotateY(mOrienTheta[i]);
-			Mol->RotateZ(mOrienPhi[i]);
+			Mol->RotateY(mAlignTheta[i]);
+			Mol->RotateZ(mAlignPhi[i]);
 			Mol->RotateY(Pq->Theta());
 		}
 		
