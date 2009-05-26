@@ -122,7 +122,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	
 	// get uncertainty of molecular orientation
 	TRemiFdcsParameter *para_fdcs = dynamic_cast<TRemiFdcsParameter*>( TGo4Analysis::Instance()->NextMatchingObject("Par fdcs", "Parameters", kTRUE) );
-	Long_t AngleTolerance = static_cast<Long_t>(para_fdcs->OrientedAxisTol);
+	Long_t AngleTolerance = static_cast<Long_t>(para_fdcs->AlignedAxisTol);
 	
 	// get ion momentum condition
 	TGo4WinCond *con_ion = dynamic_cast<TGo4WinCond*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_IonMom", "Conditions", kTRUE) );
@@ -179,7 +179,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				out_gp << "# Second electron energy: " << energystring << endl;
 				out_gp << "# Normalising histogram: " << normaliser << endl;
 				out_gp << "#" << endl;
-				out_gp << "# Angular tolerance for molecular orientation: p/m " << AngleTolerance << endl;
+				out_gp << "# Angular tolerance for molecular alignment: p/m " << AngleTolerance << endl;
 				out_gp << "# Using ions with " << con_ion->GetXLow() << " to " << con_ion->GetXUp() << " a.u." << endl;
 				
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
@@ -209,7 +209,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
-				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n pi  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
+				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n {/Symbol v}  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
 
