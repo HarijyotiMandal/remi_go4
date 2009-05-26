@@ -82,7 +82,7 @@ Te2eUnpackProc::Te2eUnpackProc(const char* name) :
       
 	  fParasim = new Te2eSimParameter("Par sim");
 	  AddParameter(fParasim);
-	  fParasim->holedim=90;
+	  fParasim->holedim=110;
 	  fParasim->holespace=100;
 	  fParasim->detdia=400;
 	  fParasim->counts=40000;
