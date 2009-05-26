@@ -192,7 +192,8 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
-					using_value = "u 1:((abs(90 - int($1)%180 )<"; using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
+					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2 : 1/0 )";
 					using_error = using_value + ":4";
 				}
 				else
