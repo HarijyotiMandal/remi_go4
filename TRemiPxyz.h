@@ -51,7 +51,7 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		Double_t mPhi; ///< Azimuthal angle phi
 		Double_t mTheta; ///< Polar angle theta
 		Double_t mRho; ///< radius in the xy-plane
-		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
+//		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 };
 
 #endif

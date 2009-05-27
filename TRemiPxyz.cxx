@@ -214,11 +214,12 @@ Double_t TRemiPxyz::Rho () const
 
 /**
  * \brief Returns energy of the particle in eV
- * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle other than electron/positron
+ * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle with mass unequal 1
  */
 Double_t TRemiPxyz::Energy(Double_t mass) const
 {
-	return (mEnergy/mass);
+/*	return (mEnergy/mass);*/
+	return (Length2() * 13.606 / mass);
 }
 
 /**
@@ -251,7 +252,7 @@ void TRemiPxyz::Calculate()
 	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
 		mTheta += 180;
 	// calculate Energy (in eV)
-	mEnergy = Length2() * 13.6; 
+// 	mEnergy = Length2() * 13.606; 
 }
 
 
