@@ -35,11 +35,13 @@
 #define HEX_ION_DETECTOR
 
 // number of electrons detected
-#define NUM_ELEC 2
+#define NUM_ELEC 1
 
 // number of ions detected
 #define NUM_ION 1
 
+// number of positrons detected
+#define NUM_POS 1
 
 class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
 
@@ -65,6 +67,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I             *fPz_e[3];
 		TH2I             *fPzr_e[3];
 		TH2I             *fPxy_e[3];
+		TH1I             *fPz_p[3];
+		TH2I             *fPzr_p[3];
+		TH2I             *fPxy_p[3];
 		TH1I             *fPz_r;
 		TH2I             *fPxy_r;
 		TH2I             *fQ_value;
@@ -87,10 +92,11 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
 		TH1I             *fNewtonMomEi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonMomRi; ///< Number of Newton iterations per event for momentum calculation
+		TH1I             *fNewtonMomPi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
 		TH1F			 *fNewtonTo;
-		TH1F			 *fTdiffe1e2;
-		TH1F			 *fTdiffe1r;
+		TH1F			 *fTdiffpe;
+		TH1F			 *fTdiffpr;
 		
 		// Picture
 		TGo4Picture		 *fnewton; ///< Picture for Newton Iteration calibration
@@ -134,7 +140,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
-		
+		Int_t	mNumPos; ///< No. of ions to analyse
 
 	ClassDef(TRemiAnlProc,1);
 };

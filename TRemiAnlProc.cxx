@@ -39,7 +39,7 @@
 TRemiAnlProc::TRemiAnlProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Int_t j;
+	Int_t i,j;
 	Long_t i;
 	Text_t chis[64];
 	Text_t chead[64];
@@ -57,7 +57,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	ConfigFile *AnlConf = new ConfigFile("Anl.conf");
 	
 	mNumIon = AnlConf->read ("num_ions", 1);
-	mNumElec = AnlConf->read ("num_electrons", 2);
+	mNumElec = AnlConf->read ("num_electrons", 1);
+	mNumPos = AnlConf->read ("num_positrons", 1);
 	
 	mUseDissociation = AnlConf->read ("use_dissociation", false);
 
@@ -129,7 +130,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	fPz_r    = MakeH1<TH1I> ("Pz_r", "ion - longitudinal momentum", 500, -mHistPionMax, mHistPionMax, "Anl/momentum");
 	fPxy_r   = MakeH2<TH2I> ("Pxy_r", "ion - transverse momentum",200, -mHistPionMax, mHistPionMax, 200, -mHistPionMax, mHistPionMax, "Anl/momentum");
-	for(j=0;j<3;j++)
+	for(j=0;j<mNumElec;j++)
 	{
 		sprintf(chis,"Pz_e%1d",j+1);  sprintf(chead,"electron %1d - longitudinal momentum",j+1);
 		fPz_e[j] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
@@ -137,6 +138,16 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		fPzr_e[j] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
 		sprintf(chis,"Pxy_e%1d",j+1);  sprintf(chead,"electron %1d - px vs py",j+1);
 		fPxy_e[j] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
+	
+	}
+	for(i=0;i<mNumPos;i++)
+	{
+		sprintf(chis,"Pz_p%1d",i+1);  sprintf(chead,"positron %1d - longitudinal momentum",i+1);
+		fPz_p[i] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
+		sprintf(chis,"Pzr_p%1d",i+1);  sprintf(chead,"positron %1d - pz vs. pr",i+1);
+		fPzr_p[i] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
+		sprintf(chis,"Pxy_p%1d",i+1);  sprintf(chead,"positron %1d - px vs py",i+1);
+		fPxy_p[i] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
 	
 	}
 	fPz_sum    = MakeH2<TH2I> ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
@@ -159,11 +170,12 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fXYr_input = MakeH2<TH2I> ("XYr_input", "xr vs. yr as come from Unpack step", 200, -50, 50, 200, -50, 50, "Anl/check");
 	
 	fNewtonMomEi =	MakeH1<TH1I> ("Newton_mom_ei", "Newton iterations for electron momentum", 20,.5,20.5, "Anl/check/Newton");
+	fNewtonMomPi =	MakeH1<TH1I> ("Newton_mom_pi", "Newton iterations for positron momentum", 20,.5,20.5, "Anl/check/Newton");
 	fNewtonMomRi =	MakeH1<TH1I> ("Newton_mom_ri", "Newton iterations for recoil momentum", 20,.5,20.5, "Anl/check/Newton");
 	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 20,.5,20.5, "Anl/check/Newton");
 	fNewtonTo   =	MakeH1<TH1F> ("Newton_to", "To spectrum from NI", 500,0,500, "Anl/check/Newton");
-	fTdiffe1e2   =	MakeH1<TH1F> ("Tdiffe1e2", "time diff between e1 and e2", 4000,-2000,2000, "Anl/check/Newton");
-	fTdiffe1r   =	MakeH1<TH1F> ("Tdiffe1r", "time diff between e1 and r", 5000,0,25000, "Anl/check/Newton");
+	fTdiffpe   =	MakeH1<TH1F> ("Tdiffpe", "time diff between positron and electron", 4000,-2000,2000, "Anl/check/Newton");
+	fTdiffpr   =	MakeH1<TH1F> ("Tdiffpr", "time diff between positron and ion", 5000,0,25000, "Anl/check/Newton");
 	
 	fPxy_con_es = MakeH2<TH2I> ("Pxy_con_es", "ion - transversal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
 	fPz_con_es = MakeH1<TH1I> ("Pz_con_es", "ion - longitudinal momentum with energy sum condition", 100, -mHistPionMax, mHistPionMax, "Anl/con_es");
@@ -178,7 +190,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 
 	fcon_psum	= MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
 	fcon_esum	= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
-	fcon_tdiff	= MakeWinCond("c_tdiff", "Condition Time Difference: last hit - first hit", 0, 15000, "Tdiffe1r", "Anl");
+	fcon_tdiff	= MakeWinCond("c_tdiff", "Condition Time Difference: last hit - first hit", 0, 15000, "Tdiffpr", "Anl");
 	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
@@ -188,8 +200,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		fnewton->Pic(0,0)->AddObject(fNewtonMomEi);
 		fnewton->Pic(0,1)->AddObject(fNewtonMomRi);
 		fnewton->Pic(0,2)->AddObject(fNewtonTofI);
-		fnewton->Pic(1,0)->AddObject(fTdiffe1e2);
-		fnewton->Pic(1,1)->AddObject(fTdiffe1r);
+		fnewton->Pic(1,0)->AddObject(fTdiffpe);
+		fnewton->Pic(1,1)->AddObject(fTdiffpr);
 		fnewton->Pic(1,2)->AddObject(fE_sum);
 		fnewton->Pic(2,0)->AddObject(fPzsum);
 		fnewton->Pic(2,1)->AddObject(fPz_e[0]);
@@ -243,14 +255,17 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 	{
 		
 		Int_t i;
-		Bool_t flag_e[3], flag_r;
-		Float_t xe[3], ye[3];
-		Float_t te[3];
+		Bool_t flag_e[3], flag_p[3], flag_r;
+		Float_t xe[3], ye[3], xp[3], yp[3];
+		Float_t te[3], tp[3];
 		Float_t xr, yr, tr;
 		
 		// Electron variables
 		Float_t phi_h, alpha;
 		Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
+		
+		// Positron variables
+		Float_t pz_p[3], pr_p[3], px_p[3], py_p[3], phi_p[3], radp[3], en_p[3];
 		
 		// Ion variables
 		Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r;
@@ -272,14 +287,20 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// other variables
 		Float_t randomhelp;
 
-	
 		// Read input data
-		for(i=0; i<NUM_ELEC; i++)
+		for(i=0; i<mNumElec; i++)
 		{
 			flag_e[i]=fInput->fiFlage[i];  
 			xe[i]=fInput->fiXe[i];  
 			ye[i]=fInput->fiYe[i];
 			te[i]=(fInput->fiTe[i]) - fParamome->deltaT;	// <= !!! ATTENTION !!!
+		}
+		for(i=0; i<mNumPos; i++)
+		{
+			flag_p[i]=fInput->fiFlagp[i];  
+			xp[i]=fInput->fiXp[i];  
+			yp[i]=fInput->fiYp[i];
+			tp[i]=(fInput->fiTp[i]) - fParamome->deltaT;	// <= !!! ATTENTION !!!
 		}
 		flag_r=fInput->fiFlagr[0];  
 		xr=fInput->fiXr[0];  
@@ -295,8 +316,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// differences from raw TOFs
 		d_te=te[1]-te[0];
 		d_tr=tr-te[0];
-		fTdiffe1e2->Fill(d_tr);
-		fTdiffe1r->Fill(d_te);
+		fTdiffpe->Fill(d_tr);
+		fTdiffpr->Fill(d_te);
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
@@ -352,7 +373,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 						n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[0] + n_sqrtarg ); 
 					}
 					// final scaling of Pz
-					pz_e[0] *= fParamome->scalePz; 
+					pz_e[0] *= fParamome->scalePz;
 	
 			// Transversal momentum in a.u.
 					
