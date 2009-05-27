@@ -39,6 +39,7 @@ class TRemiAnlEvent : public TRemiEventElement
 		Float_t fiPxe[10];
 		Float_t fiPye[10];
 		Float_t fiPze[10];
+		Float_t fiRe[10]; ///< electron radius. Can be used to apply radius-dependent corrections in the FDCS step
 		Bool_t fiFlagr[10];
 		Float_t fiPxr[10];
 		Float_t fiPyr[10];

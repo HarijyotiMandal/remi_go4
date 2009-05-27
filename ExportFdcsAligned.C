@@ -101,7 +101,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 			normalise[al] = (dynamic_cast<TH1*>(obj))->Integral(0, binary_end);
 		}
 		else 
-			normalise[al] = 0;
+			normalise[al] = 1.; // don't normalise plots if no normaliser is given/found
 	}
 	
 	// find normaliser for averaged plot
@@ -110,6 +110,8 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	{
 		normalise_av = (dynamic_cast<TH1*>(obj))->Integral(0, binary_end);
 	}
+	else 
+		normalise_av = 1.; // don't normalise plots if no normaliser is given/found
 	
 	// Get Condition arrays for angles and energies
 	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_scat", "Conditions", kTRUE) );
@@ -192,20 +194,21 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
 					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
-					using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2 : 1/0 )";
 					using_error = using_value + ":4";
+				
+					// Insert arrow to indicate momentum transfer
+					if (qtheta)
+					{
+						out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
+						out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+					}
+				
 				}
 				else
 				{
 					using_value = "u 1:2";
 					using_error = "u 1:2:4";
-				}
-				
-				// Insert arrow to indicate momentum transfer
-				if (qtheta)
-				{
-					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
-					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;

@@ -39,6 +39,21 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		void	FillMomentumHistograms ();
 		std::vector<TRemiPxyz*>	GetMomentum ();
 		
+		/**
+		 * \brief Returns the positions currently in use by class
+		 * 
+		 * Can be used to get revised positions after corrections were applied in CalculateMomentum()
+		 */
+		std::vector<TRemiXY*>	GetPosition () { return mPos; } 
+		
+		/**
+		 * \brief Returns the times currently in use by class
+		 * 
+		 * Can be used to get revised times after corrections were applied in CalculateMomentum()
+		 */
+		std::vector<Double_t>	GetTime () { return mTof; } 
+
+		
 	protected:
 		std::vector<TRemiXY*>	mPos;	///< XY Positions of current particle
 		std::vector<Double_t>	mTof;	///< Time of flights of current particle

@@ -195,18 +195,19 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
 					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2 : 1/0 )";
 					using_error = using_value + ":4";
+				
+					// Insert arrow to indicate momentum transfer
+					if (qtheta)
+					{
+						out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
+						out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+					}
+				
 				}
 				else
 				{
 					using_value = "u 1:2";
 					using_error = "u 1:2:4";
-				}
-				
-				// Insert arrow to indicate momentum transfer
-				if (qtheta)
-				{
-					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
-					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;

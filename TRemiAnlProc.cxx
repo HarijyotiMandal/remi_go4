@@ -309,11 +309,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		fMomElec->CalculateMomentum();
 		fMomElec->FillMomentumHistograms();
 		mMomElec = fMomElec->GetMomentum();
+		mPosElec = fMomElec->GetPosition();
+		mTofElec = fMomElec->GetTime();
 		
 		fMomIon->SetInput(mTofIon, mPosIon);
 		fMomIon->CalculateMomentum();
 		fMomIon->FillMomentumHistograms();
 		mMomIon = fMomIon->GetMomentum();
+		mPosIon = fMomIon->GetPosition();
+		mTofIon = fMomIon->GetTime();
 						 
 		//----------------------------------------//
 		// spectra with valid triple coincidences //
@@ -375,6 +379,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				poutevt->fiPxe[i] = mMomElec[i]->X();
 				poutevt->fiPye[i] = mMomElec[i]->Y();
 				poutevt->fiPze[i] = mMomElec[i]->Z();
+				poutevt->fiRe[i] = mPosElec[i]->R();
 			}
 			for(i=0; i<mNumIon; i++)
 			{
