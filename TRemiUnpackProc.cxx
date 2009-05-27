@@ -67,18 +67,27 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	mNumIon = UnpackConf->read ("num_ions", 1);
 	mNumElec = UnpackConf->read ("num_electrons", 1);
+	mNumPos = UnpackConf->read ("num_positrons", 1);
 	
 	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
+	mDetPos = UnpackConf->read<TString> ("unp_positrons_dettype", "delayline");
 	
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	
+	//--------------------
 	
 	TString e_shortname = UnpackConf->read<TString> ("unp_electrons_shortname", "e");
 	TString e_longname = UnpackConf->read<std::string> ("unp_electrons_longname", "Electron");
 	
 	TString r_shortname = UnpackConf->read<TString> ("unp_ions_shortname", "r");
 	TString r_longname = UnpackConf->read<std::string> ("unp_ions_longname", "Recoil ion");
+	
+	TString p_shortname = UnpackConf->read<TString> ("unp_positrons_shortname", "p");
+	TString p_longname = UnpackConf->read<std::string> ("unp_positrons_longname", "Positron");
+	
+	//--------------------
 	
 	Double_t e_hist_tof_min = UnpackConf->read ("unp_electrons_hist_tof_min", 0.);
 	Double_t e_hist_tof_max = UnpackConf->read ("unp_electrons_hist_tof_max", 200.);
@@ -92,6 +101,22 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Double_t e_hist_phi_max = UnpackConf->read ("unp_electrons_hist_phi_max", 360.);
 	Double_t e_hist_phi_bins = UnpackConf->read ("unp_electrons_hist_phi_bins", 180);
 	
+	//--------------------
+	
+	Double_t p_hist_tof_min = UnpackConf->read ("unp_positrons_hist_tof_min", 0.);
+	Double_t p_hist_tof_max = UnpackConf->read ("unp_positrons_hist_tof_max", 200.);
+	Int_t p_hist_tof_bins = UnpackConf->read ("unp_positrons_hist_tof_bins", 1000);
+	
+	Double_t p_hist_xy_min = UnpackConf->read ("unp_positrons_hist_xy_min", -50.);
+	Double_t p_hist_xy_max = UnpackConf->read ("unp_positrons_hist_xy_max", 50.);
+	Int_t p_hist_xy_bins = UnpackConf->read ("unp_positrons_hist_xy_bins", 100);
+	
+	Double_t p_hist_phi_min = UnpackConf->read ("unp_positrons_hist_phi_min", 0.);
+	Double_t p_hist_phi_max = UnpackConf->read ("unp_positrons_hist_phi_max", 360.);
+	Double_t p_hist_phi_bins = UnpackConf->read ("unp_positrons_hist_phi_bins", 180);
+	
+	//--------------------
+	
 	Double_t r_hist_tof_min = UnpackConf->read ("unp_ions_hist_tof_min", 0.);
 	Double_t r_hist_tof_max = UnpackConf->read ("unp_ions_hist_tof_max", 5000.);
 	Int_t r_hist_tof_bins = UnpackConf->read ("unp_ions_hist_tof_bins", 1000);
@@ -99,6 +124,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Double_t r_hist_xy_min = UnpackConf->read ("unp_ions_hist_xy_min", -50.);
 	Double_t r_hist_xy_max = UnpackConf->read ("unp_ions_hist_xy_max", 50.);
 	Int_t r_hist_xy_bins = UnpackConf->read ("unp_ions_hist_xy_bins", 100);
+	
+	Double_t r_hist_phi_min = UnpackConf->read ("unp_ions_hist_phi_min", 0.);
+	Double_t r_hist_phi_max = UnpackConf->read ("unp_ions_hist_phi_max", 360.);
+	Double_t r_hist_phi_bins = UnpackConf->read ("unp_ions_hist_phi_bins", 180);
+	
+	//--------------------
 	
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
 	
@@ -144,6 +175,18 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fElectron = ElectronWaS;
 	}
 	
+	// Positron detector object
+	if (mDetPos == "hexanode")
+	{
+		TRemiUnpackProcHexAnode* PositronHex = new TRemiUnpackProcHexAnode (UnpackConf, "positrons");
+		fPositron = PositronHex;
+	}
+	else if (mDetPos == "wedgeandstrip")
+	{
+		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
+		fPositron = ElectronWaS;
+	}
+	
 	// Ion detector object
 	if (mDetIon == "hexanode")
 	{
@@ -164,6 +207,15 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mCondPos_e = vector<Bool_t> (mNumElec);
 	mCondTof_e = vector<Bool_t> (mNumElec);
 	mFlagGood_e = vector<Bool_t> (mNumElec);
+	
+	// Positron vectors
+	mPos_p = vector<TRemiXY*> (mNumPos);
+	for (j=0; j<mNumPos; j++)
+		mPos_p[j] = new TRemiXY (kFALSE);
+	mTof_p = vector<Double_t> (mNumPos);
+	mCondPos_p = vector<Bool_t> (mNumPos);
+	mCondTof_p = vector<Bool_t> (mNumPos);
+	mFlagGood_p = vector<Bool_t> (mNumPos);
 	
 	// Recoil ion vectors
 	mPos_r = vector<TRemiXY*> (mNumIon);
@@ -211,6 +263,37 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		
 	}
 
+	// ---- histograms for the positrons ----- //
+	fXYp_ctr = vector<TH2I*> (mNumPos);
+	fRadpt = vector<TH2I*> (mNumPos);
+	fRadp = vector<TH1I*> (mNumPos);
+	fXyp_check_c = vector<TH2I*> (mNumPos);
+	fPhixy_p = vector<TH1I*> (mNumPos);
+	for(j = 0; j<mNumPos; j++)  // loop through all positron hits
+	{
+		folder = basefolder + "/" + p_shortname + (j+1); // make a folder for each positron
+		
+		hname = "XYp"; hname = hname + (j+1) + "_ctr";
+		htitle = "Positron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		fXYp_ctr[j] = MakeH2<TH2I> (hname, htitle, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+		hname = "Rad_Tof_" + p_shortname + (j+1); 
+		htitle = p_longname + " radius vs. TOF hit " + (j+1);
+		fRadet[j] = MakeH2<TH2I> (hname, htitle, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, p_hist_xy_bins/2, 0, p_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
+		
+		hname = "Rad_" + p_shortname + (j+1); 
+		htitle = p_longname + " radius hit " + (j+1);
+		fRade[j] = MakeH1<TH1I> (hname, htitle, p_hist_xy_bins, 0, p_hist_xy_max, folder);
+		
+		hname = "xy_center_" + p_shortname + (j+1); 
+		htitle = "Checking " + p_longname + " hit " + (j+1) + " center, radius condition applies";
+		fXyp_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
+		
+		hname = "Phixy_" + p_shortname + (j+1); 
+		htitle = "Azimuthal angle " + p_longname + " hit " + (j+1) +", radius condition applies";
+		fPhixy_p[j] = MakeH1<TH1I> (hname, htitle, p_hist_phi_bins, p_hist_phi_min, p_hist_phi_max, folder);
+		
+	}
 
 	//---- Histograms for the recoil ion ----//
 	if (mUseTac)
@@ -271,13 +354,31 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 {
   
 
-	Int_t i, j;
+	Int_t i, j, k;
 
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
 	
 	// Extract MBS data into arrays for TDC and ADC
 	fExtractor->Extract(fInput, fExtractedEvent);
+	
+	//-------------------------------//
+	// Get information for positrons //
+	//-------------------------------//
+	fPositron->SetInput(fExtractedEvent);
+	
+	// Time of flight
+	fPositron->CalculateTof();
+	fPositron->FillTofHistograms();
+	fPositron->TestTofCond();
+	mTof_p = fPositron->GetTof();
+	mCondTof_p = fPositron->GetCondTof();
+	
+	// Position
+	fPositron->CalculatePosition();
+	fPositron->FillPosHistograms();
+	mPos_p = fPositron->GetPosition();
+	mCondPos_p = fPositron->GetCondPos();
 	
 	//-------------------------------//
 	// Get information for electrons //
@@ -389,7 +490,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	if (mFlagGood_e[0] && mFlagGood_e[1] && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
+	if (mFlagGood_p[0] && mFlagGood_e[0] && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
 	{
 
 		for(i=0; i<mNumElec; i++)
@@ -405,6 +506,14 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			poutevt->fiXr[j] = mPos_r[j]->X();
 			poutevt->fiYr[j] = mPos_r[j]->Y();
 			poutevt->fiTr[j] = mTof_r[j];
+		}
+		
+		for(k=0; k<mNumPos; k++)
+		{
+			poutevt->fiFlagp[k] = mPos_p[k]->Enabled();
+			poutevt->fiXp[k] = mPos_p[k]->X();
+			poutevt->fiYp[k] = mPos_p[k]->Y();
+			poutevt->fiTp[k] = mTof_p[k];
 		}
 		
 		poutevt->SetValid(kTRUE);

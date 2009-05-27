@@ -98,6 +98,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	// Ion related objects
 		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
 		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
+		vector <TH1I*>	fPhixy_r;
 		vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
