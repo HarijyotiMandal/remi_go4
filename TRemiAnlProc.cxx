@@ -39,7 +39,7 @@
 TRemiAnlProc::TRemiAnlProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Int_t i,j;
+	Int_t k,j;
 	Long_t i;
 	Text_t chis[64];
 	Text_t chead[64];
@@ -140,14 +140,14 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		fPxy_e[j] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
 	
 	}
-	for(i=0;i<mNumPos;i++)
+	for(k=0;k<mNumPos;k++)
 	{
-		sprintf(chis,"Pz_p%1d",i+1);  sprintf(chead,"positron %1d - longitudinal momentum",i+1);
-		fPz_p[i] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
-		sprintf(chis,"Pzr_p%1d",i+1);  sprintf(chead,"positron %1d - pz vs. pr",i+1);
-		fPzr_p[i] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
-		sprintf(chis,"Pxy_p%1d",i+1);  sprintf(chead,"positron %1d - px vs py",i+1);
-		fPxy_p[i] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
+		sprintf(chis,"Pz_p%1d",k+1);  sprintf(chead,"positron %1d - longitudinal momentum",k+1);
+		fPz_p[k] = MakeH1<TH1I> (chis,chead,550,-1.49,4.00, "Anl/momentum");
+		sprintf(chis,"Pzr_p%1d",k+1);  sprintf(chead,"positron %1d - pz vs. pr",k+1);
+		fPzr_p[k] = MakeH2<TH2I> (chis,chead,550,-1.49,4.00,200,0.01,2.00, "Anl/momentum");
+		sprintf(chis,"Pxy_p%1d",k+1);  sprintf(chead,"positron %1d - px vs py",k+1);
+		fPxy_p[k] = MakeH2<TH2I> (chis,chead,501,-2.50,2.50,501,-2.50,2.50, "Anl/momentum");
 	
 	}
 	fPz_sum    = MakeH2<TH2I> ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
