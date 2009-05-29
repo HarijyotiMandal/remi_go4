@@ -47,6 +47,9 @@ void TRemiMomentumParameter::Init()
 	shiftV_y = 0.;
 	MinRadius = 0.;
 	MagneticField = 0.;
+	NewtonPo = 2.0;
+	NewtonEpsilon = 0.0001;
+	NewtonMaxI= 20;
 	ACCEL_DIRECTION = 1;
 	U=20;
 	ACCEL=.11;
