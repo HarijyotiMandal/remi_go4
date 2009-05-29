@@ -211,7 +211,7 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
-				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n {/Symbol v}  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
+				out_gp << "set label 10 \"p_{H^+} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n {/Symbol v}  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
 
@@ -238,7 +238,7 @@ Bool_t ExportFdcsOriented(TString use_alignments="0", TString normaliser="00", T
 					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiO((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
+						out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"{/Symbol f}_{H+} = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_{H^+} = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
 						out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle[al];
 						i++;
 					}

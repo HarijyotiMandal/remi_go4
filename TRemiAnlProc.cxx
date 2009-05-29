@@ -187,6 +187,14 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	htitle = ion_long + " position after scaling and shifing";
 	fXYr_scaled = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
 	
+	fRad_e2 = std::vector<TH1I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+		hname = "Rad_" + electron_short + (i+1);
+		htitle = electron_long + " " + (i+1) + " radius";
+		fRad_e2[i] = MakeH1<TH1I> (hname, htitle, 500, 0, 50, folder, "radius [mm]");
+	}
+	
 	// Histograms with energy sum condition
 	folder = basefolder + "/con_es";
 	
@@ -318,6 +326,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		mMomIon = fMomIon->GetMomentum();
 		mPosIon = fMomIon->GetPosition();
 		mTofIon = fMomIon->GetTime();
+		
 						 
 		//----------------------------------------//
 		// spectra with valid triple coincidences //
@@ -363,6 +372,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fPxy_con_es->Fill(mMomIon[0]->X(), mMomIon[0]->Y());
 				fPz_con_es->Fill(mMomIon[0]->Z());
 			}
+			
+			// other histograms
+			fRad_e2[0]->Fill(mPosElec[0]->R());
+			fRad_e2[1]->Fill(mPosElec[1]->R());
 			
 			// Analyse dissociation
 			if (mUseDissociation)

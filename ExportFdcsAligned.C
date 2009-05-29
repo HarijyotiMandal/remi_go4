@@ -212,7 +212,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
-				out_gp << "set label 10 \"p_{I} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n {/Symbol v}  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
+				out_gp << "set label 10 \"p_{H^+} = " << con_ion->GetXLow() << "..." << con_ion->GetXUp() << " a.u.\\n {/Symbol v}  = " << 2*AngleTolerance << "{/Symbol \\260}\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				out_gp << "plot ";
 

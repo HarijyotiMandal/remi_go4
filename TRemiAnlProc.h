@@ -65,6 +65,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
+		std::vector<TH1I*>	fRad_e2;	///< Showing radius of electrons to check detection efficiency
 	  
 	  // Histograms after energy sum condition
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
