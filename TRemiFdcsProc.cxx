@@ -257,6 +257,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		Pe[i] = new TRemiPxyz (kTRUE);
 	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
 	Pq = new TRemiPxyz (kTRUE);
+	mRadiusE = std::vector<Double_t> (mNumElec);
 	
 	// Initialise Object for oriented molecules
 	if (mUseAligned)
@@ -299,6 +300,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		{
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
+			mRadiusE[i] = fInput->fiRe[i];
 		}
 		
 		// ion
@@ -361,6 +363,8 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					}
 				}
 				
+				// include correction of radially dependent electron detection efficieny into the current scale factor. 
+				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
 				
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 

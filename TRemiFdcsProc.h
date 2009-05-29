@@ -79,8 +79,9 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
 		
-		TRemiPxyz *Pr; ///< Ion momentum std::vector
-		std::vector <TRemiPxyz*> Pe; ///< Electron momentum std::vectors
+		TRemiPxyz *Pr; ///< Ion momentum vector
+		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
+		std::vector <Double_t> mRadiusE;	///< Electron radius on detector
 		TRemiPxyz *Pq; ///< Momentum transfer
 		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 	

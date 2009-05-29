@@ -44,6 +44,7 @@ void TRemiFdcsParameter::Init()
 	scale_23 = 1;
 	scale_123 = 1;
 	scale_default = 1;
+	RadialEfficiencyCorrection = 0;
 	for (Int_t i=0; i<4; i++)
 		polycon[i]=0;
 	P_Proj=2.6;
@@ -74,6 +75,7 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	{
 		cout << " polycon["<<i<<"]="<<polycon[i]<<endl;
 	}
+	cout << " RadialEfficiencyCorrection" << RadialEfficiencyCorrection << endl;
 	cout << " P_Proj=" << P_Proj << endl;
 	cout << " OutOfPlane=" << OutOfPlane << endl;
 	cout << " AlignedAxisTol=" << AlignedAxisTol << endl;
@@ -100,6 +102,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		{
 			polycon[i]=from->polycon[i];
 		}
+		RadialEfficiencyCorrection = from->RadialEfficiencyCorrection;
 		P_Proj = from->P_Proj;
 		OutOfPlane = from->OutOfPlane;
 		AlignedAxisTol = from->AlignedAxisTol;
