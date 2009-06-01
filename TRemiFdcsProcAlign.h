@@ -65,6 +65,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector<TH1F*>	fThetaE1_Align; ///< Angular distribution of first electron for aligned molecules
 		std::vector<TH1F*>	fEnE1_Align; ///< Energy distribution of first electron for aligned molecules
 		std::vector<TH1F*>	fEnE2_Align; ///< Energy distribution of second electron for aligned molecules
+		std::vector<TH2F*>	fEnI_EnE2_Align; ///< Emergy of ion vs. second electron energy for aligned molecules
 		
 		std::vector< std::vector< std::vector<TH1F*> > > fCopl_Align;	///< Coplanar fdcs for aligned molecules
 		std::vector< std::vector< std::vector<TH1F*> > > fPerp_Align;	///< Perpendicular plane fdcs for for aligned molecules
@@ -74,6 +75,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector<TH1F*>	fThetaE1_qAlign; ///< Angular distribution of first electron for aligned molecules with respect to q
 		std::vector<TH1F*>	fEnE1_qAlign; ///< Energy distribution of first electron for aligned molecules with respect to q
 		std::vector<TH1F*>	fEnE2_qAlign; ///< Energy distribution of second electron for aligned molecules with respect to q
+		std::vector<TH2F*>	fEnI_EnE2_qAlign; ///< Emergy of ion vs. second electron energy for aligned molecules with respect to q
 		
 		std::vector< std::vector< std::vector<TH1F*> > > fCopl_qAlign;	///< Coplanar fdcs for aligned molecules with respect to q
 		std::vector< std::vector< std::vector<TH1F*> > > fPerp_qAlign;	///< Perpendicular plane fdcs for for aligned molecules with respect to q

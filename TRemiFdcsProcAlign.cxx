@@ -156,6 +156,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fThetaE1_Align = std::vector<TH1F*> (mNumAlign);
 		fEnE1_Align = std::vector<TH1F*> (mNumAlign);
 		fEnE2_Align = std::vector<TH1F*> (mNumAlign);
+		fEnI_EnE2_Align = std::vector<TH2F*> (mNumAlign);
 		fCopl_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
@@ -163,6 +164,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fThetaE1_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnE1_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnE2_qAlign = std::vector<TH1F*> (mNumAlign);
+		fEnI_EnE2_qAlign = std::vector<TH2F*> (mNumAlign);
 		fCopl_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
@@ -190,6 +192,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			title = "Second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
 			fEnE2_Align[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 			
+			name = "A_EnI_EnE2_"; name += i;
+			title = "Ion energy vs. second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
+			fEnI_EnE2_Align[i] = MakeH2<TH2F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, hist_enI_bins, hist_enI_min, hist_enI_max, folder, "Energy E2 [eV]", "Energy ion [eV]");
+			
 			folder = basefolder + "/qalign/" + i + "/other";
 			
 			name = "qA_Scat_"; name += i;
@@ -203,6 +209,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			name = "qA_EnE2_"; name += i;
 			title = "Second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
 			fEnE2_qAlign[i] = MakeH1<TH1F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+			
+			name = "qA_EnI_EnE2_"; name += i;
+			title = "Ion energy vs. second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
+			fEnI_EnE2_qAlign[i] = MakeH2<TH2F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, hist_enI_bins, hist_enI_min, hist_enI_max, folder, "Energy E2 [eV]", "Energy ion [eV]");
 			
 			fCopl_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -482,6 +492,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fEnE1_Align[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_Align[i]->Fill(Pe2->Energy(), scale_current);
 				fThetaE1_Align[i]->Fill(Pe1->Theta(), scale_current);
+				fEnI_EnE2_Align[i]->Fill(Pe2->Energy(), Mol->Energy(mIonMass), scale_current);
 				
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
@@ -522,6 +533,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fEnE1_qAlign[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_qAlign[i]->Fill(Pe2->Energy(), scale_current);
 				fThetaE1_qAlign[i]->Fill(Pe1->Theta(), scale_current);
+				fEnI_EnE2_qAlign[i]->Fill(Pe2->Energy(), Mol->Energy(mIonMass), scale_current);
 				
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions

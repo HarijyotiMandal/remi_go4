@@ -247,6 +247,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
 	fconar_polycut = MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 	
+	// Condition to select ion momentum for averaged analysis
+	fcon_mom = MakeWinCond("c_IonMom", "Selecting ion momentum for Fdcs analysis", 0, 10, "", "Fdcs");
+	
 	//-------------------------//
 	// Create momentum objects //
 	//-------------------------//
@@ -363,7 +366,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					}
 				}
 				
-				// include correction of radially dependent electron detection efficieny into the current scale factor. 
+			// include correction of radially dependent electron detection efficieny into the current scale factor. 
 				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
 				
 			// calculate momentum transfer: q = p_o - p_1	
@@ -379,63 +382,68 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			// Run analysis for aligned molecule
 				if (mUseAligned)
 					fAligned->AnalyseEvent(Pr, Pe[0], Pe[1], Pq, fParafdcs, scale_current);
-			
-			// Fill some histograms
-				fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
-				fKk->Fill(Pq->Length(), scale_current);
-				fScat->Fill(Pe[0]->Theta(), scale_current);
-				fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
-				fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
-				fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
-				fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 				
-			// Cuts through Pzr plot
-				for (i=0;i<5;i++)
-					if ((fconar_pr_e2->At(i))->Test(Pe[1]->Rho()))
-						fPzr_cut[i]->Fill(Pe[1]->Z(), scale_current);
-	
-				// get events only in scattering-plane
-				if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+			// Only proceed if momentum condition for the ion is fulfilled
+				if (fcon_mom->Test(Pr->Length()))
 				{
-					fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
-					fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), scale_current);
-				}
-				
-				for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
-					for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
-						if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
-						{
-							// info histograms
-							fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
-							fPxz_recoil[k][l]->Fill(Pr->Z(),Pr->X(), scale_current);
-							fPyz_recoil[k][l]->Fill(Pr->Z(),Pr->Y(), scale_current);
-							fP_recoil[k][l]->Fill(Pr->Length(), scale_current);
-							fQmag[k][l]->Fill(Pq->Length(), scale_current);
-							fQtheta[k][l]->Fill(Pq->Theta(), scale_current);
-							
-						// coplanar FDCS
-							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-							{
-								fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
-								fPe_copl[k][l]->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
-							}
-							
-						// FDCS in perp plane
-							Pe[1]->RotateZ(-90);
-							if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-								fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
- 							Pe[1]->RotateZ(90);
-							
-							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-							if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
-								fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
-
-
-							
-						// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
-							f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
+			
+				// Fill some histograms
+					fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
+					fKk->Fill(Pq->Length(), scale_current);
+					fScat->Fill(Pe[0]->Theta(), scale_current);
+					fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
+					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
+					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
+					
+				// Cuts through Pzr plot
+					for (i=0;i<5;i++)
+						if ((fconar_pr_e2->At(i))->Test(Pe[1]->Rho()))
+							fPzr_cut[i]->Fill(Pe[1]->Z(), scale_current);
 		
-						}
+					// get events only in scattering-plane
+					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+					{
+						fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
+						fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), scale_current);
+					}
+					
+					for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
+						for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
+							if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
+							{
+								// info histograms
+								fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
+								fPxz_recoil[k][l]->Fill(Pr->Z(),Pr->X(), scale_current);
+								fPyz_recoil[k][l]->Fill(Pr->Z(),Pr->Y(), scale_current);
+								fP_recoil[k][l]->Fill(Pr->Length(), scale_current);
+								fQmag[k][l]->Fill(Pq->Length(), scale_current);
+								fQtheta[k][l]->Fill(Pq->Theta(), scale_current);
+								
+							// coplanar FDCS
+								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+								{
+									fFdcs[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
+									fPe_copl[k][l]->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
+								}
+								
+							// FDCS in perp plane
+								Pe[1]->RotateZ(-90);
+								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+									fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
+								Pe[1]->RotateZ(90);
+								
+								// normal plane cross section (plot phi angle if theta is close to 90 deg)
+								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
+									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
+	
+	
+								
+							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
+								f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
+			
+							}
+				}
 			
 			}//if(fcon_polycut->Test(Pz_e[1],Pr_e[1]))
 			

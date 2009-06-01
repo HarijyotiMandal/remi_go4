@@ -1,10 +1,24 @@
+#
+# The followings lines are included from the default template
+#
 reset
 set terminal postscript landscape enhanced color
 set grid
 set xlabel "Emission angle of second electron"
 set ylabel "Arb. units"
 set xrange [0:360]
+set xtics 60
+set mxtics 6
+
+# Colour definitions 
+
+# for average data
 set style line 10000 lt 1 lc rgb "black" lw 2 pt 0
+
+# large set of styles available for plotting aligned and oriented data, 
+# the first two digits of the style tag are referring to a colour, 
+# where adjacent numbers should always give good contrast. 
+# The third digit selects the line-style
 set style line 010 lt 1 lc rgb "red" lw 3 pt 0
 set style line 020 lt 1 lc rgb "blue" lw 3 pt 0
 set style line 030 lt 1 lc rgb "forest-green" lw 3 pt 0
@@ -57,10 +71,8 @@ set style line 103 lt 4 lc rgb "gray60" lw 3 pt 0
 set style line 113 lt 4 lc rgb "pink" lw 3 pt 0
 set style line 123 lt 4 lc rgb "gold" lw 3 pt 0
 
+# style of the boxes marking the non-accepted areas
 set style rectangle back fc rgb "grey90" fs solid noborder
-
-set xtics 60
-set mxtics 6
 
 # styles for q arrow
 set style line 20000 lt 1 lc rgb "black" lw 5 pt 0
@@ -68,3 +80,6 @@ set style arrow 1 filled front ls 20000
 
 # label displaying ion parameters
 set label 10 at graph .5, graph .965 center front
+#
+# END of default template
+#
