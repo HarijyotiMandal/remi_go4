@@ -78,13 +78,13 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	
 	Text_t anglestring[50];
 	Text_t energystring[50];
-	Int_t MAXLINE = 200;
+	Int_t MAXLINE = 500;
 	TString gpfilename, psfilename, gpcommand;
 	
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
-	Text_t stin[200];
+	Text_t stin[MAXLINE];
 	while (in_gp.getline(stin,MAXLINE))
 	{
 		PlotTemplate.push_back(TString(stin));
