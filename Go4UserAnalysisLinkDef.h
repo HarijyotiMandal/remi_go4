@@ -48,6 +48,7 @@
 #pragma link C++ class TRemiTacParameter+;
 #pragma link C++ class TRemiPelectronParameter+;
 #pragma link C++ class TRemiPionParameter+;
+#pragma link C++ class TRemiPpositronParameter+;
 #pragma link C++ class TRemiNewtonParameter+;
 #pragma link C++ class TRemiFdcsParameter+;
 #pragma link C++ class TRemiHistExportParameter+;

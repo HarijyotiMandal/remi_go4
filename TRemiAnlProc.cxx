@@ -75,6 +75,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//-----------------------------------------------------------------//
 
 	fParamome = MakeParameter<TRemiPelectronParameter> ("Par momelec", "Anl");
+	fParamomp = MakeParameter<TRemiPpositronParameter> ("Par mompos", "Anl");
 	fParamomr = MakeParameter<TRemiPionParameter> ("Par momrec", "Anl");
 	fParanewt = MakeParameter<TRemiNewtonParameter> ("Par newton", "Anl");
 
@@ -99,20 +100,23 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	EP2EV = (Float_t) (AUP / EMASS * AUP / 2 / ECHARGE); // conversion from electron momentum squared in a.u.^2 to electron energy in eV
 
   // constants for Newton algorithm
-	n_dm = fParamome->DRIFT * (Float_t) (EMASS / NANO / AUP);
-	n_twoam = 2 * fParamome->ACCEL * (Float_t) (EMASS / NANO / AUP);
-	n_twomqu  = 2 * fParamome->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
+	n_dm = fParamomp->DRIFT * (Float_t) (EMASS / NANO / AUP);
+	n_twoam = 2 * fParamomp->ACCEL * (Float_t) (EMASS / NANO / AUP);
+	n_twomqu  = 2 * fParamomp->U * (Float_t) ( EMASS * ECHARGE / (AUP*AUP) );
 	
 	ni_dm = fParamomr->DRIFT * (Float_t) (IMASS / NANO / AUP);
 	ni_twoam = 2 * fParamomr->ACCEL * (Float_t) (IMASS / NANO / AUP);
 	ni_twomqu = 2 * fParamomr->U * (Float_t) (IMASS * ICHARGE / (AUP*AUP) );
 	
   // constants for old longitudinal momentum calculation
-	pelong_thelp = fParamome->ACCEL * (Float_t) (sqrt(2 * EMASS / (fParamome->U * ECHARGE)) / NANO );
+	pelong_thelp = fParamomp->ACCEL * (Float_t) (sqrt(2 * EMASS / (fParamome->U * ECHARGE)) / NANO );
 	pelong_p = (Float_t) ( (ICHARGE * fParamomr->U / fParamomr->ACCEL) * ( 2*EMASS*NANO / (AUP*AUP) ) );
 	
   // constant for transversial electron momentum
 	petrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
+  
+  // constant for transversial positron momentum
+	pptrans_const = PI * MILLI * (Float_t) (EMASS / (NANO * AUP));
 	
   // constants for ion momentum calculation
 	prtrans_const = fParamomr->MASS * (Float_t) ( AMU * MILLI / (AUP * NANO) );
@@ -151,11 +155,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	}
 	fPz_sum    = MakeH2<TH2I> ("Pz_sum", "Sum-Momentum - longitudinal vs. pz_r",500,0.01,5.00,200,-1.49,2.50, "Anl/momentum/sum");
-	fPzsum    = MakeH1<TH1I> ("Pzsum", "Sum-Momentum(z-Dir):pz_e0+pz_e1+pz_r",500,0.01,5.00, "Anl/momentum/sum");
-	fPx_Pxsum = MakeH2<TH2I> ("Px_Pxsum", "Px r+e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPx_sum = MakeH1<TH1I> ("Px_sum", "Px sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_Pysum = MakeH2<TH2I> ("Py_Pysum", "Py r+e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
-	fPy_sum = MakeH1<TH1I> ("Py_sum", "Py sum(r+e1+e2)",101,-2.50,2.50, "Anl/momentum/sum");
+	fPzsum    = MakeH1<TH1I> ("Pzsum", "Sum-Momentum(z-Dir):pz_e+pz_p+pz_r",500,0.01,5.00, "Anl/momentum/sum");
+	fPx_Pxsum = MakeH2<TH2I> ("Px_Pxsum", "Px r+p+e vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fPx_sum = MakeH1<TH1I> ("Px_sum", "Px sum(r+p+e)",101,-2.50,2.50, "Anl/momentum/sum");
+	fPy_Pysum = MakeH2<TH2I> ("Py_Pysum", "Py r+p+e vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
+	fPy_sum = MakeH1<TH1I> ("Py_sum", "Py sum(r+p+e)",101,-2.50,2.50, "Anl/momentum/sum");
 	fPxr_esum = MakeH2<TH2I> ("Pxr_esum", "Px e1+e2 vs. Px r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
 	fPyr_esum = MakeH2<TH2I> ("Pyr_esum", "Py e1+e2 vs. Py r",101,-2.50,2.50,101,-2.50,2.50, "Anl/momentum/sum");
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum",500,0,250, "Anl/energy");
@@ -218,7 +222,9 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//-------------------------//
 	// Create momentum objects //
 	//-------------------------//
-
+	Pp = vector<TRemiPxyz*> (mNumPos);
+	for (i=0; i<mNumPos; i++)
+		Pp[i] = new TRemiPxyz (kTRUE);
 	Pe = vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new TRemiPxyz (kTRUE);
@@ -265,10 +271,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
 		
 		// Positron variables
-		Float_t pz_p[3], pr_p[3], px_p[3], py_p[3], phi_p[3], radp[3], en_p[3];
+		Float_t pz_p[3], pr_p[3], px_p[3], py_p[3], phi_p[3], radp[3], en_p[3], en_pe[3];
 		
 		// Ion variables
-		Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r;
+		Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r, radr;
 		
 		Float_t phi_help;
 		
@@ -279,8 +285,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		const Float_t D1 = 0.2558;
 		
 		// Variables used in Newton algorithm
-		Float_t n_epsilon, n_tof, n_dtof, n_te;
-		Float_t ni_epsilon, ni_tof, ni_dtof, ni_te;
+		Float_t n_epsilon, n_tof, n_dtof, n_te, n_tp, n_tr;
+		Float_t ni_epsilon, ni_tof, ni_dtof, ni_te, ni_tr;
 		Float_t n_delta, n_po, n_psum, n_dpsum, n_to, d_te, d_tr;
 		Int_t np_i, ni_i, nt_i;
 		
@@ -300,7 +306,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			flag_p[i]=fInput->fiFlagp[i];  
 			xp[i]=fInput->fiXp[i];  
 			yp[i]=fInput->fiYp[i];
-			tp[i]=(fInput->fiTp[i]) - fParamome->deltaT;	// <= !!! ATTENTION !!!
+			tp[i]=(fInput->fiTp[i]) - fParamomp->deltaT;	// <= !!! ATTENTION !!!
 		}
 		flag_r=fInput->fiFlagr[0];  
 		xr=fInput->fiXr[0];  
@@ -314,10 +320,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		
 		// differences from raw TOFs
-		d_te=te[1]-te[0];
-		d_tr=tr-te[0];
-		fTdiffpe->Fill(d_tr);
-		fTdiffpr->Fill(d_te);
+		d_te=te[0]-tp[0];	
+		d_tr=tr-tp[0];
+		fTdiffpe->Fill(d_te);//? before: fTdiffpe->Fill(d_tr)
+		fTdiffpr->Fill(d_tr);//? before: fTdiffpr->Fill(d_te)
 		
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
@@ -327,12 +333,12 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		nt_i = 0;
 		
 		// check for good <first hit>/<last hit> time difference
-		if(fcon_tdiff->Test(d_te)){
+		if(fcon_tdiff->Test(d_tr)){ //???? time dif between 1. and lasrt should be d_tr???
 			do
 			{
 			// reference all times to first hit
-			te[0]=n_to;
-			te[1]=d_te+n_to;
+			tp[0]=n_to;	
+			te[0]=d_te+n_to;
 			tr=d_tr+n_to;
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -342,81 +348,81 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		//============================================//
 		// first hit on positron detector => positron //
 		//============================================//
-				if(flag_e[0])
+				if(flag_p[0]) 
 				{
-					flag_e[0]=kFALSE;
-					rade[0]=sqrt(pow(xe[0],2)+pow(ye[0],2));
+					flag_p[0]=kFALSE;
+					radp[0]=sqrt(pow(xp[0],2)+pow(yp[0],2));
 
 			
-			// Longitudinal momentum in a.u. with Newton
+			// Longitudinal momentum  for positron in a.u. with Newton
 							
-					n_te = te[0] * fParamome->scaleT;
+					n_tp = tp[0] * fParamomp->scaleT;
 					// threshold value at which the equation should be fulfilled
-					n_epsilon = n_te * fParamome->NewtonEpsilon; 
+					n_epsilon = n_tp * fParamomp->NewtonEpsilon; 
 					// set momentum to start value;
-					pz_e[0] = fParamome->NewtonPo;
-					n_arg = pz_e[0]*pz_e[0] + n_twomqu;
+					pz_p[0] = fParamomp->NewtonPo;
+					n_arg = pz_p[0]*pz_p[0] + n_twomqu;//n_twomqu = value of fParamomp
 					n_sqrtarg = sqrt(n_arg);
 					// value of the funktion tof at current pz
-					n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[0] + n_sqrtarg );
+					n_tof = n_tp - n_dm / n_sqrtarg - n_twoam / ( pz_p[0] + n_sqrtarg );
 					np_i = 0;
-					while ( (np_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
+					while ( (np_i < fParamomp->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 					{
 						// value of the derivative dtof/dpz at current pz
-						n_dtof = n_dm * pz_e[0] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_e[0] * n_sqrtarg); 
+						n_dtof = n_dm * pz_p[0] / pow(n_arg, 1.5) + n_twoam / (n_arg + pz_p[0] * n_sqrtarg); 
 						// Newton step to get new pz
-						pz_e[0] = pz_e[0] - n_tof / n_dtof; 
+						pz_p[0] = pz_p[0] - n_tof / n_dtof; 
 						np_i++;
-						n_arg = pz_e[0]*pz_e[0] + n_twomqu;
+						n_arg = pz_p[0]*pz_p[0] + n_twomqu;
 						n_sqrtarg = sqrt(n_arg);
 						// value of the funktion tof at current pz
-						n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[0] + n_sqrtarg ); 
+						n_tof = n_tp - n_dm / n_sqrtarg - n_twoam / ( pz_p[0] + n_sqrtarg ); 
 					}
 					// final scaling of Pz
-					pz_e[0] *= fParamome->scalePz;
+					pz_p[0] *= fParamomp->scalePz;
 	
-			// Transversal momentum in a.u.
+			// Transversal momentum of positron in a.u.
 					
-					if (rade[0] >= fParamome->cutradius )
+					if (radp[0] >= fParamomp->cutradius )
 					{
-						flag_e[0]=kTRUE;
+						flag_p[0]=kTRUE;
 						// angle due to cyclotron motion
-						alpha = TWOPI * te[0] / (fParamome->cyclotron);
+						alpha = TWOPI * tp[0] / (fParamomp->cyclotron);
 						alpha = fmod((Double_t)alpha, TWOPI);
 						if (alpha == 0) alpha = alpha + 0.001;
-						pr_e[0] = petrans_const * rade[0] / ((fParamome->cyclotron) * fabs(sin(0.5*alpha)));
-						phi_h = fFunction->AzimuthalAngle(xe[0],ye[0],0,0);
+						pr_p[0] = pptrans_const * radp[0] / ((fParamomp->cyclotron) * fabs(sin(0.5*alpha)));
+						phi_h = fFunction->AzimuthalAngle(xp[0],yp[0],0,0);
 						// azimuth in rad
-						phi_e[0] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);
-						px_e[0] = fParamome->scalePx * pr_e[0] * cos(phi_e[0]);
-						py_e[0] = fParamome->scalePy * pr_e[0] * sin(phi_e[0]);			
+						phi_p[0] = fFunction->Modulo( (Double_t)phi_h-0.5*alpha, TWOPI);
+						px_p[0] = fParamomp->scalePx * pr_p[0] * cos(phi_p[0]);
+						py_p[0] = fParamomp->scalePy * pr_p[0] * sin(phi_p[0]);			
 					}
 					//else return;
 					
-					// Electron Energy
-					en_e[0]=EP2EV*(pow(pz_e[0],2)+pow(pr_e[0],2));
+					// Positron Energy
+					en_p[0]=EP2EV*(pow(pz_p[0],2)+pow(pr_p[0],2));
 				}
 				
 		//===========================================//
 		// second hit on positron detector => recoil //
 		//===========================================//
-				if(flag_e[1])
+				if(flag_r)
 				{
-					flag_e[1]=kFALSE;
-					rade[1]=sqrt(pow(xe[1],2)+pow(ye[1],2));
+					flag_r=kFALSE;
+					radr=sqrt(pow(xr,2)+pow(yr,2));
 
 			
-			// Longitudinal momentum in a.u. with Newton
+			// Longitudinal momentum of recoil ion in a.u. with Newton
 							
-					n_te = te[1] * fParamome->scaleT;
+					n_tr = tr * fParamomr->scaleT;
 					// threshold value at which the equation should be fulfilled
-					n_epsilon = n_te * fParamome->NewtonEpsilon; 
+					n_epsilon = n_tr * fParamomr->NewtonEpsilon; 
 					// set momentum to start value;
-					pz_e[1] = fParamome->NewtonPo;
-					n_arg = pz_e[1]*pz_e[1] + n_twomqu;
-					n_sqrtarg = sqrt(n_arg);
+					pz_r = fParamomr->NewtonPo;
+					ni_arg = pz_r*pz_r + ni_twomqu;
+					ni_sqrtarg = sqrt(ni_arg);
 					// value of the funktion tof at current pz
-					n_tof = n_te - n_dm / n_sqrtarg - n_twoam / ( pz_e[1] + n_sqrtarg );
+					ni_tof = n_tr - n_dm / n_sqrtarg - n_twoam / ( pz_r + n_sqrtarg );
 					np_i = 0;
 					while ( (np_i < fParamome->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 					{

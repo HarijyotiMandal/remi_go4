@@ -76,6 +76,11 @@ Bool_t conpar_example()
 		Parrn->NewtonPoSum=2.4;
 		Parrn->NewtonDelta=1e-5;
 		Parrn->NewtonItNum=20;
+		
+		Parrn->NewtonTo=300;
+		Parrn->NewtonPoSum=2.4;
+		Parrn->NewtonDelta=1e-5;
+		Parrn->NewtonItNum=20;
 	}
 	
 	TRemiPionParameter* Parrm = GetParameter<TRemiPionParameter> ("Par momrec", "TRemiPionParameter");

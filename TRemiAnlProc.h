@@ -26,6 +26,7 @@
 #include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiPelectronParameter.h"
+#include "TRemiPpositronParameter.h"
 #include "TRemiPionParameter.h"
 #include "TRemiNewtonParameter.h"
 
@@ -108,6 +109,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// Momentum objects
 		vector<TRemiPxyz*>	Pr; ///< Momenta of the ions
 		vector<TRemiPxyz*>	Pe; ///< Momenta of electrons
+		vector<TRemiPxyz*>	Pp; ///< Momenta of positrons
 	  
 		TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
       
@@ -118,6 +120,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond      *fcon_tdiff; ///< Condition on time difference
 	
 		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
+		TRemiPpositronParameter *fParamomp; ///< Parameter object for positron momentum calculation 
 		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation
 		TRemiNewtonParameter *fParanewt; ///< Parameter object for time origin with NI
 		UserFunction *fFunction;
@@ -134,13 +137,14 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
 		Double_t	ni_twoam, ni_twomqu, ni_dm, ni_arg, ni_sqrtarg; // constants for Newton method
 		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
+		Float_t pptrans_const; ///< constant for transversial positron momentum calculation
 		Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
 		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation
 		Float_t	prlong_const; ///< constant for longitudinal ion momentum calculation
 		
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
-		Int_t	mNumPos; ///< No. of ions to analyse
+		Int_t	mNumPos; ///< No. of positrons to analyse
 
 	ClassDef(TRemiAnlProc,1);
 };
