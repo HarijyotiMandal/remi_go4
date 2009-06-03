@@ -39,7 +39,7 @@
 TRemiFdcsProc::TRemiFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Long_t i,j;
+	Long_t i,j, k;
 	TString hname, htitle, folder, basefolder = "Fdcs";
 	
 	cout << "**** TRemiFdcsProc: Create" << endl;
@@ -51,6 +51,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
 	mNumScat = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
 	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
+	mNumPsi = FdcsConfig->read ("fdcs_num_psi_angles", 1);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
 	mUseAligned = FdcsConfig->read ("use_aligned", false);
@@ -124,6 +125,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPxy_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPxz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPyz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPsi = std::vector< std::vector<TH1F*> > (mNumScat);
+	fFdcs_psi = std::vector< std::vector< std::vector<TH1F*> > > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
 		// initialise second-level std::vectors
@@ -138,6 +141,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPxy_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		fPxz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		fPyz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
+		fPsi[i] = std::vector<TH1F*> (mNumEnE2);
+		fFdcs_psi[i] = std::vector< std::vector<TH1F*> > (mNumEnE2);
 		for(j =0;j<mNumEnE2;j++)
 		{
 			folder = basefolder + "/CS/S" + i + "/E" + j;
@@ -190,6 +195,20 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Pyz_rec_"; hname += i; hname += j;
 			htitle = "Perpendicular plane recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPyz_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Pz", "recoil Py");
+			
+			hname = "Psi_"; hname =+ i; hname += j;
+			htitle = "Angle between electron-electron plane and projectile, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPsi[i][j] = MakeH1<TH1F> (hname, htitle, hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
+			
+			// Spectra for differen psi angles:
+			folder = basefolder + "/CS/S" + i + "/E" + j + "/psi";
+			fFdcs_psi[i][j] = std::vector<TH1F*> (mNumPsi);
+			for (k=0; k<mNumPsi; k++)
+			{
+				hname = "Psi"; hname += k; hname += "_"; hname += i; hname += j;
+				htitle = "Fdcs in plane determined by psi "; htitle = htitle + k + ", Scat " + i + ", En2 " + j;
+				fFdcs_psi[i][j][k] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+			}
 		}
 	}
 		
@@ -216,6 +235,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
+	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 	
 	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
@@ -234,6 +254,13 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	for (i=0; i<=mNumScat; i++)
 		scatvalues[i]=0;
 	fconar_th_e1 = MakeIncWinCondArray("c_th_e1", mNumScat, scatvalues, "Scat", "Fdcs");
+	
+	// condition array for psi angle
+	Double_t psivalues[mNumScat+1]; 
+	for (i=0; i<=mNumPsi; i++)
+		psivalues[i]=0;
+	fconar_psi = MakeIncWinCondArray("c_psi", mNumPsi, psivalues, "Psi_all", "Fdcs");
+	
 			
 	// Condition array for transversal electron momentum
 	Double_t prvalues[mNumPzrCuts+1];
@@ -260,6 +287,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		Pe[i] = new TRemiPxyz (kTRUE);
 	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
 	Pq = new TRemiPxyz (kTRUE);
+	mNormal = new TRemiPxyz (kTRUE);
+	mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
 	mRadiusE = std::vector<Double_t> (mNumElec);
 	
 	// Initialise Object for oriented molecules
@@ -373,11 +402,17 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				*Pq = *Po - *Pe[0]; 
 				fPhi_k->Fill(Pq->Phi(), scale_current);
 			
-			// Rotate all momentum-std::vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
+			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
 				Pe[1]->RotateZ( -1*(Pq->Phi()) );
 				Pe[0]->RotateZ( -1*(Pq->Phi()) );
 				*Pq = *Po - *Pe[0]; // re-calculate momentum transfer
+				
+			// Calculate normal vector of electron-electron plane
+				*mNormal = (*Pe[0]) * (*Pe[1]);
+				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
+// 				mNormal->RotateX(-90); // rotate normal vector in the frame where the normal vector of the scattering plane is in z direction 
+// 				Double_t psi = mNormal->ThetaSym();
 				
 			// Run analysis for aligned molecule
 				if (mUseAligned)
@@ -395,6 +430,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
+					fPsi_all->Fill(psi, scale_current);
 					
 				// Cuts through Pzr plot
 					for (i=0;i<5;i++)
@@ -419,6 +455,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								fP_recoil[k][l]->Fill(Pr->Length(), scale_current);
 								fQmag[k][l]->Fill(Pq->Length(), scale_current);
 								fQtheta[k][l]->Fill(Pq->Theta(), scale_current);
+								fPsi[k][l]->Fill(psi, scale_current);
 								
 							// coplanar FDCS
 								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
@@ -441,6 +478,13 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								
 							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 								f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
+								
+							// fill FDCS for psi geometries
+								for (i=0; i<mNumPsi; i++) // go through Psi angle conditions
+									if ((fconar_psi->At(i))->Test(psi))
+								{
+									fFdcs_psi[k][l][i]->Fill(Pe[1]->Theta2Pi(), scale_current);
+								}
 			
 							}
 				}

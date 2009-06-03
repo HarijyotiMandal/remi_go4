@@ -4,12 +4,10 @@
 #include "TMath.h"
 
 /** 
- * \brief Universal point std::vector class
+ * \brief Universal point vector class
  * 
- * In most parts re-implemented the Point std::vector class of Gaspard Petit
+ * In most parts re-implemented the Point vector class of Gaspard Petit
  * See http://www-etud.iro.umontreal.ca/~petitg/cpp/point.html
- * 
- * \todo Implement the scalar product between two std::vectors
  */
 
 template <class Type, Int_t DIM>
@@ -32,6 +30,8 @@ class TRemiPoint
 		TRemiPoint operator * (const Type &scalar) const;
 		TRemiPoint operator / (const Type &scalar) const;
 		
+		Type operator * (const TRemiPoint &point2) const;
+		
 		Type Length2 () const;
 		Type Length () const;
 		
@@ -44,7 +44,7 @@ class TRemiPoint
 		
 	protected :
 		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
-		Type mData[DIM]; ///< stores the components of the point std::vector
+		Type mData[DIM]; ///< stores the components of the point vector
 };
 
 #include "TRemiPoint.inline.h"

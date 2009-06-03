@@ -19,6 +19,7 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
 		
 		TRemiPxyz& operator= (const TRemiPoint<Double_t, 3> &xyz2);
+		TRemiPxyz operator * (const TRemiPxyz &point2) const;
 				
 		Double_t X () const;
 		Double_t Y () const; 
@@ -35,6 +36,8 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		void RotateX (Double_t angle);
 		void RotateY (Double_t angle);
 		void RotateZ (Double_t angle);
+		
+		Double_t Angle (const TRemiPoint<Double_t, 3> &point2) const;
 		
 		Double_t Phi () const;
 		Double_t PhiSym () const;

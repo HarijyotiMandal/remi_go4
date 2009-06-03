@@ -43,6 +43,22 @@ TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Double_t, 3> &point2)
 }
 
 /**
+ * \brief Vector product of two point vectors
+ * 
+ * The internal "enabled" flag of the resultant vector is given by an AND conjunction of the two vector's flags.
+ */
+TRemiPxyz TRemiPxyz::operator* (const TRemiPxyz &point2) const
+{
+	TRemiPxyz newpt;
+	newpt.mData[0] = mData[1] * point2.mData[2] - mData[2] * point2.mData[1];
+	newpt.mData[1] = mData[2] * point2.mData[0] - mData[0] * point2.mData[2];
+	newpt.mData[2] = mData[0] * point2.mData[1] - mData[1] * point2.mData[0];
+	newpt.mEnabled = (mEnabled && point2.mEnabled);
+	newpt.Calculate();
+	return newpt;
+}
+
+/**
  * \brief Returns X position 
  */
 Double_t TRemiPxyz::X () const
@@ -156,6 +172,20 @@ void TRemiPxyz::RotateZ(Double_t angle)
 	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
 	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
 	Calculate();
+}
+
+/**
+ * \brief Returns angle with another object
+ */
+Double_t TRemiPxyz::Angle(const TRemiPoint<Double_t, 3> &point2) const
+{
+	if ( (Length2()!=0) && (point2.Length2()!=0) )
+	{
+		Double_t scalar = (point2 * *this) / (Length() * point2.Length());
+		return (TMath::RadToDeg() * TMath::ACos(scalar));
+	}
+	else
+		return 0;
 }
 
 /**

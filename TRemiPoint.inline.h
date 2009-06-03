@@ -57,7 +57,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Add another point (std::vector) to current point
+ * \brief Add another point (vector) to current point
  */
 template<class Type, Int_t DIM>
 		TRemiPoint<Type, DIM>& TRemiPoint<Type, DIM>::operator += (const TRemiPoint<Type, DIM> &point2)
@@ -70,7 +70,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Substract another point (std::vector) from current point
+ * \brief Substract another point (vector) from current point
  */
 template<class Type, Int_t DIM>
 		TRemiPoint<Type, DIM>& TRemiPoint<Type, DIM>::operator -= (const TRemiPoint<Type, DIM> &point2)
@@ -111,7 +111,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Divide current point std::vector by a scalar
+ * \brief Divide current point vector by a scalar
  */
 template<class Type, Int_t DIM>
 		TRemiPoint<Type, DIM>& TRemiPoint<Type, DIM>::operator /= (const Type &scalar)
@@ -123,7 +123,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Returns current point std::vector multiplied by a scalar
+ * \brief Returns current point vector multiplied by a scalar
  */
 template<class Type, Int_t DIM>
 		TRemiPoint<Type, DIM> TRemiPoint<Type, DIM>::operator * (const Type &scalar) const
@@ -136,7 +136,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Returns current point std::vector divided by a scalar
+ * \brief Returns current point vector divided by a scalar
  */
 template<class Type, Int_t DIM>
 		TRemiPoint<Type, DIM> TRemiPoint<Type, DIM>::operator / (const Type &scalar) const
@@ -146,7 +146,21 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Returns squared length of the point std::vector
+ * \brief Scalar product of two point vectors
+ */
+template<class Type, Int_t DIM>
+		Type TRemiPoint<Type, DIM>::operator *  (const TRemiPoint<Type, DIM> &point2) const
+{
+	Type scalar=0;
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		scalar += mData[i] * point2.mData[i];
+	return scalar;
+}
+
+
+/**
+ * \brief Returns squared length of the point vector
  */
 template<class Type, Int_t DIM>
 		Type TRemiPoint<Type, DIM>::Length2() const
@@ -159,7 +173,7 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Returns length of the point std::vector (also referred to as 'Radius')
+ * \brief Returns length of the point vector (also referred to as 'Radius')
  */
 template<class Type, Int_t DIM>
 		Type TRemiPoint<Type, DIM>::Length() const
