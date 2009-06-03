@@ -119,7 +119,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	
 	Text_t anglestring[50];
 	Text_t energystring[50];
-	Int_t MAXLINE = 200;
+	Int_t MAXLINE = 500;
 	TString gpfilename, psfilename, gpcommand;
 	
 	// get uncertainty of molecular orientation
@@ -132,7 +132,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
-	Text_t stin[200];
+	Text_t stin[500];
 	while (in_gp.getline(stin,MAXLINE))
 	{
 		PlotTemplate.push_back(TString(stin));

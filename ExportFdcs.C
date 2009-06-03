@@ -11,6 +11,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	Int_t i;
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
+	Double_t binary_recoil = hist->Integral(1, binary_end)/binary_end/(hist->Integral(binary_end+1, hist->GetNbinsX())/(hist->GetNbinsX()-binary_end));
 	if (normalise==0.)
 		normalise = hist->Integral(1, binary_end);
 	if (normalise!=0.)
@@ -70,7 +71,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 		normalise = (dynamic_cast<TH1*>(obj))->Integral(0, binary_end);
 	}
 	else
-		normalise = 1. // don't normalise plots if no normaliser is given/found
+		normalise = 1.; // don't normalise plots if no normaliser is given/found
 
 	// Get Condition arrays for angles and energies
 	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_th_e1", "Conditions", kTRUE) );
@@ -84,7 +85,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
 	vector<TString> PlotTemplate (0);
-	Text_t stin[MAXLINE];
+	Text_t stin[500];
 	while (in_gp.getline(stin,MAXLINE))
 	{
 		PlotTemplate.push_back(TString(stin));
@@ -146,7 +147,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
 					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
-					using_value = "u 1:((abs(90 - int($1)%180 )<"; using_value = using_value + static_cast<Long_t>(90.-accept) + ")? $2 : 1/0 )";
+					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
+					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2 : 1/0 )";
 					using_error = using_value + ":4";
 				}
 				else

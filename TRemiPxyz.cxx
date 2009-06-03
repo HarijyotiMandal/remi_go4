@@ -203,7 +203,8 @@ Double_t TRemiPxyz::Phi () const
  */
 Double_t TRemiPxyz::PhiSym() const
 {
-	return  (mPhi < 90) ? mPhi : 180 - mPhi;
+	Double_t phi_sym = (mPhi<180) ? mPhi : mPhi-180;
+	return  (phi_sym < 90) ? phi_sym : (180 - phi_sym);
 }
 
 /**

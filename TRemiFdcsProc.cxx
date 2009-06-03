@@ -196,7 +196,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			htitle = "Perpendicular plane recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPyz_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Pz", "recoil Py");
 			
-			hname = "Psi_"; hname =+ i; hname += j;
+			hname = "Psi_"; hname += i; hname += j;
 			htitle = "Angle between electron-electron plane and projectile, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPsi[i][j] = MakeH1<TH1F> (hname, htitle, hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 			
@@ -410,9 +410,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				
 			// Calculate normal vector of electron-electron plane
 				*mNormal = (*Pe[0]) * (*Pe[1]);
-				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
-// 				mNormal->RotateX(-90); // rotate normal vector in the frame where the normal vector of the scattering plane is in z direction 
-// 				Double_t psi = mNormal->ThetaSym();
+// 				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
+				mNormal->RotateY(-90); // rotate normal vector in the frame where the normal vector of the scattering plane is in z direction 
+				Double_t psi = 90 - mNormal->PhiSym();
 				
 			// Run analysis for aligned molecule
 				if (mUseAligned)
