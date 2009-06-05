@@ -272,10 +272,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Float_t pz_e[3], pr_e[3], px_e[3], py_e[3], phi_e[3], rade[3], en_e[3], e_sum, p_sum;
 		
 		// Positron variables
-		Float_t pz_p[3], pr_p[3], px_p[3], py_p[3], phi_p[3], radp[3], en_p[3], en_pe[3];
+		Float_t pz_p[3], pr_p[3], px_p[3], py_p[3], phi_p[3], radp[3], en_p[3];
 		
 		// Ion variables
-		Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r, radr;
+		Float_t xr_d,yr_d, px_r, py_r, pz_r, phi_r;
 		
 		Float_t phi_help;
 		
@@ -286,8 +286,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		const Float_t D1 = 0.2558;
 		
 		// Variables used in Newton algorithm
-		Float_t n_epsilon, n_tof, n_dtof, n_te, n_tp, n_tr;
-		Float_t ni_epsilon, ni_tof, ni_dtof, ni_te, ni_tr;
+		Float_t n_epsilon, n_tof, n_dtof, n_te, n_tp;
+		Float_t ni_epsilon, ni_tof, ni_dtof, ni_tr;
 		Float_t n_delta, n_po, n_psum, n_dpsum, n_to, d_te, d_tr;
 		Int_t np_i,ne_i, ni_i, nt_i;
 		

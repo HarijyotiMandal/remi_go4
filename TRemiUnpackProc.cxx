@@ -362,23 +362,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// Extract MBS data into arrays for TDC and ADC
 	fExtractor->Extract(fInput, fExtractedEvent);
 	
-	//-------------------------------//
-	// Get information for positrons //
-	//-------------------------------//
-	fPositron->SetInput(fExtractedEvent);
-	
-	// Time of flight
-	fPositron->CalculateTof();
-	fPositron->FillTofHistograms();
-	fPositron->TestTofCond();
-	mTof_p = fPositron->GetTof();
-	mCondTof_p = fPositron->GetCondTof();
-	
-	// Position
-	fPositron->CalculatePosition();
-	fPositron->FillPosHistograms();
-	mPos_p = fPositron->GetPosition();
-	mCondPos_p = fPositron->GetCondPos();
 	
 	//-------------------------------//
 	// Get information for electrons //
@@ -430,10 +413,27 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->CalculatePosition();
 	fRecoil->FillPosHistograms();
 	mPos_r = fRecoil->GetPosition();
-	mCondPos_r = fRecoil->GetCondPos();
-
-
-
+	mCondPos_r = fRecoil->GetCondPos();	
+	
+	
+	//-------------------------------//
+	// Get information for positrons //
+	//-------------------------------//
+	fPositron->SetInput(fExtractedEvent);
+	
+	// Time of flight
+	fPositron->CalculateTof();
+	fPositron->FillTofHistograms();
+	fPositron->TestTofCond();
+	mTof_p = fPositron->GetTof();
+	mCondTof_p = fPositron->GetCondTof();
+	
+	// Position
+	fPositron->CalculatePosition();
+	fPositron->FillPosHistograms();
+	mPos_p = fPositron->GetPosition();
+	mCondPos_p = fPositron->GetCondPos();
+	
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	//                  Handle Coincidences and other stuff              //
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
