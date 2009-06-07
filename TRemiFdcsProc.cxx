@@ -231,9 +231,19 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+	
 	fEn_e = std::vector<TH1F*> (mNumElec);
 	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	
+// 	Double_t energies[hist_en2_bins+1];
+// 	for (i=1; i<=hist_en2_bins; i++)
+// 	{
+// 		energies[i] = hist_en2_min + TMath::Power(TMath::Power(hist_en2_min, 3./2.) + static_cast<Double_t>(i)/static_cast<Double_t>(hist_en2_bins) * (TMath::Power(hist_en2_max, 3./2.) - TMath::Power(hist_en2_min, 3./2.)), 2./3.);
+// 	}
+// 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, energies, folder);
 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+
+	
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 	

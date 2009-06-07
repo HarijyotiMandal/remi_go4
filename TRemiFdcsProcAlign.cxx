@@ -81,6 +81,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	Double_t hist_phiM_max = FdcsConfig->read ("align_hist_phiM_max", 180.); // maximum azimuthal angle of mol. axis to plot
 	Int_t hist_phiM_bins = FdcsConfig->read ("align_hist_phiM_bins", 90); // number of bins in azimuthal angle of mol. axis histograms
 	
+	Double_t hist_mom_min = FdcsConfig->read ("align_hist_mom_min", 0.); // Minimum absolute momentum value of fragment ion
 	Double_t hist_mom_max = FdcsConfig->read ("align_hist_mom_max", 10.); // Maximum absolute momentum value of fragment ion
 	Int_t hist_mom_bins = FdcsConfig->read ("align_hist_mom_bins", 100); // number of bins for momentum value hist.
 	
@@ -399,9 +400,27 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	// additional histograms
 	folder = basefolder + "/other";
 	
-	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, 0, hist_mom_max, folder);
+// 	Double_t momentum[hist_mom_bins+1];
+// 	for (i=0; i<=hist_mom_bins; i++)
+// 	{
+// 		momentum[i] = hist_mom_min + TMath::Power(TMath::Power(hist_mom_min, 3.) + static_cast<Double_t>(i)/static_cast<Double_t>(hist_mom_bins)*(TMath::Power(hist_mom_max, 3.) - TMath::Power(hist_mom_min, 3.)), 1./3.);
+// 	}
+// 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, momentum, folder);
+	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
+	
+	
 	fPhiM = MakeH1<TH1F> ("O_PhiM", "Azimuthal angle of mol. axis", hist_phiM_bins, hist_phiM_min, hist_phiM_max, folder);
 	fEnI_EnE2 = MakeH2<TH2F> ("O_EnI_EnE2", "Ion energy vs. emitted electron energy", hist_en2_bins, hist_en2_min, hist_en2_max, hist_enI_bins, hist_enI_min, hist_enI_max, folder, "Energy E2 [eV]", "Energy ion [eV]");
+	
+	// histograms for ion momentum depending on second electron energy
+	fMomM_e2 = std::vector<TH1F*> (mNumEn2);
+	folder = basefolder + "/other/ion_e2";
+	for (i=0; i<mNumEn2; i++)
+	{   
+		name = "O_IonMom_"; name += i;
+		title = "Ion momentum for second electron energy "; title += i;
+		fMomM_e2[i] = MakeH1<TH1F>(name, title, hist_mom_bins, hist_mom_min, hist_mom_max, folder);
+	}
 	
 	cout << "**** TRemiFdcsProcAlign: Created Histograms" << endl;
 	
@@ -447,6 +466,11 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 	fMomM->Fill(ion_mom, scale_current);
 	fEnI_EnE2->Fill(Pe2->Energy(), Mol->Energy(static_cast<Double_t>(mIonMass)), scale_current);
 	
+	// fill ion momentum spectra as function of second electron energy
+	for (k=0; k<mNumEn2; k++)
+		if ( (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+			fMomM_e2[k]->Fill(Mol->Length());
+		
 	// then only proceed, if momentum condition is fulfilled
 	if (fcon_mom->Test(ion_mom))
 	{
@@ -454,7 +478,6 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 		// fill general spectra
 		fPhiM->Fill(Mol->PhiSym(), scale_current);
 		fThetaM_pav->Fill(Mol->ThetaSym(), scale_current);
-		
 		
 		// Producing phiM-averaged spectra
 		for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions

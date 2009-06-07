@@ -49,6 +49,8 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TH1F *fMomM;	///< Absolute momentum of fragment ion
 		TH2F *fEnI_EnE2;	///< Ion energy vs. emitted electron energy
 		
+		std::vector<TH1F*>	fMomM_e2;	///< Absolute ion momentum in dependence of second electron energy
+		
 		TH1F *fThetaM_pav; ///< Polar angle of molecular axis for averaged phi_M
 		std::vector<TH1F*>	fThetaE1_pav; ///< Angular distribution of first electron for averaged phi_M and varied theta_M
 		std::vector<TH1F*>	fEnE1_pav; ///< Energy distribution of first electron for averaged phi_M and varied theta_M

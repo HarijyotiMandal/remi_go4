@@ -100,7 +100,7 @@ class TRemiIncludeFunctions
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Float_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
+				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
 			TString fullname = MakeName(name, folder);
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
