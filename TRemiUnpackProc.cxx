@@ -158,7 +158,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	
 	//--------------------------------//
-	// Initialise objects and vectors //
+	// Initialise objects and std::vectors //
 	//--------------------------------//
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
@@ -183,8 +183,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	}
 	else if (mDetPos == "wedgeandstrip")
 	{
-		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
-		fPositron = ElectronWaS;
+		TRemiUnpackProcWaSAnode* PositronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "positrons");
+		fPositron = PositronWaS;
 	}
 	
 	// Ion detector object
@@ -200,30 +200,30 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	}
 	
 	// Electron vectors
-	mPos_e = vector<TRemiXY*> (mNumElec);
+	mPos_e = std::vector<TRemiXY*> (mNumElec);
 	for (j=0; j<mNumElec; j++)
 		mPos_e[j] = new TRemiXY (kFALSE);
-	mTof_e = vector<Double_t> (mNumElec);
-	mCondPos_e = vector<Bool_t> (mNumElec);
-	mCondTof_e = vector<Bool_t> (mNumElec);
-	mFlagGood_e = vector<Bool_t> (mNumElec);
+	mTof_e = std::vector<Double_t> (mNumElec);
+	mCondPos_e = std::vector<Bool_t> (mNumElec);
+	mCondTof_e = std::vector<Bool_t> (mNumElec);
+	mFlagGood_e = std::vector<Bool_t> (mNumElec);
 	
 	// Positron vectors
-	mPos_p = vector<TRemiXY*> (mNumPos);
+	mPos_p = std::vector<TRemiXY*> (mNumPos);
 	for (j=0; j<mNumPos; j++)
 		mPos_p[j] = new TRemiXY (kFALSE);
-	mTof_p = vector<Double_t> (mNumPos);
-	mCondPos_p = vector<Bool_t> (mNumPos);
-	mCondTof_p = vector<Bool_t> (mNumPos);
-	mFlagGood_p = vector<Bool_t> (mNumPos);
+	mTof_p = std::vector<Double_t> (mNumPos);
+	mCondPos_p = std::vector<Bool_t> (mNumPos);
+	mCondTof_p = std::vector<Bool_t> (mNumPos);
+	mFlagGood_p = std::vector<Bool_t> (mNumPos);
 	
 	// Recoil ion vectors
-	mPos_r = vector<TRemiXY*> (mNumIon);
+	mPos_r = std::vector<TRemiXY*> (mNumIon);
 	for (j=0; j<mNumIon; j++)
 		mPos_r[j] = new TRemiXY (kFALSE);
-	mTof_r = vector<Double_t> (mNumIon);
-	mCondPos_r = vector<Bool_t> (mNumIon);
-	mCondTof_r = vector<Bool_t> (mNumIon);
+	mTof_r = std::vector<Double_t> (mNumIon);
+	mCondPos_r = std::vector<Bool_t> (mNumIon);
+	mCondTof_r = std::vector<Bool_t> (mNumIon);
 	
 
 	// ------------------------//
@@ -232,11 +232,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Here special histograms for the unpack step can be created
 	
 	// ---- histograms for the electrons ----- //
-	fXYe_ctr = vector<TH2I*> (mNumElec);
-	fRadet = vector<TH2I*> (mNumElec);
-	fRade = vector<TH1I*> (mNumElec);
-	fXye_check_c = vector<TH2I*> (mNumElec);
-	fPhixy_e = vector<TH1I*> (mNumElec);
+	fXYe_ctr = std::vector<TH2I*> (mNumElec);
+	fRadet = std::vector<TH2I*> (mNumElec);
+	fRade = std::vector<TH1I*> (mNumElec);
+	fXye_check_c = std::vector<TH2I*> (mNumElec);
+	fPhixy_e = std::vector<TH1I*> (mNumElec);
 	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
 	{
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
@@ -264,11 +264,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	}
 
 	// ---- histograms for the positrons ----- //
-	fXYp_ctr = vector<TH2I*> (mNumPos);
-	fRadpt = vector<TH2I*> (mNumPos);
-	fRadp = vector<TH1I*> (mNumPos);
-	fXyp_check_c = vector<TH2I*> (mNumPos);
-	fPhixy_p = vector<TH1I*> (mNumPos);
+	fXYp_ctr = std::vector<TH2I*> (mNumPos);
+	fRadpt = std::vector<TH2I*> (mNumPos);
+	fRadp = std::vector<TH1I*> (mNumPos);
+	fXyp_check_c = std::vector<TH2I*> (mNumPos);
+	fPhixy_p = std::vector<TH1I*> (mNumPos);
 	for(j = 0; j<mNumPos; j++)  // loop through all positron hits
 	{
 		folder = basefolder + "/" + p_shortname + (j+1); // make a folder for each positron
@@ -323,7 +323,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
-	fcon_rade = vector<TGo4WinCond*> (mNumElec);
+	fcon_rade = std::vector<TGo4WinCond*> (mNumElec);
 	for (j=0; j<mNumElec; j++) // loop over electron hits
 	{
 	// Electron radius conditions
@@ -381,6 +381,24 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	mPos_e = fElectron->GetPosition();
 	mCondPos_e = fElectron->GetCondPos();
 	
+	//-------------------------------//
+	// Get information for positrons //
+	//-------------------------------//
+	fPositron->SetInput(fExtractedEvent);
+	
+	// Time of flight
+	fPositron->CalculateTof();
+	fPositron->FillTofHistograms();
+	fPositron->TestTofCond();
+	mTof_p = fPositron->GetTof();
+	mCondTof_p = fPositron->GetCondTof();
+	
+	// Position
+	fPositron->CalculatePosition();
+	fPositron->FillPosHistograms();
+	mPos_p = fPositron->GetPosition();
+	mCondPos_p = fPositron->GetCondPos();
+	
 	//--------------------------//
 	// Get information for ions //
 	//--------------------------//
@@ -414,25 +432,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->FillPosHistograms();
 	mPos_r = fRecoil->GetPosition();
 	mCondPos_r = fRecoil->GetCondPos();	
-	
-	
-	//-------------------------------//
-	// Get information for positrons //
-	//-------------------------------//
-	fPositron->SetInput(fExtractedEvent);
-	
-	// Time of flight
-	fPositron->CalculateTof();
-	fPositron->FillTofHistograms();
-	fPositron->TestTofCond();
-	mTof_p = fPositron->GetTof();
-	mCondTof_p = fPositron->GetCondTof();
-	
-	// Position
-	fPositron->CalculatePosition();
-	fPositron->FillPosHistograms();
-	mPos_p = fPositron->GetPosition();
-	mCondPos_p = fPositron->GetCondPos();
 	
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	//                  Handle Coincidences and other stuff              //

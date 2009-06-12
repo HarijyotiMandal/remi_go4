@@ -57,14 +57,14 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param TsumCondition Window condition object that is used to check for a valid time sum
  * \param Hit No. of current hit. The first hit has the No. 0
  */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(vector<Int_t> &TdcData1, vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit)
 {
 	Double_t time_sum = TdcData1[Hit] + TdcData2[Hit] - 2 * McpData;
 	Int_t counter = 0;
 	
 	if (!TsumCondition->Test(time_sum))
 	{
-		vector<TValidTimeSum*> valid_time_sums = vector<TValidTimeSum*> ();
+		std::vector<TValidTimeSum*> valid_time_sums = std::vector<TValidTimeSum*> ();
 		TValidTimeSum *sumobject;
 		
 		// permutate over all possible hit combinations and check for valid time sums. NOTE: only later TDC hits are considered
@@ -101,7 +101,7 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(vector<Int_t> &TdcData1, vector<
 			}
 			
 			// Clear memory
-			vector<TValidTimeSum*>::iterator it = valid_time_sums.begin();
+			std::vector<TValidTimeSum*>::iterator it = valid_time_sums.begin();
 			while (it != valid_time_sums.end())
 			{
 				delete *it;

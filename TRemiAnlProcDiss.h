@@ -1,0 +1,60 @@
+//
+// C++ Interface: TRemiAnlProcDiss
+//
+// Description: 
+//
+//
+// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
+//
+// Copyright: See COPYING file that comes with this distribution
+//
+//
+#ifndef TE2EANLDISS_H
+#define TE2EANLDISS_H
+
+#include <vector>
+
+#include "TString.h"
+#include "TH1.h"
+#include "TH2.h"
+
+#include "TRemiIncludeFunctions.h"
+#include "TRemiPxyz.h"
+#include "TRemiPionParameter.h"
+#include "TRemiPelectronParameter.h"
+
+#include "ConfigFile.h"
+
+/**
+ * \brief Handles momentum of dissociated molecules
+ *
+ */
+class TRemiAnlProcDiss : protected TRemiIncludeFunctions
+{
+	public:
+		TRemiAnlProcDiss();
+		TRemiAnlProcDiss(ConfigFile *AnlConf, TRemiPionParameter *ParaMomIon, TRemiPelectronParameter *ParaMomElec, TString NameAdd = "");
+	
+		~TRemiAnlProcDiss();
+		
+		void AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe);
+		
+	protected:
+		TRemiPionParameter	*fParaMomIon; ///< Ion momentum parameter object;
+		
+		TH1*	fPz_i; ///< longitudinal momentum
+		TH2*	fPxy_i; ///< transversal momentum
+		TH2I*	fPion_esum; ///< Momentum of the ion plotted versus energy sum
+		
+		TRemiPxyz	Po; ///< Projectile momentum
+		TRemiPxyz	Pq; ///< temporary momentum object for momentum transfer
+		
+		Double_t mMASS_RATIO; ///< Ratio of the ion mass to the total molecule
+		Int_t mNumElec; ///< No. of electrons
+		
+		TString mNameAdd; ///< String to add to histogram names etc
+	
+	ClassDef(TRemiAnlProcDiss, 1);
+};
+
+#endif

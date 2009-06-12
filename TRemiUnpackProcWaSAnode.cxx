@@ -46,9 +46,9 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fXr = vector<TH1I*> (mNumHits);
-	fYr = vector<TH1I*> (mNumHits);
-	fPattern = vector<TH1I*> (mNumHits);
+	fXr = std::vector<TH1I*> (mNumHits);
+	fYr = std::vector<TH1I*> (mNumHits);
+	fPattern = std::vector<TH1I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);

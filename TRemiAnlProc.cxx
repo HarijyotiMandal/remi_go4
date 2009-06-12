@@ -223,13 +223,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//-------------------------//
 	// Create momentum objects //
 	//-------------------------//
-	Pp = vector<TRemiPxyz*> (mNumPos);
+	Pp = std::vector<TRemiPxyz*> (mNumPos);
 	for (i=0; i<mNumPos; i++)
 		Pp[i] = new TRemiPxyz (kTRUE);
-	Pe = vector<TRemiPxyz*> (mNumElec);
+	Pe = std::vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new TRemiPxyz (kTRUE);
-	Pr = vector<TRemiPxyz*> (mNumIon);
+	Pr = std::vector<TRemiPxyz*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 		Pr[i] = new TRemiPxyz (kTRUE);
 	

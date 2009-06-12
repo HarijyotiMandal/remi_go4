@@ -36,24 +36,24 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		void FillPosHistograms() const;
 		
-		vector<TRemiXY*> GetPosition() const;
-		vector<Bool_t> GetCondPos() const;
+		std::vector<TRemiXY*> GetPosition() const;
+		std::vector<Bool_t> GetCondPos() const;
 	
 	protected:
-		vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
+		std::vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
-		vector<TH2I*>	fXY;	///< Position spectra
-		vector<TH1I*>	fX;	///< X coordinate spectra
-		vector<TH1I*>	fY;	///< Y coordinate spectra
-		vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
-		vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
-		vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
+		std::vector<TH2I*>	fXY;	///< Position spectra
+		std::vector<TH1I*>	fX;	///< X coordinate spectra
+		std::vector<TH1I*>	fY;	///< Y coordinate spectra
+		std::vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
+		std::vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
+		std::vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
 		
-		vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
-		vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
+		std::vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
+		std::vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
 
-		vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
+		std::vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 
 	ClassDef(TRemiUnpackProcPos, 1);
 };

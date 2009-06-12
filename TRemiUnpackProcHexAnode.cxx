@@ -83,26 +83,26 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fTsum_u = vector<TH1I*> (mNumHits);
-	fTsum_v = vector<TH1I*> (mNumHits);
-	fTsum_w = vector<TH1I*> (mNumHits);
-	fU_Tsum_u = vector<TH2I*> (mNumHits);
-	fV_Tsum_v = vector<TH2I*> (mNumHits);
-	fW_Tsum_w = vector<TH2I*> (mNumHits);
-	fUwire = vector<TH1I*> (mNumHits);
-	fVwire = vector<TH1I*> (mNumHits);
-	fWwire = vector<TH1I*> (mNumHits);
-	fXY_uv = vector<TH2I*> (mNumHits);
-	fXY_uw = vector<TH2I*> (mNumHits);
-	fXY_vw = vector<TH2I*> (mNumHits);
-	fPattern = vector<TH1I*> (mNumHits);
-	fRecoSwapU = vector<TH1I*> (mNumHits);
-	fRecoSwapV = vector<TH1I*> (mNumHits);
-	fRecoSwapW = vector<TH1I*> (mNumHits);
-	fRecoDelayU = vector<TH1I*> (mNumHits);
-	fRecoDelayV = vector<TH1I*> (mNumHits);
-	fRecoDelayW = vector<TH1I*> (mNumHits);
-	fRecoMcp = vector<TH1I*> (mNumHits);
+	fTsum_u = std::vector<TH1I*> (mNumHits);
+	fTsum_v = std::vector<TH1I*> (mNumHits);
+	fTsum_w = std::vector<TH1I*> (mNumHits);
+	fU_Tsum_u = std::vector<TH2I*> (mNumHits);
+	fV_Tsum_v = std::vector<TH2I*> (mNumHits);
+	fW_Tsum_w = std::vector<TH2I*> (mNumHits);
+	fUwire = std::vector<TH1I*> (mNumHits);
+	fVwire = std::vector<TH1I*> (mNumHits);
+	fWwire = std::vector<TH1I*> (mNumHits);
+	fXY_uv = std::vector<TH2I*> (mNumHits);
+	fXY_uw = std::vector<TH2I*> (mNumHits);
+	fXY_vw = std::vector<TH2I*> (mNumHits);
+	fPattern = std::vector<TH1I*> (mNumHits);
+	fRecoSwapU = std::vector<TH1I*> (mNumHits);
+	fRecoSwapV = std::vector<TH1I*> (mNumHits);
+	fRecoSwapW = std::vector<TH1I*> (mNumHits);
+	fRecoDelayU = std::vector<TH1I*> (mNumHits);
+	fRecoDelayV = std::vector<TH1I*> (mNumHits);
+	fRecoDelayW = std::vector<TH1I*> (mNumHits);
+	fRecoMcp = std::vector<TH1I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel;
@@ -251,9 +251,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	if (mNumHits>1)
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
-		fDuDt = vector<TH2I*> (mNumHits-1);
-		fDvDt = vector<TH2I*> (mNumHits-1);
-		fDwDt = vector<TH2I*> (mNumHits-1);
+		fDuDt = std::vector<TH2I*> (mNumHits-1);
+		fDvDt = std::vector<TH2I*> (mNumHits-1);
+		fDwDt = std::vector<TH2I*> (mNumHits-1);
 		for (Long_t i=0; i<mNumHits-1; i++)
 		{
 			hname = "DuDt_" + mShortName + (i+1) + (i+2);
@@ -315,12 +315,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mXY_uv = new TRemiXY (0, 0, kFALSE);
 	mXY_uw = new TRemiXY (0, 0, kFALSE);
 	mXY_vw = new TRemiXY (0, 0, kFALSE);
-	mFlag_Tsum_u = vector<Bool_t> (mNumHits);
-	mFlag_Tsum_v = vector<Bool_t> (mNumHits);
-	mFlag_Tsum_w = vector<Bool_t> (mNumHits);
-	mU = vector<Double_t> (mNumHits);
-	mV = vector<Double_t> (mNumHits);
-	mW = vector<Double_t> (mNumHits);
+	mFlag_Tsum_u = std::vector<Bool_t> (mNumHits);
+	mFlag_Tsum_v = std::vector<Bool_t> (mNumHits);
+	mFlag_Tsum_w = std::vector<Bool_t> (mNumHits);
+	mU = std::vector<Double_t> (mNumHits);
+	mV = std::vector<Double_t> (mNumHits);
+	mW = std::vector<Double_t> (mNumHits);
 	
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
