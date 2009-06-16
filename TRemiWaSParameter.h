@@ -44,7 +44,6 @@ class TRemiWaSParameter : public TGo4Parameter
 		Float_t phi; ///< Angle to rotate image
 		Float_t xo; ///< X origin
 		Float_t yo; ///< Y origin
-		Float_t to; ///< Origin for time of flight
 		Float_t SIZE_MM; ///< [mm] real detector size
 		Float_t SIZE_PIXEL; ///< pixel size
 		Bool_t useCR; ///< Wether to use cross-talk reconstruction
