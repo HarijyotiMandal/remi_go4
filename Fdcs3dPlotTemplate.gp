@@ -11,8 +11,8 @@ set terminal postscript landscape enhanced color
 
 # Colour definitions 
 
-# for average data
-set style line 10000 lt 1 lc rgb "black" lw 2 pt 0
+# for grid lines
+set style line 10000 lt 1 lc rgb "white" lw .5 pt 0
 
 set style line 3  linetype -1 linewidth 0.5
 
@@ -31,8 +31,11 @@ set angles degree
 
 unset colorbox
 unset key
+unset tics
 
 set pm3d depthorder hidden3d 3
+
+set arrow from 0,0,-.5 to 0,0,0 arrowstyle 1
 
 #
 # END of default template
