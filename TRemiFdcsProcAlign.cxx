@@ -443,7 +443,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
 	
-	fcon_mom = MakeWinCond("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", folder);
+	fcon_mom = MakeWinCond("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", basefolder);
 
 	cout << "**** TRemiFdcsProcAlign: Created conditions" << endl;
 }

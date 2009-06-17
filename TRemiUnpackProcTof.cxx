@@ -147,7 +147,7 @@ std::vector<Double_t> TRemiUnpackProcTof::GetTof() const
 }
 
 /**
- * \brief returns the std::vector of boolean values for the Time-of-flight condition flags
+ * \brief returns the vector of boolean values for the Time-of-flight condition flags
  */
 std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
 {
@@ -155,7 +155,7 @@ std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
 }
 
 /**
- * \brief Set the internal std::vector of time-of-flight values to a new value
+ * \brief Set the internal vector of time-of-flight values to a new value
  */
 void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 {
