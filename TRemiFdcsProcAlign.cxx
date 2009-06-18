@@ -146,6 +146,41 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		}
 	}
 	
+	//-------------------------------------------------------------------//
+	// Histograms for analysis of molecular axis depending on kinematics //
+	//-------------------------------------------------------------------//
+	fMol_Theta = std::vector< std::vector<TH1F*> > (mNumScat);
+	fMol_Phi = std::vector< std::vector<TH1F*> > (mNumScat);
+	fMol = std::vector< std::vector<TH2F*> > (mNumScat);
+	fMol_Qangle = std::vector< std::vector<TH1F*> > (mNumScat);
+	for (j=0; j<mNumScat; j++) // loop over scattering angles
+	{
+		fMol_Theta[j] = std::vector<TH1F*> (mNumEn2);
+		fMol_Phi[j] = std::vector<TH1F*> (mNumEn2);
+		fMol[j] = std::vector<TH2F*> (mNumEn2);
+		fMol_Qangle[j] = std::vector<TH1F*> (mNumEn2);
+		for (k=0; k<mNumEn2; k++) // loop over second electron energies
+		{
+			folder = basefolder + "/mol/S" + j + "/E" + k;
+			
+			name = "O_MolTheta_"; name += j; name+= k;
+			title = "Polar angle of molecular axis for Scat "; title = title + j + ", En2 " + k;
+			fMol_Theta[j][k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins, hist_thetaM_min, hist_thetaM_max, folder);
+					
+			name = "O_MolPhi_"; name += j; name+= k;
+			title = "Azimuthal angle of molecular axis for Scat "; title = title + j + ", En2 " + k;
+			fMol_Phi[j][k] = MakeH1<TH1F> (name, title, hist_phiM_bins, hist_phiM_min, hist_phiM_max, folder);
+					
+			name = "O_MolAxis_"; name += j; name+= k;
+			title = "Molecular axis for Scat "; title = title + j + ", En2 " + k;
+			fMol[j][k] = MakeSphericalH2<TH2F> (name, title, 30, 0., 180., 60, 0., 360., folder, "Theta_M", "Phi_M");
+					
+			name = "O_Mol_Qangle_"; name += j; name+= k;
+			title = "Angle between molecular axis and q for Scat "; title = title + j + ", En2 " + k;
+			fMol_Qangle[j][k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins, 0., 180., folder);
+		}
+	}
+	
 	//--------------------------------------------------------------//
 	// Histograms and constants for aligned molecular axis analysis //
 	//--------------------------------------------------------------//
@@ -478,6 +513,17 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 		// fill general spectra
 		fPhiM->Fill(Mol->PhiSym(), scale_current);
 		fThetaM_pav->Fill(Mol->ThetaSym(), scale_current);
+		
+		// producing spectra displaying molecular alignment
+		for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
+			for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+				if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+		{
+			fMol[j][k]->Fill(Mol->Theta(), Mol->Phi(), scale_current);
+			fMol_Theta[j][k]->Fill(Mol->ThetaSym(), scale_current);
+			fMol_Phi[j][k]->Fill(Mol->PhiSym(), scale_current);
+			fMol_Qangle[j][k]->Fill(Mol->Angle(*Pq), scale_current);
+		}
 		
 		// Producing phiM-averaged spectra
 		for (i=0; i<mNumThetaM; i++) // loop through Theta_M angle conditions

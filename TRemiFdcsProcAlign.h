@@ -106,6 +106,11 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector< std::vector<TH1F*> > > fPerp_qOrien;	///< Perpendicular plane fdcs for for oriented with respect to q molecules
 		std::vector< std::vector< std::vector<TH1F*> > > fNorm_qOrien;	///< Normal plane fdcs for oriented molecules with respect to q
 		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_qOrien;	///< 3D plots for oriented molecules with respect to q
+		
+		std::vector< std::vector<TH1F*> >	fMol_Theta;	///< Plots of molecular polar angle for different kinematics
+		std::vector< std::vector<TH1F*> >	fMol_Phi;	///< Plots of molecular azimuthal angle for different kinematics
+		std::vector< std::vector<TH2F*> >	fMol;	///< 3d Plots of molecular alignment for different kinematics
+		std::vector< std::vector<TH1F*> >	fMol_Qangle;	///< Plots of angle between molecular axis and q for different kinematics
 
 		
 		Int_t mNumThetaM;	///< No. of molecular axis azimuthal angle conditions

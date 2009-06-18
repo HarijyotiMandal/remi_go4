@@ -135,28 +135,36 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
 				
-				using_value = "u 1:2:3";
+				using_value = "u 1:2:3:3";
 				
 				// Insert arrow to indicate momentum transfer
 				if (qtheta)
 				{
-					Double_t qx = TMath::Sin(qtheta*TMath::DegToRad);
-					Double_t qz = TMath::Cos(qtheta*TMath::DegToRad);
+					out_gp << "# Polar angle of q: " << qtheta << endl;
+					Double_t qx = TMath::Sin(qtheta*TMath::DegToRad());
+					Double_t qz = TMath::Cos(qtheta*TMath::DegToRad());
 					out_gp << "set arrow from 0,0,0 to " << qx << ",0," << qz << " arrowstyle 1" << endl;
+					out_gp << "set label \"q\" at " << (qx+.05) << ",0," << qz << " front" << endl;
 // 					out_gp << "set arrow from 0,0,0 to 0, " << qtheta << ",1 arrowstyle 1" << endl;
 // 					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
 				// Insert arrow for scattered projectile
-				Double_t scatx = -.5*TMath::Sin(an_centre*TMath::DegToRad);
-				Double_t scatz = .5*TMath::Cos(an_centre*TMath::DegToRad);
+				Double_t scatx = -.5*TMath::Sin(an_centre*TMath::DegToRad());
+				Double_t scatz = .5*TMath::Cos(an_centre*TMath::DegToRad());
 				out_gp << "set arrow from 0,0,0 to " << scatx << ",0," << scatz << " arrowstyle 1" << endl;
+				out_gp << "set label \"p_{e1}\" at " << (scatx-.12) << ",0," << (scatz-.02) << " front" << endl;
 				
-				out_gp << "set title \"FDCS for scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
+				// Set plot title and output file
+				out_gp << "set label 10 \"{/Symbol q}_{e1} = " << anglestring << "{/Symbol \\260}\\nE_{e2} = " << energystring << " eV\"" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl;
 				
+				// Set viewpoint
+				out_gp << "set view " << views[hi] << endl;
+				
+				// Export Ascii
 				search = histnames[hi] +  an + en;
-				AsciiFilename = asciinames[hi];
+				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcs3dExportAscii((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) )
 				{
 					out_gp << "splot \"" << AsciiFilename << "\" " << using_value << " notitle with pm3d" << endl;
