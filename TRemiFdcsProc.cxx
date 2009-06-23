@@ -106,6 +106,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	//------------------------//
 	
 	fParafdcs = MakeParameter<TRemiFdcsParameter> ("Par fdcs", "Fdcs");
+	cout << "**** TRemiFdcsProc: Created parameter object 'Par fdcs'" << endl;
 	
 	//------------------------//
 	// Creation of Histograms //
@@ -245,8 +246,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 	
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
+<<<<<<< .mine
+	fscale = MakeH1<TH1F> ("scale_app", "applied scale factors",8,-0.5,7.5,folder,"scale factor No.");
+=======
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 	
+>>>>>>> .r429
 	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
 	// ---------------------- //
@@ -370,40 +375,58 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				Double_t scale_current; // Current scale factor to apply for this event
 				
 			// Choose scale factor. The if statements are arranged in a logical tree so that for each event only three Test calls to the polygon conditions are made.
+			// If no polygon condition is active only scale_default will be applied
+			if( !((fParafdcs->polycon[0]==0) && (fParafdcs->polycon[1]==0)  && (fParafdcs->polycon[2]==0) && (fParafdcs->polycon[3]==0)) )
+			{	
 				if ( (fconar_polycut->At(1))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
 				{
 					if ( (fconar_polycut->At(2))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
 					{ // 1 true, 2 true
-						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) ){
 							scale_current = fParafdcs->scale_123;
-						else 
+							fscale->Fill(7);
+						}else{ 
 							scale_current = fParafdcs->scale_12;
+							fscale->Fill(4);
+						}
 					}
 					else 
 					{ // 1 true, 2 false
-						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) ){
 							scale_current = fParafdcs->scale_13;
-						else 
+							fscale->Fill(5);
+						}else{ 
 							scale_current = fParafdcs->scale_1;
+							fscale->Fill(1);
+						}
 					}
 				}
 				else 
 				{
 					if ( (fconar_polycut->At(2))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
 					{ // 1 false, 2 true
-						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) ){
 							scale_current = fParafdcs->scale_23;
-						else 
+							fscale->Fill(6);
+						}else{ 
 							scale_current = fParafdcs->scale_2;
+							fscale->Fill(2);
+						}
 					}
 					else
 					{ // 1 false, 2 false
-						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) )
+						if ( (fconar_polycut->At(3))->Test(Pe[1]->Z(), Pe[1]->Rho()) ){
 							scale_current = fParafdcs->scale_3;
-						else
+							fscale->Fill(3);
+						}else{
 							scale_current = fParafdcs->scale_default; // all false. This case should usually not happen if at least one of three conditions 1,2,3 has been applied through the fParafdcs->polycon parameters
+							fscale->Fill(0);
+						}
 					}
 				}
+			}else{
+				scale_current = fParafdcs->scale_default;
+			}
 				
 			// include correction of radially dependent electron detection efficieny into the current scale factor. 
 				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
