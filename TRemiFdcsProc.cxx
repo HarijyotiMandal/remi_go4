@@ -268,13 +268,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 	
 	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
-<<<<<<< .mine
 	fscale = MakeH1<TH1F> ("scale_app", "applied scale factors",8,-0.5,7.5,folder,"scale factor No.");
-=======
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
-	
->>>>>>> .r429
-	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
+		cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
