@@ -49,6 +49,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1F*>		fPzr_cut; ///< Cuts through fPzr_overl
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
+		TH1F*		fscale; ///< Applied scale factors
 		TH1F*		fPsi_all;	///< Angle between projectile beam and electron-electron plane
 		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
