@@ -198,7 +198,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fRad_e2 = std::vector<TH1I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
-		hname = "Rad_" + electron_short + (i+1);
+		hname = "Rada_" + electron_short + (i+1);
 		htitle = electron_long + " " + (i+1) + " radius";
 		fRad_e2[i] = MakeH1<TH1I> (hname, htitle, 500, 0, 50, folder, "radius [mm]");
 	}
