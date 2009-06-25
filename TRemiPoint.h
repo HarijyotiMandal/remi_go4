@@ -25,12 +25,11 @@ class TRemiPoint
 		TRemiPoint operator + (const TRemiPoint &point2) const;
 		TRemiPoint operator - (const TRemiPoint &point2) const;
 		
-		TRemiPoint& operator *= (const Type &scalar);
 		TRemiPoint& operator /= (const Type &scalar);
 		TRemiPoint operator * (const Type &scalar) const;
 		TRemiPoint operator / (const Type &scalar) const;
 		
-		Type operator * (const TRemiPoint &point2) const;
+		Type operator ^ (const TRemiPoint &point2) const;
 		
 		Type Length2 () const;
 		Type Length () const;

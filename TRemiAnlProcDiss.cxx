@@ -83,7 +83,8 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*
 	Pq = Po;
 	for (i=0; i<mNumElec; i++)
 		Pq -= *Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
-	*Pr = *Pr - (Pq * mMASS_RATIO); // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+// 	Pq /= (1/mMASS_RATIO);
+	*Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
 	// Fill some histograms
 	fPz_i->Fill(Pr->Z());

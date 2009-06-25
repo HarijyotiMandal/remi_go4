@@ -19,7 +19,7 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
 		
 		TRemiPxyz& operator= (const TRemiPoint<Double_t, 3> &xyz2);
-		TRemiPxyz operator * (const TRemiPxyz &point2) const;
+		TRemiPxyz operator % (const TRemiPxyz &point2) const;
 				
 		Double_t X () const;
 		Double_t Y () const; 

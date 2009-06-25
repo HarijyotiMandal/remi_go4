@@ -256,7 +256,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
 	
 	fEn_e = std::vector<TH1F*> (mNumElec);
-	fEn_e[0] = MakeH1<TH1F> ("En_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	fEn_e[0] = MakeH1<TH1F> ("Ene_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
 	
 // 	Double_t energies[hist_en2_bins+1];
 // 	for (i=1; i<=hist_en2_bins; i++)
@@ -264,13 +264,14 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 // 		energies[i] = hist_en2_min + TMath::Power(TMath::Power(hist_en2_min, 3./2.) + static_cast<Double_t>(i)/static_cast<Double_t>(hist_en2_bins) * (TMath::Power(hist_en2_max, 3./2.) - TMath::Power(hist_en2_min, 3./2.)), 2./3.);
 // 	}
 // 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, energies, folder);
-	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+	fEn_e[1] = MakeH1<TH1F> ("Ene_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 
 	
-	fScatE2 = MakeH2<TH2F> ("Scat_En_e2", "Energie e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
+	fScatE2 = MakeH2<TH2F> ("Scat_Ene_e2", "Energy e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	fscale = MakeH1<TH1F> ("scale_app", "applied scale factors",8,-0.5,7.5,folder,"scale factor No.");
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
-		cout << "**** TRemiFdcsProc: Created Histograms" << endl;
+	
+	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -464,7 +465,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				*mPkick = (*Pq - *Pe[1])*.5; // WARNING: Here is a magic number! Mass ratio of 1/2 does only apply for special reactions
 				
 			// Calculate normal vector of electron-electron plane
-				*mNormal = (*Pe[0]) * (*Pe[1]);
+				*mNormal = (*Pe[0]) % (*Pe[1]);
 // 				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
 				mNormal->RotateY(-90); // rotate normal vector in the frame where the normal vector of the scattering plane is in z direction 
 				Double_t psi = 90 - mNormal->PhiSym();

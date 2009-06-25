@@ -47,7 +47,7 @@ TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Double_t, 3> &point2)
  * 
  * The internal "enabled" flag of the resultant vector is given by an AND conjunction of the two vector's flags.
  */
-TRemiPxyz TRemiPxyz::operator* (const TRemiPxyz &point2) const
+TRemiPxyz TRemiPxyz::operator % (const TRemiPxyz &point2) const
 {
 	TRemiPxyz newpt;
 	newpt.mData[0] = mData[1] * point2.mData[2] - mData[2] * point2.mData[1];
@@ -181,7 +181,7 @@ Double_t TRemiPxyz::Angle(const TRemiPoint<Double_t, 3> &point2) const
 {
 	if ( (Length2()!=0) && (point2.Length2()!=0) )
 	{
-		Double_t scalar = (point2 * *this) / (Length() * point2.Length());
+		Double_t scalar = (point2 ^ *this) / (Length() * point2.Length());
 		return (TMath::RadToDeg() * TMath::ACos(scalar));
 	}
 	else

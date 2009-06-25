@@ -48,7 +48,7 @@ template <class Type, Int_t DIM>
 }
 
 /** 
- * \brief Returns a single co-ordinate of the std::vector
+ * \brief Returns a single co-ordinate of the vector
  */
 template<class Type, Int_t DIM>
 		const Type& TRemiPoint<Type, DIM>::operator [] (Int_t index) const
@@ -149,7 +149,7 @@ template<class Type, Int_t DIM>
  * \brief Scalar product of two point vectors
  */
 template<class Type, Int_t DIM>
-		Type TRemiPoint<Type, DIM>::operator *  (const TRemiPoint<Type, DIM> &point2) const
+		Type TRemiPoint<Type, DIM>::operator ^  (const TRemiPoint<Type, DIM> &point2) const
 {
 	Type scalar=0;
 	Int_t i;
