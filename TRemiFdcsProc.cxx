@@ -98,6 +98,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3.);
 	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
 
+	Double_t hist_kick_min = FdcsConfig->read ("fdcs_hist_recoil_kick_min", -.5);
+	Double_t hist_kick_max = FdcsConfig->read ("fdcs_hist_recoil_kick_max", .5);
+	Int_t hist_kick_bins = FdcsConfig->read ("fdcs_hist_recoil_kick_bins", 50);
+
 	cout << "**** TRemiFdcsProc: Loaded configuration settings" << endl;
 	
 	
@@ -126,6 +130,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPxy_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPxz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPyz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPxy_kick = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPxz_kick = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPyz_kick = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPsi = std::vector< std::vector<TH1F*> > (mNumScat);
 	fFdcs_psi = std::vector< std::vector< std::vector<TH1F*> > > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
@@ -142,6 +149,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPxy_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		fPxz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		fPyz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
+		fPxy_kick[i] = std::vector<TH2F*> (mNumEnE2);
+		fPxz_kick[i] = std::vector<TH2F*> (mNumEnE2);
+		fPyz_kick[i] = std::vector<TH2F*> (mNumEnE2);
 		fPsi[i] = std::vector<TH1F*> (mNumEnE2);
 		fFdcs_psi[i] = std::vector< std::vector<TH1F*> > (mNumEnE2);
 		for(j =0;j<mNumEnE2;j++)
@@ -196,6 +206,18 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Pyz_rec_"; hname += i; hname += j;
 			htitle = "Perpendicular plane recoil momentum, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPyz_recoil[i][j] = MakeH2<TH2F> (hname, htitle, hist_recoil_bins, hist_recoil_min, hist_recoil_max, hist_recoil_bins, hist_recoil_min, hist_recoil_max, folder, "recoil Pz", "recoil Py");
+			
+			hname = "Pxy_rkick_"; hname += i; hname += j;
+			htitle = "Transverse recoil momentum kick, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPxy_kick[i][j] = MakeH2<TH2F> (hname, htitle, hist_kick_bins, hist_kick_min, hist_kick_max, hist_kick_bins, hist_kick_min, hist_kick_max, folder, "recoil Px", "recoil Py");
+			
+			hname = "Pxz_rkick_"; hname += i; hname += j;
+			htitle = "Scattering plane recoil momentum kick, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPxz_kick[i][j] = MakeH2<TH2F> (hname, htitle, hist_kick_bins, hist_kick_min, hist_kick_max, hist_kick_bins, hist_kick_min, hist_kick_max, folder, "recoil Pz", "recoil Px");
+			
+			hname = "Pyz_rkick_"; hname += i; hname += j;
+			htitle = "Perpendicular plane recoil momentum kick, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPyz_kick[i][j] = MakeH2<TH2F> (hname, htitle, hist_kick_bins, hist_kick_min, hist_kick_max, hist_kick_bins, hist_kick_min, hist_kick_max, folder, "recoil Pz", "recoil Py");
 			
 			hname = "Psi_"; hname += i; hname += j;
 			htitle = "Angle between electron-electron plane and projectile, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -304,6 +326,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Pq = new TRemiPxyz (kTRUE);
 	mNormal = new TRemiPxyz (kTRUE);
 	mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
+	mPkick = new TRemiPxyz (kTRUE);
 	mRadiusE = std::vector<Double_t> (mNumElec);
 	
 	// Initialise Object for oriented molecules
@@ -441,6 +464,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				Pe[0]->RotateZ( -1*(Pq->Phi()) );
 				*Pq = *Po - *Pe[0]; // re-calculate momentum transfer
 				
+			// Calculate collision kick to molecular ion
+				*mPkick = (*Pq - *Pe[1])*.5; // WARNING: Here is a magic number! Mass ratio of 1/2 does only apply for special reactions
+				
 			// Calculate normal vector of electron-electron plane
 				*mNormal = (*Pe[0]) * (*Pe[1]);
 // 				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
@@ -485,6 +511,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
 								fPxz_recoil[k][l]->Fill(Pr->Z(),Pr->X(), scale_current);
 								fPyz_recoil[k][l]->Fill(Pr->Z(),Pr->Y(), scale_current);
+								fPxy_kick[k][l]->Fill(mPkick->X(),mPkick->Y(), scale_current);
+								fPxz_kick[k][l]->Fill(mPkick->Z(),mPkick->X(), scale_current);
+								fPyz_kick[k][l]->Fill(mPkick->Z(),mPkick->Y(), scale_current);
 								fP_recoil[k][l]->Fill(Pr->Length(), scale_current);
 								fQmag[k][l]->Fill(Pq->Length(), scale_current);
 								fQtheta[k][l]->Fill(Pq->Theta(), scale_current);

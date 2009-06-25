@@ -59,8 +59,9 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, hist_pion_max, folder, "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
-	// Initialise Projectile std::vector
+	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
+	Pq = TRemiPxyz (kTRUE);
 	
 	// Initialise constants
 	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);

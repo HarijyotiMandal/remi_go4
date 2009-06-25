@@ -176,6 +176,14 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hytitle = "En_" + electron_short + "2 [eV]";
 	fEn1_En2 = MakeH2<TH2I>  (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, hxtitle, hytitle);
 	
+	fEne = std::vector<TH1I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+		hname = "En_" + electron_short + (i+1);
+		htitle = "Energy " + electron_long + " " + (i+1);
+		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+	}
+	
 	// Check histograms
 	folder = basefolder + "/check";
 	
@@ -215,8 +223,18 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
   // Creation of conditions //
   //------------------------//
 
-	fcon_psum= MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pzsum", "Anl");
-	fcon_esum= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
+	fcon_psum= MakeWinCond("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Anl");
+	fcon_esum= MakeWinCond("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Anl");
+	
+	TString cname, ctitle;
+	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+		cname = "c_en" + electron_short + (i+1);
+		ctitle = "Condition " + electron_long + " " + (i+1);
+		hname = "En_" + electron_short + (i+1);
+		fcon_ene[i] = MakeWinCond(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Anl");
+	}
 	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
@@ -327,12 +345,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		mPosIon = fMomIon->GetPosition();
 		mTofIon = fMomIon->GetTime();
 		
+		// Energy spectra
+		for (i=0; i<mNumElec; i++)
+			fEne[i]->Fill(mMomElec[i]->Energy());
 						 
 		//----------------------------------------//
 		// spectra with valid triple coincidences //
 		//----------------------------------------//
 		
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomElec[1]->Z() < fParaAnl->P_Proj) )
+		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomElec[1]->Z() < fParaAnl->P_Proj) && fcon_ene[0]->Test(mMomElec[0]->Energy()) )
 		{
 			*mMomSumElec = *mMomElec[0] + *mMomElec[1]; // Sum of electron momenta
 			*mMomSum = *mMomSumElec + *mMomIon[0]; // Sum of all momenta

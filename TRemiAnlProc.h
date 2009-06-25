@@ -66,6 +66,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		std::vector<TH1I*>	fRad_e2;	///< Showing radius of electrons to check detection efficiency
+		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 	  
 	  // Histograms after energy sum condition
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
@@ -95,8 +96,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
-		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
-		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
+		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
+		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
+		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
 	

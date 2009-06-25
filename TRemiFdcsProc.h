@@ -61,6 +61,9 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH2F*> >		fPxy_recoil;	///< transverse momentum of recoil ion
 		std::vector< std::vector<TH2F*> >		fPxz_recoil;	///< Scattering plane momentum of recoil ion
 		std::vector< std::vector<TH2F*> >		fPyz_recoil;	///< Perpendicular plane momentum of recoil ion
+		std::vector< std::vector<TH2F*> >		fPxy_kick;	///< transverse momentum kick of recoil ion
+		std::vector< std::vector<TH2F*> >		fPxz_kick;	///< Scattering plane momentum kick of recoil ion
+		std::vector< std::vector<TH2F*> >		fPyz_kick;	///< Perpendicular plane momentum kick of recoil ion
 		std::vector< std::vector<TH1F*> >		fP_recoil;	///< Absolute value of ion momentum
 		std::vector< std::vector<TH1F*> >		fPsi;	///< Angle between projectile beam and electron-electron plane
 		std::vector< std::vector< std::vector <TH1F*> > >		fFdcs_psi;	///< Fcds spectra for a fixed psi angle 
@@ -89,6 +92,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
 		std::vector <Double_t> mRadiusE;	///< Electron radius on detector
 		TRemiPxyz *Pq; ///< Momentum transfer
+		TRemiPxyz *mPkick; ///< Momentum transfer to ionic system
 		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 		TRemiPxyz *mNormal;	///< Normal vector of the electron-electron plane
 		TRemiPxyz *mNormalScat;	///< Normal vector of the scattering plane
