@@ -2,11 +2,15 @@
 # The followings lines are included from the default template
 #
 reset
-set terminal postscript landscape enhanced color
+set terminal postscript eps enhanced color size 11cm,11cm 18
 set xrange [-1:1]
 set yrange [-1:1]
 set zrange [-1:1]
 
+set label "x" at 0, graph 0, graph -.05 center
+set label "z" at graph -.1, graph 0, graph 0.5
+
+set size square
 # Colour definitions 
 
 # for grid lines
@@ -14,18 +18,15 @@ set style line 10000 lt 1 lc rgb "white" lw .5 pt 0
 
 set style line 3  linetype -1 linewidth 0.5
 
-# style of the boxes marking the non-accepted areas
-set style rectangle back fc rgb "grey90" fs solid noborder
-
 # styles for q arrow
 set style line 20000 lt 1 lc rgb "black" lw 5 pt 0
 set style arrow 1 filled front ls 20000 
 
 # label displaying parameters
-set label 10 at graph 0.01, graph .5, graph 1 left front
+set label 10 at graph 0.6, graph .5, graph 1.05 left front
 
 # label displaying title
-set label 20 at graph .8, graph .2, graph 0.08 center front
+set label 20 at graph .85, graph .2, graph 0.08 center front
 
 set mapping spherical
 set angles degree

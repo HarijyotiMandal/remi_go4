@@ -153,7 +153,7 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				Double_t scatx = -1*TMath::Sin(an_centre*TMath::DegToRad());
 				Double_t scatz = 1*TMath::Cos(an_centre*TMath::DegToRad());
 				out_gp << "set arrow from 0,0,0 to " << scatx << ",0," << scatz << " arrowstyle 1" << endl;
-				out_gp << "set label \"p_{e1}\" at " << (scatx+.05) << ",0," << (scatz-.02) << " front" << endl;
+				out_gp << "set label \"p_{e1}\" at " << (scatx-.25) << ",0," << (scatz-.02) << " front" << endl;
 				
 				// Set plot title and output file
 				out_gp << "set label 10 \"{/Symbol q}_{e1} = " << anglestring << "{/Symbol \\260}\\nE_{e2} = " << energystring << " eV\"" << endl;
