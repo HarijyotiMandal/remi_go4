@@ -49,9 +49,16 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TH2*	fPxy_i; ///< transversal momentum
 		TH2I*	fPion_esum; ///< Momentum of the ion plotted versus energy sum
 		
-		TRemiPxyz	Po; ///< Projectile momentum
-		TRemiPxyz	Pq; ///< temporary momentum object for momentum transfer
+		TH2I*	fPcal_Diss_x;	///< Calibration histogram in x for dissociative events
+		TH2I*	fPcal_Diss_y;	///< Calibration histogram in x for dissociative events
+		TH2I*	fPcal_Diss_z;	///< Calibration histogram in x for dissociative events
 		
+		TRemiPxyz	Po; ///< Projectile momentum
+		TRemiPxyz	Pq; ///< Momentum object for momentum transfer
+		TRemiPxyz	Pr_original;	///< Contains the uncorrected ion momentum
+		TRemiPxyz	Pesum;	///< Momentum sum of the electrons
+		
+		Double_t	mHistPsumMax;	///< MAximum value in momentum sum (calibration) plots
 		Double_t mMASS_RATIO; ///< Ratio of the ion mass to the total molecule
 		Int_t mNumElec; ///< No. of electrons
 		

@@ -1,5 +1,7 @@
 #include "TRemiAnlProcDiss.h"
 
+#include "TRandom3.h"
+
 /**
  * \brief Default constructor
  */
@@ -15,7 +17,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss()
 TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 {
 	mNameAdd = NameAdd;
-	TString basefolder= "Anl", folder, hname, htitle, paraname;
+	TString basefolder= "Anl", folder, hname, htitle, paraname, fieldname, basename;
 	
 	//----------------//
 	// Read constants //
@@ -25,9 +27,14 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
 	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
 	
+	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
 	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
 	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	
+	// Constants for momentum sum spectra
+	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
+	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
 	
 	TString ion_short = AnlConf->read<TString> ("anl_ions_shortname", "I");
 	
@@ -59,6 +66,14 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, hist_pion_max, folder, "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
 	
+	folder = basefolder + "/Diss" + mNameAdd + "/cal";
+	
+	fPcal_Diss_x = MakeH2<TH2I>("Px_CalDiss", "Calibrate x momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Px_e) [a.u.]", "Px ion [a.u.]");
+	
+	fPcal_Diss_y = MakeH2<TH2I>("Py_CalDiss", "Calibrate y momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Py_e) [a.u.]", "Py ion [a.u.]");
+	
+	fPcal_Diss_z = MakeH2<TH2I>("Pz_CalDiss", "Calibrate z momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Pz_e) [a.u.]", "Pz ion [a.u.]");
+	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
 	Pq = TRemiPxyz (kTRUE);
@@ -80,11 +95,27 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
 void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
 {
 	Int_t i;
+	Float_t randomhelp;
+	Pr_original = *Pr;
 	Pq = Po;
 	for (i=0; i<mNumElec; i++)
 		Pq -= *Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
 // 	Pq /= (1/mMASS_RATIO);
 	*Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+	
+	// Fill calibration spectra
+	Pesum = (Pq * -1);
+	if (Pr->Length() < fParaDiss->SmallDissMom)
+	{
+		fPcal_Diss_x->Fill(Pesum.X(), Pr_original.X());
+		fPcal_Diss_y->Fill(Pesum.Y(), Pr_original.Y());
+		fPcal_Diss_z->Fill(Pesum.Z(), Pr_original.Z());
+		
+		randomhelp = (static_cast<Float_t>(gRandom->Rndm())-.5)*mHistPsumMax;
+		fPcal_Diss_x->Fill(randomhelp, -randomhelp);
+		fPcal_Diss_y->Fill(randomhelp, -randomhelp);
+		fPcal_Diss_z->Fill(randomhelp, -randomhelp);
+	}
 	
 	// Fill some histograms
 	fPz_i->Fill(Pr->Z());

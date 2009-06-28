@@ -77,6 +77,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fieldname = basename + "hist_ptrans_bins";
 	Int_t ion_hist_ptrans_bins = AnlConf->read(fieldname.Data(), 100);
 	
+	fieldname = basename + "hist_tof_min";
+	Double_t ion_hist_tof_min = AnlConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t ion_hist_tof_max = AnlConf->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t ion_hist_tof_bins = AnlConf->read(fieldname.Data(), 1000);
+
 	// Constants for electrons
 	basename = "anl_electrons_";
 	
@@ -186,6 +193,10 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	// Check histograms
 	folder = basefolder + "/check";
+	
+	hname = "Tof" + ion_short + "_input";
+	htitle = ion_long + " time-of-flight as come from Unpack step";
+	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
 	
 	hname = "XY" + ion_short + "_input";
 	htitle = ion_long + " position as come from Unpack step";
@@ -324,6 +335,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		}
 
 		// Input histograms
+		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 		fXYr_scaled->Fill( mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
 		

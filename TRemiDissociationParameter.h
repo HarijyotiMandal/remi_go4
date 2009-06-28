@@ -32,6 +32,7 @@ class TRemiDissociationParameter : public TGo4Parameter
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Int_t MOL_MASS;	///< [au] mass of the total molecule
+		Double_t SmallDissMom;	///< [au] max. value for "small" dissociation momentum
 		
 	
 	ClassDef(TRemiDissociationParameter, 1);
