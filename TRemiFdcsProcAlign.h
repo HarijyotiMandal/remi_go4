@@ -111,21 +111,25 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >	fMol_Phi;	///< Plots of molecular azimuthal angle for different kinematics
 		std::vector< std::vector<TH2F*> >	fMol;	///< 3d Plots of molecular alignment for different kinematics
 		std::vector< std::vector<TH1F*> >	fMol_Qangle;	///< Plots of angle between molecular axis and q for different kinematics
+		std::vector< std::vector<TH1F*> >	fMol_QangleSym;	///< Plots of angle between molecular axis and q for different kinematics
 
 		std::vector<TH1F*>	fMol_Theta_scat;	///< Plots of molecular polar angle for different scattering angles
 		std::vector<TH1F*>	fMol_Phi_scat;	///< Plots of molecular azimuthal angle for different scattering angles
 		std::vector<TH2F*>	fMol_scat;	///< 3d Plots of molecular alignment for different scattering angles
 		std::vector<TH1F*>	fMol_Qangle_scat;	///< Plots of angle between molecular axis and q for different scattering angles
+		std::vector<TH1F*>	fMol_QangleSym_scat;	///< Plots of angle between molecular axis and q for different scattering angles
 
 		std::vector<TH1F*>	fMol_Theta_en;	///< Plots of molecular polar angle for different second electron energies
 		std::vector<TH1F*>	fMol_Phi_en;	///< Plots of molecular azimuthal angle for different second electron energies
 		std::vector<TH2F*>	fMol_en;	///< 3d Plots of molecular alignment for different second electron energies
 		std::vector<TH1F*>	fMol_Qangle_en;	///< Plots of angle between molecular axis and q for different second electron energies
+		std::vector<TH1F*>	fMol_QangleSym_en;	///< Plots of angle between molecular axis and q for different second electron energies
 
 		TH1F*	fMol_Theta_all;	///< Plots of molecular polar angle 
 		TH1F*	fMol_Phi_all;	///< Plots of molecular azimuthal angle 
 		TH2F*	fMol_all;	///< 3d Plots of molecular alignment 
 		TH1F*	fMol_Qangle_all;	///< Plots of angle between molecular axis and q
+		TH1F*	fMol_QangleSym_all;	///< Plots of angle between molecular axis and q
 
 		
 		Int_t mNumThetaM;	///< No. of molecular axis azimuthal angle conditions

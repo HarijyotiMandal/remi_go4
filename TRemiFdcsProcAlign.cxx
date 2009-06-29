@@ -164,16 +164,19 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	fMol_Phi_all = MakeH1<TH1F> ("O_MolPhi", "Azimuthal angle of molecular axis", hist_phiM_bins, hist_phiM_min, hist_phiM_max, folder);
 	fMol_all = MakeSphericalH2<TH2F> ("O_MolAxis", "Molecular axis", hist_3d_thetaM_bins, hist_3d_thetaM_min, hist_3d_thetaM_max, hist_3d_phiM_bins, hist_3d_phiM_min, hist_3d_phiM_max, folder, "Theta_M", "Phi_M");
 	fMol_Qangle_all = MakeSinusodialH1<TH1F> ("O_Mol_Qangle", "Angle between molecular axis and q", hist_thetaM_bins, hist_thetaM_min, 2*hist_thetaM_max, folder);
+	fMol_QangleSym_all = MakeSinusodialH1<TH1F> ("O_Mol_QangleS", "Angle between molecular axis and q", hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
 	
 	fMol_Theta_scat = std::vector<TH1F*> (mNumScat);
 	fMol_Phi_scat = std::vector<TH1F*> (mNumScat);
 	fMol_scat = std::vector<TH2F*> (mNumScat);
 	fMol_Qangle_scat = std::vector<TH1F*> (mNumScat);
+	fMol_QangleSym_scat = std::vector<TH1F*> (mNumScat);
 	
 	fMol_Theta = std::vector< std::vector<TH1F*> > (mNumScat);
 	fMol_Phi = std::vector< std::vector<TH1F*> > (mNumScat);
 	fMol = std::vector< std::vector<TH2F*> > (mNumScat);
 	fMol_Qangle = std::vector< std::vector<TH1F*> > (mNumScat);
+	fMol_QangleSym = std::vector< std::vector<TH1F*> > (mNumScat);
 	for (j=0; j<mNumScat; j++) // loop over scattering angles
 	{
 		folder = basefolder + "/mol/S" + j;
@@ -194,10 +197,14 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		title = "Angle between molecular axis and q for Scat "; title = title + j;
 		fMol_Qangle_scat[j] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins, hist_thetaM_min, 2*hist_thetaM_max, folder);
 		
+		name = "O_Mol_QangleS_"; name += j;
+		title = "Angle between molecular axis and q for Scat "; title = title + j;
+		fMol_QangleSym_scat[j] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
+		
 		fMol_Theta[j] = std::vector<TH1F*> (mNumEn2);
 		fMol_Phi[j] = std::vector<TH1F*> (mNumEn2);
 		fMol[j] = std::vector<TH2F*> (mNumEn2);
-		fMol_Qangle[j] = std::vector<TH1F*> (mNumEn2);
+		fMol_QangleSym[j] = std::vector<TH1F*> (mNumEn2);
 		for (k=0; k<mNumEn2; k++) // loop over second electron energies
 		{
 			folder = basefolder + "/mol/S" + j + "/E" + k;
@@ -217,12 +224,17 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			name = "O_Mol_Qangle_"; name += j; name+= k;
 			title = "Angle between molecular axis and q for Scat "; title = title + j + ", En2 " + k;
 			fMol_Qangle[j][k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins, hist_thetaM_min, 2*hist_thetaM_max, folder);
+							
+			name = "O_Mol_QangleS_"; name += j; name+= k;
+			title = "Angle between molecular axis and q for Scat "; title = title + j + ", En2 " + k;
+			fMol_QangleSym[j][k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
 		}
 	}
 	fMol_Theta_en = std::vector<TH1F*> (mNumEn2);
 	fMol_Phi_en = std::vector<TH1F*> (mNumEn2);
 	fMol_en = std::vector<TH2F*> (mNumEn2);
 	fMol_Qangle_en = std::vector<TH1F*> (mNumEn2);
+	fMol_QangleSym_en = std::vector<TH1F*> (mNumEn2);
 	for (k=0; k<mNumEn2; k++) // loop over second electron energies
 	{
 		folder = basefolder + "/mol/E" + k;
@@ -242,6 +254,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		name = "O_Mol_Qangle_E"; name+= k;
 		title = "Angle between molecular axis and q for En2 "; title = title + k;
 		fMol_Qangle_en[k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins, hist_thetaM_min, 2*hist_thetaM_max, folder);
+						
+		name = "O_Mol_QangleS_E"; name+= k;
+		title = "Angle between molecular axis and q for En2 "; title = title + k;
+		fMol_QangleSym_en[k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
 	}
 
 	
@@ -574,6 +590,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 	if (fcon_mom->Test(ion_mom))
 	{
 		Double_t qangle = Mol->Angle(*Pq);
+		Double_t qangle_sym = (qangle<90) ? qangle : 180-qangle;
 		
 		// fill general spectra
 		fPhiM->Fill(Mol->PhiSym(), scale_current);
@@ -583,6 +600,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 		fMol_Theta_all->Fill(Mol->ThetaSym(), scale_current);
 		fMol_all->Fill(Mol->Theta(), Mol->Phi(), scale_current);
 		fMol_Qangle_all->Fill(qangle, scale_current);
+		fMol_QangleSym_all->Fill(qangle_sym, scale_current);
 		
 		// producing spectra displaying molecular alignment
 		for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
@@ -592,6 +610,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			fMol_Theta_scat[j]->Fill(Mol->ThetaSym(), scale_current);
 			fMol_Phi_scat[j]->Fill(Mol->PhiSym(), scale_current);
 			fMol_Qangle_scat[j]->Fill(qangle, scale_current);
+			fMol_QangleSym_scat[j]->Fill(qangle_sym, scale_current);
 			
 			for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 				if ( (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
@@ -600,6 +619,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fMol_Theta[j][k]->Fill(Mol->ThetaSym(), scale_current);
 				fMol_Phi[j][k]->Fill(Mol->PhiSym(), scale_current);
 				fMol_Qangle[j][k]->Fill(qangle, scale_current);
+				fMol_QangleSym[j][k]->Fill(qangle_sym, scale_current);
 			}
 		}
 		for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
@@ -609,6 +629,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			fMol_Theta_en[k]->Fill(Mol->ThetaSym(), scale_current);
 			fMol_Phi_en[k]->Fill(Mol->PhiSym(), scale_current);
 			fMol_Qangle_en[k]->Fill(qangle, scale_current);
+			fMol_QangleSym_en[k]->Fill(qangle_sym, scale_current);
 		}
 
 		
