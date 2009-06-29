@@ -237,7 +237,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	if (mUseDissociation)
 		fDissociation = new TRemiAnlProcDiss (AnlConf, fParamomr, fParamome);
 	
-	gROOT->ProcessLine(".x conpar_example.C()");
+	//gROOT->ProcessLine(".x conpar_example.C()");
 
 }
 //***********************************************************

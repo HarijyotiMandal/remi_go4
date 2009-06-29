@@ -114,6 +114,9 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTe1Tr1_Te1;
 		TH2I          *fTe1Tr1_Te;
 		TH1I          *fOutputValid; ///< Count valid output events
+		TH2I          *fTr1_Tp1;    ///< positron ToF vs. recoil ion ToF
+		TH2I	      *fTp1Tr1_Tp1;
+		TH2I          *fTp1Tr1_Tep;
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	

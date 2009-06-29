@@ -37,7 +37,7 @@
 
 
 //***********************************************************
-TRemiUnpackProc::TRemiUnpackProc() :
+TRemiUnpackProc::TRemiUnpackProc() :	
   TGo4EventProcessor()
  {
 }
@@ -158,7 +158,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	
 	//--------------------------------//
-	// Initialise objects and std::vectors //
+	// Initialise objects and vectors //
 	//--------------------------------//
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
@@ -279,11 +279,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 		hname = "Rad_Tof_" + p_shortname + (j+1); 
 		htitle = p_longname + " radius vs. TOF hit " + (j+1);
-		fRadet[j] = MakeH2<TH2I> (hname, htitle, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, p_hist_xy_bins/2, 0, p_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
+		fRadpt[j] = MakeH2<TH2I> (hname, htitle, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, p_hist_xy_bins/2, 0, p_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
 		
 		hname = "Rad_" + p_shortname + (j+1); 
 		htitle = p_longname + " radius hit " + (j+1);
-		fRade[j] = MakeH1<TH1I> (hname, htitle, p_hist_xy_bins, 0, p_hist_xy_max, folder);
+		fRadp[j] = MakeH1<TH1I> (hname, htitle, p_hist_xy_bins, 0, p_hist_xy_max, folder);
 		
 		hname = "xy_center_" + p_shortname + (j+1); 
 		htitle = "Checking " + p_longname + " hit " + (j+1) + " center, radius condition applies";
@@ -307,6 +307,13 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
 	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1", "ToF electron 1 vs. ToF recoil ion minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF e1");
 	fTe1Tr1_Te = MakeH2<TH2I> ("Te1Tr_Te", "ToF electron 1 and 2 vs. ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF electrons");
+	
+	// Histograms combing positrons and recoil ion
+	fTr1_Tp1 = MakeH2<TH2I> ("Tr_Tp1", "positron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF p1" );
+	fTp1Tr1_Tp1 = MakeH2<TH2I> ("Tp1Tr_Tp1", "ToF positron 1 vs. ToF recoil ion minus positron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF p1", "ToF p1");
+	
+	// Histograms combing positron, electron and recoil ion 
+	fTp1Tr1_Tep = MakeH2<TH2I> ("Tp1Tr_Tep", "ToF positron and electron vs. ToF recoil minus positron", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF p1", "ToF positrons");
 	
 	// Histograms with triple coicnidences
 	fXYr_triple = MakeH2<TH2I> ("XYr_triple", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "X [mm]", "Y [mm]");
@@ -334,10 +341,20 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	
+	fcon_radp = std::vector<TGo4WinCond*> (mNumPos);
+	for (j=0; j<mNumPos; j++) // loop over positron hits
+	{
+	// Positron radius conditions
+		cname = "c_Rad_" + p_shortname + (j+1);
+		ctitle = "Condition on " + p_longname + " " + (j+1) + " radius";
+		hname = hname = "Rad_" + p_shortname + (j+1);
+		folder = basefolder + "/" + p_shortname + "/" + (j+1);
+		fcon_radp[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
+	}
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
-	gROOT->ProcessLine(".x conpar_example.C()");
+	//gROOT->ProcessLine(".x conpar_example.C()"); //<- with gRoot command macros could be executed within code
 
 } // end of constructor
 //***********************************************************
@@ -444,7 +461,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
  		{
 			mFlagGood_e[i] = kTRUE;
 			
-			// Fill histograms to check center of electron distirbution
+			// Fill histograms to check center of positron distirbution
 			if ( fcon_rade[i]->Test(mPos_e[i]->R()) ) 
 			{
 				fXye_check_c[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
@@ -463,12 +480,39 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	}
 	
 	
+	// Here flag for good positrons (time + pos + correct ion) is set !!
+    for(i=0; i<mNumPos; i++)
+	{
+ 		if(mCondTof_p[i] && mCondPos_p[i] && mPos_r[0]->Enabled())
+ 		{
+			mFlagGood_p[i] = kTRUE;
+			
+			// Fill histograms to check center of positron distirbution
+			if ( fcon_radp[i]->Test(mPos_p[i]->R()) ) 
+			{
+				fXyp_check_c[i]->Fill(mPos_p[i]->X(), mPos_p[i]->Y());
+				fPhixy_p[i]->Fill(mPos_p[i]->Phi());
+			}
+			// Fill Radius histograms
+			fRadpt[i]->Fill(mTof_p[i], mPos_p[i]->R());
+			fRadp[i]->Fill(mPos_p[i]->R());
+			
+			// Fill positron position spectrum with Ion ToF consition
+			if (mCondTof_r[0])
+				fXYp_ctr[i]->Fill(mPos_p[i]->X(), mPos_p[i]->Y());
+		}
+		else 
+			mFlagGood_p[i] = kFALSE;
+	}
+	
+	
 	// Fill Histograms to relate electron and ion time of flights
 	if (mFlagGood_e[0])
 	{
 		fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
 		fTe1Tr1_Te1->Fill(mTof_r[0] - mTof_e[0], mTof_e[0]);
 
+		/*  not used in positron experiments
 		if(mFlagGood_e[1])
 		{
 			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[0]);
@@ -482,8 +526,33 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			fTr_triple->Fill(mTof_r[0]);
 
 		}
+		 not used in positron experiments - END*/
 	}
-
+	
+	// Fill Histograms to relate positron and ion time of flights
+	if (mFlagGood_p[0])
+	{
+		fTr1_Tp1->Fill(mTof_r[0], mTof_p[0]);
+		fTp1Tr1_Tp1->Fill(mTof_r[0] - mTof_p[0], mTof_p[0]);
+	}
+	
+	// Fill Histograms to relate positron, elcetron and ion time of flights
+	if (mFlagGood_p[0] && mFlagGood_e[0] )
+	{
+		fTp1Tr1_Tep->Fill(mTof_r[0]-mTof_p[0], mTof_p[0]);
+		fTp1Tr1_Tep->Fill(mTof_r[0]-mTof_p[0], mTof_e[0]);
+	
+	}
+	
+	// Triple coincidences
+	if (mFlagGood_p[0] && mFlagGood_e[0])
+	{
+		if (mCondTof_r[0] && mCondPos_r[0])
+			fXYr_triple->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
+		fXr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->X());
+		fYr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->Y());
+		fTr_triple->Fill(mTof_r[0]);
+	}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
