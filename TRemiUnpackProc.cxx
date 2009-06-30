@@ -69,8 +69,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mNumElec = UnpackConf->read ("num_electrons", 1);
 	mNumPos = UnpackConf->read ("num_positrons", 1);
 	
-	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
-	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
+	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "delayline");
+	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "wedgeandstrip");
 	mDetPos = UnpackConf->read<TString> ("unp_positrons_dettype", "delayline");
 	
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");

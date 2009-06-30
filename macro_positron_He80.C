@@ -97,16 +97,12 @@ Bool_t macro_positron_He80()
 	Par_de->to=0;
 	Par_de->SIZE_MM=40;
 	Par_de->SIZE_PIXEL=1000;
-	Par_de->useCR=1;   //use cross-talk 
+	Par_de->useCR=0;   //use cross-talk 
 	Par_de->mw=0;
 	Par_de->ms=0;
 	Par_de->ws=0;
 	}
-	else
-	{
-	cout << "!Attention failure in setting electron parameter throug macro!" << endl;
-	}
-	
+
 	// parameter for positron on Hexanode-detector
 	TRemiHexAnodeParameter* Par_dp = GetParameter<TRemiHexAnodeParameter>
 ("Par p hexanode", "TRemiHexAnodeParameter");

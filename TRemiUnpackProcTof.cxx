@@ -29,6 +29,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	fieldname = "num_"; fieldname += particle;
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
+	fieldname = basename + "firstTdcHit";
+	mFirstTdcHit = UnpackConf->read (fieldname.Data(), 1); 
+	mFirstTdcHit = mFirstTdcHit - 1; // minus one as you iterate through an array ...
+	
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
 	mTdcBins2ns = UnpackConf->read ("unp_tdc_bin2ns", 1.);
@@ -49,6 +53,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fParaGlobal = MakeParameter<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
 	
 	
+	///////////????????????????????????????????
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -70,7 +75,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 	
 	// Conditions for the particles' times-of-flight
-	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
+	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);  //???????? 
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
@@ -83,8 +88,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	//-----------------------//
 	// Create member std::vectors //
 	//-----------------------//
-	mTof = std::vector<Double_t>(mNumHits);
-	mFlagTof = std::vector<Bool_t>(mNumHits);
+	mTof = std::vector<Double_t>(mNumHits);  
+	mFlagTof = std::vector<Bool_t>(mNumHits); 
 }
 
 /**
@@ -109,9 +114,9 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit]))
 		{
-			mTof[i] = mTdcBins2ns * static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) - fParaGlobal->to;
+			mTof[i] = mTdcBins2ns * static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit] - fRawData->PulserTime) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;
@@ -134,7 +139,7 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (Int_t i=0; i<mNumHits; i++) 
 		fTof[i]->Fill(mTof[i]);
 }
 
