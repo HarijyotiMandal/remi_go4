@@ -125,6 +125,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 	// get uncertainty of molecular orientation
 	TRemiFdcsParameter *para_fdcs = dynamic_cast<TRemiFdcsParameter*>( TGo4Analysis::Instance()->NextMatchingObject("Par fdcs", "Parameters", kTRUE) );
 	Long_t AngleTolerance = static_cast<Long_t>(para_fdcs->AlignedAxisTol);
+	Long_t OuOfPlane = static_cast<Long_t>(para_fdcs->OutOfPlane);
 	
 	// get ion momentum condition
 	TGo4WinCond *con_ion = dynamic_cast<TGo4WinCond*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_IonMom", "Conditions", kTRUE) );
@@ -180,6 +181,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
 				out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "# Maximum second electron out-of-plane angle: " << OuOfPlane << endl;
 				out_gp << "#" << endl;
 				out_gp << "# Angular tolerance for molecular alignment: p/m " << AngleTolerance << endl;
 				out_gp << "# Using ions with " << con_ion->GetXLow() << " to " << con_ion->GetXUp() << " a.u." << endl;
@@ -228,7 +230,7 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 				}
 				else
 				{
-					out_gp << "1/ " << normalise_av << " title \"no average\" w lines ls 0";
+					out_gp << "1/0 notitle";
 				}
 				
 				// now the aligned ones
@@ -239,8 +241,8 @@ Bool_t ExportFdcsAligned(TString use_alignments="0", TString normaliser="00", TS
 					if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAsciiAl((TH1*)obj, AsciiFilename, binary_end, folder, normalise[al]) == kTRUE) )
 					{
 						out_gp << ", \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" " << using_value << " title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with lines ls " << linestyle[al] << " , \\" << endl;
-						out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle[al];
+						out_gp << "\"" << AsciiFilename << "\" " << using_error << " title \"{/Symbol f}_M = " << phi_mol[al] << "{/Symbol \\260} {/Symbol q}_M = " << theta_mol[al] << "{/Symbol \\260}\" with errorlines ls " << linestyle[al];
+// 						out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle[al];
 						i++;
 					}
 				}

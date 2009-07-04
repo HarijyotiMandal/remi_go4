@@ -235,6 +235,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	fMol_en = std::vector<TH2F*> (mNumEn2);
 	fMol_Qangle_en = std::vector<TH1F*> (mNumEn2);
 	fMol_QangleSym_en = std::vector<TH1F*> (mNumEn2);
+	fTheta_en = std::vector<TH1F*> (mNumEn2);
 	for (k=0; k<mNumEn2; k++) // loop over second electron energies
 	{
 		folder = basefolder + "/mol/E" + k;
@@ -258,6 +259,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		name = "O_Mol_QangleS_E"; name+= k;
 		title = "Angle between molecular axis and q for En2 "; title = title + k;
 		fMol_QangleSym_en[k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
+		
+		folder = basefolder + "/other";
+		name = "Theta_e2_"; name += k;
+		fTheta_en[k] = MakeSinusodialH1<TH1F> (name, "Theta", 100, 0, 180, folder);
 	}
 
 	
@@ -630,6 +635,8 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			fMol_Phi_en[k]->Fill(Mol->PhiSym(), scale_current);
 			fMol_Qangle_en[k]->Fill(qangle, scale_current);
 			fMol_QangleSym_en[k]->Fill(qangle_sym, scale_current);
+			
+			fTheta_en[k]->Fill(Pe2->Theta(), scale_current);
 		}
 
 		

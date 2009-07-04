@@ -124,6 +124,8 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector<TH2F*>	fMol_en;	///< 3d Plots of molecular alignment for different second electron energies
 		std::vector<TH1F*>	fMol_Qangle_en;	///< Plots of angle between molecular axis and q for different second electron energies
 		std::vector<TH1F*>	fMol_QangleSym_en;	///< Plots of angle between molecular axis and q for different second electron energies
+		
+		std::vector<TH1F*>	fTheta_en;
 
 		TH1F*	fMol_Theta_all;	///< Plots of molecular polar angle 
 		TH1F*	fMol_Phi_all;	///< Plots of molecular azimuthal angle 
