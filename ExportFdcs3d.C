@@ -76,8 +76,8 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 	file_in.close();
 
 	// Get Condition arrays for angles and energies
-	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_scat", "Conditions", kTRUE) );
-	TGo4CondArray *con_energies = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("O_c_enE2", "Conditions", kTRUE) );
+	TGo4CondArray *con_angles = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_th_e1", "Conditions", kTRUE) );
+	TGo4CondArray *con_energies = dynamic_cast<TGo4CondArray*>( TGo4Analysis::Instance()->NextMatchingObject("c_en_e2", "Conditions", kTRUE) );
 	
 	Text_t anglestring[50];
 	Text_t energystring[50];
