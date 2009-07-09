@@ -9,7 +9,31 @@
 /**
  * \brief Extracts a Window condition object from the analysis and assigns new values to it if the object is found and correct
  */
-void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue)
+void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue, Bool_t negate=kFALSE)
+{
+	TGo4Condition* con;
+	TGo4WinCond*   win;
+	con=dynamic_cast<TGo4Condition *>go4->GetObject(name,"Go4");
+	if(!con)
+	{
+		cout << __FILE__ << ": could not find condition " << name << endl;
+		return; 
+	}
+	if(strcmp(con->ClassName(),"TGo4WinCond"))
+	{
+		cout << __FILE__ << ": Condition " << name << " has wrong class " << con->ClassName() << endl;
+		return; 
+	}
+// /** * \Todo: Fix condition execution */
+	win=dynamic_cast<TGo4WinCond *> con;
+	win->ResetCounts();
+	win->SetValues(leftvalue, rightvalue);
+	win->Enable();
+	win->Invert(negate);
+	cout << __FILE__ << ": Set window condition " << name << " to new values\n";
+}
+
+void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue, Bool_t negate=kFALSE, Bool_t return_val=kFALSE)
 {
 	TGo4Condition* con;
 	TGo4WinCond*   win;
@@ -28,6 +52,11 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 	win=dynamic_cast<TGo4WinCond *> con;
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
+	
+	
+		win->Disable(return_val);
+		win->Invert(negate);
+	
 	cout << __FILE__ << ": Set window condition " << name << " to new values\n";
 }
 
