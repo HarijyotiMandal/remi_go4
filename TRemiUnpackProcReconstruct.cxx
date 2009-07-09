@@ -50,7 +50,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * 
  * The "first" valid time sum event will be swapped the original one.
  * 
- * This fucntion only attempts to find the correct events by its time sum for one single hit of a certain detector/particle. If working with multiple hits, one should repeatedly call this function starting with the first hit. The function itself takes care that no back-swapping takes place once a good event is created in an early hit.
+ * This function only attempts to find the correct events by its time sum for one single hit of a certain detector/particle. If working with multiple hits, one should repeatedly call this function starting with the first hit. The function itself takes care that no back-swapping takes place once a good event is created in an early hit.
  * \param TdcData1 Vector of Tdc Hits from the first data channel of this delayline wire
  * \param TdcData2 Vector of Tdc Hits fron the second data channel of this delayline wire
  * \param McpData Tdc raw value of the Mcp signal corresponding to this detector
@@ -68,7 +68,7 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 		TValidTimeSum *sumobject;
 		
 		// permutate over all possible hit combinations and check for valid time sums. NOTE: only later TDC hits are considered
-		for (Int_t i=Hit; i<fParaReconst->TsumCheckLastHit; i++)
+		for (Int_t i=Hit; i<fParaReconst->TsumCheckLastHit; i++) //Hit is set to 'i+mFirstTdcHit' in TRemiUnpakProcHexAnode calling function TsumCheckHits(.,.,.,i+mFirstTdcHit) 
 			if (fcon_tstart->Test(TdcData1[i]))
 				for (Int_t j=Hit; j<fParaReconst->TsumCheckLastHit; j++)
 					if(fcon_tstart->Test(TdcData2[j])) 

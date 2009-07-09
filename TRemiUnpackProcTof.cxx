@@ -31,7 +31,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "firstTdcHit";
 	mFirstTdcHit = UnpackConf->read (fieldname.Data(), 1); 
-	mFirstTdcHit = mFirstTdcHit - 1; // minus one as you iterate through an array ...
+	mFirstTdcHit = mFirstTdcHit - 1; // minus one as you iterate through an array later on ...
 	
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
@@ -72,7 +72,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	// Create conditions //
 	//-------------------//
 	folder = basefolder + "/TDC";
-	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_7_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing [before: histo_name = "Tdc_0_1"]
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);  //???????? 

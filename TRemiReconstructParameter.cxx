@@ -42,11 +42,11 @@ TRemiReconstructParameter::TRemiReconstructParameter(const char* name)
  */
 void TRemiReconstructParameter::Init()
 {
-	useTsumCheckHits = kFALSE;
-	TsumCheckLastHit = 1;
-	useRecoDelayline = kFALSE;
-	useRecoMCP = kFALSE;
-	TsumCenter1 = 0;
+	useTsumCheckHits = kTRUE;
+	TsumCheckLastHit = 10;
+	useRecoDelayline = kTRUE;
+	useRecoMCP = kTRUE;
+	TsumCenter1 = 0; /** fixme @marco what is TsumCenter1? Which value must be assumed???? */
 	TsumCenter2 = 0;
 	TsumCenter3 = 0;
 }

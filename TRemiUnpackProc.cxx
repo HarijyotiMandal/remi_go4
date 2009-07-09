@@ -17,16 +17,16 @@
 //   TDC channel inputs :
 //   Event Trigger : good ion
 
-//   ch 0 : e-gun pulser
-//   ch 1 : e-det. DL-signal - u_left
-//   ch 2 : e-det. DL-signal - u_right
-//   ch 3 : e-det. DL-signal - v_left
-//   ch 4 : e-det. DL-signal - v_right
-//   ch 5 : e-det. DL-signal - w_left
-//   ch 6 : e-det. DL-signal - w_right
-//   ch 7 : e-det. MCP-signal
+//   ch 0 : e-gun pulser -> not used in positron experiment
+//   ch 1 : positron/ion-det. DL-signal - u_left
+//   ch 2 : positron/ion-det. DL-signal - u_right
+//   ch 3 : positron/ion-det. DL-signal - v_left
+//   ch 4 : positron/ion-det. DL-signal - v_right
+//   ch 5 : positron/ion-det. DL-signal - w_left
+//   ch 6 : positron/ion-det. DL-signal - w_right
+//   ch 7 : positron/ion-det. MCP-signal
 
-//   ch 8 : ion-det. MCP-signal
+//   ch 8 : e-det. MCP-signal
 
 #include "TRemiUnpackProc.h"
 

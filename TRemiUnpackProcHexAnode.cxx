@@ -169,44 +169,48 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		hytitle = mWlabel + " [mm]";
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 		
-		// Reconstruction spectra
-		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
-		hname = "RecoSwap_" + mUlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
-		fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		hname = "RecoSwap_" + mVlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
-		fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		hname = "RecoSwap_" + mWlabel + (i+1);
-		htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
-		fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
-		hname = "RecoDel_" + mUlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mUlabel + " layer, hit " + (i+1);
-		fRecoDelayU[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoDel_" + mVlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mVlabel + " layer, hit " + (i+1);
-		fRecoDelayV[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoDel_" + mWlabel + (i+1);
-		htitle = "Reconstructed delayline signals " + mWlabel + " layer, hit " + (i+1);
-		fRecoDelayW[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-		hname = "RecoMcp_" + mShortName + (i+1);
-		htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
-		hxtitle = "0: none, 1: from " + mUlabel + ", 2: from " + mVlabel + ", 3: from " + mWlabel;
-		fRecoMcp[i] = MakeH1<TH1I>(hname, htitle, 4, 0, 4, folder, hxtitle);
-
-	}
-	folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
-	hname = "RecoSort_" + mShortName;
-	htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-	fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
+		if (mUseReconstruct)
+		{
+			// Reconstruction spectra
+			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
+			hname = "RecoSwap_" + mUlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
+			fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, fParaReconst->TsumCheckLastHit, 3, folder);
 	
+			hname = "RecoSwap_" + mVlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
+			fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, fParaReconst->TsumCheckLastHit, 3, folder);
+	
+			hname = "RecoSwap_" + mWlabel + (i+1);
+			htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
+			fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, fParaReconst->TsumCheckLastHit, folder);
+	
+			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
+			hname = "RecoDel_" + mUlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mUlabel + " layer, hit " + (i+1);
+			fRecoDelayU[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoDel_" + mVlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mVlabel + " layer, hit " + (i+1);
+			fRecoDelayV[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoDel_" + mWlabel + (i+1);
+			htitle = "Reconstructed delayline signals " + mWlabel + " layer, hit " + (i+1);
+			fRecoDelayW[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+	
+			hname = "RecoMcp_" + mShortName + (i+1);
+			htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
+			hxtitle = "0: none, 1: from " + mUlabel + ", 2: from " + mVlabel + ", 3: from " + mWlabel;
+			fRecoMcp[i] = MakeH1<TH1I>(hname, htitle, 4, 0, 4, folder, hxtitle);
+		}
+	}
+	if (mUseReconstruct)
+	{
+		folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
+		hname = "RecoSort_" + mShortName;
+		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
+		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
+	}
 	
 	// Histograms for layer overlay check
 	folder = basefolder + "/" + mShortName + "_check";
@@ -248,7 +252,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
 	
 	// Histograms to check for lost events
-	if (mNumHits>1)
+	if (mNumHits>1) /** \fixme @marco: ??new varibale needed -> something like mHitsOnDetector!?! or "if (mFirstTdcHit>=1)" ? UPDATE: eher nicht da dies für positron eigentlich????*/
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
 		fDuDt = std::vector<TH2I*> (mNumHits-1);
@@ -256,7 +260,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fDwDt = std::vector<TH2I*> (mNumHits-1);
 		for (Long_t i=0; i<mNumHits-1; i++)
 		{
-			hname = "DuDt_" + mShortName + (i+1) + (i+2);
+			hname = "DuDt_" + mShortName + (i+1) + (i+2); /**<- hier sowas einführen wie mNextHitParticleOnDetector (also Ion für e^+)? ) */
 			htitle = mUlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
 			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
 			hytitle = mUlabel + " " + mShortName + (i+2) + " - " + mUlabel + " " + mShortName + (i+1) + " [mm]";
@@ -315,7 +319,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mXY_uv = new TRemiXY (0, 0, kFALSE);
 	mXY_uw = new TRemiXY (0, 0, kFALSE);
 	mXY_vw = new TRemiXY (0, 0, kFALSE);
-	mFlag_Tsum_u = std::vector<Bool_t> (mNumHits);
+	mFlag_Tsum_u = std::vector<Bool_t> (mNumHits); 
 	mFlag_Tsum_v = std::vector<Bool_t> (mNumHits);
 	mFlag_Tsum_w = std::vector<Bool_t> (mNumHits);
 	mU = std::vector<Double_t> (mNumHits);
@@ -357,7 +361,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		ReconstructRaw();
 	
 	// Create pattern (contains information, which layer has a valid count)
-	for(Int_t i=0; i<mNumHits; i++)
+	for(Int_t i=0; i<mNumHits; i++) /** @marco auch über diese Variable laufen lassen?! */
 	{
 		// reset all temporary and member variables
 		mPos[i]->Disable();
@@ -491,7 +495,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		else
 		{
 			if(mXY_uv->Enabled() && mXY_uw->Enabled() && mXY_vw->Enabled())
-				GetXYwithUVWlayer(i); // the function tries to locate the electron position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
+				GetXYwithUVWlayer(i); // the function tries to locate the particle position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
 			else if(mXY_vw->Enabled())
 				*mPos[i] = *mXY_vw;
 			else if(mXY_uw->Enabled())
@@ -502,7 +506,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		
 	} // for(Int_t i=0; i<mNumHits; i++)
 	
-	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
+	// Fill histograms with coordinate difference to see how many events are lost due to dead-time 
+	/** \fixme @marco: s.o. (line:251-defintion of histograms) - new variables?!?!? */
 	for (Int_t i=0; i<mNumHits-1; i++)
 	{
 		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])
@@ -518,6 +523,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 /**
  * \brief Determines X and Y from three-layer position information
+ *
  */
 void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 {
@@ -582,11 +588,11 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	{
 		for (Int_t i=0; i<mNumHits; i++)
 		{
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_u, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_u, i+mFirstTdcHit);  /** fixme @marco: ask Arne if way calling function TsumCheckHits(.,.,.,i+mFirstTdcHit) is right! */
 			fRecoSwapU[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_v, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_v, i+mFirstTdcHit);
 			fRecoSwapV[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_w, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_w, i+mFirstTdcHit);
 			fRecoSwapW[i]->Fill(result);
 		}
 	}
@@ -615,7 +621,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	}
 	
 	// Reconstruct a missing MCP signals
-	if (fParaReconst->useRecoMCP)
+	if (fParaReconst->useRecoMCP) 
 	{
 		Bool_t reconstructedMCP = kFALSE;
 		for (Int_t i=0; i<mNumHits; i++)
@@ -647,20 +653,20 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 		
 		// Now the hits might be in wrong order, so we have to sort them again. We use a simple, in-place implemented bubble sort algorithm to do so
 		
-		if (reconstructedMCP)  // ?? any changes have do be done here?!?!?! Think about!!!
+		if (reconstructedMCP)
 		{
 			Bool_t swapped = kFALSE;
 			Int_t i = 0;
-			Int_t n = mNumHits;
+			Int_t n = mFirstTdcHit;
 			Int_t num_swaps = 0;
 			do
 			{
 				swapped = kFALSE;
-				for (i=0; i<n-1; i++)
+				for (i=0; i<n; i++)
 				{
-					if ( (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i])) && (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i+1])) && (fRawData->TDC[mTdcChanMCP][i] > fRawData->TDC[mTdcChanMCP][i+1]) )
+					if ( (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit])) && (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit+1])) && (fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit] > fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit+1]) )
 					{
-						SwapEvents (i, i+1);
+						SwapEvents (i+mFirstTdcHit, i+mFirstTdcHit+1);
 						swapped = kTRUE;
 						num_swaps++;
 					}

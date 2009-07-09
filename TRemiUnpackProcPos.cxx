@@ -75,7 +75,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	}
 	
 	// Histograms to check for lost events
-	if (mNumHits>1)
+	if (mNumHits>1) /** \fixme @marco: WHAT'S UP HERE?? What means lost evens? 
+					-> necessary to adapt for e^+ experiment?Is it needed at all?!?!?! */ 
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
 		fDxDt = std::vector<TH2I*> (mNumHits-1);
@@ -149,7 +150,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	}
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (Int_t i=0; i<mNumHits-1; i++)
+	for (Int_t i=0; i<mNumHits-1; i++) /** \fixme @marco: same as above?*/
 	{
 		if (mPos[i]->Enabled() && mPos[i+1]->Enabled())
 		{
@@ -180,7 +181,7 @@ std::vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
 		else
 			flags[i] = kFALSE;
 	}
-	// then return std::vector of booleans
+	// then return vector of booleans
 	return flags; 
 }
 

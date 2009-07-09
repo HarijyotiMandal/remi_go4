@@ -33,8 +33,12 @@ Bool_t macro_positron_He80()
 	SetWindowCondition("c_Tsum_b", 6415.13,6887.27);
 	SetWindowCondition("c_Tsum_c", 6676.66,7203.55);
 
-	SetWindowCondition("c_Tof_e1", 3314.11,9361.35); //changed
+	SetWindowCondition("c_Tof_e1", 5486.76,6426.3); //changed
+	SetWindowCondition("c_Rad_e1 ", 7.92593,13.1852);
+	
 	SetWindowCondition("c_Tof_p1", 3408.82,9056.7);
+	SetWindowCondition("c_Rad_p1 ", 5.5343,12.9998);
+	
 	SetWindowCondition("c_Tof_r1", 3429.23,9462.83);
 
 	SetWindowCondition("c_tdiff", 14000.0,15000.0);
@@ -43,28 +47,29 @@ Bool_t macro_positron_He80()
 	
 	// POLYCONDITIONS
 	// Poly_e1
-      	x[0] = -10.310591; y[0] = 1.805054;
-   	x[1] = -8.146640; y[1] = 8.348375;
-   	x[2] = -4.837067; y[2] = 12.409747;
-   	x[3] = -0.381874; y[3] = 11.055957;
-   	x[4] = 1.654786; y[4] = 7.445848;
-   	x[5] = 2.673116; y[5] = -0.225632;
-   	x[6] = 0.381874; y[6] = -5.866426;
-   	x[7] = -4.964358; y[7] = -6.317690;
-   	x[8] = -10.310591; y[8] = 0.902527;
+	x[0] = -11.883021; y[0] = 3.511236;
+	x[1] = -11.216683; y[1] = 9.410112;
+	x[2] = -9.958045; y[2] = 9.550562;
+	x[3] = -8.847483; y[3] = 9.691011;
+	x[4] = -7.810958; y[4] = 8.707865;
+	x[5] = -6.774432; y[5] = 3.932584;
+	x[6] = -7.662883; y[6] = 2.528090;
+	x[7] = -9.735933; y[7] = 0.702247;
+	x[8] = -12.179171; y[8] = 4.073034;
 	SetPolyCondition("Poly_e1", 9, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	// Poly_p1
-	x[0] = -10.310591; y[0] = 1.805054;
-   	x[1] = -8.146640; y[1] = 8.348375;
-   	x[2] = -4.837067; y[2] = 12.409747;
-   	x[3] = -0.381874; y[3] = 11.055957;
-   	x[4] = 1.654786; y[4] = 7.445848;
-   	x[5] = 2.673116; y[5] = -0.225632;
-   	x[6] = 0.381874; y[6] = -5.866426;
-   	x[7] = -4.964358; y[7] = -6.317690;
-   	x[8] = -10.310591; y[8] = 0.902527;
-	SetPolyCondition("Poly_p1", 9, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+	x[0] = -12.277888; y[0] = -7.256554;
+	x[1] = -12.894867; y[1] = 4.915730;
+	x[2] = -8.205824; y[2] = 15.683521;
+	x[3] = 2.282823; y[3] = 18.258427;
+	x[4] = 14.005429; y[4] = 12.172285;
+	x[5] = 16.596742; y[5] = 3.511236;
+	x[6] = 16.596742; y[6] = -5.617978;
+	x[7] = 9.439783; y[7] = -16.151685;
+	x[8] = -4.997532; y[8] = -16.151685;
+	x[9] = -12.031096; y[9] = -6.554307;
+	SetPolyCondition("Poly_p1", 10, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	// Poly_r1
  	x[0] = -10.310591; y[0] = 0.902527;

@@ -43,7 +43,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
-		Int_t	mNumHits;	///< No. of hits to be considered for this detector
+		Int_t	mNumHits;	///< No. of hits for specific particle to be considered for this detector
 		Int_t 	mFirstTdcHit;	///< No. of particles first hit on TDC  
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
