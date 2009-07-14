@@ -57,7 +57,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	TString in, in2;
 	Bool_t in4, in5;
 	ifstream file_in ("ExportFdcsHistnames.txt");
-	while (file_in>>in>>in2>>in4)
+	while (file_in>>in>>in2>>in4>>in5)
 	{
 		histnames.push_back(in);
 		histtitles.push_back(in2);
