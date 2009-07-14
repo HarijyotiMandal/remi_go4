@@ -53,14 +53,16 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	vector<TString> histnames (0);
 	vector<TString> histtitles (0);
 	vector<Int_t> hist_use_accept (0);
+	vector<Int_t> hist_mom_trans (0);
 	TString in, in2;
-	Bool_t in4;
+	Bool_t in4, in5;
 	ifstream file_in ("ExportFdcsHistnames.txt");
 	while (file_in>>in>>in2>>in4)
 	{
 		histnames.push_back(in);
 		histtitles.push_back(in2);
 		hist_use_accept.push_back(in4);
+		hist_mom_trans.push_back(in5);
 	}
 	file_in.close();
 
@@ -136,41 +138,46 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
 // 				if (normaliser.Length!=0)
-					out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "# Normalising histogram: " << normaliser << endl;
 				
+				// Specify output
+				out_gp << "reset" << endl;
+				out_gp << "set terminal postscript landscape enhanced color" << endl;
+				out_gp << "set output \"" << psfilename << "\"" << endl << endl;;
+	
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
 				
 				// Mark areas of no acceptance
 				if (hist_use_accept[hi])
 				{
-					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1" << endl;
-					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1" << endl;
-					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1" << endl;
+					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1 behind" << endl;
+					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1 behind" << endl;
+					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1 behind" << endl;
 					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
-					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2 : 1/0 )";
-					using_error = using_value + ":4";
+					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2*scaledata : 1/0 )";
+					using_error = using_value + ":($4*scaledata)";
 				}
 				else
 				{
-					using_value = "u 1:2";
-					using_error = "u 1:2:4";
+					using_value = "u 1:($2*scaledata)";
+					using_error = "u 1:($2*scaledata):($4*scaledata)";
 				}
 				
 				// Insert arrow to indicate momentum transfer
-				if (qtheta)
+				if (qtheta && hist_mom_trans[hi])
 				{
 					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
 					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
-				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl;
-				out_gp << "set output \"" << psfilename << "\"" << endl;
+				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl << endl;;
 				
 				search = histnames[hi] +  an + en;
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
 				{
+					out_gp << "scaledata=1.0" << endl;
 					out_gp << "plot \"" << AsciiFilename << "\" " << using_value << " title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
 					out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle;
 					i++;
