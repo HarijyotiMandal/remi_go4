@@ -138,7 +138,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				out_gp << "# Scattering angle: " << anglestring << endl;
 				out_gp << "# Second electron energy: " << energystring << endl;
 // 				if (normaliser.Length!=0)
-				out_gp << "# Normalising histogram: " << normaliser << endl;
+				out_gp << "# Normalising histogram: " << normaliser << "; Value = " << normalise << endl;
 				
 				// Specify output
 				out_gp << "reset" << endl;
