@@ -95,9 +95,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I             *fNewtonMomRi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonMomPi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
-		TH1F			 *fNewtonTo;
-		TH1F			 *fTdiffpe;
-		TH1F			 *fTdiffpr;
+		TH1F		 *fNewtonTo;
+		TH1F		 *fTdiffpe;
+		TH1F		 *fTdiffpr;
 		
 		// Picture
 		TGo4Picture		 *fnewton; ///< Picture for Newton Iteration calibration
@@ -118,6 +118,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
 		TGo4WinCond      *fcon_tdiff; ///< Condition on time difference
+		TGo4PolyCond	 *fcon_ionXY; ///< Condition for recoil position in Analysis step (time difference condition already applied)
 	
 		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
 		TRemiPpositronParameter *fParamomp; ///< Parameter object for positron momentum calculation 

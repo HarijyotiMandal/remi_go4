@@ -46,15 +46,15 @@ void TRemiWaSParameter::Init()
 	ADCscale[0]=1.3;
 	ADCscale[1]=.9;
 	ADCscale[2]=2.3;
-	scalex=5000;
-	scaley=5000;
-	xo=53;
-	yo=50;
-	phi=-145;
+	scalex=1.09;
+	scaley=1.57;
+	xo=155;
+	yo=166;
+	phi=0;
 	to=0;
-	SIZE_MM=40;
-	SIZE_PIXEL=1000;
-	useCR=0; 
+	SIZE_MM=80;
+	SIZE_PIXEL=0.151;
+	useCR=0;   //use cross-talk 
 	mw=0;
 	ms=0;
 	ws=0;
@@ -95,18 +95,18 @@ Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
       TRemiWaSParameter * from;
       from = (TRemiWaSParameter *) pp;
       cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
-      scalex=from->scalex;
-      scaley=from->scaley;
-      phi=from->phi;
-      xo=from->xo;
-      yo=from->yo;
-      to=from->to;
-	  SIZE_MM=from->SIZE_MM;
-	  SIZE_PIXEL=from->SIZE_PIXEL;
-	  useCR=from->useCR;
-	  mw=from->mw;
-	  ms=from->ms;
-	  ws=from->ws;
+	scalex=from->scalex;
+	scaley=from->scaley;
+	phi=from->phi;
+	xo=from->xo;
+	yo=from->yo;
+	to=from->to;
+	SIZE_MM=from->SIZE_MM;
+	SIZE_PIXEL=from->SIZE_PIXEL;
+	useCR=from->useCR;
+	mw=from->mw;
+	ms=from->ms;
+	ws=from->ws;
       for(Int_t i=0;i<3;i++)
       {
 	  ADCscale[i]=from->ADCscale[i];

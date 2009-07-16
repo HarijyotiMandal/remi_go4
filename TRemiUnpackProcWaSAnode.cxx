@@ -66,11 +66,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
 	}
-	
-	//----------------------//
-	// Initialise constants //
-	//----------------------//
-	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
+		
 }
 
 /**
@@ -91,6 +87,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Int_t pattern[mNumHits];
 	Bool_t flag_pos[mNumHits];
 	TRandom3 random(0);
+	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
 	
 	mPos[0]->Disable();
 	
@@ -115,11 +112,11 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		mPos[0]->SetX(xr);
 		mPos[0]->SetY(yr);
 		mPos[0]->Rotate(fParaPos->phi);
-		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->SIZE_MM-5)/2,2)<0 ) {
-			mPos[0]->Enable();
-			fXr[0]->Fill(xr);
-			fYr[0]->Fill(yr);
-		}
+// 		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->SIZE_MM-5)/2,2)<0 ) {
+		mPos[0]->Enable();
+		fXr[0]->Fill(xr);
+		fYr[0]->Fill(yr);
+// 		}
 	}
 	
 }

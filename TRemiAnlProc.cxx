@@ -196,6 +196,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fcon_esum	= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");
 	fcon_tdiff	= MakeWinCond("c_tdiff", "Condition Time Difference: last hit - first hit", 0, 15000, "Tdiffpr", "Anl");
 	
+	// PolyCondition for recoil ion to be set in Analysis Step (time difference condition is already applied)
+	Double_t xvalues[5] = {-50, -50, 50, 50, -50};
+	Double_t yvalues[5] = {-50, 50, 50, -50, 50};
+	fcon_ionXY	= MakePolyCond("c_ionXY", "Condition for recoil ion in analysis step (time difference condition already applied)", 5, xvalues, yvalues, "Xy_r", "Anl");
+	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
 	if (GetPicture("newton")==0)
@@ -324,8 +329,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		d_te=te[0]-tp[0];	
 		d_tr=tr-tp[0];
 		fTdiffpe->Fill(d_te);//? before: fTdiffpe->Fill(d_tr)
-		fTdiffpr->Fill(d_tr);//? before: fTdiffpr->Fill(d_te)
-		
+		fTdiffpr->Fill(d_tr);//? before: fTdiffpr->Fill(d_te)	
+				
 		// start value for first hit
 		n_to = fParanewt->NewtonTo;
 		n_po = fParanewt->NewtonPoSum;

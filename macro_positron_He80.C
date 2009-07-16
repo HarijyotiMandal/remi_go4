@@ -24,7 +24,7 @@ Bool_t macro_positron_He80()
 	// SET WINDOW CONDITIONS
 	
 	// sum condition for recoil ion on Hexanode 
-	SetWindowCondition("c_Tsum_u", 5180.01,6853.71);
+	SetWindowCondition("c_Tsum_u", 6440.68,6800.1);
 	SetWindowCondition("c_Tsum_v", 6376.96,6770.68);
 	SetWindowCondition("c_Tsum_w", 6682.27,6960.52);
 	
@@ -33,13 +33,13 @@ Bool_t macro_positron_He80()
 	SetWindowCondition("c_Tsum_b", 6415.13,6887.27);
 	SetWindowCondition("c_Tsum_c", 6676.66,7203.55);
 
-	SetWindowCondition("c_Tof_e1", 5486.76,6426.3); //changed
+	SetWindowCondition("c_Tof_e1", 5770.76,6420.3, kTRUE); //changed
 	SetWindowCondition("c_Rad_e1 ", 7.92593,13.1852);
 	
-	SetWindowCondition("c_Tof_p1", 3408.82,9056.7);
+	SetWindowCondition("c_Tof_p1", 5813.72,6287.76, kTRUE);
 	SetWindowCondition("c_Rad_p1 ", 5.5343,12.9998);
 	
-	SetWindowCondition("c_Tof_r1", 3429.23,9462.83);
+	SetWindowCondition("c_Tof_r1", 3429.23,9462.83, kTRUE);
 
 	SetWindowCondition("c_tdiff", 14000.0,15000.0);
 	SetWindowCondition("c_esum", 14000.0,15000.0);
@@ -47,42 +47,65 @@ Bool_t macro_positron_He80()
 	
 	// POLYCONDITIONS
 	// Poly_e1
-	x[0] = -11.883021; y[0] = 3.511236;
-	x[1] = -11.216683; y[1] = 9.410112;
-	x[2] = -9.958045; y[2] = 9.550562;
-	x[3] = -8.847483; y[3] = 9.691011;
-	x[4] = -7.810958; y[4] = 8.707865;
-	x[5] = -6.774432; y[5] = 3.932584;
-	x[6] = -7.662883; y[6] = 2.528090;
-	x[7] = -9.735933; y[7] = 0.702247;
-	x[8] = -12.179171; y[8] = 4.073034;
-	SetPolyCondition("Poly_e1", 9, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+	x[0] = -33.169291; y[0] = -8.389262;
+	x[1] = -31.397638; y[1] = 2.097315;
+	x[2] = -28.838583; y[2] = 15.310403;
+	x[3] = -20.374016; y[3] = 27.894295;
+	x[4] = -4.035433; y[4] = 31.040269;
+	x[5] = 11.909449; y[5] = 28.523490;
+	x[6] = 22.145669; y[6] = 17.827181;
+	x[7] = 27.460630; y[7] = 9.228188;
+	x[8] = 29.035433; y[8] = -1.468121;
+	x[9] = 25.492126; y[9] = -19.295302;
+	x[10] = 18.799213; y[10] = -27.474832;
+	x[11] = 8.169291; y[11] = -31.459732;
+	x[12] = -9.153543; y[12] = -29.572148;
+	x[13] = -24.704725; y[13] = -23.489933;
+	x[14] = -32.775591; y[14] = -7.969799;
+	SetPolyCondition("Poly_e1", 15, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	// Poly_p1
-	x[0] = -12.277888; y[0] = -7.256554;
-	x[1] = -12.894867; y[1] = 4.915730;
-	x[2] = -8.205824; y[2] = 15.683521;
-	x[3] = 2.282823; y[3] = 18.258427;
-	x[4] = 14.005429; y[4] = 12.172285;
-	x[5] = 16.596742; y[5] = 3.511236;
-	x[6] = 16.596742; y[6] = -5.617978;
-	x[7] = 9.439783; y[7] = -16.151685;
-	x[8] = -4.997532; y[8] = -16.151685;
-	x[9] = -12.031096; y[9] = -6.554307;
-	SetPolyCondition("Poly_p1", 10, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+	x[0] = -25.492126; y[0] = -25.167785;
+	x[1] = -35.334646; y[1] = -3.984899;
+	x[2] = -34.350394; y[2] = 15.100671;
+	x[3] = -24.507874; y[3] = 31.250000;
+	x[4] = -0.885827; y[4] = 37.961410;
+	x[5] = 16.240158; y[5] = 33.137584;
+	x[6] = 32.578740; y[6] = 23.280201;
+	x[7] = 40.059055; y[7] = -1.887584;
+	x[8] = 32.775591; y[8] = -18.036913;
+	x[9] = 21.358268; y[9] = -29.781879;
+	x[10] = -5.216535; y[10] = -37.332215;
+	x[11] = -26.476378; y[11] = -25.167785;
+	SetPolyCondition("Poly_p1", 12, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	// Poly_r1
- 	x[0] = -10.310591; y[0] = 0.902527;
-   	x[1] = -8.146640; y[1] = 8.348375;
-   	x[2] = -4.837067; y[2] = 12.409747;
-   	x[3] = -0.381874; y[3] = 11.055957;
-   	x[4] = 1.654786; y[4] = 7.445848;
-   	x[5] = 2.673116; y[5] = -0.225632;
-   	x[6] = 0.381874; y[6] = -5.866426;
-   	x[7] = -4.964358; y[7] = -6.317690;
-   	x[8] = -10.310591; y[8] = 0.902527;
-	SetPolyCondition("Poly_r1", 9, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+	x[0] = -25.492126; y[0] = -25.167785;
+	x[1] = -35.334646; y[1] = -3.984899;
+	x[2] = -34.350394; y[2] = 15.100671;
+	x[3] = -24.507874; y[3] = 31.250000;
+	x[4] = -0.885827; y[4] = 37.961410;
+	x[5] = 16.240158; y[5] = 33.137584;
+	x[6] = 32.578740; y[6] = 23.280201;
+	x[7] = 40.059055; y[7] = -1.887584;
+	x[8] = 32.775591; y[8] = -18.036913;
+	x[9] = 21.358268; y[9] = -29.781879;
+	x[10] = -5.216535; y[10] = -37.332215;
+	x[11] = -26.476378; y[11] = -25.167785;
+	SetPolyCondition("Poly_r1", 12, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
+	
+	// PolyCondition for recoil ion in Analysis Step (Time difference condition is already appield)
+	x[0] = -12.657233; y[0] = -14.052013;
+	x[1] = -9.512579; y[1] = -8.598993;
+	x[2] = -6.996855; y[2] = -6.291946;
+	x[3] = -1.336478; y[3] = -7.130873;
+	x[4] = 0.235849; y[4] = -13.842282;
+	x[5] = -4.952830; y[5] = -20.973154;
+	x[6] = -10.455975; y[6] = -23.489933;
+	x[7] = -14.544025; y[7] = -18.456376;
+	x[8] = -12.814465; y[8] = -14.261745;
+	SetPolyCondition("c_ionXY",9,x,y); //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	// SET PARAMETER VALUES
 	
@@ -94,25 +117,25 @@ Bool_t macro_positron_He80()
 	Par_de->ADCscale[0]=1.3;
 	Par_de->ADCscale[1]=.9;
 	Par_de->ADCscale[2]=2.3;
-	Par_de->scalex=5000;
-	Par_de->scaley=5000;
-	Par_de->xo=53;
-	Par_de->yo=50;
-	Par_de->phi=-145;
+	Par_de->scalex=1.09;
+	Par_de->scaley=1.57;
+	Par_de->xo=155;
+	Par_de->yo=166;
+	Par_de->phi=0;
 	Par_de->to=0;
-	Par_de->SIZE_MM=40;
-	Par_de->SIZE_PIXEL=1000;
+	Par_de->SIZE_MM=80;
+	Par_de->SIZE_PIXEL=0.151;
 	Par_de->useCR=0;   //use cross-talk 
 	Par_de->mw=0;
 	Par_de->ms=0;
 	Par_de->ws=0;
-	}
-
+	}       
+            
 	// parameter for positron on Hexanode-detector
 	TRemiHexAnodeParameter* Par_dp = GetParameter<TRemiHexAnodeParameter>
 ("Par p hexanode", "TRemiHexAnodeParameter");
 	if (Par_dp)
-	{
+	{          
 	Par_dp->scaleU=1;
 	Par_dp->scaleV=0.97;
 	Par_dp->scaleW=0.95;
@@ -131,19 +154,19 @@ Bool_t macro_positron_He80()
 	Par_dp->SIZE_MM=80;
 	}
 	
-	// reconstruct parameter for positron
-	TRemiReconstructParameter* Par_rp = GetParameter<TRemiReconstructParameter> ("Par p reconstruct",
-"TRemiReconstructParameter");
-	if (Par_rp)
-	{
-	Par_rp->useTsumCheckHits = kFALSE;
-	Par_rp->TsumCheckLastHit = 1;
-	Par_rp->useRecoDelayline = kFALSE;
-	Par_rp->useRecoMCP = kFALSE;
-	Par_rp->TsumCenter1 = 0;
-	Par_rp->TsumCenter2 = 0;
-	Par_rp->TsumCenter3 = 0;
-	}
+// 	// reconstruct parameter for positron
+// 	TRemiReconstructParameter* Par_rp = GetParameter<TRemiReconstructParameter> ("Par p reconstruct",
+// "TRemiReconstructParameter");
+// 	if (Par_rp)
+// 	{
+// 	Par_rp->useTsumCheckHits = kFALSE;
+// 	Par_rp->TsumCheckLastHit = 1;
+// 	Par_rp->useRecoDelayline = kFALSE;
+// 	Par_rp->useRecoMCP = kFALSE;
+// 	Par_rp->TsumCenter1 = 0;
+// 	Par_rp->TsumCenter2 = 0;
+// 	Par_rp->TsumCenter3 = 0;
+// 	}
 	
 	// parameter for recoil ion on Hexanode-detector
 	TRemiHexAnodeParameter* Par_dr = GetParameter<TRemiHexAnodeParameter>
@@ -158,7 +181,13 @@ Bool_t macro_positron_He80()
 "TRemiReconstructParameter");
 	if (Par_rr)
 	{
-	Par_rr->UpdateFrom(Par_rp);
+	Par_rp->useTsumCheckHits = kTRUE;
+	Par_rp->TsumCheckLastHit = 10;
+	Par_rp->useRecoDelayline = kTRUE;
+	Par_rp->useRecoMCP = kTRUE;
+	Par_rp->TsumCenter1 = 0;
+	Par_rp->TsumCenter2 = 0;
+	Par_rp->TsumCenter3 = 0;
 	}
 	
 	// parameter for Newton iteration
@@ -185,8 +214,8 @@ Bool_t macro_positron_He80()
 	Par_r->yo=0;  
 	Par_r->to=15000; 
 	Par_r->U=20;
-	Par_r->ACCEL=.11;
-	Par_r->DRIFT=.22;
+	Par_r->ACCEL=.08;
+	Par_r->DRIFT=.16;
 	Par_r->MASS=4;
 	Par_r->MOL_MASS=2;
 	Par_r->CHARGE=1;
@@ -221,7 +250,7 @@ Bool_t macro_positron_He80()
 	Par_e->NewtonMaxI=20;
 	}
 	
-	// parameter for electron properties
+	// parameter for positron properties
 	TRemiPpositronParameter* Par_p = GetParameter<TRemiPpositronParameter> ("Par mompos",
 "TRemiPpositronParameter");
 	if (Par_p)

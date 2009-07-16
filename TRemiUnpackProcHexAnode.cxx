@@ -175,15 +175,15 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
 			hname = "RecoSwap_" + mUlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
-			fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, fParaReconst->TsumCheckLastHit, 3, folder);
+			fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, fParaReconst->TsumCheckLastHit, 0, fParaReconst->TsumCheckLastHit, folder);
 	
 			hname = "RecoSwap_" + mVlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
-			fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, fParaReconst->TsumCheckLastHit, 3, folder);
+			fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle,fParaReconst->TsumCheckLastHit, 0, fParaReconst->TsumCheckLastHit, folder);
 	
 			hname = "RecoSwap_" + mWlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
-			fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, fParaReconst->TsumCheckLastHit, folder);
+			fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, fParaReconst->TsumCheckLastHit, 0, fParaReconst->TsumCheckLastHit, folder);
 	
 			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
 			hname = "RecoDel_" + mUlabel + (i+1);
@@ -332,7 +332,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//----------------------//
 	// Initialise constants //
 	//----------------------//
-	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
+	
 }
 
 /**
@@ -355,6 +355,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	Bool_t flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
 	TRandom3 random(0);
+	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
 	
 	// Perform reconstruction on Raw-Data
 	if (mUseReconstruct)

@@ -242,7 +242,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
 		
 		hname = "XYe"; hname = hname + (j+1) + "_ctr";
-		htitle = "Electronm position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		htitle = "Electron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
 		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 		hname = "Rad_Tof_" + e_shortname + (j+1); 
