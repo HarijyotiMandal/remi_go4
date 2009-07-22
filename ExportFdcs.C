@@ -144,6 +144,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				out_gp << "reset" << endl;
 				out_gp << "set terminal postscript landscape enhanced color" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl << endl;;
+				out_gp << "scaledata=1.0" << endl;
 	
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
@@ -171,15 +172,14 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
-				out_gp << "set title \"" << histtitles[hi] << " plane FDCS. scattering angle " << anglestring << "{/Symbol \\260}, second electron energy " << energystring << " eV\"" << endl << endl;;
+				out_gp << "set title \"" << histtitles[hi] << " plane, {/Symbol q}_{e1} = " << anglestring << "{/Symbol \\260}, E_{e2} = " << energystring << " eV\"" << endl;
 				
 				search = histnames[hi] +  an + en;
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
 				{
-					out_gp << "scaledata=1.0" << endl;
-					out_gp << "plot \"" << AsciiFilename << "\" " << using_value << " title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
-					out_gp << "\"" << AsciiFilename << "\" " << using_error << " notitle with yerrorbars ls " << linestyle;
+// 					out_gp << "plot \"" << AsciiFilename << "\" " << using_value << " title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
+					out_gp << "plot \"" << AsciiFilename << "\" " << using_error << " title \"" << title << "\" with errorlines ls " << linestyle << endl;
 					i++;
 				}
 				

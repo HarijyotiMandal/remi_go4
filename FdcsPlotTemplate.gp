@@ -4,7 +4,7 @@
 set style line 0001 lt 1 lc rgb "grey90" lw 0.5
 set grid ls 0001
 set xlabel "Emission angle of second electron [{/Symbol \\260}]"
-set ylabel "Arb. units"
+set ylabel "FDCS [arb. units]"
 set xrange [0:360]
 set xtics 60
 set mxtics 6
