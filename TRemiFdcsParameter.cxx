@@ -51,6 +51,7 @@ void TRemiFdcsParameter::Init()
 	OutOfPlane = 10.;
 	AlignedAxisTol = 10.;
 	OrientedAxisTol = 10.;
+	SmallTransMomentum = .5;
 }
 
 //***********************************************************
@@ -80,6 +81,7 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	cout << " OutOfPlane=" << OutOfPlane << endl;
 	cout << " AlignedAxisTol=" << AlignedAxisTol << endl;
 	cout << " OrientedAxisTol=" << OrientedAxisTol << endl;
+	cout << " SmallTransMomentum=" << SmallTransMomentum << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -107,6 +109,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		OutOfPlane = from->OutOfPlane;
 		AlignedAxisTol = from->AlignedAxisTol;
 		OrientedAxisTol = from->OrientedAxisTol;
+		SmallTransMomentum = from->SmallTransMomentum;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;

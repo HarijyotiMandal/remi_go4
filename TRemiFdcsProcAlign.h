@@ -47,6 +47,9 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		
 		TH1F *fPhiM; ///< Azimuthal angle of molecular axis
 		TH1F *fMomM;	///< Absolute momentum of fragment ion
+		TH1F	*fMomXCut;	///< Cut of momentum distribution along x-axis
+		TH1F	*fMomYCut;	///< Cut of momentum distribution along y-axis
+		TH1F	*fMomZCut;	///< Cut of momentum distribution along z-axis
 		TH2F *fEnI_EnE2;	///< Ion energy vs. emitted electron energy
 		
 		std::vector<TH1F*>	fMomM_e2;	///< Absolute ion momentum in dependence of second electron energy

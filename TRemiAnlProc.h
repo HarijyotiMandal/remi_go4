@@ -57,6 +57,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fPy_sum;	///< Histogram for y-momentum sum
 		TH2I*	fPxr_Pxesum;	///< Histogram for ion calibration x-direction
 		TH2I*	fPyr_Pyesum;	///< Histogram for ion calibration y-direction
+		TH2I*	fPzr_Pzesum;	///< Histogram for ion calibration z-direction
 		TH1I*	fE_sum;	///< Histogram showing energy sum
 		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
 		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
@@ -79,6 +80,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TRemiPxyz*	mMomSum; ///< Total momentum sum
 		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
+		TRemiPxyz*	mMomProj;	///< Momentum of projectile
 		
 		// Input objects
 		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions

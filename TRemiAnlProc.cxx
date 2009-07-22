@@ -159,6 +159,12 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hytitle = "Py_" + ion_short + " [a.u.]";
 	fPyr_Pyesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
 	
+	hname = "Pz_" + ion_short + "_" + electron_short + "sum";
+	htitle = "Z-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
+	hxtitle = "Sum(Pz_" + electron_short + ") [a.u.]";
+	hytitle = "Pz_" + ion_short + " [a.u.]";
+	fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
+	
 	// Energy spectra
 	folder = basefolder + "/energy";
 	
@@ -272,6 +278,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	mMomSum = new TRemiPxyz (kTRUE);
 	mMomSumElec = new TRemiPxyz (kTRUE);
+	mMomProj = new TRemiPxyz(0, 0, fParaAnl->P_Proj, kTRUE);
 	
 	fMomElec = new TRemiAnlProcMomentum (AnlConf, "electrons");
 	fMomIon = new TRemiAnlProcMomentum (AnlConf, "ions");
@@ -367,7 +374,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomElec[1]->Z() < fParaAnl->P_Proj) && fcon_ene[0]->Test(mMomElec[0]->Energy()) )
 		{
-			*mMomSumElec = *mMomElec[0] + *mMomElec[1]; // Sum of electron momenta
+			*mMomSumElec = *mMomElec[0] + *mMomElec[1] - *mMomProj; // Sum of electron momenta
 			*mMomSum = *mMomSumElec + *mMomIon[0]; // Sum of all momenta
 			
 			// Fill Momentum sum spectra
@@ -379,9 +386,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPz_sum->Fill(mMomSum->Z());
 			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0]->X());	
 			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0]->Y());	
+			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0]->Z());	
 			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
 			fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
+			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
 		
 			
 			// Fill energy sum related histograms 

@@ -52,6 +52,7 @@ class TRemiFdcsParameter : public TGo4Parameter
 		Float_t	OutOfPlane;	///< [deg] Maximum out-of-plane angle for second electron
 		Float_t	AlignedAxisTol;	///< [deg] Maximum off-axis angle for the aligned molecule
 		Float_t	OrientedAxisTol;	///< [deg] Maximum off-axis angle for the oriented molecule
+		Float_t SmallTransMomentum;	///< [a.u.] Boundary for "small" transverse momentum
 		
 	ClassDef(TRemiFdcsParameter,1);
 };

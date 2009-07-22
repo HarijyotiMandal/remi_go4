@@ -528,6 +528,9 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 // 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, momentum, folder);
 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
 	
+	fMomXCut = MakeH1<TH1F> ("O_IonMomX", "Fragment ion momentum cut along x-axis", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
+	fMomYCut = MakeH1<TH1F> ("O_IonMomY", "Fragment ion momentum cut along y-axis", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
+	fMomZCut = MakeH1<TH1F> ("O_IonMomZ", "Fragment ion momentum cut along z-axis", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
 	
 	fPhiM = MakeH1<TH1F> ("O_PhiM", "Azimuthal angle of mol. axis", hist_phiM_bins, hist_phiM_min, hist_phiM_max, folder);
 	fEnI_EnE2 = MakeH2<TH2F> ("O_EnI_EnE2", "Ion energy vs. emitted electron energy", hist_en2_bins, hist_en2_min, hist_en2_max, hist_enI_bins, hist_enI_min, hist_enI_max, folder, "Energy E2 [eV]", "Energy ion [eV]");
@@ -585,6 +588,12 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 	Double_t ion_mom = Mol->Length();
 	fMomM->Fill(ion_mom, scale_current);
 	fEnI_EnE2->Fill(Pe2->Energy(), Mol->Energy(static_cast<Double_t>(mIonMass)), scale_current);
+	if ((TMath::Sqrt(Mol->Y()*Mol->Y()+Mol->Z()*Mol->Z())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+		fMomXCut->Fill(TMath::Abs(Mol->X()), scale_current);
+	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Z()*Mol->Z())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+		fMomYCut->Fill(TMath::Abs(Mol->Y()), scale_current);
+	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Y()*Mol->Y())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+		fMomZCut->Fill(TMath::Abs(Mol->Z()), scale_current);
 	
 	// fill ion momentum spectra as function of second electron energy
 	for (k=0; k<mNumEn2; k++)
