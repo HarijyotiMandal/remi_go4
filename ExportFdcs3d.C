@@ -169,6 +169,8 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcs3dExportAscii((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) )
 				{
 					out_gp << "splot \"" << AsciiFilename << "\" " << using_value << " notitle with pm3d" << endl;
+					out_gp << "# create pdf" << endl;
+					out_gp << "!ps2pdf " << psfilename << endl;
 					i++;
 				}
 				

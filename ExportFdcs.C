@@ -178,8 +178,10 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
 				{
-// 					out_gp << "plot \"" << AsciiFilename << "\" " << using_value << " title \"" << title << "\" with lines ls " << linestyle << " , \\"<< endl;
+					out_gp << "scaledata=1.0" << endl;
 					out_gp << "plot \"" << AsciiFilename << "\" " << using_error << " title \"" << title << "\" with errorlines ls " << linestyle << endl;
+					out_gp << "# create pdf" << endl;
+					out_gp << "!ps2pdf " << psfilename << endl;
 					i++;
 				}
 				
