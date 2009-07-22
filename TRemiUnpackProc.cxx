@@ -106,7 +106,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Double_t r_hist_tac_min, r_hist_tac_max; Int_t r_hist_tac_bins;
 	if (mUseTac) 
 	{
-		mAdcChanTac = UnpackConf->read ("unp_ions_adc_tac", 1);
+		mAdcChanTac = UnpackConf->read ("unp_ions_adc_tac", 3);
 		
 		r_hist_tac_min = UnpackConf->read("unp_ions_hist_tac_min", 0.);
 		r_hist_tac_max = UnpackConf->read("unp_ions_hist_tac_max", 10000.);
