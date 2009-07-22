@@ -65,7 +65,7 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 	con=conar->At(index);
 	if (!con)
 	{
-		cout << __FILE__ << ": No element " << i << " in condition " << name << endl;
+		cout << __FILE__ << ": No element " << index << " in condition " << name << endl;
 		return;
 	}
 	if(strcmp(con->ClassName(),"TGo4WinCond"))
