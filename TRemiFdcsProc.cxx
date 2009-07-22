@@ -256,20 +256,19 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
 	
 	fEn_e = std::vector<TH1F*> (mNumElec);
-	fEn_e[0] = MakeH1<TH1F> ("Ene_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
-	
-// 	Double_t energies[hist_en2_bins+1];
-// 	for (i=1; i<=hist_en2_bins; i++)
-// 	{
-// 		energies[i] = hist_en2_min + TMath::Power(TMath::Power(hist_en2_min, 3./2.) + static_cast<Double_t>(i)/static_cast<Double_t>(hist_en2_bins) * (TMath::Power(hist_en2_max, 3./2.) - TMath::Power(hist_en2_min, 3./2.)), 2./3.);
-// 	}
-// 	fEn_e[1] = MakeH1<TH1F> ("En_e2", "Energy second electron", hist_en2_bins, energies, folder);
-	fEn_e[1] = MakeH1<TH1F> ("Ene_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 
-	
+	fEn_e[0] = MakeH1<TH1F> ("Ene_e1", "Energy first electron", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	fEn_e[1] = MakeH1<TH1F> ("Ene_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 	fScatE2 = MakeH2<TH2F> ("Scat_Ene_e2", "Energy e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	fscale = MakeH1<TH1F> ("scale_app", "applied scale factors",8,-0.5,7.5,folder,"scale factor No.");
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
+	
+	// special histograms
+	folder = basefolder + "/special";
+	fPerpEn_e = std::vector<TH1F*> (mNumElec);
+	fPerpEn_e[0] = MakeH1<TH1F> ("PerpEn_e1", "Energy first electron - 90 degrees", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	fPerpEn_e[1] = MakeH1<TH1F> ("PerpEn_e2", "Energy second electron - 90 degrees", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+	
 	
 	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
 	
@@ -449,7 +448,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			}
 				
 			// include correction of radially dependent electron detection efficieny into the current scale factor. 
-				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
+// 				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
 				
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 
@@ -484,6 +483,10 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fScat->Fill(Pe[0]->Theta(), scale_current);
 					fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
 					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+					if( fabs( (Pe[1]->Theta())-90 ) < 2 ){ // /*Todo 90 degree 2nd electron energy distribution
+						fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
+						fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+					}
 					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 					fPsi_all->Fill(psi, scale_current);
