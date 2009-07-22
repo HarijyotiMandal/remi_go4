@@ -564,7 +564,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	Double_t enE2_values[mNumEn2];
 	for (i=0; i<=mNumEn2; i++)
 		enE2_values[i] = 0;
-	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "En_e2", basefolder);
+	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "Ene_e2", basefolder);
 	
 	fcon_mom = MakeWinCond("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", basefolder);
 

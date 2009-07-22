@@ -280,7 +280,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Double_t en2values[mNumEnE2+1]; 
 	for (i=0; i<=mNumEnE2; i++)
 		en2values[i]=0;
-	fconar_en_e2 = MakeIncWinCondArray("c_en_e2", mNumEnE2, en2values, "En_e2", "Fdcs");
+	fconar_en_e2 = MakeIncWinCondArray("c_en_e2", mNumEnE2, en2values, "Ene_e2", "Fdcs");
 	
 	// Condition array for scattering agle
 	Double_t scatvalues[mNumScat+1]; 
