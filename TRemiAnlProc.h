@@ -89,15 +89,20 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I             *fE_sum_cpsum;
 		TH2I             *fEn_pz;
 		TH2I             *fE_e;
-		TH2I             *fXy_r;
+		TH2I             *fXy_r; ///< Ion position picture
 		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
+		TH2I             *fXy_conTdiff_r; ///< Ion position picture with time difference conditions
 		TH1I             *fNewtonMomEi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonMomRi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonMomPi; ///< Number of Newton iterations per event for momentum calculation
 		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
 		TH1F		 *fNewtonTo;
-		TH1F		 *fTdiffpe;
-		TH1F		 *fTdiffpr;
+		TH1F		 *fTdiffpe; ///< Time difference spectra positron-electron
+		TH1F		 *fTdiffpr; ///< Time difference spectra positron-recoil ion
+		TH1F		 *fTdiffre; ///< Time difference spectra recoil ion-electron	
+		TH1F		 *fTdiffpe_conXyr;  ///< Time difference spectra positron-electron polyCon for position picutre of recoil ion applied
+		TH1F		 *fTdiffpr_conXyr;  ///< Time difference spectra positron-recoil ion polyCon for position picutre of recoil ion applied
+		TH1F		 *fTdiffre_conXyr;  ///< Time difference spectra recoil ion-electron polyCon for position picutre of recoil ion applied	
 		
 		// Picture
 		TGo4Picture		 *fnewton; ///< Picture for Newton Iteration calibration
@@ -117,7 +122,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
-		TGo4WinCond      *fcon_tdiff; ///< Condition on time difference
+		TGo4WinCond      *fcon_tdiffpr; ///< Condition on time difference (positron-ion)
+		TGo4WinCond      *fcon_tdiffre; ///< Condition on time difference (electron-ion)
 		TGo4PolyCond	 *fcon_ionXY; ///< Condition for recoil position in Analysis step (time difference condition already applied)
 	
 		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
@@ -134,14 +140,14 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		bool mUseDissociation;
 	
 		Double_t	EMASS, IMASS, ECHARGE, ICHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
-		Float_t	EP2EV; // physical constants and conversions
-		Float_t	n_twoam, n_twomqu, n_dm, n_arg, n_sqrtarg; // constants for Newton method
-		Double_t	ni_twoam, ni_twomqu, ni_dm, ni_arg, ni_sqrtarg; // constants for Newton method
-		Float_t	petrans_const; ///< constant for transversial electron momentum calculation
-		Float_t pptrans_const; ///< constant for transversial positron momentum calculation
-		Float_t	pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
-		Float_t	prtrans_const; ///< constant for transversial ion momentum calculation
-		Float_t	prlong_const; ///< constant for longitudinal ion momentum calculation
+		Float_t		EP2EV; // physical constants and conversions
+		Float_t		np_twoam, np_twomqu, np_dm, ne_twoam, ne_twomqu, ne_dm, n_arg, n_sqrtarg; // constants for Newton method
+		Double_t 	ni_twoam, ni_twomqu, ni_dm, ni_arg, ni_sqrtarg; // constants for Newton method
+		Float_t		petrans_const; ///< constant for transversial electron momentum calculation
+		Float_t 	pptrans_const; ///< constant for transversial positron momentum calculation
+		Float_t		pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
+		Float_t		prtrans_const; ///< constant for transversial ion momentum calculation
+		Float_t		prlong_const; ///< constant for longitudinal ion momentum calculation
 		
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse

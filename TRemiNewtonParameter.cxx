@@ -36,7 +36,7 @@ TRemiNewtonParameter::TRemiNewtonParameter(const char* name)
  */
 void TRemiNewtonParameter::Init ()
 {
-	NewtonTo=500;
+	NewtonTo=0;
 	NewtonPoSum=2.71;
 	NewtonDelta=1e-5;
 	NewtonItNum=20;

@@ -41,7 +41,8 @@ Bool_t macro_positron_He80()
 	
 	SetWindowCondition("c_Tof_r1", 3429.23,9462.83, kTRUE);
 
-	SetWindowCondition("c_tdiff", 14000.0,15000.0);
+	SetWindowCondition("c_tdiffpr", 14269.3 ,14476.9);
+	SetWindowCondition("c_tdiffre", 14125.6,14317.7);
 	SetWindowCondition("c_esum", 14000.0,15000.0);
 	SetWindowCondition("c_psum", 14000.0,15000.0);
 	
@@ -96,17 +97,32 @@ Bool_t macro_positron_He80()
 	
 	
 	// PolyCondition for recoil ion in Analysis Step (Time difference condition is already appield)
-	x[0] = -12.657233; y[0] = -14.052013;
-	x[1] = -9.512579; y[1] = -8.598993;
-	x[2] = -6.996855; y[2] = -6.291946;
-	x[3] = -1.336478; y[3] = -7.130873;
-	x[4] = 0.235849; y[4] = -13.842282;
-	x[5] = -4.952830; y[5] = -20.973154;
-	x[6] = -10.455975; y[6] = -23.489933;
-	x[7] = -14.544025; y[7] = -18.456376;
-	x[8] = -12.814465; y[8] = -14.261745;
-	SetPolyCondition("c_ionXY",9,x,y); //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+	x[0] = -12.962963; y[0] = -13.302365;
+	x[1] = -9.027778; y[1] = -8.234797;
+	x[2] = -5.092593; y[2] = -2.744932;
+	x[3] = -1.851852; y[3] = -3.378378;
+	x[4] = 2.546296; y[4] = -5.489865;
+	x[5] = -0.462963; y[5] = -12.668919;
+	x[6] = -5.324074; y[6] = -20.270270;
+	x[7] = -8.333333; y[7] = -24.282095;
+	x[8] = -12.268519; y[8] = -25.971284;
+	x[9] = -14.351852; y[9] = -21.537162;
+	x[10] = -14.814815; y[10] = -17.736487;
+	x[11] = -13.194444; y[11] = -13.513514;
+	SetPolyCondition("c_ionXY",12,x,y); 
 	
+	// Points only for lower half of detector
+// 	x[0] = 31.712963; y[0] = -19.003378;
+// 	x[1] = 0.694444; y[1] = -4.856419;
+// 	x[2] = -10.416667; y[2] = 1.900338;
+// 	x[3] = -31.712963; y[3] = 14.780406;
+// 	x[4] = -34.027778; y[4] = -1.478041;
+// 	x[5] = -23.611111; y[5] = -21.748311;
+// 	x[6] = -7.870370; y[6] = -33.150338;
+// 	x[7] = 14.583334; y[7] = -28.716217;
+// 	x[8] = 30.555556; y[8] = -18.581081;
+// 	SetPolyCondition("c_ionXY",9,x,y); //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+// 	
 	// SET PARAMETER VALUES
 	
 	// parameter for electrons on WAS-detector
@@ -195,7 +211,7 @@ Bool_t macro_positron_He80()
 "TRemiNewtonParameter");
 	if (Par_n)
 	{
-		Par_n->NewtonTo=301;
+		Par_n->NewtonTo=130;
 		Par_n->NewtonPoSum=2.41;
 		Par_n->NewtonDelta=1.1e-5;
 		Par_n->NewtonItNum=21;
@@ -247,7 +263,7 @@ Bool_t macro_positron_He80()
 	
 	Par_e->NewtonPo=1.2;
 	Par_e->NewtonEpsilon=1e-4;
-	Par_e->NewtonMaxI=20;
+	Par_e->NewtonMaxI=30;
 	}
 	
 	// parameter for positron properties
