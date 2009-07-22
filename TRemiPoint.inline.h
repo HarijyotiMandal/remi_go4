@@ -146,7 +146,21 @@ template<class Type, Int_t DIM>
 }
 
 /**
- * \brief Returns squared length of the point std::vector
+ * \brief Scalar product of two point vectors
+ */
+template<class Type, Int_t DIM>
+		Type TRemiPoint<Type, DIM>::operator ^  (const TRemiPoint<Type, DIM> &point2) const
+{
+	Type scalar=0;
+	Int_t i;
+	for (i=0; i<DIM; i++)
+		scalar += mData[i] * point2.mData[i];
+	return scalar;
+}
+
+
+/**
+ * \brief Returns squared length of the point vector
  */
 template<class Type, Int_t DIM>
 		Type TRemiPoint<Type, DIM>::Length2() const

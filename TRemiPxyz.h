@@ -9,7 +9,6 @@
  * 
  * All angles necessary for FDCS are calculated at initialisation of object
  * \todo implement Rotate-function for arbitrary rotation axis ?
- * \todo implement SetRhoPhiZ()
  * \todo implement SetPhiThetaR()
  */
 class TRemiPxyz : public TRemiPoint<Double_t, 3>
@@ -20,6 +19,7 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
 		
 		TRemiPxyz& operator= (const TRemiPoint<Double_t, 3> &xyz2);
+		TRemiPxyz operator % (const TRemiPxyz &point2) const;
 				
 		Double_t X () const;
 		Double_t Y () const; 
@@ -37,6 +37,8 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		void RotateY (Double_t angle);
 		void RotateZ (Double_t angle);
 		
+		Double_t Angle (const TRemiPoint<Double_t, 3> &point2) const;
+		
 		Double_t Phi () const;
 		Double_t PhiSym () const;
 		Double_t Theta () const;
@@ -52,7 +54,7 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		Double_t mPhi; ///< Azimuthal angle phi
 		Double_t mTheta; ///< Polar angle theta
 		Double_t mRho; ///< radius in the xy-plane
-		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
+//		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 };
 
 #endif

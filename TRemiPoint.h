@@ -6,10 +6,8 @@
 /** 
  * \brief Universal point std::vector class
  * 
- * In most parts re-implemented the Point std::vector class of Gaspard Petit
+ * In most parts re-implemented the Point vector class of Gaspard Petit
  * See http://www-etud.iro.umontreal.ca/~petitg/cpp/point.html
- * 
- * \todo Implement the scalar product between two std::vectors
  */
 
 template <class Type, Int_t DIM>
@@ -27,10 +25,11 @@ class TRemiPoint
 		TRemiPoint operator + (const TRemiPoint &point2) const;
 		TRemiPoint operator - (const TRemiPoint &point2) const;
 		
-		TRemiPoint& operator *= (const Type &scalar);
 		TRemiPoint& operator /= (const Type &scalar);
 		TRemiPoint operator * (const Type &scalar) const;
 		TRemiPoint operator / (const Type &scalar) const;
+		
+		Type operator ^ (const TRemiPoint &point2) const;
 		
 		Type Length2 () const;
 		Type Length () const;
