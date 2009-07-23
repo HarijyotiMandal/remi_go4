@@ -48,6 +48,9 @@ class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclus
 
 /**
  * \brief Main class running the Analysis step
+ * 
+ * \todo Remove dependence from UserFunction, replace AzimuthalAngle() and RotateXY() by the methods provided by TRemiXY and TRemiPxyz
+ * \todo move particle number declaration from preprocessor statements to config file, as done in Hexion branch.
  */
 class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
 {
