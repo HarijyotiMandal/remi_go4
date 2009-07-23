@@ -182,7 +182,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 					out_gp << "scaledata=1.0" << endl;
 					out_gp << "plot \"" << AsciiFilename << "\" " << using_error << " title \"" << title << "\" with errorlines ls " << linestyle << endl;
 					out_gp << "# create pdf" << endl;
-					// /* Todo  This is only a temporary workaround - needs better implementation!
+					// /* Todo  This is only a temporary workaround - needs better implementation for filename variable
 					out_gp << "!ps2pdf " << psfilename << " " << pdffilename << endl;
 					i++;
 				}
