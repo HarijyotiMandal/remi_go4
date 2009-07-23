@@ -34,6 +34,7 @@
 #pragma link C++ class TRemiUnpackProcReconstruct+;
 #pragma link C++ class TRemiUnpackFact+;
 #pragma link C++ class TRemiAnlEvent+;
+#pragma link C++ class TRemiAnlParameter+;
 #pragma link C++ class TRemiAnlProc+;
 #pragma link C++ class TRemiAnlProcDiss+;
 #pragma link C++ class TRemiAnlProcMomentum+;

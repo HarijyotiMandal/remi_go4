@@ -25,10 +25,12 @@
 #include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
+#include "TRemiAnlParameter.h"
 #include "TRemiPelectronParameter.h"
 #include "TRemiPpositronParameter.h"
 #include "TRemiPionParameter.h"
 #include "TRemiNewtonParameter.h"
+#include "TRemiAnlProcMomentum.h
 
 // Global definitions for the analysis
 
@@ -63,56 +65,53 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		void AnlProcessor(TRemiAnlEvent* target);
 	
 	private:
-		
-		TH1I             *fSum1;
-		TH1I             *fSum2;
-		TH1I             *fSum3;
-		TH1I             *fCaliSum1;
-		TH1I             *fPz_e[3];
-		TH2I             *fPzr_e[3];
-		TH2I             *fPxy_e[3];
-		TH1I             *fPz_p[3];
-		TH2I             *fPzr_p[3];
-		TH2I             *fPxy_p[3];
-		TH1I             *fPz_r;
-		TH2I             *fPxy_r;
-		TH2I             *fQ_value;
-		TH2I             *fPz_sum;
-		TH1I             *fPzsum;
-		TH2I             *fPx_Pxsum;
-		TH1I             *fPx_sum;
-		TH2I             *fPy_Pysum;
-		TH1I             *fPy_sum;
-		TH2I             *fPxr_esum;
-		TH2I             *fPyr_esum;
-		TH2I             *fPhi_ToF;
-		TH2I             *fPhie_phir;
-		TH2I             *fRad_alpha;
-		TH1I             *fE_sum;
-		TH1I             *fE_sum_cpsum;
-		TH2I             *fEn_pz;
-		TH2I             *fE_e;
-		TH2I             *fXy_r; ///< Ion position picture
-		TH2I             *fXYr_input; ///< Display ion position picture as it comes from Unpack step
-		TH2I             *fXy_conTdiff_r; ///< Ion position picture with time difference conditions
-		TH1I             *fNewtonMomEi; ///< Number of Newton iterations per event for momentum calculation
-		TH1I             *fNewtonMomRi; ///< Number of Newton iterations per event for momentum calculation
-		TH1I             *fNewtonMomPi; ///< Number of Newton iterations per event for momentum calculation
-		TH1I             *fNewtonTofI; ///< Number of Newton iterations per event for Tof iteration
-		TH1F		 *fNewtonTo;
-		TH1F		 *fTdiffpe; ///< Time difference spectra positron-electron
-		TH1F		 *fTdiffpr; ///< Time difference spectra positron-recoil ion
-		TH1F		 *fTdiffre; ///< Time difference spectra recoil ion-electron	
-		TH1F		 *fTdiffpe_conXyr;  ///< Time difference spectra positron-electron polyCon for position picutre of recoil ion applied
-		TH1F		 *fTdiffpr_conXyr;  ///< Time difference spectra positron-recoil ion polyCon for position picutre of recoil ion applied
-		TH1F		 *fTdiffre_conXyr;  ///< Time difference spectra recoil ion-electron polyCon for position picutre of recoil ion applied	
-		
-		// Picture
-		TGo4Picture		 *fnewton; ///< Picture for Newton Iteration calibration
-		
+		// Histograms used in previous version
+		TH2I*    	fQ_value;	///< Histogram showing Q-Value 
+		TH2I*          	fPhi_ToF;	///< Histogram showing azimuthal angle of positron vs ToF
+		TH2I*           fPhie_phir;	///< Histogram showing Mutual angle recoil ion - positron
+		TH2I*         	fXy_r;	 	///< Histogram showing ion position picture		
+		// Momentum sum histograms
+		TH2I*		fPz_Pzsum;	///< Histogram for longitudinal momentum recoil ion vs. momentum sum
+		TH1I*   	fPz_sum;   	///< Histogram for longitudinal momentum sum
+		TH2I* 		fPx_Pxsum;      ///< Histogram for x-momentum ion vs. sum
+		TH1I*           fPx_sum;        ///< Histogram for x-momentum sum
+		TH2I*           fPy_Pysum;      ///< Histogram for y-momentum ion vs. sum
+		TH1I*           fPy_sum;        ///< Histogram for y-momentum sum
+		TH2I*           fPxr_Pxepsum;   ///< Histogram for ion calibration x-direction
+		TH2I*           fPyr_Pyepsum;   ///< Histogram for ion calibration y-direction
+		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
+		// Energy spectra
+		TH1I*		fE_sum;         ///< Histogram showing energy sum
+		TH2I*		fEn_pz;         ///< Histogram for calibration of electron & positron longitudinal momentum
+		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron x momentum
+		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron y momentum
+		TH2I*           fE_PosElec;     ///< Histogram showing energy of positron vs. energy of electron
+		TH1I*		fE_sum_cpsum;	///< Histogram showing energy sum with longitudinal momentum sum condition fulfilled.	
+		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		std::vector<TH1I*>	fEnp;	///< Showing each positron's energy
+		// Check histograms
+		TH1I*		fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
+		TH2I*		fXYr_input;	///< Display ion position picture as it comes from Unpack step
+		TH2I*		fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
+		std::vector<TH1I*>	fRad_e2;///< Showing radius of electrons to check detection efficiency
+		std::vector<TH1I*>	fRad_p2;///< Showing radius of positrons to check detection efficiency		
 		// Histograms after energy sum condition
-		TH2I			*fPxy_con_es; ///< Ion transversal momentum with energy sum condition
-		TH1I			*fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
+		TH2I*		fPxy_con_es; 	///< Ion transversal momentum with energy sum condition
+		TH1I*		fPz_con_es; 	///< Ion longitudinal momentum with energy sum condition
+		// Histograms of T0 received from Newton's method
+		TH1I*            fNewtonTofI; 	///< Histogram showing number of Newton iterations per event for Tof iteration
+		TH1F*		 fNewtonTo;	///< Histogram showing T0 spectrum received from Newton's method
+		// Time Difference spectra
+		TH1F*		 fTdiffpe; 	///< Histogram shwoing time difference spectra positron-electron
+		TH1F*		 fTdiffpr; 	///< Histogram showing time difference spectra positron-recoil ion
+		TH1F*		 fTdiffre; 	///< Histogram showing time difference spectra recoil ion-electron
+		//Time Difference spectra with Condtions
+		TH1F*		 fTdiffpe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
+		TH1F*		 fTdiffpr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
+		TH1F*		 fTdiffre_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
+		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions		
+		// Picture
+		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
 		
 		// Momentum objects
 		std::vector<TRemiPxyz*>	Pr; ///< Momenta of the ions
@@ -123,23 +122,21 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
+		//Conditions
 		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
 		TGo4WinCond      *fcon_tdiffpr; ///< Condition on time difference (positron-ion)
 		TGo4WinCond      *fcon_tdiffre; ///< Condition on time difference (electron-ion)
 		TGo4PolyCond	 *fcon_ionXY; ///< Condition for recoil position in Analysis step (time difference condition already applied)
-	
-		TRemiPelectronParameter *fParamome; ///< Parameter object for electron momentum calculation
-		TRemiPpositronParameter *fParamomp; ///< Parameter object for positron momentum calculation 
-		TRemiPionParameter *fParamomr; ///< Parameter object for ion momentum calculation
-		TRemiNewtonParameter *fParanewt; ///< Parameter object for time origin with NI
+		
+		TRemiAnlParameter*      fParaAnl;       
+                TRemiMomentumParameter* fParaMomElec;  ///< Parameter object for electron momentum calculation
+                TRemiMomentumParameter* fParaMomIon;   ///< Parameter object for ion momentum calculation
+                TRemiMomentumParameter* fParaMomPosi;  ///< Parameter object for positron momentum calculation
+		TRemiNewtonParameter *fParanewt;       ///< Parameter object for time origin with Newton's method
+		
 		UserFunction *fFunction;
-		
-		Double_t	mHistPionMax; ///< [a.u.] Maximum momentum value for recoil ion spectra (all directions)
-		Double_t	PEZ_MIN; ///< [a.u.] Minimum momentum value for electron spectra Z direction
-		Double_t	PEZ_MAX; ///< [a.u.] Maximum momentum value for electron spectra Z direction
-		Double_t	PET_MAX; ///< [a.u.] Maximum momentum value for electron spectra transversal directions
-		
+	
 		bool mUseDissociation;
 	
 		Double_t	EMASS, IMASS, ECHARGE, ICHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
@@ -155,6 +152,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
 		Int_t	mNumPos; ///< No. of positrons to analyse
+		
+		Double_t mHistPsumMax;  ///< maximum value to plot transverse momentum sum
 
 	ClassDef(TRemiAnlProc,1);
 };
