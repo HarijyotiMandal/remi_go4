@@ -40,15 +40,17 @@ class TRemiAnlEvent : public TRemiEventElement
 		Float_t fiPye[3];
 		Float_t fiPze[3];
 		Float_t fiEne[3];
+		Float_t fiRe[10]; ///< electron radius. Can be used to apply radius-dependent corrections in the FDCS step	
 		Bool_t fiFlagp[3];
 		Float_t fiPxp[3];
 		Float_t fiPyp[3];
 		Float_t fiPzp[3];
 		Float_t fiEnp[3];
-		Bool_t fiFlagr;
-		Float_t fiPxr;
-		Float_t fiPyr;
-		Float_t fiPzr;
+		Float_t fiRp[10]; ///< positron radius. Can be used to apply radius-dependent corrections in the FDCS step
+		Bool_t fiFlagr[10];
+		Float_t fiPxr[10];
+		Float_t fiPyr[10];
+		Float_t fiPzr[10];
 	
 	private:
 		// this object is streamed. Therefore pointers must be excluded!

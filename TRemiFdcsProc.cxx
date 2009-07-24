@@ -258,6 +258,12 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		//-----------------//
 		// Get input event //
 		//-----------------//
+	
+		
+		// ion
+		Pr->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
+		Pr->SetEnabled(fInput->fiFlagr[0]);
+		
 		
 		// electrons
 		for(i=0; i<mNumElec; i++)
@@ -265,10 +271,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
 		}
-		
-		// ion
-		Pr->SetXYZ(fInput->fiPxr, fInput->fiPyr, fInput->fiPzr);
-		Pr->SetEnabled(fInput->fiFlagr);
+
 		
 		
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//

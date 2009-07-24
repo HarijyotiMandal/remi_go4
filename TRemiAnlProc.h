@@ -20,31 +20,15 @@
 
 #include "TGo4EventProcessor.h"
 
+#include "TRemiXY.h"
 #include "TRemiPxyz.h"
 #include "TRemiAnlProcDiss.h"
 #include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiAnlParameter.h"
-#include "TRemiPelectronParameter.h"
-#include "TRemiPpositronParameter.h"
-#include "TRemiPionParameter.h"
 #include "TRemiNewtonParameter.h"
-#include "TRemiAnlProcMomentum.h
-
-// Global definitions for the analysis
-
-// use this to activate delayline hex-anode as iondetector. If HEX_ION_DETECTOR is not defined, the wedge-and-strip will be used instead
-#define HEX_ION_DETECTOR
-
-// number of electrons detected
-#define NUM_ELEC 1
-
-// number of ions detected
-#define NUM_ION 1
-
-// number of positrons detected
-#define NUM_POS 1
+#include "TRemiAnlProcMomentum.h"
 
 class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
 
@@ -52,7 +36,6 @@ class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclus
  * \brief Main class running the Analysis step
  * 
  * \todo Remove dependence from UserFunction, replace AzimuthalAngle() and RotateXY() by the methods provided by TRemiXY and TRemiPxyz
- * \todo move particle number declaration from preprocessor statements to config file, as done in Hexion branch.
  */
 class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
 {
@@ -65,6 +48,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		void AnlProcessor(TRemiAnlEvent* target);
 	
 	private:
+		Int_t 	mNumElec; 		///< No. of electrons to analyse
+		Int_t	mNumIon; 		///< No. of ions to analyse
+		Int_t	mNumPos; 		///< No. of positrons to analyse
 		// Histograms used in previous version
 		TH2I*    	fQ_value;	///< Histogram showing Q-Value 
 		TH2I*          	fPhi_ToF;	///< Histogram showing azimuthal angle of positron vs ToF
@@ -84,7 +70,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH2I*		fEn_pz;         ///< Histogram for calibration of electron & positron longitudinal momentum
 		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron x momentum
-		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron y momentum
+		TH2I* 		fEn_py;        	///< Histogram showing energy sum vs. electron & positron y momentum
 		TH2I*           fE_PosElec;     ///< Histogram showing energy of positron vs. energy of electron
 		TH1I*		fE_sum_cpsum;	///< Histogram showing energy sum with longitudinal momentum sum condition fulfilled.	
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
@@ -112,49 +98,52 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions		
 		// Picture
 		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
+		// Member objects (momentum, position, TOF) of ions
+		std::vector<TRemiPxyz*>	mMomIon; 	///< Momenta of the ions
+		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
+		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
+		// Member objects (momentum, position, TOF) of electrons
+		std::vector<TRemiPxyz*>	mMomElec;	///< Momenta of electrons
+		std::vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
+		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
+		// Member objects (momentum, position, TOF) of positrons
+		std::vector<TRemiPxyz*>	mMomPos;	///< Momenta of positrons
+		std::vector<TRemiXY*>	mPosPos;	///< Positions of the positrons
+		std::vector<Double_t>	mTofPos;	///< Times-of-flight of the positrons
 		
-		// Momentum objects
-		std::vector<TRemiPxyz*>	Pr; ///< Momenta of the ions
-		std::vector<TRemiPxyz*>	Pe; ///< Momenta of electrons
-		std::vector<TRemiPxyz*>	Pp; ///< Momenta of positrons
-	  
-		TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiPxyz*	mMomSum; 		///< Total momentum sum
+		/** \todo check for Electron momentum sum -> e+p now */
+		TRemiPxyz*	mMomSumElecPos;		///< Electron momentum s
+		TRemiPxyz*	mMomProj;		///< Momentum of projectile
+		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
+		TRemiAnlProcMomentum*	fMomPos;		///< Object handling positron momentum calculation
+		TRemiAnlProcMomentum*	fMomIon;	///< Object handling ion momentum calculation	
+	  	
+	  	TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
-		//Conditions
-		TGo4WinCond      *fcon_psum; ///< Condition on Z momentum sum
-		TGo4WinCond      *fcon_esum; ///< Condition on energy sum
-		TGo4WinCond      *fcon_tdiffpr; ///< Condition on time difference (positron-ion)
-		TGo4WinCond      *fcon_tdiffre; ///< Condition on time difference (electron-ion)
-		TGo4PolyCond	 *fcon_ionXY; ///< Condition for recoil position in Analysis step (time difference condition already applied)
-		
-		TRemiAnlParameter*      fParaAnl;       
-                TRemiMomentumParameter* fParaMomElec;  ///< Parameter object for electron momentum calculation
-                TRemiMomentumParameter* fParaMomIon;   ///< Parameter object for ion momentum calculation
-                TRemiMomentumParameter* fParaMomPosi;  ///< Parameter object for positron momentum calculation
-		TRemiNewtonParameter *fParanewt;       ///< Parameter object for time origin with Newton's method
+		// Conditions
+		TGo4WinCond      *fcon_psum; 		///< Condition on Z momentum sum
+		TGo4WinCond      *fcon_esum; 		///< Condition on energy sum
+		TGo4WinCond      *fcon_tdiffpr; 	///< Condition on time difference (positron-ion)
+		TGo4WinCond      *fcon_tdiffre; 	///< Condition on time difference (electron-ion)
+		TGo4PolyCond	 *fcon_ionXY; 		///< Condition for recoil position in Analysis step (time difference condition already applied)
+		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
+		std::vector<TGo4WinCond*>	fcon_enp;	///< Conditions on positron energies
+		// Parameter
+		TRemiAnlParameter*      fParaAnl;       ///< Global parameter for analysis step
+                TRemiMomentumParameter* fParaMomElec;  	///< Parameter object for electron momentum calculation
+                TRemiMomentumParameter* fParaMomIon;   	///< Parameter object for ion momentum calculation
+                TRemiMomentumParameter* fParaMomPos; 	///< Parameter object for positron momentum calculation
+		TRemiNewtonParameter *fParanewt;       	///< Parameter object for time origin with Newton's method
 		
 		UserFunction *fFunction;
 	
 		bool mUseDissociation;
-	
-		Double_t	EMASS, IMASS, ECHARGE, ICHARGE, AUP, NANO, MILLI, PI, TWOPI, RAD2DEG, AMU; // physical constants and conversions
-		Float_t		EP2EV; // physical constants and conversions
-		Float_t		np_twoam, np_twomqu, np_dm, ne_twoam, ne_twomqu, ne_dm, n_arg, n_sqrtarg; // constants for Newton method
-		Double_t 	ni_twoam, ni_twomqu, ni_dm, ni_arg, ni_sqrtarg; // constants for Newton method
-		Float_t		petrans_const; ///< constant for transversial electron momentum calculation
-		Float_t 	pptrans_const; ///< constant for transversial positron momentum calculation
-		Float_t		pelong_thelp, pelong_p; // constants for old longitudinal electron momentum calculation
-		Float_t		prtrans_const; ///< constant for transversial ion momentum calculation
-		Float_t		prlong_const; ///< constant for longitudinal ion momentum calculation
 		
-		Int_t 	mNumElec; ///< No. of electrons to analyse
-		Int_t	mNumIon; ///< No. of ions to analyse
-		Int_t	mNumPos; ///< No. of positrons to analyse
+		Double_t mHistPsumMax; ///< Maximum momentum value in transverse sum plots
 		
-		Double_t mHistPsumMax;  ///< maximum value to plot transverse momentum sum
-
 	ClassDef(TRemiAnlProc,1);
 };
 #endif //TRemiANLPROCESSOR_H

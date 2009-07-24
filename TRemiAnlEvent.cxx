@@ -86,6 +86,8 @@ void* destfield;
 	memset(destfield,0, sizeof(fiPze));
 	destfield = (void*) &fiEne[0];
 	memset(destfield,0, sizeof(fiEne));
+	destfield = (void*) &fiRe[0];
+	memset(destfield,0, sizeof(fiRe));
 	
 	destfield = (void*) &fiFlagp[0];
 	memset(destfield,0, sizeof(fiFlagp)); 
@@ -97,14 +99,15 @@ void* destfield;
 	memset(destfield,0, sizeof(fiPzp));
 	destfield = (void*) &fiEnp[0];
 	memset(destfield,0, sizeof(fiEnp));
+	destfield = (void*) &fiRp[0];
+	memset(destfield,0, sizeof(fiRp));
 	
-	destfield = (void*) &fiFlagr;
 	memset(destfield,0, sizeof(fiFlagr)); 
-	destfield = (void*) &fiPxr;
+	destfield = (void*) &fiPxr[0];
 	memset(destfield,0, sizeof(fiPxr));
-	destfield = (void*) &fiPyr;
+	destfield = (void*) &fiPyr[0];
 	memset(destfield,0, sizeof(fiPyr)); 
-	destfield = (void*) &fiPzr;
+	destfield = (void*) &fiPzr[0];
 	memset(destfield,0, sizeof(fiPzr)); 
 
 }
