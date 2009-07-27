@@ -51,6 +51,20 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t 	mNumElec; 		///< No. of electrons to analyse
 		Int_t	mNumIon; 		///< No. of ions to analyse
 		Int_t	mNumPos; 		///< No. of positrons to analyse
+		// Some usefull constants
+		Double_t 	pelong_thelp;	///< help constants for old longitudinal momentum calculation (electoron)
+		Double_t 	pplong_thelp;	///< help constants for old longitudinal momentum calculation (positron)
+		Double_t 	prlong_const;	///< help constants for old longitudinal momentum calculation (ion)
+		Double_t	n_twomqu_e;	///< help constant
+		Double_t	n_twomqu_p;	///< help constant
+		Double_t 	n_twomqu_r;	///< help constant
+		Double_t	EMASS ;		///< Electron rest mass
+		Double_t	ECHARGE ;	///< Elementary charge
+		Double_t	NANO ;		///< alias for 10^-9
+		Double_t	MILLI;		///< alias for 10^-3
+		Double_t	PI;		///< alias for pi
+		Double_t	AUP;		///< momentum conversion a.u. to SI
+		Double_t	AMU;
 		// Histograms used in previous version
 		TH2I*    	fQ_value;	///< Histogram showing Q-Value 
 		TH2I*          	fPhi_ToF;	///< Histogram showing azimuthal angle of positron vs ToF
@@ -88,13 +102,13 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*            fNewtonTofI; 	///< Histogram showing number of Newton iterations per event for Tof iteration
 		TH1F*		 fNewtonTo;	///< Histogram showing T0 spectrum received from Newton's method
 		// Time Difference spectra
-		TH1F*		 fTdiffpe; 	///< Histogram shwoing time difference spectra positron-electron
-		TH1F*		 fTdiffpr; 	///< Histogram showing time difference spectra positron-recoil ion
-		TH1F*		 fTdiffre; 	///< Histogram showing time difference spectra recoil ion-electron
+		TH1F*		 fTdiff_pe; 	///< Histogram shwoing time difference spectra positron-electron
+		TH1F*		 fTdiff_pr; 	///< Histogram showing time difference spectra positron-recoil ion
+		TH1F*		 fTdiff_er; 	///< Histogram showing time difference spectra recoil ion-electron
 		//Time Difference spectra with Condtions
-		TH1F*		 fTdiffpe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
-		TH1F*		 fTdiffpr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
-		TH1F*		 fTdiffre_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
+		TH1F*		 fTdiff_pe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
+		TH1F*		 fTdiff_pr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
+		TH1F*		 fTdiff_er_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
 		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions		
 		// Picture
 		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
@@ -112,7 +126,6 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<Double_t>	mTofPos;	///< Times-of-flight of the positrons
 		
 		TRemiPxyz*	mMomSum; 		///< Total momentum sum
-		/** \todo check for Electron momentum sum -> e+p now */
 		TRemiPxyz*	mMomSumElecPos;		///< Electron momentum s
 		TRemiPxyz*	mMomProj;		///< Momentum of projectile
 		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
@@ -127,7 +140,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond      *fcon_psum; 		///< Condition on Z momentum sum
 		TGo4WinCond      *fcon_esum; 		///< Condition on energy sum
 		TGo4WinCond      *fcon_tdiffpr; 	///< Condition on time difference (positron-ion)
-		TGo4WinCond      *fcon_tdiffre; 	///< Condition on time difference (electron-ion)
+		TGo4WinCond      *fcon_tdiffer; 	///< Condition on time difference (electron-ion)
 		TGo4PolyCond	 *fcon_ionXY; 		///< Condition for recoil position in Analysis step (time difference condition already applied)
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		std::vector<TGo4WinCond*>	fcon_enp;	///< Conditions on positron energies
@@ -136,7 +149,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
                 TRemiMomentumParameter* fParaMomElec;  	///< Parameter object for electron momentum calculation
                 TRemiMomentumParameter* fParaMomIon;   	///< Parameter object for ion momentum calculation
                 TRemiMomentumParameter* fParaMomPos; 	///< Parameter object for positron momentum calculation
-		TRemiNewtonParameter *fParanewt;       	///< Parameter object for time origin with Newton's method
+		TRemiNewtonParameter *fParaNewtIter;	///< Parameter object for time origin with Newton's method
 		
 		UserFunction *fFunction;
 	

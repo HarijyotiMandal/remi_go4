@@ -29,6 +29,7 @@
 #include "TRemiAnlEvent.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiNewtonParameter.h"
+#include "TRemiAnlProcMomentum.h"
 
 #include "UserFunction.h"
 
@@ -160,8 +161,28 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fParaMomPos = MakeParameter<TRemiMomentumParameter> (paraname, folder);     
 	
 	paraname = "Par newton";
-	fParanewt = MakeParameter<TRemiNewtonParameter> (paraname, folder);
-
+	fParaNewtIter = MakeParameter<TRemiNewtonParameter> (paraname, folder);
+	
+	
+	//----------------------------//
+	// Initialize other constants //
+	//----------------------------//
+	// Physical constants
+	EMASS = 9.10938215e-31;
+	ECHARGE = 1.602176487e-19;
+	NANO = 1e-9;
+	MILLI = 1e-3;
+	PI = 3.1415926536;
+	AUP = 1.99285179e-24; 
+	AMU = 1.660538782e-27;                                 
+	// Constants for old longitudinal momentum calculation
+	pelong_thelp = fParaMomElec->ACCEL * static_cast<Double_t>(sqrt(2* EMASS / (fParaMomElec->U * ECHARGE)) / NANO );
+	pplong_thelp = fParaMomPos->ACCEL * static_cast<Double_t>( sqrt(2* EMASS / (fParaMomPos->U * ECHARGE)) / NANO );
+	n_twomqu_e = 2 * fParaMomElec->U * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_p = 2 * fParaMomPos->U * (( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_r = 2 * fParaMomIon->U * static_cast<Double_t>(( fParaMomIon->MASS*AMU * fParaMomIon->CHARGE*ECHARGE / (AUP*AUP) )); /// \todo check if we use the correct units in Parameter Initialisation! for this formula it should be 4 !
+	prlong_const = static_cast<Double_t> (fParaMomIon->U * fParaMomIon->CHARGE / fParaMomIon->ACCEL * ECHARGE * NANO / AUP);//equates to derivation of dpr/dtof
+	
 	
 	//-------------------//
 	// Create histograms //
@@ -299,32 +320,32 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Time Difference spectra
 	folder = basefolder + "/Tdiff";	
 	
-	hname = "Tdiff" + positron_short + "+" + electron_short;
+	hname = "Tdiff_" + positron_short + electron_short;
 	htitle = "time diff between " + positron_long + " and " + electron_long;
-	fTdiffpe = MakeH1<TH1F> (hname, htitle, 4000,-2000,2000, folder);
+	fTdiff_pe = MakeH1<TH1F> (hname, htitle, 4000,-2000,2000, folder);
 	
-	hname = "Tdiff" + positron_short + "+" + ion_short;
+	hname = "Tdiff_" + positron_short + ion_short;
 	htitle = "time diff between " + positron_long + " and " + ion_long;
-	fTdiffpr = MakeH1<TH1F> (hname, htitle, 5000,0,25000, folder);
+	fTdiff_pr = MakeH1<TH1F> (hname, htitle, 5000,0,25000, folder);
 	
-	hname = "Tdiff" + ion_short + "+" + electron_short;
-	htitle = "time diff between " + ion_long + " and " + electron_long;
-	fTdiffre = MakeH1<TH1F> (hname, htitle, 5000,0,18000, folder);
+	hname = "Tdiff_" + electron_short + ion_short;
+	htitle = "time diff between " + electron_long + " and " + ion_long;
+	fTdiff_er = MakeH1<TH1F> (hname, htitle, 5000,0,18000, folder);
 	
 	// Time Difference spectra with Conditions
 	folder = basefolder + "/Tdiff/con";
 		
-	hname = "Tdiff" + positron_short + "+" + electron_short + "_conXyr";
+	hname = "Tdiff_" + positron_short + electron_short + "_conXyr";
 	htitle = "time diff between " + positron_long + " and " + electron_long + " with PolyCon ionXY";
-	fTdiffpe_conXyr = MakeH1<TH1F> (hname, htitle, 4000,-2000,2000, folder);
+	fTdiff_pe_conXyr = MakeH1<TH1F> (hname, htitle, 4000,-2000,2000, folder);
 	
-	hname = "Tdiff" + positron_short + "+" + ion_short + "_conXyr";
+	hname = "Tdiff_" + positron_short + ion_short + "_conXyr";
 	htitle = "time diff between " + positron_long + " and " + ion_long + " with PolyCon ionXY";
-	fTdiffpr_conXyr = MakeH1<TH1F> (hname, htitle, 5000,0,25000, folder);
+	fTdiff_pr_conXyr = MakeH1<TH1F> (hname, htitle, 5000,0,25000, folder);
 	
-	hname = "Tdiff" + electron_short + "+" + ion_short + "_conXyr";
+	hname = "Tdiff_" + electron_short + ion_short + "_conXyr";
 	htitle = "time diff between " + electron_long + " and " + ion_long + " with PolyCon ionXY";
-	fTdiffre_conXyr = MakeH1<TH1F> (hname, htitle, 5000,0,18000, folder);
+	fTdiff_er_conXyr = MakeH1<TH1F> (hname, htitle, 5000,0,18000, folder);
 	
 	hname = "Xy_conTdiff_" + ion_short;
 	htitle = "xr vs. yr with time difference condition ";
@@ -350,7 +371,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fcon_esum	= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");	
 	// Conditions for time differnce spectra
 	fcon_tdiffpr	= MakeWinCond("c_tdiffpr", "Condition Time Difference: positron hit - recoil ion hit", 0, 15000, "Tdiffpr", "Anl");
-	fcon_tdiffre	= MakeWinCond("c_tdiffre", "Condition Time Difference: electron hit - recoil ion hit", 0, 15000, "Tdiffre", "Anl");
+	fcon_tdiffer	= MakeWinCond("c_tdiffre", "Condition Time Difference: electron hit - recoil ion hit", 0, 15000, "Tdiffre", "Anl");
 	// PolyCondition for recoil ion to be set in Analysis Step (time difference condition is already applied)
 	Double_t xvalues[5] = {-50, -50, 50, 50, -50};
 	Double_t yvalues[5] = {-50, 50, 50, -50, 50};
@@ -465,7 +486,14 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Int_t i;
 		Float_t randomhelp;
 		Float_t energy_sum;
-		
+		// Parameter for approximation of inverse TOF-function
+		const Float_t 	B1 = 1.508;	
+		const Float_t 	C1 = -0.466;
+		const Float_t 	D1 = 0.2558;
+		// Variables used in Newton algorithm
+		Double_t d_tpe, d_tpr, d_ter, n_to, n_po, n_delta, n_pzsum, n_dpzdsum;
+		Int_t nt_i; ///< current number of NI steps for time origin
+				
 		//------------------//
 		// Read input data  //
 		//------------------//
@@ -511,26 +539,52 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// calculation of momenta //
 		//------------------------//
 		
-		fMomElec->SetInput(mTofElec, mPosElec);
-		fMomElec->CalculateMomentum();
-		fMomElec->FillMomentumHistograms();
-		mMomElec = fMomElec->GetMomentum();
-		mPosElec = fMomElec->GetPosition();
-		mTofElec = fMomElec->GetTime();
+		// Time differences from raw TOFs
+		d_tpe = mTofElec[0] - mTofPos[0];	///< Time difference between positron and electron
+		d_ter = mTofIon[0] - mTofElec[0];	///< Time difference between electron and recoil ion 
+		d_tpr = mTofIon[0] - mTofPos[0];	///< Time difference between positron and recoil ion 
+		// Fill raw time difference spectra
+		fTdiff_pe->Fill(d_tpe);
+		fTdiff_er->Fill(d_ter);
+		fTdiff_pr->Fill(d_tpr);
 		
-		fMomPos->SetInput(mTofElec, mPosElec);
-		fMomPos->CalculateMomentum();
-		fMomPos->FillMomentumHistograms();
-		mMomPos = fMomElec->GetMomentum();
-		mPosPos = fMomElec->GetPosition();
-		mTofPos = fMomElec->GetTime();
+		// Start value for first hit 
+		n_to = fParaNewtIter->NewtonTo;
+		n_po = fParaNewtIter->NewtonPoSum;
+		// Iteration precicion
+		n_delta = fParaNewtIter->NewtonDelta;
+		nt_i = 0;
 		
-		fMomIon->SetInput(mTofIon, mPosIon);
-		fMomIon->CalculateMomentum();
-		fMomIon->FillMomentumHistograms();
-		mMomIon = fMomIon->GetMomentum();
-		mPosIon = fMomIon->GetPosition();
-		mTofIon = fMomIon->GetTime();
+		// Check for good (positron-ion)-hit time difference
+		if (fcon_tdiffpr->Test(d_tpr))
+		{
+			do
+			{	
+				// Reference all times to first hit
+				mTofPos[0] = n_to;
+				mTofElec[0] = n_to + d_tpe;
+				mTofIon[0] = n_to + d_tpr; 
+				
+				fMomElec->SetInput(mTofElec, mPosElec);
+				fMomElec->CalculateMomentum();
+								
+				fMomPos->SetInput(mTofElec, mPosElec);
+				fMomPos->CalculateMomentum();
+			
+				fMomIon->SetInput(mTofIon, mPosIon);
+				fMomIon->CalculateMomentum();
+				
+				nt_i++;
+				// p_sum at current T0
+				n_pzsum = n_po - (mMomElec[0]->Z() + mMomPos[0]->Z() + mMomIon[0]->Z());
+				
+				// dpzsum/dto
+				n_dpzdsum = (( n_twomqu_e * (-pelong_thelp*B1/(mTofElec[0]*mTofElec[0]) + C1/pelong_thelp + D1/pelong_thelp*cos(mTofElec[0]/pelong_thelp)) ) + ( n_twomqu_p * (-pplong_thelp*B1/(mTofPos[0]*mTofPos[0]) + C1/pplong_thelp + D1/pplong_thelp*cos(mTofPos[0]/pplong_thelp)) ) + ( n_twomqu_r * prlong_const ) );
+				// Newton step to get new T0
+				n_to = n_to - n_pzsum/n_dpzdsum;
+				
+			}while((nt_i < fParaNewtIter->NewtonItNum) && (n_delta < fabs(n_pzsum))); // while (to iteration))
+		} // End of NI to find time origin of reaction
 		
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
