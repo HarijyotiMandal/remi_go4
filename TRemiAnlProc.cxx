@@ -564,13 +564,13 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				mTofPos[0] = n_to;
 				mTofElec[0] = n_to + d_tpe;
 				mTofIon[0] = n_to + d_tpr; 
-				
+				// electron momentum
 				fMomElec->SetInput(mTofElec, mPosElec);
 				fMomElec->CalculateMomentum();
-								
-				fMomPos->SetInput(mTofPos, mPosElec);
+				// positron momentum
+				fMomPos->SetInput(mTofPos, mPosPos);
 				fMomPos->CalculateMomentum();
-			
+				// ion momentum
 				fMomIon->SetInput(mTofIon, mPosIon);
 				fMomIon->CalculateMomentum();
 				
