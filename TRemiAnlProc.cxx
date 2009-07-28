@@ -568,7 +568,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fMomElec->SetInput(mTofElec, mPosElec);
 				fMomElec->CalculateMomentum();
 								
-				fMomPos->SetInput(mTofElec, mPosElec);
+				fMomPos->SetInput(mTofPos, mPosElec);
 				fMomPos->CalculateMomentum();
 			
 				fMomIon->SetInput(mTofIon, mPosIon);
