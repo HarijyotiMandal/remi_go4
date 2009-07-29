@@ -157,7 +157,7 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		mPos[i] = Pos[i];
+		*mPos[i] = *Pos[i];
 		mTof[i] = Tof[i];
 	}
 }
