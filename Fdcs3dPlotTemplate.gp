@@ -2,10 +2,10 @@
 # The followings lines are included from the default template
 #
 reset
-set terminal postscript eps enhanced color size 11cm,11cm 18
+set terminal postscript eps enhanced color size 13cm,13cm 18
 set xrange [-1:1]
-set yrange [-1:1]
-set zrange [-1:1]
+set yrange [-.6:.6]
+set zrange [-1:.9]
 
 set label "x" at 0, graph 0, graph -.05 center
 set label "z" at graph -.1, graph 0, graph 0.5
@@ -14,7 +14,7 @@ set size square
 # Colour definitions 
 
 # for grid lines
-set style line 10000 lt 1 lc rgb "white" lw .5 pt 0
+set style line 10000 lt 1 lc rgb "grey80" lw .5 pt 0
 
 set style line 3  linetype -1 linewidth 0.5
 

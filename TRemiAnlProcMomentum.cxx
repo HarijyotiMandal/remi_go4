@@ -60,7 +60,7 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	// Initialize other constants //
 	//----------------------------//
   
-  // physical constants
+  	// Physical constants
 	mEMASS = 9.10938215e-31;
 	mECHARGE = 1.602176487e-19;
 	mAUP = 1.99285179e-24; // momentum conversion au to SI
@@ -68,18 +68,18 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	mMILLI = 1e-3;
 	mGS2T = 1e-4;
 	
-	// constants of current particle
+	// Constants of current particle
 	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
 	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
 	mCHARGE_ABS = TMath::Abs(mCHARGE);
 	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
 
-  // constants for Newton algorithm
+  	// Constants for Newton algorithm
 	mNewton_dm = fParaMom->DRIFT * static_cast<Float_t> (mMASS / mNANO / mAUP);
 	mNewton_twoam = 2 * fParaMom->ACCEL * static_cast<Float_t> (mMASS / mNANO / mAUP);
 	mNewton_twomq = 2 * fParaMom->U * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
 	
-	// constant for transverse momentum
+	// Constant for transverse momentum
 	mPtrans_const = mCHARGE_ABS * mMILLI / (2 * mAUP);
 	
 	//-------------------//
@@ -157,7 +157,7 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		mPos[i] = Pos[i];
+		*mPos[i] = *Pos[i];
 		mTof[i] = Tof[i];
 	}
 }

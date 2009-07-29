@@ -24,8 +24,8 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	//----------------//
 	mNumElec = AnlConf->read("num_electrons", 2);
 	
-	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
-	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
+	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
+	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
 	
 	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
