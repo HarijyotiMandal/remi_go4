@@ -42,12 +42,10 @@ Bool_t macro_positron_He80()
 	SetWindowCondition("c_Tof_r1", 3429.23,9462.83, kTRUE);
 
 	SetWindowCondition("c_tdiffpr", 14269.3 ,14476.9);
-	SetWindowCondition("c_tdiffre", 14125.6,14317.7);
-	SetWindowCondition("c_esum", 14000.0,15000.0);
-	SetWindowCondition("c_psum", 14000.0,15000.0);
+	SetWindowCondition("c_tdiffer", 14125.6,14317.7);
 	
 	// POLYCONDITIONS
-	// Poly_e1
+	// Poly_e1 [Unpack]
 	x[0] = -33.169291; y[0] = -8.389262;
 	x[1] = -31.397638; y[1] = 2.097315;
 	x[2] = -28.838583; y[2] = 15.310403;
@@ -65,7 +63,7 @@ Bool_t macro_positron_He80()
 	x[14] = -32.775591; y[14] = -7.969799;
 	SetPolyCondition("Poly_e1", 15, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
-	// Poly_p1
+	// Poly_p1 [Unpack]
 	x[0] = -25.492126; y[0] = -25.167785;
 	x[1] = -35.334646; y[1] = -3.984899;
 	x[2] = -34.350394; y[2] = 15.100671;
@@ -80,7 +78,7 @@ Bool_t macro_positron_He80()
 	x[11] = -26.476378; y[11] = -25.167785;
 	SetPolyCondition("Poly_p1", 12, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
-	// Poly_r1
+	// Poly_r1 [Unpack]
 	x[0] = -25.492126; y[0] = -25.167785;
 	x[1] = -35.334646; y[1] = -3.984899;
 	x[2] = -34.350394; y[2] = 15.100671;
@@ -96,7 +94,7 @@ Bool_t macro_positron_He80()
 	SetPolyCondition("Poly_r1", 12, x, y);  //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
 	
 	
-	// PolyCondition for recoil ion in Analysis Step (Time difference condition is already appield)
+	// PolyCondition for recoil ion in Analysis Step (Time difference condition is already appield) [Anl]
 	x[0] = -12.962963; y[0] = -13.302365;
 	x[1] = -9.027778; y[1] = -8.234797;
 	x[2] = -5.092593; y[2] = -2.744932;
@@ -164,7 +162,7 @@ Bool_t macro_positron_He80()
 	Par_dp->yo[0]=0;
 	Par_dp->yo[1]=0;
 	Par_dp->yo[2]=0;
-	Par_dp->phi=0;
+	Par_dp->phi=27.5;
 	Par_dp->TDC_CHAN2NS=.025;
 	Par_dp->SIZE_PIXEL=9850;
 	Par_dp->SIZE_MM=80;
@@ -217,75 +215,145 @@ Bool_t macro_positron_He80()
 		Par_n->NewtonItNum=21;
 	}
 	
-	// paratmeter for recoil ion properties
-	TRemiPionParameter* Par_r = GetParameter<TRemiPionParameter> ("Par momrec",
-"TRemiPionParameter");
+	// paratmeter for recoil ion properties [Anl]
+	TRemiMomentumParameter* Par_r = GetParameter<TRemiMomentumParameter> ("Par r momentum",
+"TRemiMomentumParameter");
 	if (Par_r)
 	{
-	Par_r->scalePx=1;
-	Par_r->scalePy=1;
-	Par_r->scalePz=1;
-	Par_r->scaleT=1;
-	Par_r->xo=0; 
-	Par_r->yo=0;  
-	Par_r->to=15000; 
-	Par_r->U=20;
-	Par_r->ACCEL=.08;
-	Par_r->DRIFT=.16;
-	Par_r->MASS=4;
-	Par_r->MOL_MASS=2;
-	Par_r->CHARGE=1;
-	
-	Par_r->NewtonPo=1.2;
-	Par_r->NewtonEpsilon=1e-6;
-	Par_r->NewtonMaxI=20;
-	
-	//Par_r->jetX; 
-	//Par_r->jetPy; 
+		Par_r->scalePx=1;
+		Par_r->scalePy=1;
+		Par_r->scalePz=1;
+		Par_r->scaleT = 1.;
+		Par_r->shiftT = 0.;
+		Par_r->shiftX = 0.;//-2.1
+		Par_r->shiftY = -1; //-15.4
+		Par_r->shiftV_x = 0.;
+		Par_r->shiftV_y = 0.;
+		Par_r->MinRadius = 0.;
+		Par_r->MagneticField = 0.;
+		Par_r->NewtonPo = 1.2;
+		Par_r->NewtonEpsilon = 0.0001;
+		Par_r->NewtonMaxI= 20;
+		Par_r->ACCEL_DIRECTION = 1;
+		Par_r->U=20;
+		Par_r->ACCEL=.08;
+		Par_r->DRIFT=.16;
+		Par_r->MASS=4;
+		Par_r->CHARGE=1;
+		
+		/*Par_r->scalePx=1;
+		Par_r->scalePy=1;
+		Par_r->scalePz=1;
+		Par_r->scaleT=1;
+		Par_r->xo=0; 
+		Par_r->yo=0;  
+		Par_r->to=15000; 
+		Par_r->U=20;
+		Par_r->ACCEL=.08;
+		Par_r->DRIFT=.16;
+		Par_r->MASS=4;
+		Par_r->MOL_MASS=2;
+		Par_r->CHARGE=1;
+		
+		Par_r->NewtonPo=1.2;
+		Par_r->NewtonEpsilon=1e-6;
+		Par_r->NewtonMaxI=20;
+		
+		//Par_r->jetX; 
+		//Par_r->jetPy; */
 	}
 	
-	// paratmeter for electron properties
-	TRemiPelectronParameter* Par_e = GetParameter<TRemiPelectronParameter> ("Par momelec",
-"TRemiPelectronParameter");
+	// paratmeter for electron properties [Anl]
+	TRemiMomentumParameter* Par_e = GetParameter<TRemiMomentumParameter> ("Par e momentum",
+"TRemiMomentumParameter");
 	if (Par_e)
 	{
-	Par_e->cyclotron = 30;
-	Par_e->scalePx=1;
-	Par_e->scalePy=1;
-	Par_e->scalePz=1;
-	Par_e->scaleT=1;
-	Par_e->deltaT = 0;
-	Par_e->cutradius=5;
-	Par_e->U=20;
-	Par_e->ACCEL=.11;
-	Par_e->DRIFT=.22;
-	Par_e->P_Proj=1;
-	
-	Par_e->NewtonPo=1.2;
-	Par_e->NewtonEpsilon=1e-4;
-	Par_e->NewtonMaxI=30;
+		Par_e->scalePx=1;
+		Par_e->scalePy=1;
+		Par_e->scalePz=1;
+		Par_e->scaleT = 1.;
+		Par_e->shiftT = 0.;
+		Par_e->shiftX = 0.;
+		Par_e->shiftY = 0.;
+		Par_e->shiftV_x = 0.;
+		Par_e->shiftV_y = 0.;
+		Par_e->MinRadius = 0.;
+		Par_e->MagneticField = 6;
+		Par_e->NewtonPo = 1.2;
+		Par_e->NewtonEpsilon = 0.0001;
+		Par_e->NewtonMaxI= 20;
+		Par_e->ACCEL_DIRECTION = -1;
+		Par_e->U=20;
+		Par_e->ACCEL=.11;
+		Par_e->DRIFT=.22;
+		Par_e->MASS=1;
+		Par_e->CHARGE=-1;
+		
+		/*Par_e->cyclotron = 30;
+		Par_e->scalePx=1;
+		Par_e->scalePy=1;
+		Par_e->scalePz=1;
+		Par_e->scaleT=1;
+		Par_e->deltaT = 0;
+		Par_e->cutradius=5;
+		Par_e->U=20;
+		Par_e->ACCEL=.11;
+		Par_e->DRIFT=.22;
+		Par_e->P_Proj=1;
+		
+		Par_e->NewtonPo=1.2;
+		Par_e->NewtonEpsilon=1e-4;
+		Par_e->NewtonMaxI=30; */
 	}
 	
-	// parameter for positron properties
-	TRemiPpositronParameter* Par_p = GetParameter<TRemiPpositronParameter> ("Par mompos",
-"TRemiPpositronParameter");
+	// paratmeter for positron properties [Anl]
+	TRemiMomentumParameter* Par_p = GetParameter<TRemiMomentumParameter> ("Par p momentum",
+"TRemiMomentumParameter");
 	if (Par_p)
 	{
-	Par_p->cyclotron = 30;
-	Par_p->scalePx=1;
-	Par_p->scalePy=1;
-	Par_p->scalePz=1;
-	Par_p->scaleT=1;
-	Par_p->deltaT = 0;
-	Par_p->cutradius=5;
-	Par_p->U=20;
-	Par_p->ACCEL=.08;
-	Par_p->DRIFT=.16;
-	Par_p->P_Proj=1;
+		Par_p->scalePx=1;
+		Par_p->scalePy=1;
+		Par_p->scalePz=1;
+		Par_p->scaleT = 1.;
+		Par_p->shiftT = 0.;
+		Par_p->shiftX = 0.;
+		Par_p->shiftY = 0.;
+		Par_p->shiftV_x = 0.;
+		Par_p->shiftV_y = 0.;
+		Par_p->MinRadius = 0.;
+		Par_p->MagneticField = 6;
+		Par_p->NewtonPo = 1.2;
+		Par_p->NewtonEpsilon = 0.0001;
+		Par_p->NewtonMaxI= 20;
+		Par_p->ACCEL_DIRECTION = -1;
+		Par_p->U=20;
+		Par_p->ACCEL=.08;
+		Par_p->DRIFT=.16;
+		Par_p->MASS=1;
+		Par_p->CHARGE=-1;
 	
-	Par_p->NewtonPo=1.2;
-	Par_p->NewtonEpsilon=1e-4;
-	Par_p->NewtonMaxI=20;
+		/*Par_p->cyclotron = 30;
+		Par_p->scalePx=1;
+		Par_p->scalePy=1;
+		Par_p->scalePz=1;
+		Par_p->scaleT=1;
+		Par_p->deltaT = 0;
+		Par_p->cutradius=5;
+		Par_p->U=20;
+		Par_p->ACCEL=.08;
+		Par_p->DRIFT=.16;
+		Par_p->P_Proj=1;
+		
+		Par_p->NewtonPo=1.2;
+		Par_p->NewtonEpsilon=1e-4;
+		Par_p->NewtonMaxI=20; */
+	}
+	
+	// Parameter for projectile momentum in a.u [Anl]
+	TRemiAnlParameter* Par_anl = GetParameter<TRemiAnlParameter> ("Par analysis global", "TRemiAnlParameter");
+	if (Par_anl)
+	{
+		Par_anl->P_Proj=2.41;
 	}
 	
 	return kTRUE;

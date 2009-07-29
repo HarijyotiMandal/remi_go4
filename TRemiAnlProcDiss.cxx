@@ -62,7 +62,7 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
+void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe) /** \todo ATTENTION if you use Analysis for a dissociative process. The parameter value for the ion is now also a vector of TRemiPxyz-objects! => "std::vector<TRemiPxyz*> Pr" and further corrections in this function....  */
 {
 	Int_t i;
 	Pq = Po;
