@@ -172,11 +172,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	AUP = 1.99285179e-24; 
 	AMU = 1.660538782e-27;
 	// Constants for old longitudinal momentum calculation
-	pelong_thelp = fParaMomElec->ACCEL * static_cast<Double_t>(sqrt(2* EMASS / (fParaMomElec->U * ECHARGE)) / NANO );
-	pplong_thelp = fParaMomPos->ACCEL * static_cast<Double_t>( sqrt(2* EMASS / (fParaMomPos->U * ECHARGE)) / NANO );
-	n_twomqu_e = 2 * fParaMomElec->U * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
-	n_twomqu_p = 2 * fParaMomPos->U * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
-	n_twomqu_r = 2 * fParaMomIon->U * static_cast<Double_t>(( fParaMomIon->MASS*AMU * fParaMomIon->CHARGE*ECHARGE / (AUP*AUP) ));
+	pelong_thelp = fParaMomElec->ACCEL * static_cast<Double_t>(sqrt(2* EMASS / (fParaMomElec->U * ECHARGE * fParaMomElec->CHARGE)) / NANO );
+	pplong_thelp = fParaMomPos->ACCEL * static_cast<Double_t>( sqrt(2* EMASS / (fParaMomPos->U * fParaMomPos->CHARGE * ECHARGE)) / NANO );
+	n_twomqu_e = 2 * fParaMomElec->CHARGE * fParaMomElec->U * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_p = 2 * fParaMomPos->CHARGE * fParaMomPos->U * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_r = 2 * fParaMomIon->CHARGE * fParaMomIon->U * static_cast<Double_t>(( fParaMomIon->MASS * EMASS * fParaMomIon->CHARGE * ECHARGE / (AUP*AUP) ));
 	prlong_const = static_cast<Double_t> (fParaMomIon->U * fParaMomIon->CHARGE / fParaMomIon->ACCEL * ECHARGE * NANO / AUP);//equates to derivation of dpr/dtof
 	
 	
@@ -346,6 +346,9 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hname = "Xy_conTdiff_" + ion_short;
 	htitle = "xr vs. yr with time difference condition ";
 	fXy_conTdiff_r= MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder);
+	hname = "Xy_conTdiff_pos_" + ion_short;
+	htitle = "xr vs. yr with time difference and position condition ";
+	fXy_conTdiff_pos_r= MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder);
 	
 	/// \todo check if these histos are used any longer? 
 	// Histograms used in previous version
@@ -372,6 +375,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	Double_t xvalues[5] = {-50, -50, 50, 50, -50};
 	Double_t yvalues[5] = {-50, 50, 50, -50, 50};
 	fcon_ionXY	= MakePolyCond("c_ionXY", "Condition for recoil ion in analysis step (time difference condition already applied)", 5, xvalues, yvalues, "Xy_conTdiff_r", "Anl");
+	fcon_ionXYpos	= MakePolyCond("c_ionXYpos", "Condition for recoil ion to see ion position picture (time difference condition already applied)", 5, xvalues, yvalues, "Xy_conTdiff_r", "Anl");
 	
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -571,13 +575,16 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				mTofIon[0] = n_to + d_tpr; 
 				// electron momentum
 				fMomElec->SetInput(mTofElec, mPosElec);
-				fMomElec->CalculateMomentum();
+				fMomElec->CalculateMomentum();	
+				mMomElec = fMomElec->GetMomentum();
 				// positron momentum
 				fMomPos->SetInput(mTofPos, mPosPos);
 				fMomPos->CalculateMomentum();
+				mMomPos = fMomElec->GetMomentum();
 				// ion momentum
 				fMomIon->SetInput(mTofIon, mPosIon);
 				fMomIon->CalculateMomentum();
+				mMomIon = fMomIon->GetMomentum();
 				
 				nt_i++;
 				// p_sum at current T0
@@ -591,21 +598,26 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}while((nt_i < fParaNewtIter->NewtonItNum) && (n_delta < fabs(n_pzsum))); // while (T0 iteration))
 		} // End of NI to find time origin of reaction
 		
+		fNewtonTofI->Fill(nt_i);
+		fNewtonTo->Fill(n_to);
+		
 		fMomElec->FillMomentumHistograms();
-		mMomElec = fMomElec->GetMomentum();
-		mPosElec = fMomElec->GetPosition();
-		mTofElec = fMomElec->GetTime();
+		for (i=0; i<mNumElec; i++)
+		{
+			*mPosElec[i] = fMomElec->GetValueOfPosition(i);
+		}
 		
 		fMomPos->FillMomentumHistograms();
-		mMomPos = fMomElec->GetMomentum();
-		mPosPos = fMomElec->GetPosition();
-		mTofPos = fMomElec->GetTime();		
+		for (i=0; i<mNumPos; i++)
+		{
+			*mPosPos[i] = fMomPos->GetValueOfPosition(i);
+		}		
 		
 		fMomIon->FillMomentumHistograms();
-		mMomIon = fMomIon->GetMomentum();
-		mPosIon = fMomIon->GetPosition();
-		mTofIon = fMomIon->GetTime();
-		
+		for (i=0; i<mNumIon; i++)
+		{
+			*mPosIon[i] = fMomIon->GetValueOfPosition(i);
+		}
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
 			fEne[i]->Fill(mMomElec[i]->Energy());
@@ -615,11 +627,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		fXy_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 		// histograms with conditions applied
+		
 		if (mMomPos[0]->Enabled() && mMomElec[0]->Enabled() && mMomIon[0]->Enabled())
-		{
+		{	
 			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter))
 				fXy_conTdiff_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-			
+				
+			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) /*&& fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y())*/)
+				fXy_conTdiff_pos_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
+							
 			if (fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
 			{                    
 				fTdiff_pe_conXyr->Fill(d_tpe);

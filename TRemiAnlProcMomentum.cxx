@@ -157,10 +157,40 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		*mPos[i] = *Pos[i];
-		mTof[i] = Tof[i];
+		if ((Pos[i]) && (Pos[i]->Enabled()))
+		{
+			mPos[i]->Enable();
+			mPos[i]->SetXY (Pos[i]->X() - fParaMom->shiftX, Pos[i]->Y() - fParaMom->shiftY);
+		}
+		else
+			mPos[i]->Disable();
+		mTof[i] = (Tof[i] - fParaMom->shiftT);
+		
 	}
 }
+
+/**
+	* \brief Returns the positions currently in use by class
+	* 
+	* Can be used to get revised positions after corrections were applied in CalculateMomentum()
+	*/
+std::vector<TRemiXY*>	TRemiAnlProcMomentum::GetPosition () { return mPos; }
+
+/**
+	* \brief Returns the value of the positions currently in use by class
+	* \param i Index for the current object
+	* 
+	* Can be used to get revised positions after corrections were applied in CalculateMomentum().
+	*/
+TRemiXY	TRemiAnlProcMomentum::GetValueOfPosition (Int_t i) 
+{ 	
+	if (i<mNumHits)	
+		return *mPos[i]; 
+	else
+		return 0;
+}
+
+
 
 /**
  * \brief Calculates momentum
@@ -188,9 +218,8 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 		
 		// Longitudinal momentum in au
 		
-			mTof[i] = (mTof[i] - fParaMom->shiftT);
-			n_tof_input = mTof[i] * fParaMom->scaleT;
-			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
+			n_tof_input = mTof[i] * fParaMom->scaleT;/** \todo check*/
+			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; /** \todo check*/ // threshold value at which the equation should be fulfilled
 			n_pz = fParaMom->NewtonPo; // set momentum to start value;
 			n_arg = n_pz*n_pz + mNewton_twomq;
 			n_sqrtarg = sqrt(n_arg);
@@ -209,7 +238,6 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 
 		// Transverse momentum in au
 				
-			mPos[i]->SetXY (mPos[i]->X() - fParaMom->shiftX, mPos[i]->Y() - fParaMom->shiftY);
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
 				pr = mPos[i]->R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
@@ -258,7 +286,7 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 }
 
 /**
- * \brief Returns a std::vector of the 3-D momenta for this kind of particle
+ * \brief Returns a vector of the 3-D momenta for this kind of particle
  */
 std::vector<TRemiPxyz*> TRemiAnlProcMomentum::GetMomentum()
 {

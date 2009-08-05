@@ -109,7 +109,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		 fTdiff_pe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
 		TH1F*		 fTdiff_pr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
 		TH1F*		 fTdiff_er_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
-		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions		
+		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions
+		TH2I*          	 fXy_conTdiff_pos_r;	///< Histogram showing ion position picture with time difference and position conditions		
 		// Picture
 		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
 		// Member objects (momentum, position, TOF) of ions
@@ -142,6 +143,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond      *fcon_tdiffpr; 	///< Condition on time difference (positron-ion)
 		TGo4WinCond      *fcon_tdiffer; 	///< Condition on time difference (electron-ion)
 		TGo4PolyCond	 *fcon_ionXY; 		///< Condition for recoil position in Analysis step (time difference condition already applied)
+		TGo4PolyCond	 *fcon_ionXYpos;	///< Condition for recoil position for ion position (time difference condition already applied)
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		std::vector<TGo4WinCond*>	fcon_enp;	///< Conditions on positron energies
 		// Parameter
