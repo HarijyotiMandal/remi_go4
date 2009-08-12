@@ -390,7 +390,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
 			fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
-			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
+			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp+(fParaAnl->P_Proj)); // creates a diagonal line in Pyr_Pxesum
 		
 			
 			// Fill energy sum related histograms 
