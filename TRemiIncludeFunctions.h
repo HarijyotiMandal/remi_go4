@@ -233,6 +233,53 @@ class TRemiIncludeFunctions
 		}
 		
 		/**
+		 * \brief Function to make two-dimensional smoothed histograms with spherical binning
+		 * \param HistoType has to be extended class of TH2
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins along \c x axis
+		 * \param xlow Lower boundary of first bin in degrees (included) Minimum: 0
+		 * \param xup Upper boundary of last bin in degrees (excluded) Maximum: 180
+		 * \param nbinsy No. of bins along \c y axis
+		 * \param ylow Lower boundary of first \c y bin (included)
+		 * \param yup Upper boundary of last \c y bin (excluded)
+		 * \param nsmooth (optional) Degree of smoothing
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \param ytitle (optional) Title for the Z axis
+		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+		 * 
+		 * This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
+		 * 
+		 * This had to be implemented inline, because it is a template function.
+		 */
+		template <class HistoType>
+				HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+		{
+			TString fullname = MakeName(name, folder);
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			if (histo) 
+				return histo;
+			Int_t nbinsxs = nbinsx * (2*nsmooth+1);
+			Double_t borders[nbinsxs+1];
+			Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
+			Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
+			for (Int_t i=0; i<nbinsxs+1; i++)
+				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsxs );
+			if (title.Length() != 0) 
+				histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
+			else 
+				histo = new HistoType (name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
+			if (xtitle.Length() == 0)
+				xtitle = "Theta";
+			if (ytitle.Length() == 0)
+				ytitle = "Phi";
+			AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+			return histo;
+		}
+		
+		/**
 		 * \brief Function to make parameter
 		 * \param ParameterType has to be extended class of TGo4Parameter
 		 * \param name Internal name of the parameter object in the object browser
