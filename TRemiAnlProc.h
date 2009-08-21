@@ -73,6 +73,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// Momentum sum histograms
 		TH2I*		fPz_Pzsum;	///< Histogram for longitudinal momentum recoil ion vs. momentum sum
 		TH1I*   	fPz_sum;   	///< Histogram for longitudinal momentum sum
+		TH1I*   	fPz_sum_minusProj;	///< Histogram for longitudinal momentum sum minus Projectile momentum
 		TH2I* 		fPx_Pxsum;      ///< Histogram for x-momentum ion vs. sum
 		TH1I*           fPx_sum;        ///< Histogram for x-momentum sum
 		TH2I*           fPy_Pysum;      ///< Histogram for y-momentum ion vs. sum
@@ -127,6 +128,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<Double_t>	mTofPos;	///< Times-of-flight of the positrons
 		
 		TRemiPxyz*	mMomSum; 		///< Total momentum sum
+		TRemiPxyz*	mMomSum_minusProj;	///< Total momentum sum minus projectile momentum
 		TRemiPxyz*	mMomSumElecPos;		///< Electron momentum s
 		TRemiPxyz*	mMomProj;		///< Momentum of projectile
 		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation

@@ -40,42 +40,47 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual ~TRemiFdcsProc() ;
 	
 	private:
-		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
-		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plae
-		TH2F*		fKarte; ///< Momentum transfer vs. second electron energy
-		TH2F*		fScatE2; ///< Scattering angle vs. second electron energy
-		TH2F*		fPxy_estreu; ///< Transverse second electron momentum in scattering plane
-		TH1F*		fPhi_k; ///< Azimuthal angle of momentum transfer
-		TH2F*		fPzr_estreu; ///< Second electron momentum in scattering plane
-		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
-		std::vector<TH1F*>		fPzr_cut; ///< Cuts through fPzr_overl
-		TH1F*		fKk; ///< Magnitude of momentum transfer
-		TH1F*		fScat; ///< Scattering angle;
-		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
-		std::vector< std::vector<TH2F*> >		f3dplot; ///< 3d plots
-		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
-		std::vector< std::vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition
-		std::vector< std::vector<TH2F*> >		fPxy_recoil; ///< transverse momentum of recoil ion
-		
-		/////////
-		TRemiAnlEvent		*fInput; ///< Input event
-		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
-		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
-		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
-		TGo4CondArray		*fconar_pr_e2; ///< Condition array defining cuts in fPzr_overl
-	
-		Int_t mNumScat; ///< No. of scattering angle conditions
-		Int_t mNumEnE2; ///< No. of second electron energy conditions 
-		Int_t mNumElec; ///< No. of electrons
-		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
-		
+		// Histograms
+		std::vector< std::vector<TH1F*> >	fFdcs;		///< Fdcs in scattering plane
+		std::vector< std::vector<TH1F*> >	fPerp;		///< Fdcs in perpendicular plae
+		TH2F*		fKarte; 		///< Momentum transfer vs. electron energy
+		TH2F*		fScatEnElec; 		///< Scattering angle vs. electron energy
+		TH2F*		fPxy_estreu; 		///< Transverse second electron momentum in scattering plane
+		TH1F*		fPhi_k; 		///< Azimuthal angle of momentum transfer
+		TH2F*		fPzr_estreu; 		///< Electron momentum in scattering plane
+		TH2F*		fPzr_overl; 		///< Electron momenta overlayed
+		std::vector<TH1F*>		fPzr_cut;	///< Cuts through fPzr_overl
+		TH1F*		fKk; 			///< Magnitude of momentum transfer
+		TH1F*		fScat; 			///< Scattering angle;
+		std::vector<TH1F*>		fEn_e;		///< Energy of electrons
+		std::vector<TH1F*>		fEn_p;		///< Energy of positrons
+		std::vector< std::vector<TH2F*> >		f3dplot;	///< 3d plots
+		std::vector< std::vector<TH1F*> >		fQmag;		///< Magnitude of momentum transfer for this condition
+		std::vector< std::vector<TH1F*> >		fQtheta;	///< Polar angle of momentum transfer for this condition
+		std::vector< std::vector<TH2F*> >		fPxy_recoil; 	///< Transverse momentum of recoil ion
+		// Conditions
+		TGo4CondArray		*fconar_en_elec;	///< condition array for second electron energy
+		TGo4CondArray		*fconar_th_pos;		///< Condition array for scattering angle
+		TGo4CondArray		*fconar_polycut; 	///< Condition array of polyconditions to select momentum space for each measurement
+		TGo4CondArray		*fconar_pr_elec; 		///< Condition array defining cuts in fPzr_overl
+		// Parameter
 		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
-	
+		
+		Int_t mNumScat; 	///< No. of scattering angle conditions
+		Int_t mNumEnElec; 	///< No. of electron energy conditions 
+		Int_t mNumElec; 	///< No. of electrons
+		Int_t mNumPos; 		///< No. of positrons
+		Int_t mNumIon;		///< No. of ions
+		Int_t mNumPzrCuts; 	///< No. of cuts through fPzr_overl
+		
+		TRemiAnlEvent		*fInput; 		///< Input event
+			
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
 		
-		TRemiPxyz *Pr; ///< Ion momentum std::vector
-		std::vector <TRemiPxyz*> Pe; ///< Electron momentum std::vectors
+		std::vector<TRemiPxyz*>	mMomIon;	///< Recoil ion momentum vector
+		std::vector <TRemiPxyz*> mMomElec; 	///< Electron momentum vectors
+		std::vector <TRemiPxyz*> mMomPos; 	///< Positron momentum vectors
 		TRemiPxyz *Pq; ///< Momentum transfer
 		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 	

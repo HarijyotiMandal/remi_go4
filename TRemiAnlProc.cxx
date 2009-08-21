@@ -193,7 +193,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fPz_Pzsum    = MakeH2<TH2I> (hname, htitle, hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max,ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "Sum(Pz) [a.u.]", hytitle);
 	
 	fPz_sum    = MakeH1<TH1I> ("Pzsum", "Longitudinal momentum sum", hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, folder, "Sum(Pz) [a.u.]");
-	
+	fPz_sum_minusProj    = MakeH1<TH1I> ("Pzsum_minusProj", "Longitudinal momentum sum minus projectile", hist_sum_plong_bins, -10, 10, folder, "Sum(Pz)-Projectile(Pz) [a.u.]");
+		
 	hname = "Px" + ion_short + "_Pxsum";
 	htitle = "X-direction: momentum " + ion_long + " vs. momentum sum";
 	hytitle = "Px_" + ion_short + " [a.u.]";
@@ -310,7 +311,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Histograms of T0 received from Newton's method
 	folder = basefolder + "/Newton";
 	
-	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 20,.5,20.5, folder);
+	fNewtonTofI =	MakeH1<TH1I> ("Newton_tof_i", "Newton iterations for Tof", 22,0,22, folder);
 	fNewtonTo   =	MakeH1<TH1F> ("Newton_to", "To spectrum from NI", 500,0,500, folder);
 	
 	// Time Difference spectra
@@ -348,7 +349,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fXy_conTdiff_r= MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder);
 	hname = "Xy_conTdiff_pos_" + ion_short;
 	htitle = "xr vs. yr with time difference and position condition ";
-	fXy_conTdiff_pos_r= MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder);
+	fXy_conTdiff_pos_r= MakeH2<TH2I> (hname, htitle, 200, -20, 20, 200, -20, 20, folder);
 	
 	/// \todo check if these histos are used any longer? 
 	// Histograms used in previous version
@@ -451,6 +452,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	}
 	// sum objects
 	mMomSum = new TRemiPxyz (kTRUE);
+	mMomSum_minusProj = new TRemiPxyz (kTRUE);
 	mMomSumElecPos = new TRemiPxyz (kTRUE);
 	mMomProj = new TRemiPxyz(0, 0, fParaAnl->P_Proj, kTRUE);
 	
@@ -565,7 +567,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		//---------------------------------------------------------//
 		
 		// Check for good (positron-ion)-hit time difference
-		if (fcon_tdiffpr->Test(d_tpr)) 
+		if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter)) 
 		{
 			do
 			{	
@@ -573,14 +575,14 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				mTofPos[0] = n_to;
 				mTofElec[0] = n_to + d_tpe;
 				mTofIon[0] = n_to + d_tpr; 
+				// positron momentum
+				fMomPos->SetInput(mTofPos, mPosPos);
+				fMomPos->CalculateMomentum();
+				mMomPos = fMomPos->GetMomentum();
 				// electron momentum
 				fMomElec->SetInput(mTofElec, mPosElec);
 				fMomElec->CalculateMomentum();	
 				mMomElec = fMomElec->GetMomentum();
-				// positron momentum
-				fMomPos->SetInput(mTofPos, mPosPos);
-				fMomPos->CalculateMomentum();
-				mMomPos = fMomElec->GetMomentum();
 				// ion momentum
 				fMomIon->SetInput(mTofIon, mPosIon);
 				fMomIon->CalculateMomentum();
@@ -591,7 +593,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				n_pzsum = n_po - (mMomElec[0]->Z() + mMomPos[0]->Z() + mMomIon[0]->Z());
 				
 				// dpzsum/dto
-				n_dpzdsum = (( sqrt(n_twomqu_e) * (-pelong_thelp*B1/(mTofElec[0]*mTofElec[0]) + C1/pelong_thelp + D1/pelong_thelp*cos(mTofElec[0]/pelong_thelp)) ) + ( sqrt(n_twomqu_p) * (-pplong_thelp*B1/(mTofPos[0]*mTofPos[0]) + C1/pplong_thelp + D1/pplong_thelp*cos(mTofPos[0]/pplong_thelp)) ) + ( sqrt(n_twomqu_r) * prlong_const ) );
+				n_dpzdsum = (( sqrt(n_twomqu_e) * (-pelong_thelp*B1/(mTofElec[0]*mTofElec[0]) + C1/pelong_thelp + D1/pelong_thelp*cos(mTofElec[0]/pelong_thelp)) ) + ( sqrt(n_twomqu_p) * (-pplong_thelp*B1/(mTofPos[0]*mTofPos[0]) + C1/pplong_thelp + D1/pplong_thelp*cos(mTofPos[0]/pplong_thelp)) ) + ( - prlong_const ) );
 				// Newton step to get new T0
 				n_to = n_to - n_pzsum/n_dpzdsum;
 				
@@ -626,14 +628,14 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fEnp[i]->Fill(mMomPos[i]->Energy());
 		
 		fXy_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-		// histograms with conditions applied
 		
+		// histograms with conditions applied
 		if (mMomPos[0]->Enabled() && mMomElec[0]->Enabled() && mMomIon[0]->Enabled())
 		{	
 			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter))
 				fXy_conTdiff_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 				
-			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) /*&& fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y())*/)
+			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
 				fXy_conTdiff_pos_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 							
 			if (fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
@@ -650,8 +652,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) )		
 		{
-			*mMomSumElecPos = *mMomElec[0] + *mMomPos[0] - *mMomProj; // Sum of electron and positron momenta
+			*mMomSumElecPos = *mMomElec[0] + *mMomPos[0]; // Sum of electron and positron momenta
 			*mMomSum = *mMomSumElecPos + *mMomIon[0]; // Sum of all momenta
+			*mMomSum_minusProj = *mMomSum - *mMomProj; // Sum of all momenta minus projectile momentum
+			
 		
 			// Fill Momentum sum spectra
 			fPx_Pxsum->Fill(mMomSum->X(), mMomIon[0]->X());
@@ -660,6 +664,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPy_sum->Fill(mMomSum->Y());
 			fPz_Pzsum->Fill(mMomSum->Z(), mMomIon[0]->Z());
 			fPz_sum->Fill(mMomSum->Z());
+			fPz_sum_minusProj->Fill(mMomSum_minusProj->Z());
 			fPxr_Pxepsum->Fill(mMomSumElecPos->X(), mMomIon[0]->X());	
 			fPyr_Pyepsum->Fill(mMomSumElecPos->Y(), mMomIon[0]->Y());	
 			fPzr_Pzepsum->Fill(mMomSumElecPos->Z(), mMomIon[0]->Z());	
@@ -669,7 +674,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPzr_Pzepsum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
 			
 			// Fill energy sum related histograms 
-			energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy();
+			energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
 			{
 				fE_sum_cpsum->Fill(energy_sum);
