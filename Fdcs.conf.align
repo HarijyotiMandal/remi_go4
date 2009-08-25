@@ -26,6 +26,7 @@ fdcs_hist_fdcs3d_phibins = 18		# number of bins for azimuthal angles in FDCS 3D 
 fdcs_hist_fdcs3d_thetamin = 0		# minimum polar angle in FDCS 3D plot
 fdcs_hist_fdcs3d_thetamax = 360		# maximum polar angle in FDCS 3D plot
 fdcs_hist_fdcs3d_thetabins = 36		# number of bins for polar angles in FDCS 3D plot
+fdcs_hist_fdcs3d_smoothing = 1	# Degree of smoothing applied to 3D plots
 
 fdcs_hist_kk_min = 0		# minimum momentum transfer to plot 
 fdcs_hist_kk_max = 2		# maximum momentum transfer to plot
