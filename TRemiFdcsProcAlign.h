@@ -15,6 +15,7 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
+#include "TH2Fsmooth.h"
 
 #include "ConfigFile.h"
 
@@ -85,7 +86,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector< std::vector<TH1F*> > > fCopl_qAlign;	///< Coplanar fdcs for aligned molecules with respect to q
 		std::vector< std::vector< std::vector<TH1F*> > > fPerp_qAlign;	///< Perpendicular plane fdcs for for aligned molecules with respect to q
 		std::vector< std::vector< std::vector<TH1F*> > > fNorm_qAlign;	///< Normal plane fdcs for aligned molecules with respect to q
-		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_qAlign;	///< 3D plots for aligned molecules with respect to q
+		std::vector< std::vector< std::vector<TH2Fsmooth*> > > f3dplot_qAlign;	///< 3D plots for aligned molecules with respect to q
 
 		Int_t	mNumOrien;	///< No. of orientations to study
 		

@@ -56,6 +56,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("align_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
 	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("align_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
 	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("align_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Int_t hist_fdcs3d_smoothing = FdcsConfig->read ("align_hist_fdcs3d_smoothing", 0); 
 	
 	Double_t hist_scat_min = FdcsConfig->read ("align_hist_scat_min", 0.); // minimum scattering angle to plot
 	Double_t hist_scat_max = FdcsConfig->read ("align_hist_scat_max", 45.); // maximum scattering angle to plot
@@ -289,7 +290,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fCopl_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
-		f3dplot_qAlign = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
+		f3dplot_qAlign = std::vector< std::vector< std::vector<TH2Fsmooth*> > > (mNumAlign);
 		for (i=0; i<mNumAlign; i++) // loop over alignments
 		{
 			// Read current phi an theta angle from config file
@@ -342,7 +343,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fCopl_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
-			f3dplot_qAlign[i] = std::vector< std::vector<TH2F*> > (mNumScat);
+			f3dplot_qAlign[i] = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
 			for (j=0; j<mNumScat; j++)
 			{
 				fCopl_Align[i][j] = std::vector<TH1F*> (mNumEn2);
@@ -352,7 +353,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 				fCopl_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
 				fPerp_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
 				fNorm_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
-				f3dplot_qAlign[i][j] = std::vector<TH2F*> (mNumEn2);
+				f3dplot_qAlign[i][j] = std::vector<TH2Fsmooth*> (mNumEn2);
 				for (k=0; k<mNumEn2; k++)
 				{
 					folder = basefolder + "/align/" + i + "/S" + j + "/E" + k;
@@ -389,7 +390,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					
 					name = "qA_3D_"; name+= i; name+= j; name+= k;
 					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
-					f3dplot_qAlign[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					f3dplot_qAlign[i][j][k] = MakeSphericalH2smooth<TH2Fsmooth> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
 					
 				}
 			}

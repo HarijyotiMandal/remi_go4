@@ -167,7 +167,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fRecoil = IonWaS;
 	}
 	
-	// Electron std::vectors
+	// Electron vectors
 	mPos_e = std::vector<TRemiXY*> (mNumElec);
 	for (j=0; j<mNumElec; j++)
 		mPos_e[j] = new TRemiXY (kFALSE);
@@ -176,7 +176,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mCondTof_e = std::vector<Bool_t> (mNumElec);
 	mFlagGood_e = std::vector<Bool_t> (mNumElec);
 	
-	// Recoil ion std::vectors
+	// Recoil ion vectors
 	mPos_r = std::vector<TRemiXY*> (mNumIon);
 	for (j=0; j<mNumIon; j++)
 		mPos_r[j] = new TRemiXY (kFALSE);

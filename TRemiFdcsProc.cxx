@@ -66,6 +66,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
 	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
 	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Int_t hist_fdcs3d_smoothing = FdcsConfig->read ("fdcs_hist_fdcs3d_smoothing", 0); // smoothing degree in FDCS 3D histograms
 	
 	Double_t hist_kk_min = FdcsConfig->read ("fdcs_hist_kk_min", 0.); // minimum momentum transfer to plot
 	Double_t hist_kk_max = FdcsConfig->read ("fdcs_hist_kk_max", 2.); // maximum momentum transfer to plot
@@ -122,7 +123,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
-	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
+	f3dplot = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
 	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
 	fQtheta = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPe_copl = std::vector< std::vector<TH2F*> > (mNumScat);
@@ -141,7 +142,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fFdcs[i] = std::vector<TH1F*> (mNumEnE2);
 		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
-		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
+		f3dplot[i] = std::vector<TH2Fsmooth*> (mNumEnE2);
 		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
 		fQtheta[i] = std::vector<TH1F*> (mNumEnE2);
 		fPe_copl[i] = std::vector<TH2F*> (mNumEnE2);
@@ -175,7 +176,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplot[i][j] = MakeSphericalH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+			f3dplot[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
 	
 			folder = basefolder + "/CS/S" + i + "/E" + j + "/info";
 			

@@ -1,2 +1,0 @@
-3dplot_	60,20	Ar_	1
-3dplot_	90,0	front_	1
