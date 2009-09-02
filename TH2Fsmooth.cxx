@@ -1,4 +1,5 @@
 #include "TH2Fsmooth.h"
+#include "Riostream.h"
 
 /**
  * \brief Default constructor
@@ -19,9 +20,8 @@ TH2Fsmooth::TH2Fsmooth(const TH2Fsmooth &h2f) : TH2F()
 /**
  * \brief Constructor with x and y equidistant bins
  */
-TH2Fsmooth::TH2Fsmooth(const char *name,const char *title,Int_t nbinsx, Double_t xlow,Double_t xup
-		,Int_t nbinsy,Double_t ylow,Double_t yup, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
-	:TH2F(name,title,nbinsx*(2*nsmooth+1),xlow,xup,nbinsy*(2*nsmooth+1),ylow,yup)
+TH2Fsmooth::TH2Fsmooth(const char *name, const char *title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
+	: TH2F(name, title, nbinsx*(2*nsmooth+1), xlow, xup, nbinsy*(2*nsmooth+1), ylow, yup)
 {
 	SetInternals(nsmooth, xperiod, yperiod);
 }
@@ -30,9 +30,8 @@ TH2Fsmooth::TH2Fsmooth(const char *name,const char *title,Int_t nbinsx, Double_t
  * \brief Constructor with variable bins in x
  * \param xbins Has to be an array of size nbinsx*(2*nsmooth+1)+1
  */
-TH2Fsmooth::TH2Fsmooth(const char *name,const char *title,Int_t nbinsx, const Double_t *xbins
-		,Int_t nbinsy,Double_t ylow,Double_t yup, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
-	:TH2F(name,title,nbinsx*(2*nsmooth+1),xbins,nbinsy*(2*nsmooth+1),ylow,yup)
+TH2Fsmooth::TH2Fsmooth(const char *name, const char *title, Int_t nbinsx, const Double_t *xbins, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
+	: TH2F(name, title, nbinsx*(2*nsmooth+1), xbins, nbinsy*(2*nsmooth+1), ylow, yup)
 {
 	SetInternals(nsmooth, xperiod, yperiod);
 }
@@ -41,9 +40,8 @@ TH2Fsmooth::TH2Fsmooth(const char *name,const char *title,Int_t nbinsx, const Do
  * \brief Constructor with variable bins in y 
  * \param ybins Has to be an array of size nbinsy*(2*nsmooth+1)+1
  */
-TH2Fsmooth::TH2Fsmooth(const char *name,const char *title,Int_t nbinsx, Double_t xlow,Double_t xup
-		,Int_t nbinsy,const Double_t *ybins, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
-	:TH2F(name,title,nbinsx*(2*nsmooth+1),xlow,xup,nbinsy*(2*nsmooth+1),ybins)
+TH2Fsmooth::TH2Fsmooth(const char *name, const char *title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, const Double_t *ybins, Int_t nsmooth, Bool_t xperiod, Bool_t yperiod)
+	: TH2F(name, title, nbinsx*(2*nsmooth+1), xlow, xup, nbinsy*(2*nsmooth+1), ybins)
 {
 	SetInternals(nsmooth, xperiod, yperiod);
 }

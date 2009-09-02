@@ -271,12 +271,16 @@ class TRemiIncludeFunctions
 				histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
 			else 
 				histo = new HistoType (name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
-			if (xtitle.Length() == 0)
-				xtitle = "Theta";
-			if (ytitle.Length() == 0)
-				ytitle = "Phi";
-			AddHistogram (histo, folder, xtitle, ytitle, ztitle);
-			return histo;
+			if (histo)
+			{
+				if (xtitle.Length() == 0)
+					xtitle = "Theta";
+				if (ytitle.Length() == 0)
+					ytitle = "Phi";
+				AddHistogram (dynamic_cast<TH1*>(histo), folder, xtitle, ytitle, ztitle);
+				return histo;
+			}
+			else return 0;
 		}
 		
 		/**
