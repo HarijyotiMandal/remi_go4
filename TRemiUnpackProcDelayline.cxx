@@ -61,12 +61,12 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " hexanode";
-	fParaPos = MakeParameter<TRemiDelaylineParameter>(paraname, folder);
+	fParaPos = MakeParam<TRemiDelaylineParameter>(paraname, folder);
 	
 	if (mUseReconstruct)
 	{
 		paraname = "Par " + mShortName + " reconstruct";
-		fParaReconst = MakeParameter<TRemiReconstructParameter>(paraname, folder);
+		fParaReconst = MakeParam<TRemiReconstructParameter>(paraname, folder);
 	}
 	
 	//-------------------//
@@ -160,19 +160,19 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	// Create conditions //
 	//-------------------//
 	folder = basefolder + "/TDC";
-	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tstart= MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 	// Time sum conditions
 	folder = basefolder + "/" + mShortName + "/Tsum";
 	cname = "c_Tsum_" + mXlabel;
 	ctitle = "Time sum condition " + mXlabel + " wire";
 	hname = "Tsum_" + mXlabel + "1";
-	fconTsum_x = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_x = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	cname = "c_Tsum_" + mYlabel;
 	ctitle = "Time sum condition " + mYlabel + " wire";
 	hname = "Tsum_" + mYlabel + "1";
-	fconTsum_y = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_y = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	//---------------------------------//
 	// Initialise other member objects //

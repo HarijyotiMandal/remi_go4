@@ -87,12 +87,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " hexanode";
-	fParaPos = MakeParameter<TRemiHexAnodeParameter>(paraname, folder);
+	fParaPos = MakeParam<TRemiHexAnodeParameter>(paraname, folder);
 	
 	if (mUseReconstruct)
 	{
 		paraname = "Par " + mShortName + " reconstruct";
-		fParaReconst = MakeParameter<TRemiReconstructParameter>(paraname, folder);
+		fParaReconst = MakeParam<TRemiReconstructParameter>(paraname, folder);
 	}
 	
 	//-------------------//
@@ -315,24 +315,24 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Create conditions //
 	//-------------------//
 	folder = basefolder + "/TDC";
-	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tstart= MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 	// Time sum conditions
 	folder = basefolder + "/" + mShortName + "/Tsum";
 	cname = "c_Tsum_" + mUlabel;
 	ctitle = "Time sum condition " + mUlabel + " wire";
 	hname = "Tsum_" + mUlabel + "1";
-	fconTsum_u = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_u = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	cname = "c_Tsum_" + mVlabel;
 	ctitle = "Time sum condition " + mVlabel + " wire";
 	hname = "Tsum_" + mVlabel + "1";
-	fconTsum_v = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_v = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	cname = "c_Tsum_" + mWlabel;
 	ctitle = "Time sum condition " + mWlabel + " wire";
 	hname = "Tsum_" + mWlabel + "1";
-	fconTsum_w = MakeWinCond(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_w = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	//-----------------//
 	// Create pictures //

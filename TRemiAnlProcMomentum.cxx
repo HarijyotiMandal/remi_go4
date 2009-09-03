@@ -54,7 +54,7 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//-----------------//
 	folder = basefolder;
 	paraname = "Par " + mShortName + " momentum";
-	fParaMom = MakeParameter<TRemiMomentumParameter> (paraname, folder);
+	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
 	
 	//----------------------------//
 	// Initialize other constants //

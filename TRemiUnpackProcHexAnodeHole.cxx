@@ -57,7 +57,7 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 	
 	// Make Parameter
 	ParaName = "Par " + ShortName + " hole";
-	fParaHole = MakeParameter<TRemiHexAnodeHoleParameter> (ParaName, Folder);
+	fParaHole = MakeParam<TRemiHexAnodeHoleParameter> (ParaName, Folder);
 	
 	// Make Conditions
 	fcon_uv = std::vector<TGo4PolyCond*> (NumHit);
@@ -72,19 +72,19 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 		CondName = "Poly_" + U_label + V_label + I;
 		CondTitle = "Polygon condition for " + U_label + V_label + "-layer hit " + I;
 		HistoName = "XY_" + U_label + V_label + I;
-		fcon_uv[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
+		fcon_uv[i]=MakePolyCon(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 		
 		// Condition for UW
 		CondName = "Poly_" + U_label + W_label + I;
 		CondTitle = "Polygon condition for " + U_label + W_label + "-layer hit " + I;
 		HistoName = "XY_" + U_label + W_label + I;
-		fcon_uw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
+		fcon_uw[i]=MakePolyCon(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 		
 		// Condition for VW
 		CondName = "Poly_" + V_label + W_label + I;
 		CondTitle = "Polygon condition for " + V_label + W_label + "-layer hit " + I;
 		HistoName = "XY_" + V_label + W_label + I;
-		fcon_vw[i]=MakePolyCond(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
+		fcon_vw[i]=MakePolyCon(CondName, CondTitle, 5, Xvalues, Yvalues, HistoName, ConFolder); 
 	}
 	
 	// Make objects

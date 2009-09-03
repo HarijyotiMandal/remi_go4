@@ -110,7 +110,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// Creation of parameters //
 	//------------------------//
 	
-	fParafdcs = MakeParameter<TRemiFdcsParameter> ("Par fdcs", "Fdcs");
+	fParafdcs = MakeParam<TRemiFdcsParameter> ("Par fdcs", "Fdcs");
 	cout << "**** TRemiFdcsProc: Created parameter object 'Par fdcs'" << endl;
 	
 	//------------------------//
@@ -312,10 +312,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Double_t xvalues[5]={-2,-2,4,4,-2};
 	Double_t yvalues[5]={0,3,3,0,0};
 	TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
-	fconar_polycut = MakePolyCondArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
+	fconar_polycut = MakePolyConArray("c_polycut", 4, cut, "Pzr_overl", "Fdcs");
 	
 	// Condition to select ion momentum for averaged analysis
-	fcon_mom = MakeWinCond("c_IonMom", "Selecting ion momentum for Fdcs analysis", 0, 10, "", "Fdcs");
+	fcon_mom = MakeWinCon("c_IonMom", "Selecting ion momentum for Fdcs analysis", 0, 10, "", "Fdcs");
 	
 	//-------------------------//
 	// Create momentum objects //

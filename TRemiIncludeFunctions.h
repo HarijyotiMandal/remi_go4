@@ -33,15 +33,15 @@ class TRemiIncludeFunctions
 		~TRemiIncludeFunctions();
 	
 	protected:
-		TGo4WinCond* MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
+		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
-		TGo4PolyCond* MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
+		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
 	
-		TGo4CondArray* MakeWinCondArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder = "");
+		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder = "");
 	
 		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder = "");
 	
-		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
+		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
 		
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
 		
@@ -292,13 +292,13 @@ class TRemiIncludeFunctions
 		 * 
 		 * Example how to create a pointer to a parameter object of class \c TMyParameter using this function:
 		 * \code
-		 * myParameter = MakeParameter<TMyParameter> ("myname", "myfolder");
+		 * myParameter = MakeParam<TMyParameter> ("myname", "myfolder");
 		 * \endcode
 		 * 
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class ParameterType> 
-				ParameterType* MakeParameter(TString name, TString folder = "")
+				ParameterType* MakeParam(TString name, TString folder = "")
 		{
 			TString fullname= MakeName(name, folder);
 			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(fullname));

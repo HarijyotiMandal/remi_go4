@@ -119,10 +119,10 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Creation of parameters //
 	//------------------------//
 	
-	fParaUnpack = MakeParameter<TRemiUnpackParameter>(parname_global, basefolder);
+	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 
 	if (mUseTac)
-		fParaTac = MakeParameter<TRemiTacParameter> ("Par r TAC", "Unpack/r");
+		fParaTac = MakeParam<TRemiTacParameter> ("Par r TAC", "Unpack/r");
 	
 	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
@@ -259,7 +259,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
 		hname = hname = "Rad_" + e_shortname + (j+1);
 		folder = basefolder + "/" + e_shortname + "/" + (j+1);
-		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
+		fcon_rade[j]= MakeWinCon(cname, ctitle, 10, 20, hname, folder);
 	}
 	
 
