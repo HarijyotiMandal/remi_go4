@@ -110,7 +110,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
 		Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
 		hname = "XY_ct_"; hname = hname + mShortName + (i+1);
-		fcon_pos[i] = MakePolyCond(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+		fcon_pos[i] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	}
 	
 	//----------------------------------//

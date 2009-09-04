@@ -46,7 +46,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create Parameters //
 	//-------------------//
-	fParaGlobal = MakeParameter<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
+	fParaGlobal = MakeParam<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
 	
 	
 	//-------------------//
@@ -67,7 +67,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	// Create conditions //
 	//-------------------//
 	folder = basefolder + "/TDC";
-	fcon_tstart= MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tstart= MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
@@ -77,7 +77,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
-		fcon_Tof[i] = MakeWinCond(cname, ctitle, 0, 200, hname, folder);
+		fcon_Tof[i] = MakeWinCon(cname, ctitle, 0, 200, hname, folder);
 	}
 	
 	//-----------------------//

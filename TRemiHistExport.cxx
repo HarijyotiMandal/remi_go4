@@ -1,18 +1,15 @@
-#include <iostream.h>
-#include <stdlib.h>
-#include <string.h>
-#include <fstream>
-#include "math.h"
 #include "TRemiHistExport.h"
+
+#include "Gnuplot.h"
+
+#include "TGo4Analysis.h"
 
 #include "TH1.h"
 #include "TH2.h"
 #include "TString.h"
-#include "TCollection.h"
-#include "TList.h"
-#include "TGo4Analysis.h"
+#include "TMath.h"
+#include "Riostream.h"
 
-#include "Gnuplot.h"
 
 /**
  * \brief constructor with no Parameter object
@@ -89,7 +86,7 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 
 
 /**
- * \brief Export Single Fdcs Histogram into ASCII file
+ * \brief Export Single Fdcs Histogram into ASCII mfile
  */
 Bool_t TRemiHistExport::SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder, TString separator) 
 {
@@ -121,7 +118,7 @@ Bool_t TRemiHistExport::SingleFdcsExportAscii(TH1* hist, TString &filename, Int_
  */
 Bool_t TRemiHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
-	std::string command;
+	TString command;
 	Bool_t success=kFALSE;
 	filename = targetfolder + hist->GetName();
 //	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
@@ -130,11 +127,11 @@ Bool_t TRemiHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString
 	if (hist->GetDimension()==1)
 	{
 		command="set terminal postscript enhanced";
-		gp << command;
+		gp << command.Data();
 		command="set output \"" + filename + "\"";
-		gp << command;
+		gp << command.Data();
 		command="plot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w xyerrorbars";
-		gp << command;
+		gp << command.Data();
 //		command="";
 //		gp.cmd(command);
 		success=kTRUE;

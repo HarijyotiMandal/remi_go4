@@ -111,13 +111,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 	folder = basefolder;
-	fParaAnl = MakeParameter<TRemiAnlParameter> (parname_global, folder);
+	fParaAnl = MakeParam<TRemiAnlParameter> (parname_global, folder);
 	
 	paraname = "Par " + electron_short + " momentum";
-	fParaMomElec = MakeParameter<TRemiMomentumParameter> (paraname, folder);
+	fParaMomElec = MakeParam<TRemiMomentumParameter> (paraname, folder);
 	
 	paraname = "Par " + ion_short + " momentum";
-	fParaMomIon = MakeParameter<TRemiMomentumParameter> (paraname, folder);
+	fParaMomIon = MakeParam<TRemiMomentumParameter> (paraname, folder);
 	
 	//-------------------//
 	// Create histograms //
@@ -240,8 +240,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
   // Creation of conditions //
   //------------------------//
 
-	fcon_psum= MakeWinCond("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Anl");
-	fcon_esum= MakeWinCond("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Anl");
+	fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Anl");
+	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Anl");
 	
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -250,7 +250,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		cname = "c_en" + electron_short + (i+1);
 		ctitle = "Condition " + electron_long + " " + (i+1);
 		hname = "En_" + electron_short + (i+1);
-		fcon_ene[i] = MakeWinCond(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Anl");
+		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Anl");
 	}
 	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;

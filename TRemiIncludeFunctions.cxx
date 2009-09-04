@@ -21,7 +21,7 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 /**
  * \brief Function to make Window conditions
  */
-TGo4WinCond* TRemiIncludeFunctions::MakeWinCond(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
 	TString fullname = MakeName(name, folder);
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -48,7 +48,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCond(TString name, TString title, Dou
 /**
  * \brief Function to make Polygon condition				
  */
-TGo4PolyCond* TRemiIncludeFunctions::MakePolyCond(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -75,7 +75,7 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCond(TString name, TString title, I
 /**
  * \brief Function to make standard window condition array with separated low and high values for each condition
  */
-TGo4CondArray* TRemiIncludeFunctions::MakeWinCondArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
@@ -125,7 +125,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 /**
  * \brief Function to make polygon condition array where all conditions are initialized with the same cut
  */
-TGo4CondArray* TRemiIncludeFunctions::MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));

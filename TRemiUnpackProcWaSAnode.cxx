@@ -41,7 +41,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " WaS";
-	fParaPos = MakeParameter<TRemiWaSParameter>(paraname, folder);
+	fParaPos = MakeParam<TRemiWaSParameter>(paraname, folder);
 	
 	//-------------------//
 	// Create histograms //

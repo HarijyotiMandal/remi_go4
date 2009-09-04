@@ -33,13 +33,13 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, T
 	//------------------//
 	TString paraname = "Par " + shortname + " reconstruct";
 	TString folder = basefolder + "/" + shortname;
-	fParaReconst = MakeParameter<TRemiReconstructParameter>(paraname, folder); // Gets parameter from analysis if already existing
+	fParaReconst = MakeParam<TRemiReconstructParameter>(paraname, folder); // Gets parameter from analysis if already existing
 	
 	//------------------//
 	// Create condition //
 	//------------------//
 	folder = basefolder + "/TDC";
-	fcon_tstart = MakeWinCond(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tstart = MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 }
 
 
