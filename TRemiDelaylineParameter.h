@@ -44,8 +44,9 @@ class TRemiDelaylineParameter : public TGo4Parameter
 		Float_t xo[3]; ///< [mm] Defines center of distribution 
 		Float_t yo[3]; ///< [mm] Defines center of distribution
 		Float_t phi; ///< [degrees] Angle to rotate 
-		Float_t SIZE_PIXEL; ///< detector size in elementary pixel
-		Float_t SIZE_MM; ///< [mm] real detector size
+		Float_t size_pixel; ///< detector size in elementary pixels
+		Float_t size_mm; ///< [mm] real detector size
+		Float_t tolerance; ///< [mm] hits "outside" the detector to be included
 		
 	private:
 		void Init();

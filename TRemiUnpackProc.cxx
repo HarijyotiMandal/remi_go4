@@ -265,8 +265,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
-// The following line can be uncommented to execute the parameter and condition setting macro conpar_example.C
-// 	gROOT->ProcessLine(".x conpar_example.C()");
+// Include the Parameter macro for online data monitoring. Comment the following line if you use custom macros during offline data analysis
+ 	gROOT->ProcessLine(".x conpar_online.C()");
 
 } // end of constructor
 //***********************************************************
