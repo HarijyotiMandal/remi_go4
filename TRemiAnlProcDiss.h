@@ -20,8 +20,6 @@
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
-#include "TRemiPionParameter.h"
-#include "TRemiPelectronParameter.h"
 
 #include "ConfigFile.h"
 
@@ -40,7 +38,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		void AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe);
 		
 	protected:
-		TRemiPionParameter	*fParaMomIon; ///< Ion momentum parameter object;
+		//TRemiPionParameter	*fParaMomIon; ///< Ion momentum parameter object;
 		
 		TH1*	fPz_i; ///< longitudinal momentum
 		TH2*	fPxy_i; ///< transversal momentum

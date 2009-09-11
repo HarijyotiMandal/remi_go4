@@ -66,7 +66,6 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Double_t	AUP;		///< momentum conversion a.u. to SI
 		Double_t	AMU;
 		// Histograms used in previous version
-		TH2I*    	fQ_value;	///< Histogram showing Q-Value 
 		TH2I*          	fPhi_ToF;	///< Histogram showing azimuthal angle of positron vs ToF
 		TH2I*           fPhie_phir;	///< Histogram showing Mutual angle recoil ion - positron
 		TH2I*         	fXy_r;	 	///< Histogram showing ion position picture		
@@ -83,6 +82,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
+		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration
 		TH2I*		fEn_pz;         ///< Histogram for calibration of electron & positron longitudinal momentum
 		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron x momentum
 		TH2I* 		fEn_py;        	///< Histogram showing energy sum vs. electron & positron y momentum
@@ -102,6 +102,10 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// Histograms of T0 received from Newton's method
 		TH1I*            fNewtonTofI; 	///< Histogram showing number of Newton iterations per event for Tof iteration
 		TH1F*		 fNewtonTo;	///< Histogram showing T0 spectrum received from Newton's method
+		// Particels Time-of-Flight spectra
+		TH1F*            fTofSpecPos; 	///< Histogram showing Time-of-Flight spectra for positrons
+		TH1F*		 fTofSpecElec;	///< Histogram showing Time-of-Flight spectra for electrons
+		TH1F*		 fTofSpecIon;	///< Histogram showing Time-of-Flight spectra for recoil ions
 		// Time Difference spectra
 		TH1F*		 fTdiff_pe; 	///< Histogram shwoing time difference spectra positron-electron
 		TH1F*		 fTdiff_pr; 	///< Histogram showing time difference spectra positron-recoil ion

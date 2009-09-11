@@ -160,7 +160,8 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 		if ((Pos[i]) && (Pos[i]->Enabled()))
 		{
 			mPos[i]->Enable();
-			mPos[i]->SetXY (Pos[i]->X() - fParaMom->shiftX, Pos[i]->Y() - fParaMom->shiftY);
+			mPos[i]->SetXY (Pos[i]->X() , Pos[i]->Y()); /// <fixme try to fix an issue .. 
+// 			mPos[i]->SetXY (Pos[i]->X() - fParaMom->shiftX, Pos[i]->Y() - fParaMom->shiftY);
 		}
 		else
 			mPos[i]->Disable();

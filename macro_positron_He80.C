@@ -40,9 +40,14 @@ Bool_t macro_positron_He80()
 	SetWindowCondition("c_Rad_p1 ", 5.5343,12.9998);
 	
 	SetWindowCondition("c_Tof_r1", 3429.23,9462.83, kTRUE);
-
+	
+	// conditions used in Analysis-Step
 	SetWindowCondition("c_tdiffpr", 14269.3 ,14476.9);
 	SetWindowCondition("c_tdiffer", 14125.6,14317.7);
+	SetWindowCondition("c_esum", 40, 75);
+	SetWindowCondition("c_enp1", 0, 58);
+	SetWindowCondition("c_ene1", 0, 30);
+	
 	
 	// POLYCONDITIONS
 	// Poly_e1 [Unpack]
@@ -232,10 +237,10 @@ Bool_t macro_positron_He80()
 "TRemiNewtonParameter");
 	if (Par_n)
 	{
-		Par_n->NewtonTo=130; //before:130
-		Par_n->NewtonPoSum=1.4;
+		Par_n->NewtonTo=40; //before:70
+		Par_n->NewtonPoSum=2.41495;
 		Par_n->NewtonDelta=1.1e-5;
-		Par_n->NewtonItNum=100000;
+		Par_n->NewtonItNum=20;
 	}
 	
 	// paratmeter for recoil ion properties [Anl]
@@ -253,15 +258,15 @@ Bool_t macro_positron_He80()
 		Par_r->shiftV_x = 0.;
 		Par_r->shiftV_y = 0.;
 		Par_r->MinRadius = 0.;
-		Par_r->MagneticField = 0.;
+		Par_r->MagneticField = 6.;
 		Par_r->NewtonPo = 0.1;
 		Par_r->NewtonEpsilon = 1e-9;
 		Par_r->NewtonMaxI= 20;
 		Par_r->ACCEL_DIRECTION = 1;
 		Par_r->U=21.66;
 		Par_r->ACCEL=.11;
-		Par_r->DRIFT=.2453;
-		Par_r->MASS=4*1836;
+		Par_r->DRIFT=.2471;
+		Par_r->MASS=4*1823;
 		Par_r->CHARGE=1;
 	}
 	
@@ -281,7 +286,7 @@ Bool_t macro_positron_He80()
 		Par_e->shiftV_y = 0.;
 		Par_e->MinRadius = 0.;
 		Par_e->MagneticField = 6;
-		Par_e->NewtonPo = 0.4;
+		Par_e->NewtonPo = -0.8;
 		Par_e->NewtonEpsilon = 0.0001;
 		Par_e->NewtonMaxI= 20;
 		Par_e->ACCEL_DIRECTION = -1;
@@ -314,7 +319,7 @@ Bool_t macro_positron_He80()
 		Par_p->ACCEL_DIRECTION = 1;
 		Par_p->U=21.66;
 		Par_p->ACCEL=.11;
-		Par_p->DRIFT=.2453;
+		Par_p->DRIFT=.2471;
 		Par_p->MASS=1;
 		Par_p->CHARGE=1;
 }
@@ -323,7 +328,7 @@ Bool_t macro_positron_He80()
 	TRemiAnlParameter* Par_anl = GetParameter<TRemiAnlParameter> ("Par analysis global", "TRemiAnlParameter");
 	if (Par_anl)
 	{
-		Par_anl->P_Proj=2.41;
+		Par_anl->P_Proj=2.41495;
 	}
 	
 	return kTRUE;
