@@ -286,7 +286,7 @@ Bool_t macro_positron_He80()
 		Par_e->shiftV_y = 0.;
 		Par_e->MinRadius = 0.;
 		Par_e->MagneticField = 6;
-		Par_e->NewtonPo = -0.8;
+		Par_e->NewtonPo = 0.1;
 		Par_e->NewtonEpsilon = 0.0001;
 		Par_e->NewtonMaxI= 20;
 		Par_e->ACCEL_DIRECTION = -1;

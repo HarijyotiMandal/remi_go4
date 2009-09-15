@@ -36,7 +36,6 @@
 #pragma link C++ class TRemiAnlEvent+;
 #pragma link C++ class TRemiAnlParameter+;
 #pragma link C++ class TRemiAnlProc+;
-#pragma link C++ class TRemiAnlProcDiss+;
 #pragma link C++ class TRemiAnlProcMomentum+;
 #pragma link C++ class TRemiAnlFact+;
 #pragma link C++ class TRemiFdcsEvent+;

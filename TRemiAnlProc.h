@@ -22,7 +22,6 @@
 
 #include "TRemiXY.h"
 #include "TRemiPxyz.h"
-#include "TRemiAnlProcDiss.h"
 #include "TRemiIncludeFunctions.h"
 #include "UserFunction.h"
 #include "TRemiUnpackEvent.h"
@@ -80,6 +79,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*           fPxr_Pxepsum;   ///< Histogram for ion calibration x-direction
 		TH2I*           fPyr_Pyepsum;   ///< Histogram for ion calibration y-direction
 		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
+		TH1I*		fPlong_r_check; ///< Histogram showing recoil ion long. momentum but reduced to events where Newton's method iterates over more than one step
+		TH1I*		fPlong_p_check; ///< Histogram showing positron long. momentum but reduced to events where Newton's method iterates over more than one step
+		TH1I*		fPlong_e_check; ///< Histogram showing electron long. momentum but reduced to events where Newton's method iterates over more than one step
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration
@@ -139,7 +141,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiAnlProcMomentum*	fMomPos;		///< Object handling positron momentum calculation
 		TRemiAnlProcMomentum*	fMomIon;	///< Object handling ion momentum calculation	
 	  	
-	  	TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
+	  	//TRemiAnlProcDiss		*fDissociation; ///< Object to calculated momentum from dissociation
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		

@@ -241,8 +241,24 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hytitle = "Pz_" + ion_short + " [a.u.]";
 	fPzr_Pzepsum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
 	
+	folder = basefolder  + "/momentum/" + ion_short;
+	hname = "Plong_" + ion_short + "_check";
+	htitle = "Longitudinal momentum " + ion_long + "n_i > 1";
+	fPlong_r_check = MakeH1<TH1I>(hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
+	
+	folder = basefolder  + "/momentum/" + positron_short;
+	hname = "Plong_" + positron_short + "_check";
+	htitle = "Longitudinal momentum " + positron_long + "n_i > 1";
+	fPlong_p_check = MakeH1<TH1I>(hname, htitle, positron_hist_plong_bins, positron_hist_plong_min, positron_hist_plong_max, folder, "P_z [a.u.]");
+	
+	folder = basefolder  + "/momentum/" + electron_short;
+	hname = "Plong_" + electron_short + "_check";
+	htitle = "Longitudinal momentum " + electron_long + "n_i > 1";
+	fPlong_e_check = MakeH1<TH1I>(hname, htitle, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "P_z [a.u.]");
+	
 	// Energy spectra
         folder = basefolder + "/energy";
+        
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_check = MakeH1<TH1I> ("E_sum_check", "Energy - sum (but only events nt_i>0)", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
@@ -642,7 +658,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		fNewtonTofI->Fill(nt_i);
 		fNewtonTo->Fill(n_to);
-		if (nt_i>1)
+		if (nt_i>0)
 		{					
 			fTofSpecPos->Fill(n_to);
 			fTofSpecElec->Fill(n_to+d_tpe);	
@@ -740,8 +756,13 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fE_PosElec->Fill(mMomPos[0]->Energy(), mMomElec[0]->Energy());
 			}
 			fE_sum->Fill(energy_sum);
-			if (nt_i>1)
+			if (nt_i>0)
+			{
 				fE_sum_check->Fill(energy_sum);
+				fPlong_p_check->Fill(mMomPos[0]->Z());
+				fPlong_r_check->Fill(mMomIon[0]->Z());
+				fPlong_e_check->Fill(mMomElec[0]->Z());
+			}
 			
 			if (fcon_esum->Test(energy_sum))
 			{
@@ -754,10 +775,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fRad_p2[0]->Fill(mPosPos[0]->R());
 				
 			// Analyse dissociation
-			if (mUseDissociation)
-			{
-				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
-			}
+// 			if (mUseDissociation)
+// 			{
+// 				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
+// 			}
 		
 		//----------------------------//
 		// Write data to output event //
