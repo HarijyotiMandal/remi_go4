@@ -252,7 +252,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
 	
 	// Histograms to check for lost events
-	if (mNumHits>1) /** \fixme @marco: ??new varibale needed -> something like mHitsOnDetector!?! or "if (mFirstTdcHit>=1)" ? UPDATE: eher nicht da dies für positron eigentlich????*/
+	if (mNumHits>1) 
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
 		fDuDt = std::vector<TH2I*> (mNumHits-1);
@@ -508,7 +508,6 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	} // for(Int_t i=0; i<mNumHits; i++)
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time 
-	/** \fixme @marco: s.o. (line:251-defintion of histograms) - new variables?!?!? */
 	for (Int_t i=0; i<mNumHits-1; i++)
 	{
 		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])

@@ -79,9 +79,14 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*           fPxr_Pxepsum;   ///< Histogram for ion calibration x-direction
 		TH2I*           fPyr_Pyepsum;   ///< Histogram for ion calibration y-direction
 		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
+		TH2I*		fPxp_Pxr;	///< Histogram x-momentum ion vs. x-momentum positron
+		TH2I*		fPyp_Pyr;	///< Histogram y-momentum ion vs. y-momentum positron
 		TH1I*		fPlong_r_check; ///< Histogram showing recoil ion long. momentum but reduced to events where Newton's method iterates over more than one step
 		TH1I*		fPlong_p_check; ///< Histogram showing positron long. momentum but reduced to events where Newton's method iterates over more than one step
 		TH1I*		fPlong_e_check; ///< Histogram showing electron long. momentum but reduced to events where Newton's method iterates over more than one step
+		TH1I*		fPlong_r; ///< Histogram showing recoil ion longitudinal momentum
+		TH1I*		fPlong_p; ///< Histogram showing positron longitudinal momentum
+		TH1I*		fPlong_e; ///< Histogram showing electron longitudinal momentum
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration
@@ -97,7 +102,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*		fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*		fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		std::vector<TH1I*>	fRad_e2;///< Showing radius of electrons to check detection efficiency
-		std::vector<TH1I*>	fRad_p2;///< Showing radius of positrons to check detection efficiency		
+		std::vector<TH1I*>	fRad_p2;///< Showing radius of positrons to check detection efficiency
+		TH2I*		fRad_vs_Tof_p;	///< Histogram showing Radius versus Time-of-Flight for positrons
+		TH2I*		fRad_vs_Tof_e;	///< Histogram showing Radius versus Time-of-Flight for electrons		
 		// Histograms after energy sum condition
 		TH2I*		fPxy_con_es; 	///< Ion transversal momentum with energy sum condition
 		TH1I*		fPz_con_es; 	///< Ion longitudinal momentum with energy sum condition
@@ -112,12 +119,17 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		 fTdiff_pe; 	///< Histogram shwoing time difference spectra positron-electron
 		TH1F*		 fTdiff_pr; 	///< Histogram showing time difference spectra positron-recoil ion
 		TH1F*		 fTdiff_er; 	///< Histogram showing time difference spectra recoil ion-electron
+		TH1F*		 fTdiff_pe_final;	///< Histogram shwoing final time difference spectra positron-electron (all conditions applied and only enabled events)
+		TH1F*		 fTdiff_pr_final; 	///< Histogram showing final time difference spectra positron-recoil ion (all conditions applied and only enabled events)
+		TH1F*		 fTdiff_er_final; 	///< Histogram showing final time difference spectra recoil ion-electron (all conditions applied and only enabled events)
 		//Time Difference spectra with Condtions
 		TH1F*		 fTdiff_pe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
 		TH1F*		 fTdiff_pr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
 		TH1F*		 fTdiff_er_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
 		TH2I*          	 fXy_conTdiff_r;	///< Histogram showing ion position picture with time difference conditions
-		TH2I*          	 fXy_conTdiff_pos_r;	///< Histogram showing ion position picture with time difference and position conditions		
+		TH2I*          	 fXy_con_r;	///< Histogram showing ion position picture with time difference and position conditions		
+		TH2I*          	 fXy_con_p;	///< Histogram showing positron position picture with time difference and position conditions
+		TH2I*          	 fXy_con_e;	///< Histogram showing electron position picture with time difference and position conditions
 		// Picture
 		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
 		// Member objects (momentum, position, TOF) of ions

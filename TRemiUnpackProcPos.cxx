@@ -150,7 +150,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	}
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (Int_t i=0; i<mNumHits-1; i++) /** \fixme @marco: same as above?*/
+	for (Int_t i=0; i<mNumHits-1; i++) 
 	{
 		if (mPos[i]->Enabled() && mPos[i+1]->Enabled())
 		{
