@@ -60,6 +60,8 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
 		std::vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
 		std::vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
+		std::vector<TH1I*>	fPx;	///< Histograms to show X momentum
+		std::vector<TH1I*>	fPy;	///< Histograms to show Y momentum
 		
 		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
 		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory

@@ -71,6 +71,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	// electron related objects
 		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
+		std::vector <TH1I*>	fRade_bdp;
 		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
 		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
 		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
@@ -106,17 +107,21 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	// other objects
 		
-		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
-		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
+		TH2I          *fXYr_triple;	///< XY recoil with triple coincidence
+		TH1I          *fTr_triple; 	///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
 		TH2I          *fYr_Tr_triple;
 		TH2I          *fTr1_Te1;
 		TH2I          *fTe1Tr1_Te1;
 		TH2I          *fTe1Tr1_Te;
-		TH1I          *fOutputValid; ///< Count valid output events
-		TH2I          *fTr1_Tp1;    ///< positron ToF vs. recoil ion ToF
+		TH1I          *fOutputValid;	///< Count valid output events
+		TH2I          *fTr1_Tp1;	///< positron ToF vs. recoil ion ToF
 		TH2I	      *fTp1Tr1_Tp1;
 		TH2I          *fTp1Tr1_Tep;
+		TGo4CondArray	*fconar_poly_bad_bins;	///< Condition array of poly conditions defining cuts to exclude "bad data points" in electron detector
+		Int_t mNumBadBins;	///< No. condtions applied for exclusion of "bad data points" in electron detector (dirty hack!!!!)
+		Bool_t		bad_data_point;	///< Boolean variable to check if bad data point or not
+		TH2I		*fXYe_conpolyarr; ///< Histogram to check if bad data points are selected correctly
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	

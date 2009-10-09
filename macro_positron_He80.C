@@ -44,9 +44,9 @@ Bool_t macro_positron_He80()
 	// conditions used in Analysis-Step
 	SetWindowCondition("c_tdiffpr", 14269.3 ,14476.9);
 	SetWindowCondition("c_tdiffer", 14125.6,14317.7);
-	SetWindowCondition("c_esum", 40, 75);
-	SetWindowCondition("c_enp1", 0, 58);
-	SetWindowCondition("c_ene1", 0, 30);
+	SetWindowCondition("c_esum", 0, 85);
+	SetWindowCondition("c_enp1", 0, 85);
+	SetWindowCondition("c_ene1", 0, 85);
 	
 	
 	// POLYCONDITIONS
@@ -148,7 +148,23 @@ Bool_t macro_positron_He80()
 	x[14] = -6.279904; y[14] = -7.471537;
 	x[15] = -6.519139; y[15] = 2.727704;
 	SetPolyCondition("c_ionXYpos",16, x, y); 
-// 	
+	
+	// Condtion Array
+	// First Array
+	x[0] = 11.5; y[0] =0.;
+	x[1] = 11.5; y[1] = 0.5;
+	x[2] = 12.5; y[2] = 0.5;
+	x[3] = 12.5; y[3] = 0.;	
+	x[4] = 11.5; y[4] = 0.;
+	SetPolyConditionInArray("c_poly_bad_bins",0,5,x,y);
+	// Second Array
+	x[0] = 13.; 	y[0] =-4.5;
+	x[1] = 13.; 	y[1] =-5.;
+	x[2] = 13.5; 	y[2] = -5.;
+	x[3] = 13.5; 	y[3] = -4.5;
+	x[4] = 13.; 	y[4] = -4.5;		
+	SetPolyConditionInArray("c_poly_bad_bins",1,5,x,y);
+	
 	// SET PARAMETER VALUES
 	
 	// parameter for electrons on WAS-detector

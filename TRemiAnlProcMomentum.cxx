@@ -89,6 +89,8 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	fPlong = std::vector<TH1I*> (mNumHits);
 	fPlongPtrans = std::vector<TH2I*> (mNumHits);
 	fPxy = std::vector <TH2I*> (mNumHits);
+	fPx = std::vector<TH1I*> (mNumHits);
+	fPy = std::vector<TH1I*> (mNumHits);		
 	fNewtonI = std::vector <TH1I*> (mNumHits);
 	fRad_alpha = std::vector <TH2I*> (mNumHits);
 	for (i=0; i<mNumHits; i++)
@@ -102,6 +104,14 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 		hname = "Ptrans_" + mShortName + (i+1);
 		htitle = "Transverse momentum " + mLongName + " " + (i+1);
 		fPxy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+		
+		hname = "Px_" + mShortName + (i+1);
+		htitle = "Momentum in X-direction " + mLongName + " " + (i+1);
+		fPx[i] = MakeH1<TH1I> (hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]");
+		
+		hname = "Py_" + mShortName + (i+1);
+		htitle = "Momentum in Y-direction " + mLongName + " " + (i+1);
+		fPy[i] = MakeH1<TH1I> (hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_y [a.u.]");
 		
 		hname = "PlongPtrans_" + mShortName + (i+1);
 		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
@@ -281,6 +291,8 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 			fPlong[i]->Fill(mMomentum[i]->Z());
 			fPlongPtrans[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
 			fPxy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
+			fPx[i]->Fill(mMomentum[i]->X());
+			fPy[i]->Fill(mMomentum[i]->Y());
 		}
 // 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
 	}

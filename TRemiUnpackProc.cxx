@@ -235,6 +235,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fXYe_ctr = std::vector<TH2I*> (mNumElec);
 	fRadet = std::vector<TH2I*> (mNumElec);
 	fRade = std::vector<TH1I*> (mNumElec);
+	fRade_bdp = std::vector<TH1I*> (mNumElec);
 	fXye_check_c = std::vector<TH2I*> (mNumElec);
 	fPhixy_e = std::vector<TH1I*> (mNumElec);
 	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
@@ -252,6 +253,10 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		hname = "Rad_" + e_shortname + (j+1); 
 		htitle = e_longname + " radius hit " + (j+1);
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
+
+		hname = "Rad_" + e_shortname + (j+1) + "_bdp"; 
+		htitle = e_longname + " radius hit " + (j+1) + " but with bad data points";
+		fRade_bdp[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 		
 		hname = "xy_center_" + e_shortname + (j+1); 
 		htitle = "Checking " + e_longname + " hit " + (j+1) + " center, radius condition applies";
@@ -262,6 +267,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fPhixy_e[j] = MakeH1<TH1I> (hname, htitle, e_hist_phi_bins, e_hist_phi_min, e_hist_phi_max, folder);
 		
 	}
+	
+	// Histogram in order to check if bad data points are selected correctly
+	hname = "XYe_PolyCondArray";
+	htitle = "Electron position with PolyConArray to sort out bad data points";
+	fXYe_conpolyarr = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]"); 
 
 	// ---- histograms for the positrons ----- //
 	fXYp_ctr = std::vector<TH2I*> (mNumPos);
@@ -336,7 +346,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Electron radius conditions
 		cname = "c_Rad_" + e_shortname + (j+1);
 		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
-		hname = hname = "Rad_" + e_shortname + (j+1);
+		hname  = "Rad_" + e_shortname + (j+1);
 		folder = basefolder + "/" + e_shortname + "/" + (j+1);
 		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
@@ -347,10 +357,17 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Positron radius conditions
 		cname = "c_Rad_" + p_shortname + (j+1);
 		ctitle = "Condition on " + p_longname + " " + (j+1) + " radius";
-		hname = hname = "Rad_" + p_shortname + (j+1);
+		hname  = "Rad_" + p_shortname + (j+1);
 		folder = basefolder + "/" + p_shortname + "/" + (j+1);
 		fcon_radp[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
+	
+	// Condition array to exclude "bad data points" !!! Dirty Hack!!!
+	folder = basefolder + "/ConArray";	
+	Double_t xvalues[4]={11.5,11.5,12.5,12.5};
+	Double_t yvalues[4]={0.004,0.5,0.5,0.0};
+	TCutG* cut = new TCutG ("initialcut", 4, xvalues, yvalues);
+	fconar_poly_bad_bins = MakePolyCondArray("c_poly_bad_bins", 2, cut, "XY_e1", folder);
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
@@ -457,7 +474,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// Here flag for good electron (time + pos + correct ion) is set !!
     for(i=0; i<mNumElec; i++)
 	{
- 		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled())
+ 		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled() && (!((fconar_poly_bad_bins->At(0))->Test(mPos_e[0]->X(), mPos_e[0]->Y()) || (fconar_poly_bad_bins->At(1))->Test(mPos_e[0]->X(),mPos_e[0]->Y()))) )
  		{
 			mFlagGood_e[i] = kTRUE;
 			
@@ -479,6 +496,10 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			mFlagGood_e[i] = kFALSE;
 	}
 	
+	if (mCondTof_e[0] && mCondPos_e[0] && mPos_r[0]->Enabled())
+	{
+		fRade_bdp[0]->Fill(mPos_e[0]->R());
+	}
 	
 	// Here flag for good positrons (time + pos + correct ion) is set !!
     for(i=0; i<mNumPos; i++)
@@ -557,8 +578,22 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
+	
+	// Sort out the bad data points !Quit urgly!
+	if ((fconar_poly_bad_bins->At(0))->Test(mPos_e[0]->X(), mPos_e[0]->Y()) || (fconar_poly_bad_bins->At(1))->Test(mPos_e[0]->X(),mPos_e[0]->Y()))
+	{
+		bad_data_point = kTRUE;	
+	}
+	else 
+	{
+		bad_data_point = kFALSE;
+	}
+	
+	// Fill Histogram in order to check
+	if (bad_data_point)
+		fXYe_conpolyarr->Fill(mPos_e[0]->X(), mPos_e[0]->Y());
 
-	if (mFlagGood_p[0] && mFlagGood_e[0] && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
+	if (mFlagGood_p[0] && mFlagGood_e[0] && mCondPos_r[0] && mCondTof_r[0] )  // only write true coincidences to event
 	{
 
 		for(i=0; i<mNumElec; i++)

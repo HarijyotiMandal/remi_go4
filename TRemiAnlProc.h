@@ -81,12 +81,6 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
 		TH2I*		fPxp_Pxr;	///< Histogram x-momentum ion vs. x-momentum positron
 		TH2I*		fPyp_Pyr;	///< Histogram y-momentum ion vs. y-momentum positron
-		TH1I*		fPlong_r_check; ///< Histogram showing recoil ion long. momentum but reduced to events where Newton's method iterates over more than one step
-		TH1I*		fPlong_p_check; ///< Histogram showing positron long. momentum but reduced to events where Newton's method iterates over more than one step
-		TH1I*		fPlong_e_check; ///< Histogram showing electron long. momentum but reduced to events where Newton's method iterates over more than one step
-		TH1I*		fPlong_r; ///< Histogram showing recoil ion longitudinal momentum
-		TH1I*		fPlong_p; ///< Histogram showing positron longitudinal momentum
-		TH1I*		fPlong_e; ///< Histogram showing electron longitudinal momentum
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration

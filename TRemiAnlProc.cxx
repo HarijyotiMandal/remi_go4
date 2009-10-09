@@ -185,9 +185,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fieldname = basename + "hist_ptrans_bins";
 	Int_t positron_hist_ptrans_bins = AnlConf->read(fieldname.Data(), 200);
  
+	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
+	
 	folder = basefolder;
 	fParaAnl = MakeParameter<TRemiAnlParameter> (parname_global, folder);
 	
@@ -207,6 +209,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//----------------------------//
 	// Initialize other constants //
 	//----------------------------//
+	
 	// Physical constants
 	EMASS = 9.10938215e-31;
 	ECHARGE = 1.602176487e-19;
@@ -223,6 +226,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	n_twomqu_r = 2 * fParaMomIon->CHARGE * fParaMomIon->U * static_cast<Double_t>(( fParaMomIon->MASS * EMASS * fParaMomIon->CHARGE * ECHARGE / (AUP*AUP) ));
 	prlong_const =(-1)*static_cast<Double_t> (fParaMomIon->U * fParaMomIon->CHARGE / fParaMomIon->ACCEL * ECHARGE * NANO / AUP);//equates to derivation of dpr/dtof [the *(-1) comes from the derivation!]
 	//dpz_dt_i(x,dt_i)=-(q_i*u_i/la_i)*mNANO/(mAUP)
+	
 	
 	//-------------------//
 	// Create histograms //
@@ -282,39 +286,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hxtitle = "Py_" + ion_short + " [a.u.]";
 	hytitle = "Py_" + positron_short + " [a.u.]";
 	fPyp_Pyr= MakeH2<TH2I> (hname, htitle, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, 2*positron_hist_ptrans_bins, -positron_hist_ptrans_max, positron_hist_ptrans_max, folder, hxtitle, hytitle);
-	
-	// Momentum spectra for reoil ion
-	folder = basefolder  + "/momentum/" + ion_short;
-	
-	hname = "Plong_" + ion_short;
-	htitle = "Longitudinal momentum " + ion_long;
-	fPlong_r = MakeH1<TH1I>(hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
-	hname = "Plong_" + ion_short + "_check";
-	htitle = "Longitudinal momentum " + ion_long + "n_i > 1";
-	fPlong_r_check = MakeH1<TH1I>(hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
-		
-	// Momentum spectra for positron
-	folder = basefolder  + "/momentum/" + positron_short;
-	
-	hname = "Plong_" + positron_short;
-	htitle = "Longitudinal momentum " + positron_long;
-	fPlong_p = MakeH1<TH1I>(hname, htitle, positron_hist_plong_bins, positron_hist_plong_min, positron_hist_plong_max, folder, "P_z [a.u.]");
-	
-	hname = "Plong_" + positron_short + "_check";
-	htitle = "Longitudinal momentum " + positron_long + "n_i > 1";
-	fPlong_p_check = MakeH1<TH1I>(hname, htitle, positron_hist_plong_bins, positron_hist_plong_min, positron_hist_plong_max, folder, "P_z [a.u.]");
-	
-	// Momentum spectra for electron
-	folder = basefolder  + "/momentum/" + electron_short;
-	
-	hname = "Plong_" + electron_short;
-	htitle = "Longitudinal momentum " + electron_long;
-	fPlong_e= MakeH1<TH1I>(hname, htitle, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "P_z [a.u.]");
-	
-	hname = "Plong_" + electron_short + "_check";
-	htitle = "Longitudinal momentum " + electron_long + "n_i > 1";
-	fPlong_e_check = MakeH1<TH1I>(hname, htitle, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "P_z [a.u.]");
-	
+
 	// Energy spectra
         folder = basefolder + "/energy";
         
@@ -492,9 +464,6 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fPhi_ToF = MakeH2<TH2I> ("Phi_ToF", "Azimuthal angle vs  ToF",300,1,300,180,1,360, folder); 
 	fPhie_phir = MakeH2<TH2I> ("Phie_phir", "Mutual angle recoil - el",180,1,360,180,1,360, folder);
 	
-	// Histogram for 
-		
-	
 	cout << "**** TRemiAnlProc: Created histograms" << endl;
 
 
@@ -502,17 +471,21 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Creation of conditions //
 	//------------------------//
 
+	// Conditions for momentum and energy sum
 	fcon_psum	= MakeWinCond("c_psum", "Condition momentum sum", 0, 10, "Pz_sum", "Anl");
 	fcon_esum	= MakeWinCond("c_esum", "Condition Energy sum", 0, 200, "E_sum", "Anl");	
+	
 	// Conditions for time differnce spectra
 	fcon_tdiffpr	= MakeWinCond("c_tdiffpr", "Condition Time Difference: positron hit - recoil ion hit", 0, 15000, "Tdiff_pr", "Anl");
 	fcon_tdiffer	= MakeWinCond("c_tdiffer", "Condition Time Difference: electron hit - recoil ion hit", 0, 15000, "Tdiff_er", "Anl");
+	
 	// PolyCondition for recoil ion to be set in Analysis Step (time difference condition is already applied)
-	Double_t xvalues[5] = {-50, -50, 50, 50, -50};
-	Double_t yvalues[5] = {-50, 50, 50, -50, 50};
+	Double_t xvalues[5]	= {-50, -50, 50, 50, -50};
+	Double_t yvalues[5]	= {-50, 50, 50, -50, 50};
 	fcon_ionXY	= MakePolyCond("c_ionXY", "Condition for recoil ion in analysis step (time difference condition already applied)", 5, xvalues, yvalues, "Xy_conTdiff_r", "Anl");
 	fcon_ionXYpos	= MakePolyCond("c_ionXYpos", "Condition for recoil ion to see ion position picture (time difference condition already applied)", 5, xvalues, yvalues, "Xy_conTdiff_r", "Anl");
 	
+	// Conditions for electron and positron energy
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -522,7 +495,6 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		hname = "En_" + electron_short + (i+1);
 		fcon_ene[i] = MakeWinCond(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
-
 	fcon_enp = std::vector<TGo4WinCond*> (mNumPos);
 	for (i=0; i<mNumPos; i++)
 	{
@@ -531,8 +503,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		hname = "En_" + positron_short + (i+1);
 		fcon_enp[i] = MakeWinCond(cname, ctitle, positron_hist_energy_min, positron_hist_energy_max, hname, basefolder);
 	}
-	
-	
+		
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
 	
@@ -556,8 +527,9 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	
 	//-------------------------//
-	// Create member objects	   //
+	// Create member objects   //
 	//-------------------------//
+	
 	// Electron momentum, position and TOF objects
 	mMomElec = std::vector<TRemiPxyz*> (mNumElec);
 	mPosElec = std::vector<TRemiXY*> (mNumElec);
@@ -567,6 +539,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		mMomElec[i] = new TRemiPxyz (kTRUE);
 		mPosElec[i] = new TRemiXY (kFALSE);
 	}
+	
 	// Positron momentum, position and TOF objects
 	mMomPos = std::vector<TRemiPxyz*> (mNumPos);
 	mPosPos = std::vector<TRemiXY*> (mNumPos);
@@ -576,6 +549,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		mMomPos[i] = new TRemiPxyz (kTRUE);
 		mPosPos[i] = new TRemiXY (kFALSE);
 	}
+	
 	// Positron momentum, position and TOF objects
 	mMomIon = std::vector<TRemiPxyz*> (mNumIon);
 	mPosIon = std::vector<TRemiXY*> (mNumIon);
@@ -585,7 +559,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		mMomIon[i] = new TRemiPxyz (kTRUE);
 		mPosIon[i] = new TRemiXY (kFALSE);
 	}
-	// sum objects
+	
+	// Sum objects
 	mMomSum = new TRemiPxyz (kTRUE);
 	mMomSum_minusProj = new TRemiPxyz (kTRUE);
 	mMomSumElecPos = new TRemiPxyz (kTRUE);
@@ -609,6 +584,7 @@ TRemiAnlProc::~TRemiAnlProc()
 { 
 }
 
+
 //******************************//
 // Start of the Event processor //
 //------------------------------//
@@ -621,6 +597,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 	{
 		
 		Int_t i;
+		Bool_t flag_nt_i = kFALSE;
 		Float_t randomhelp;
 		Float_t energy_sum;
 		// Parameter for approximation of inverse TOF-function
@@ -641,15 +618,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 // 		const Float_t C_p=-0.350044; 
 // 		const Float_t D_p=0.452111;  
 // 		 
-		 
-		 
 		// Variables used in Newton algorithm
 		Double_t d_tpe, d_tpr, d_ter, n_to, n_po, n_delta, n_pzsum, n_dpzdsum, n_dpz_e, n_dpz_p, n_dpz_i;
-		Int_t nt_i; ///< current number of NI steps for time origin
+		Int_t nt_i; ///< current number of iteration steps for Newtons method to get time origin of reaction
+		
 				
 		//------------------//
 		// Read input data  //
 		//------------------//
+		
 		for(i=0; i<mNumElec; i++)
 		{
 			if (fInput->fiFlage[i])
@@ -693,6 +670,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 // 			}
 		mPosIon[0]->SetXY (mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY); /// <fixme @Arne: Is this right?
 		
+		
 		//------------------------//
 		// calculation of momenta //
 		//------------------------//
@@ -701,10 +679,12 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		d_tpe = mTofElec[0] - mTofPos[0];	// Time difference between positron and electron
 		d_ter = mTofIon[0] - mTofElec[0];	// Time difference between electron and recoil ion 
 		d_tpr = mTofIon[0] - mTofPos[0];	// Time difference between positron and recoil ion 
+		
 		// Fill raw time difference spectra
 		fTdiff_pe->Fill(d_tpe);
 		fTdiff_er->Fill(d_ter);
 		fTdiff_pr->Fill(d_tpr);
+		
 		// histograms with conditions applied
 		if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter))
 		{             
@@ -761,6 +741,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// Start value for first hit 
 		n_to = fParaNewtIter->NewtonTo;
 		n_po = fParaNewtIter->NewtonPoSum;
+		
 		// Iteration precicion
 		n_delta = fParaNewtIter->NewtonDelta;
 		nt_i = 0;
@@ -807,6 +788,16 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}while((nt_i < fParaNewtIter->NewtonItNum) && (n_delta < fabs(n_pzsum))); // while (T0 iteration))
 		} // End of NI to find time origin of reaction
 		
+		if (nt_i>1 && nt_i< 20)
+		{
+			flag_nt_i = kTRUE;
+			mMomIon[0]->Enable();
+		}
+		else
+		{
+			mMomIon[0]->Disable();
+		}
+		
 		fNewtonTofI->Fill(nt_i);
 		fNewtonTo->Fill(n_to);
 		//if (nt_i>0)
@@ -851,15 +842,25 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// spectra with valid triple coincidences //
 		//----------------------------------------//
 		
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) && fcon_ene[0]->Test(mMomElec[0]->Energy()) && fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()) )		
+		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) && fcon_ene[0]->Test(mMomElec[0]->Energy()) && fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()) )
+		{
+			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
+			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
+		}
+				
+				
+		if (mMomIon[0]->Enabled())
+		{
+			fTofSpecIon->Fill(mTofIon[0]);
+		}
+		
+		if (nt_i>1 && nt_i< 20)
 		{	
-				fPlong_p->Fill(mMomPos[0]->Z());
-				fPlong_r->Fill(mMomIon[0]->Z());
-				fPlong_e->Fill(mMomElec[0]->Z());
+				fTofSpecPos->Fill(mTofPos[0]);
 				fMomElec->FillMomentumHistograms();
 				fMomPos->FillMomentumHistograms();
 				fMomIon->FillMomentumHistograms();
-				fTofSpecPos->Fill(mTofPos[0]);
+				//fTofSpecPos->Fill(mTofPos[0]);
 				fTofSpecElec->Fill(mTofElec[0]);	
 				fTofSpecIon->Fill(mTofIon[0]);
 				//final time difference spectra
@@ -867,14 +868,9 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fTdiff_pr_final->Fill(d_tpr);
 				fTdiff_pe_final->Fill(d_tpe);			
 				// Radius vs. Time-of-Flight Spectra
-				fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
-				fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
 			if (nt_i>0) // only select events where Newton Iteration doesn't stop after one iteration
 			{
 				fE_sum_check->Fill(energy_sum);
-				fPlong_p_check->Fill(mMomPos[0]->Z());
-				fPlong_r_check->Fill(mMomIon[0]->Z());
-				fPlong_e_check->Fill(mMomElec[0]->Z());
 			}	
 			
 			// Building momentum sum  
@@ -903,9 +899,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			// Energy spectra
 			for (i=0; i<mNumElec; i++)
 				fEne[i]->Fill(mMomElec[i]->Energy());
+			
 			// Energy spectra
 			for (i=0; i<mNumPos; i++)
 				fEnp[i]->Fill(mMomPos[i]->Energy());
+			
 			// Fill energy sum related histograms 
 			energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
