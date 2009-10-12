@@ -393,7 +393,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 	
 	if (fInput->IsValid())
 	{
-		Int_t i,k,l,m;
+		Int_t i,k,l;
 		
 		//-----------------//
 		// Get input event //
@@ -488,8 +488,13 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			// -----------------------------
 			// Elastic scattering simulation
 			if(fParaElastic->useElastic){
+				TRandom3 pre(0);
 				Double_t NTheta=0, NPhi=0;
-				CreateAngle(Pe[0],NTheta,NPhi);
+				if(fParaElastic->preElastic && ((Float_t)pre.Rndm())<(fParaElastic->preOccur)){// enable elastic scattering before ionization
+					for(i=0;i<mNumElec;i++){
+						CreateAngle(Pe[i],NTheta,NPhi);
+					}
+				}else CreateAngle(Pe[0],NTheta,NPhi);
 			}
 			// -----------------------------
 			
