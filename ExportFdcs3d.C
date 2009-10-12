@@ -1,6 +1,8 @@
 /**
  * \file
  * \brief Script to export normalised Fdcs histograms into Ascii files
+ *
+ * The Histnames.txt file must end with a newline!!!!
  */
 
 /**
@@ -165,7 +167,7 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				out_gp << "set view " << views[hi] << endl;
 				
 				// Export Ascii
-				search = histnames[hi] +  an + en;
+				search = histnames[hi] + an + en;
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcs3dExportAscii((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) )
 				{

@@ -1,1 +1,3 @@
-qA_3D_0	60,20	60_20_	1
+3dplotTest_	60,20	elast_	0
+3dplot_	60,20	usual_	0
+3dplotS_	60,20	smooth_	0

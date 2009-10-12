@@ -19,6 +19,7 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiFdcsParameter.h"
+#include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
@@ -52,11 +53,15 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fScat; ///< Scattering angle;
 		TH1F*		fscale; ///< Applied scale factors
 		TH1F*		fPsi_all;	///< Angle between projectile beam and electron-electron plane
+		TH1F*		fNTheta;	///< Theta distribution for elastic scattering simulation
+		TH1F*		fNPhi;	///< Phi distribution for elastic scattering simulation
 		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
+		std::vector<TH1F*>		fExEn_e; ///< Energy of electrons
 		std::vector<TH1F*>		fPerpEn_e; ///< Energy of electrons
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
 		std::vector< std::vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
+		std::vector< std::vector<TH1F*> >		fTest; ///< Fdcs in 120/240 degree test plane
 		std::vector< std::vector<TH2F*> >		f3dplot; ///< 3d plots
 		std::vector< std::vector<TH2Fsmooth*> >		f3dplotS; ///< 3d plots smoothed
 		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
@@ -80,6 +85,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4CondArray		*fconar_pr_e2; ///< Condition array defining cuts in fPzr_overl
 		TGo4CondArray		*fconar_psi;	///< Condition array for Psi angles
 		TGo4WinCond		*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
+		TGo4Picture			*fPicture;
 	
 		Int_t mNumScat; ///< No. of scattering angle conditions
 		Int_t mNumEnE2; ///< No. of second electron energy conditions 
@@ -88,6 +94,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumPsi;	///< No. of Psi angle conditions
 		
 		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
+		TRemiElasticParameter *fParaElastic; ///< Parameter Object for Fdcs step
 	
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
@@ -100,6 +107,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 		TRemiPxyz *mNormal;	///< Normal vector of the electron-electron plane
 		TRemiPxyz *mNormalScat;	///< Normal vector of the scattering plane
+		
+		void CreateAngle (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
 	
 	
 	ClassDef(TRemiFdcsProc,1);   

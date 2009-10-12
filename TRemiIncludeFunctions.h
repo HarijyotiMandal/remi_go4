@@ -12,6 +12,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TH2Fsmooth.h"
 #include "TString.h"
 #include "TObject.h"
 #include "TMath.h"

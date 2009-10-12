@@ -1,6 +1,7 @@
 #include "TRemiPxyz.h"
 #include "TRemiPoint.h"
 #include "TMath.h"
+#include "TRandom3.h"
 
 /**
  * \brief Default constructor
@@ -285,6 +286,5 @@ void TRemiPxyz::Calculate()
 	// calculate Energy (in eV)
 // 	mEnergy = Length2() * 13.606; 
 }
-
 
 

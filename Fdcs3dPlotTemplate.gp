@@ -4,8 +4,8 @@
 reset
 # set terminal postscript eps enhanced color size 11cm,11cm 18
 set terminal postscript landscape enhanced color
-set xrange [-.5:1]
-set yrange [-.4:.4]
+set xrange [-1:1]
+set yrange [-1:1]
 set zrange [-.5:.75]
 
 

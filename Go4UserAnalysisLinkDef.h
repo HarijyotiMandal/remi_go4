@@ -50,6 +50,7 @@
 #pragma link C++ class TRemiWaSParameter+;
 #pragma link C++ class TRemiTacParameter+;
 #pragma link C++ class TRemiFdcsParameter+;
+#pragma link C++ class TRemiElasticParameter+;
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class TRemiAnlParameter+;

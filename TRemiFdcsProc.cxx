@@ -21,16 +21,23 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TArc.h"
+#include "TLine.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
 #include "TGo4PolyCond.h"
+#include "TGo4Picture.h"
 
 #include "TRemiFdcsEvent.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
+#include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
+
+#include "TRandom3.h"
+
 
 //***********************************************************
 /**
@@ -112,6 +119,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 	fParafdcs = MakeParam<TRemiFdcsParameter> ("Par fdcs", "Fdcs");
 	cout << "**** TRemiFdcsProc: Created parameter object 'Par fdcs'" << endl;
+	fParaElastic = MakeParam<TRemiElasticParameter> ("Par elastic", "Fdcs");
+	cout << "**** TRemiFdcsProc: Created parameter object 'Par elastic'" << endl;
 	
 	//------------------------//
 	// Creation of Histograms //
@@ -123,6 +132,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
+	fTest = std::vector< std::vector<TH1F*> > (mNumScat);
 	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
 	f3dplotS = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
 	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -143,6 +153,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fFdcs[i] = std::vector<TH1F*> (mNumEnE2);
 		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
+		fTest[i] = std::vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
 		f3dplotS[i] = std::vector<TH2Fsmooth*> (mNumEnE2);
 		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
@@ -175,6 +186,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Norm_"; hname += i; hname += j;
 			htitle = "Normal plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fNorm[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
+			
+			hname = "Test_"; hname += i; hname += j;
+			htitle = "120/240 degree test plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, 0, TMath::TwoPi(), folder, "Phi e2");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -273,8 +288,13 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// special histograms
 	folder = basefolder + "/special";
 	fPerpEn_e = std::vector<TH1F*> (mNumElec);
-	fPerpEn_e[0] = MakeH1<TH1F> ("PerpEn_e1", "Energy first electron - 90 degrees", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
-	fPerpEn_e[1] = MakeH1<TH1F> ("PerpEn_e2", "Energy second electron - 90 degrees", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
+	fExEn_e = std::vector<TH1F*> (mNumElec);
+	fPerpEn_e[0] = MakeH1<TH1F> ("PerpEn_e1", "Energy first electron - 90 degree emission", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
+	fPerpEn_e[1] = MakeH1<TH1F> ("PerpEn_e2", "Energy second electron - 90 degree emission", hist_en2_bins, hist_en2_min, hist_en1_max, folder);
+	fExEn_e[0] = MakeH1<TH1F> ("ExEn_e1", "Energy first electron/Esum", 50, hist_en1_min, 1, folder);
+	fExEn_e[1] = MakeH1<TH1F> ("ExEn_e2", "Energy second electron/Esum", 50, hist_en2_min, 1, folder);
+	fNTheta = MakeH1<TH1F> ("NTheta_dist", "Theta distribution for elastic scattering", 360, 0, 180, folder);
+	fNPhi = MakeH1<TH1F> ("NPhi_dist", "Phi distribution for elastic scattering", 360, 0, 360, folder);
 	
 	
 	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
@@ -338,6 +358,16 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 	
 	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
+
+	//--------------------------//
+	// Create momentum pictures //
+	//--------------------------//
+	fPicture = MakePicture("Picture","Test picture for options","",1,1);
+	AddHistToPicture(fTest[2][2],fPicture,0,0);
+	TArc *arc = new TArc(TMath::Pi(),0,TMath::Pi());
+	TLine *line = new TLine(TMath::Pi(),0,TMath::Pi(),1);
+	fPicture->LPic(0,0)->AddObject(arc);
+	fPicture->Pic(0,0)->AddObject(line);
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
@@ -349,6 +379,7 @@ TRemiFdcsProc::~TRemiFdcsProc()
 { 
 }
 //***********************************************************
+
 
 /**
  * \brief Event processor
@@ -362,7 +393,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 	
 	if (fInput->IsValid())
 	{
-		Int_t i,k,l;
+		Int_t i,k,l,m;
 		
 		//-----------------//
 		// Get input event //
@@ -454,13 +485,18 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				scale_current = fParafdcs->scale_default;
 			}
 				
-			// include correction of radially dependent electron detection efficieny into the current scale factor. 
-// 				scale_current /= (1-fParafdcs->RadialEfficiencyCorrection/(1+mRadiusE[1]));
-				
+			// -----------------------------
+			// Elastic scattering simulation
+			if(fParaElastic->useElastic){
+				Double_t NTheta=0, NPhi=0;
+				CreateAngle(Pe[0],NTheta,NPhi);
+			}
+			// -----------------------------
+			
 			// calculate momentum transfer: q = p_o - p_1	
 				*Pq = *Po - *Pe[0]; 
 				fPhi_k->Fill(Pq->Phi(), scale_current);
-			
+
 			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
 				Pe[1]->RotateZ( -1*(Pq->Phi()) );
@@ -490,10 +526,14 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fScat->Fill(Pe[0]->Theta(), scale_current);
 					fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
 					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
-					if( fabs( (Pe[1]->Theta())-90 ) < 2 ){ // /*Todo 90 degree 2nd electron energy distribution
-						fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
-						fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+					// ----------------------------
+					if( fabs(Pe[1]->Z()) < 0.03 ){
+					fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
+					fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					}
+					fExEn_e[0]->Fill(Pe[0]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
+					fExEn_e[1]->Fill(Pe[1]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
+					// ----------------------------
 					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 					fPsi_all->Fill(psi, scale_current);
@@ -539,15 +579,23 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 									fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
 								Pe[1]->RotateZ(90);
 								
-								// normal plane cross section (plot phi angle if theta is close to 90 deg)
+							// normal plane cross section (plot phi angle if theta is close to 90 deg)
 								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
 									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
-	
-	
+								
+							// Test Plane 120 degree
+								Pe[1]->RotateZ(-120);
+								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+									fTest[k][l]->Fill((Pe[1]->Theta())*TMath::DegToRad(), scale_current);
+								Pe[1]->RotateZ(-120);
+								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+									fTest[k][l]->Fill((360 - Pe[1]->Theta())*TMath::DegToRad(), scale_current);
+								Pe[1]->RotateZ(240);
 								
 							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 								f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
-								
+								f3dplotS[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
+		
 							// fill FDCS for psi geometries
 								for (i=0; i<mNumPsi; i++) // go through Psi angle conditions
 									if ((fconar_psi->At(i))->Test(psi))
@@ -568,6 +616,30 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 
 } // Fdcs Processor
 
+/**
+ * \brief Creates an elastic scattering angle by which an electron momentum vector is rotated
+ */
+void TRemiFdcsProc::CreateAngle (TRemiPxyz* pvec, Double_t &NTheta, Double_t &NPhi)
+{
+	TRandom3 theta(0);
+	TRandom3 phi(0);
+	Float_t B=fParaElastic->strength;
+	if(NTheta==0 || NPhi==0){ //whether NTheta or NPhi have been set before
+		Double_t beta = (Float_t)theta.Rndm();
+		NTheta = -B*TMath::Log(1-beta*(1-TMath::Exp(-180/B)));
+		NPhi = 360*(Float_t)phi.Rndm();
+		fNTheta->Fill(NTheta);
+		fNPhi->Fill(NPhi);
+	}
+	Double_t PhiInit = pvec->Phi();
+	Double_t ThetaInit = pvec->Theta();
+	pvec->RotateZ(-1*PhiInit);	// Rotate into lab frame
+	pvec->RotateY(-1*ThetaInit);// Rotate to z-axis
+	pvec->RotateY(NTheta); 		// Add theta
+	pvec->RotateZ(NPhi);		// Add phi
+	pvec->RotateY(ThetaInit);	// Rotate back
+	pvec->RotateZ(PhiInit);		// Rotate back
+}
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
 
