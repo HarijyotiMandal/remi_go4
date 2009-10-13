@@ -189,7 +189,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			
 			hname = "Test_"; hname += i; hname += j;
 			htitle = "120/240 degree test plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
-			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, 0, TMath::TwoPi(), folder, "Phi e2");
+			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -492,9 +492,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				Double_t NTheta=0, NPhi=0;
 				if(fParaElastic->preElastic && ((Float_t)pre.Rndm())<(fParaElastic->preOccur)){// enable elastic scattering before ionization
 					for(i=0;i<mNumElec;i++){
-						CreateAngle(Pe[i],NTheta,NPhi);
+						ElasticScattering(Pe[i],NTheta,NPhi);
 					}
-				}else CreateAngle(Pe[0],NTheta,NPhi);
+				}else ElasticScattering(Pe[0],NTheta,NPhi);
 			}
 			// -----------------------------
 			
@@ -591,10 +591,10 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 							// Test Plane 120 degree
 								Pe[1]->RotateZ(-120);
 								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-									fTest[k][l]->Fill((Pe[1]->Theta())*TMath::DegToRad(), scale_current);
+									fTest[k][l]->Fill(Pe[1]->Theta(), scale_current);
 								Pe[1]->RotateZ(-120);
 								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-									fTest[k][l]->Fill((360 - Pe[1]->Theta())*TMath::DegToRad(), scale_current);
+									fTest[k][l]->Fill(360 - Pe[1]->Theta(), scale_current);
 								Pe[1]->RotateZ(240);
 								
 							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
@@ -624,7 +624,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 /**
  * \brief Creates an elastic scattering angle by which an electron momentum vector is rotated
  */
-void TRemiFdcsProc::CreateAngle (TRemiPxyz* pvec, Double_t &NTheta, Double_t &NPhi)
+void TRemiFdcsProc::ElasticScattering (TRemiPxyz* pvec, Double_t &NTheta, Double_t &NPhi)
 {
 	TRandom3 theta(0);
 	TRandom3 phi(0);

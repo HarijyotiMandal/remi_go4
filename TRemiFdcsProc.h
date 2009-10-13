@@ -108,7 +108,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz *mNormal;	///< Normal vector of the electron-electron plane
 		TRemiPxyz *mNormalScat;	///< Normal vector of the scattering plane
 		
-		void CreateAngle (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
+		void ElasticScattering (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
 	
 	
 	ClassDef(TRemiFdcsProc,1);   
