@@ -3,7 +3,7 @@
  * \brief Script to export conditions and parameters and saves them to a script file
  */
 
-Bool_t ExportSettings(TString name="conpar_online")
+Bool_t ExportSettings(TString name="conpar_online")///*Todo more advanced string handling
 {
 	TObject*		obj;
 	TObject*		pobj=0;
@@ -17,8 +17,7 @@ Bool_t ExportSettings(TString name="conpar_online")
 	TGo4ParameterMember* info;
 	
 	TString 		filename, cName, pName, pClass, pInt;
-	Int_t			points, dim, ia, ip, ii;
-	Long_t			ib=0;
+	Int_t			points, dim, ia, ib=0, ip, ii;
 	Double_t*		xs;
 	Double_t*		ys;
 	Double_t		xl,xu,yl,yu,x[200],y[200];
@@ -111,9 +110,6 @@ Bool_t ExportSettings(TString name="conpar_online")
 	reset=kTRUE;
 	while( (obj=go4->NextMatchingObject("*","Parameters",reset)) != 0 ){
 		reset=kFALSE;
-		pInt = "Par";
-		pInt += ib;
-		ib++;
 		param = dynamic_cast<TGo4Parameter*>(obj);
 		paraclass = param->IsA();
 		pName = param->GetName();
@@ -122,9 +118,12 @@ Bool_t ExportSettings(TString name="conpar_online")
 		TObjArray *fitems = new TObjArray();
 		fitems->SetOwner(kTRUE);
 		param->GetMemberValues(fitems);
-		TIterator *fitemI = fitems->MakeIterator();
-		TIter iter(paraclass->GetListOfDataMembers());
+		TIterator *fitemI = fitems->MakeIterator(); // member values
+		TIter iter(paraclass->GetListOfDataMembers()); // members
 		// ------------------------------------------
+		pInt = "Par";
+		pInt += ib;
+		ib++;
 		file_out << "\t" << pClass << "* " << pInt << " = GetParameter<" << pClass << "> (\"" << pName << "\",\"" << pClass << "\");" << endl;
 		file_out << "\t" << "if (" << pInt << ")\n";
 		file_out << "\t{\n";
