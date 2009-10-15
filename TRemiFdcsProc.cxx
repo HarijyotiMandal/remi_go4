@@ -533,8 +533,8 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					// ----------------------------
 					if( fabs(Pe[1]->Z()) < 0.03 ){
-					fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
-					fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
+						fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
+						fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					}
 					fExEn_e[0]->Fill(Pe[0]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
 					fExEn_e[1]->Fill(Pe[1]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
