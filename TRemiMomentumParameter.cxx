@@ -56,6 +56,10 @@ void TRemiMomentumParameter::Init()
 	DRIFT=.22;
 	MASS=1;
 	CHARGE=-1;
+	paramA = 0.;
+	paramB = 0.;
+	paramC = 0.;
+	paramD = 0.;
 }
 //***********************************************************
 TRemiMomentumParameter::~TRemiMomentumParameter() 
@@ -87,6 +91,10 @@ Int_t TRemiMomentumParameter::PrintParameter(Text_t * n, Int_t)
 	cout << " NewtonPo="<<NewtonPo<<endl;
 	cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
 	cout << " NewtonMaxI="<<NewtonMaxI<<endl;
+	cout << " A (Parameter)=" << paramA << endl;
+	cout << " B (Parameter)=" << paramB << endl;
+	cout << " C (Parameter)=" << paramC << endl;
+	cout << " D (Parameter)=" << paramD << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -117,6 +125,10 @@ Bool_t TRemiMomentumParameter::UpdateFrom(TGo4Parameter *pp)
 		NewtonPo=from->NewtonPo;
 		NewtonEpsilon=from->NewtonEpsilon;
 		NewtonMaxI=from->NewtonMaxI;
+		paramA=from->paramA;
+		paramB=from->paramB;
+		paramC=from->paramC;
+		paramD=from->paramD;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;

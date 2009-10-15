@@ -58,7 +58,13 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t DRIFT; ///< [m] drift length
 		Int_t MASS; ///< [a.u.] mass of particle
 		Int_t CHARGE; ///< [e] charge of particle. Use correct sign! 
-	
+		
+		// Paramter for parameter used to gain inverse Tof-function
+		Float_t paramA;	///< A - parameter of fitted inverse Tof-function 
+		Float_t paramB;	///< B - parameter of fitted inverse Tof-function 
+		Float_t paramC;	///< C - parameter of fitted inverse Tof-function 
+		Float_t paramD;	///< D - parameter of fitted inverse Tof-function 
+		
 	ClassDef(TRemiMomentumParameter,1);
 };
 

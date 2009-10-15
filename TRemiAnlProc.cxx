@@ -600,24 +600,16 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Bool_t flag_nt_i = kFALSE;
 		Float_t randomhelp;
 		Float_t energy_sum;
-		// Parameter for approximation of inverse TOF-function
-// 		const Float_t 	B1 = 1.508;	
-// 		const Float_t 	C1 = -0.466;
-// 		const Float_t 	D1 = 0.2558;
-		// parameter values 		 
-		//const Float_t A_p= -0.284953; //Parameter A is not used in derivations
-		const Float_t B_p= 1.60078;    
-		const Float_t C_p= -0.429748;  
-		const Float_t D_p= 0.377497;
-		//const Float_t A_e= 0.123672;	//Parameter A is not used in derivations
-		const Float_t B_e= -1.53325;   
-		const Float_t C_e= 0.461999;   
-		const Float_t D_e= -0.306848;  
-		
-// 		const Float_t B_p=1.81003;   
-// 		const Float_t C_p=-0.350044; 
-// 		const Float_t D_p=0.452111;  
-// 		 
+		// Parameter values for approximation of inverse TOF-function
+		// Positronside
+		const Float_t B_p=fParaMomPos->paramB;     
+		const Float_t C_p=fParaMomPos->paramC;  ;  
+		const Float_t D_p=fParaMomPos->paramD;     
+		// Electronside
+		const Float_t B_e= fParaMomElec->paramB;   
+		const Float_t C_e= fParaMomElec->paramC;   
+		const Float_t D_e= fParaMomElec->paramD;                    
+				            	 
 		// Variables used in Newton algorithm
 		Double_t d_tpe, d_tpr, d_ter, n_to, n_po, n_delta, n_pzsum, n_dpzdsum, n_dpz_e, n_dpz_p, n_dpz_i;
 		Int_t nt_i; ///< current number of iteration steps for Newtons method to get time origin of reaction
@@ -664,12 +656,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 		fXYr_scaled->Fill( mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
-// 		if (fcon_tdiffpr->Test(mTofIon[0] - mTofPos[0]) && fcon_tdiffer->Test(mTofIon[0] - mTofElec[0]))
-// 			{
-// 				fXYr_scaled->Fill(mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
-// 			}
-		mPosIon[0]->SetXY (mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY); /// <fixme @Arne: Is this right?
-		
+		mPosIon[0]->SetXY (mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY); 
 		
 		//------------------------//
 		// calculation of momenta //
@@ -691,7 +678,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fTdiff_pe_conXyr->Fill(d_tpe);
 		}
 		
-		if (fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
+		if (fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y())) 
 		{
 			if (fcon_tdiffer->Test(d_ter))
 			{
@@ -710,33 +697,6 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fXy_conTdiff_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
 		if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
 				fXy_con_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-	
-// 		if (mMomPos[0]->Enabled() && mMomElec[0]->Enabled() && mMomIon[0]->Enabled())
-// 		{	
-// 			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter))
-// 				fXy_conTdiff_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-// 				
-// 			if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXYpos->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
-// 				fXy_con_r->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-// 							
-// 			if (fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
-// 			{       
-// 				if (fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter))
-// 				{             
-// 					fTdiff_pe_conXyr->Fill(d_tpe);
-// 				}
-// 			if (fcon_tdiffer->Test(d_ter))
-// 			{
-// 				fTdiff_pr_conXyr->Fill(d_tpr);
-// 				fXy_con_p->Fill(mPosPos[0]->X(), mPosPos[0]->Y());
-// 			}
-// 			if (fcon_tdiffpr->Test(d_tpr))
-// 			{
-// 				fTdiff_er_conXyr->Fill(d_ter);
-// 				fXy_con_e->Fill(mPosElec[0]->X(), mPosElec[0]->Y());
-// 			}
-// 			}
-// 		}
 		
 		// Start value for first hit 
 		n_to = fParaNewtIter->NewtonTo;
@@ -842,41 +802,46 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// spectra with valid triple coincidences //
 		//----------------------------------------//
 		
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) && fcon_ene[0]->Test(mMomElec[0]->Energy()) && fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()) )
-		{
-			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
-			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
-		}
+// 		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) && fcon_ene[0]->Test(mMomElec[0]->Energy()) && fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()) )
+// 		{
+// // 			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
+// // 			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
+// 		}
 				
+		// Building momentum sum  
+		*mMomSumElecPos = *mMomElec[0] + *mMomPos[0];	// Sum of electron and positron momenta
+		*mMomSum = *mMomSumElecPos + *mMomIon[0]; 	// Sum of all momenta
+		*mMomSum_minusProj = *mMomSum - *mMomProj; 	// Sum of all momenta minus projectile momentum
+		// Fill energy sum related histograms 
+		energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 				
 		if (mMomIon[0]->Enabled())
 		{
 			fTofSpecIon->Fill(mTofIon[0]);
 		}
 		
-		if (nt_i>1 && nt_i< 20)
+		if (nt_i>1 && nt_i< 20 && fcon_esum->Test(energy_sum))
 		{	
-				fTofSpecPos->Fill(mTofPos[0]);
-				fMomElec->FillMomentumHistograms();
-				fMomPos->FillMomentumHistograms();
-				fMomIon->FillMomentumHistograms();
-				//fTofSpecPos->Fill(mTofPos[0]);
-				fTofSpecElec->Fill(mTofElec[0]);	
-				fTofSpecIon->Fill(mTofIon[0]);
-				//final time difference spectra
-				fTdiff_er_final->Fill(d_ter);
-				fTdiff_pr_final->Fill(d_tpr);
-				fTdiff_pe_final->Fill(d_tpe);			
-				// Radius vs. Time-of-Flight Spectra
-			if (nt_i>0) // only select events where Newton Iteration doesn't stop after one iteration
-			{
-				fE_sum_check->Fill(energy_sum);
-			}	
-			
-			// Building momentum sum  
-			*mMomSumElecPos = *mMomElec[0] + *mMomPos[0]; // Sum of electron and positron momenta
-			*mMomSum = *mMomSumElecPos + *mMomIon[0]; // Sum of all momenta
-			*mMomSum_minusProj = *mMomSum - *mMomProj; // Sum of all momenta minus projectile momentum
+			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
+			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
+			fTofSpecPos->Fill(mTofPos[0]);
+			fMomElec->FillMomentumHistograms();
+			fMomPos->FillMomentumHistograms();
+			fMomIon->FillMomentumHistograms();
+			//fTofSpecPos->Fill(mTofPos[0]);
+			fTofSpecElec->Fill(mTofElec[0]);	
+			fTofSpecIon->Fill(mTofIon[0]);
+			//final time difference spectra
+			fTdiff_er_final->Fill(d_ter);
+			fTdiff_pr_final->Fill(d_tpr);
+			fTdiff_pe_final->Fill(d_tpe);			
+			// Radius vs. Time-of-Flight Spectra
+			fE_sum_check->Fill(energy_sum);
+				
+// 			// Building momentum sum  
+// 			*mMomSumElecPos = *mMomElec[0] + *mMomPos[0];	// Sum of electron and positron momenta
+// 			*mMomSum = *mMomSumElecPos + *mMomIon[0]; 	// Sum of all momenta
+// 			*mMomSum_minusProj = *mMomSum - *mMomProj; 	// Sum of all momenta minus projectile momentum
 					
 			// Fill Momentum sum spectra
 			fPx_Pxsum->Fill(mMomSum->X(), mMomIon[0]->X());
@@ -905,7 +870,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fEnp[i]->Fill(mMomPos[i]->Energy());
 			
 			// Fill energy sum related histograms 
-			energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
+			// energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
 			{
 				fE_sum_cpsum->Fill(energy_sum);
@@ -935,7 +900,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fRad_e2[0]->Fill(mPosElec[0]->R());
 			fRad_p2[0]->Fill(mPosPos[0]->R());
 				
-			// Analyse dissociation
+			// Analyse dissociation  **** NOT USED IN POSITRON EXPERIMENT ****
 // 			if (mUseDissociation)
 // 			{
 // 				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);

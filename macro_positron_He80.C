@@ -281,7 +281,7 @@ Bool_t macro_positron_He80()
 		Par_r->ACCEL_DIRECTION = 1;
 		Par_r->U=21.66;
 		Par_r->ACCEL=.11;
-		Par_r->DRIFT=.2471;
+		Par_r->DRIFT=.25; //2471;
 		Par_r->MASS=4*1823;
 		Par_r->CHARGE=1;
 	}
@@ -311,8 +311,13 @@ Bool_t macro_positron_He80()
 		Par_e->DRIFT=.16;
 		Par_e->MASS=1;
 		Par_e->CHARGE=-1;
+		Par_e->paramA=0.;
+		Par_e->paramB=-1.53325;
+		Par_e->paramC=0.461999;
+		Par_e->paramD=-0.306848;
+		
 	}
-	
+	 
 	// paratmeter for positron properties [Anl]
 	TRemiMomentumParameter* Par_p = GetParameter<TRemiMomentumParameter> ("Par p momentum",
 "TRemiMomentumParameter");
@@ -335,11 +340,15 @@ Bool_t macro_positron_He80()
 		Par_p->ACCEL_DIRECTION = 1;
 		Par_p->U=21.66;
 		Par_p->ACCEL=.11;
-		Par_p->DRIFT=.2471;
+		Par_p->DRIFT=.25;
 		Par_p->MASS=1;
 		Par_p->CHARGE=1;
-}
-	
+		Par_p->paramA=0.;
+		Par_p->paramB=1.60078;  
+		Par_p->paramC=-0.429748;
+		Par_p->paramD=0.377497; 
+} 
+	 
 	// Parameter for projectile momentum in a.u [Anl]
 	TRemiAnlParameter* Par_anl = GetParameter<TRemiAnlParameter> ("Par analysis global", "TRemiAnlParameter");
 	if (Par_anl)
