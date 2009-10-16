@@ -26,7 +26,7 @@ Bool_t ExportSettings(TString name="conpar_online")///*Todo more advanced string
 	filename = name + ".C";
 	ofstream file_out (filename.Data());
 	if(file_out.is_open()) cout << "Created macro " << filename << ":\n";
-	file_out << "#include ConPar.Ch\n";
+	file_out << "#include \"ConPar.Ch\"\n";
 	file_out << endl;
 	file_out << "Bool_t " << name << "()\n";
 	file_out << "{\n";
