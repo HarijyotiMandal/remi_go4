@@ -16,7 +16,7 @@ Bool_t ExportSettings(TString name="conpar_online")///*Todo more advanced string
 	TDataMember*	member;
 	TGo4ParameterMember* info;
 	
-	TString 		filename, cName, pName, pClass, pInt;
+	TString 		filename, cName, pName, pClass, pInt, mName, mValue, mType;
 	Int_t			points, dim, ia, ib=0, ip, ii;
 	Double_t*		xs;
 	Double_t*		ys;
@@ -129,11 +129,21 @@ Bool_t ExportSettings(TString name="conpar_online")///*Todo more advanced string
 		file_out << "\t{\n";
 		while((pobj = iter()) != 0){
 			info = dynamic_cast<TGo4ParameterMember*>(fitemI->Next());
-			if(info != 0){
-				if(info->IsArrayItem()){
-					file_out << "\t\t" << pInt << "->" << info->GetName() << "[" << ii << "] = " << info->GetStrValue() << ";\n";
-					ii++;
-				}else file_out << "\t\t" << pInt << "->" << info->GetName() << " = " << info->GetStrValue() << ";\n";
+			if(info != 0){ // only if member exists
+				mName = info->GetName();
+				mValue = info->GetStrValue();
+				mType = info->GetTypeName();
+				if(mType == "TString"){ // member type is string
+					if(info->IsArrayItem()){ // member type is array item
+						file_out << "\t\t" << pInt << "->" << mName << "[" << ii << "] = \"" << mValue << "\";\n";
+						ii++;
+					}else file_out << "\t\t" << pInt << "->" << mName << " = \"" << mValue << "\";\n";
+				}else{
+					if(info->IsArrayItem()){
+						file_out << "\t\t" << pInt << "->" << mName << "[" << ii << "] = " << mValue << ";\n";
+						ii++;
+					}else file_out << "\t\t" << pInt << "->" << mName << " = " << mValue << ";\n";
+				}
 			}
 		}
 		file_out << "\t}\n";
