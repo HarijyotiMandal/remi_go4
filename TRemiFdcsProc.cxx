@@ -294,7 +294,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fExEn_e[0] = MakeH1<TH1F> ("ExEn_e1", "Energy first electron/Esum", 50, hist_en1_min, 1, folder);
 	fExEn_e[1] = MakeH1<TH1F> ("ExEn_e2", "Energy second electron/Esum", 50, hist_en2_min, 1, folder);
 	fNTheta = MakeH1<TH1F> ("NTheta_dist", "Theta distribution for elastic scattering", 360, 0, 180, folder);
-	fNPhi = MakeH1<TH1F> ("NPhi_dist", "Phi distribution for elastic scattering", 360, 0, 360, folder);
+	fNPhi = MakeH1<TH1F> ("NPhi_dist", "Phi distribution for elastic scattering", 720, 0, 360, folder);
 	
 	
 	cout << "**** TRemiFdcsProc: Created Histograms" << endl;
@@ -490,7 +490,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			if(fParaElastic->useElastic){
 				TRandom3 pre(0);
 				Double_t NTheta=0, NPhi=0;
-				if(fParaElastic->preElastic && ((Float_t)pre.Rndm())<(fParaElastic->preOccur)){// enable elastic scattering before ionization
+				if(((Float_t)pre.Rndm())<(fParaElastic->preOccur)){// enable elastic scattering before ionization
 					for(i=0;i<mNumElec;i++){
 						ElasticScattering(Pe[i],NTheta,NPhi);
 					}

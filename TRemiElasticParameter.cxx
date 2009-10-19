@@ -42,7 +42,6 @@ void TRemiElasticParameter::Init()
 {
 	useElastic = kFALSE;
 	strength = 90;
-	preElastic = kFALSE;
 	preOccur = 0.5;
 }
 
@@ -57,7 +56,6 @@ Int_t TRemiElasticParameter::PrintParameter(Text_t * n, Int_t)
 	cout << "Parameter " << GetName() << ":" <<endl; 
 	cout << " useElastic" << useElastic << endl;
 	cout << " strength=" << strength << endl;
-	cout << " preElastic=" << preElastic << endl;
 	cout << " preOccur=" << preOccur << endl;
 	return 0;
 }
@@ -71,7 +69,6 @@ Bool_t TRemiElasticParameter::UpdateFrom(TGo4Parameter *pp)
 		cout << "**** TRemiElasticParameter " << GetName() << " updated from auto save file" << endl;
 		useElastic = from->useElastic;
 		strength = from->strength;
-		preElastic = from->preElastic;
 		preOccur = from->preOccur;
 	}
 	else

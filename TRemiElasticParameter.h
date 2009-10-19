@@ -44,7 +44,6 @@ class TRemiElasticParameter : public TGo4Parameter
 		
 		Bool_t useElastic; ///< Use elastic scattering simulation
 		Float_t strength; ///< Strenght: Angle of 1/e decrease
-		Bool_t preElastic; ///< Elastic scattering before ionization?
 		Float_t preOccur; ///< Fraction of events to be pre scattered
 	
 	ClassDef(TRemiElasticParameter,1);
