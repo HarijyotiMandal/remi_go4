@@ -118,8 +118,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		TObjArray *fitems = new TObjArray();
 		fitems->SetOwner(kTRUE);
 		param->GetMemberValues(fitems);
-		TIterator *fitemI = fitems->MakeIterator(); // member values
-		TIter iter(paraclass->GetListOfDataMembers()); // members
+		TIter iter(fitems);
 		// ------------------------------------------
 		pInt = "Par";
 		pInt += ib;
@@ -127,9 +126,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		file_out << "\t" << pClass << "* " << pInt << " = GetParameter<" << pClass << "> (\"" << pName << "\",\"" << pClass << "\");" << endl;
 		file_out << "\t" << "if (" << pInt << ")\n";
 		file_out << "\t{\n";
-		while((pobj = iter()) != 0){
-			info = dynamic_cast<TGo4ParameterMember*>(fitemI->Next());
-			if(info != 0){ // only if member exists
+		while( (info = dynamic_cast<TGo4ParameterMember*>(iter())) != 0){
 				mName = info->GetName();
 				mValue = info->GetStrValue();
 				mType = info->GetTypeName();
@@ -144,7 +141,6 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 						ii++;
 					}else file_out << "\t\t" << pInt << "->" << mName << " = " << mValue << ";\n";
 				}
-			}
 		}
 		file_out << "\t}\n";
 		cout << "*** " << pClass << " was appended\n";
