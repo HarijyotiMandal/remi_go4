@@ -51,7 +51,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t	mNumIon; 		///< No. of ions to analyse
 		Int_t	mNumPos; 		///< No. of positrons to analyse
 		// Some usefull constants
-		Double_t 	pelong_thelp;	///< help constants for old longitudinal momentum calculation (electoron)
+		Double_t 	pelong_thelp;	///< help constants for old longitudinal momentum calculation (electron)
 		Double_t 	pplong_thelp;	///< help constants for old longitudinal momentum calculation (positron)
 		Double_t 	prlong_const;	///< help constants for old longitudinal momentum calculation (ion)
 		Double_t	n_twomqu_e;	///< help constant
@@ -110,10 +110,10 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		 fTofSpecElec;	///< Histogram showing Time-of-Flight spectra for electrons
 		TH1F*		 fTofSpecIon;	///< Histogram showing Time-of-Flight spectra for recoil ions
 		// Time Difference spectra
-		TH1F*		 fTdiff_pe; 	///< Histogram shwoing time difference spectra positron-electron
+		TH1F*		 fTdiff_pe; 	///< Histogram showing time difference spectra positron-electron
 		TH1F*		 fTdiff_pr; 	///< Histogram showing time difference spectra positron-recoil ion
 		TH1F*		 fTdiff_er; 	///< Histogram showing time difference spectra recoil ion-electron
-		TH1F*		 fTdiff_pe_final;	///< Histogram shwoing final time difference spectra positron-electron (all conditions applied and only enabled events)
+		TH1F*		 fTdiff_pe_final;	///< Histogram showing final time difference spectra positron-electron (all conditions applied and only enabled events)
 		TH1F*		 fTdiff_pr_final; 	///< Histogram showing final time difference spectra positron-recoil ion (all conditions applied and only enabled events)
 		TH1F*		 fTdiff_er_final; 	///< Histogram showing final time difference spectra recoil ion-electron (all conditions applied and only enabled events)
 		//Time Difference spectra with Condtions
@@ -141,7 +141,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TRemiPxyz*	mMomSum; 		///< Total momentum sum
 		TRemiPxyz*	mMomSum_minusProj;	///< Total momentum sum minus projectile momentum
-		TRemiPxyz*	mMomSumElecPos;		///< Electron momentum s
+		TRemiPxyz*	mMomSumElecPos;		///< Momentum sum for positron and electron hit
 		TRemiPxyz*	mMomProj;		///< Momentum of projectile
 		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		TRemiAnlProcMomentum*	fMomPos;		///< Object handling positron momentum calculation

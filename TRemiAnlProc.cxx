@@ -351,8 +351,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		fRad_e2[i] = MakeH1<TH1I> (hname, htitle, 500, 0, 50, folder, "radius [mm]");
 	}
 	
-	fRad_p2 = std::vector<TH1I*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
+	fRad_p2 = std::vector<TH1I*> (mNumPos);
+	for (i=0; i<mNumPos; i++)
 	{
 		hname = "Rada_" + positron_short + (i+1);
 		htitle = positron_long + " " + (i+1) + " radius";
@@ -760,12 +760,6 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		fNewtonTofI->Fill(nt_i);
 		fNewtonTo->Fill(n_to);
-		//if (nt_i>0)
-		//{					
-// 			fTofSpecPos->Fill(n_to);
-// 			fTofSpecElec->Fill(n_to+d_tpe);	
-// 			fTofSpecIon->Fill(n_to+d_tpr);
-		//}
 		for (i=0; i<mNumElec; i++)
 		{
 			*mPosElec[i] = fMomElec->GetValueOfPosition(i);
@@ -815,21 +809,16 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		// Fill energy sum related histograms 
 		energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 				
-		if (mMomIon[0]->Enabled())
-		{
-			fTofSpecIon->Fill(mTofIon[0]);
-		}
 		
-		if (nt_i>1 && nt_i< 20 && fcon_esum->Test(energy_sum))
+		if (nt_i>1 && nt_i< 20 )
 		{	
-			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
-			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());
-			fTofSpecPos->Fill(mTofPos[0]);
 			fMomElec->FillMomentumHistograms();
 			fMomPos->FillMomentumHistograms();
 			fMomIon->FillMomentumHistograms();
-			//fTofSpecPos->Fill(mTofPos[0]);
-			fTofSpecElec->Fill(mTofElec[0]);	
+			fTofSpecPos->Fill(mTofPos[0]);
+			fRad_vs_Tof_p->Fill(mTofPos[0], mPosPos[0]->R());
+			fTofSpecElec->Fill(mTofElec[0]);
+			fRad_vs_Tof_e->Fill(mTofElec[0], mPosElec[0]->R());	
 			fTofSpecIon->Fill(mTofIon[0]);
 			//final time difference spectra
 			fTdiff_er_final->Fill(d_ter);
@@ -920,7 +909,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}
 			for(i=0;i<mNumPos;i++)
 			{
-				poutevt->fiFlage[i] = mMomPos[i]->Enabled();
+				poutevt->fiFlagp[i] = mMomPos[i]->Enabled();
 				poutevt->fiPxp[i] = mMomPos[i]->X();
 				poutevt->fiPyp[i] = mMomPos[i]->Y();
 				poutevt->fiPzp[i] = mMomPos[i]->Z();

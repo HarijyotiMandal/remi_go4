@@ -56,7 +56,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
-		Int_t mNumPos;	///< No. of Ions
+		Int_t mNumPos;	///< No. of Positrons
 		
 		TString mDetElec;	///< Type of electron detector
 		TString mDetIon;	///< Type of ion detector
@@ -84,16 +84,16 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 		
 	// positron related objects
-		std::vector <TH1I*>	fRadp;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXyp_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_p;	///< Histograms for azimuthal angle of electron
-		std::vector <TH2I*>	fXYp_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadpt;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		std::vector<TGo4WinCond*>	fcon_radp;	///< Conditions for the electron radii
-		std::vector<Double_t>	mTof_p;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY*>	mPos_p;	///< Position of the electrons
-		std::vector<Bool_t>	mCondTof_p;	///< Is Electron ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_p;	///< Is Electron position condition fulfilled?
+		std::vector <TH1I*>	fRadp;	///< Histograms for the positron radii
+		std::vector <TH2I*>	fXyp_check_c;	///< Histograms to check positron distribution center
+		std::vector <TH1I*>	fPhixy_p;	///< Histograms for azimuthal angle of positron
+		std::vector <TH2I*>	fXYp_ctr;	///< Histogram to show positron where ion fulfils ToF condition
+		std::vector <TH2I*>	fRadpt;	///< Histograms showing positron radius vs. ToF ("wiggle spectra")
+		std::vector<TGo4WinCond*>	fcon_radp;	///< Conditions for the positron radii
+		std::vector<Double_t>	mTof_p;	///< Time-of-flight of the positron
+		std::vector<TRemiXY*>	mPos_p;	///< Position of the positron
+		std::vector<Bool_t>	mCondTof_p;	///< Is positron ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_p;	///< Is positron position condition fulfilled?
 		std::vector<Bool_t>	mFlagGood_p;	///< Flag for valid coincidence
 	
 	// Ion related objects

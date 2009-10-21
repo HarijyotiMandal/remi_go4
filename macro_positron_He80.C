@@ -281,7 +281,7 @@ Bool_t macro_positron_He80()
 		Par_r->ACCEL_DIRECTION = 1;
 		Par_r->U=21.66;
 		Par_r->ACCEL=.11;
-		Par_r->DRIFT=.25; //2471;
+		Par_r->DRIFT=.2456; //2471;
 		Par_r->MASS=4*1823;
 		Par_r->CHARGE=1;
 	}
@@ -306,9 +306,9 @@ Bool_t macro_positron_He80()
 		Par_e->NewtonEpsilon = 0.0001;
 		Par_e->NewtonMaxI= 20;
 		Par_e->ACCEL_DIRECTION = -1;
-		Par_e->U=-14.44;
-		Par_e->ACCEL=.08;
-		Par_e->DRIFT=.16;
+		Par_e->U=-15;
+		Par_e->ACCEL=.084;
+		Par_e->DRIFT=.165; //.16
 		Par_e->MASS=1;
 		Par_e->CHARGE=-1;
 		Par_e->paramA=0.;
@@ -340,7 +340,7 @@ Bool_t macro_positron_He80()
 		Par_p->ACCEL_DIRECTION = 1;
 		Par_p->U=21.66;
 		Par_p->ACCEL=.11;
-		Par_p->DRIFT=.25;
+		Par_p->DRIFT=.2456;
 		Par_p->MASS=1;
 		Par_p->CHARGE=1;
 		Par_p->paramA=0.;
