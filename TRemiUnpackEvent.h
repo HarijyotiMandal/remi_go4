@@ -44,16 +44,16 @@ class TRemiUnpackEvent : public TRemiEventElement
 		void Clear(Option_t *t="");  
 		Int_t Init();  
 	
-		Int_t finum_elec;
-		Bool_t fiFlage[10];
-		Float_t fiXe[10];
-		Float_t fiYe[10];
-		Float_t fiTe[10];
-		Int_t finum_pos;
-		Bool_t fiFlagp[10];
-		Float_t fiXp[10];
-		Float_t fiYp[10];
-		Float_t fiTp[10];
+		Int_t finum_elec1;
+		Bool_t fiFlage1[10];
+		Float_t fiXe1[10];
+		Float_t fiYe1[10];
+		Float_t fiTe1[10];
+		Int_t finum_elec2;
+		Bool_t fiFlage2[10];
+		Float_t fiXe2[10];
+		Float_t fiYe2[10];
+		Float_t fiTe2[10];
 		Int_t finum_ion;
 		Bool_t fiFlagr[10];
 		Float_t fiXr[10];

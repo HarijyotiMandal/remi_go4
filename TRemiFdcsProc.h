@@ -68,8 +68,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		Int_t mNumScat; 	///< No. of scattering angle conditions
 		Int_t mNumEnElec; 	///< No. of electron energy conditions 
-		Int_t mNumElec; 	///< No. of electrons
-		Int_t mNumPos; 		///< No. of positrons
+		Int_t mNumElec1; 	///< No. of fast electrons
+		Int_t mNumElec2; 	///< No. of slow electrons
 		Int_t mNumIon;		///< No. of ions
 		Int_t mNumPzrCuts; 	///< No. of cuts through fPzr_overl
 		

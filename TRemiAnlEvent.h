@@ -35,18 +35,18 @@ class TRemiAnlEvent : public TRemiEventElement
 		Int_t Fill();
 		void  Clear(Option_t *t="");  
 	
-		Bool_t fiFlage[3];
-		Float_t fiPxe[3];
-		Float_t fiPye[3];
-		Float_t fiPze[3];
-		Float_t fiEne[3];
-		Float_t fiRe[10]; ///< electron radius. Can be used to apply radius-dependent corrections in the FDCS step	
-		Bool_t fiFlagp[3];
-		Float_t fiPxp[3];
-		Float_t fiPyp[3];
-		Float_t fiPzp[3];
-		Float_t fiEnp[3];
-		Float_t fiRp[10]; ///< positron radius. Can be used to apply radius-dependent corrections in the FDCS step
+		Bool_t fiFlage2[3];
+		Float_t fiPxe2[3];
+		Float_t fiPye2[3];
+		Float_t fiPze2[3];
+		Float_t fiEne2[3];
+		Float_t fiRe2[10]; ///< electron radius. Can be used to apply radius-dependent corrections in the FDCS step	
+		Bool_t fiFlage1[3];
+		Float_t fiPxe1[3];
+		Float_t fiPye1[3];
+		Float_t fiPze1[3];
+		Float_t fiEne1[3];
+		Float_t fiRe1[10]; ///< positron radius. Can be used to apply radius-dependent corrections in the FDCS step
 		Bool_t fiFlagr[10];
 		Float_t fiPxr[10];
 		Float_t fiPyr[10];

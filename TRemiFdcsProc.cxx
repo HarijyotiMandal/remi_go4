@@ -51,8 +51,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
 	mNumScat = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
 	mNumEnElec = FdcsConfig->read ("fdcs_num_energies_electron", 9);
-	mNumElec = FdcsConfig->read ("num_electrons", 1);
-	mNumPos = FdcsConfig->read("num_positrons",1);
+	mNumElec2 = FdcsConfig->read ("num_electrons", 1);
+	mNumElec1 = FdcsConfig->read("num_positrons",1);
 	mNumIon = FdcsConfig->read("num_ions",1);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
 	mUseAligned = FdcsConfig->read ("use_aligned", false);
@@ -180,8 +180,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz elec", "Pr elec");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
-	fEn_e = std::vector<TH1F*> (mNumElec);
-	fEn_p = std::vector<TH1F*> (mNumPos);
+	fEn_e = std::vector<TH1F*> (mNumElec2);
+	fEn_p = std::vector<TH1F*> (mNumElec1);
 	fEn_e[0] = MakeH1<TH1F> ("En_e", "Energy electron", hist_elec_en_bins, hist_elec_en_min, hist_elec_en_max, folder);
 	fEn_p[0] = MakeH1<TH1F> ("En_p", "Energy positron", hist_pos_en_bins, hist_pos_en_min, hist_pos_en_max, folder);
 	fScatEnElec= MakeH2<TH2F> ("Scat_EnElec", "Energie electron vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_elec_en_bins, hist_elec_en_min, hist_elec_en_max, folder, "Scattering angle", "Energie electron");
@@ -220,12 +220,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// Create momentum objects //
 	//-------------------------//
 	
-	mMomElec = std::vector<TRemiPxyz*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
+	mMomElec = std::vector<TRemiPxyz*> (mNumElec2);
+	for (i=0; i<mNumElec2; i++)
 		mMomElec[i] = new TRemiPxyz (kTRUE);
 		
-	mMomPos = std::vector<TRemiPxyz*> (mNumPos);
-	for (i=0; i<mNumPos; i++)
+	mMomPos = std::vector<TRemiPxyz*> (mNumElec1);
+	for (i=0; i<mNumElec1; i++)
 		mMomPos[i] = new TRemiPxyz (kTRUE);
 		
 	mMomIon = std::vector<TRemiPxyz*> (mNumIon);
@@ -280,17 +280,17 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		}
 		
 		// positrons
-		for(i=0; i<mNumPos; i++)
+		for(i=0; i<mNumElec1; i++)
 		{
-			mMomPos[i]->SetXYZ (fInput->fiPxp[i], fInput->fiPyp[i], fInput->fiPzp[i]);
-			mMomPos[i]->SetEnabled (fInput->fiFlagp[i]);
+			mMomPos[i]->SetXYZ (fInput->fiPxe1[i], fInput->fiPye1[i], fInput->fiPze1[i]);
+			mMomPos[i]->SetEnabled (fInput->fiFlage1[i]);
 		}
 		
 		// electrons
-		for(i=0; i<mNumElec; i++)
+		for(i=0; i<mNumElec2; i++)
 		{
-			mMomElec[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			mMomElec[i]->SetEnabled (fInput->fiFlage[i]);
+			mMomElec[i]->SetXYZ (fInput->fiPxe2[i], fInput->fiPye2[i], fInput->fiPze2[i]);
+			mMomElec[i]->SetEnabled (fInput->fiFlage2[i]);
 		}
 
 		

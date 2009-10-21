@@ -50,17 +50,18 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
 		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
-		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcPos* fElectron1; ///< Produces time-of-flight and position for fast electrons
+		TRemiUnpackProcPos* fElectron2; ///< Produces time-of-flight and position for slow electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for ions
-		TRemiUnpackProcPos* fPositron; ///< Produces time-of-flight and position for positrons
 		
-		Int_t mNumElec;	///< No. of Electrons
-		Int_t mNumIon;	///< No. of Ions
-		Int_t mNumPos;	///< No. of Ions
+		Int_t mNumElec2;	///< No. of slow Electrons
+		Int_t mNumElec1;	///< No. of fast Electrons
+		Int_t mNumIon;		///< No. of Ions
 		
-		TString mDetElec;	///< Type of electron detector
+		
+		TString mDetElec2;	///< Type of detector for slow electrons 
 		TString mDetIon;	///< Type of ion detector
-		TString mDetPos;	///< Type of positron detector
+		TString mDetElec1;	///< Type of detector for slow electrons
 		
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
@@ -69,32 +70,31 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
 		
-	// electron related objects
-		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH1I*>	fRade_bdp;
-		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
-		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
-		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
-		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
-		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
+	// related objects for "slow" electrons
+		std::vector <TH1I*>	fRade2;	///< Histograms for the electron radii
+		std::vector <TH2I*>	fXye2_check_c;	///< Histograms to check slow electron distribution center
+		std::vector <TH1I*>	fPhixy_e2;	///< Histograms for azimuthal angle of slow  electron
+		std::vector <TH2I*>	fXYe2_ctr;	///< Histogram to show slow  electron where ion fulfils ToF condition
+		std::vector <TH2I*>	fRade2t;	///< Histograms showing slow electron radius vs. ToF ("wiggle spectra")
+		std::vector<TGo4WinCond*>	fcon_rade2;	///< Conditions for the slow electron radii
+		std::vector<Double_t>	mTof_e2;	///< Time-of-flight of the slow electrons
+		std::vector<TRemiXY*>	mPos_e2;	///< Position of the slow electrons
+		std::vector<Bool_t>	mCondTof_e2;	///< Is slow Electron ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_e2;	///< Is slow Electron position condition fulfilled?
+		std::vector<Bool_t>	mFlagGood_e2;	///< Flag for valid coincidence
 		
-	// positron related objects
-		std::vector <TH1I*>	fRadp;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXyp_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_p;	///< Histograms for azimuthal angle of electron
-		std::vector <TH2I*>	fXYp_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadpt;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		std::vector<TGo4WinCond*>	fcon_radp;	///< Conditions for the electron radii
-		std::vector<Double_t>	mTof_p;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY*>	mPos_p;	///< Position of the electrons
-		std::vector<Bool_t>	mCondTof_p;	///< Is Electron ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_p;	///< Is Electron position condition fulfilled?
-		std::vector<Bool_t>	mFlagGood_p;	///< Flag for valid coincidence
+	// related objects for "fast" electrons
+		std::vector <TH1I*>	fRade1;	///< Histograms for the fast electron radii
+		std::vector <TH2I*>	fXye1_check_c;	///< Histograms to check fast electron distribution center
+		std::vector <TH1I*>	fPhixy_e1;	///< Histograms for azimuthal angle of fast electron
+		std::vector <TH2I*>	fXYe1_ctr;	///< Histogram to show fast electron where ion fulfils ToF condition
+		std::vector <TH2I*>	fRade1t;	///< Histograms showing fast electron radius vs. ToF ("wiggle spectra")
+		std::vector<TGo4WinCond*>	fcon_rade1;	///< Conditions for the fast electron radii
+		std::vector<Double_t>	mTof_e1;	///< Time-of-flight of the fast electrons
+		std::vector<TRemiXY*>	mPos_e1;	///< Position of the fast electrons
+		std::vector<Bool_t>	mCondTof_e1;	///< Is fast Electron ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_e1;	///< Is fast Electron position condition fulfilled?
+		std::vector<Bool_t>	mFlagGood_e1;	///< Flag for valid coincidence
 	
 	// Ion related objects
 		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
@@ -111,17 +111,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I          *fTr_triple; 	///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
 		TH2I          *fYr_Tr_triple;
-		TH2I          *fTr1_Te1;
-		TH2I          *fTe1Tr1_Te1;
-		TH2I          *fTe1Tr1_Te;
+		TH2I          *fTr1_Te2;
+		TH2I          *fTe2Tr1_Te2;
+		//TH2I          *fTe2Tr1_Te2;
 		TH1I          *fOutputValid;	///< Count valid output events
-		TH2I          *fTr1_Tp1;	///< positron ToF vs. recoil ion ToF
-		TH2I	      *fTp1Tr1_Tp1;
-		TH2I          *fTp1Tr1_Tep;
-		TGo4CondArray	*fconar_poly_bad_bins;	///< Condition array of poly conditions defining cuts to exclude "bad data points" in electron detector
-		Int_t mNumBadBins;	///< No. condtions applied for exclusion of "bad data points" in electron detector (dirty hack!!!!)
-		Bool_t		bad_data_point;	///< Boolean variable to check if bad data point or not
-		TH2I		*fXYe_conpolyarr; ///< Histogram to check if bad data points are selected correctly
+		TH2I          *fTr1_Te1;	///< positron ToF vs. recoil ion ToF
+		TH2I          *fTe1Tr1_Te1e2;
+		TH2I		*fTe1Tr1_Te1;	///< Histogram shwoing ToF electron 1 vs. ToF recoil ion minus electron 1
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	

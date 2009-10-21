@@ -76,31 +76,31 @@ void TRemiAnlEvent::Clear(Option_t *t)
 { 
 //-----------------------------------------------------------
 void* destfield;
-	destfield = (void*) &fiFlage[0];
-	memset(destfield,0, sizeof(fiFlage)); 
-	destfield = (void*) &fiPxe[0];
-	memset(destfield,0, sizeof(fiPxe));
-	destfield = (void*) &fiPye[0];
-	memset(destfield,0, sizeof(fiPye)); 
-	destfield = (void*) &fiPze[0];
-	memset(destfield,0, sizeof(fiPze));
-	destfield = (void*) &fiEne[0];
-	memset(destfield,0, sizeof(fiEne));
-	destfield = (void*) &fiRe[0];
-	memset(destfield,0, sizeof(fiRe));
+	destfield = (void*) &fiFlage2[0];
+	memset(destfield,0, sizeof(fiFlage2)); 
+	destfield = (void*) &fiPxe2[0];
+	memset(destfield,0, sizeof(fiPxe2));
+	destfield = (void*) &fiPye2[0];
+	memset(destfield,0, sizeof(fiPye2)); 
+	destfield = (void*) &fiPze2[0];
+	memset(destfield,0, sizeof(fiPze2));
+	destfield = (void*) &fiEne2[0];
+	memset(destfield,0, sizeof(fiEne2));
+	destfield = (void*) &fiRe2[0];
+	memset(destfield,0, sizeof(fiRe2));
 	
-	destfield = (void*) &fiFlagp[0];
-	memset(destfield,0, sizeof(fiFlagp)); 
-	destfield = (void*) &fiPxp[0];
-	memset(destfield,0, sizeof(fiPxp));
-	destfield = (void*) &fiPyp[0];
-	memset(destfield,0, sizeof(fiPyp)); 
-	destfield = (void*) &fiPzp[0];
-	memset(destfield,0, sizeof(fiPzp));
-	destfield = (void*) &fiEnp[0];
-	memset(destfield,0, sizeof(fiEnp));
-	destfield = (void*) &fiRp[0];
-	memset(destfield,0, sizeof(fiRp));
+	destfield = (void*) &fiFlage1[0];
+	memset(destfield,0, sizeof(fiFlage1)); 
+	destfield = (void*) &fiPxe1[0];
+	memset(destfield,0, sizeof(fiPxe1));
+	destfield = (void*) &fiPye1[0];
+	memset(destfield,0, sizeof(fiPye1)); 
+	destfield = (void*) &fiPze1[0];
+	memset(destfield,0, sizeof(fiPze1));
+	destfield = (void*) &fiEne1[0];
+	memset(destfield,0, sizeof(fiEne1));
+	destfield = (void*) &fiRe1[0];
+	memset(destfield,0, sizeof(fiRe1));
 	
 	memset(destfield,0, sizeof(fiFlagr)); 
 	destfield = (void*) &fiPxr[0];

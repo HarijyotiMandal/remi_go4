@@ -66,54 +66,54 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
 	
 	mNumIon = UnpackConf->read ("num_ions", 1);
-	mNumElec = UnpackConf->read ("num_electrons", 1);
-	mNumPos = UnpackConf->read ("num_positrons", 1);
+	mNumElec2 = UnpackConf->read ("num_electrons2", 1); 
+	mNumElec1 = UnpackConf->read ("num_electrons1", 1);
 	
-	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "delayline");
-	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "wedgeandstrip");
-	mDetPos = UnpackConf->read<TString> ("unp_positrons_dettype", "delayline");
+	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
+	mDetElec2 = UnpackConf->read<TString> ("unp_electrons2_dettype", "hexanode");
+	mDetElec1 = UnpackConf->read<TString> ("unp_electrons1_dettype", "hexanode");
 	
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
 	//--------------------
 	
-	TString e_shortname = UnpackConf->read<TString> ("unp_electrons_shortname", "e");
-	TString e_longname = UnpackConf->read<std::string> ("unp_electrons_longname", "Electron");
+	TString e2_shortname = UnpackConf->read<TString> ("unp_electrons2_shortname", "e2");
+	TString e2_longname = UnpackConf->read<std::string> ("unp_electrons2_longname", "slowElectron");
 	
 	TString r_shortname = UnpackConf->read<TString> ("unp_ions_shortname", "r");
 	TString r_longname = UnpackConf->read<std::string> ("unp_ions_longname", "Recoil ion");
 	
-	TString p_shortname = UnpackConf->read<TString> ("unp_positrons_shortname", "p");
-	TString p_longname = UnpackConf->read<std::string> ("unp_positrons_longname", "Positron");
+	TString e1_shortname = UnpackConf->read<TString> ("unp_electrons1_shortname", "e1");
+	TString e1_longname = UnpackConf->read<std::string> ("unp_electrons1_longname", "1stElectron");
 	
 	//--------------------
 	
-	Double_t e_hist_tof_min = UnpackConf->read ("unp_electrons_hist_tof_min", 0.);
-	Double_t e_hist_tof_max = UnpackConf->read ("unp_electrons_hist_tof_max", 200.);
-	Int_t e_hist_tof_bins = UnpackConf->read ("unp_electrons_hist_tof_bins", 1000);
+	Double_t e2_hist_tof_min = UnpackConf->read ("unp_electrons2_hist_tof_min", 0.);
+	Double_t e2_hist_tof_max = UnpackConf->read ("unp_electrons2_hist_tof_max", 200.);
+	Int_t e2_hist_tof_bins = UnpackConf->read ("unp_electrons2_hist_tof_bins", 1000);
 	
-	Double_t e_hist_xy_min = UnpackConf->read ("unp_electrons_hist_xy_min", -50.);
-	Double_t e_hist_xy_max = UnpackConf->read ("unp_electrons_hist_xy_max", 50.);
-	Int_t e_hist_xy_bins = UnpackConf->read ("unp_electrons_hist_xy_bins", 100);
+	Double_t e2_hist_xy_min = UnpackConf->read ("unp_electrons2_hist_xy_min", -50.);
+	Double_t e2_hist_xy_max = UnpackConf->read ("unp_electrons2_hist_xy_max", 50.);
+	Int_t e2_hist_xy_bins = UnpackConf->read ("unp_electrons2_hist_xy_bins", 100);
 	
-	Double_t e_hist_phi_min = UnpackConf->read ("unp_electrons_hist_phi_min", 0.);
-	Double_t e_hist_phi_max = UnpackConf->read ("unp_electrons_hist_phi_max", 360.);
-	Double_t e_hist_phi_bins = UnpackConf->read ("unp_electrons_hist_phi_bins", 180);
+	Double_t e2_hist_phi_min = UnpackConf->read ("unp_electrons2_hist_phi_min", 0.);
+	Double_t e2_hist_phi_max = UnpackConf->read ("unp_electrons2_hist_phi_max", 360.);
+	Double_t e2_hist_phi_bins = UnpackConf->read ("unp_electrons2_hist_phi_bins", 180);
 	
 	//--------------------
 	
-	Double_t p_hist_tof_min = UnpackConf->read ("unp_positrons_hist_tof_min", 0.);
-	Double_t p_hist_tof_max = UnpackConf->read ("unp_positrons_hist_tof_max", 200.);
-	Int_t p_hist_tof_bins = UnpackConf->read ("unp_positrons_hist_tof_bins", 1000);
+	Double_t e1_hist_tof_min = UnpackConf->read ("unp_electrons1_hist_tof_min", 0.);
+	Double_t e1_hist_tof_max = UnpackConf->read ("unp_electrons1_hist_tof_max", 200.);
+	Int_t e1_hist_tof_bins = UnpackConf->read ("unp_electrons1_hist_tof_bins", 1000);
 	
-	Double_t p_hist_xy_min = UnpackConf->read ("unp_positrons_hist_xy_min", -50.);
-	Double_t p_hist_xy_max = UnpackConf->read ("unp_positrons_hist_xy_max", 50.);
-	Int_t p_hist_xy_bins = UnpackConf->read ("unp_positrons_hist_xy_bins", 100);
+	Double_t e1_hist_xy_min = UnpackConf->read ("unp_electrons1_hist_xy_min", -50.);
+	Double_t e1_hist_xy_max = UnpackConf->read ("unp_electrons1_hist_xy_max", 50.);
+	Int_t e1_hist_xy_bins = UnpackConf->read ("unp_electrons1_hist_xy_bins", 100);
 	
-	Double_t p_hist_phi_min = UnpackConf->read ("unp_positrons_hist_phi_min", 0.);
-	Double_t p_hist_phi_max = UnpackConf->read ("unp_positrons_hist_phi_max", 360.);
-	Double_t p_hist_phi_bins = UnpackConf->read ("unp_positrons_hist_phi_bins", 180);
+	Double_t e1_hist_phi_min = UnpackConf->read ("unp_electrons1_hist_phi_min", 0.);
+	Double_t e1_hist_phi_max = UnpackConf->read ("unp_electrons1_hist_phi_max", 360.);
+	Double_t e1_hist_phi_bins = UnpackConf->read ("unp_electrons1_hist_phi_bins", 180);
 	
 	//--------------------
 	
@@ -163,28 +163,28 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
 	
-	// Electron detector object
-	if (mDetElec == "hexanode")
+	// Slow Electron detector object
+	if (mDetElec2 == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
-		fElectron = ElectronHex;
+		TRemiUnpackProcHexAnode* Electron2Hex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons2");
+		fElectron2 = Electron2Hex;
 	}
-	else if (mDetElec == "wedgeandstrip")
+	else if (mDetElec2 == "wedgeandstrip")
 	{
-		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
-		fElectron = ElectronWaS;
+		TRemiUnpackProcWaSAnode* Electron2WaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons2");
+		fElectron2 = Electron2WaS;
 	}
 	
-	// Positron detector object
-	if (mDetPos == "hexanode")
+	// Fast electron detector object
+	if (mDetElec1 == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* PositronHex = new TRemiUnpackProcHexAnode (UnpackConf, "positrons");
-		fPositron = PositronHex;
+		TRemiUnpackProcHexAnode* Electron1Hex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons1");
+		fElectron1 = Electron1Hex;
 	}
-	else if (mDetPos == "wedgeandstrip")
+	else if (mDetElec1 == "wedgeandstrip")
 	{
-		TRemiUnpackProcWaSAnode* PositronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "positrons");
-		fPositron = PositronWaS;
+		TRemiUnpackProcWaSAnode* Electron1WaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons1");
+		fElectron1 = Electron1WaS;
 	}
 	
 	// Ion detector object
@@ -199,23 +199,23 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fRecoil = IonWaS;
 	}
 	
-	// Electron vectors
-	mPos_e = std::vector<TRemiXY*> (mNumElec);
-	for (j=0; j<mNumElec; j++)
-		mPos_e[j] = new TRemiXY (kFALSE);
-	mTof_e = std::vector<Double_t> (mNumElec);
-	mCondPos_e = std::vector<Bool_t> (mNumElec);
-	mCondTof_e = std::vector<Bool_t> (mNumElec);
-	mFlagGood_e = std::vector<Bool_t> (mNumElec);
+	// Slow Electron vectors
+	mPos_e2 = std::vector<TRemiXY*> (mNumElec2);
+	for (j=0; j<mNumElec2; j++)
+		mPos_e2[j] = new TRemiXY (kFALSE);
+	mTof_e2 = std::vector<Double_t> (mNumElec2);
+	mCondPos_e2 = std::vector<Bool_t> (mNumElec2);
+	mCondTof_e2 = std::vector<Bool_t> (mNumElec2);
+	mFlagGood_e2 = std::vector<Bool_t> (mNumElec2);
 	
-	// Positron vectors
-	mPos_p = std::vector<TRemiXY*> (mNumPos);
-	for (j=0; j<mNumPos; j++)
-		mPos_p[j] = new TRemiXY (kFALSE);
-	mTof_p = std::vector<Double_t> (mNumPos);
-	mCondPos_p = std::vector<Bool_t> (mNumPos);
-	mCondTof_p = std::vector<Bool_t> (mNumPos);
-	mFlagGood_p = std::vector<Bool_t> (mNumPos);
+	// Fast Electron vectors
+	mPos_e1 = std::vector<TRemiXY*> (mNumElec1);
+	for (j=0; j<mNumElec1; j++)
+		mPos_e1[j] = new TRemiXY (kFALSE);
+	mTof_e1 = std::vector<Double_t> (mNumElec1);
+	mCondPos_e1 = std::vector<Bool_t> (mNumElec1);
+	mCondTof_e1 = std::vector<Bool_t> (mNumElec1);
+	mFlagGood_e1 = std::vector<Bool_t> (mNumElec1);
 	
 	// Recoil ion vectors
 	mPos_r = std::vector<TRemiXY*> (mNumIon);
@@ -232,76 +232,66 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Here special histograms for the unpack step can be created
 	
 	// ---- histograms for the electrons ----- //
-	fXYe_ctr = std::vector<TH2I*> (mNumElec);
-	fRadet = std::vector<TH2I*> (mNumElec);
-	fRade = std::vector<TH1I*> (mNumElec);
-	fRade_bdp = std::vector<TH1I*> (mNumElec);
-	fXye_check_c = std::vector<TH2I*> (mNumElec);
-	fPhixy_e = std::vector<TH1I*> (mNumElec);
-	for(j = 0; j<mNumElec; j++)  // loop through all electron hits
+	fXYe2_ctr= std::vector<TH2I*> (mNumElec2);
+	fRade2t = std::vector<TH2I*> (mNumElec2);
+	fRade2 = std::vector<TH1I*> (mNumElec2);
+	fXye2_check_c = std::vector<TH2I*> (mNumElec2);
+	fPhixy_e2 = std::vector<TH1I*> (mNumElec2);
+	for(j = 0; j<mNumElec2; j++)  // loop through all electron hits
 	{
-		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
+		folder = basefolder + "/" + e2_shortname + (j+1); // make a folder for each electron
 		
-		hname = "XYe"; hname = hname + (j+1) + "_ctr";
-		htitle = "Electron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
-		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
+		hname = "XYe2"; hname = hname + (j+1) + "_ctr";
+		htitle = "Slow Electron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		fXYe2_ctr[j] = MakeH2<TH2I> (hname, htitle, e2_hist_xy_bins, e2_hist_xy_min, e2_hist_xy_max, e2_hist_xy_bins, e2_hist_xy_min, e2_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "Rad_Tof_" + e_shortname + (j+1); 
-		htitle = e_longname + " radius vs. TOF hit " + (j+1);
-		fRadet[j] = MakeH2<TH2I> (hname, htitle, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins/2, 0, e_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
+		hname = "Rad_Tof_" + e2_shortname + (j+1); 
+		htitle = e2_longname + " radius vs. TOF hit " + (j+1);
+		fRade2t[j] = MakeH2<TH2I> (hname, htitle, e2_hist_tof_bins/2, e2_hist_tof_min, e2_hist_tof_max, e2_hist_xy_bins/2, 0, e2_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
 		
-		hname = "Rad_" + e_shortname + (j+1); 
-		htitle = e_longname + " radius hit " + (j+1);
-		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
-
-		hname = "Rad_" + e_shortname + (j+1) + "_bdp"; 
-		htitle = e_longname + " radius hit " + (j+1) + " but with bad data points";
-		fRade_bdp[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
+		hname = "Rad_" + e2_shortname + (j+1); 
+		htitle = e2_longname + " radius hit " + (j+1);
+		fRade2[j] = MakeH1<TH1I> (hname, htitle, e2_hist_xy_bins, 0, e2_hist_xy_max, folder);
 		
-		hname = "xy_center_" + e_shortname + (j+1); 
-		htitle = "Checking " + e_longname + " hit " + (j+1) + " center, radius condition applies";
-		fXye_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
+		hname = "xy_center_" + e2_shortname + (j+1); 
+		htitle = "Checking " + e2_longname + " hit " + (j+1) + " center, radius condition applies";
+		fXye2_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
 		
-		hname = "Phixy_" + e_shortname + (j+1); 
-		htitle = "Azimuthal angle " + e_longname + " hit " + (j+1) +", radius condition applies";
-		fPhixy_e[j] = MakeH1<TH1I> (hname, htitle, e_hist_phi_bins, e_hist_phi_min, e_hist_phi_max, folder);
+		hname = "Phixy_" + e2_shortname + (j+1); 
+		htitle = "Azimuthal angle " + e2_longname + " hit " + (j+1) +", radius condition applies";
+		fPhixy_e2[j] = MakeH1<TH1I> (hname, htitle, e2_hist_phi_bins, e2_hist_phi_min, e2_hist_phi_max, folder);
 		
 	}
 	
-	// Histogram in order to check if bad data points are selected correctly
-	hname = "XYe_PolyCondArray";
-	htitle = "Electron position with PolyConArray to sort out bad data points";
-	fXYe_conpolyarr = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]"); 
-
 	// ---- histograms for the positrons ----- //
-	fXYp_ctr = std::vector<TH2I*> (mNumPos);
-	fRadpt = std::vector<TH2I*> (mNumPos);
-	fRadp = std::vector<TH1I*> (mNumPos);
-	fXyp_check_c = std::vector<TH2I*> (mNumPos);
-	fPhixy_p = std::vector<TH1I*> (mNumPos);
-	for(j = 0; j<mNumPos; j++)  // loop through all positron hits
+	fXYe1_ctr= std::vector<TH2I*> (mNumElec1);
+	fRade1t = std::vector<TH2I*> (mNumElec1);
+	fRade1 = std::vector<TH1I*> (mNumElec1);
+	fXye1_check_c = std::vector<TH2I*> (mNumElec1);
+	fPhixy_e1 = std::vector<TH1I*> (mNumElec1);
+	for(j = 0; j<mNumElec1; j++)  // loop through all positron hits
 	{
-		folder = basefolder + "/" + p_shortname + (j+1); // make a folder for each positron
+		folder = basefolder + "/" + e1_shortname + (j+1); // make a folder for each positron
 		
-		hname = "XYp"; hname = hname + (j+1) + "_ctr";
-		htitle = "Positron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
-		fXYp_ctr[j] = MakeH2<TH2I> (hname, htitle, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, folder, "X [mm]", "Y [mm]");
+		hname = "XYe1"; hname = hname + (j+1) + "_ctr";
+		htitle = "Fast Electron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		fXYe1_ctr[j] = MakeH2<TH2I> (hname, htitle, e1_hist_xy_bins, e1_hist_xy_min, e1_hist_xy_max, e1_hist_xy_bins, e1_hist_xy_min, e1_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "Rad_Tof_" + p_shortname + (j+1); 
-		htitle = p_longname + " radius vs. TOF hit " + (j+1);
-		fRadpt[j] = MakeH2<TH2I> (hname, htitle, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, p_hist_xy_bins/2, 0, p_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
+		hname = "Rad_Tof_" + e1_shortname + (j+1); 
+		htitle = e1_longname + " radius vs. TOF hit " + (j+1);
+		fRade1t[j] = MakeH2<TH2I> (hname, htitle, e1_hist_tof_bins/2, e1_hist_tof_min, e1_hist_tof_max, e1_hist_xy_bins/2, 0, e1_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
 		
-		hname = "Rad_" + p_shortname + (j+1); 
-		htitle = p_longname + " radius hit " + (j+1);
-		fRadp[j] = MakeH1<TH1I> (hname, htitle, p_hist_xy_bins, 0, p_hist_xy_max, folder);
+		hname = "Rad_" + e1_shortname + (j+1); 
+		htitle = e1_longname + " radius hit " + (j+1);
+		fRade1[j] = MakeH1<TH1I> (hname, htitle, e1_hist_xy_bins, 0, e1_hist_xy_max, folder);
 		
-		hname = "xy_center_" + p_shortname + (j+1); 
-		htitle = "Checking " + p_longname + " hit " + (j+1) + " center, radius condition applies";
-		fXyp_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
+		hname = "xy_center_" + e1_shortname + (j+1); 
+		htitle = "Checking " + e1_longname + " hit " + (j+1) + " center, radius condition applies";
+		fXye1_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
 		
-		hname = "Phixy_" + p_shortname + (j+1); 
-		htitle = "Azimuthal angle " + p_longname + " hit " + (j+1) +", radius condition applies";
-		fPhixy_p[j] = MakeH1<TH1I> (hname, htitle, p_hist_phi_bins, p_hist_phi_min, p_hist_phi_max, folder);
+		hname = "Phixy_" + e1_shortname + (j+1); 
+		htitle = "Azimuthal angle " + e1_longname + " hit " + (j+1) +", radius condition applies";
+		fPhixy_e1[j] = MakeH1<TH1I> (hname, htitle, e1_hist_phi_bins, e1_hist_phi_min, e1_hist_phi_max, folder);
 		
 	}
 
@@ -314,16 +304,15 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 
 	// Histograms combing electron and recoil ion
-	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
-	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1", "ToF electron 1 vs. ToF recoil ion minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF e1");
-	fTe1Tr1_Te = MakeH2<TH2I> ("Te1Tr_Te", "ToF electron 1 and 2 vs. ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF electrons");
+	fTr1_Te2 = MakeH2<TH2I> ("Tr_Te2", "electron 2 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e2_hist_tof_bins/2, e2_hist_tof_min, e2_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e2" );
+	fTe2Tr1_Te2 = MakeH2<TH2I> ("Te2Tr_Te2", "ToF electron 2 vs. ToF recoil ion minus electron 2", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e2_hist_tof_bins/2, e2_hist_tof_min, e2_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e2", "ToF e2");
 	
-	// Histograms combing positrons and recoil ion
-	fTr1_Tp1 = MakeH2<TH2I> ("Tr_Tp1", "positron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF p1" );
-	fTp1Tr1_Tp1 = MakeH2<TH2I> ("Tp1Tr_Tp1", "ToF positron 1 vs. ToF recoil ion minus positron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF p1", "ToF p1");
-	
+	// Histograms combing first electron and recoil ion
+	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e1_hist_tof_bins/2, e1_hist_tof_min, e1_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
+	fTe1Tr1_Te1 = MakeH2<TH2I> ("Te1Tr_Te1", "ToF electron 1 vs. ToF recoil ion minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e1_hist_tof_bins/2, e1_hist_tof_min, e1_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF e1", "ToF e1");
+
 	// Histograms combing positron, electron and recoil ion 
-	fTp1Tr1_Tep = MakeH2<TH2I> ("Tp1Tr_Tep", "ToF positron and electron vs. ToF recoil minus positron", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF p1", "ToF positrons");
+	fTe1Tr1_Te1e2 = MakeH2<TH2I> ("Te1Tr_Te1e2", "ToF electron 1 and electron 2 vs. ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e1_hist_tof_bins/2, e1_hist_tof_min, e1_hist_tof_max, "Unpack/coin", "ToF recoil ion - ToF p1", "ToF e1");
 	
 	// Histograms with triple coicnidences
 	fXYr_triple = MakeH2<TH2I> ("XYr_triple", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "X [mm]", "Y [mm]");
@@ -340,36 +329,27 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 // Create conditions   //
 //---------------------//
 
-	fcon_rade = std::vector<TGo4WinCond*> (mNumElec);
-	for (j=0; j<mNumElec; j++) // loop over electron hits
+	fcon_rade2 = std::vector<TGo4WinCond*> (mNumElec2	);
+	for (j=0; j<mNumElec2; j++) // loop over second electron hits
 	{
 	// Electron radius conditions
-		cname = "c_Rad_" + e_shortname + (j+1);
-		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
-		hname  = "Rad_" + e_shortname + (j+1);
-		folder = basefolder + "/" + e_shortname + "/" + (j+1);
-		fcon_rade[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
+		cname = "c_Rad_" + e2_shortname + (j+1);
+		ctitle = "Condition on " + e2_longname + " " + (j+1) + " radius";
+		hname  = "Rad_" + e2_shortname + (j+1);
+		folder = basefolder + "/" + e2_shortname + "/" + (j+1);
+		fcon_rade2[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
 	
-	fcon_radp = std::vector<TGo4WinCond*> (mNumPos);
-	for (j=0; j<mNumPos; j++) // loop over positron hits
+	fcon_rade1 = std::vector<TGo4WinCond*> (mNumElec1);
+	for (j=0; j<mNumElec1; j++) // loop over positron hits
 	{
 	// Positron radius conditions
-		cname = "c_Rad_" + p_shortname + (j+1);
-		ctitle = "Condition on " + p_longname + " " + (j+1) + " radius";
-		hname  = "Rad_" + p_shortname + (j+1);
-		folder = basefolder + "/" + p_shortname + "/" + (j+1);
-		fcon_radp[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
+		cname = "c_Rad_" + e1_shortname + (j+1);
+		ctitle = "Condition on " + e1_longname + " " + (j+1) + " radius";
+		hname  = "Rad_" + e1_shortname + (j+1);
+		folder = basefolder + "/" + e1_shortname + "/" + (j+1);
+		fcon_rade1[j]= MakeWinCond(cname, ctitle, 10, 20, hname, folder);
 	}
-	
-	// Condition array to exclude "bad data points" !!! Dirty Hack!!!
-	folder = basefolder + "/ConArray";	
-	Double_t xvalues[4]={11.5,11.5,12.5,12.5};
-	Double_t yvalues[4]={0.004,0.5,0.5,0.0};
-	TCutG* cut = new TCutG ("initialcut", 4, xvalues, yvalues);
-	fconar_poly_bad_bins = MakePolyCondArray("c_poly_bad_bins", 2, cut, "XY_e1", folder);
-
-	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
 	//gROOT->ProcessLine(".x conpar_example.C()"); //<- with gRoot command macros could be executed within code
 
@@ -400,38 +380,38 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
-	fElectron->SetInput(fExtractedEvent);
+	fElectron2->SetInput(fExtractedEvent);
 	
 	// Time of flight
-	fElectron->CalculateTof();
-	fElectron->FillTofHistograms();
-	fElectron->TestTofCond();
-	mTof_e = fElectron->GetTof();
-	mCondTof_e = fElectron->GetCondTof();
+	fElectron2->CalculateTof();
+	fElectron2->FillTofHistograms();
+	fElectron2->TestTofCond();
+	mTof_e2 = fElectron2->GetTof();
+	mCondTof_e2 = fElectron2->GetCondTof();
 	
 	// Position
-	fElectron->CalculatePosition();
-	fElectron->FillPosHistograms();
-	mPos_e = fElectron->GetPosition();
-	mCondPos_e = fElectron->GetCondPos();
+	fElectron2->CalculatePosition();
+	fElectron2->FillPosHistograms();
+	mPos_e2 = fElectron2->GetPosition();
+	mCondPos_e2 = fElectron2->GetCondPos();
 	
 	//-------------------------------//
 	// Get information for positrons //
 	//-------------------------------//
-	fPositron->SetInput(fExtractedEvent);
+	fElectron1->SetInput(fExtractedEvent);
 	
 	// Time of flight
-	fPositron->CalculateTof();
-	fPositron->FillTofHistograms();
-	fPositron->TestTofCond();
-	mTof_p = fPositron->GetTof();
-	mCondTof_p = fPositron->GetCondTof();
+	fElectron1->CalculateTof();
+	fElectron1->FillTofHistograms();
+	fElectron1->TestTofCond();
+	mTof_e1 = fElectron1->GetTof();
+	mCondTof_e1 = fElectron1->GetCondTof();
 	
 	// Position
-	fPositron->CalculatePosition();
-	fPositron->FillPosHistograms();
-	mPos_p = fPositron->GetPosition();
-	mCondPos_p = fPositron->GetCondPos();
+	fElectron1->CalculatePosition();
+	fElectron1->FillPosHistograms();
+	mPos_e1 = fElectron1->GetPosition();
+	mCondPos_e1 = fElectron1->GetCondPos();
 	
 	//--------------------------//
 	// Get information for ions //
@@ -445,7 +425,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// Calculate ToF via TAC if necessary
 	if (mUseTac)
 	{
-		Double_t tactr= mTof_e[0] + fExtractedEvent->ADC[mAdcChanTac] * fParaTac->scaleTAC;
+		Double_t tactr= mTof_e1[0] + fExtractedEvent->ADC[mAdcChanTac] * fParaTac->scaleTAC;
 		fTr_TAC->Fill(tactr, mTof_r[0] - fParaTac->offsetTAC);
 		TRandom3 random(0);
 		Double_t rnd = ((Float_t)random.Rndm())*(mTacRange);		
@@ -471,102 +451,80 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//                  Handle Coincidences and other stuff              //
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	// Here flag for good electron (time + pos + correct ion) is set !!
-    for(i=0; i<mNumElec; i++)
+	// Here flag for good second electron (time + pos + correct ion) is set !!
+    for(i=0; i<mNumElec2; i++)
 	{
- 		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled() && (!((fconar_poly_bad_bins->At(0))->Test(mPos_e[0]->X(), mPos_e[0]->Y()) || (fconar_poly_bad_bins->At(1))->Test(mPos_e[0]->X(),mPos_e[0]->Y()))) )
+ 		if(mCondTof_e2[i] && mCondPos_e2[i] && mPos_r[0]->Enabled() )
  		{
-			mFlagGood_e[i] = kTRUE;
+			mFlagGood_e2[i] = kTRUE;
 			
 			// Fill histograms to check center of positron distirbution
-			if ( fcon_rade[i]->Test(mPos_e[i]->R()) ) 
+			if ( fcon_rade2[i]->Test(mPos_e2[i]->R()) ) 
 			{
-				fXye_check_c[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
-				fPhixy_e[i]->Fill(mPos_e[i]->Phi());
+				fXye2_check_c[i]->Fill(mPos_e2[i]->X(), mPos_e2[i]->Y());
+				fPhixy_e2[i]->Fill(mPos_e2[i]->Phi());
 			}
 			// Fill Radius histograms
-			fRadet[i]->Fill(mTof_e[i], mPos_e[i]->R());
-			fRade[i]->Fill(mPos_e[i]->R());
+			fRade2t[i]->Fill(mTof_e2[i], mPos_e2[i]->R());
+			fRade2[i]->Fill(mPos_e2[i]->R());
 			
 			// Fill electron position spectrum with Ion ToF consition
 			if (mCondTof_r[0])
-				fXYe_ctr[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
+				fXYe2_ctr[i]->Fill(mPos_e2[i]->X(), mPos_e2[i]->Y());
 		}
 		else 
-			mFlagGood_e[i] = kFALSE;
+			mFlagGood_e2[i] = kFALSE;
 	}
-	
-	if (mCondTof_e[0] && mCondPos_e[0] && mPos_r[0]->Enabled())
+		
+	// Here flag for good first electron (time + pos + correct ion) is set !!
+    for(i=0; i<mNumElec1; i++)
 	{
-		fRade_bdp[0]->Fill(mPos_e[0]->R());
-	}
-	
-	// Here flag for good positrons (time + pos + correct ion) is set !!
-    for(i=0; i<mNumPos; i++)
-	{
- 		if(mCondTof_p[i] && mCondPos_p[i] && mPos_r[0]->Enabled())
+ 		if(mCondTof_e1[i] && mCondPos_e1[i] && mPos_r[0]->Enabled())
  		{
-			mFlagGood_p[i] = kTRUE;
+			mFlagGood_e1[i] = kTRUE;
 			
 			// Fill histograms to check center of positron distirbution
-			if ( fcon_radp[i]->Test(mPos_p[i]->R()) ) 
+			if ( fcon_rade1[i]->Test(mPos_e1[i]->R()) ) 
 			{
-				fXyp_check_c[i]->Fill(mPos_p[i]->X(), mPos_p[i]->Y());
-				fPhixy_p[i]->Fill(mPos_p[i]->Phi());
+				fXye1_check_c[i]->Fill(mPos_e1[i]->X(), mPos_e1[i]->Y());
+				fPhixy_e1[i]->Fill(mPos_e1[i]->Phi());
 			}
 			// Fill Radius histograms
-			fRadpt[i]->Fill(mTof_p[i], mPos_p[i]->R());
-			fRadp[i]->Fill(mPos_p[i]->R());
+			fRade1t[i]->Fill(mTof_e1[i], mPos_e1[i]->R());
+			fRade1[i]->Fill(mPos_e1[i]->R());
 			
-			// Fill positron position spectrum with Ion ToF consition
+			// Fill electron position spectrum with Ion ToF consition
 			if (mCondTof_r[0])
-				fXYp_ctr[i]->Fill(mPos_p[i]->X(), mPos_p[i]->Y());
+				fXYe1_ctr[i]->Fill(mPos_e1[i]->X(), mPos_e1[i]->Y());
 		}
 		else 
-			mFlagGood_p[i] = kFALSE;
+			mFlagGood_e1[i] = kFALSE;
 	}
 	
 	
 	// Fill Histograms to relate electron and ion time of flights
-	if (mFlagGood_e[0])
+	if (mFlagGood_e2[0])
 	{
-		fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
-		fTe1Tr1_Te1->Fill(mTof_r[0] - mTof_e[0], mTof_e[0]);
-
-		/*  not used in positron experiments
-		if(mFlagGood_e[1])
-		{
-			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[0]);
-			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[1]);
-			
-			// Triple coincidences
-			if (mCondTof_r[0] && mCondPos_r[0])
-				fXYr_triple->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
-			fXr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->X());
-			fYr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->Y());
-			fTr_triple->Fill(mTof_r[0]);
-
-		}
-		 not used in positron experiments - END*/
+		fTr1_Te2->Fill(mTof_r[0], mTof_e2[0]);
+		fTe2Tr1_Te2->Fill(mTof_r[0] - mTof_e2[0], mTof_e2[0]);
+	
 	}
 	
 	// Fill Histograms to relate positron and ion time of flights
-	if (mFlagGood_p[0])
+	if (mFlagGood_e1[0])
 	{
-		fTr1_Tp1->Fill(mTof_r[0], mTof_p[0]);
-		fTp1Tr1_Tp1->Fill(mTof_r[0] - mTof_p[0], mTof_p[0]);
+		fTr1_Te1->Fill(mTof_r[0], mTof_e1[0]);
+		fTe1Tr1_Te1->Fill(mTof_r[0] - mTof_e1[0], mTof_e1[0]);
 	}
 	
 	// Fill Histograms to relate positron, elcetron and ion time of flights
-	if (mFlagGood_p[0] && mFlagGood_e[0] )
+	if (mFlagGood_e1[0] && mFlagGood_e2[0] )
 	{
-		fTp1Tr1_Tep->Fill(mTof_r[0]-mTof_p[0], mTof_p[0]);
-		fTp1Tr1_Tep->Fill(mTof_r[0]-mTof_p[0], mTof_e[0]);
-	
+		fTe1Tr1_Te1e2->Fill(mTof_r[0]-mTof_e1[0], mTof_e1[0]);	
 	}
 	
 	// Triple coincidences
-	if (mFlagGood_p[0] && mFlagGood_e[0])
+	if (mFlagGood_e1[0] && mFlagGood_e2[0])
 	{
 		if (mCondTof_r[0] && mCondPos_r[0])
 			fXYr_triple->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
@@ -579,29 +537,15 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	
-	// Sort out the bad data points !Quit urgly!
-	if ((fconar_poly_bad_bins->At(0))->Test(mPos_e[0]->X(), mPos_e[0]->Y()) || (fconar_poly_bad_bins->At(1))->Test(mPos_e[0]->X(),mPos_e[0]->Y()))
-	{
-		bad_data_point = kTRUE;	
-	}
-	else 
-	{
-		bad_data_point = kFALSE;
-	}
-	
-	// Fill Histogram in order to check
-	if (bad_data_point)
-		fXYe_conpolyarr->Fill(mPos_e[0]->X(), mPos_e[0]->Y());
-
-	if (mFlagGood_p[0] && mFlagGood_e[0] && mCondPos_r[0] && mCondTof_r[0] )  // only write true coincidences to event
+	if (mFlagGood_e1[0] && mFlagGood_e2[0] && mCondPos_r[0] && mCondTof_r[0] )  // only write true coincidences to event
 	{
 
-		for(i=0; i<mNumElec; i++)
+		for(i=0; i<mNumElec1; i++)
 		{
-			poutevt->fiFlage[i] = mFlagGood_e[i];
-			poutevt->fiXe[i] = mPos_e[i]->X();
-			poutevt->fiYe[i] = mPos_e[i]->Y();
-			poutevt->fiTe[i] = mTof_e[i];
+			poutevt->fiFlage1[i] = mFlagGood_e1[i];
+			poutevt->fiXe1[i] = mPos_e1[i]->X();
+			poutevt->fiYe1[i] = mPos_e1[i]->Y();
+			poutevt->fiTe1[i] = mTof_e1[i];
 		}
 		for(j=0; j<mNumIon; j++)
 		{
@@ -611,12 +555,12 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			poutevt->fiTr[j] = mTof_r[j];
 		}
 		
-		for(k=0; k<mNumPos; k++)
+		for(k=0; k<mNumElec2; k++)
 		{
-			poutevt->fiFlagp[k] = mPos_p[k]->Enabled();
-			poutevt->fiXp[k] = mPos_p[k]->X();
-			poutevt->fiYp[k] = mPos_p[k]->Y();
-			poutevt->fiTp[k] = mTof_p[k];
+			poutevt->fiFlage2[k] = mPos_e2[k]->Enabled();
+			poutevt->fiXe2[k] = mPos_e2[k]->X();
+			poutevt->fiYe2[k] = mPos_e2[k]->Y();
+			poutevt->fiTe2[k] = mTof_e2[k];
 		}
 		
 		poutevt->SetValid(kTRUE);
