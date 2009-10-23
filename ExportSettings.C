@@ -1,3 +1,4 @@
+#include <fstream>
 /**
  * \file
  * \brief Script to export conditions and parameters and saves them to a script file
@@ -17,7 +18,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	TGo4ParameterMember* info;
 	
 	TString 		filename, cName, pName, pClass, pInt, mName, mValue, mType;
-	Int_t			points, dim, ia, ib=0, ip, ii;
+	Int_t			points, dim, ia, ib=0, ip, ii, indx1, indx2, adim;
 	Double_t*		xs;
 	Double_t*		ys;
 	Double_t		xl,xu,yl,yu,x[200],y[200];
