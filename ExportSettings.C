@@ -17,7 +17,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	TDataMember*	member;
 	TGo4ParameterMember* info;
 	
-	TString 		filename, cName, pName, pClass, pInt, mName, mValue, mType;
+	TString 		filename, cName, pName, pClass, pInt, mName, mValue, mType, oldName;
 	Int_t			points, dim, ia, ib=0, ip, ii, indx1, indx2, adim;
 	Double_t*		xs;
 	Double_t*		ys;
@@ -127,8 +127,11 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		file_out << "\t" << pClass << "* " << pInt << " = GetParameter<" << pClass << "> (\"" << pName << "\",\"" << pClass << "\");" << endl;
 		file_out << "\t" << "if (" << pInt << ")\n";
 		file_out << "\t{\n";
+		ii=0;
 		while( (info = dynamic_cast<TGo4ParameterMember*>(iter())) != 0){
+				oldName=mName;
 				mName = info->GetName();
+				if(mName!=oldName) ii=0;
 				mValue = info->GetStrValue();
 				mType = info->GetTypeName();
 				if(mType == "TString"){ // member type is string
