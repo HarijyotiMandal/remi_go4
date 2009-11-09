@@ -74,11 +74,6 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	mCHARGE_ABS = TMath::Abs(mCHARGE);
 	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
 
-  	// Constants for Newton algorithm
-	mNewton_dm = fParaMom->DRIFT * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	mNewton_twoam = 2 * fParaMom->ACCEL * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	mNewton_twomq = 2 * fParaMom->U * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
-	
 	// Constant for transverse momentum
 	mPtrans_const = mCHARGE_ABS * mMILLI / (2 * mAUP);
 	
@@ -178,6 +173,12 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 	// Variables for transverse momentum
 	Float_t omega, alpha, pr, phi, b_field;
 	
+	// Constants for Newton algorithm
+	Double_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Double_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
+	
+
 	for(Int_t i=0; i<mNumHits; i++)
 	{
 		
@@ -192,18 +193,18 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 			n_tof_input = mTof[i] * fParaMom->scaleT;
 			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
 			n_pz = fParaMom->NewtonPo; // set momentum to start value;
-			n_arg = n_pz*n_pz + mNewton_twomq;
+			n_arg = n_pz*n_pz + n_twomq;
 			n_sqrtarg = sqrt(n_arg);
-			n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
+			n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
 			n_i = 0;
 			while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 			{
-				n_dtof = - mNewton_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * mNewton_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+				n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * n_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
 				n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
 				n_i++;
-				n_arg = n_pz*n_pz + mNewton_twomq;
+				n_arg = n_pz*n_pz + n_twomq;
 				n_sqrtarg = sqrt(n_arg);
-				n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+				n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
 			}
 			fNewtonI[i]->Fill(n_i); // iterations spectrum
 
