@@ -72,10 +72,6 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
 		
-		Double_t	mNewton_dm;	///< Constant for Newton's method: drift length * mass
-		Double_t	mNewton_twoam;	///< Constant for Newton's method: 2 * acceleration length * mass
-		Double_t	mNewton_twomq;	///< Constant for Newton's method: 2 * mass * charge
-		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
 		Double_t	mEMASS;	///< Electron rest mass
