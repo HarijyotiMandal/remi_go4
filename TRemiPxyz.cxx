@@ -1,0 +1,290 @@
+#include "TRemiPxyz.h"
+#include "TRemiPoint.h"
+#include "TMath.h"
+
+/**
+ * \brief Default constructor
+ */
+TRemiPxyz::TRemiPxyz ()
+	: TRemiPoint<Double_t, 3> ()
+{
+	Calculate();
+} 
+
+/**
+ * \brief Creates new 3d object with flag
+ */
+TRemiPxyz::TRemiPxyz (Bool_t flag)
+	: TRemiPoint<Double_t, 3> (flag)
+{
+	Calculate();
+}
+
+/**
+ * \brief Create new 3D object with coordinates xvalue, yvalue and zvalue
+ */
+TRemiPxyz::TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag) 
+	: TRemiPoint<Double_t, 3> (flag, xvalue, yvalue, zvalue)
+{
+	Calculate();
+} 
+
+/**
+ * \brief Assigment operator for upcast compability
+ */
+TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Double_t, 3> &point2)
+{
+	mData[0] = point2[0];
+	mData[1] = point2[1];
+	mData[2] = point2[2];
+	mEnabled = point2.Enabled();
+	Calculate();
+	return *(dynamic_cast<TRemiPxyz*> (this));
+}
+
+/**
+ * \brief Vector product of two point vectors
+ * 
+ * The internal "enabled" flag of the resultant vector is given by an AND conjunction of the two vector's flags.
+ */
+TRemiPxyz TRemiPxyz::operator % (const TRemiPxyz &point2) const
+{
+	TRemiPxyz newpt;
+	newpt.mData[0] = mData[1] * point2.mData[2] - mData[2] * point2.mData[1];
+	newpt.mData[1] = mData[2] * point2.mData[0] - mData[0] * point2.mData[2];
+	newpt.mData[2] = mData[0] * point2.mData[1] - mData[1] * point2.mData[0];
+	newpt.mEnabled = (mEnabled && point2.mEnabled);
+	newpt.Calculate();
+	return newpt;
+}
+
+/**
+ * \brief Returns X position 
+ */
+Double_t TRemiPxyz::X () const
+{ 
+	return mData[0]; 
+} 
+
+/**
+ * \brief Returns Y position 
+ */
+Double_t TRemiPxyz::Y () const
+{ 
+	return mData[1]; 
+} 
+
+/**
+ * \brief Returns Z position 
+ */
+Double_t TRemiPxyz::Z () const
+{ 
+	return mData[2]; 
+} 
+
+/**
+ * \brief Sets X position
+ */
+void TRemiPxyz::SetX (Double_t xvalue) 
+{ 
+	mData[0] = xvalue; 
+	Calculate();
+} 
+
+/**
+ * \brief Sets Y position
+ */
+void TRemiPxyz::SetY (Double_t yvalue)
+{ 
+	mData[1] = yvalue; 
+	Calculate();
+}  
+
+/**
+ * \brief Sets Z position
+ */
+void TRemiPxyz::SetZ (Double_t zvalue)
+{ 
+	mData[2] = zvalue; 
+	Calculate();
+}  
+
+/**
+ * \brief Simultaneously sets X, Y and Z values
+ */
+void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
+{
+	mData[0] = xvalue;
+	mData[1] = yvalue;
+	mData[2] = zvalue;
+	Calculate();
+}
+
+/**
+ * \brief Sets the std::vector values from cylindric coordinate input
+ * \param rhovalue radial component in xy plane
+ * \param phivalue azimuthal angle in degrees!
+ * \param zvalue Z component
+ */
+void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalue)
+{
+	phivalue *= TMath::DegToRad();
+	mData[0] = TMath::Cos(phivalue) * rhovalue;
+	mData[1] = TMath::Sin(phivalue) * rhovalue;
+	mData[2] = zvalue;
+	Calculate();
+}
+
+/**
+ * \brief Rotate around x axis
+ * \param angle in degrees!
+ */
+void TRemiPxyz::RotateX(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	Double_t tempy = mData[1];
+	mData[1] = tempy * TMath::Cos(angle) - mData[2] * TMath::Sin(angle); // y'= y*cos(a) - z*sin(a)
+	mData[2] = tempy * TMath::Sin(angle) + mData[2] * TMath::Cos(angle); // z'= y*sin(a) + z*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Rotate around y axis
+ * \param angle in degrees!
+ */
+void TRemiPxyz::RotateY(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	Double_t tempz = mData[2];
+	mData[2] = tempz * TMath::Cos(angle) - mData[0] * TMath::Sin(angle); // z'= z*cos(a) - x*sin(a)
+	mData[0] = tempz * TMath::Sin(angle) + mData[0] * TMath::Cos(angle); // x'= z*sin(a) + x*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Rotate around z axis
+ * \param angle in degrees!
+ */
+void TRemiPxyz::RotateZ(Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	Double_t tempx = mData[0];
+	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
+	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Returns angle with another object
+ */
+Double_t TRemiPxyz::Angle(const TRemiPoint<Double_t, 3> &point2) const
+{
+	if ( (Length2()!=0) && (point2.Length2()!=0) )
+	{
+		Double_t scalar = (point2 ^ *this) / (Length() * point2.Length());
+		return (TMath::RadToDeg() * TMath::ACos(scalar));
+	}
+	else
+		return 0;
+}
+
+/**
+ * \brief Returns azimuthal angle
+ * \return Phi in degrees ranging from 0 to 360
+ */
+Double_t TRemiPxyz::Phi () const
+{ 
+	return mPhi; 
+} 
+
+/**
+ * \brief Returns azimuthal angle for a system symmetric to the xz and yz plane
+ * \return Angle ranges from 0 to 90 deg
+ */
+Double_t TRemiPxyz::PhiSym() const
+{
+	Double_t phi_sym = (mPhi<180) ? mPhi : mPhi-180;
+	return  (phi_sym < 90) ? phi_sym : (180 - phi_sym);
+}
+
+/**
+ * \brief Returns polar angle
+ * \return Theta in degrees ranging from 0 to 180
+ */
+Double_t TRemiPxyz::Theta () const
+{ 
+	return mTheta; 
+} 
+
+/**
+ * \brief Returns polar angle over the hole surface
+ * \return Angle ranges from 0 to 360 deg
+ */
+Double_t TRemiPxyz::Theta2Pi () const
+{ 
+	return (mData[0] > 0) ? mTheta : 360-mTheta; // theta becomes > 180 for negative x
+} 
+
+/**
+ * \brief Returns polar angle when assuming system to be symmetric with respect to the xy-plane
+ * \return Angle ranges from 0 to 90 deg
+ */
+Double_t TRemiPxyz::ThetaSym () const
+{ 
+	return (mTheta < 90) ? mTheta : 180 - mTheta; 
+} 
+
+
+/**
+ * \brief Returns xy-planar radius
+ */
+Double_t TRemiPxyz::Rho () const
+{ 
+	return mRho; 
+} 
+
+/**
+ * \brief Returns energy of the particle in eV
+ * \param mass (optional) Mass of the particle in a.u. To be used to get the energy for any particle with mass unequal 1
+ */
+Double_t TRemiPxyz::Energy(Double_t mass) const
+{
+/*	return (mEnergy/mass);*/
+	return (Length2() * 13.606 / mass);
+}
+
+/**
+ * \brief Returns the modulus of the angle (in degrees) to the xz-plane (scattering plane)
+ */
+Double_t TRemiPxyz::OutOfScatPlane() const
+{
+	Double_t help = TMath::Sqrt(mData[0]*mData[0] + mData[2]*mData[2]); // sqrt (x^2 + z^2)
+	help = TMath::ATan ( mData[1]/help) * TMath::RadToDeg(); // atan (y/help)
+	return TMath::Abs (help);
+}
+
+/**
+ * \brief Calculate all angles and the xy-planar radius rho
+ */
+void TRemiPxyz::Calculate()
+{
+	// if any of the three co-ordinates is zero, set it close to zero to prevent division by zero
+	for (Int_t i=0; i<3; i++)
+		if (mData[i] == 0 )
+			mData[i] = 1e-7; 
+	// calculate Rho
+	mRho = TMath::Sqrt (mData[0]*mData[0] + mData[1]*mData[1]); // Rho = sqrt(x^2 + y^2)
+	// calculate Phi
+	mPhi = TMath::RadToDeg() * TMath::ACos (mData[0]/mRho); // Phi = acos (x/Rho), now reaches from 0 to 180
+	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
+		mPhi = 360 - mPhi;
+	// calculate Theta
+	mTheta = TMath::RadToDeg() * TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -90 to 90
+	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
+		mTheta += 180;
+	// calculate Energy (in eV)
+// 	mEnergy = Length2() * 13.606; 
+}
+
+
+
