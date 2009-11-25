@@ -84,6 +84,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fieldname = basename + "hist_plong_bins";
 	Int_t ion_hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
 	
+	fieldname = basename + "hist_energy_min";
+	Double_t ion_hist_energy_min = AnlConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_energy_max";
+	Double_t ion_hist_energy_max = AnlConf->read(fieldname.Data(), 200.);
+	fieldname = basename + "hist_energy_bins";
+	Int_t ion_hist_energy_bins = AnlConf->read(fieldname.Data(), 100);
+	
 	fieldname = basename + "hist_ptrans_max";
 	Double_t ion_hist_ptrans_max = AnlConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
@@ -219,14 +226,14 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	AUP = 1.99285179e-24; 
 	AMU = 1.660538782e-27;
 	// Constants for "old" longitudinal momentum calculation used in Newton's method
-	pelong_thelp = fParaMomElec->ACCEL * static_cast<Double_t>(sqrt(2* EMASS / (fParaMomElec->U * ECHARGE * fParaMomElec->CHARGE)) / NANO );
-	pplong_thelp = fParaMomPos->ACCEL * static_cast<Double_t>( sqrt(2* EMASS / (fParaMomPos->U * fParaMomPos->CHARGE * ECHARGE)) / NANO );
-	n_twomqu_e = 2 * fParaMomElec->CHARGE * fParaMomElec->U * fParaMomElec->MASS * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
-	n_twomqu_p = 2 * fParaMomPos->CHARGE * fParaMomPos->U * fParaMomPos->MASS * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
-	n_twomqu_r = 2 * fParaMomIon->CHARGE * fParaMomIon->U * static_cast<Double_t>(( fParaMomIon->MASS * EMASS * fParaMomIon->CHARGE * ECHARGE / (AUP*AUP) ));
-	prlong_const =(-1)*static_cast<Double_t> (fParaMomIon->U * fParaMomIon->CHARGE / fParaMomIon->ACCEL * ECHARGE * NANO / AUP);//equates to derivation of dpr/dtof [the *(-1) comes from the derivation!]
+	pelong_thelp = fParaMomElec->accel * static_cast<Double_t>(sqrt(2* EMASS / (fParaMomElec->u * ECHARGE * fParaMomElec->CHARGE)) / NANO );
+	pplong_thelp = fParaMomPos->accel * static_cast<Double_t>( sqrt(2* EMASS / (fParaMomPos->u * fParaMomPos->CHARGE * ECHARGE)) / NANO );
+	n_twomqu_e = 2 * fParaMomElec->CHARGE * fParaMomElec->u * fParaMomElec->MASS * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_p = 2 * fParaMomPos->CHARGE * fParaMomPos->u * fParaMomPos->MASS * static_cast<Double_t>(( EMASS * ECHARGE / (AUP*AUP) ));
+	n_twomqu_r = 2 * fParaMomIon->CHARGE * fParaMomIon->u * static_cast<Double_t>(( fParaMomIon->MASS * EMASS * fParaMomIon->CHARGE * ECHARGE / (AUP*AUP) ));
+	prlong_const =(-1)*static_cast<Double_t> (fParaMomIon->u * fParaMomIon->CHARGE / fParaMomIon->accel * ECHARGE * NANO / AUP);//equates to derivation of dpr/dtof [the *(-1) comes from the derivation!]
 	//dpz_dt_i(x,dt_i)=-(q_i*u_i/la_i)*mNANO/(mAUP)
-	
+// 	
 	
 	//-------------------//
 	// Create histograms //
@@ -293,6 +300,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_check = MakeH1<TH1I> ("E_sum_check", "Energy - sum (but only events nt_i>0)", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	fE_sum_pe= MakeH1<TH1I> ("E_sum_pe", "Energy - sum of positrons and electrons", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	
 	htitle = "Longitudinal momentum of " + electron_long + " & " + positron_long + " vs. Energy sum";
 	hytitle = "Pz_" + electron_short + "+" + positron_short + " [a.u.]";
@@ -327,6 +335,21 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		htitle = "Energy " + positron_long + " " + (i+1);
 		fEnp[i] = MakeH1<TH1I> (hname, htitle, positron_hist_energy_bins, positron_hist_energy_min, positron_hist_energy_max, folder);
         }
+	
+	fEnr = std::vector<TH1I*> (mNumIon);
+        for (i=0; i<mNumIon; i++)
+        {
+		hname = "En_" + ion_short + (i+1);
+		htitle = "Energy " + ion_long + " " + (i+1);
+		fEnr[i] = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder);
+        }
+        
+        
+        hname = "EnSumElec_MomSumIon";
+        htitle = "Total momentum of recoil ion vs energy sum of electrons";
+        hxtitle = "Energy sum of electrons [eV]";
+        hytitle = "Momentum sum of recoil ion [a.u.]";
+        fEnSumPosElec_MomSumIon= MakeH2<TH2I> (hname,htitle,hist_esum_bins, hist_esum_min, hist_esum_max, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, hxtitle, hytitle);
 	
 	// Check histograms
 	folder = basefolder + "/check";
@@ -599,7 +622,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		Int_t i;
 		Bool_t flag_nt_i = kFALSE;
 		Float_t randomhelp;
-		Float_t energy_sum;
+		Float_t energy_sum, energy_sum_pe ;
 		// Parameter values for approximation of inverse TOF-function
 		// Positronside
 		const Float_t B_p=fParaMomPos->paramB;     
@@ -807,10 +830,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		*mMomSum = *mMomSumElecPos + *mMomIon[0]; 	// Sum of all momenta
 		*mMomSum_minusProj = *mMomSum - *mMomProj; 	// Sum of all momenta minus projectile momentum
 		// Fill energy sum related histograms 
-		energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
-				
+		energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy(fParaMomIon->MASS);
+		energy_sum_pe = mMomElec[0]->Energy() + mMomPos[0]->Energy();	
 		
-		if (nt_i>1 && nt_i< 20 )
+		if (nt_i>1 && nt_i< 20 && mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomPos[0]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomPos[0]->Z() < fParaAnl->P_Proj) && fcon_enp[0]->Test(mMomPos[0]->Energy()) && fcon_ene[0]->Test(mMomElec[0]->Energy()) && fcon_tdiffpr->Test(d_tpr) && fcon_tdiffer->Test(d_ter) && fcon_ionXY->Test(mPosIon[0]->X(), mPosIon[0]->Y()))
 		{	
 			fMomElec->FillMomentumHistograms();
 			fMomPos->FillMomentumHistograms();
@@ -853,16 +876,20 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			// Energy spectra
 			for (i=0; i<mNumElec; i++)
 				fEne[i]->Fill(mMomElec[i]->Energy());
-			
-			// Energy spectra
+
 			for (i=0; i<mNumPos; i++)
 				fEnp[i]->Fill(mMomPos[i]->Energy());
+				
+			for (i=0; i<mNumIon; i++)
+				fEnr[i]->Fill(mMomIon[i]->Energy(fParaMomIon->MASS));
 			
 			// Fill energy sum related histograms 
 			// energy_sum = mMomElec[0]->Energy() + mMomPos[0]->Energy() + mMomIon[0]->Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
 			{
 				fE_sum_cpsum->Fill(energy_sum);
+				Double_t momentum_sum_ion = mMomIon[0]->X() + mMomIon[0]->Y() + mMomIon[0]->Z();
+				fEnSumPosElec_MomSumIon->Fill(energy_sum_pe,momentum_sum_ion);
 				for (i=0; i<mNumElec; i++)
 				{
 					fEn_pz->Fill(energy_sum, mMomElec[i]->Z());
@@ -878,6 +905,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				fE_PosElec->Fill(mMomPos[0]->Energy(), mMomElec[0]->Energy());
 			}
 			fE_sum->Fill(energy_sum);
+			fE_sum_pe->Fill(energy_sum_pe);
 						
 			if (fcon_esum->Test(energy_sum))
 			{

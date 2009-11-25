@@ -84,13 +84,16 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration
+		TH1I*		fE_sum_pe;         ///< Histogram showing energy sum (but only of positrons and electrons)
 		TH2I*		fEn_pz;         ///< Histogram for calibration of electron & positron longitudinal momentum
 		TH2I* 		fEn_px;        	///< Histogram showing energy sum vs. electron & positron x momentum
 		TH2I* 		fEn_py;        	///< Histogram showing energy sum vs. electron & positron y momentum
 		TH2I*           fE_PosElec;     ///< Histogram showing energy of positron vs. energy of electron
 		TH1I*		fE_sum_cpsum;	///< Histogram showing energy sum with longitudinal momentum sum condition fulfilled.	
+		TH2I*		fEnSumPosElec_MomSumIon;	///< Histogram showing momentum sum of recoil ion vs energy sum of electron and positron
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnp;	///< Showing each positron's energy
+		std::vector<TH1I*>	fEnr;	///< Showing each recoil ion's energy
 		// Check histograms
 		TH1I*		fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		TH2I*		fXYr_input;	///< Display ion position picture as it comes from Unpack step
