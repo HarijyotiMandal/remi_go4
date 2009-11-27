@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiAnlEvent::TRemiAnlEvent() 
-  :TRemiEventElement(),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
 TRemiAnlEvent::TRemiAnlEvent(const char* name) 
-  :TRemiEventElement(name),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(name),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
@@ -45,18 +45,18 @@ Int_t TRemiAnlEvent::Init()
 	Clear();
 	if(CheckEventSource("TRemiAnlProc"))
 	{
-		fxe2eCP = (TRemiAnlProc*)GetEventSource();
+		fxRemiCP = (TRemiAnlProc*)GetEventSource();
 		cout << "**** TRemiAnlEvent init for Analysis step"<< endl;
 	}
 	else if(CheckEventSource("TGo4FileSource"))
 	{ 
-		fxe2eFS = (TGo4FileSource*)GetEventSource();
+		fxRemiFS = (TGo4FileSource*)GetEventSource();
 		cout << "**** TRemiAnlEvent init for Fdcs step"<< endl;
 	}
 	else     rev=1;
 	
 		// check for macro file and run it if existing
-	RunMacro(fxe2eFS);
+	RunMacro(fxRemiFS);
 	return rev;
 
 }
@@ -66,8 +66,8 @@ Int_t TRemiAnlEvent::Fill()
 	// check for different source types
 	Int_t rev = 0;
 	Clear();
-	if(fxe2eCP)fxe2eCP->AnlProcessor(this);
-	if(fxe2eFS)fxe2eFS->BuildEvent(this);
+	if(fxRemiCP)fxRemiCP->AnlProcessor(this);
+	if(fxRemiFS)fxRemiFS->BuildEvent(this);
 	return rev;
 
 }

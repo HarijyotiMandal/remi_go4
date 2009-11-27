@@ -206,6 +206,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fMol_Phi[j] = std::vector<TH1F*> (mNumEn2);
 		fMol[j] = std::vector<TH2F*> (mNumEn2);
 		fMol_QangleSym[j] = std::vector<TH1F*> (mNumEn2);
+		fMol_Qangle[j] = std::vector<TH1F*> (mNumEn2);
 		for (k=0; k<mNumEn2; k++) // loop over second electron energies
 		{
 			folder = basefolder + "/mol/S" + j + "/E" + k;

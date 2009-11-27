@@ -20,7 +20,7 @@
 // HexAnode parameter class
 //***********************************************************
 TRemiMomentumParameter::TRemiMomentumParameter() 
-: TGo4Parameter("e2ePionParameter")
+: TGo4Parameter("RemiMomentumParameter")
 { 
 	Init();
 }

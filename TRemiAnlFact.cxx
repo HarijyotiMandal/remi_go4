@@ -36,13 +36,13 @@ TRemiAnlFact::~TRemiAnlFact()
 //-----------------------------------------------------------
 TGo4EventProcessor * TRemiAnlFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   TRemiAnlProc*    anlproc      = new TRemiAnlProc("e2eAnlProc");
+   TRemiAnlProc*    anlproc      = new TRemiAnlProc("RemiAnlProc");
    return anlproc;
 }
 //-----------------------------------------------------------
 TGo4EventElement * TRemiAnlFact::CreateOutputEvent()
 { 
-   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
+   TRemiAnlEvent* anlevent = new TRemiAnlEvent("RemiAnlEvent");
    SetOutputEvent(anlevent); // important for some event store implementations!!!
    return anlevent;
 }

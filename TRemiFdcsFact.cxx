@@ -36,13 +36,13 @@ TRemiFdcsFact::~TRemiFdcsFact()
 //-----------------------------------------------------------
 TGo4EventProcessor * TRemiFdcsFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   TRemiFdcsProc*    fdcsproc      = new TRemiFdcsProc("e2eFdcsProc");
+   TRemiFdcsProc*    fdcsproc      = new TRemiFdcsProc("RemiFdcsProc");
    return fdcsproc;
 }
 //-----------------------------------------------------------
 TGo4EventElement * TRemiFdcsFact::CreateOutputEvent()
 { 
-   TRemiFdcsEvent* fdcsevent = new TRemiFdcsEvent("e2eFdcsEvent");
+   TRemiFdcsEvent* fdcsevent = new TRemiFdcsEvent("RemiFdcsEvent");
    SetOutputEvent(fdcsevent); // important for some event store implementations!!!
    return fdcsevent;
 }
@@ -50,7 +50,7 @@ TGo4EventElement * TRemiFdcsFact::CreateOutputEvent()
 //-----------------------------------------------------------
 TGo4EventElement * TRemiFdcsFact::CreateInputEvent()
 {  // name is given in TRemiAnlEvent
-   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
+   TRemiAnlEvent* anlevent = new TRemiAnlEvent("RemiAnlEvent");
    return anlevent;
 }
 

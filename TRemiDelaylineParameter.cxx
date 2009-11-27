@@ -21,7 +21,7 @@
  * \brief Default constructor
  */
 TRemiDelaylineParameter::TRemiDelaylineParameter() 
-: TGo4Parameter("e2eHexAnodeParameter")
+: TGo4Parameter("RemiDelaylineParameter")
 { 
 	Init();
 }

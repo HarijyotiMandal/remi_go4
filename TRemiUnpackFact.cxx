@@ -38,7 +38,7 @@ TRemiUnpackFact::~TRemiUnpackFact()
 //-----------------------------------------------------------
 TGo4EventProcessor * TRemiUnpackFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   TRemiUnpackProc* proc = new TRemiUnpackProc("e2eUnpackProc");
+   TRemiUnpackProc* proc = new TRemiUnpackProc("RemiUnpackProc");
    return proc;
 }
 

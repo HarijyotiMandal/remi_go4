@@ -371,7 +371,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
-: TGo4EventProcessor("e2eFdcsProc"),fInput(0)
+: TGo4EventProcessor("RemiFdcsProc"),fInput(0)
 { 
 }
 //***********************************************************

@@ -20,7 +20,7 @@
 // Fdcs parameter class
 //***********************************************************
 TRemiFdcsParameter::TRemiFdcsParameter() 
-: TGo4Parameter("e2eFdcsParameter")
+: TGo4Parameter("RemiFdcsParameter")
 { 
 	Init();
 }

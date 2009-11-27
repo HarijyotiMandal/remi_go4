@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiFdcsEvent::TRemiFdcsEvent() 
-  :TRemiEventElement(),fxe2eCP(0)
+  :TRemiEventElement(),fxRemiCP(0)
 { 
 }
 //***********************************************************
 TRemiFdcsEvent::TRemiFdcsEvent(const char* name) 
-  :TRemiEventElement(name),fxe2eCP(0)
+  :TRemiEventElement(name),fxRemiCP(0)
 { 
 }
 //***********************************************************
@@ -43,11 +43,11 @@ Int_t TRemiFdcsEvent::Init()
    // check for different source types
   Int_t rev = 0;
   if(CheckEventSource("TRemiFdcsProc")){
-    fxe2eCP = (TRemiFdcsProc*)GetEventSource();
-    cout << "**** e2eFdcsEvent init for Fdcs step"<< endl;
+    fxRemiCP = (TRemiFdcsProc*)GetEventSource();
+    cout << "**** RemiFdcsEvent init for Fdcs step"<< endl;
   }
   // This event is never used as input from file
-  //   else if(CheckEventSource("TGo4FileSource")) fxe2eFS = (TGo4FileSource*)GetEventSource();
+  //   else if(CheckEventSource("TGo4FileSource")) fxRemiFS = (TGo4FileSource*)GetEventSource();
    else     rev=1;
    return rev;
 
@@ -58,9 +58,9 @@ Int_t TRemiFdcsEvent::Fill()
    // check for different source types
    Int_t rev = 0;
    Clear();
-   if(fxe2eCP)fxe2eCP->FdcsProcessor(this);
+   if(fxRemiCP)fxRemiCP->FdcsProcessor(this);
    // This event is never used as input from file
-   //   if(fxe2eFS)fxe2eFS->BuildEvent(this);
+   //   if(fxRemiFS)fxe2eFS->BuildEvent(this);
    return rev;
 
 }

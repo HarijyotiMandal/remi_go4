@@ -290,7 +290,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 }
 //***********************************************************
 TRemiAnlProc::TRemiAnlProc() 
-  : TGo4EventProcessor("e2eAnlProc"),fInput(0)
+  : TGo4EventProcessor("RemiAnlProc"),fInput(0)
 { 
 }
 //***********************************************************
