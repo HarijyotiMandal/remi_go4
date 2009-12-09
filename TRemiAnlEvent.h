@@ -28,20 +28,12 @@ class TRemiAnlEvent : public TRemiEventElement
       TRemiAnlEvent() ;
       TRemiAnlEvent(const char* name) ;
       virtual ~TRemiAnlEvent() ;
-      /**
-       * Method called by the event owner (analysis step) to fill the
-       * event element from the set event source. Event source can
-       * be the source of the analysis step (if this is a raw event)
-       * or the event processor (if this is a reduced event).
-       */
-      Int_t Fill();
 
       /**
        * Method called by the event owner (analysis step) to clear the
        * event element.
        */
       void Clear(Option_t *t="");
-      Int_t Init();
 	  
 	  Bool_t fiFlage[10];
 	  Float_t fiPxe[10];

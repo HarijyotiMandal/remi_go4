@@ -28,7 +28,7 @@ class TRemiParameter;
 class TRemiAnalysis : public TGo4Analysis {
    public:
       TRemiAnalysis();
-      TRemiAnalysis(const char* lmd, const char* raw, const char* cal);
+      TRemiAnalysis(int argc, char** argv);
       virtual ~TRemiAnalysis() ;
       virtual Int_t UserPreLoop();
       virtual Int_t UserEventFunc();

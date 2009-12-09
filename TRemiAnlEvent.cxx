@@ -37,35 +37,6 @@ TRemiAnlEvent::~TRemiAnlEvent()
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t TRemiAnlEvent::Init()
-{
-  Int_t rev=0;
-  //cout << "+++ Init event" << endl;
-  Clear();
-  // is it used by Anl step as output?
-  if(CheckEventSource("TRemiAnlProc")){
-    fxRemiEP = (TRemiAnlProc*)GetEventSource();
-    cout << "**** RemiAnlEvent init for Anl step"<< endl;
-  }
-  // or is it used from Analysis step as input
-  else if(CheckEventSource("TGo4FileSource")){
-    fxRemiFS = (TGo4FileSource*)GetEventSource();
-    cout << "**** RemiAnlEvent init for Analysis step"<< endl;
-  }
-  else          rev=1;
-  return rev;
-}
-//-----------------------------------------------------------
-Int_t TRemiAnlEvent::Fill()
-{
-   Int_t rev=0;
-   Clear();
-   if(fxRemiEP)fxRemiEP->RemiAnl(this);  // user event processing method
-   if(fxRemiFS)fxRemiFS->BuildEvent(this); // method from framework to restore event from file
-   return rev;
-}
-
-//-----------------------------------------------------------
 void  TRemiAnlEvent::Clear(Option_t *t)
 {
 void* destfield;

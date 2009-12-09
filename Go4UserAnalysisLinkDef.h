@@ -26,7 +26,6 @@
 #pragma link C++ class TRemiRawEvent+;
 #pragma link C++ class TRemiAnlEvent+;
 #pragma link C++ class TRemiAnlProc+;
-#pragma link C++ class TRemiAnlFact+;
 
 #pragma link C++ class UserFunction;
 

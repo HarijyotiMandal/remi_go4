@@ -27,10 +27,12 @@ class TRemiAnlProc : public TGo4EventProcessor {
    public:
       TRemiAnlProc() ;
       TRemiAnlProc(const char* name);
-      void RemiAnl(TRemiAnlEvent* target);
       virtual ~TRemiAnlProc() ;
 
+	  /** This method checks if event class is suited for the source */
+      virtual Bool_t CheckEventClass(TClass* cl);
 
+	  virtual Bool_t BuildEvent(TGo4EventElement* dest);
    private:
       TH1F* fPe_x;
       TH1F* fPe_y;
@@ -39,12 +41,6 @@ class TRemiAnlProc : public TGo4EventProcessor {
       TH1F* fQ_x;
       TH1F* fQ_y;
       TH1F* fQ_z;
-
-      TRemiRawEvent  *fInput;
-//      TRemiParameter *fParam1;
-//      TRemiParameter *fParam2;
-
-
 
       UserFunction  *Function;
 

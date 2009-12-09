@@ -24,21 +24,26 @@
 #include "Go4EventServer.h"
 #include "TGo4AnalysisStep.h"
 
-#include "TRemiAnlFact.h"
+// #include "TRemiAnlFact.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiParameter.h"
 #include "TRemiRawEvent.h"
+#include "TGo4StepFactory.h"
 
 //***********************************************************
-TRemiAnalysis::TRemiAnalysis()
-: fUserFile(0),fRawEvent(0),fAnlEvent(0)
+TRemiAnalysis::TRemiAnalysis() :
+	TGo4Analysis(),
+	fUserFile(0),
+	fRawEvent(0),
+	fAnlEvent(0)
 {
   cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
 //***********************************************************
 // this constructor is used
-TRemiAnalysis::TRemiAnalysis(const char* lmd, const char* out1, const char* out2)
-  : fUserFile(0),
+TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
+	TGo4Analysis(argc, argv),
+	fUserFile(0),
     fRawEvent(0),
     fAnlEvent(0),
     fSize(0),
@@ -55,18 +60,23 @@ TRemiAnalysis::TRemiAnalysis(const char* lmd, const char* out1, const char* out2
 // the name of the step can be used later to get event objects
 
 
-  TRemiAnlFact*         factory1 = new TRemiAnlFact("Anl-factory");
-  TGo4UserSourceParameter*   source1  = new TGo4UserSourceParameter(lmd);
-  TGo4FileStoreParameter* store1   = new TGo4FileStoreParameter(out1);
-  TGo4AnalysisStep*       step1    = new TGo4AnalysisStep("Anl",factory1,source1,store1,0);
+  TGo4StepFactory*	factory1 = new TGo4StepFactory("Anl-factory");
+  
+  factory1->DefUserEventSource("TRemiEventSource");
+  factory1->DefInputEvent("RawEvent","TRemiRawEvent");
+  factory1->DefEventProcessor("AnlProc","TRemiAnlProc");
+  factory1->DefOutputEvent("AnlEvent","TRemiAnlEvent");
+  
+  TGo4UserSourceParameter*	source1  = new TGo4UserSourceParameter("datafile.dat");
+  TGo4FileStoreParameter* 	store1   = new TGo4FileStoreParameter(Form("%sOutput", argv[0]));
   store1->SetOverwriteMode(kTRUE);
+  TGo4AnalysisStep*			step1    = new TGo4AnalysisStep("Anl",factory1,source1,store1,0);
+  
   step1->SetSourceEnabled(kTRUE);
   step1->SetStoreEnabled(kFALSE);  // dissable output
   step1->SetProcessEnabled(kTRUE);
   step1->SetErrorStopEnabled(kTRUE);
   AddAnalysisStep(step1);
-
-
 
   //////////////// Parameter //////////////////////////
   // At this point, autosave file has not yet been read!
@@ -79,8 +89,6 @@ TRemiAnalysis::TRemiAnalysis(const char* lmd, const char* out1, const char* out2
   TCanvas* mycan=new TCanvas("TestCanvas","Does this work?");
   mycan->Divide(2,2);
   AddCanvas(mycan);
-
-
 }
 
 //***********************************************************
@@ -95,8 +103,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 {
   cout << "**** TRemiAnalysis: PreLoop" << endl;
    // we update the pointers to the current event structures here:
-   fRawEvent = dynamic_cast<TRemiRawEvent*>    (GetInputEvent("Anl"));   // of step "Anl"
-   fAnlEvent = dynamic_cast<TRemiAnlEvent*> (GetOutputEvent("Anl"));
+   fRawEvent = dynamic_cast<TRemiRawEvent*>	(GetInputEvent("Anl"));   // of step "Anl"
+   fAnlEvent = dynamic_cast<TRemiAnlEvent*>	(GetOutputEvent("Anl"));
    fEvents=0;
    fLastEvent=0;
 

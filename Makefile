@@ -1,60 +1,61 @@
-#general make file for any Go4 module
+ifndef GO4SYS
+GO4SYS = $(shell go4-config --go4sys)
+endif
 
 include $(GO4SYS)/Makefile.config
 
-# for compile example under cygwin, 
-# relative path to GO4SYS directory should be specified
-ifdef GO4_WIN32
-  GO4SYS = ..
-endif   
+## normally should be like this for every module, but can be specific
 
-# comment to switch on optimization
-DOOPTIMIZATION = false
-
-# to add some more definitions, which can be used in #ifdef inside user code,
-# just uncomment and edit following line
-#DEFINITIONS += -D__USERDEF__
-
-# if there are include files in other directories,
-# just uncomment and edit following file
-#INCLUDES += -I/home/usr/special/includes
-
-# if some special libraries must be linked to the analysis
-# uncomment and edit following line
-#LIBS_FULLSET += -L/home/usr/special/lib -lspecial
-
-all: build
-
-include Module.mk
-
-build: all-$(MODULE_NAME)
-
-clean-obj: clean-obj-$(MODULE_NAME)
-	@echo "Clean objects in $(MODULE_NAME)"
-
-clean: clean-$(MODULE_NAME)
-	@echo "Clean everything in $(MODULE_NAME)"
-
-ifdef DOMAP
-ifeq ($(wildcard $(GO4MAP)),)
-map:
-	@echo "Map for Go4 classes not generated. Call make map in $(GO4SYS) directory"
+ifdef GO4PACKAGE
+EXUSERSRC_DIR         = usrsrc_onestep
 else
-map: map-$(MODULE_NAME)
-	@echo "Map for $(MODULE_NAME) done"
+EXUSERSRC_DIR         = .
 endif
-else
-map:
-	@echo "Map for $(MODULE_NAME) can not be generated with ROOT $(shell root-config --version)"
-endif
+
+EXUSERSRC_LINKDEF     = $(EXUSERSRC_DIR)/Go4UserAnalysisLinkDef.$(HedSuf)
+EXUSERSRC_LIBNAME     = $(GO4_USERLIBNAME)
+
+## must be similar for every module
+
+EXUSERSRC_DICT        = $(EXUSERSRC_DIR)/$(DICT_PREFIX)Remi
+EXUSERSRC_DH          = $(EXUSERSRC_DICT).$(HedSuf)
+EXUSERSRC_DS          = $(EXUSERSRC_DICT).$(SrcSuf)
+EXUSERSRC_DO          = $(EXUSERSRC_DICT).$(ObjSuf)
+
+EXUSERSRC_H           = $(filter-out $(EXUSERSRC_DH) $(EXUSERSRC_LINKDEF), $(wildcard $(EXUSERSRC_DIR)/*.$(HedSuf)))
+EXUSERSRC_S           = $(filter-out $(EXUSERSRC_DS), $(wildcard $(EXUSERSRC_DIR)/*.$(SrcSuf)))
+EXUSERSRC_O           = $(EXUSERSRC_S:.$(SrcSuf)=.$(ObjSuf))
+
+EXUSERSRC_DEP         =  $(EXUSERSRC_O:.$(ObjSuf)=.$(DepSuf))
+EXUSERSRC_DDEP        =  $(EXUSERSRC_DO:.$(ObjSuf)=.$(DepSuf))
+
+EXUSERSRC_LIB         =  $(EXUSERSRC_DIR)/$(EXUSERSRC_LIBNAME).$(DllSuf)
+
+# used in the main Makefile
+
+EXAMPDEPENDENCS    += $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP)
 
 ifdef DOPACKAGE
-package:
-	@tar chf $(MODULE_NAME).tar Module.mk
-	@tar rhf $(MODULE_NAME).tar $(subst $(CURDIR),.,$(DISTRFILES))
-	@tar rhf $(MODULE_NAME).tar Makefile --ignore-failed-read
-	@gzip -f $(MODULE_NAME).tar
-	@echo "$(MODULE_NAME).tar.gz done"
+DISTRFILES         += $(EXUSERSRC_S) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
+DISTRFILES         += $(EXUSERSRC_DIR)/Readme.txt
+DISTRFILES         += $(EXUSERSRC_DIR)/befoil50.scf $(EXUSERSRC_DIR)/tafoil50.scf
 endif
+
+##### local rules #####
+
+all::  $(EXUSERSRC_LIB)
+
+$(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO)
+	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP)"
+
+$(EXUSERSRC_DS): $(EXUSERSRC_H)  $(EXUSERSRC_LINKDEF)
+	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
+
+clean-bin::
+	@rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO)
+	@rm -f $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP) $(EXUSERSRC_DS) $(EXUSERSRC_DH)
+
+clean:: clean-bin
+	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
 include $(GO4SYS)/Makefile.rules
