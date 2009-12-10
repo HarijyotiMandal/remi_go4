@@ -25,25 +25,25 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	mNumAdcChan = UnpackConf->read ("num_adc_chan", 16);
 	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
 	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
-	
+
 	Double_t hist_raw_tdc_min = UnpackConf->read ("unp_hist_raw_tdc_min", 1);
 	Double_t hist_raw_tdc_max = UnpackConf->read ("unp_hist_raw_tdc_max", 5000);
 	Int_t hist_raw_tdc_bins = UnpackConf->read ("unp_hist_raw_tdc_bins", 1000);
-	
+
 	Double_t hist_raw_adc_min = UnpackConf->read ("unp_hist_raw_adc_min", 1);
 	Double_t hist_raw_adc_max = UnpackConf->read ("unp_hist_raw_adc_max", 1<<21);
 	Int_t hist_raw_adc_bins = UnpackConf->read ("unp_hist_raw_adc_bins", 1<<12);
-	
+
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tpulser");
-	
+
 	mTdcChanPulser = UnpackConf->read("unp_pulser_tdc", 0);
-	
+
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	
+
 	TString hname, htitle, folder, basefolder = "raw";
-	
+
 	fADCraw = std::vector<TH1I*> (mNumAdcChan);
 	folder = basefolder + "/ADC";
 	for (Long_t i=0; i<mNumAdcChan; i++)
@@ -52,7 +52,7 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 		htitle = "ADC channel "; htitle += i;
 		fADCraw[i] = MakeH1<TH1I> (hname, htitle, hist_raw_adc_bins, hist_raw_adc_min, hist_raw_adc_max, folder);
 	}
-	
+
 	fTDCraw = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 	for (Long_t i=0; i<mNumTdcChan; i++)
 		fTDCraw[i] = std::vector<TH1I*> (mNumTdcHits);
@@ -66,14 +66,14 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
 		}
 	}
-	
+
 	folder = basefolder + "/TDC";
 	fCounter = MakeH1<TH1I>("PulseCount", "Hit of the Pulser", 10, 0, 10, folder);
-	
+
 	//-------------------//
 	// Create conditions //
 	//-------------------//
-	
+
 	fcon_tpulser = MakeWinCon(condname_tstart, "Time window for the pulser", 0, 2200000, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 }
 
@@ -85,34 +85,34 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
 }
 
 /**
- * \brief Extract the raw data from the MBS event 
- * 
+ * \brief Extract the raw data from the MBS event
+ *
  * Consists of a almost unchanged piece of code from the original e2e source code. Up to now it is uncertain if this is VME-specific or working with any MBS event file
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
 	TGo4MbsSubEvent* psubevt;
-  
+
 
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
-	
+
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
 	Int_t *TDCEvent, *ADCEvent;
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
-	
+
 	for (Int_t j=0; j<mNumTdcHits; j++)
 		for (Int_t i=0; i<mNumTdcChan; i++)
 			Output->TDC[i][j] = -1;
-	
+
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
-			
+
 	if(Input == 0)
 	{
 		cout << "AnlProc: no input event !"<< endl;
@@ -155,17 +155,17 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 				pdata++;
 				break;
 			} // switch(*pdata >> 27)
-			
+
 		} // if(psubevt->GetSubcrate() == 0)
 	} // while((psubevt = Input->NextSubEvent()) != 0)
-  
+
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
 		channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
 
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
-		if( value < 200 )		value = 0xffffffff;
+// 		if( value < 200 )		value = 0xffffffff;
 
 		adc_reg[channel]=value;				// ADC values are written in adc_reg[]
 		// corresponding to the ADC frontend
@@ -181,9 +181,9 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	/***** Sorting of TDC Multihit-Data**********/
 	for(i=0; i<mNumTdcChan; i++)
 	{
-		for(j=0; j<mNumTdcHits; j++) 
+		for(j=0; j<mNumTdcHits; j++)
 			Output->TDC[i][j] = (-1);
-		
+
 		hit[i]=0;
 	}
 
@@ -199,7 +199,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		}
 		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
 	} // for(i = 0; i<tdc_c; i++)
-  
+
 	for(i=0; i<mNumTdcChan; i++)
 	{
 		k=0;
@@ -217,7 +217,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			k++;
 		}
 	}
-	
+
 	// Fill TDC histograms
 	for (j=0; j<mNumTdcHits; j++)
 		for (i=0; i<mNumTdcChan; i++)
@@ -229,7 +229,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		i++;
 	Output->PulserTime = Output->TDC[mTdcChanPulser][i-1];
 	fCounter->Fill(i); // Fill puls counter histogram
-	
+
 	delete (TDCEvent);
 	delete (ADCEvent);
 }
