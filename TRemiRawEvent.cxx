@@ -34,7 +34,7 @@ TRemiRawEvent::TRemiRawEvent()
 TRemiRawEvent::TRemiRawEvent(const char* name)
 :TGo4EventElement(name), fxUserSource(0), fxTreeSource(0), fxFileSource(0)
 {
-   fiColumns=10;
+   fiColumns=6;
    fdData=new Double_t[fiColumns];
 
 }

@@ -21,7 +21,6 @@
 
 class TRemiAnlEvent;
 class TRemiRawEvent;
-class TRemiParameter;
 
 class TRemiAnlProc : public TGo4EventProcessor {
    public:

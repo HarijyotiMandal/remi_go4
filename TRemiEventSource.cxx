@@ -75,8 +75,8 @@ void TRemiEventSource::BuildRemiEvent(TRemiRawEvent* target)
    do{
       target->ReAllocate(numval+1); // check if realloc necessary
       scanresult=sscanf(cursor,"%s",buffer);
-      //cout <<"BuildRemiEvent got buffer:"<<buffer<<", scanresult:";
-      //cout << scanresult << endl;
+//       cout <<"BuildRemiEvent got buffer:"<<buffer<<", scanresult:";
+//       cout << scanresult << endl;
       if(scanresult!=0 && scanresult!=-1)
          {
            target->fdData[numval]=std::atof(buffer);
