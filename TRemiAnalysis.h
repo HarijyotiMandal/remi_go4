@@ -23,6 +23,7 @@ class TFile;
 
 class TRemiRawEvent;
 class TRemiAnlEvent;
+class TRemiFdcsEvent;
 class TRemiParameter;
 
 class TRemiAnalysis : public TGo4Analysis {
@@ -38,6 +39,7 @@ class TRemiAnalysis : public TGo4Analysis {
       TFile				*fUserFile;
       TRemiRawEvent		*fRawEvent;
       TRemiAnlEvent		*fAnlEvent;
+	  TRemiFdcsEvent	*fFdcsEvent;
       TH1D				*fSize;
       TRemiParameter	*fPar;
       Int_t            	fEvents;

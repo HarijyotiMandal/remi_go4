@@ -24,9 +24,8 @@
 #include "Go4EventServer.h"
 #include "TGo4AnalysisStep.h"
 
-// #include "TRemiAnlFact.h"
+#include "TRemiFdcsEvent.h"
 #include "TRemiAnlEvent.h"
-#include "TRemiParameter.h"
 #include "TRemiRawEvent.h"
 #include "TGo4StepFactory.h"
 
@@ -35,7 +34,8 @@ TRemiAnalysis::TRemiAnalysis() :
 	TGo4Analysis(),
 	fUserFile(0),
 	fRawEvent(0),
-	fAnlEvent(0)
+	fAnlEvent(0),
+	fFdcsEvent(0)
 {
   cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
@@ -46,20 +46,21 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	fUserFile(0),
     fRawEvent(0),
     fAnlEvent(0),
+	fFdcsEvent(0),
     fSize(0),
     fEvents(0),
     fLastEvent(0)
 {
-// lmd: input file name (*.lmd)
-// out1: output file name of first analysis step  (*.root)
-// out2: output file name of second analysis step (*.root)
+
   cout << "**** TRemiAnalysis: Create" << endl;
-
+  
+//***********************************************************
 // the step definitions can be changed in the GUI
-// first step definitions:
-// the name of the step can be used later to get event objects
 
 
+  // ----------------------------------------------------------------------------------------
+  // Input step for custom ASCII source
+  // ----------------------------------------------------------------------------------------
   TGo4StepFactory*	factory1 = new TGo4StepFactory("Anl-factory");
   
   factory1->DefUserEventSource("TRemiEventSource");
@@ -69,26 +70,31 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
   
   TGo4UserSourceParameter*	source1  = new TGo4UserSourceParameter("datafile.dat");
   TGo4FileStoreParameter* 	store1   = new TGo4FileStoreParameter(Form("%sOutput", argv[0]));
-  store1->SetOverwriteMode(kTRUE);
   TGo4AnalysisStep*			step1    = new TGo4AnalysisStep("Anl",factory1,source1,store1,0);
   
   step1->SetSourceEnabled(kTRUE);
-  step1->SetStoreEnabled(kFALSE);  // dissable output
+  step1->SetStoreEnabled(kFALSE);
   step1->SetProcessEnabled(kTRUE);
   step1->SetErrorStopEnabled(kTRUE);
   AddAnalysisStep(step1);
+  
+  // ----------------------------------------------------------------------------------------
+  // Fdcs step - gets input from previous step
+  // ----------------------------------------------------------------------------------------
+  TGo4StepFactory* 	factory2 = new TGo4StepFactory("Fdcs-Factory");
+  
+  factory2->DefInputEvent("AnlEvent","TRemiAnlEvent");
+  factory2->DefEventProcessor("FdcsProc","TRemiFdcsProc");
+  factory2->DefOutputEvent("FdcsEvent","TRemiFdcsEvent");
+  
+  TGo4AnalysisStep*	step2 = new TGo4AnalysisStep("Fdcs",factory2,0,0,0);
+  
+  step2->SetSourceEnabled(kFALSE);
+  step2->SetStoreEnabled(kFALSE);
+  step2->SetProcessEnabled(kTRUE);
+  step2->SetErrorStopEnabled(kTRUE);
+  AddAnalysisStep(step2);
 
-  //////////////// Parameter //////////////////////////
-  // At this point, autosave file has not yet been read!
-  // Therefore parameter values set here will be overwritten
-  // if an autosave file is there.
-      fPar = new TRemiParameter("RemiPar1");
-      fPar->frP1 = 100;
-      fPar->frP2 = 200;
-      AddParameter(fPar);
-  TCanvas* mycan=new TCanvas("TestCanvas","Does this work?");
-  mycan->Divide(2,2);
-  AddCanvas(mycan);
 }
 
 //***********************************************************
@@ -105,6 +111,7 @@ Int_t TRemiAnalysis::UserPreLoop()
    // we update the pointers to the current event structures here:
    fRawEvent = dynamic_cast<TRemiRawEvent*>	(GetInputEvent("Anl"));   // of step "Anl"
    fAnlEvent = dynamic_cast<TRemiAnlEvent*>	(GetOutputEvent("Anl"));
+   fFdcsEvent = dynamic_cast<TRemiFdcsEvent*> (GetOutputEvent("Fdcs"));
    fEvents=0;
    fLastEvent=0;
 
@@ -145,6 +152,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 
    fAnlEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
    fRawEvent = 0;
+   fFdcsEvent = 0;
    fEvents=0;
    return 0;
 }

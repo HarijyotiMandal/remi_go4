@@ -17,6 +17,7 @@
 
 #include "Riostream.h"
 
+#include "TClass.h"
 #include "TMath.h"
 #include "TH1.h"
 #include "TH2.h"
@@ -29,7 +30,6 @@
 
 #include "TRemiAnlEvent.h"
 #include "TRemiRawEvent.h"
-#include "TRemiParameter.h"
 
 //***********************************************************
 TRemiAnlProc::TRemiAnlProc()
@@ -51,13 +51,17 @@ TRemiAnlProc::~TRemiAnlProc()
 {
 }
 //***********************************************************
+Bool_t TRemiAnlProc::CheckEventClass(TClass* cl)
+{
+   return cl->InheritsFrom(TRemiAnlEvent::Class());
+}
+
 
 //-----------------------------------------------------------
 Bool_t TRemiAnlProc::BuildEvent(TGo4EventElement* dest)
 {
-  TRemiRawEvent* fInput	= dynamic_cast<TRemiRawEvent*> (GetInputEvent());
-  
-  TRemiAnlEvent* poutevt = dynamic_cast<TRemiAnlEvent*> (dest);
+  fInput	= dynamic_cast<TRemiRawEvent*> (GetInputEvent());
+  poutevt = dynamic_cast<TRemiAnlEvent*> (dest);
   
   if(fInput)
     {
@@ -103,13 +107,13 @@ Bool_t TRemiAnlProc::BuildEvent(TGo4EventElement* dest)
 		poutevt->fiPye[i] = pe_y[i];
 		poutevt->fiPze[i] = pe_z[i];
 	}
+	return kTRUE;
   } // if(fInput)
   else
   {
 	cout << "RemiAnlProc: no input event !"<< endl;
 	return kFALSE;
   }
-  return kTRUE;
 }
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------

@@ -19,13 +19,24 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
-#pragma link C++ class TRemiParameter+;
 #pragma link C++ class TRemiEventElement;
 #pragma link C++ class TRemiAnalysis+;
 #pragma link C++ class TRemiEventSource+;
 #pragma link C++ class TRemiRawEvent+;
+
 #pragma link C++ class TRemiAnlEvent+;
 #pragma link C++ class TRemiAnlProc+;
+
+#pragma link C++ class TRemiFdcsProc+;
+#pragma link C++ class TRemiFdcsProcAlign+;
+#pragma link C++ class TRemiFdcsParameter+;
+#pragma link C++ class TRemiFdcsEvent+;
+
+#pragma link C++ class TRemiIncludeFunctions+;
+#pragma link C++ class TRemiElasticParameter+;
+#pragma link C++ class TRemiPxyz+;
+#pragma link C++ class TH2Fsmooth+;
+#pragma link C++ class ConfigFile+;
 
 #pragma link C++ class UserFunction;
 

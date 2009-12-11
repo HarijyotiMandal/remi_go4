@@ -1,0 +1,2 @@
+3dplot_	60,20	usual_	0
+3dplotS_	60,20	smooth_	0
