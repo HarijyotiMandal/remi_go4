@@ -91,9 +91,6 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
-	TGo4MbsSubEvent* psubevt;
-  
-
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
@@ -123,35 +120,39 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	Input->ResetIterator();
 
-	while((psubevt = Input->NextSubEvent()) != 0) 				// loop over subevents
+	while((psubevt = Input->NextSubEvent()) != 0) // loop over subevents
 	{
-		pdata=psubevt->GetDataField();					// get datafield
+		// get datafield
+		pdata=psubevt->GetDataField();
 
-		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
-
+		// get databuffer length
+		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);
+		
 		if(psubevt->GetSubcrate() == 0)
 		{
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
+			
+			for(i=0; i< lwords; i++) // loop over words
+				switch(*pdata >> 27) // sorting via GEO-adress
+				{
+					// Get data for current position in the data field
+					case 0: TDCEvent[tdc_c] = psubevt->Data(i);
+					tdc_c++;
+					pdata++;
+					break;
 
-			for(i=0; i< lwords; i++)
-				switch(*pdata >> 27) 		// sorting via GEO-adress
-			{
-				case 0: TDCEvent[tdc_c] = *pdata;
-				tdc_c++;
-				pdata++;
-				break;
+					// Get data for current position in the data field
+					case 1:	ADCEvent[adc_c] = psubevt->Data(i);
+					adc_c++;
+					pdata++;
+					break;
 
-				case 1:	ADCEvent[adc_c] = *pdata;
-				adc_c++;
-				pdata++;
-				break;
-
-				default: cout << "no valid data " << endl;
-				pdata++;
-				break;
-			} // switch(*pdata >> 27)
+					default: cout << "no valid data " << endl;
+					pdata++;
+					break;
+				} // switch(*pdata >> 27)
 			
 		} // if(psubevt->GetSubcrate() == 0)
 	} // while((psubevt = Input->NextSubEvent()) != 0)
@@ -159,7 +160,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
-		channel = (ADCEvent[i]>>17)&0xf; 		//  this 5 bits are channelnumber
+		channel = (ADCEvent[i]>>17)&0xf; 		// these 5 bits are channel number
 
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
 		if( value < 200 )		value = 0xffffffff;
