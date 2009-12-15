@@ -126,7 +126,9 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		pdata=psubevt->GetDataField();
 
 		// get databuffer length
-		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);
+		// GetDlen delivers the number of 16bit words - we want the number of 32bit words
+		// since we extract 32bit of data
+		lwords= (psubevt->GetDlen()-2)/2;
 		
 		if(psubevt->GetSubcrate() == 0)
 		{
