@@ -95,6 +95,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
+	Int_t data;
 	
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
@@ -122,14 +123,12 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	while((psubevt = Input->NextSubEvent()) != 0) // loop over subevents
 	{
-		// get datafield
-		pdata=psubevt->GetDataField();
+		// get pointer to data field
+		pdata = psubevt->GetDataField();
 
-		// get databuffer length
-		// GetDlen delivers the number of 16bit words - we want the number of 32bit words
-		// since we extract 32bit of data
-		lwords= (psubevt->GetDlen()-2)/2;
-		
+		// get number of 32bit words in the data field
+		lwords = psubevt->GetIntLen();
+
 		if(psubevt->GetSubcrate() == 0)
 		{
 			adc_c=0;
@@ -137,25 +136,22 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			i = 0;
 			
 			for(i=0; i< lwords; i++) // loop over words
-				switch(*pdata >> 27) // sorting via GEO-adress
+			{
+				data = psubevt->Data(i); // Get data for current position in the data field
+				switch(data >> 27) // sorting via GEO-adress
 				{
-					// Get data for current position in the data field
-					case 0: TDCEvent[tdc_c] = psubevt->Data(i);
+					case 0: TDCEvent[tdc_c] = data;
 					tdc_c++;
-					pdata++;
 					break;
 
-					// Get data for current position in the data field
-					case 1:	ADCEvent[adc_c] = psubevt->Data(i);
+					case 1:	ADCEvent[adc_c] = data;
 					adc_c++;
-					pdata++;
 					break;
 
 					default: cout << "no valid data " << endl;
-					pdata++;
 					break;
-				} // switch(*pdata >> 27)
-			
+				} // switch(data >> 27)
+			}
 		} // if(psubevt->GetSubcrate() == 0)
 	} // while((psubevt = Input->NextSubEvent()) != 0)
   
