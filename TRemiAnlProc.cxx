@@ -171,6 +171,12 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	
+	if(mNumElec==3)
+	{
+	  fE_sum_triple = MakeH1<TH1I> ("E_sum_triple", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	  fEn1_En2_En3 = MakeH2<TH2I>  ("En_e1_e2_e3", "Energy electron 1 and 2 vs. electron 3", electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_e1 + En_e2 [eV]", "En_e3 [eV]");
+	}
+	  
 	htitle = "Longitudinal momentum of " + electron_long + "s vs. Energy sum";
 	hytitle = "Pz_" + electron_short + " [a.u.]";
 	fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, folder, "E_sum [eV]", hytitle);
@@ -408,6 +414,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}
 			
 			fE_sum->Fill(energy_sum);
+			
+			// --------------------------
+			// triple electron energy sum
+			if(mNumElec==3 && mMomElec[2]->Enabled())
+			{
+			  fE_sum_triple->Fill(mMomElec[0]->Energy() + mMomElec[1]->Energy() + mMomElec[2]->Energy());
+			  fEn1_En2_En3->Fill(mMomElec[0]->Energy() + mMomElec[1]->Energy(), mMomElec[2]->Energy());
+			}
+			// --------------------------
 			
 			if (fcon_esum->Test(energy_sum))
 			{

@@ -69,6 +69,10 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fRad_e2;	///< Showing radius of electrons to check detection efficiency
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		
+	  // Histograms added for 3rd electron
+		TH1I*	fE_sum_triple;
+		TH2I*	fEn1_En2_En3;
 	  
 	  // Histograms after energy sum condition
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition

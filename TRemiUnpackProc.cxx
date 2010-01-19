@@ -244,6 +244,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
+	fThreeEl_IonTOF = MakeH1<TH1I>("ThreeEl_IonTOF", "Ion TOF for 3 electrons", 1000, 0, 10000, "Unpack/coin");
+	fXYr_ThreeEl = MakeH2<TH2I> ("XYr_ThreeEl", "XY recoil ion with three electrons coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "X [mm]", "Y [mm]");
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
@@ -342,6 +344,12 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->FillPosHistograms();
 	mPos_r = fRecoil->GetPosition();
 	mCondPos_r = fRecoil->GetCondPos();
+	
+	if(mCondTof_e[0] && mCondTof_e[1] && mCondTof_e[2] && mCondTof_r[0])
+	{
+	  fThreeEl_IonTOF->Fill(mTof_r[0]);
+	  fXYr_ThreeEl->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
+	}
 
 
 
