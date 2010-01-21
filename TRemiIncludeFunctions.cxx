@@ -21,18 +21,18 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 /**
  * \brief Function to make Window conditions
  */
-TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-	if (wincond) 
+	if (wincond)
 		wincond->ResetCounts();
 	else
 	{
-		if (title.Length() != 0) 
-			wincond = new TGo4WinCond(name, title); 
-		else 
-		{ 
+		if (title.Length() != 0)
+			wincond = new TGo4WinCond(name, title);
+		else
+		{
 			TString stitle = name;
 			stitle += " window condition";
 			wincond = new TGo4WinCond(name, stitle);
@@ -46,20 +46,20 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 }
 
 /**
- * \brief Function to make Polygon condition				
+ * \brief Function to make Polygon condition
  */
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-	if (polycond) 
+	if (polycond)
 		polycond->ResetCounts();
 	else
 	{
-		if (title.Length() != 0) 
-			polycond = new TGo4PolyCond(name, title); 
-		else 
-		{ 
+		if (title.Length() != 0)
+			polycond = new TGo4PolyCond(name, title);
+		else
+		{
 			TString stitle = name;
 			stitle += " Polygon condition";
 			polycond = new TGo4PolyCond(name, stitle);
@@ -79,13 +79,13 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-	if (condarray) 
+	if (condarray)
 		condarray->ResetCounts();
 	else
 	{
 		condarray = new TGo4CondArray(name, elements, kWINDOW);
 		condarray->SetValues(lowvalues[0], highvalues[elements-1]);
-		for (Int_t i=0; i<elements; i++) 
+		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
 		condarray->Enable();
 		if (folder.Length() != 0)
@@ -104,13 +104,13 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-	if (condarray) 
+	if (condarray)
 		condarray->ResetCounts();
 	else
 	{
 		condarray = new TGo4CondArray(name, elements, kWINDOW);
 		condarray->SetValues(values[0], values[elements]);
-		for (Int_t i=0; i<elements; i++) 
+		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(values[i],values[i+1]);
 		condarray->Enable();
 		if (folder.Length() != 0)
@@ -129,14 +129,14 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
-	if (condarray) 
+	if (condarray)
 		condarray->ResetCounts();
 	else
 	{
 		condarray = new TGo4CondArray(name, elements, kPOLYGON);
 		condarray->SetValues(cut);
 		condarray->Enable();
-		if (folder.Length() != 0) 
+		if (folder.Length() != 0)
 			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
 		else
 			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
@@ -169,8 +169,26 @@ TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TSt
 }
 
 /**
+ * \brief Adds a new histogram to a TGo4Picture with possibly existing histograms
+ */
+void TRemiIncludeFunctions::AddAnotherHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX)
+{
+	if ( (picture != 0) && (hist != 0) )
+	{
+		Int_t numobj = picture->GetNumObjNames();
+		Bool_t existing = kFALSE;
+		for (Int_t i=0; i<numobj; i++)
+			if (picture->Pic(posY, posX)->GetObjName(i) == hist->GetName() )
+				existing = kTRUE;
+		
+		if ( existing == kFALSE )
+			picture->Pic(posY, posX)->AddObject(hist);
+	}
+}
+
+/**
  * \brief Adds a single histogram to a TGo4Picture
- * 
+ *
  * If there already exists any object in the desired slot, no new histogram will be added.
  */
 void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX)
@@ -181,7 +199,7 @@ void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, In
 
 /**
  * \brief Adds a combination of histogram and condition to a Go4Picture
- * 
+ *
  * If there already exists any object in the desired slot, nothing will be added.
  */
 void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY, Int_t posX)
@@ -191,8 +209,8 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(cond->GetLinkedHistogram());
 		if (hist != 0)
 		{
-			picture->Pic(posY, posX)->AddObject(cond);
 			picture->Pic(posY, posX)->AddObject(hist);
+			picture->Pic(posY, posX)->AddObject(cond);
 		}
 	}
 }
@@ -231,7 +249,7 @@ void TRemiIncludeFunctions::AddCondition(TGo4Condition* cond, TString folder)
 TString TRemiIncludeFunctions::MakeName(TString name, TString folder)
 {
 	TString fullname;
-	if (folder.Length() != 0) 
+	if (folder.Length() != 0)
 	{
 		fullname=folder;
 		fullname+="/";

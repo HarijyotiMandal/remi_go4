@@ -48,6 +48,8 @@ class TRemiIncludeFunctions
 		
 		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
+		void AddAnotherHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		/**
