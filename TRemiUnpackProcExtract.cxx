@@ -100,7 +100,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0;
-	Int_t *TDCEvent, *ADCEvent, adc_reg[mNumAdcChan];
+	Int_t *TDCEvent, *ADCEvent;
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
@@ -125,15 +125,15 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	Input->ResetIterator();
 
-	while((psubevt = Input->NextSubEvent()) != 0) // loop over subevents
+	while((fSubevt = Input->NextSubEvent()) != 0) // loop over subevents
 	{
 		// get pointer to data field
-		pdata = psubevt->GetDataField();
+		pdata = fSubevt->GetDataField();
 
 		// get number of 32bit words in the data field
-		lwords = psubevt->GetIntLen();
+		lwords = fSubevt->GetIntLen();
 
-		if(psubevt->GetSubcrate() == 0)
+		if(fSubevt->GetSubcrate() == 0)
 		{
 			adc_c=0;
 			tdc_c=0;
@@ -141,7 +141,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			
 			for(i=0; i<lwords; i++) // loop over words
 			{
-				data = psubevt->Data(i); // Get data for current position in the data field
+				data = fSubevt->Data(i); // Get data for current position in the data field
 				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
 				{
 					case 0: TDCEvent[tdc_c] = data;
@@ -156,8 +156,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 					break;
 				} // switch(data >> 27)
 			}
-		} // if(psubevt->GetSubcrate() == 0)
-	} // while((psubevt = Input->NextSubEvent()) != 0)
+		} // if(fSubevt->GetSubcrate() == 0)
+	} // while((fSubevt = Input->NextSubEvent()) != 0)
 
 	// Decode ADC data
 	for(i = 0; i<adc_c; i++)
@@ -167,9 +167,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
 
-		// ADC values are written in adc_reg[]
-		// corresponding to the ADC frontend
-		adc_reg[channel]=value;
+		// ADC values are written into the Output object
+		Output->ADC[channel]=value;
 	}
 
 	// Fill ADC histograms
