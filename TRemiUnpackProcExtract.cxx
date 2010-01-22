@@ -91,17 +91,16 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
-	TGo4MbsSubEvent* psubevt;
-
 
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
-
+	Int_t data;
+	
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0;
-	Int_t *TDCEvent, *ADCEvent;
+	Int_t *TDCEvent, *ADCEvent, adc_reg[mNumAdcChan];
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
@@ -126,36 +125,37 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	Input->ResetIterator();
 
-	while((psubevt = Input->NextSubEvent()) != 0) 				// loop over subevents
+	while((psubevt = Input->NextSubEvent()) != 0) // loop over subevents
 	{
-		pdata=psubevt->GetDataField();					// get datafield
+		// get pointer to data field
+		pdata = psubevt->GetDataField();
 
-		lwords= (psubevt->GetDlen()-2) * sizeof(Short_t)/sizeof(Int_t);	// get databuffer length
+		// get number of 32bit words in the data field
+		lwords = psubevt->GetIntLen();
 
 		if(psubevt->GetSubcrate() == 0)
 		{
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
-
-			for(i=0; i< lwords; i++)
-				switch(*pdata >> 27) 		// sorting via GEO-adress
+			
+			for(i=0; i<lwords; i++) // loop over words
 			{
-				case 0: TDCEvent[tdc_c] = *pdata;
-				tdc_c++;
-				pdata++;
-				break;
+				data = psubevt->Data(i); // Get data for current position in the data field
+				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
+				{
+					case 0: TDCEvent[tdc_c] = data;
+					tdc_c++;
+					break;
 
-				case 1:	ADCEvent[adc_c] = *pdata;
-				adc_c++;
-				pdata++;
-				break;
+					case 1:	ADCEvent[adc_c] = data;
+					adc_c++;
+					break;
 
-				default: cout << "no valid data " << endl;
-				pdata++;
-				break;
-			} // switch(*pdata >> 27)
-
+					default: cout << "no valid data " << endl;
+					break;
+				} // switch(data >> 27)
+			}
 		} // if(psubevt->GetSubcrate() == 0)
 	} // while((psubevt = Input->NextSubEvent()) != 0)
 
@@ -163,12 +163,13 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
-		channel = (ADCEvent[i]>>17)&0x1f; 		//  this 5 bits are channelnumber
+		channel = (ADCEvent[i]>>17)&0xf; 		// these 5 bits are channel number
 
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
-// 		if( value < 200 )		value = 0xffffffff;
 
-		Output->ADC[channel]=value;				// Write channel/value pair into output object
+		// ADC values are written in adc_reg[]
+		// corresponding to the ADC frontend
+		adc_reg[channel]=value;
 	}
 
 	// Fill ADC histograms
@@ -199,6 +200,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
 	} // for(i = 0; i<tdc_c; i++)
 
+	// bubblesort to arrange TDC hits in increasing order
 	for(i=0; i<mNumTdcChan; i++)
 	{
 		k=0;
@@ -207,11 +209,11 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			test=Output->TDC[i][k];
 			for(j=k+1; j<hit[i]; j++)
 				if(test>Output->TDC[i][j])
-			{
-				temp=test;
-				test=Output->TDC[i][j];
-				Output->TDC[i][j]=temp;
-			}
+				{
+					temp=test;
+					test=Output->TDC[i][j];
+					Output->TDC[i][j]=temp;
+				}
 			Output->TDC[i][k]=test;
 			k++;
 		}
@@ -221,6 +223,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	for (j=0; j<mNumTdcHits; j++)
 		for (i=0; i<mNumTdcChan; i++)
 			fTDCraw[i][j]->Fill(Output->TDC[i][j]);
+	/***** END Sorting of TDC Multihit-Data END ******/
 
 	// Find the proper time of the pulser
 	i=0;

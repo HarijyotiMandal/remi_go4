@@ -31,6 +31,7 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output); 
 	
 	private :
+		TGo4MbsSubEvent* psubevt;
 		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms 
 		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms 
 		TH1I*	fCounter; ///< Counts the occurence of the pulser
