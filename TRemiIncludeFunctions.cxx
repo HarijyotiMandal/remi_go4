@@ -176,6 +176,8 @@ void TRemiIncludeFunctions::AddAnotherHistToPicture(TH1* hist, TGo4Picture* pict
 	if ( (picture != 0) && (hist != 0) )
 	{
 		Int_t numobj = picture->GetNumObjNames();
+		if (numobj==1)
+			picture->SetSuperimpose(true);
 		Bool_t existing = kFALSE;
 		for (Int_t i=0; i<numobj; i++)
 			if (picture->Pic(posY, posX)->GetObjName(i) == hist->GetName() )
