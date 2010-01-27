@@ -259,12 +259,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		
 	// histograms for cuts through Pzr_overl
 	folder = basefolder + "/other/Pzr_cut";
-	fPzr_cut = std::vector<TH1F*> (mNumPzrCuts);
-	for (i=0; i<mNumPzrCuts; i++)
+	fPzr_cut = std::vector<TH1F*> (mNumEnE2);
+	for (i=0; i<mNumEnE2; i++)
 	{
 		hname = "Pzr_cut"; hname+= i;
-		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Pz e2");
+		htitle = "Radial cut "; htitle = htitle + i + " from Pzr_overlayed";
+		fPzr_cut[i] = MakeSinusodialH1<TH1F> (hname, htitle, hist_pzr_zbins, 0, 180, folder);
 	}
 		
 	// other histograms
@@ -544,9 +544,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fPsi_all->Fill(psi, scale_current);
 					
 				// Cuts through Pzr plot
-					for (i=0;i<5;i++)
-						if ((fconar_pr_e2->At(i))->Test(Pe[1]->Rho()))
-							fPzr_cut[i]->Fill(Pe[1]->Z(), scale_current);
+					for (i=0;i<mNumEnE2;i++)
+						if ( (fconar_en_e2->At(i))->Test(Pe[1]->Energy()) )
+							fPzr_cut[i]->Fill(Pe[1]->Theta(), scale_current);
 		
 					// get events only in scattering-plane
 					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)

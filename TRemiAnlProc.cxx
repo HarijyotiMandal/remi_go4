@@ -237,6 +237,18 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	htitle = ion_long + " - longitudinal momentum with energy sum condition";
 	fPz_con_es = MakeH1<TH1I> (hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
 	
+	hname = "Pz_" + ion_short + "_con_es_diff";
+	htitle = ion_long + " - longitudinal momentum difference with/wo energy sum condition";
+	fPz_con_es_diff = MakeH1<TH1I> (hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
+	
+	fEne_con_es = std::vector<TH1I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+		hname = "En_" + electron_short + (i+1) + "con_es";
+		htitle = "Energy " + electron_long + " " + (i+1);
+		fEne_con_es[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+	}
+	
 
 	
 	cout << "**** TRemiAnlProc: Created histograms" << endl;
@@ -396,7 +408,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
 			fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
-			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp+(fParaAnl->P_Proj)); // creates a diagonal line in Pyr_Pxesum
+			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
 		
 			
 			// Fill energy sum related histograms 
@@ -428,7 +440,11 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			{
 				fPxy_con_es->Fill(mMomIon[0]->X(), mMomIon[0]->Y());
 				fPz_con_es->Fill(mMomIon[0]->Z());
-			}
+				for(i=0;i<mNumElec;i++)
+				  fEne_con_es[i]->Fill(mMomElec[i]->Energy());
+				// fill long momentum difference spectrum w-w/o energy sum condition
+				fPz_con_es_diff->Fill(mMomIon[0]->Z(),-1);
+			}else fPz_con_es_diff->Fill(mMomIon[0]->Z());
 			
 			// other histograms
 			fRad_e2[0]->Fill(mPosElec[0]->R());
