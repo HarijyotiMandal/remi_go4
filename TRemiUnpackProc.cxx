@@ -76,6 +76,13 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
 	
+	Double_t hist_raw_adc_min = UnpackConf->read ("unp_hist_raw_adc_min", 1);
+	Double_t hist_raw_adc_max = UnpackConf->read ("unp_hist_raw_adc_max", 1<<21);
+	Int_t hist_raw_adc_bins = UnpackConf->read ("unp_hist_raw_adc_bins", 1<<12);
+	
+	mAdcChanPhaseX = UnpackConf->read ("unp_phase_adc_x", 0);
+	mAdcChanPhaseY = UnpackConf->read ("unp_phase_adc_y", 1);
+	
 	
 	//------------------------//
 	// Creation of parameters //
@@ -200,11 +207,16 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fTr1_Te2 = MakeH2<TH2I> ("Tr_Te2", "ToF electron 2 vs. ion ToF recoil minus electron 1", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e2 [ns]");
 	
 	
+	// histograms related to CE-Phase
+	fPhasePotato = MakeH2<TH2I>("PhasePotato", "Phase Potato plot", hist_raw_adc_bins, hist_raw_adc_min, hist_raw_adc_max, hist_raw_adc_bins, hist_raw_adc_min, hist_raw_adc_max, "Unpack/phase", "X", "Y");
+	
+	
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
+	
 //---------------------//
 // Create conditions   //
 //---------------------//
@@ -290,7 +302,11 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->FillPosHistograms();
 	mPos_r = fRecoil->GetPosition();
 	mCondPos_r = fRecoil->GetCondPos();
-
+	
+	//----------------------//
+	// CE-Phase information //
+	//----------------------//
+	fPhasePotato->Fill(fExtractedEvent->ADC[mAdcChanPhaseX], fExtractedEvent->ADC[mAdcChanPhaseY]);
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	//                  Handle Coincidences and other stuff              //

@@ -91,6 +91,11 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
+		
+	// CE-Phase related objects and values
+		TH2I*	fPhasePotato;	///< 2D histogram to display the phase potato
+		Int_t	mAdcChanPhaseX;
+		Int_t	mAdcChanPhaseY;
 
 	// other objects
 		
