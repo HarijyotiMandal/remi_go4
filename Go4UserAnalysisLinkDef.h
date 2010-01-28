@@ -1,5 +1,5 @@
 //---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
+//        Go4 Release Package v2.8-0 (build 20800)
 //                      23-Sep-2004
 //---------------------------------------------------------------
 //	 The GSI Online Offline Object Oriented (Go4) Project
