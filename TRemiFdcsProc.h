@@ -23,6 +23,8 @@
 #include "TRemiFdcsProcAlign.h"
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
+#include "TArrow.h"
+#include "TCrown.h"
 
 #include "TGo4EventProcessor.h"
 
@@ -48,7 +50,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fPhi_k; ///< Azimuthal angle of momentum transfer
 		TH2F*		fPzr_estreu; ///< Second electron momentum in scattering plane
 		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
-		std::vector<TH1F*>		fPzr_cut; ///< Cuts through fPzr_overl
+		std::vector<TH1F*>		fPzr_cut_rad; ///< Cuts through fPzr_overl
+		std::vector<TH1F*>		fPzr_cut_hor; ///< Cuts through fPzr_overl
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
 		TH1F*		fscale; ///< Applied scale factors
@@ -76,29 +79,33 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >		fP_recoil;	///< Absolute value of ion momentum
 		std::vector< std::vector<TH1F*> >		fPsi;	///< Angle between projectile beam and electron-electron plane
 		std::vector< std::vector< std::vector <TH1F*> > >		fFdcs_psi;	///< Fcds spectra for a fixed psi angle 
-		
-		/////////
-		TRemiAnlEvent		*fInput; ///< Input event
-		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
-		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
-		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
-		TGo4CondArray		*fconar_pr_e2; ///< Condition array defining cuts in fPzr_overl
-		TGo4CondArray		*fconar_psi;	///< Condition array for Psi angles
-		TGo4WinCond		*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
-		TGo4Picture			*fPicture;
-	
+		// --------------------------------------------------------------------------------------------------------------
 		Int_t mNumScat; ///< No. of scattering angle conditions
 		Int_t mNumEnE2; ///< No. of second electron energy conditions 
 		Int_t mNumElec; ///< No. of electrons
 		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
 		Int_t mNumPsi;	///< No. of Psi angle conditions
-		
+		// --------------------------------------------------------------------------------------------------------------
+		TRemiAnlEvent		*fInput; ///< Input event
+		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
+		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
+		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
+		TGo4CondArray		*fconar_pr_e2; 	///< Condition array defining cuts in fPzr_overl
+		TGo4CondArray		*fconar_psi;	///< Condition array for Psi angles
+		TGo4WinCond			*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
+		// --------------------------------------------------------------------------------------------------------------
+		std::vector<TGo4Picture*>	fPzx_copl; 	///< Picture for coplanar e2 momenta per scattering angle
+		TGo4Picture			*fCutPic;			///< Picture for momentum cuts
+		TGo4Picture			*fPzrTotPic;		///< Pzr overlay with en_e2 condition visualisation
+		TArrow 				*line[18];			///< Lines for angle bins
+		std::vector<TCrown*> arc;				///< arcs for energy conditions
+		// --------------------------------------------------------------------------------------------------------------
 		TRemiFdcsParameter *fParafdcs; ///< Parameter Object for Fdcs step
 		TRemiElasticParameter *fParaElastic; ///< Parameter Object for Fdcs step
-	
+		// --------------------------------------------------------------------------------------------------------------
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
-		
+		// --------------------------------------------------------------------------------------------------------------
 		TRemiPxyz *Pr; ///< Ion momentum vector
 		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
 		std::vector <Double_t> mRadiusE;	///< Electron radius on detector
@@ -107,7 +114,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
 		TRemiPxyz *mNormal;	///< Normal vector of the electron-electron plane
 		TRemiPxyz *mNormalScat;	///< Normal vector of the scattering plane
-		
+		// --------------------------------------------------------------------------------------------------------------
 		void ElasticScattering (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
 	
 	

@@ -21,8 +21,8 @@
 
 #include "TH1.h"
 #include "TH2.h"
-#include "TArc.h"
-#include "TLine.h"
+#include "TCrown.h"
+#include "TArrow.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
@@ -46,8 +46,10 @@
 TRemiFdcsProc::TRemiFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Long_t i,j, k;
+	Long_t i,j,k,m;
+	Double_t xvalue,yvalue;
 	TString hname, htitle, folder, basefolder = "Fdcs";
+	TString picname, pictitle;
 	
 	cout << "**** TRemiFdcsProc: Create" << endl;
 	
@@ -258,13 +260,22 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	}
 		
 	// histograms for cuts through Pzr_overl
-	folder = basefolder + "/other/Pzr_cut";
-	fPzr_cut = std::vector<TH1F*> (mNumEnE2);
+	folder = basefolder + "/other/Pzr_cut/radial";
+	fPzr_cut_rad = std::vector<TH1F*> (mNumEnE2);
 	for (i=0; i<mNumEnE2; i++)
 	{
-		hname = "Pzr_cut"; hname+= i;
+		hname = "Pzr_cut_rad"; hname+= i;
 		htitle = "Radial cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut[i] = MakeSinusodialH1<TH1F> (hname, htitle, hist_pzr_zbins, 0, 180, folder);
+		fPzr_cut_rad[i] = MakeSinusodialH1<TH1F> (hname, htitle, 180, 0, 180, folder);
+	}
+	
+	folder = basefolder + "/other/Pzr_cut/horizontal";
+	fPzr_cut_hor = std::vector<TH1F*> (mNumEnE2);
+	for (i=0; i<mNumEnE2; i++)
+	{
+		hname = "Pzr_cut_hor"; hname+= i;
+		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
+		fPzr_cut_hor[i] = MakeSinusodialH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
 	}
 		
 	// other histograms
@@ -360,14 +371,53 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
 
 	//--------------------------//
-	// Create momentum pictures //
+	//     Create pictures      //
 	//--------------------------//
-	fPicture = MakePicture("Picture","Test picture for options","",1,1);
-	AddHistToPicture(fTest[2][2],fPicture,0,0);
-	TArc *arc = new TArc(TMath::Pi(),0,TMath::Pi());
-	TLine *line = new TLine(TMath::Pi(),0,TMath::Pi(),1);
-	fPicture->LPic(0,0)->AddObject(arc);
-	fPicture->Pic(0,0)->AddObject(line);
+	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
+	arc = std::vector<TCrown*> (mNumEnE2);
+	for(i=0;i<18;i++)
+	{
+	  if(i<5 && i>13){
+		yvalue=hist_pzr_zmax*TMath::Tan(TMath::DegToRad()*i*10);
+		xvalue=hist_pzr_zmax;
+	  }else{
+		xvalue=hist_pzr_rmax*TMath::Tan(TMath::DegToRad()*(90-i*10));
+		yvalue=hist_pzr_rmax;}
+	  line[i] = new TArrow(-xvalue,-yvalue,xvalue,yvalue,0,"");
+	}
+	for(i=0;i<mNumScat;i++)
+	{
+	  picname = "Picture_S"; picname += i;
+	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
+	  fPzx_copl[i] = MakePicture(picname,pictitle,"",2,3);
+	  for(j=0;j<mNumEnE2;j++)
+	  {
+		m=0;
+		if(j>2) m=j/3;
+		AddHistToPicture(fPe_copl[i][j],fPzx_copl[i],m,j%3);
+		for(k=0;k<18;k++)
+		  fPzx_copl[i]->Pic(m,j%3)->AddSpecialObject(line[k]);
+	  }
+	}
+	
+	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","",1,1);
+	AddHistToPicture(fPzr_overl,fPzrTotPic,0,0);
+	for(i=0;i<mNumEnE2;i++)
+	{
+		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,180);
+		arc[i]->SetFillStyle(3002);
+		arc[i]->SetFillColor(2+i);
+		arc[i]->SetLineStyle(1);
+		fPzrTotPic->Pic(0,0)->AddSpecialObject(arc[i]);
+	}
+	
+	fCutPic = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
+	AddHistToPicture(fPzr_cut_rad[0],fCutPic,0,0);
+	AddHistToPicture(fPzr_cut_rad[1],fCutPic,0,1);
+	AddHistToPicture(fPzr_cut_rad[2],fCutPic,0,2);
+	AddHistToPicture(fPzr_cut_rad[3],fCutPic,1,0);
+	AddHistToPicture(fPzr_cut_rad[4],fCutPic,1,1);
+	AddHistToPicture(fPzr_overl,fCutPic,1,2);
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
@@ -546,7 +596,10 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				// Cuts through Pzr plot
 					for (i=0;i<mNumEnE2;i++)
 						if ( (fconar_en_e2->At(i))->Test(Pe[1]->Energy()) )
-							fPzr_cut[i]->Fill(Pe[1]->Theta(), scale_current);
+							fPzr_cut_rad[i]->Fill(Pe[1]->Theta(), scale_current);
+					for(i=0;i<mNumPzrCuts;i++)
+						if( (fconar_pr_e2->At(i))->Test(Pe[1]->Rho()) )
+							fPzr_cut_hor[i]->Fill(Pe[1]->Rho(), scale_current);
 		
 					// get events only in scattering-plane
 					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
