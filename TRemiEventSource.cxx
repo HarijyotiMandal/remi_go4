@@ -20,6 +20,7 @@
 
 #include "TGo4EventErrorException.h"
 #include "TGo4EventTimeoutException.h"
+#include "TGo4EventEndException.h"
 #include "TGo4UserSourceParameter.h"
 #include "TRemiRawEvent.h"
 #include "TMath.h"
