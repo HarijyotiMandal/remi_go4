@@ -411,13 +411,21 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPzrTotPic->Pic(0,0)->AddSpecialObject(arc[i]);
 	}
 	
-	fCutPic = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
-	AddHistToPicture(fPzr_cut_rad[0],fCutPic,0,0);
-	AddHistToPicture(fPzr_cut_rad[1],fCutPic,0,1);
-	AddHistToPicture(fPzr_cut_rad[2],fCutPic,0,2);
-	AddHistToPicture(fPzr_cut_rad[3],fCutPic,1,0);
-	AddHistToPicture(fPzr_cut_rad[4],fCutPic,1,1);
-	AddHistToPicture(fPzr_overl,fCutPic,1,2);
+	fCutPicRad = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
+	AddHistToPicture(fPzr_cut_rad[0],fCutPicRad,0,0);
+	AddHistToPicture(fPzr_cut_rad[1],fCutPicRad,0,1);
+	AddHistToPicture(fPzr_cut_rad[2],fCutPicRad,0,2);
+	AddHistToPicture(fPzr_cut_rad[3],fCutPicRad,1,0);
+	AddHistToPicture(fPzr_cut_rad[4],fCutPicRad,1,1);
+	AddHistToPicture(fPzr_overl,fCutPicRad,1,2);
+	
+	fCutPicHor = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
+	AddHistToPicture(fPzr_cut_rad[0],fCutPicHor,0,0);
+	AddHistToPicture(fPzr_cut_rad[1],fCutPicHor,0,1);
+	AddHistToPicture(fPzr_cut_rad[2],fCutPicHor,0,2);
+	AddHistToPicture(fPzr_cut_rad[3],fCutPicHor,1,0);
+	AddHistToPicture(fPzr_cut_rad[4],fCutPicHor,1,1);
+	AddHistToPicture(fPzr_overl,fCutPicHor,1,2);
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
