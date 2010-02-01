@@ -275,7 +275,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	{
 		hname = "Pzr_cut_hor"; hname+= i;
 		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut_hor[i] = MakeSinusodialH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
+		fPzr_cut_hor[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
 	}
 		
 	// other histograms
@@ -411,21 +411,23 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPzrTotPic->Pic(0,0)->AddSpecialObject(arc[i]);
 	}
 	
-	fCutPicRad = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
-	AddHistToPicture(fPzr_cut_rad[0],fCutPicRad,0,0);
-	AddHistToPicture(fPzr_cut_rad[1],fCutPicRad,0,1);
-	AddHistToPicture(fPzr_cut_rad[2],fCutPicRad,0,2);
-	AddHistToPicture(fPzr_cut_rad[3],fCutPicRad,1,0);
-	AddHistToPicture(fPzr_cut_rad[4],fCutPicRad,1,1);
-	AddHistToPicture(fPzr_overl,fCutPicRad,1,2);
+	fCutRad = MakePicture("Pzr_Cut_Rad","Combined pzr_cuts - radial","",2,3);
+	AddHistToPicture(fPzr_cut_rad[0],fCutRad,0,0);
+	AddHistToPicture(fPzr_cut_rad[1],fCutRad,0,1);
+	AddHistToPicture(fPzr_cut_rad[2],fCutRad,0,2);
+	AddHistToPicture(fPzr_cut_rad[3],fCutRad,1,0);
+	AddHistToPicture(fPzr_cut_rad[4],fCutRad,1,1);
+	AddHistToPicture(fPzr_overl,fCutRad,1,2);
 	
-	fCutPicHor = MakePicture("Pzr_Cut_all","Combined pzr_cuts","",2,3);
-	AddHistToPicture(fPzr_cut_rad[0],fCutPicHor,0,0);
-	AddHistToPicture(fPzr_cut_rad[1],fCutPicHor,0,1);
-	AddHistToPicture(fPzr_cut_rad[2],fCutPicHor,0,2);
-	AddHistToPicture(fPzr_cut_rad[3],fCutPicHor,1,0);
-	AddHistToPicture(fPzr_cut_rad[4],fCutPicHor,1,1);
-	AddHistToPicture(fPzr_overl,fCutPicHor,1,2);
+	fCutHor = MakePicture("Pzr_Cut_Hor","Combined pzr_cuts - horizontal","",2,3);
+	AddHistToPicture(fPzr_cut_hor[0],fCutHor,0,0);
+	AddHistToPicture(fPzr_cut_hor[1],fCutHor,0,1);
+	AddHistToPicture(fPzr_cut_hor[2],fCutHor,0,2);
+	AddHistToPicture(fPzr_cut_hor[3],fCutHor,1,0);
+	AddHistToPicture(fPzr_cut_hor[4],fCutHor,1,1);
+	AddHistToPicture(fPzr_overl,fCutHor,1,2);
+	
+	cout << "**** TRemiFdcsProc: Created Pictures" << endl;
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
@@ -607,7 +609,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 							fPzr_cut_rad[i]->Fill(Pe[1]->Theta(), scale_current);
 					for(i=0;i<mNumPzrCuts;i++)
 						if( (fconar_pr_e2->At(i))->Test(Pe[1]->Rho()) )
-							fPzr_cut_hor[i]->Fill(Pe[1]->Rho(), scale_current);
+							fPzr_cut_hor[i]->Fill(Pe[1]->Z(), scale_current);
 		
 					// get events only in scattering-plane
 					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)

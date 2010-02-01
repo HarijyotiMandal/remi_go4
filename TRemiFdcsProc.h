@@ -95,8 +95,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond			*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
 		// --------------------------------------------------------------------------------------------------------------
 		std::vector<TGo4Picture*>	fPzx_copl; 	///< Picture for coplanar e2 momenta per scattering angle
-		TGo4Picture			*fCutPicRad;		///< Picture for momentum cuts - radial
-		TGo4Picture			*fCutPicHor;		///< Picture for momentum cuts - horizontal
+		TGo4Picture			*fCutRad;		///< Picture for momentum cuts - radial
+		TGo4Picture			*fCutHor;		///< Picture for momentum cuts - horizontal
 		TGo4Picture			*fPzrTotPic;		///< Pzr overlay with en_e2 condition visualisation
 		TArrow 				*line[18];			///< Lines for angle bins
 		std::vector<TCrown*> arc;				///< arcs for energy conditions

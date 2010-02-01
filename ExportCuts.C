@@ -42,7 +42,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
  * saves them to a pre-existing directory. The substructure of this directory is given in an additional
  * file ExportCutsDirectory.txt.
  * \param folder base directory to put histograms
- * \file ExportCutsDirectory.txt single column file with directory names
+ * \file ExportCutsDirectory.txt single column file with sub-directory names
 */
 Bool_t ExportFdcs(TString folder)
 {
