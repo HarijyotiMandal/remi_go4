@@ -11,6 +11,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	Int_t i;
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
+	Double_t integral = hist->Integral(1, binary_end);
 	Double_t binary_recoil = hist->Integral(1, binary_end)/binary_end/(hist->Integral(binary_end+1, hist->GetNbinsX())/(hist->GetNbinsX()-binary_end));
 	if (normalise==0.)
 		normalise = hist->Integral(1, binary_end);
@@ -18,6 +19,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	{
 		ofstream file_out(filename);
 		file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+		file_out << "# Total integral: " << integral << endl;
 		file_out << "# Binary-to-recoil ratio: " << binary_recoil << endl;
 		file_out << "# Last bin belonging to binary peak: " << binary_end << endl;
 		file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
@@ -36,7 +38,16 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	return success;
 }
 
-
+/**
+ * \brief Export function for Fdcs histograms
+ *
+ * This function exports given in ExportFdcsHistnames.txt.
+ * \param title histogram title for analysis
+ * \param normaliser normalising histogram number
+ * \param folder destination folder
+ * \param linestyle gnuplot linestyle
+ * \param binary_end ...
+*/
 Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TString linestyle="010", Int_t binary_end = 18)
 {
 /*#ifndef __GO4ANAMACRO__
@@ -145,7 +156,6 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				out_gp << "reset" << endl;
 				out_gp << "set terminal postscript landscape enhanced color" << endl;
 				out_gp << "set output \"" << psfilename << "\"" << endl << endl;;
-				out_gp << "scaledata=1.0" << endl;
 	
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
