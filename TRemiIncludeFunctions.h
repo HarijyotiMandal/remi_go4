@@ -33,7 +33,7 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions();
 		~TRemiIncludeFunctions();
 	
-	protected:
+	protected:		
 		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
 		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");

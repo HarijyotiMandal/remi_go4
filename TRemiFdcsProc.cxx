@@ -270,8 +270,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	}
 	
 	folder = basefolder + "/other/Pzr_cut/horizontal";
-	fPzr_cut_hor = std::vector<TH1F*> (mNumEnE2);
-	for (i=0; i<mNumEnE2; i++)
+	fPzr_cut_hor = std::vector<TH1F*> (mNumPzrCuts);
+	for (i=0; i<mNumPzrCuts; i++)
 	{
 		hname = "Pzr_cut_hor"; hname+= i;
 		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
@@ -338,6 +338,15 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	for (i=0; i<=mNumPzrCuts; i++)
 		prvalues[i]=0;
 	fconar_pr_e2 = MakeIncWinCondArray("c_pr_e2", mNumPzrCuts, prvalues, "", "Fdcs");
+	
+	// Condition array for electron energy cuts
+	Double_t e2cutvalues[mNumEnE2+1];
+	fconar_en_e2_cut = MakeIncWinCondArray("c_pr_e2_cut", mNumEnE2, e2cutvalues, "", "Fdcs");
+	for (i=0; i<mNumEnE2; i++)
+	{
+	  Double_t en2_center = (fconar_en_e2->At(i)->GetXUp() - fconar_en_e2->At(i)->GetXLow())/2 + fconar_en_e2->At(i)->GetXLow();
+	  fconar_en_e2_cut->At(i)->SetValues(en2_center-0.07,en2_center+0.07);
+	}
 			
 	// Poly condition array for overlaying of measurements
 	Double_t xvalues[5]={-2,-2,4,4,-2};
@@ -377,7 +386,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	arc = std::vector<TCrown*> (mNumEnE2);
 	for(i=0;i<18;i++)
 	{
-	  if(i<5 && i>13){
+	  if(i<=5 || i>=13){
 		yvalue=hist_pzr_zmax*TMath::Tan(TMath::DegToRad()*i*10);
 		xvalue=hist_pzr_zmax;
 	  }else{
@@ -605,7 +614,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					
 				// Cuts through Pzr plot
 					for (i=0;i<mNumEnE2;i++)
-						if ( (fconar_en_e2->At(i))->Test(Pe[1]->Energy()) )
+						if ( (fconar_en_e2_cut->At(i))->Test(Pe[1]->Energy()) )
 							fPzr_cut_rad[i]->Fill(Pe[1]->Theta(), scale_current);
 					for(i=0;i<mNumPzrCuts;i++)
 						if( (fconar_pr_e2->At(i))->Test(Pe[1]->Rho()) )

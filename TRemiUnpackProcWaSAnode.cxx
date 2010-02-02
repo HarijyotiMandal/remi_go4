@@ -129,7 +129,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
  */
 void TRemiUnpackProcWaSAnode::CrossTalkComp(Float_t &wedge, Float_t &strip, Float_t &meander)
 {
-	Float_t a, b, det, msCS, mwCS, wsCS, norm;
+	Float_t a, b, det, msCS, mwCS, wsCS, norm=1;
 	Float_t nwedge, nstrip, nmeander;
 	// get cross-talk strengths
 	msCS = fParaPos->ms;

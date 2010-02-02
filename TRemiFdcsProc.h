@@ -91,6 +91,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
 		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
 		TGo4CondArray		*fconar_pr_e2; 	///< Condition array defining cuts in fPzr_overl
+		TGo4CondArray		*fconar_en_e2_cut; ///< condition array for second electron energy - cut histograms
 		TGo4CondArray		*fconar_psi;	///< Condition array for Psi angles
 		TGo4WinCond			*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
 		// --------------------------------------------------------------------------------------------------------------
