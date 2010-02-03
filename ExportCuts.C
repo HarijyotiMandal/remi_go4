@@ -10,7 +10,8 @@ Bool_t SingleExportAscii ( TH1* hist, TString &filename, Int_t binary_end, TStri
 {
     Int_t i;
     Bool_t success=kFALSE;
-    filename = dir + filename + hist->GetName() + ".dat";
+	TString histname = hist->GetName();
+    filename = dir + filename + histname.Remove(7,4) + ".dat";
     Double_t integral = hist->Integral ( 1, binary_end );
 
     ofstream file_out ( filename );
