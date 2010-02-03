@@ -38,7 +38,7 @@ Bool_t SingleExportAscii ( TH1* hist, TString &filename, Int_t binary_end, TStri
  * This function exports the existing histograms in ~/Pzr_cuts/radial and ~/Pzr_cuts/horizontal and
  * saves them to a pre-existing directory. The substructure of this directory is given in an additional
  * file ExportCutsDirectory.txt.
- * \param folder destination to put histograms (must end with '/')
+ * \param folder destination to put histograms (e.g. "cut1/", must end with '/')
  * \file ExportCutsDirectory.txt single column file with base folder and sub-directory names
 */
 Bool_t ExportCuts ( TString folder )
