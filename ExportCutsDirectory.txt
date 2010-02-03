@@ -1,2 +1,3 @@
-radial
-horizontal
+/mnt/data0/pflueger/argon100/pzr_cuts/3rd/
+radial/
+horizontal/
