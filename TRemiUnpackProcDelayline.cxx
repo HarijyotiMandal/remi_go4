@@ -268,6 +268,7 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 
 			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
 			{
+				mPos[i]->Rotate(fParaPos->phi);
 				mPos[i]->Enable();
 			}
 		}
