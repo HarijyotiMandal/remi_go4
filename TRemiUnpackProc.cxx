@@ -23,7 +23,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-   TGo4EventProcessor(name)
+   TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 {
 	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
@@ -302,6 +302,9 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->FillPosHistograms();
 	mPos_r = fRecoil->GetPosition();
 	mCondPos_r = fRecoil->GetCondPos();
+	
+	// Test of Fill & Go histograms
+	FillToHist<TH1I>(mTof_r[0], "NewTof", "Test of Fill and Go", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Test");
 	
 	//----------------------//
 	// CE-Phase information //

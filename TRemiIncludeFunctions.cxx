@@ -1,17 +1,27 @@
-#include "TMath.h"
 #include "TRemiIncludeFunctions.h"
 
-#include "TH1.h"
-#include "TH2.h"
 #include "TCutG.h"
-#include "TGo4PolyCond.h"
-#include "TGo4Parameter.h"
-#include "TGo4Analysis.h"
 
-
+/**
+ * \brief Default constructor
+ * 
+ * Will lead the config file to be uninitialised!
+ */
 TRemiIncludeFunctions::TRemiIncludeFunctions()
-	{
-	}
+{
+	fHistoStore = std::vector<TH1*> ();
+// 	fConfigFile = new ConfigFile("Unpack.conf");
+}
+
+/**
+ * \brief Constructor with initialisation of Config file
+ */
+TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
+{
+	fHistoStore = std::vector<TH1*> ();
+	fConfigFile = new ConfigFile(config_name);
+}
+
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
 	{
