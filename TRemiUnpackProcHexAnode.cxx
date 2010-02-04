@@ -171,20 +171,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		
 		hname = "TsumCo_" + mUlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mUlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mUlabel + " [TDC bins]";
-		hytitle = mUlabel + " [mm]";
+		hytitle = "Time sum " + mUlabel + " [TDC bins]";
+		hxtitle = mUlabel + " [mm]";
 		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mVlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mVlabel + " [TDC bins]";
-		hytitle = mVlabel + " [mm]";
+		hytitle = "Time sum " + mVlabel + " [TDC bins]";
+		hxtitle = mVlabel + " [mm]";
 		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mWlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mWlabel + " [TDC bins]";
-		hytitle = mWlabel + " [mm]";
+		hytitle = "Time sum " + mWlabel + " [TDC bins]";
+		hxtitle = mWlabel + " [mm]";
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 		
 		if (mUseReconstruct)
