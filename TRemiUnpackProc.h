@@ -68,14 +68,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 		
 	// electron related objects
-		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
-		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		
-		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
-		
+	
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
@@ -90,17 +83,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
-		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
-		
+
 	// CE-Phase related objects and values
-		TH2I*	fPhasePotato;	///< 2D histogram to display the phase potato
 		Int_t	mAdcChanPhaseX;
 		Int_t	mAdcChanPhaseY;
 
 	// other objects
 		
-		TH2I*	fTr1_Te1;	///< Histogram for Ion Tof vs. 1st electron Tof
-		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
 		TH1I          *fOutputValid; ///< Count valid output events
 		
 		TGo4MbsEvent  *fInput;	///< Input event
