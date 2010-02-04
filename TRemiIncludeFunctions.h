@@ -165,7 +165,7 @@ class TRemiIncludeFunctions
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				void FillToHist (Double_t value, const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+				void FillToHist (Double_t xvalue, Double_t yvalue, const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (!histo) 
@@ -177,7 +177,7 @@ class TRemiIncludeFunctions
 				AddHistogram (histo, folder, xtitle, ytitle, ztitle);
 				fHistoStore.push_back(histo);
 			}
-			histo->Fill(value);
+			histo->Fill(xvalue, yvalue);
 		}
 		
 		
@@ -204,7 +204,7 @@ class TRemiIncludeFunctions
 		 * This had to be implemented inline, because it is a template function.
 		 */
 		template <class HistoType>
-				void FillToHist (Double_t value, const char* name, const char* title, const char* field_nbinsx, const char* field_xlow, const char* field_xup, const char* field_nbinsy, const char* field_ylow, const char* field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+				void FillToHist (Double_t xvalue, Double_t yvalue, const char* name, const char* title, const char* field_nbinsx, const char* field_xlow, const char* field_xup, const char* field_nbinsy, const char* field_ylow, const char* field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (!histo) 
@@ -222,7 +222,7 @@ class TRemiIncludeFunctions
 				AddHistogram (histo, folder, xtitle, ytitle, ztitle);
 				fHistoStore.push_back(histo);
 			}
-			histo->Fill(value);
+			histo->Fill(xvalue, yvalue);
 		}
 		
 		
