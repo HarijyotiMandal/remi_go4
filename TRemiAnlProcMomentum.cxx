@@ -165,8 +165,7 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 		if ((Pos[i]) && (Pos[i]->Enabled()))
 		{
 			mPos[i]->Enable();
-			mPos[i]->SetXY (Pos[i]->X() , Pos[i]->Y()); /// <fixme try to fix an issue .. 
-// 			mPos[i]->SetXY (Pos[i]->X() - fParaMom->shiftX, Pos[i]->Y() - fParaMom->shiftY);
+			mPos[i]->SetXY (Pos[i]->X() , Pos[i]->Y()); 
 		}
 		else
 			mPos[i]->Disable();
@@ -260,7 +259,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
 				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
-				fRad_alpha[i]->Fill(alpha/TMath::TwoPi(), mPos[i]->R());
+// 				fRad_alpha[i]->Fill(alpha/TMath::TwoPi(), mPos[i]->R());
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
 				pr = mPtrans_const * b_field * mPos[i]->R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
@@ -295,7 +294,7 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 			fPx[i]->Fill(mMomentum[i]->X());
 			fPy[i]->Fill(mMomentum[i]->Y());
 		}
-// 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
+ 		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i]->R());
 	}
 }
 

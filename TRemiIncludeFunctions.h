@@ -11,6 +11,7 @@
 #include "TGo4CondArray.h"
 #include "TGo4WinCond.h"
 #include "TGo4Parameter.h"
+#include "TGo4Picture.h"
 
 #include "TGo4Analysis.h"
 
@@ -41,6 +42,12 @@ class TRemiIncludeFunctions
 		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder = "");
 	
 		TGo4CondArray* MakePolyCondArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
+		
+		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
+		
+		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		
+		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		void RotateXY(Float_t xc, Float_t yc, Float_t angle,Float_t& x, Float_t& y);
 	

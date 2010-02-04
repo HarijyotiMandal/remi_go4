@@ -137,6 +137,58 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyCondArray(TString name, Int_t elem
 }
 
 /**
+ * \brief Function to make a Go4Picture
+ * \param name Internal name of the picture
+ * \param title Internal description
+ * \param folder Folder in the object tree
+ * \param numY (optional) number of pads in y direction. Preset value is 1
+ * \param numX (optional) number of pads in x direction. Preset value is 1
+ */
+TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
+{
+	TString fullname = MakeName(name, folder);
+	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(fullname);
+	if (!picture)
+	{
+		picture = new TGo4Picture (name, title, numY, numX);
+		if (folder.Length() != 0 )
+			TGo4Analysis::Instance()->AddPicture(picture, folder);
+		else
+			TGo4Analysis::Instance()->AddPicture(picture);
+	}
+	return picture;
+}
+
+/**
+ * \brief Adds a single histogram to a TGo4Picture
+ * 
+ * If there already exists any object in the desired slot, no new histogram will be added.
+ */
+void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX)
+{
+	if ( (picture != 0) && (picture->Pic(posY, posX)->GetObjName(0)==0) && (hist != 0) )
+		picture->Pic(posY, posX)->AddObject(hist);
+}
+
+/**
+ * \brief Adds a combination of histogram and condition to a Go4Picture
+ * 
+ * If there already exists any object in the desired slot, nothing will be added.
+ */
+void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY, Int_t posX)
+{
+	if ( (picture != 0) && (picture->Pic(posY, posX)->GetObjName(0)==0) && (cond != 0) && (cond->GetLinkedHistogram() != 0) )
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(cond->GetLinkedHistogram());
+		if (hist != 0)
+		{
+			picture->Pic(posY, posX)->AddObject(cond);
+			picture->Pic(posY, posX)->AddObject(hist);
+		}
+	}
+}
+
+/**
  * \brief Adds a histogram to the object tree and sets axis titles if requested
  */
 void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle)

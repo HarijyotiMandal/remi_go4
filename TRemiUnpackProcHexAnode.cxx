@@ -588,7 +588,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	{
 		for (Int_t i=0; i<mNumHits; i++)
 		{
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_u, i+mFirstTdcHit);  /** fixme @marco: ask Arne if way calling function TsumCheckHits(.,.,.,i+mFirstTdcHit) is right! */
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_u, i+mFirstTdcHit); 
 			fRecoSwapU[i]->Fill(result);
 			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP][i+mFirstTdcHit], fconTsum_v, i+mFirstTdcHit);
 			fRecoSwapV[i]->Fill(result);

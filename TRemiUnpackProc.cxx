@@ -243,9 +243,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + e_shortname + (j+1); // make a folder for each electron
 		
 		hname = "XYe"; hname = hname + (j+1) + "_ctr";
-		htitle = "Electron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		htitle = "Electron position hit "; htitle = htitle + (j+1) + " with ToF condition for recoil ion";
 		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
-
+		
 		hname = "Rad_Tof_" + e_shortname + (j+1); 
 		htitle = e_longname + " radius vs. TOF hit " + (j+1);
 		fRadet[j] = MakeH2<TH2I> (hname, htitle, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, e_hist_xy_bins/2, 0, e_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
@@ -284,9 +284,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + p_shortname + (j+1); // make a folder for each positron
 		
 		hname = "XYp"; hname = hname + (j+1) + "_ctr";
-		htitle = "Positron position hit "; htitle = htitle + (j+1) + " with ion Tof condition";
+		htitle = "Positron position hit "; htitle = htitle + (j+1) + " with ToF condition for recoil ion";
 		fXYp_ctr[j] = MakeH2<TH2I> (hname, htitle, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, p_hist_xy_bins, p_hist_xy_min, p_hist_xy_max, folder, "X [mm]", "Y [mm]");
-
+		
 		hname = "Rad_Tof_" + p_shortname + (j+1); 
 		htitle = p_longname + " radius vs. TOF hit " + (j+1);
 		fRadpt[j] = MakeH2<TH2I> (hname, htitle, p_hist_tof_bins/2, p_hist_tof_min, p_hist_tof_max, p_hist_xy_bins/2, 0, p_hist_xy_max, folder, "TOF [ns]", "Radius [mm]");
@@ -472,7 +472,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 	// Here flag for good electron (time + pos + correct ion) is set !!
-    for(i=0; i<mNumElec; i++)
+    	for(i=0; i<mNumElec; i++)
 	{
  		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled() && (!((fconar_poly_bad_bins->At(0))->Test(mPos_e[0]->X(), mPos_e[0]->Y()) || (fconar_poly_bad_bins->At(1))->Test(mPos_e[0]->X(),mPos_e[0]->Y()))) )
  		{
@@ -502,7 +502,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	}
 	
 	// Here flag for good positrons (time + pos + correct ion) is set !!
-    for(i=0; i<mNumPos; i++)
+    	for(i=0; i<mNumPos; i++)
 	{
  		if(mCondTof_p[i] && mCondPos_p[i] && mPos_r[0]->Enabled())
  		{

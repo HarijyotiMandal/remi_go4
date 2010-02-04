@@ -64,9 +64,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Double_t	PI;		///< alias for pi
 		Double_t	AUP;		///< momentum conversion a.u. to SI
 		Double_t	AMU;
-		// Histograms used in previous version
-		TH2I*          	fPhi_ToF;	///< Histogram showing azimuthal angle of positron vs ToF
-		TH2I*           fPhie_phir;	///< Histogram showing Mutual angle recoil ion - positron
+		// Histograms 
 		TH2I*         	fXy_r;	 	///< Histogram showing ion position picture		
 		// Momentum sum histograms
 		TH2I*		fPz_Pzsum;	///< Histogram for longitudinal momentum recoil ion vs. momentum sum
@@ -80,7 +78,12 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*           fPyr_Pyepsum;   ///< Histogram for ion calibration y-direction
 		TH2I*		fPzr_Pzepsum;   ///< Histogram for ion calibration z-direction
 		TH2I*		fPxp_Pxr;	///< Histogram x-momentum ion vs. x-momentum positron
+		TH2I*		fPxp_Pxe;	///< Histogram x-momentum electron vs. x-momentum positron
+		TH2I*		fPxe_Pxr;	///< Histogram x-momentum ion vs. x-momentum electron
 		TH2I*		fPyp_Pyr;	///< Histogram y-momentum ion vs. y-momentum positron
+		TH2I*		fPzp_Pzr;	///< Histogram z-momentum ion vs. x-momentum positron
+		TH2I*		fPzp_Pze;	///< Histogram z-momentum electron vs. x-momentum positron
+		TH2I*		fPze_Pzr;	///< Histogram z-momentum ion vs. x-momentum electron
 		// Energy spectra
 		TH1I*		fE_sum;         ///< Histogram showing energy sum
 		TH1I*		fE_sum_check;	///< Histogram showing energy sum but only events where Newton Iteration is not stopped by first iteration
@@ -119,7 +122,12 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		 fTdiff_pe_final;	///< Histogram showing final time difference spectra positron-electron (all conditions applied and only enabled events)
 		TH1F*		 fTdiff_pr_final; 	///< Histogram showing final time difference spectra positron-recoil ion (all conditions applied and only enabled events)
 		TH1F*		 fTdiff_er_final; 	///< Histogram showing final time difference spectra recoil ion-electron (all conditions applied and only enabled events)
-		//Time Difference spectra with Condtions
+		TH2I*		 fTdiff_er_vs_pr_final; ///< Histogram showing final time difference spectra recoil ion-electron vs final time difference spectra positron-recoil ion
+		TH2I*		fTdiff_pe_vs_pr_final;  ///< Histogram showing final time difference spectra positron-electron vs final time difference spectra positron-recoil ion
+		TH2I*		 fTdiff_er_vs_pr; ///< Histogram showing time difference spectra recoil ion-electron vs time difference spectra positron-recoil ion
+		TH2I*		 fTdiff_pe_vs_pr;  ///< Histogram showing time difference spectra positron-electron vs time difference spectra positron-recoil ion
+		TH2I*		 fTdiff_pe_vs_pr_conXyr;  ///< Histogram showing time difference spectra positron-electron vs time difference spectra positron-recoil ion with position condtion for recoil ion applied
+		//Time Difference spectra with Condtions 
 		TH1F*		 fTdiff_pe_conXyr;	///< Histogram showing time difference spectra positron-electron with recoil ion PolyCon
 		TH1F*		 fTdiff_pr_conXyr;	///< Histogram showing time difference spectra positron-recoil ion with recoil ion PolyCon
 		TH1F*		 fTdiff_er_conXyr;  	///< Histogram showing time difference spectra recoil ion-electron with recoil ion PolyCon
@@ -128,7 +136,11 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*          	 fXy_con_p;	///< Histogram showing positron position picture with time difference and position conditions
 		TH2I*          	 fXy_con_e;	///< Histogram showing electron position picture with time difference and position conditions
 		// Picture
-		TGo4Picture    	 *fnewton; 		///< Picture for Newton Iteration calibration
+		TGo4Picture	*fPicCalibration;	///< Picture for calibration of the measurement	
+		TH1I*		fPlong_p1;		///< Histogram necessary for calibration picture	
+		TH1I*		fPlong_e1;		///< Histogram necessary for calibration picture
+		TH1I*		fPlong_r1;		///< Histogram necessary for calibration picture
+		TH2I*		fDummy_rad_alpha_e1;	///< Histogram necessary for calibration picture
 		// Member objects (momentum, position, TOF) of ions
 		std::vector<TRemiPxyz*>	mMomIon; 	///< Momenta of the ions
 		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions

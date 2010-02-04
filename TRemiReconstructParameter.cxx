@@ -46,7 +46,7 @@ void TRemiReconstructParameter::Init()
 	TsumCheckLastHit = 10;
 	useRecoDelayline = kTRUE;
 	useRecoMCP = kTRUE;
-	TsumCenter1 = 0; /** fixme @marco what is TsumCenter1? Which value must be assumed???? */
+	TsumCenter1 = 0; 
 	TsumCenter2 = 0;
 	TsumCenter3 = 0;
 }

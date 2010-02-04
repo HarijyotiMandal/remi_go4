@@ -118,17 +118,7 @@ Bool_t macro_positron_He80()
 	x[15] = -2.621711; y[15] = 2.305384;
 	SetPolyCondition("c_ionXY",16, x, y); 
 	
-	// Points only for lower half of detector
-// 	x[0] = 31.712963; y[0] = -19.003378;
-// 	x[1] = 0.694444; y[1] = -4.856419;
-// 	x[2] = -10.416667; y[2] = 1.900338;
-// 	x[3] = -31.712963; y[3] = 14.780406;
-// 	x[4] = -34.027778; y[4] = -1.478041;
-// 	x[5] = -23.611111; y[5] = -21.748311;
-// 	x[6] = -7.870370; y[6] = -33.150338;
-// 	x[7] = 14.583334; y[7] = -28.716217;
-// 	x[8] = 30.555556; y[8] = -18.581081;
-// 	SetPolyCondition("c_ionXY",9,x,y); //ATTENTION second parameter in SetPolyCondition has to be adjusted to points in array
+
 
 	// PolyCondition for recoil ion for ion position (Time difference condition is already appield) [Anl]
 	x[0] = -6.638756; y[0] = -0.355787;
@@ -194,16 +184,16 @@ Bool_t macro_positron_He80()
 ("Par p hexanode", "TRemiHexAnodeParameter");
 	if (Par_dp)
 	{          
-	Par_dp->scaleU=1;
-	Par_dp->scaleV=0.97;
-	Par_dp->scaleW=0.95;
-	Par_dp->shiftW=-2;
+	Par_dp->scaleU=0.98;
+	Par_dp->scaleV=0.92;
+	Par_dp->scaleW=0.92;
+	Par_dp->shiftW=1.9;
 	Par_dp->distancemax=1;
 	Par_dp->to=144.26;
 	Par_dp->xo[0]=0;
-	Par_dp->xo[1]=0;
+	Par_dp->xo[1]= -0.8000000;
 	Par_dp->xo[2]=0;
-	Par_dp->yo[0]=0;
+	Par_dp->yo[0]=-1.6000000;
 	Par_dp->yo[1]=0;
 	Par_dp->yo[2]=0;
 	Par_dp->phi=27.5;
@@ -255,7 +245,7 @@ Bool_t macro_positron_He80()
 	{
 		Par_n->NewtonTo=40; //before:70
 		Par_n->NewtonPoSum=2.41495;
-		Par_n->NewtonDelta=1.1e-5;
+		Par_n->NewtonDelta=0.03;
 		Par_n->NewtonItNum=20;
 	}
 	
@@ -274,14 +264,14 @@ Bool_t macro_positron_He80()
 		Par_r->shiftV_x = 0.;
 		Par_r->shiftV_y = 0.;
 		Par_r->MinRadius = 0.;
-		Par_r->MagneticField = 6.;
+		Par_r->MagneticField = 5.9;
 		Par_r->NewtonPo = 0.1;
-		Par_r->NewtonEpsilon = 1e-9;
+		Par_r->NewtonEpsilon =0.0001;// 1e-9;
 		Par_r->NewtonMaxI= 20;
 		Par_r->ACCEL_DIRECTION = 1;
-		Par_r->U=21.66;
-		Par_r->ACCEL=.11;
-		Par_r->DRIFT=.2456; //2471;
+		Par_r->u=21.66;
+		Par_r->accel=.1108;
+		Par_r->drift=0.24530; //.2456; //2471;
 		Par_r->MASS=4*1823;
 		Par_r->CHARGE=1;
 	}
@@ -301,14 +291,14 @@ Bool_t macro_positron_He80()
 		Par_e->shiftV_x = 0.;
 		Par_e->shiftV_y = 0.;
 		Par_e->MinRadius = 0.;
-		Par_e->MagneticField = 6;
+		Par_e->MagneticField = 5.9;
 		Par_e->NewtonPo = 0.1;
 		Par_e->NewtonEpsilon = 0.0001;
 		Par_e->NewtonMaxI= 20;
 		Par_e->ACCEL_DIRECTION = -1;
-		Par_e->U=-15;
-		Par_e->ACCEL=.084;
-		Par_e->DRIFT=.165; //.16
+		Par_e->u=-14.45;
+		Par_e->accel=.08;
+		Par_e->drift=.185; //.165
 		Par_e->MASS=1;
 		Par_e->CHARGE=-1;
 		Par_e->paramA=0.;
@@ -333,14 +323,16 @@ Bool_t macro_positron_He80()
 		Par_p->shiftV_x = 0.;
 		Par_p->shiftV_y = 0.;
 		Par_p->MinRadius = 0.;
-		Par_p->MagneticField = 6;
+		Par_p->MagneticField = 5.8;
 		Par_p->NewtonPo = 1.2;
-		Par_p->NewtonEpsilon = 0.00000001;
+		Par_p->NewtonEpsilon = 0.0001;
 		Par_p->NewtonMaxI= 20;
 		Par_p->ACCEL_DIRECTION = 1;
-		Par_p->U=21.66;
-		Par_p->ACCEL=.11;
-		Par_p->DRIFT=.2456;
+		Par_p->u=21.66;
+// 		Par_p->accel=.11;
+// 		Par_p->drift=.2456;
+		Par_p->accel=.1102;
+		Par_p->drift=.2473;
 		Par_p->MASS=1;
 		Par_p->CHARGE=1;
 		Par_p->paramA=0.;
@@ -353,7 +345,7 @@ Bool_t macro_positron_He80()
 	TRemiAnlParameter* Par_anl = GetParameter<TRemiAnlParameter> ("Par analysis global", "TRemiAnlParameter");
 	if (Par_anl)
 	{
-		Par_anl->P_Proj=2.41495;
+		Par_anl->P_Proj=2.415;
 	}
 	
 	return kTRUE;

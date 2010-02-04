@@ -75,8 +75,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	}
 	
 	// Histograms to check for lost events
-	if (mNumHits>1) /** \fixme @marco: WHAT'S UP HERE?? What means lost evens? 
-					-> necessary to adapt for e^+ experiment?Is it needed at all?!?!?! */ 
+	if (mNumHits>1) 
 	{
 		folder = basefolder + "/" + mShortName + "_check/lost";
 		fDxDt = std::vector<TH2I*> (mNumHits-1);
