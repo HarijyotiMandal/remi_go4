@@ -239,7 +239,7 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
 }
 
 /**
- * \brief Fill & Go function to easily make and fill unweighted one-dimensional histograms with equidistant bins using input from a Config Gile
+ * \brief Fill & Go function to easily make and fill unweighted one-dimensional histograms with equidistant bins using input from a Config File
  * \param value Value to fill into the histogram
  * \param name Internal name of the histogram in the object browser
  * \param title Long title for the histogram
@@ -307,7 +307,7 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
 }
 
 /**
- * \brief Fill & Go function to easily make and fill weighted one-dimensional histograms with equidistant bins using input from a Config Gile
+ * \brief Fill & Go function to easily make and fill weighted one-dimensional histograms with equidistant bins using input from a Config File
  * \param value Value to fill into the histogram
  * \param weight Weight for this value
  * \param name Internal name of the histogram in the object browser
@@ -380,17 +380,17 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
 }
 
 /**
- * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with equidistant bins using input from a Config Gile
+ * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with equidistant bins using input from a Config File
  * \param xvalue X-value to fill into the histogram
  * \param yvalue Y-value to fill into the histogram
  * \param name Internal name of the histogram in the object browser
  * \param title Long title for the histogram
- * \param nbinsx No. of bins along \c x axis
- * \param xlow Lower boundary of first \c x bin (included)
- * \param xup Upper boundary of last \c x bin (excluded)
- * \param nbinsy No. of bins along \c y axis
- * \param ylow Lower boundary of first \c y bin (included)
- * \param yup Upper boundary of last \c y bin (excluded)
+ * \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+ * \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+ * \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+ * \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+ * \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+ * \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
  * \param folder (optional) Internal path in the object browser were to add this histogram
  * \param xtitle (optional) Title for the X axis
  * \param ytitle (optional) Title for the Y axis
@@ -461,18 +461,18 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 }
 
 /**
- * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with equidistant bins using input from a Config Gile
+ * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with equidistant bins using input from a Config File
  * \param xvalue X-value to fill into the histogram
  * \param yvalue Y-value to fill into the histogram
  * \param weight Weight for this value
  * \param name Internal name of the histogram in the object browser
  * \param title Long title for the histogram
- * \param nbinsx No. of bins along \c x axis
- * \param xlow Lower boundary of first \c x bin (included)
- * \param xup Upper boundary of last \c x bin (excluded)
- * \param nbinsy No. of bins along \c y axis
- * \param ylow Lower boundary of first \c y bin (included)
- * \param yup Upper boundary of last \c y bin (excluded)
+ * \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+ * \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+ * \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+ * \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+ * \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+ * \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
  * \param folder (optional) Internal path in the object browser were to add this histogram
  * \param xtitle (optional) Title for the X axis
  * \param ytitle (optional) Title for the Y axis
