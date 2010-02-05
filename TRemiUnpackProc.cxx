@@ -222,6 +222,9 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// CE-Phase information
 	FillToHist<TH2I>( fExtractedEvent->ADC[mAdcChanPhaseX], fExtractedEvent->ADC[mAdcChanPhaseY], "PhasePotato", "Phase potato plot for CE-phase determination", "unp_hist_raw_adc_bins", "unp_hist_raw_adc_min", "unp_hist_raw_adc_max", "unp_hist_raw_adc_bins", "unp_hist_raw_adc_min", "unp_hist_raw_adc_max", "Unpack/phase", "Phase X", "Phase Y");
 
+	// Ion-Ion coincidence
+	FillToHist<TH2I>( mTof_r[0], mTof_r[1], "IonIon", "ToF first hit vs. Tof second hit", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Unpack/coinc", "ToF first hit [ns]", "Tof second hit [ns]");
+
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
