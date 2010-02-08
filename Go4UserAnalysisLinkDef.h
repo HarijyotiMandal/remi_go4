@@ -49,6 +49,7 @@
 #pragma link C++ class TRemiCalcParameter+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
+#pragma link C++ class TRemiDelayParameter+;
 #pragma link C++ class TH2Fsmooth+;
 #pragma link C++ class ConfigFile+;
 #pragma link C++ class Gnuplot+;
