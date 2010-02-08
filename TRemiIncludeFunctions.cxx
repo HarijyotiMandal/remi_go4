@@ -212,7 +212,7 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 		if (hist != 0)
 		{
 			picture->Pic(posY, posX)->AddObject(hist);
-			picture->Pic(posY, posX)->AddObject(cond);
+			picture->Pic(posY, posX)->AddSpecialObject(cond);
 		}
 	}
 }
