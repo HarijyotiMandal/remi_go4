@@ -56,6 +56,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	mAdcChanPhaseX = UnpackConf->read ("unp_phase_adc_x", 0);
 	mAdcChanPhaseY = UnpackConf->read ("unp_phase_adc_y", 1);
+	mAdcChanDelay = UnpackConf->read ("unp_Delay", 2);
 	
 	
 	//------------------------//
@@ -63,6 +64,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//------------------------//
 	
 	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
+	
+	fParaIon = MakeParam<TRemiDelaylineParameter>("Par i delayline", "Unpack/i");
 
 	
 	//--------------------------------//
@@ -122,8 +125,6 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mTof_r = std::vector<Double_t> (mNumIon);
 	mCondPos_r = std::vector<Bool_t> (mNumIon);
 	mCondTof_r = std::vector<Bool_t> (mNumIon);
-	if (mUseTac)
-		fTac = new TRemiUnpackProcTac (UnpackConf, "ions", 0);
 	
 
 	// ------------------------//
@@ -198,13 +199,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->CalculateTof();
 	mTof_r = fRecoil->GetTof();
 	
-	// Calculate ToF via TAC if necessary
-	if (mUseTac)
-	{
-		mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
-		fRecoil->SetTof(mTof_r);
-	}
-	
 	fRecoil->FillTofHistograms();
 	fRecoil->TestTofCond();
 	mCondTof_r = fRecoil->GetCondTof();
@@ -218,12 +212,29 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
-
+	//delay vs tof
+ 	FillTo1DHist( fExtractedEvent->ADC[mAdcChanDelay], "delay", "delay", 2000, 0, 2000, "Unpack/Delay", "Delay");
+	
+	//FillTo2DHist( fExtractedEvent->ADC[mAdcChanDelay], mTof_r[0], "delay vs. tof", "delay vs. tof", 2000, 0, 2000, "unp_ions_hist_tof_bins_less", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Unpack/Delay", "Delay", "Tof first hit [ns]");
+	
 	// CE-Phase information
-	FillTo2DHist( fExtractedEvent->ADC[mAdcChanPhaseX], fExtractedEvent->ADC[mAdcChanPhaseY], "PhasePotato", "Phase potato plot for CE-phase determination", "unp_hist_raw_adc_bins", "unp_hist_raw_adc_min", "unp_hist_raw_adc_max", "unp_hist_raw_adc_bins", "unp_hist_raw_adc_min", "unp_hist_raw_adc_max", "Unpack/phase", "Phase X", "Phase Y");
+	FillTo2DHist( fExtractedEvent->ADC[mAdcChanPhaseX], fExtractedEvent->ADC[mAdcChanPhaseY], "PhasePotato", "Phase potato plot for CE-phase determination", "unp_hist_raw_adc_bins", "unp_hist_raw_adc_min", "unp_hist_raw_adc_max", "unp_ions_hist_tof_bins_less", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Unpack/phase", "Phase X", "Phase Y");
 
 	// Ion-Ion coincidence
 	FillTo2DHist( mTof_r[0], mTof_r[1], "IonIon12", "ToF first hit vs. Tof second hit", "unp_ions_hist_tof_bins_less", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_tof_bins_less", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Unpack/coinc", "ToF first hit [ns]", "Tof second hit [ns]");
+	
+	
+	TRemiXY mPos_shifted (kTRUE);
+
+	// Adding hits together for position picture
+	for (i=0; i<mNumIon; i++)
+		if ((mCondTof_r[i]) && (mPos_r[i]->Enabled()) )
+		{
+			FillTo2DHist( mPos_r[i]->X(), mPos_r[i]->Y(), "XY_i_added", "Position picture with time sum condition summed over all hits", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "Unpack/isum", "X [mm]", "Y [mm]");
+			
+			mPos_shifted.SetXY(mPos_r[i]->X()-fParaIon->xo[0], mPos_r[i]->Y()-fParaIon->yo[0]);
+			FillTo2DHist( mPos_shifted.Length(), mPos_shifted.Phi(), "R_Theta", "Radius of incidence vs. Angle", "unp_ions_hist_r_bins", "unp_ions_hist_r_min", "unp_ions_hist_r_max", "unp_ions_hist_theta_bins", "unp_ions_hist_theta_min", "unp_ions_hist_theta_max", "Unpack/isum", "R [mm]", "Theta [deg]");
+		}
 	
 
 
@@ -233,7 +244,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 
 	// Here set condition for event to be transferred to next step
 	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
-	if (mPos_r[0]->Enabled())  
+	if ((mPos_r[0]->Enabled()) && ( mCondTof_r[0] ))  
 	{
 
 		for(i=0; i<mNumElec; i++)

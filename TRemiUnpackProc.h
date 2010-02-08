@@ -18,7 +18,7 @@
 
 // Global definitions for the analysis
 
-
+#include "TRemiDelaylineParameter.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
@@ -51,6 +51,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		TRemiDelaylineParameter*	fParaIon;	///< Ion position parameter
 		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
@@ -93,6 +94,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I          *fOutputValid; ///< Count valid output events
 		
 		TGo4MbsEvent  *fInput;	///< Input event
+		
+		Int_t	mAdcChanDelay;
 	
 	
 	ClassDef(TRemiUnpackProc,1);
