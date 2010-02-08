@@ -111,7 +111,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	{
 		an_down =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXLow();
 		an_up =  (dynamic_cast<TGo4WinCond*>(con_angles->At(an)))->GetXUp();
-		sprintf (anglestring, "(%3.1f {/Symbol \\261} %3.1f)", (an_up+an_down)/2, (an_up-an_down)/2);
+		sprintf (anglestring, "(-%3.1f {/Symbol \\261} %3.1f)", (an_up+an_down)/2, (an_up-an_down)/2);
 		for (Long_t en=0; en<con_energies->GetNumberOfConditions(); en++) // loop over energies
 		{
 			en_down = (dynamic_cast<TGo4WinCond*>(con_energies->At(en)))->GetXLow();

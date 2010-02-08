@@ -6,6 +6,7 @@ set grid ls 0001
 set xlabel "Emission angle of second electron [{/Symbol \\260}]"
 set ylabel "FDCS [arb. units]"
 set xrange [0:360]
+set yrange [0:*]
 set xtics 60
 set mxtics 6
 

@@ -23,6 +23,7 @@
 #include "TH2.h"
 #include "TCrown.h"
 #include "TArrow.h"
+#include "TF1.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
@@ -384,15 +385,21 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	//--------------------------//
 	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
 	arc = std::vector<TCrown*> (mNumEnE2);
+	
+	TF1* fa1[18];
+	
 	for(i=0;i<18;i++)
 	{
-	  if(i<=5 || i>=13){
-		yvalue=hist_pzr_zmax*TMath::Tan(TMath::DegToRad()*i*10);
-		xvalue=hist_pzr_zmax;
-	  }else{
-		xvalue=hist_pzr_rmax*TMath::Tan(TMath::DegToRad()*(90-i*10));
-		yvalue=hist_pzr_rmax;}
-	  line[i] = new TArrow(-xvalue,-yvalue,xvalue,yvalue,0,"");
+	  fa1[i] = new TF1("fa1","[0]*x",-1.5,1.5);
+	  fa1[i]->SetParameter(0,TMath::Tan(TMath::DegToRad()*i*10));
+	  fa1[i]->SetLineWidth(1);
+// 	  if(i<=5 || i>=13){
+// 		yvalue=hist_pzr_zmax*TMath::Tan(TMath::DegToRad()*i*10);
+// 		xvalue=hist_pzr_zmax;
+// 	  }else{
+// 		xvalue=hist_pzr_rmax*TMath::Tan(TMath::DegToRad()*(90-i*10));
+// 		yvalue=hist_pzr_rmax;}
+// 	  line[i] = new TArrow(-xvalue,-yvalue,xvalue,yvalue,0,"");
 	}
 	for(i=0;i<mNumScat;i++)
 	{
@@ -404,7 +411,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		m=0;
 		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], m, j%3);
 		for(k=0; k<18; k++)
-		  fPzx_copl[i]->Pic(m,j%3)->AddSpecialObject(line[k]);
+		  fPzx_copl[i]->Pic(m,j%3)->AddSpecialObject(fa1[k],"same");
 	  }
 	}
 	
