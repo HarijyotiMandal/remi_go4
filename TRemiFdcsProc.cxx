@@ -398,18 +398,17 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	{
 	  picname = "Picture_S"; picname += i;
 	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
-	  fPzx_copl[i] = MakePicture(picname,pictitle,"",2,3);
-	  for(j=0;j<mNumEnE2;j++)
+	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", mNumEnE2/3+1, 3);
+	  for(j=0; j<mNumEnE2; j++)
 	  {
 		m=0;
-		if(j>2) m=j/3;
-		AddHistToPicture(fPe_copl[i][j],fPzx_copl[i],m,j%3);
-		for(k=0;k<18;k++)
+		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], m, j%3);
+		for(k=0; k<18; k++)
 		  fPzx_copl[i]->Pic(m,j%3)->AddSpecialObject(line[k]);
 	  }
 	}
 	
-	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","",1,1);
+	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
 	AddHistToPicture(fPzr_overl,fPzrTotPic,0,0);
 	for(i=0;i<mNumEnE2;i++)
 	{
@@ -420,21 +419,16 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPzrTotPic->Pic(0,0)->AddSpecialObject(arc[i]);
 	}
 	
-	fCutRad = MakePicture("Pzr_Cut_Rad","Combined pzr_cuts - radial","",2,3);
-	AddHistToPicture(fPzr_cut_rad[0],fCutRad,0,0);
-	AddHistToPicture(fPzr_cut_rad[1],fCutRad,0,1);
-	AddHistToPicture(fPzr_cut_rad[2],fCutRad,0,2);
-	AddHistToPicture(fPzr_cut_rad[3],fCutRad,1,0);
-	AddHistToPicture(fPzr_cut_rad[4],fCutRad,1,1);
-	AddHistToPicture(fPzr_overl,fCutRad,1,2);
+	fCutRad = MakePicture("Pzr_Cut_Rad", "Combined pzr_cuts - radial", "Fdcs", (mNumEnE2)/3+1, 3);
+	for (i=0; i<mNumEnE2; i++)
+		AddHistToPicture(fPzr_cut_rad[i], fCutRad, i/3, i%3);
+	AddHistToPicture(fPzr_overl, fCutRad, i/3, i%3);
 	
-	fCutHor = MakePicture("Pzr_Cut_Hor","Combined pzr_cuts - horizontal","",2,3);
-	AddHistToPicture(fPzr_cut_hor[0],fCutHor,0,0);
-	AddHistToPicture(fPzr_cut_hor[1],fCutHor,0,1);
-	AddHistToPicture(fPzr_cut_hor[2],fCutHor,0,2);
-	AddHistToPicture(fPzr_cut_hor[3],fCutHor,1,0);
-	AddHistToPicture(fPzr_cut_hor[4],fCutHor,1,1);
-	AddHistToPicture(fPzr_overl,fCutHor,1,2);
+	fCutHor = MakePicture("Pzr_Cut_Hor", "Combined pzr_cuts - horizontal", "Fdcs", (mNumPzrCuts)/3+1, 3);
+	for (i=0; i<mNumPzrCuts; i++)
+		AddHistToPicture(fPzr_cut_hor[i], fCutHor, i/3, i%3);
+	AddHistToPicture(fPzr_overl, fCutHor, i/3, i%3);
+	
 	
 	cout << "**** TRemiFdcsProc: Created Pictures" << endl;
 }
@@ -552,6 +546,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				}
 			}else{
 				scale_current = fParafdcs->scale_default;
+				fscale->Fill(0);
 			}
 				
 			// -----------------------------
