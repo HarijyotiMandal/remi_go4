@@ -50,23 +50,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 	private:
 		
-		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
-		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
-		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
-		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
-		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		vector<TH2I*>	fXYr_input;	///< Display ion position picture as it comes from Unpack step
+		vector<TH2I*>	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
+		vector<TH1I*>	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
+		vector<TH1I*>	fEnergyIon;	///< Histogram for Ion energies
 	  
-	  // Histograms after energy sum condition
-		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
-		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
-		
+
 		// Momentum objects
 		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
 		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
-		
-		TRemiPxyz*	mMomSum; ///< Total momentum sum
-		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
-		TRemiPxyz*	mMomProj;	///< Momentum of projectile
 		
 		// Input objects
 		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
@@ -80,19 +72,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
-		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
 		TRemiUnpackEvent  *fInput; ///< Input event
 		
-		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
-		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
-		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
-	
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
-		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
-	
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
 		
