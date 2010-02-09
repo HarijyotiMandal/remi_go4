@@ -103,8 +103,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -132,8 +131,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -164,8 +162,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Float_t borders[nbinsx+1];
@@ -205,8 +202,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -241,8 +237,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Double_t borders[nbinsx+1];
@@ -287,8 +282,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Int_t nbinsxs = nbinsx * (2*nsmooth+1);
@@ -330,8 +324,7 @@ class TRemiIncludeFunctions
 		template <class ParameterType> 
 				ParameterType* MakeParam(TString name, TString folder = "")
 		{
-			TString fullname= MakeName(name, folder);
-			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(fullname));
+			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(name));
 			if (!parameter)
 			{
 				parameter = new ParameterType(name);

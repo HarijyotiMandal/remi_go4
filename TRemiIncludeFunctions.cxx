@@ -33,8 +33,7 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (wincond)
 		wincond->ResetCounts();
 	else
@@ -60,8 +59,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
  */
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (polycond)
 		polycond->ResetCounts();
 	else
@@ -112,8 +110,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (condarray)
 		condarray->ResetCounts();
 	else
@@ -165,8 +162,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
  */
 TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(fullname);
+	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(name);
 	if (!picture)
 	{
 		picture = new TGo4Picture (name, title, numY, numX);
