@@ -106,14 +106,14 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 		hname = "TsumCo_" + mXlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mXlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mXlabel + " [TDC bins]";
-		hytitle = mXlabel + " [mm]";
+		hytitle = "Time sum " + mXlabel + " [TDC bins]";
+		hxtitle = mXlabel + " [mm]";
 		fX_Tsum_x[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mYlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mYlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mYlabel + " [TDC bins]";
-		hytitle = mYlabel + " [mm]";
+		hytitle = "Time sum " + mYlabel + " [TDC bins]";
+		hxtitle = mYlabel + " [mm]";
 		fY_Tsum_y[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		if (mUseReconstruct)
@@ -149,7 +149,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 	if (mUseReconstruct)
 	{
-		folder = basefolder + "/" + mShortName + "1/delay/reco";
+		folder = basefolder + "/" + mShortName + "1/dline/reco";
 		hname = "RecoSort_" + mShortName;
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
@@ -270,6 +270,7 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 
 			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
 			{
+				mPos[i]->Rotate(fParaPos->phi);
 				mPos[i]->Enable();
 			}
 		}

@@ -1,6 +1,11 @@
 #ifndef __IncludeFunction__
 #define __IncludeFunction__
 
+#define DEFAULT_NBINS 100
+#define DEFAULT_LOWER 0.
+#define DEFAULT_UPPER 1.
+
+#include "ConfigFile.h"
 
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
@@ -18,6 +23,8 @@
 #include "TMath.h"
 #include "Riostream.h"
 
+#include <vector>
+
 //using namespace std;
 
 /**
@@ -31,6 +38,7 @@ class TRemiIncludeFunctions
 {
 	public:
 		TRemiIncludeFunctions();
+		TRemiIncludeFunctions(const char* config_name);
 		~TRemiIncludeFunctions();
 	
 	protected:		
@@ -51,6 +59,25 @@ class TRemiIncludeFunctions
 		void AddAnotherHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		
+		void FillTo1DHist (Double_t value, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		
+		void FillTo1DHist (Double_t value, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		
+		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		
+		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		
+		void FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
+		void FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
+		void FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
+		void FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		
+		
+		// Implementation of protected inline functions
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins
@@ -168,7 +195,7 @@ class TRemiIncludeFunctions
 		 * \param folder (optional) Internal path in the object browser were to add this histogram
 		 * \param xtitle (optional) Title for the X axis
 		 * \param ytitle (optional) Title for the Y axis
-		 * \param ytitle (optional) Title for the Z axis
+		 * \param ztitle (optional) Title for the Z axis
 		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
 		 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
@@ -204,7 +231,7 @@ class TRemiIncludeFunctions
 		 * \param folder (optional) Internal path in the object browser were to add this histogram
 		 * \param xtitle (optional) Title for the X axis
 		 * \param ytitle (optional) Title for the Y axis
-		 * \param ytitle (optional) Title for the Z axis
+		 * \param ztitle (optional) Title for the Z axis
 		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
 		 * This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
@@ -250,7 +277,7 @@ class TRemiIncludeFunctions
 		 * \param folder (optional) Internal path in the object browser were to add this histogram
 		 * \param xtitle (optional) Title for the X axis
 		 * \param ytitle (optional) Title for the Y axis
-		 * \param ytitle (optional) Title for the Z axis
+		 * \param ztitle (optional) Title for the Z axis
 		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 		 * 
 		 * This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
@@ -322,7 +349,78 @@ class TRemiIncludeFunctions
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void AddCondition (TGo4Condition* cond, TString folder);
 		
-	};
+		std::vector<TH1*> fHistoStore; ///< Dynamic array to store histograms created with Fill & Go functions
+		ConfigFile* fConfigFile;	///< Config file object for this object
+		
+		
+		// Implementation of private inline functions
+		
+		/**
+		 * \brief Function to create general one-dimensional histograms with equidistant bins for internal use in the Fill & Go functions
+		 * \tparam HistoType has to be extended class of TH1
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins to create 
+		 * \param xlow Lower boundary of first bin (included)
+		 * \param xup Upper boundary of last bin (excluded)
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \return Pointer to the desired object. 
+		 * 
+		 * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+		 * 
+		 * This had to be implemented inline, because it is a template function.
+		 */
+		template <class HistoType>
+				HistoType* CreateH1(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
+		{
+			HistoType* histo;
+			if (title.Length() != 0) 
+				histo = new HistoType(name, title, nbinsx, xlow, xup);
+			else 
+				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
+			AddHistogram (histo, folder, xtitle, ytitle);
+			fHistoStore.push_back(histo);
+			return histo;
+		}
+		
+		/**
+		 * \brief Function to create general two-dimensional histograms with equidistant bins for internal use in the Fill & Go functions
+		 * \tparam HistoType has to be extended class of TH2
+		 * \param name Internal name of the histogram in the object browser
+		 * \param title Long title for the histogram
+		 * \param nbinsx No. of bins along \c x axis
+		 * \param xlow Lower boundary of first \c x bin (included)
+		 * \param xup Upper boundary of last \c x bin (excluded)
+		 * \param nbinsy No. of bins along \c y axis
+		 * \param ylow Lower boundary of first \c y bin (included)
+		 * \param yup Upper boundary of last \c y bin (excluded)
+		 * \param folder (optional) Internal path in the object browser were to add this histogram
+		 * \param xtitle (optional) Title for the X axis
+		 * \param ytitle (optional) Title for the Y axis
+		 * \param ztitle (optional) Title for the Z axis
+		 * \return Pointer to the desired object. 
+		 * 
+		 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+		 * 
+		 * This had to be implemented inline, because it is a template function.
+		 */
+		template <class HistoType>
+				HistoType* CreateH2(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+		{
+			HistoType* histo;
+			if (title.Length() != 0) 
+				histo = new HistoType(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+			else 
+				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+			AddHistogram (histo, folder, xtitle, ytitle);
+			fHistoStore.push_back(histo);
+			return histo;
+		}
+
+	ClassDef(TRemiIncludeFunctions, 1);
+};
 	
 	
 
