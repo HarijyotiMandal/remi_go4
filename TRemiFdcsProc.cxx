@@ -64,7 +64,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	mNumPsi = FdcsConfig->read ("fdcs_num_psi_angles", 1);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
-	mUseAligned = FdcsConfig->read ("use_aligned", false);
+	mUseAligned = FdcsConfig->read ("fdcs_use_aligned", false);
+	mUseScale = FdcsConfig->read ("fdcs_use_scale", false);
 	
 	Double_t hist_fdcs_min = FdcsConfig->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
 	Double_t hist_fdcs_max = FdcsConfig->read ("fdcs_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
@@ -131,7 +132,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 	// FDCS histograms
 	
-	// initialise first-level std::vectors
+	// initialise first-level vectors
 	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -152,7 +153,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fFdcs_psi = std::vector< std::vector< std::vector<TH1F*> > > (mNumScat);
 	for(i = 0; i<mNumScat; i++)
 	{
-		// initialise second-level std::vectors
+		// initialise second-level vectors
 		fFdcs[i] = std::vector<TH1F*> (mNumEnE2);
 		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
@@ -260,25 +261,6 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		}
 	}
 		
-	// histograms for cuts through Pzr_overl
-	folder = basefolder + "/other/Pzr_cut/radial";
-	fPzr_cut_rad = std::vector<TH1F*> (mNumEnE2);
-	for (i=0; i<mNumEnE2; i++)
-	{
-		hname = "Pzr_cut_rad"; hname+= i;
-		htitle = "Radial cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut_rad[i] = MakeSinusodialH1<TH1F> (hname, htitle, 180, 0, 180, folder);
-	}
-	
-	folder = basefolder + "/other/Pzr_cut/horizontal";
-	fPzr_cut_hor = std::vector<TH1F*> (mNumPzrCuts);
-	for (i=0; i<mNumPzrCuts; i++)
-	{
-		hname = "Pzr_cut_hor"; hname+= i;
-		htitle = "Horizontal cut "; htitle = htitle + i + " from Pzr_overlayed";
-		fPzr_cut_hor[i] = MakeH1<TH1F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder);
-	}
-		
 	// other histograms
 	folder = basefolder + "/other";
 	fKarte   = MakeH2<TH2F> ("Karte", "Energy e2 vs. momentum transfer", hist_kk_bins, hist_kk_min, hist_kk_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "|q|", "En e2");
@@ -333,22 +315,6 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		psivalues[i]=0;
 	fconar_psi = MakeIncWinCondArray("c_psi", mNumPsi, psivalues, "Psi_all", "Fdcs");
 	
-			
-	// Condition array for transversal electron momentum
-	Double_t prvalues[mNumPzrCuts+1];
-	for (i=0; i<=mNumPzrCuts; i++)
-		prvalues[i]=0;
-	fconar_pr_e2 = MakeIncWinCondArray("c_pr_e2", mNumPzrCuts, prvalues, "", "Fdcs");
-	
-	// Condition array for electron energy cuts
-	Double_t e2cutvalues[mNumEnE2+1];
-	fconar_en_e2_cut = MakeIncWinCondArray("c_pr_e2_cut", mNumEnE2, e2cutvalues, "", "Fdcs");
-	for (i=0; i<mNumEnE2; i++)
-	{
-	  Double_t en2_center = (fconar_en_e2->At(i)->GetXUp() - fconar_en_e2->At(i)->GetXLow())/2 + fconar_en_e2->At(i)->GetXLow();
-	  fconar_en_e2_cut->At(i)->SetValues(en2_center-0.07,en2_center+0.07);
-	}
-			
 	// Poly condition array for overlaying of measurements
 	Double_t xvalues[5]={-2,-2,4,4,-2};
 	Double_t yvalues[5]={0,3,3,0,0};
@@ -357,6 +323,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 	// Condition to select ion momentum for averaged analysis
 	fcon_mom = MakeWinCon("c_IonMom", "Selecting ion momentum for Fdcs analysis", 0, 10, "", "Fdcs");
+	
+	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
 	
 	//-------------------------//
 	// Create momentum objects //
@@ -373,13 +341,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	mPkick = new TRemiPxyz (kTRUE);
 	mRadiusE = std::vector<Double_t> (mNumElec);
 	
-	// Initialise Object for oriented molecules
-	if (mUseAligned)
-		fAligned = new TRemiFdcsProcAlign (FdcsConfig);
-
 	
-	cout << "**** TRemiFdcsProc: Created Conditions" << endl;
-
 	//--------------------------//
 	//     Create pictures      //
 	//--------------------------//
@@ -407,7 +369,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	{
 	  picname = "Picture_S"; picname += i;
 	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
-	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", mNumEnE2/3+1, 3);
+	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", (mNumEnE2-1)/3+1, 3);
 	  for(j=0; j<mNumEnE2; j++)
 	  {
 		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
@@ -426,19 +388,21 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		arc[i]->SetLineStyle(1);
 		fPzrTotPic->Pic(0,0)->AddSpecialObject(arc[i]);
 	}
-	
-	fCutRad = MakePicture("Pzr_Cut_Rad", "Combined pzr_cuts - radial", "Fdcs", (mNumEnE2)/3+1, 3);
-	for (i=0; i<mNumEnE2; i++)
-		AddHistToPicture(fPzr_cut_rad[i], fCutRad, i/3, i%3);
-	AddHistToPicture(fPzr_overl, fCutRad, i/3, i%3);
-	
-	fCutHor = MakePicture("Pzr_Cut_Hor", "Combined pzr_cuts - horizontal", "Fdcs", (mNumPzrCuts)/3+1, 3);
-	for (i=0; i<mNumPzrCuts; i++)
-		AddHistToPicture(fPzr_cut_hor[i], fCutHor, i/3, i%3);
-	AddHistToPicture(fPzr_overl, fCutHor, i/3, i%3);
-	
-	
 	cout << "**** TRemiFdcsProc: Created Pictures" << endl;
+	
+	
+	//----------------------//
+	// Create other objects //
+	//----------------------//
+	
+	// Object for scaling
+	if (mUseScale)
+		fScaleCuts = new TRemiFdcsProcScale (FdcsConfig);
+	
+	// Object for oriented molecules
+	if (mUseAligned)
+		fAligned = new TRemiFdcsProcAlign (FdcsConfig);
+	
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 
@@ -482,7 +446,6 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		Pr->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
 		Pr->SetEnabled(fInput->fiFlagr[0]);
 		
-		
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		//                calculate FDCS                           //
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -500,6 +463,12 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 				&& ( (fParafdcs->polycon[2]==0) || ( (fParafdcs->polycon[2]>0) && ((fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[2]<0) && (!(fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) 
 				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) )
 			{	
+				
+				// Fill Scale histograms if used
+				if (mUseScale)
+					fScaleCuts->FillScaleHistograms(Pe[1]);
+				
+				
 				Double_t scale_current; // Current scale factor to apply for this event
 				
 			// Choose scale factor. The if statements are arranged in a logical tree so that for each event only three Test calls to the polygon conditions are made.
@@ -615,13 +584,6 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 					fPsi_all->Fill(psi, scale_current);
 					
-				// Cuts through Pzr plot
-					for (i=0;i<mNumEnE2;i++)
-						if ( (fconar_en_e2_cut->At(i))->Test(Pe[1]->Energy()) )
-							fPzr_cut_rad[i]->Fill(Pe[1]->Theta(), scale_current);
-					for(i=0;i<mNumPzrCuts;i++)
-						if( (fconar_pr_e2->At(i))->Test(Pe[1]->Rho()) )
-							fPzr_cut_hor[i]->Fill(Pe[1]->Z(), scale_current);
 		
 					// get events only in scattering-plane
 					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)

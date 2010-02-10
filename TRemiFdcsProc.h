@@ -16,17 +16,19 @@
 #ifndef TRemiFDCSPROCESSOR_H
 #define TRemiFDCSPROCESSOR_H
 
-#include "TRemiIncludeFunctions.h"
-#include "TRemiAnlEvent.h"
+#include "TRemiFdcsProcScale.h"
 #include "TRemiFdcsParameter.h"
 #include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
+#include "TRemiAnlEvent.h"
+#include "TRemiIncludeFunctions.h"
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
-#include "TArrow.h"
-#include "TCrown.h"
 
 #include "TGo4EventProcessor.h"
+
+#include "TArrow.h"
+#include "TCrown.h"
 
 #include <vector>
 
@@ -44,14 +46,14 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual ~TRemiFdcsProc() ;
 	
 	private:
+		void ElasticScattering (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
+		// --------------------------------------------------------------------------------------------------------------
 		TH2F*		fKarte; ///< Momentum transfer vs. second electron energy
 		TH2F*		fScatE2; ///< Scattering angle vs. second electron energy
 		TH2F*		fPxy_estreu; ///< Transverse second electron momentum in scattering plane
 		TH1F*		fPhi_k; ///< Azimuthal angle of momentum transfer
 		TH2F*		fPzr_estreu; ///< Second electron momentum in scattering plane
 		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
-		std::vector<TH1F*>		fPzr_cut_rad; ///< Cuts through fPzr_overl
-		std::vector<TH1F*>		fPzr_cut_hor; ///< Cuts through fPzr_overl
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
 		TH1F*		fscale; ///< Applied scale factors
@@ -90,14 +92,10 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
 		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
 		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement
-		TGo4CondArray		*fconar_pr_e2; 	///< Condition array defining cuts in fPzr_overl
-		TGo4CondArray		*fconar_en_e2_cut; ///< condition array for second electron energy - cut histograms
 		TGo4CondArray		*fconar_psi;	///< Condition array for Psi angles
 		TGo4WinCond			*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
 		// --------------------------------------------------------------------------------------------------------------
 		std::vector<TGo4Picture*>	fPzx_copl; 	///< Picture for coplanar e2 momenta per scattering angle
-		TGo4Picture			*fCutRad;		///< Picture for momentum cuts - radial
-		TGo4Picture			*fCutHor;		///< Picture for momentum cuts - horizontal
 		TGo4Picture			*fPzrTotPic;		///< Pzr overlay with en_e2 condition visualisation
 		TArrow 				*line[18];			///< Lines for angle bins
 		std::vector<TCrown*> arc;				///< arcs for energy conditions
@@ -117,8 +115,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz *mNormal;	///< Normal vector of the electron-electron plane
 		TRemiPxyz *mNormalScat;	///< Normal vector of the scattering plane
 		// --------------------------------------------------------------------------------------------------------------
-		void ElasticScattering (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);
-	
+		bool	mUseScale;	///< Fill cut histograms for scaling of different measurement sets
+		TRemiFdcsProcScale *fScaleCuts;	///< Object handling the scale cut histograms
 	
 	ClassDef(TRemiFdcsProc,1);   
 };
