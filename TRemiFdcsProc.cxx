@@ -47,8 +47,8 @@
 TRemiFdcsProc::TRemiFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
-	Long_t i,j,k,m;
-	Double_t xvalue,yvalue;
+	Long_t i,j,k;
+	Int_t old_fdcs_bins;
 	TString hname, htitle, folder, basefolder = "Fdcs";
 	TString picname, pictitle;
 	
@@ -386,21 +386,23 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
-	TF1* fa1[18];
+	TF1* fa1[hist_fdcs_bins+1];
+	Double_t ang_inc = 360/hist_fdcs_bins;
 	
-	for(i=0;i<18;i++)
+	if(old_fdcs_bins!=hist_fdcs_bins)
 	{
-	  fa1[i] = new TF1("fa1","[0]*x",-1.5,1.5);
-	  fa1[i]->SetParameter(0,TMath::Tan(TMath::DegToRad()*i*10));
-	  fa1[i]->SetLineWidth(1);
-// 	  if(i<=5 || i>=13){
-// 		yvalue=hist_pzr_zmax*TMath::Tan(TMath::DegToRad()*i*10);
-// 		xvalue=hist_pzr_zmax;
-// 	  }else{
-// 		xvalue=hist_pzr_rmax*TMath::Tan(TMath::DegToRad()*(90-i*10));
-// 		yvalue=hist_pzr_rmax;}
-// 	  line[i] = new TArrow(-xvalue,-yvalue,xvalue,yvalue,0,"");
+		old_fdcs_bins=hist_fdcs_bins;
+		for(Int_t m=0;m<=hist_fdcs_bins;m++)
+		{
+			if(Float_t(m)*ang_inc<=90 || Float_t(m)*ang_inc>=270)
+				fa1[m] = new TF1("fa1","[0]*x",0,1.5);
+			else if(Float_t(m)*ang_inc>90 && Float_t(m)*ang_inc<270)
+				fa1[m] = new TF1("fa1","[0]*x",-1.5,0);
+			fa1[m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Float_t(m)*ang_inc));
+			fa1[m]->SetLineWidth(1);
+		}
 	}
+
 	for(i=0;i<mNumScat;i++)
 	{
 	  picname = "Picture_S"; picname += i;
@@ -408,10 +410,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", mNumEnE2/3+1, 3);
 	  for(j=0; j<mNumEnE2; j++)
 	  {
-		m=0;
-		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], m, j%3);
-		for(k=0; k<18; k++)
-		  fPzx_copl[i]->Pic(m,j%3)->AddSpecialObject(fa1[k],"same");
+		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
+		for(k=0; k<=hist_fdcs_bins; k++)
+		  fPzx_copl[i]->Pic(j/3,j%3)->AddSpecialObject(fa1[k],"same");
 	  }
 	}
 	
