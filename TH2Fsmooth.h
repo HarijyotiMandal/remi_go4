@@ -24,9 +24,7 @@ public:
     TH2Fsmooth();
 	
 	TH2Fsmooth(const TH2Fsmooth& h2f);
-	TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Double_t* xbins, Int_t nbinsy, const Double_t* ybins, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
-	TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Float_t* xbins, Int_t nbinsy, const Float_t* ybins, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
-	TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Double_t* xbins, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
+TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Double_t* xbins, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
 	TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, const Double_t* ybins, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
 	TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);
 	
@@ -39,6 +37,7 @@ protected:
 	Int_t GetXneighbour (Int_t bin, Int_t neighbour) const;
 	Int_t GetYneighbour (Int_t bin, Int_t neighbour) const;
 	Int_t GetXYneighbour (Int_t bin, Int_t xneighbour, Int_t yneighbour) const;
+	
 	Int_t	fSmooth;	///< Smoothing degree
 	Bool_t	fXperiod;	///< Use periodic boundary conditions in X ?
 	Bool_t	fYperiod;	///< Use periodic boundary conditions in Y ?
