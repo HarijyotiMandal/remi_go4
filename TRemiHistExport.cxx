@@ -25,17 +25,7 @@ TRemiHistExport::TRemiHistExport(TString parameter_name)
 {
 	// Check if HistExport Parameter exists or create new
 	
-	if (TGo4Analysis::Instance()->GetHistogram(parameter_name) == 0)
-	// create new Parameter
-	{
-		fParAutoExp = new TRemiHistExportParameter(parameter_name);
-		TGo4Analysis::Instance()->AddParameter(fParAutoExp);
-	}
-	else
-	// get from Autosave
-	{
-		fParAutoExp = (TRemiHistExportParameter *)TGo4Analysis::Instance()->GetParameter(parameter_name);
-	}
+	fParAutoExp = MakeParam<TRemiHistExportParameter>(parameter_name);
 }
 
 TRemiHistExport::~TRemiHistExport()
@@ -164,7 +154,11 @@ void TRemiHistExport::AsciiFiltered(TString search, TString folder)
 	Bool_t reset=kTRUE;
 	TObject *obj;
 	TString AsciiFilename="";
-	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(fParAutoExp->SearchString, "Histograms", reset) ) != 0 )
+	if (search.Length()==0)
+		search = fParAutoExp->SearchString;
+	if (folder.Length()==0)
+		folder = fParAutoExp->AsciiFolder;
+	while ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset) ) != 0 )
 	{
 		reset=kFALSE;
 		if ( (obj->InheritsFrom("TH1") == kTRUE) &&  (SingleExportAscii((TH1*)obj, AsciiFilename, folder) == kTRUE) )
