@@ -580,7 +580,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
  * \param Pe2 Second electron momentum vector
  * \param Pq Momentum transfer vector
  * \param ParaFdcs Parameter object of the Fdcs step
- * \param current_scale Current Fdcs scale factor for event
+ * \param scale_current Current Fdcs scale factor for event
  */
 void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFdcsParameter *ParaFdcs, Float_t scale_current)
 {
