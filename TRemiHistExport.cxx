@@ -223,3 +223,5 @@ void TRemiHistExport::AutoExport()
 			AsciiFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder);
 	}
 }
+
+ClassImp(TRemiHistExport);

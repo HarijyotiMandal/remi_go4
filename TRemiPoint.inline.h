@@ -47,6 +47,13 @@ template <class Type, Int_t DIM>
 	}
 }
 
+/**
+ * \brief Destructor
+ */
+template<class Type, Int_t DIM>
+		TRemiPoint<Type, DIM>::~TRemiPoint<Type,DIM>()
+{}
+
 /** 
  * \brief Returns a single co-ordinate of the vector
  */
@@ -190,6 +197,15 @@ template<class Type, Int_t DIM>
 	TRemiPoint<Type, DIM> newpt;
  	newpt = point2 - *this;
 	return newpt.Length();
+}
+
+/**
+ * \brief Normalizes the vector to a length of 1
+ */
+template<class Type, Int_t DIM>
+		void TRemiPoint<Type, DIM>::Normalize ()
+{
+	*this /= this->Length();
 }
 
 /** \brief Sets internal flag to enabled */

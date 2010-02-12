@@ -14,6 +14,8 @@ class TRemiXY : public TRemiPoint<Double_t, 2>
 		TRemiXY (Bool_t flag);
 		TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
 		
+		virtual ~TRemiXY();
+		
 		TRemiXY& operator= (const TRemiPoint<Double_t, 2> &xy2);
 				
 		Double_t X () const;
@@ -27,6 +29,8 @@ class TRemiXY : public TRemiPoint<Double_t, 2>
 		
 		Double_t Phi () const;
 		Double_t R () const;
+		
+	ClassDef(TRemiXY, 1);
 };
 
 #endif

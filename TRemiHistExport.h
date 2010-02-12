@@ -18,7 +18,7 @@ class TRemiHistExport
 	public:
 		TRemiHistExport();
 		TRemiHistExport(TString parameter_name);
-		~TRemiHistExport();
+		virtual ~TRemiHistExport();
 		Bool_t SingleExportAscii (TH1* hist, TString &filename, TString folder="", TString separator="\t");
 		Bool_t SingleFdcsExportAscii (TH1* hist, TString &filename, Int_t binary_end, TString folder="", TString separator="\t");
 		Bool_t SingleExportGnuplot (TH1* hist, TString datafile, TString &filename, TString targetfolder="", TString labelIntensity="Counts", TString addText="");
@@ -29,5 +29,7 @@ class TRemiHistExport
 		void AutoExport();
 	private:
 		TRemiHistExportParameter *fParAutoExp;
+		
+	ClassDef(TRemiHistExport, 1);
 };
 #endif

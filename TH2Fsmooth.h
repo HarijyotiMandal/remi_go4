@@ -30,7 +30,7 @@ TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Double_t* xb
 	
 	virtual Double_t GetBinContent(Int_t bin) const;
 
-    ~TH2Fsmooth();
+    virtual ~TH2Fsmooth();
 	
 protected:
 	void SetInternals (Int_t nsmooth, Bool_t xperiod, Bool_t yperiod);
