@@ -27,6 +27,7 @@ TH2Fsmooth::TH2Fsmooth(const TH2Fsmooth &h2f) : TH2F()
  * \param nbinsy No. of bins along \c y axis
  * \param ylow Lower boundary of first \c y bin (included)
  * \param yup Upper boundary of last \c y bin (excluded)
+ * \param nsmooth Degree of smoothing: Sets the maximum distance of neighbouring bins to be used for smoothing
  * \param xperiod Use periodic boundary conditions for smoothing in \c x direction?
  * \param yperiod Use periodic boundary conditions for smoothing in \c y direction?
  */
@@ -45,6 +46,7 @@ TH2Fsmooth::TH2Fsmooth(const char *name, const char *title, Int_t nbinsx, Double
  * \param nbinsy No. of bins along \c y axis
  * \param ylow Lower boundary of first \c y bin (included)
  * \param yup Upper boundary of last \c y bin (excluded)
+ * \param nsmooth Degree of smoothing: Sets the maximum distance of neighbouring bins to be used for smoothing
  * \param xperiod Use periodic boundary conditions for smoothing in \c x direction?
  * \param yperiod Use periodic boundary conditions for smoothing in \c y direction?
  */
@@ -63,6 +65,7 @@ TH2Fsmooth::TH2Fsmooth(const char *name, const char *title, Int_t nbinsx, const 
  * \param xup Upper boundary of last \c x bin (excluded)
  * \param nbinsy No. of bins along \c y axis
  * \param ybins Array with \p nbinsy <tt>+ 1</tt> elements containing the lower boundaries (included) of all \c y bins and the (excluded) upper boundary of the last bin
+ * \param nsmooth Degree of smoothing: Sets the maximum distance of neighbouring bins to be used for smoothing
  * \param xperiod Use periodic boundary conditions for smoothing in \c x direction?
  * \param yperiod Use periodic boundary conditions for smoothing in \c y direction?
  */
