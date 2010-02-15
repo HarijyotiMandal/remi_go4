@@ -272,8 +272,13 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 } // end of constructor
 //***********************************************************
+
+/**
+ * \brief Destructor
+ */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
+	delete (fExtractedEvent);
 }
 //***********************************************************
 

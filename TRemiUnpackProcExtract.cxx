@@ -104,10 +104,6 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
 
-	for (Int_t j=0; j<mNumTdcHits; j++)
-		for (Int_t i=0; i<mNumTdcChan; i++)
-			Output->TDC[i][j] = -1;
-
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
 
@@ -180,8 +176,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	for(i=0; i<mNumTdcChan; i++)
 	{
 		for(j=0; j<mNumTdcHits; j++)
-			Output->TDC[i][j] = (-1);
-
+			Output->TDC[i][j] = -1;
 		hit[i]=0;
 	}
 
@@ -190,7 +185,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
 		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
 
-		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0))
+		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) && (hit[channel]<mNumTdcHits) )
 		{
 			Output->TDC[channel][hit[channel]]=value;
 			hit[channel]++;
@@ -227,8 +222,13 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	i=0;
 	while(i<mNumTdcHits && fcon_tpulser->Test(Output->TDC[mTdcChanPulser][i]))
 		i++;
+	if (i<1) 
+		i=1;
 	Output->PulserTime = Output->TDC[mTdcChanPulser][i-1];
 	fCounter->Fill(i); // Fill puls counter histogram
+	
+	free (TDCEvent);
+	free (ADCEvent);
 }
 
 ClassImp(TRemiUnpackProcExtract);
