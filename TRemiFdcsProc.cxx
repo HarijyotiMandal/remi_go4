@@ -48,7 +48,6 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
   :TGo4EventProcessor(name)
 {
 	Long_t i,j,k;
-	Int_t old_fdcs_bins;
 	TString hname, htitle, folder, basefolder = "Fdcs";
 	TString picname, pictitle;
 	
@@ -265,10 +264,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	folder = basefolder + "/other";
 	fKarte   = MakeH2<TH2F> ("Karte", "Energy e2 vs. momentum transfer", hist_kk_bins, hist_kk_min, hist_kk_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "|q|", "En e2");
 	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Px e2", "Py e2");
-	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
 	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax , folder, "Pz e2", "Px e2");
+	fPzr_eperp = MakeH2<TH2F> ("Pzr_eperp", "Electron Momenta - perpendicular-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax , folder, "Pz e2", "Px e2");
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
+	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
 	fScat = MakeSinusodialH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
 	
 	fEn_e = std::vector<TH1F*> (mNumElec);
@@ -348,34 +348,31 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
-	TF1* fa1[hist_fdcs_bins+1];
-	Double_t ang_inc = 360/hist_fdcs_bins;
-	
-	if(old_fdcs_bins!=hist_fdcs_bins)
-	{
-		old_fdcs_bins=hist_fdcs_bins;
-		for(Int_t m=0;m<=hist_fdcs_bins;m++)
-		{
-			if(Float_t(m)*ang_inc<=90 || Float_t(m)*ang_inc>=270)
-				fa1[m] = new TF1("fa1","[0]*x",0,1.5);
-			else if(Float_t(m)*ang_inc>90 && Float_t(m)*ang_inc<270)
-				fa1[m] = new TF1("fa1","[0]*x",-1.5,0);
-			fa1[m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Float_t(m)*ang_inc));
-			fa1[m]->SetLineWidth(1);
-		}
-	}
+	TF1* fa1[mNumScat][hist_fdcs_bins+2];
+	Double_t ang_inc = 360/Double_t(hist_fdcs_bins);
+	TString line = "fa", line_name;
 
-	for(i=0;i<mNumScat;i++)
+	for(i=0;i<mNumScat;i++) // the pictures according to the scattering angles
 	{
 	  picname = "Picture_S"; picname += i;
 	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
 	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", (mNumEnE2-1)/3+1, 3);
-	  for(j=0; j<mNumEnE2; j++)
+		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 	  {
-		AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
-		for(k=0; k<=hist_fdcs_bins; k++)
-		  fPzx_copl[i]->Pic(j/3,j%3)->AddSpecialObject(fa1[k],"same");
-	  }
+			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
+			for(Long_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
+			{
+				line_name = line + i + m; 
+				if(Double_t(m)*ang_inc<=90 || Double_t(m)*ang_inc>=270)
+					fa1[i][m] = new TF1(line_name,"[0]*x",0,1.5);
+				else fa1[i][m] = new TF1(line_name,"[0]*x",-1.5,0);
+				fa1[i][m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Double_t(m)*ang_inc));
+				fa1[i][m]->SetLineWidth(1);
+				TF1* temp = new TF1();
+				*temp = *fa1[i][m];
+				fPzx_copl[i]->Pic(j/3,j%3)->AddSpecialObject(temp,"same");
+			}
+		}
 	}
 	
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
@@ -591,6 +588,14 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 						fPzr_estreu->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
 						fPxy_estreu->Fill(Pe[1]->X(), Pe[1]->Y(), scale_current);
 					}
+					// get events only in perpendicular-plane
+					Pe[1]->RotateZ(-90);
+					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+					{
+						fPzr_eperp->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
+					}
+					Pe[1]->RotateZ(90);
+					
 					
 					for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
 						for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies

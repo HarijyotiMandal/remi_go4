@@ -49,7 +49,7 @@ Bool_t ExportCuts ( )
     Bool_t reset=kTRUE;
     TObject *obj;
     TString AsciiFilename="";
-	TString basename = "Pzr_cut";
+		TString basename = "Pzr_cut";
     TString search = basename + "*";
 
     // read file with directory names
@@ -85,7 +85,7 @@ Bool_t ExportCuts ( )
 		reset=kTRUE;
 		while ( obj = TGo4Analysis::Instance()->NextMatchingObject ( search, folder, reset ) )
 		{
-			AsciiFilename = basename;;
+			AsciiFilename = basename;
 			reset = kFALSE;
 			if ( ( obj->InheritsFrom ( "TH1" ) == kTRUE ) && ( SingleExportCutAscii ( ( TH1* ) obj, AsciiFilename, binary_end, dir ) == kTRUE ) )
 			{

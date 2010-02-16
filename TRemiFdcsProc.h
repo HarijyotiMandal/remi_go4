@@ -53,6 +53,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2F*		fPxy_estreu; ///< Transverse second electron momentum in scattering plane
 		TH1F*		fPhi_k; ///< Azimuthal angle of momentum transfer
 		TH2F*		fPzr_estreu; ///< Second electron momentum in scattering plane
+		TH2F*		fPzr_eperp; ///< Second electron momentum in perpendicular plane
 		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
