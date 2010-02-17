@@ -48,7 +48,7 @@ void TRemiDelaylineParameter::Init()
     yo[i]=0;
   }
   phi=0;
-  size_pixel=9850;
+  size_raw=9850;
   size_mm=80;
 }
 
@@ -74,7 +74,7 @@ Int_t TRemiDelaylineParameter::PrintParameter(Text_t * n, Int_t)
     cout << " yo["<<i<<"]="<<yo[i]<<endl;
   }
   cout << " size_mm="<<size_mm<<endl;
-  cout << " size_pixel="<<size_pixel<<endl;
+  cout << " size_pixel="<<size_raw<<endl;
   return 0;
 }
 
@@ -97,7 +97,7 @@ Bool_t TRemiDelaylineParameter::UpdateFrom(TGo4Parameter *pp)
         yo[i]=from->yo[i];
       }
       size_mm=from->size_mm;
-      size_pixel=from->size_pixel;
+      size_raw=from->size_raw;
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

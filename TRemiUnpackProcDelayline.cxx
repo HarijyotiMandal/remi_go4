@@ -206,7 +206,7 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 	Int_t tsum_x[mNumHits], tsum_y[mNumHits];
 	TRandom3 random(0);
 
-	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_pixel;
+	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	// Perform reconstruction on Raw-Data
 	if (mUseReconstruct)
