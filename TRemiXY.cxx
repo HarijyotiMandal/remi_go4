@@ -23,7 +23,15 @@ TRemiXY::TRemiXY (Bool_t flag)
 TRemiXY::TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag) 
 	: TRemiPoint<Double_t, 2> (flag, xvalue, yvalue)
 {
-} 
+}
+
+/**
+ * \brief Destructor
+ */
+TRemiXY::~TRemiXY()
+{
+}
+
 
 /**
  * \brief Assigment operator for downwards compability
@@ -108,3 +116,5 @@ Double_t TRemiXY::R () const
 { 
 	return Length(); 
 } 
+
+ClassImp(TRemiXY);

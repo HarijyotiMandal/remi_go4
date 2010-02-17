@@ -10,7 +10,7 @@
 TRemiIncludeFunctions::TRemiIncludeFunctions()
 {
 	fHistoStore = std::vector<TH1*> ();
-// 	fConfigFile = new ConfigFile("Unpack.conf");
+	fConfigFile = 0;
 }
 
 /**
@@ -24,17 +24,16 @@ TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
 
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
-	{
-		cout << "deleting TRemiIncludeFunctions Member" << endl;
-	}
+{
+	cout << "deleting TRemiIncludeFunctions Member" << endl;
+}
 
 /**
  * \brief Function to make Window conditions
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
-	TString fullname = MakeName(name, folder);
-	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (wincond) 
 		wincond->ResetCounts();
 	else
@@ -60,8 +59,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
  */
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (polycond) 
 		polycond->ResetCounts();
 	else
@@ -112,8 +110,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (condarray) 
 		condarray->ResetCounts();
 	else
@@ -165,8 +162,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
  */
 TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(fullname);
+	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(name);
 	if (!picture)
 	{
 		picture = new TGo4Picture (name, title, numY, numX);
@@ -264,9 +260,21 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
 	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (!histo) 
 	{
-		Int_t nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-		Double_t xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-		Double_t xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		Int_t nbinsx;
+		Double_t xlow, xup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+		}
 		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	}
 	histo->Fill(value);
@@ -333,9 +341,21 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
 	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (!histo) 
 	{
-		Int_t nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-		Double_t xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-		Double_t xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		Int_t nbinsx;
+		Double_t xlow, xup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+		}
 		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
@@ -410,12 +430,27 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
 	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (!histo) 
 	{
-		Int_t nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-		Double_t xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-		Double_t xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-		Int_t nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
-		Double_t ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
-		Double_t yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		Int_t nbinsx, nbinsy;
+		Double_t xlow, xup, ylow, yup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
+			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
+			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+			nbinsy = DEFAULT_NBINS;
+			ylow = DEFAULT_LOWER;
+			yup = DEFAULT_UPPER;
+		}
 		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	}
 	histo->Fill(xvalue, yvalue);
@@ -492,12 +527,27 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (!histo) 
 	{
-		Int_t nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-		Double_t xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-		Double_t xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-		Int_t nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
-		Double_t ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
-		Double_t yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		Int_t nbinsx, nbinsy;
+		Double_t xlow, xup, ylow, yup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
+			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
+			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+			nbinsy = DEFAULT_NBINS;
+			ylow = DEFAULT_LOWER;
+			yup = DEFAULT_UPPER;
+		}
 		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}

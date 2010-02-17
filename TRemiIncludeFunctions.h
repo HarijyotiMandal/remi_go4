@@ -78,7 +78,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with equidistant bins
-		 * \param HistoType has to be extended class of TH1
+		 * \tparam HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -100,8 +100,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -114,7 +113,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make general one-dimensional histograms with variable bin sizes
-		 * \param HistoType has to be extended class of TH1
+		 * \tparam HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -129,8 +128,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -143,7 +141,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make one-dimensional histograms with sinusodial binning
-		 * \param HistoType has to be extended class of TH1
+		 * \tparam HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins to create 
@@ -161,8 +159,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Float_t borders[nbinsx+1];
@@ -180,7 +177,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make general two-dimensional histograms with equidistant bins
-		 * \param HistoType has to be extended class of TH2
+		 * \tparam HistoType has to be extended class of TH2
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins along \c x axis
@@ -202,8 +199,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			if (title.Length() != 0) 
@@ -216,7 +212,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make two-dimensional histograms with spherical binning
-		 * \param HistoType has to be extended class of TH2
+		 * \tparam HistoType has to be extended class of TH2
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins along \c x axis
@@ -238,8 +234,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Double_t borders[nbinsx+1];
@@ -261,7 +256,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make two-dimensional smoothed histograms with spherical binning
-		 * \param HistoType has to be extended class of TH2
+		 * \tparam HistoType has to be extended class of TH2
 		 * \param name Internal name of the histogram in the object browser
 		 * \param title Long title for the histogram
 		 * \param nbinsx No. of bins along \c x axis
@@ -284,8 +279,7 @@ class TRemiIncludeFunctions
 		template <class HistoType>
 				HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
-			TString fullname = MakeName(name, folder);
-			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(fullname));
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
 			Int_t nbinsxs = nbinsx * (2*nsmooth+1);
@@ -312,7 +306,7 @@ class TRemiIncludeFunctions
 		
 		/**
 		 * \brief Function to make parameter
-		 * \param ParameterType has to be extended class of TGo4Parameter
+		 * \tparam ParameterType has to be extended class of TGo4Parameter
 		 * \param name Internal name of the parameter object in the object browser
 		 * \param folder (optional) Internal path in the object browser were to add this histogram
 		 * \return Pointer to the desired object. If a parameter object satisfying \p ParameterType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new parameter object is created.
@@ -327,8 +321,7 @@ class TRemiIncludeFunctions
 		template <class ParameterType> 
 				ParameterType* MakeParam(TString name, TString folder = "")
 		{
-			TString fullname= MakeName(name, folder);
-			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(fullname));
+			ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(name));
 			if (!parameter)
 			{
 				parameter = new ParameterType(name);
@@ -365,6 +358,8 @@ class TRemiIncludeFunctions
 		 * \param ytitle (optional) Title for the Y axis
 		 * \return Pointer to the desired object. 
 		 * 
+		 * NOTE: This function cannot be called directly in any Event processing class. Use FillTo1DHist() or FillToWeighted1DHist() instead.
+		 * 
 		 * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
 		 * 
 		 * This had to be implemented inline, because it is a template function.
@@ -398,6 +393,8 @@ class TRemiIncludeFunctions
 		 * \param ytitle (optional) Title for the Y axis
 		 * \param ztitle (optional) Title for the Z axis
 		 * \return Pointer to the desired object. 
+		 * 
+		 * NOTE: This function cannot be called directly in any Event processing class. Use FillTo2DHist() or FillToWeighted2DHist() instead.
 		 * 
 		 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
 		 * 

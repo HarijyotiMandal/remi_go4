@@ -30,6 +30,14 @@ TRemiPxyz::TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t 
 } 
 
 /**
+ * \brief Destructor
+ */
+TRemiPxyz::~TRemiPxyz()
+{
+}
+
+
+/**
  * \brief Assigment operator for upcast compability
  */
 TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Double_t, 3> &point2)
@@ -121,7 +129,7 @@ void TRemiPxyz::SetXYZ (Double_t xvalue, Double_t yvalue, Double_t zvalue)
 }
 
 /**
- * \brief Sets the std::vector values from cylindric coordinate input
+ * \brief Sets the vector values from cylindric coordinate input
  * \param rhovalue radial component in xy plane
  * \param phivalue azimuthal angle in degrees!
  * \param zvalue Z component
@@ -132,6 +140,22 @@ void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalu
 	mData[0] = TMath::Cos(phivalue) * rhovalue;
 	mData[1] = TMath::Sin(phivalue) * rhovalue;
 	mData[2] = zvalue;
+	Calculate();
+}
+
+/**
+ * \brief Sets the vector values from spherical coordinate input
+ * \param phivalue Azimuthal angle of the vector
+ * \param thetavalue Polar angle of the vector
+ * \param rvalue Radius (Length) of the vector
+ */
+void TRemiPxyz::SetPhiThetaR (Double_t phivalue, Double_t thetavalue, Double_t rvalue)
+{
+	phivalue *= TMath::DegToRad();
+	thetavalue *= TMath::DegToRad();
+	mData[0] = TMath::Sin(thetavalue) * TMath::Cos(phivalue) * rvalue;
+	mData[1] = TMath::Sin(thetavalue) * TMath::Sin(phivalue) * rvalue;
+	mData[2] = TMath::Cos(thetavalue) * rvalue;
 	Calculate();
 }
 
@@ -171,6 +195,28 @@ void TRemiPxyz::RotateZ(Double_t angle)
 	Double_t tempx = mData[0];
 	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
 	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
+	Calculate();
+}
+
+/**
+ * \brief Rotates around arbitrary axis
+ * \param axis 3-dimensional TRemiPoint vector that points in the direction of the rotation axis. This can be a TRemiPxyz momentum object
+ * \param angle in degrees!
+ */
+void TRemiPxyz::Rotate(TRemiPoint<Double_t, 3> axis, Double_t angle)
+{
+	angle *= TMath::DegToRad();
+	axis.Normalize();
+	Double_t tempx = mData[0];
+	Double_t tempy = mData[1];
+	Double_t tempz = mData[2];
+	
+	Double_t cosa = TMath::Cos(angle);
+	Double_t sina = TMath::Sin(angle);
+	
+	mData[0] = tempx * ( cosa + axis[0]*axis[0]*(1.-cosa) ) + tempy * ( axis[0]*axis[1]*(1.-cosa) - axis[2]*sina ) + tempz * ( axis[0]*axis[2]*(1.-cosa) + axis[1]*sina);
+	mData[1] = tempx * ( axis[1]*axis[0]*(1.-cosa) + axis[2]*sina ) + tempy * ( cosa + axis[1]*axis[1]*(1.-cosa) ) + tempz * ( axis[1]*axis[2]*(1.-cosa) - axis[0]*sina);
+	mData[2] = tempx * ( axis[2]*axis[0]*(1.-cosa) - axis[1]*sina ) + tempy * ( axis[2]*axis[1]*(1.-cosa) + axis[0]*sina ) + tempz * ( cosa + axis[2]*axis[2]*(1.-cosa) );
 	Calculate();
 }
 
@@ -286,5 +332,6 @@ void TRemiPxyz::Calculate()
 // 	mEnergy = Length2() * 13.606; 
 }
 
+ClassImp(TRemiPxyz);
 
 
