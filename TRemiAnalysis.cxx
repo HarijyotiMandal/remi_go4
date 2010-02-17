@@ -39,7 +39,7 @@
 
 //***********************************************************
 TRemiAnalysis::TRemiAnalysis()
-: fUserFile(0),fMbsEvent(0),fRawEvent(0),fAnlEvent(0),fFdcsEvent(0)
+: fUserFile(0),fMbsEvent(0),fUnpackEvent(0),fAnlEvent(0),fFdcsEvent(0)
 {
   cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
@@ -48,7 +48,7 @@ TRemiAnalysis::TRemiAnalysis()
 TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1, Text_t * out2, Text_t * out3, Bool_t enable1, Bool_t enable2, Bool_t enable3)
   : fUserFile(0),
     fMbsEvent(0),
-    fRawEvent(0),
+    fUnpackEvent(0),
     fAnlEvent(0),
     fFdcsEvent(0),
     fSize(0),
@@ -170,7 +170,7 @@ Int_t TRemiAnalysis::UserPreLoop()
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
-	fRawEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
+	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
 	fAnlEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
 	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
 	fEvents=0;
@@ -280,7 +280,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 //////////////////////////////////////////////////////////////////////
 
    fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
-   fRawEvent = 0;
+   fUnpackEvent = 0;
    fAnlEvent = 0;
    fFdcsEvent = 0;
    fEvents=0;
