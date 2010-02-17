@@ -53,8 +53,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Int_t mTdcChanW1; ///< Tdc channel of delay-line signal w1
 		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
 		
-		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
-		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
