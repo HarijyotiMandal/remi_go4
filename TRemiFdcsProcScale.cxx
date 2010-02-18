@@ -198,7 +198,7 @@ void TRemiFdcsProcScale::FillScaleHistograms(TRemiPxyz* Pe2)
 		}
 		for (i=0; i<mNumRadCuts; i++)
 		{
-			if ( (fConarRadCut->At(i))->Test(Pe2->Energy()) )
+			if ( (fConarRadCut->At(i))->Test( sqrt(Pe2->Rho()*Pe2->Rho() + Pe2->Z()*Pe2->Z()) ) )
 				fPzr_cut_rad[this_comb][i]->Fill(Pe2->Theta());
 		}
 	}

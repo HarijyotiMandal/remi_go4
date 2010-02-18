@@ -348,10 +348,23 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
-	TF1* fa1[mNumScat][hist_fdcs_bins+2];
+	TF1* fa1[hist_fdcs_bins+2];
 	Double_t ang_inc = 360/Double_t(hist_fdcs_bins);
 	TString line = "fa", line_name;
-
+	
+	for(Long_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
+	{
+		line_name = line + m;
+		if(Double_t(m)*ang_inc<=90 || Double_t(m)*ang_inc>=270)
+			fa1[m] = new TF1(line_name,"[0]*x",0,1.5);
+		else fa1[m] = new TF1(line_name,"[0]*x",-1.5,0);
+		fa1[m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Double_t(m)*ang_inc));
+		fa1[m]->SetLineWidth(1);
+	}
+	
+	// coplanar e2 momentum pictures for each scattering angle
+	// with radial lines corresponding to the actual binning in
+	// 1D fdcs plots
 	for(i=0;i<mNumScat;i++) // the pictures according to the scattering angles
 	{
 	  picname = "Picture_S"; picname += i;
@@ -360,21 +373,17 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 	  {
 			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
-			for(Long_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
+			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 			{
-				line_name = line + i + m; 
-				if(Double_t(m)*ang_inc<=90 || Double_t(m)*ang_inc>=270)
-					fa1[i][m] = new TF1(line_name,"[0]*x",0,1.5);
-				else fa1[i][m] = new TF1(line_name,"[0]*x",-1.5,0);
-				fa1[i][m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Double_t(m)*ang_inc));
-				fa1[i][m]->SetLineWidth(1);
 				TF1* temp = new TF1();
-				*temp = *fa1[i][m];
+				*temp = *fa1[m];
 				fPzx_copl[i]->Pic(j/3,j%3)->AddSpecialObject(temp,"same");
 			}
 		}
 	}
 	
+	// momentum space overlay with energy e2 conditions
+	// displayed as arcs
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
 	AddHistToPicture(fPzr_overl,fPzrTotPic,0,0);
 	for(i=0;i<mNumEnE2;i++)
