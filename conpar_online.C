@@ -35,14 +35,23 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Tsum_u",9788.14,12245.8);
 	SetWindowCondition("c_Tsum_v",10042.4,12076.3);
 	SetWindowCondition("c_Tsum_w",10211.9,13093.2);
-	SetWindowCondition("c_Tof_r1",27012.7,29046.6);
+	SetWindowCondition("c_Tof_i1",0,200);
 
-	x[0] = -20;	y[0] = -20;
-	x[1] = -20;	y[1] = 20;
-	x[2] = 20;	y[2] = 20;
-	x[3] = 20;	y[3] = -20;
-	x[4] = -20;	y[4] = -20;
-	SetPolyCondition("Poly_r1",5,x,y);
+	x[0] = -50;	y[0] = -50;
+	x[1] = -50;	y[1] = 50;
+	x[2] = 50;	y[2] = 50;
+	x[3] = 50;	y[3] = -50;
+	x[4] = -50;	y[4] = -50;
+	SetPolyCondition("Poly_i1",5,x,y);
+
+	SetWindowCondition("c_Tof_i2",0,200);
+
+	x[0] = -50;	y[0] = -50;
+	x[1] = -50;	y[1] = 50;
+	x[2] = 50;	y[2] = 50;
+	x[3] = 50;	y[3] = -50;
+	x[4] = -50;	y[4] = -50;
+	SetPolyCondition("Poly_i2",5,x,y);
 
 	SetWindowCondition("c_Tsum_x",0,20000);
 	SetWindowCondition("c_Tsum_y",0,20000);
@@ -78,8 +87,8 @@ Bool_t conpar_online()
 		Par2->yo[1] = 0.000000;
 		Par2->yo[2] = 0.000000;
 		Par2->phi = 51.000000;
-		Par2->SIZE_PIXEL = 9850.000000;
-		Par2->SIZE_MM = 80.000000;
+		Par2->size_raw = 9850.000000;
+		Par2->size_mm = 80.000000;
 	}
 	TRemiReconstructParameter* Par3 = GetParameter<TRemiReconstructParameter> ("Par e reconstruct","TRemiReconstructParameter");
 	if (Par3)
@@ -92,7 +101,7 @@ Bool_t conpar_online()
 		Par3->TsumCenter2 = 0.000000;
 		Par3->TsumCenter3 = 0.000000;
 	}
-	TRemiDelaylineParameter* Par4 = GetParameter<TRemiDelaylineParameter> ("Par r hexanode","TRemiDelaylineParameter");
+	TRemiDelaylineParameter* Par4 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
 	if (Par4)
 	{
 		Par4->scaleX = 1.000000;
@@ -104,18 +113,7 @@ Bool_t conpar_online()
 		Par4->yo[1] = 0.000000;
 		Par4->yo[2] = 0.000000;
 		Par4->phi = 0.000000;
-		Par4->SIZE_PIXEL = 9850.000000;
-		Par4->SIZE_MM = 80.000000;
-	}
-	TRemiReconstructParameter* Par5 = GetParameter<TRemiReconstructParameter> ("Par r reconstruct","TRemiReconstructParameter");
-	if (Par5)
-	{
-		Par5->useTsumCheckHits = 0;
-		Par5->TsumCheckLastHit = 1;
-		Par5->useRecoDelayline = 0;
-		Par5->useRecoMCP = 0;
-		Par5->TsumCenter1 = 0.000000;
-		Par5->TsumCenter2 = 0.000000;
-		Par5->TsumCenter3 = 0.000000;
+		Par4->size_raw = 5500.000000;
+		Par4->size_mm = 80.000000;
 	}
 }

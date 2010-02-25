@@ -95,10 +95,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mPkick = new TRemiPxyz (kTRUE);
 	mRadiusE = std::vector<Double_t> (mNumElec);
 	
-	// Initialise Object for oriented molecules
-	if (mUseAligned)
-		fAligned = new TRemiFinishProcAlign (FinishConfig);
-
 	
 	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 }
