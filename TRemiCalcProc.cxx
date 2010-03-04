@@ -17,7 +17,7 @@
  * \brief Principal constructor, used by TRemiCalcFact
  */
 TRemiCalcProc::TRemiCalcProc(const char* name)
-  :TGo4EventProcessor(name)
+:TGo4EventProcessor(name), TRemiIncludeFunctions("Calc.conf")
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;
@@ -333,24 +333,27 @@ void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
 		//----------------------------//
 		// Write data to output event //
 		//----------------------------//
-			for(i=0;i<mNumElec;i++)
+			if ((mMomElec[0]->Length()>3) && (mMomElec[0]->Rho()>.1))  
 			{
-				poutevt->fiFlage[i] = mMomElec[i]->Enabled();
-				poutevt->fiPxe[i] = mMomElec[i]->X();
-				poutevt->fiPye[i] = mMomElec[i]->Y();
-				poutevt->fiPze[i] = mMomElec[i]->Z();
-				poutevt->fiRe[i] = mPosElec[i]->R();
+				for(i=0;i<mNumElec;i++)
+				{
+					poutevt->fiFlage[i] = mMomElec[i]->Enabled();
+					poutevt->fiPxe[i] = mMomElec[i]->X();
+					poutevt->fiPye[i] = mMomElec[i]->Y();
+					poutevt->fiPze[i] = mMomElec[i]->Z();
+					poutevt->fiRe[i] = mPosElec[i]->R();
+				}
+				for(i=0; i<mNumIon; i++)
+				{
+					poutevt->fiFlagr[i] = mMomIon[i]->Enabled();;
+					poutevt->fiPxr[i] = mMomIon[i]->X();
+					poutevt->fiPyr[i] = mMomIon[i]->Y();
+					poutevt->fiPzr[i] = mMomIon[i]->Z();
+				}
+				if (mMomElec[0]->Rho()>.1)  
+					poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 			}
-			for(i=0; i<mNumIon; i++)
-			{
-				poutevt->fiFlagr[i] = mMomIon[i]->Enabled();;
-				poutevt->fiPxr[i] = mMomIon[i]->X();
-				poutevt->fiPyr[i] = mMomIon[i]->Y();
-				poutevt->fiPzr[i] = mMomIon[i]->Z();
-			}
-			if (fcon_esum->Test(energy_sum) && fcon_psum->Test(mMomSum->Z()))  
-				poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
-			else  
+			else
 				poutevt->SetValid(kFALSE);
 		
 		} // coincidences

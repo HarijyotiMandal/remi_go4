@@ -23,7 +23,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-   TGo4EventProcessor(name)
+TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 {
 	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
@@ -301,10 +301,10 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//                  Handle Coincidences and other stuff              //
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	// Here flag for good electron (time + pos + detected ion) is set !!
+	// Here flag for good electron (time + pos ) is set !!
     for(i=0; i<mNumElec; i++)
 	{
- 		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled())
+ 		if(mCondTof_e[i] && mCondPos_e[i])
  		{
 			mFlagGood_e[i] = kTRUE;
 
@@ -345,8 +345,8 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 	// Here set condition for event to be transferred to next step
-	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
-	if (mFlagGood_e[0] && mCondTof_r[0])
+	// Current setting is: First electron must be "good" (see above)
+	if (mFlagGood_e[0])
 	{
 
 		for(i=0; i<mNumElec; i++)

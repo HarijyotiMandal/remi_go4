@@ -112,6 +112,56 @@ class TRemiIncludeFunctions
 		}
 		
 		/**
+		* \brief Function to make general one-dimensional histograms with equidistant bins using input from a config file
+		* \tparam HistoType has to be extended class of TH1
+		* \param name Internal name of the histogram in the object browser
+		* \param title Long title for the histogram
+		* \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
+		* \param field_xlow name of ConfigFile field that contains Lower boundary of first bin (included)
+		* \param field_xup name of ConfigFile field that contains Upper boundary of last bin (excluded)
+		* \param folder (optional) Internal path in the object browser were to add this histogram
+		* \param xtitle (optional) Title for the X axis
+		* \param ytitle (optional) Title for the Y axis
+		* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+		* 
+		* This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+		* 
+		* Example how to create a pointer to a histogram of class \c TH1I using this function:
+		* \code
+		* myHistogram = MakeH1<TH1I> ("myname", "mytitle", 10, 0, 10, "myfolder", "xaxis");
+		* \endcode
+		* This had to be implemented inline, because it is a template function.
+		*/
+		template <class HistoType>
+		HistoType* MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "")
+		{
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
+			if (histo) 
+				return histo;
+			Int_t nbinsx;
+			Double_t xlow, xup;
+			if (fConfigFile)
+			{
+				nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+				xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+				xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+			}
+			else
+			{
+				cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+				nbinsx = DEFAULT_NBINS;
+				xlow = DEFAULT_LOWER;
+				xup = DEFAULT_UPPER;
+			}
+			if (title.Length() != 0) 
+				histo = new HistoType(name, title, nbinsx, xlow, xup);
+			else 
+				histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup);
+			AddHistogram (histo, folder, xtitle, ytitle);
+			return histo;
+		}
+		
+		/**
 		 * \brief Function to make general one-dimensional histograms with variable bin sizes
 		 * \tparam HistoType has to be extended class of TH1
 		 * \param name Internal name of the histogram in the object browser
@@ -176,32 +226,88 @@ class TRemiIncludeFunctions
 		}
 		
 		/**
-		 * \brief Function to make general two-dimensional histograms with equidistant bins
-		 * \tparam HistoType has to be extended class of TH2
-		 * \param name Internal name of the histogram in the object browser
-		 * \param title Long title for the histogram
-		 * \param nbinsx No. of bins along \c x axis
-		 * \param xlow Lower boundary of first \c x bin (included)
-		 * \param xup Upper boundary of last \c x bin (excluded)
-		 * \param nbinsy No. of bins along \c y axis
-		 * \param ylow Lower boundary of first \c y bin (included)
-		 * \param yup Upper boundary of last \c y bin (excluded)
-		 * \param folder (optional) Internal path in the object browser were to add this histogram
-		 * \param xtitle (optional) Title for the X axis
-		 * \param ytitle (optional) Title for the Y axis
-		 * \param ztitle (optional) Title for the Z axis
-		 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
-		 * 
-		 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
-		 * 
-		 * This had to be implemented inline, because it is a template function.
-		 */
+		* \brief Function to make general two-dimensional histograms with equidistant bins
+		* \tparam HistoType has to be extended class of TH2
+		* \param name Internal name of the histogram in the object browser
+		* \param title Long title for the histogram
+		* \param nbinsx No. of bins along \c x axis
+		* \param xlow Lower boundary of first \c x bin (included)
+		* \param xup Upper boundary of last \c x bin (excluded)
+		* \param nbinsy No. of bins along \c y axis
+		* \param ylow Lower boundary of first \c y bin (included)
+		* \param yup Upper boundary of last \c y bin (excluded)
+		* \param folder (optional) Internal path in the object browser were to add this histogram
+		* \param xtitle (optional) Title for the X axis
+		* \param ytitle (optional) Title for the Y axis
+		* \param ztitle (optional) Title for the Z axis
+		* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+		* 
+		* This function only creates histograms with equidistant bins both in \c x and \c y direction.
+		* 
+		* This had to be implemented inline, because it is a template function.
+		*/
 		template <class HistoType>
-				HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+		HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
 		{
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
+			if (title.Length() != 0) 
+				histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
+			else 
+				histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup);
+			AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+			return histo;
+		}
+		
+		/**
+		* \brief Function to make general two-dimensional histograms with equidistant bins using input from input file
+		* \tparam HistoType has to be extended class of TH2
+		* \param name Internal name of the histogram in the object browser
+		* \param title Long title for the histogram
+		* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+		* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+		* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+		* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+		* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+		* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+		* \param folder (optional) Internal path in the object browser were to add this histogram
+		* \param xtitle (optional) Title for the X axis
+		* \param ytitle (optional) Title for the Y axis
+		* \param ztitle (optional) Title for the Z axis
+		* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+		* 
+		* This function only creates histograms with equidistant bins both in \c x and \c y direction.
+		* 
+		* This had to be implemented inline, because it is a template function.
+		*/
+		template <class HistoType>
+		HistoType* MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "")
+		{
+			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
+			if (histo) 
+				return histo;
+			Int_t nbinsx, nbinsy;
+			Double_t xlow, xup, ylow, yup;
+			if (fConfigFile)
+			{
+				nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+				xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+				xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+				nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
+				ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
+				yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+			}
+			else
+			{
+				cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+				nbinsx = DEFAULT_NBINS;
+				xlow = DEFAULT_LOWER;
+				xup = DEFAULT_UPPER;
+				nbinsy = DEFAULT_NBINS;
+				ylow = DEFAULT_LOWER;
+				yup = DEFAULT_UPPER;
+			}
 			if (title.Length() != 0) 
 				histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
 			else 

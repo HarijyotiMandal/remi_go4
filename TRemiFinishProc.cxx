@@ -19,25 +19,12 @@
 
 #include "Riostream.h"
 
-#include "TH1.h"
-#include "TH2.h"
-
-#include "TGo4WinCond.h"
-#include "TGo4CondArray.h"
-#include "TGo4PolyCond.h"
-
-#include "TRemiFinishEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiPxyz.h"
-#include "TRemiFinishParameter.h"
-#include "TRemiFinishProcAlign.h"
-
 //***********************************************************
 /**
  * \brief Principal constructor, is used in TRemiFinishFact
  */
 TRemiFinishProc::TRemiFinishProc(const char* name)
-  :TGo4EventProcessor(name)
+:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
 {
 	Long_t i;
 	TString hname, htitle, folder, basefolder = "Fin";
@@ -61,7 +48,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Creation of parameters //
 	//------------------------//
 	
-	fParafdcs = MakeParam<TRemiFinishParameter> ("Par finish", "Finish Parameter");
+	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish Parameter");
 	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
 	
 	//------------------------//
@@ -70,6 +57,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	// create any histograms here. Please not that you have to define them in the .h file!
 	
+	
 	cout << "**** TRemiFinishProc: Created Histograms" << endl;
 	
 	// ---------------------- //
@@ -77,6 +65,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// ---------------------- //
 	
 	// Create any conditions here. Please not that you have to define them in the .h file!
+	
+	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 	
 	//-------------------------//
 	// Create momentum objects //
@@ -88,15 +78,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Pe = std::vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new TRemiPxyz (kTRUE);
-	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
-	Pq = new TRemiPxyz (kTRUE);
-	mNormal = new TRemiPxyz (kTRUE);
-	mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
-	mPkick = new TRemiPxyz (kTRUE);
-	mRadiusE = std::vector<Double_t> (mNumElec);
+	Po = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
 	
-	
-	cout << "**** TRemiFinishProc: Created Conditions" << endl;
+	cout << "**** TRemiFinishProc: Created momentum objects" << endl;
 }
 //***********************************************************
 TRemiFinishProc::TRemiFinishProc() 
@@ -132,22 +116,29 @@ void TRemiFinishProc::FinishProcessor (TRemiFinishEvent* poutevt)
 		{
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
-			mRadiusE[i] = fInput->fiRe[i];
 		}
 		
 		// ions
 		for(i=0; i<mNumIon; i++)
 		{
-		Pr[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
-		Pr[i]->SetEnabled(fInput->fiFlagr[0]);
+			Pr[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
+			Pr[i]->SetEnabled(fInput->fiFlagr[0]);
 		}
+		
+		if ( (Pe[0]->Enabled()) && (Pe[0]->Rho()>.1))
+		{
 		
 		// Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 
 
+
+		}
+
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		
 	} //  if (fInput->IsValid())
+	else 
+		poutevt->SetValid(kFALSE);
 
 } // Fin Processor
 
