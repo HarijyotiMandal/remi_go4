@@ -136,6 +136,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
 	fTest = std::vector< std::vector<TH1F*> > (mNumScat);
+	fqPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
 	f3dplotS = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
 	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -157,6 +158,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
 		fTest[i] = std::vector<TH1F*> (mNumEnE2);
+		fqPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
 		f3dplotS[i] = std::vector<TH2Fsmooth*> (mNumEnE2);
 		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
@@ -189,6 +191,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Norm_"; hname += i; hname += j;
 			htitle = "Normal plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fNorm[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
+			
+			hname = "Qperp_"; hname += i; hname += j;
+			htitle = "Perp to q plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
+			fqPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 			
 			hname = "Test_"; hname += i; hname += j;
 			htitle = "120/240 degree test plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -638,6 +644,12 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
 								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
 									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
+								
+						  // plane perpendicular to momentum transfer
+								Pe[1]->RotateY(-1 * Pq->Theta());
+								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
+									fqPerp[k][l]->Fill(Pe[1]->Phi(), scale_current);
+								Pe[1]->RotateY( Pq->Theta() );
 								
 							// Test Plane 120 degree
 								Pe[1]->RotateZ(-120);
