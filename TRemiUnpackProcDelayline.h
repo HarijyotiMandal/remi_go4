@@ -45,8 +45,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		Int_t mTdcChanY1; ///< Tdc channel of delay-line signal y1
 		Int_t mTdcChanY2; ///< Tdc channel of delay-line signal y2
 		
-		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
-		
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		std::vector<Bool_t>	mFlag_Tsum_x;	///< Flag if x wire time sum is fulfilled
