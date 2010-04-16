@@ -131,7 +131,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	hytitle = "Pz_" + ion_short + " [a.u.]";
 	fPz_Pzsum    = MakeH2<TH2I> (hname, htitle, hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "Sum(Pz) [a.u.]", hytitle);
 	
-	fPz_sum    = MakeH1<TH1I> ("Pzsum", "Longitudinal momentum sum", hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, folder, "Sum(Pz) [a.u.]");
+	fPz_sum    = MakeH1<TH1I> ("Pzsum", "Longitudinal momentum sum", hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, folder, "Sum(Pz) - P_Proj [a.u.]");
 	
 	hname = "Px" + ion_short + "_Pxsum";
 	htitle = "X-direction: momentum " + ion_long + " vs. momentum sum";

@@ -203,8 +203,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			fqPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 			
 			hname = "Test_"; hname += i; hname += j;
-			htitle = "120/240 degree test plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
-			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
+			htitle = "Phi angle between electrons in Normal plane"; htitle = htitle + i + ", En2 " + j;
+			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2, e1");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -358,6 +358,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	//     Create pictures      //
 	//--------------------------//
 	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
+	fPic_copl_S = std::vector<TGo4Picture*> (mNumScat);
+	fPic_perp_S = std::vector<TGo4Picture*> (mNumScat);
+	fPic_norm_S = std::vector<TGo4Picture*> (mNumScat);
+	fPic_copl_E = std::vector<TGo4Picture*> (mNumEnE2);
+	fPic_perp_E = std::vector<TGo4Picture*> (mNumEnE2);
+	fPic_norm_E = std::vector<TGo4Picture*> (mNumEnE2);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
 	TF1* fa1[hist_fdcs_bins+2];
@@ -377,14 +383,31 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// coplanar e2 momentum pictures for each scattering angle
 	// with radial lines corresponding to the actual binning in
 	// 1D fdcs plots
+	// also comparrative pictures for fdcs per scattering angle and energy
 	for(i=0;i<mNumScat;i++) // the pictures according to the scattering angles
 	{
-	  picname = "Picture_S"; picname += i;
+	  picname = "Pzx_S"; picname += i;
 	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
-	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs", (mNumEnE2-1)/3+1, 3);
+	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs/2D_copl", (mNumEnE2-1)/3+1, 3);
+		
+		picname = "Pcopl_S"; picname += i;
+		pictitle = "Coplanar FDCS for scattering angle S"; pictitle +=i;
+		fPic_copl_S[i] = MakePicture(picname, pictitle, "Fdcs/Copl", (mNumEnE2-1)/3+1, 3);
+		
+		picname = "Pperp_S"; picname += i;
+		pictitle = "Perpendicular FDCS for scattering angle S"; pictitle +=i;
+		fPic_perp_S[i] = MakePicture(picname, pictitle, "Fdcs/Perp", (mNumEnE2-1)/3+1, 3);
+		
+		picname = "Pnorm_S"; picname += i;
+		pictitle = "Normal FDCS for scattering angle S"; pictitle +=i;
+		fPic_norm_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm", (mNumEnE2-1)/3+1, 3);
+		
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 	  {
 			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
+			AddHistToPicture(fFdcs[i][j], fPic_copl_S[i], j/3, j%3);
+			AddHistToPicture(fPerp[i][j], fPic_perp_S[i], j/3, j%3);
+			AddHistToPicture(fNorm[i][j], fPic_norm_S[i], j/3, j%3);
 			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 			{
 				TF1* temp = new TF1();
@@ -394,11 +417,34 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		}
 	}
 	
+	for(i=0;i<mNumEnE2;i++)
+	{
+		picname = "Pcopl_E"; picname += i;
+		pictitle = "Coplanar FDCS for ejection energy E"; pictitle +=i;
+		fPic_copl_E[i] = MakePicture(picname, pictitle, "Fdcs/Copl", (mNumScat-1)/3+1, 3);
+		
+		picname = "Pperp_E"; picname += i;
+		pictitle = "Perpendicular FDCS for ejection energy E"; pictitle +=i;
+		fPic_perp_E[i] = MakePicture(picname, pictitle, "Fdcs/Perp", (mNumScat-1)/3+1, 3);
+		
+		picname = "Pnorm_E"; picname += i;
+		pictitle = "Normal FDCS for ejection energy E"; pictitle +=i;
+		fPic_norm_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm", (mNumScat-1)/3+1, 3);
+		
+		for(j=0;j<mNumScat;j++)
+		{
+			AddHistToPicture(fFdcs[j][i], fPic_copl_E[i], j/3, j%3);
+			AddHistToPicture(fPerp[j][i], fPic_perp_E[i], j/3, j%3);
+			AddHistToPicture(fNorm[j][i], fPic_norm_E[i], j/3, j%3);
+		}
+	}
+			
+	
 	// momentum space overlay with energy e2 conditions
 	// displayed as arcs
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
 	AddHistToPicture(fPzr_overl,fPzrTotPic,0,0);
-	for(i=0;i<mNumEnE2;i++)
+	for(i=mNumEnE2-1;i>=0;i--)
 	{
 		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,180);
 		arc[i]->SetFillStyle(3002);
@@ -649,7 +695,13 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
 								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
+								{
 									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
+									if (Pe[1]->Phi() > 180)
+										fTest[k][l]->Fill(Pe[1]->Phi()-180, scale_current);
+									else 
+										fTest[k][l]->Fill(Pe[1]->Phi()+180, scale_current);
+								}
 								
 						  // plane normal to momentum transfer
 								Pe[1]->RotateY(-1 * Pq->Theta());
@@ -660,15 +712,6 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 									fqPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
 								Pe[1]->RotateZ(90);
 								Pe[1]->RotateY( Pq->Theta() );
-								
-							// Test Plane 120 degree
-								Pe[1]->RotateZ(-120);
-								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-									fTest[k][l]->Fill(Pe[1]->Theta(), scale_current);
-								Pe[1]->RotateZ(-120);
-								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
-									fTest[k][l]->Fill(360 - Pe[1]->Theta(), scale_current);
-								Pe[1]->RotateZ(240);
 								
 							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 								f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
