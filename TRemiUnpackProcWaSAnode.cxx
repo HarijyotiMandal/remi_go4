@@ -41,7 +41,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " WaS";
-	fParaPos1 = MakeParam<TRemiWaSParameter>(paraname, folder);
+	fParaPos = MakeParam<TRemiWaSParameter>(paraname, folder);
 	
 	//-------------------//
 	// Create histograms //
@@ -66,15 +66,6 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
 	}
-	
-<<<<<<< .mine
-	//----------------------//
-	// Initialise constants //
-	//----------------------//
-	mDET_PX2MM = fParaPos1->SIZE_MM / fParaPos1->SIZE_PIXEL;
-=======
-	
->>>>>>> .r658
 }
 
 /**
@@ -111,34 +102,19 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	// Calculate position
 	if ( flag_pos[0] )
 	{
-		q[mAdcChanWe] = fParaPos1->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos1->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos1->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		if ( fParaPos1->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-<<<<<<< .mine
-		xr = fParaPos1->scalex * mDET_PX2MM * q[mAdcChanWe]/qsum - fParaPos1->xo;
-		yr = fParaPos1->scaley * mDET_PX2MM * q[mAdcChanSt]/qsum - fParaPos1->yo;
-=======
-		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
-		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
->>>>>>> .r658
+		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - fParaPos->xo;
+		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - fParaPos->yo;
 		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);
-<<<<<<< .mine
-		
-		mPos[0]->Rotate(fParaPos1->phi);
+		mPos[0]->SetY(yr);	
+		mPos[0]->Rotate(fParaPos->phi);
 		mPos[0]->Enable();
 		fXr[0]->Fill(xr);
 		fYr[0]->Fill(yr);
-=======
-		mPos[0]->Rotate(fParaPos->phi);
-		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) {
-			mPos[0]->Enable();
-			fXr[0]->Fill(xr);
-			fYr[0]->Fill(yr);
-		}
->>>>>>> .r658
 	}
 	
 }
@@ -151,9 +127,9 @@ void TRemiUnpackProcWaSAnode::CrossTalkComp(Float_t &wedge, Float_t &strip, Floa
 	Float_t a, b, det, msCS, mwCS, wsCS, norm=1;
 	Float_t nwedge, nstrip, nmeander;
 	// get cross-talk strengths
-	msCS = fParaPos1->ms;
-	mwCS = fParaPos1->mw;
-	wsCS = fParaPos1->ws;
+	msCS = fParaPos->ms;
+	mwCS = fParaPos->mw;
+	wsCS = fParaPos->ws;
 	
 	a = mwCS + msCS + wsCS;
 	b = (mwCS*msCS) + (mwCS*wsCS) + (msCS*wsCS);

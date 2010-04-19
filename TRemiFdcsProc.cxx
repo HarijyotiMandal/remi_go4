@@ -135,7 +135,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
-	fTest = std::vector< std::vector<TH1F*> > (mNumScat);
+	fNormPhi = std::vector< std::vector<TH1F*> > (mNumScat);
 	fqNorm = std::vector< std::vector<TH1F*> > (mNumScat);
 	fqPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
@@ -158,7 +158,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fFdcs[i] = std::vector<TH1F*> (mNumEnE2);
 		fPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		fNorm[i] = std::vector<TH1F*> (mNumEnE2);
-		fTest[i] = std::vector<TH1F*> (mNumEnE2);
+		fNormPhi[i] = std::vector<TH1F*> (mNumEnE2);
 		fqNorm[i] = std::vector<TH1F*> (mNumEnE2);
 		fqPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
@@ -204,7 +204,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			
 			hname = "Test_"; hname += i; hname += j;
 			htitle = "Phi angle between electrons in Normal plane"; htitle = htitle + i + ", En2 " + j;
-			fTest[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2, e1");
+			fNormPhi[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2, e1");
 	
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -361,9 +361,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPic_copl_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_perp_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_norm_S = std::vector<TGo4Picture*> (mNumScat);
+	fPic_norm_phi_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_copl_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_perp_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_norm_E = std::vector<TGo4Picture*> (mNumEnE2);
+	fPic_norm_phi_E = std::vector<TGo4Picture*> (mNumEnE2);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
 	TF1* fa1[hist_fdcs_bins+2];
@@ -400,7 +402,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		
 		picname = "Pnorm_S"; picname += i;
 		pictitle = "Normal FDCS for scattering angle S"; pictitle +=i;
-		fPic_norm_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm", (mNumEnE2-1)/3+1, 3);
+		fPic_norm_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm/Lab", (mNumEnE2-1)/3+1, 3);
+		
+		picname = "Pnorm_phi_S"; picname += i;
+		pictitle = "Phi angle for scattering angle S"; pictitle +=i;
+		fPic_norm_phi_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm/ee", (mNumEnE2-1)/3+1, 3);
 		
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 	  {
@@ -408,6 +414,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			AddHistToPicture(fFdcs[i][j], fPic_copl_S[i], j/3, j%3);
 			AddHistToPicture(fPerp[i][j], fPic_perp_S[i], j/3, j%3);
 			AddHistToPicture(fNorm[i][j], fPic_norm_S[i], j/3, j%3);
+			AddHistToPicture(fNormPhi[i][j], fPic_norm_phi_S[i], j/3, j%3);
 			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 			{
 				TF1* temp = new TF1();
@@ -429,13 +436,18 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		
 		picname = "Pnorm_E"; picname += i;
 		pictitle = "Normal FDCS for ejection energy E"; pictitle +=i;
-		fPic_norm_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm", (mNumScat-1)/3+1, 3);
+		fPic_norm_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm/Lab", (mNumScat-1)/3+1, 3);
+		
+		picname = "Pnorm_phi_E"; picname += i;
+		pictitle = "Phi angle for ejection energy E"; pictitle +=i;
+		fPic_norm_phi_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm/ee", (mNumScat-1)/3+1, 3);
 		
 		for(j=0;j<mNumScat;j++)
 		{
 			AddHistToPicture(fFdcs[j][i], fPic_copl_E[i], j/3, j%3);
 			AddHistToPicture(fPerp[j][i], fPic_perp_E[i], j/3, j%3);
 			AddHistToPicture(fNorm[j][i], fPic_norm_E[i], j/3, j%3);
+			AddHistToPicture(fNormPhi[j][i], fPic_norm_phi_E[i], j/3, j%3);
 		}
 	}
 			
@@ -698,9 +710,9 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								{
 									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
 									if (Pe[1]->Phi() > 180)
-										fTest[k][l]->Fill(Pe[1]->Phi()-180, scale_current);
+										fNormPhi[k][l]->Fill(Pe[1]->Phi()-180, scale_current);
 									else 
-										fTest[k][l]->Fill(Pe[1]->Phi()+180, scale_current);
+										fNormPhi[k][l]->Fill(Pe[1]->Phi()+180, scale_current);
 								}
 								
 						  // plane normal to momentum transfer
