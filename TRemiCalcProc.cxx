@@ -147,8 +147,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		mPosIon[i] = new TRemiXY (kFALSE);
 	}
 	
-	fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
-	fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
+	if (mNumElec > 0)
+		fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
+	if (mNumIon > 0)
+		fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
 	
 	// Create Dissociation handler if required
 	if (mUseDissociation)
@@ -219,19 +221,25 @@ void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
 		// calculation of momenta //
 		//------------------------//
 		
-		fMomElec->SetInput(mTofElec, mPosElec);
-		fMomElec->CalculateMomentum();
-		fMomElec->FillMomentumHistograms();
-		mMomElec = fMomElec->GetMomentum();
-		mPosElec = fMomElec->GetPosition();
-		mTofElec = fMomElec->GetTime();
+		if (mNumElec>0)
+		{
+			fMomElec->SetInput(mTofElec, mPosElec);
+			fMomElec->CalculateMomentum();
+			fMomElec->FillMomentumHistograms();
+			mMomElec = fMomElec->GetMomentum();
+			mPosElec = fMomElec->GetPosition();
+			mTofElec = fMomElec->GetTime();
+		}
 		
-		fMomIon->SetInput(mTofIon, mPosIon);
-		fMomIon->CalculateMomentum();
-		fMomIon->FillMomentumHistograms();
-		mMomIon = fMomIon->GetMomentum();
-		mPosIon = fMomIon->GetPosition();
-		mTofIon = fMomIon->GetTime();
+		if (mNumIon>0)
+		{
+			fMomIon->SetInput(mTofIon, mPosIon);
+			fMomIon->CalculateMomentum();
+			fMomIon->FillMomentumHistograms();
+			mMomIon = fMomIon->GetMomentum();
+			mPosIon = fMomIon->GetPosition();
+			mTofIon = fMomIon->GetTime();
+		}
 		
 		// Energy spectra
 		for (i=0; i<mNumIon; i++)
