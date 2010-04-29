@@ -38,6 +38,7 @@
 #pragma link C++ class TRemiFinishProc+;
 #pragma link C++ class TRemiFinishProcAlign+;
 #pragma link C++ class TRemiFinishFact+;
+#pragma link C++ class TRemiBasicParameter+;
 #pragma link C++ class TRemiDelaylineParameter;
 #pragma link C++ class TRemiHexAnodeParameter+;
 #pragma link C++ class TRemiHexAnodeHoleParameter+;

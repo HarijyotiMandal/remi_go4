@@ -5,6 +5,7 @@
 #define DEFAULT_LOWER 0.
 #define DEFAULT_UPPER 1.
 
+#include "TRemiBasicParameter.h"
 #include "ConfigFile.h"
 
 #include "TGo4PolyCond.h"
@@ -41,6 +42,8 @@ class TRemiIncludeFunctions
 		~TRemiIncludeFunctions();
 	
 	protected:
+		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder) const;
+		
 		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
 		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
