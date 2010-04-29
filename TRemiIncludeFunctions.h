@@ -42,7 +42,9 @@ class TRemiIncludeFunctions
 		~TRemiIncludeFunctions();
 	
 	protected:
-		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder) const;
+		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;
+		
+		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
 		
 		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
 	
@@ -342,10 +344,6 @@ class TRemiIncludeFunctions
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void AddCondition (TGo4Condition* cond, TString folder);
 		
-		std::vector<TH1*> fHistoStore; ///< Dynamic array to store histograms created with Fill & Go functions
-		ConfigFile* fConfigFile;	///< Config file object for this object
-		
-		
 		// Implementation of private inline functions
 		
 		/**
@@ -415,6 +413,15 @@ class TRemiIncludeFunctions
 			fHistoStore.push_back(histo);
 			return histo;
 		}
+		
+		
+		// ClassMembers
+		
+		std::vector<TH1*> fHistoStore; ///< Dynamic array to store histograms created with Fill & Go functions
+		std::vector<TRemiBasicParameter*> fBasicParameterStore;	///< Dynamic array to store histograms created with UseBasicParamValue()
+		ConfigFile* fConfigFile;	///< Config file object for this object
+		
+		
 
 	ClassDef(TRemiIncludeFunctions, 1);
 };
