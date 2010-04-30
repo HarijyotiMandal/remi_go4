@@ -20,7 +20,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
 }
 
 /**
- * \brief Principal constructor, used in TRemiUnpackFact.cxx
+ * \brief Principal constructor, used in TRemiUnpackFact()
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
    TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
@@ -66,7 +66,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 	
 	fParaIon = MakeParam<TRemiDelaylineParameter>("Par i delayline", "Unpack/i");
-
+	
 	
 	//--------------------------------//
 	// Initialise objects and vectors //
@@ -75,63 +75,68 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
 	fExtractedEvent = new TRemiExtracted (UnpackConf);
 	
-	// Electron detector object
-	if (mDetElec == "hexanode")
+	if (mNumElec>0)
 	{
-		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
-		fElectron = ElectronHex;
-	}
-	else if (mDetElec == "delayline")
-	{
-		TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (UnpackConf, "electrons");
-		fElectron = ElectronDel;
-	}
-	else if (mDetElec == "wedgeandstrip")
-	{
-		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
-		fElectron = ElectronWaS;
-	}
-	
-	// Ion detector object
-	if (mDetIon == "hexanode")
-	{
-		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
-		fRecoil = IonHex;
-	}
-	else if (mDetIon == "delayline")
-	{
-		TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (UnpackConf, "ions");
-		fRecoil = IonDel;
-	}
-	else if (mDetIon == "wedgeandstrip")
-	{
-		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
-		fRecoil = IonWaS;
+		// Electron detector object
+		if (mDetElec == "hexanode")
+		{
+			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+			fElectron = ElectronHex;
+		}
+		else if (mDetElec == "delayline")
+		{
+			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (UnpackConf, "electrons");
+			fElectron = ElectronDel;
+		}
+		else if (mDetElec == "wedgeandstrip")
+		{
+			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
+			fElectron = ElectronWaS;
+		}
+		
+		// Electron vectors
+		mPos_e = std::vector<TRemiXY*> (mNumElec);
+		for (j=0; j<mNumElec; j++)
+			mPos_e[j] = new TRemiXY (kFALSE);
+		mTof_e = std::vector<Double_t> (mNumElec);
+		mCondPos_e = std::vector<Bool_t> (mNumElec);
+		mCondTof_e = std::vector<Bool_t> (mNumElec);
+		mFlagGood_e = std::vector<Bool_t> (mNumElec);
 	}
 	
-	// Electron vectors
-	mPos_e = std::vector<TRemiXY*> (mNumElec);
-	for (j=0; j<mNumElec; j++)
-		mPos_e[j] = new TRemiXY (kFALSE);
-	mTof_e = std::vector<Double_t> (mNumElec);
-	mCondPos_e = std::vector<Bool_t> (mNumElec);
-	mCondTof_e = std::vector<Bool_t> (mNumElec);
-	mFlagGood_e = std::vector<Bool_t> (mNumElec);
-	
-	// Recoil ion vectors
-	mPos_r = std::vector<TRemiXY*> (mNumIon);
-	for (j=0; j<mNumIon; j++)
-		mPos_r[j] = new TRemiXY (kFALSE);
-	mTof_r = std::vector<Double_t> (mNumIon);
-	mCondPos_r = std::vector<Bool_t> (mNumIon);
-	mCondTof_r = std::vector<Bool_t> (mNumIon);
-	
+	if (mNumIon>0)
+	{
+		// Ion detector object
+		if (mDetIon == "hexanode")
+		{
+			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
+			fRecoil = IonHex;
+		}
+		else if (mDetIon == "delayline")
+		{
+			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (UnpackConf, "ions");
+			fRecoil = IonDel;
+		}
+		else if (mDetIon == "wedgeandstrip")
+		{
+			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
+			fRecoil = IonWaS;
+		}
+		
+		// Recoil ion vectors
+		mPos_r = std::vector<TRemiXY*> (mNumIon);
+		for (j=0; j<mNumIon; j++)
+			mPos_r[j] = new TRemiXY (kFALSE);
+		mTof_r = std::vector<Double_t> (mNumIon);
+		mCondPos_r = std::vector<Bool_t> (mNumIon);
+		mCondTof_r = std::vector<Bool_t> (mNumIon);
+	}
 
 	// ------------------------//
 	// Creation of histograms  //
 	// ------------------------//
 	// Here special histograms for the unpack step can be created
-	// This is not necessary if Fill & Go is used for all historgams filled here
+	// This is not necessary if Fill & Go is used for all histograms filled here
 	
 	
 	// other Histograms
@@ -175,39 +180,45 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
-	fElectron->SetInput(fExtractedEvent);
-	
-	// Time of flight
-	fElectron->CalculateTof();
-	fElectron->FillTofHistograms();
-	fElectron->TestTofCond();
-	mTof_e = fElectron->GetTof();
-	mCondTof_e = fElectron->GetCondTof();
-	
-	// Position
-	fElectron->CalculatePosition();
-	fElectron->FillPosHistograms();
-	mPos_e = fElectron->GetPosition();
-	mCondPos_e = fElectron->GetCondPos();
+	if (mNumElec>0)
+	{
+		fElectron->SetInput(fExtractedEvent);
+		
+		// Time of flight
+		fElectron->CalculateTof();
+		fElectron->FillTofHistograms();
+		fElectron->TestTofCond();
+		mTof_e = fElectron->GetTof();
+		mCondTof_e = fElectron->GetCondTof();
+		
+		// Position
+		fElectron->CalculatePosition();
+		fElectron->FillPosHistograms();
+		mPos_e = fElectron->GetPosition();
+		mCondPos_e = fElectron->GetCondPos();
+	}
 	
 	//--------------------------//
 	// Get information for ions //
 	//--------------------------//
-	
-	// Time of flight
-	fRecoil->SetInput(fExtractedEvent);
-	fRecoil->CalculateTof();
-	mTof_r = fRecoil->GetTof();
-	
-	fRecoil->FillTofHistograms();
-	fRecoil->TestTofCond();
-	mCondTof_r = fRecoil->GetCondTof();
-	
-	// Position
-	fRecoil->CalculatePosition();
-	fRecoil->FillPosHistograms();
-	mPos_r = fRecoil->GetPosition();
-	mCondPos_r = fRecoil->GetCondPos();
+
+	if (mNumIon>0)
+	{
+		fRecoil->SetInput(fExtractedEvent);
+
+		// Time of flight
+		fRecoil->CalculateTof();
+		mTof_r = fRecoil->GetTof();
+		fRecoil->FillTofHistograms();
+		fRecoil->TestTofCond();
+		mCondTof_r = fRecoil->GetCondTof();
+		
+		// Position
+		fRecoil->CalculatePosition();
+		fRecoil->FillPosHistograms();
+		mPos_r = fRecoil->GetPosition();
+		mCondPos_r = fRecoil->GetCondPos();
+	}
 	
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
@@ -236,7 +247,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			FillTo2DHist( mPos_shifted.Length(), mPos_shifted.Phi(), "R_Theta", "Radius of incidence vs. Angle", "unp_ions_hist_r_bins", "unp_ions_hist_r_min", "unp_ions_hist_r_max", "unp_ions_hist_theta_bins", "unp_ions_hist_theta_min", "unp_ions_hist_theta_max", "Unpack/isum", "R [mm]", "Theta [deg]");
 		}
 	
-
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
