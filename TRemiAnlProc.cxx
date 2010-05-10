@@ -21,6 +21,9 @@
 #include "TMath.h"
 #include "TRandom3.h"
 
+#include "TGo4Picture.h"
+#include "TF1.h"
+
 //***********************************************************
 // this one is used in TRemiAnlFact
 TRemiAnlProc::TRemiAnlProc(const char* name)
@@ -43,6 +46,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	TString parname_global = AnlConf->read<std::string> ("anl_parname_global", "Par analysis global");
 	
 	mUseDissociation = AnlConf->read ("use_dissociation", false);
+	mUseConparOnline = AnlConf->read ("read_conpar_online", false);
 
 	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
@@ -273,6 +277,28 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	
 	cout << "**** TRemiAnlProc: Created conditions" << endl;
 	
+	//--------------------------//
+	//     Create pictures      //
+	//--------------------------//
+	
+	// picture for ion momentum vs energy sum
+	fPi_Esum_Pic = MakePicture("Pion_esum","1D ion momentum vs Esum","Analysis",1,3);
+	AddHistToPicture(fPxr_Pxesum,fPi_Esum_Pic,0,0);
+	AddHistToPicture(fPyr_Pyesum,fPi_Esum_Pic,0,1);
+	AddHistToPicture(fPzr_Pzesum,fPi_Esum_Pic,0,2);
+	TF1* diag[3]; // line
+	TString linename;
+	for(Long_t i=0; i<3;i++)
+	{
+		linename = "line"; linename += i;
+		diag[i] = new TF1(linename,"[0]*x",-mHistPsumMax,mHistPsumMax);
+		diag[i]->SetParameter(0, TMath::Tan(TMath::DegToRad()*-45));
+		diag[i]->SetLineWidth(1);
+		fPi_Esum_Pic->Pic(0,i)->AddSpecialObject(diag[i],"same");
+	}
+	
+	cout << "**** TRemiAnlProc: Created pictures" << endl;
+	
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
@@ -304,6 +330,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Create Dissociation handler if required
 	if (mUseDissociation)
 		fDissociation = new TRemiAnlProcDiss (AnlConf);
+	
+	// The following line can be uncommented to execute the parameter and condition setting macro conpar_online.C
+	if(mUseConparOnline)
+	{
+		gROOT->ProcessLine(".x conpar_online.C()");
+		cout << "**** TRemiAnlProc: conpar_online macro read!" << endl;
+	}
 
 }
 //***********************************************************

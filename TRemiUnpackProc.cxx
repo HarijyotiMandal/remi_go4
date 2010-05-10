@@ -72,6 +72,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
 	
+	mUseConparOnline = UnpackConf->read ("read_conpar_online", false);
+	
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
@@ -267,8 +269,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
-// The following line can be uncommented to execute the parameter and condition setting macro conpar_online.C
-	gROOT->ProcessLine(".x conpar_online.C()");
+	// The following line can be uncommented to execute the parameter and condition setting macro conpar_online.C
+	if(mUseConparOnline)
+	{
+		gROOT->ProcessLine(".x conpar_online.C()");
+		cout << "**** TRemiUnpackProc: conpar_online macro read!" << endl;
+	}
 
 } // end of constructor
 //***********************************************************

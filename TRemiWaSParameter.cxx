@@ -46,17 +46,17 @@ void TRemiWaSParameter::Init()
 	ADCscale[0]=1.3;
 	ADCscale[1]=.9;
 	ADCscale[2]=2.3;
-	scalex=5000;
-	scaley=5000;
-	xo=53;
-	yo=50;
-	phi=-145;
-	size_mm=40;
-	size_pixel=1000;
-	useCR=0; 
-	mw=0;
-	ms=0;
-	ws=0;
+	scalex=1;
+	scaley=1;
+	xo=112;
+	yo=86;
+	phi=92;
+	size_mm=80;
+	size_pixel=0.2;
+	useCR=1; 
+	mw=0.05;
+	ms=0.1;
+	ws=0.1;
 }
 //***********************************************************
 TRemiWaSParameter::~TRemiWaSParameter() 

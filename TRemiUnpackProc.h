@@ -65,6 +65,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
 		Double_t mTacRange;	///< Range of the TAC values
 		
+		Bool_t mUseConparOnline; ///< Specifies if conpar_online is read
+		
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
 		

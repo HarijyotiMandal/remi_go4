@@ -69,6 +69,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fRad_e2;	///< Showing radius of electrons to check detection efficiency
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		std::vector<TH1I*>	fEne_con_es;	///< Showing each electron's energy with energy sum condition
 		
 	  // Histograms added for 3rd electron
 		TH1I*	fE_sum_triple;
@@ -77,6 +78,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	  // Histograms after energy sum condition
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
 		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
+		TH1I*	fPz_con_es_diff; ///< Difference spectrum ion longitudinal momentum w-w/o energy sum condition
 		
 		// Momentum objects
 		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
@@ -85,6 +87,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz*	mMomSum; ///< Total momentum sum
 		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
 		TRemiPxyz*	mMomProj;	///< Momentum of projectile
+		
+		// Pictures
+		TGo4Picture*	fPi_Esum_Pic; ///< Picture for 1D ion momentum vs energy sum
 		
 		// Input objects
 		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
@@ -108,6 +113,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
+		bool mUseConparOnline;	///< Specifies if conpar_online is read
 	
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
