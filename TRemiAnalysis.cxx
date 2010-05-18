@@ -68,10 +68,9 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
   factory1->DefEventProcessor("AnlProc","TRemiAnlProc");
   factory1->DefOutputEvent("AnlEvent","TRemiAnlEvent");
   
-  TGo4UserSourceParameter*	source1  = new TGo4UserSourceParameter("datafile.dat");
-  TGo4FileStoreParameter* 	store1   = new TGo4FileStoreParameter(Form("%sOutput", argv[0]));
-  TGo4AnalysisStep*			step1    = new TGo4AnalysisStep("Anl",factory1,source1,store1,0);
-  
+  TGo4UserSourceParameter*	source1  = new TGo4UserSourceParameter("test.dat");
+  TGo4AnalysisStep*			step1    = new TGo4AnalysisStep("Anl",factory1,source1,0,0);
+
   step1->SetSourceEnabled(kTRUE);
   step1->SetStoreEnabled(kFALSE);
   step1->SetProcessEnabled(kTRUE);

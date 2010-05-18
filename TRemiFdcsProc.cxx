@@ -197,7 +197,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	
 			hname = "3dplotS_"; hname += i; hname += j;
 			htitle = "FDCS 3D smoothed, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplotS[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
+			f3dplotS[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_phibins/2, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins/2, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
 	
 			folder = basefolder + "/CS/S" + i + "/E" + j + "/info";
 			
@@ -368,6 +368,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	TLine *line = new TLine(TMath::Pi(),0,TMath::Pi(),1);
 	fPicture->LPic(0,0)->AddObject(arc);
 	fPicture->Pic(0,0)->AddObject(line);
+	
+	gROOT->ProcessLine(".x conpar_online.C()");
 }
 //***********************************************************
 TRemiFdcsProc::TRemiFdcsProc() 

@@ -64,7 +64,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
 		std::vector< std::vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
-		std::vector< std::vector<TH1F*> >		fTest; ///< Fdcs in 120/240 degree test plane
+		std::vector< std::vector<TH1F*> >		fNormPhi; ///< Fdcs in 120/240 degree test plane
 		std::vector< std::vector<TH2F*> >		f3dplot; ///< 3d plots
 		std::vector< std::vector<TH2Fsmooth*> >		f3dplotS; ///< 3d plots smoothed
 		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition

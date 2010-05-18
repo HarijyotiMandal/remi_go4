@@ -85,7 +85,7 @@ Bool_t TRemiAnlProc::BuildEvent(TGo4EventElement* dest)
 	//----------------------------
 	//        Do something        
 	//----------------------------
-	Proj_en = 100;
+	Proj_en = 200;
 	pe_i = 0.27*sqrt(Proj_en);
 	// scattered projectile momentum components
 	pe_x[0] = -q_x;

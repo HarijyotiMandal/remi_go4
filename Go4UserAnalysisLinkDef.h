@@ -37,6 +37,8 @@
 #pragma link C++ class TRemiPxyz+;
 #pragma link C++ class TH2Fsmooth+;
 #pragma link C++ class ConfigFile+;
+#pragma link C++ class Gnuplot+;
+#pragma link C++ class GnuplotException+;
 
 #pragma link C++ class UserFunction;
 
