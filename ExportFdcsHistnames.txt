@@ -1,4 +1,2 @@
-Copl_	Scattering	1	1
-Perp_	Perpendicular	1	0
-Norm_	Normal	0	0
-Test_	120d	0	0
+Qnorm_ Q_Normal 0 0
+Qperp_ Q_Perpendicular 0 0
