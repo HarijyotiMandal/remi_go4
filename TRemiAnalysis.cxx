@@ -29,17 +29,13 @@
 #include "Go4EventServer.h"
 
 #include "TRemiUnpackFact.h"
-#include "TRemiAnlFact.h"
-#include "TRemiFdcsFact.h"
 #include "TRemiUnpackEvent.h"
-#include "TRemiAnlEvent.h"
-#include "TRemiFdcsEvent.h"
 
 //#include "THStack.h"
 
 //***********************************************************
 TRemiAnalysis::TRemiAnalysis()
-: fUserFile(0),fMbsEvent(0),fUnpackEvent(0),fAnlEvent(0),fFdcsEvent(0)
+: fUserFile(0),fMbsEvent(0),fUnpackEvent(0)
 {
   cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
@@ -49,8 +45,6 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
   : fUserFile(0),
     fMbsEvent(0),
     fUnpackEvent(0),
-    fAnlEvent(0),
-    fFdcsEvent(0),
     fSize(0),
     fEvents(0),
     fLastEvent(0)
@@ -72,18 +66,11 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	TGo4MbsTransportParameter*   mbstrans;
 	TGo4MbsStreamParameter*      mbsstream;
 	TGo4RevServParameter*        mbsrev;
+	TGo4MbsRandomParameter*			 mbsrnd;
 	TGo4MbsEventServerParameter* mbsevent;
 	TGo4FileStoreParameter*      store1;
 	TRemiUnpackFact*              factory1;
 	TGo4AnalysisStep*            step1;
-	TGo4FileSourceParameter*     source2;
-	TGo4FileStoreParameter*      store2;
-	TRemiAnlFact*                 factory2;
-	TGo4AnalysisStep*            step2;
-	TGo4FileSourceParameter*     source3;
-	TGo4FileStoreParameter*      store3;
-	TRemiFdcsFact*                 factory3;
-	TGo4AnalysisStep*            step3;
 	
 	factory1 = new TRemiUnpackFact("UnpackFactory");
 	store1   = new TGo4FileStoreParameter(out1);
@@ -115,6 +102,11 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsevent,store1,0);
 			cout << "**** Unpack: Create mbs event server input "  << input << endl;
 			break;
+		case GO4EV_MBS_RANDOM:
+			mbsrnd  = new TGo4MbsRandomParameter(input);
+			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsrnd,store1,0);
+			cout << "**** Unpack: Create mbs random input "  << input << endl;
+			break;
 		default:break;
 	}
 	AddAnalysisStep(step1);
@@ -125,36 +117,6 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	step1->SetProcessEnabled(kTRUE);
 	step1->SetErrorStopEnabled(kTRUE);
 	
-	// second step definitions:
-	// If source is enabled, take output file from step 1 as input.
-	// otherwise we use output event from step 1 (set in factory)
-	factory2 = new TRemiAnlFact("AnalysisFactory");
-	source2  = new TGo4FileSourceParameter(out1);
-	store2   = new TGo4FileStoreParameter(out2);
-	step2    = new TGo4AnalysisStep("Analysis",factory2,source2,store2,0);
-	store2->SetOverwriteMode(kTRUE);
-	step2->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-	step2->SetStoreEnabled(enable2);
-	step2->SetProcessEnabled(kTRUE);
-	step2->SetErrorStopEnabled(kTRUE);
-	AddAnalysisStep(step2);
-	
-	// third step definitions:
-	// If source is enabled, take output file from step 2 as input.
-	// otherwise we use output event from step 2 (set in factory)
-	factory3 = new TRemiFdcsFact("FdcsFactory");
-	source3  = new TGo4FileSourceParameter(out2);
-	store3   = new TGo4FileStoreParameter(out3);
-	step3    = new TGo4AnalysisStep("Fdcs",factory3,source3,store3,0);
-	store3->SetOverwriteMode(kTRUE);
-	step3->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-	step3->SetStoreEnabled(enable3);
-	step3->SetProcessEnabled(kTRUE);
-	step3->SetErrorStopEnabled(kTRUE);
-	AddAnalysisStep(step3);
-	
-
-
 }
 
 //***********************************************************
@@ -171,11 +133,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
-	fAnlEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
-	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
 	fEvents=0;
 	fLastEvent=0;
-	
 	
 	// create histogram for UserEventFunc
 	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
@@ -214,7 +173,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 			cout <<"Last Buffer:"<<endl;
 			cout <<"\tNumber: "<<bufheader->l_buf << endl;
 			cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
-			cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
+			cout << "\t\t\t + "<<bufheader->l_time[1] << " ï¿½s"<<endl;
 		}
 	
 	}
@@ -222,67 +181,9 @@ Int_t TRemiAnalysis::UserPostLoop()
 	// Export Histograms
 	fExport->AutoExport();
 
-////////////////////////////////////////////////
-// Uncomment this if you want to perform a fit
-// each time analysis stops:
-////////// first fitter:
-//  if(fFitEnvSize)
-//     {
-//         cout <<"Fitting event size..." << endl;
-//         TGo4Fitter* fitter=fFitEnvSize->GetFitter();
-//         if(fitter)
-//         {
-//            //cout <<"Fitter setting histogram and fitting..." << endl;
-//            fitter->SetObject("data1", fSize, kFALSE);
-//            fitter->DoActions();
-//            fitter->PrintLines();
-//         }
-//     }
-////////////////////////////////////////////////
-// second fitter:
-//   if(fFitEnvSpectrum)
-//     {
-//         cout <<"Fitting sum spectrum..." << endl;
-//         TGo4Fitter* fitter=fFitEnvSpectrum->GetFitter();
-//         if(fitter)
-//         {
-//            //cout <<"Fitter setting histogram and fitting..." << endl;
-//            TH1* his=GetHistogram("Sum2");
-//            fitter->SetObject("spectrum", his, kFALSE);
-//            fitter->DoActions();
-//            fitter->PrintLines();
-//         }
-//     }
-//////////////////////////////////////////////
-
-
-//////////////////////////////////////////////////////
-//////// This section is example how to store objects together with events tree:
-//   cout <<"Storing parameter fPar to Unpack:" << endl;
-//   StoreParameter("Unpack",fPar);
-//   cout <<"Storing parameter fPar to Analysis:" << endl;
-//   StoreParameter("Analysis",fPar);
-//   if(fFitEnvSpectrum)
-//     {
-//         cout <<"Storing fitter"<<fFitEnvSpectrum->GetName() <<" to analysis" << endl;
-//         TGo4Fitter* fitter=fFitEnvSpectrum->GetFitter();
-//         StoreFitter("Analysis",fitter);
-//     }
-//
-//   TGo4Condition* winar=GetAnalysisCondition("winconar");
-//   if(winar)
-//      {
-//         cout <<"Storing condition"<< winar->GetName()<<"to analysis" << endl;
-//         StoreCondition("Analysis",winar);
-//      }
-//   cout <<"Storing all conditions to unpack." << endl;
-//   StoreFolder("Unpack","Conditions");
-//////////////////////////////////////////////////////////////////////
 
    fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
    fUnpackEvent = 0;
-   fAnlEvent = 0;
-   fFdcsEvent = 0;
    fEvents=0;
    return 0;
 }
@@ -309,7 +210,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 				cout <<"First Buffer:"<<endl;
 				cout <<"\tNumber: "<<bufheader->l_buf << endl;
 				cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
-				cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
+				cout << "\t\t\t + "<<bufheader->l_time[1] << " ï¿½s"<<endl;
 			}
 	// Search for Makros to be executed before the reading Datafile
 			s_filhe* fileheader=fMbsEvent->GetMbsSourceHeader();

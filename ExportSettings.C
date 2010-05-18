@@ -21,7 +21,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	Int_t			points, dim, ia, ib=0, ip, ii, indx1, indx2, adim;
 	Double_t*		xs;
 	Double_t*		ys;
-	Double_t		xl,xu,yl,yu,x[200],y[200];
+	Double_t		xl,xu,yl,yu,x[2000],y[2000];
 	Bool_t			reset=kTRUE;
 	
 	filename = folder + name + ".C";

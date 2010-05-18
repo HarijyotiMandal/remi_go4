@@ -31,7 +31,7 @@
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackParameter.h"
-#include "TRemiTacParameter.h"
+#include "TRemiSimParameter.h"
 #include "TRemiExtracted.h"
 
 class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
@@ -58,10 +58,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
 		
-		TString mDetElec;	///< Type of electron detector
 		TString mDetIon;	///< Type of ion detector
 		
-		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
 		Double_t mTacRange;	///< Range of the TAC values
 		
@@ -69,40 +67,19 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
-		
-	// electron related objects
-		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
-		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
-		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
-		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
-		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
-	
+			
 	// Ion related objects
-		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
-		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
+		TRemiSimParameter        *fParaSim; ///< Parameter for Sim
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
-	// other objects
+		TH2F*	fDetInp; ///< Detector input histogram raw
+		TH2F*	fDetPos; ///< Detector input histogram positions
 		
-		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
-		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
-		TH2I          *fXr_Tr_triple; 
-		TH2I          *fYr_Tr_triple;
-		TH2I          *fTr1_Te1;
-		TH2I          *fTe1Tr1_Te1;
-		TH2I          *fTe1Tr1_Te;
-		TH1I          *fOutputValid; ///< Count valid output events
-		TH1I          *fThreeEl_IonTOF;
-		TH2I		  *fXYr_ThreeEl;
+	// other objects
+		TGo4CondArray* 	fPolyWaSH; ///< WaS electrode condition
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	
