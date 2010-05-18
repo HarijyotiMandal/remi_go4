@@ -183,45 +183,45 @@ void Te2eUnpackProc::e2eUnpack(Te2eUnpackEvent* poutevt)
 
   // create equally spaced charge discs and fill with counts
   for(i=-500;i<500;i+=(fParasim->holespace)){
-	for(j=-500;j<500;j+=(fParasim->holespace)){
-		// clear 'charges'
-		for(k=0;k<3;k++) q[k]=0;
-		qnot=0;
-		for(hits=0;hits<40000;hits++){
-			// random numbers for hit in each disc
-			rnd_phi=((Float_t)random.Rndm())*TMath::TwoPi();
-			rnd_rad=radius*sqrt((Float_t)random.Rndm());
-			// each count is centered to disc position
-			cent_x=500+i+(rnd_rad*cos(rnd_phi));
-			cent_y=500+j+(rnd_rad*sin(rnd_phi));
-			// actual creation and filling of histogram
-			if(((pow(i,2)+pow(j,2)+pow(radius,2))<pow((fParasim->detdia),2)) && ( i != 0)){
-				fXYr->Fill(cent_x,cent_y);
-				// count 'charge' in each 'electrode'
-				if((fPolyWaSH->At(0))->Test(cent_x,cent_y)) q[0]++;
-				else if((fPolyWaSH->At(1))->Test(cent_x,cent_y)) q[1]++;
-				else if( ((fPolyWaSH->At(2))->Test(cent_x,cent_y)) || ((fPolyWaSH->At(3))->Test(cent_x,cent_y)) )	q[2]++;
-				else qnot++;
+		for(j=-500;j<500;j+=(fParasim->holespace)){
+			// clear 'charges'
+			for(k=0;k<3;k++) q[k]=0;
+			qnot=0;
+			for(hits=0;hits<fParasim->counts;hits++){
+				// random numbers for hit in each disc
+				rnd_phi=((Float_t)random.Rndm())*TMath::TwoPi();
+				rnd_rad=radius*sqrt((Float_t)random.Rndm());
+				// each count is centered to disc position
+				cent_x=500+i+(rnd_rad*cos(rnd_phi));
+				cent_y=500+j+(rnd_rad*sin(rnd_phi));
+				// actual creation and filling of histogram
+				if(((pow(i,2)+pow(j,2)+pow(radius,2))<pow((fParasim->detdia),2)) && ( i != 0)){
+					fXYr->Fill(cent_x,cent_y);
+					// count 'charge' in each 'electrode'
+					if((fPolyWaSH->At(0))->Test(cent_x,cent_y)) q[0]++;
+					else if((fPolyWaSH->At(1))->Test(cent_x,cent_y)) q[1]++;
+					else if( ((fPolyWaSH->At(2))->Test(cent_x,cent_y)) || ((fPolyWaSH->At(3))->Test(cent_x,cent_y)) )	q[2]++;
+					else qnot++;
+				}
+			}
+			// calculate ONE position from each disc
+			qsum=q[0]+q[1]+q[2];	// real Q-sum
+			qsum_id=qsum+qnot;		// ideal Q-sum
+			if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
+				for(k=0;k<3;k++){
+					q[k]*=(fParamr->ADCscale[k]);
+				}
+				xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
+				yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
+				xr_id=q[0]*(fParamr->scalex)/qsum_id + (fParamr->shiftx);
+				yr_id=q[1]*(fParamr->scaley)/qsum_id + (fParamr->shifty);
+				fXYr_real->Fill(xr,yr);
+				fXYr_ideal->Fill(xr_id,yr_id);
+				fXr->Fill(xr-500+i);
+				fYr->Fill(yr-500+j);
+				fQMiss_x->Fill(xr,(qnot/qsum));
 			}
 		}
-		// calculate ONE position from each disc
-		qsum=q[0]+q[1]+q[2];	// real Q-sum
-		qsum_id=qsum+qnot;		// ideal Q-sum
-		if((q[0] && q[1] && q[2])!=0){ // only if all signals are present
-			for(k=0;k<3;k++){
-				q[k]*=(fParamr->ADCscale[k]);
-			}
-			xr=q[0]*(fParamr->scalex)/qsum + (fParamr->shiftx);
-			yr=q[1]*(fParamr->scaley)/qsum + (fParamr->shifty);
-			xr_id=q[0]*(fParamr->scalex)/qsum_id + (fParamr->shiftx);
-			yr_id=q[1]*(fParamr->scaley)/qsum_id + (fParamr->shifty);
-			fXYr_real->Fill(xr,yr);
-			fXYr_ideal->Fill(xr_id,yr_id);
-			fXr->Fill(xr-500+i);
-			fYr->Fill(yr-500+j);
-			fQMiss_x->Fill(xr,(qnot/qsum));
-		}
-	}
   }
 //	delete fFunction;
   return;
