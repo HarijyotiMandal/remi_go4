@@ -34,6 +34,8 @@
 #include "TRemiSimParameter.h"
 #include "TRemiExtracted.h"
 
+#include "TEllipse.h"
+
 class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
 
 
@@ -70,13 +72,19 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 			
 	// Ion related objects
 		TRemiSimParameter        *fParaSim; ///< Parameter for Sim
-		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
-		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 		TH2F*	fDetInp; ///< Detector input histogram raw
 		TH2F*	fDetPos; ///< Detector input histogram positions
+		TH2F*	fCentPos; ///< Centered position histogram
+		TH1F*	fCentPos_X; ///< Centered position histogram - X projection
+		TH1F*	fCentPos_Y; ///< Centered position histogram - Y projection
+		TH2F*	fDev_X; ///< X deviation
+		TH2F*	fDev_Y; ///< Y deviation
+		TH1F*	fChargeDist; ///< Charge distribution
+		
+		TGo4Picture*	fInpPic; ///< Picture for input event positioning
+		TEllipse*	circle;
 		
 	// other objects
 		TGo4CondArray* 	fPolyWaSH; ///< WaS electrode condition

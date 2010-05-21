@@ -28,7 +28,8 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 		TRemiUnpackProcExtract();
 		TRemiUnpackProcExtract(ConfigFile* UnpackConf);
 		~TRemiUnpackProcExtract();
-		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output); 
+		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output);
+		void Extract(Int_t* Input, TRemiExtracted* Output, Bool_t ideal=kTRUE); 
 	
 	private :
 		TGo4MbsSubEvent* fSubevt;

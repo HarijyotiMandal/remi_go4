@@ -53,7 +53,7 @@ void TRemiWaSParameter::Init()
 	phi=92;
 	size_mm=80;
 	size_pixel=0.2;
-	useCR=1; 
+	useCR=1;
 	mw=0.05;
 	ms=0.1;
 	ws=0.1;
@@ -90,24 +90,24 @@ Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
 {
   if(pp->InheritsFrom("TRemiWaSParameter"))
   {
-      TRemiWaSParameter * from;
-      from = (TRemiWaSParameter *) pp;
-      cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
-      scalex=from->scalex;
-      scaley=from->scaley;
-      phi=from->phi;
-      xo=from->xo;
-      yo=from->yo;
+		TRemiWaSParameter * from;
+		from = (TRemiWaSParameter *) pp;
+		cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
+		scalex=from->scalex;
+		scaley=from->scaley;
+		phi=from->phi;
+		xo=from->xo;
+		yo=from->yo;
 	  size_mm=from->size_mm;
 	  size_pixel=from->size_pixel;
 	  useCR=from->useCR;
 	  mw=from->mw;
 	  ms=from->ms;
 	  ws=from->ws;
-      for(Int_t i=0;i<3;i++)
-      {
-	  ADCscale[i]=from->ADCscale[i];
-      }
+		for(Int_t i=0;i<3;i++)
+		{
+			ADCscale[i]=from->ADCscale[i];
+		}
   }
   else
       cout << "Wrong parameter object: " << pp->ClassName() << endl;

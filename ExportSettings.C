@@ -36,7 +36,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	file_out << "\t// return kFALSE;\n";
 	file_out << "\t// #endif\n";
 	file_out << endl;
-	file_out << "\tDouble_t x[200], y[200];\n";
+	file_out << "\tDouble_t x[2000], y[2000];\n";
 	file_out << endl;
 	file_out << "\t// Set Conditions\n";
 	file_out << endl;

@@ -231,4 +231,29 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	free (ADCEvent);
 }
 
+
+/**
+ * \brief Write simulated ADC data to ADC object
+ *
+ * Overloads Extract function to accept integer pointer from charge array
+ */
+void TRemiUnpackProcExtract::Extract(Int_t* Input, TRemiExtracted* Output, Bool_t ideal)
+{
+	if(ideal){
+		Output->ADC[0] = Input[0];
+		Output->ADC[1] = Input[1];
+		Output->ADC[2] = Input[2];
+	}else{
+		Output->ADC[0] = Input[0];
+		Output->ADC[1] = Input[1];
+		Output->ADC[2] = Input[2] + Input[3];
+	}
+	
+	// Fill ADC histograms
+	for (Int_t i=0; i<mNumAdcChan;i++)
+	{
+		fADCraw[i]->Fill(Output->ADC[i]);
+	}
+}
+
 ClassImp(TRemiUnpackProcExtract);

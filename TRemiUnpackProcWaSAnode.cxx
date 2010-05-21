@@ -102,19 +102,19 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	// Calculate position
 	if ( flag_pos[0] )
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
-		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - fParaPos->xo;
-		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - fParaPos->yo;
-		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);	
-		mPos[0]->Rotate(fParaPos->phi);
-		mPos[0]->Enable();
-		fXr[0]->Fill(xr);
-		fYr[0]->Fill(yr);
+			q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
+			qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
+			xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - fParaPos->xo;
+			yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - fParaPos->yo;
+			mPos[0]->SetX(xr);
+			mPos[0]->SetY(yr);	
+			mPos[0]->Rotate(fParaPos->phi);
+			mPos[0]->Enable();
+			fXr[0]->Fill(xr);
+			fYr[0]->Fill(yr);
 	}
 	
 }
