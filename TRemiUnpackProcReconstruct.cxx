@@ -59,9 +59,9 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param TsumCondition Window condition object that is used to check for a valid time sum
  * \param Hit No. of current hit. The first hit has the No. 0
  */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t Hit)
 {
-	Double_t time_sum = TdcData1[Hit] + TdcData2[Hit] - 2 * McpData;
+	Double_t time_sum = TdcData1[Hit] + TdcData2[Hit] - 2 * McpData[Hit];
 	Int_t counter = 0;
 	
 	if (!TsumCondition->Test(time_sum))
@@ -69,13 +69,16 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 		std::vector<TValidTimeSum*> valid_time_sums = std::vector<TValidTimeSum*> ();
 		TValidTimeSum *sumobject;
 		
-		// permutate over all possible hit combinations and check for valid time sums. NOTE: only later TDC hits are considered
-		for (Int_t i=Hit; i<fParaReconst->TsumCheckLastHit; i++)
-			if (fcon_tstart->Test(TdcData1[i]))
-				for (Int_t j=Hit; j<fParaReconst->TsumCheckLastHit; j++)
-					if(fcon_tstart->Test(TdcData2[j])) 
+		// permutate over all possible hit combinations and check for valid time sums. 
+		// A delay line hit is considered for a possibly valid time sum if either
+		//  - the delay line signal has an equal or higher hit number than the considered MCP signal
+		//  - the delay line signal has a smaller hit number than the considered MCP signal and the earlier hit's time sum was not matching the time sum condition
+		for (Int_t i=fParaReconst->TsumCheckFirstHit-1; i<fParaReconst->TsumCheckLastHit; i++)
+			if ( (fcon_tstart->Test(TdcData1[i])) && ( (i>=Hit) || (!(TsumCondition->Test(TdcData1[i] + TdcData2[i] - 2*McpData[i]))) ) )
+				for (Int_t j=fParaReconst->TsumCheckFirstHit-1; j<fParaReconst->TsumCheckLastHit; j++)
+					if ( (fcon_tstart->Test(TdcData2[j])) && ( (j>=Hit) || (!(TsumCondition->Test(TdcData1[j] + TdcData2[j] - 2*McpData[j]))) ) )
 					{
-						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData;
+						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData[Hit];
 						if (TsumCondition->Test(time_sum))
 						{
 							sumobject = new TValidTimeSum(TdcData1[i], TdcData2[j], i, j);

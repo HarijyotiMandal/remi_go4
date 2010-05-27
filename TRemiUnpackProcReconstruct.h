@@ -33,7 +33,7 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 		TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, TString particle);
 		~TRemiUnpackProcReconstruct();
 		
-		Int_t TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit);
+		Int_t TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t Hit);
 		Int_t RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter);
 		Int_t RecoMCP(Int_t Delayline1, Int_t Delayline2, Int_t &McpData, Double_t TsumCenter);
 	

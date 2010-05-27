@@ -43,6 +43,7 @@ TRemiReconstructParameter::TRemiReconstructParameter(const char* name)
 void TRemiReconstructParameter::Init()
 {
 	useTsumCheckHits = kFALSE;
+	TsumCheckFirstHit = 1;
 	TsumCheckLastHit = 1;
 	useRecoDelayline = kFALSE;
 	useRecoMCP = kFALSE;
@@ -62,6 +63,7 @@ Int_t TRemiReconstructParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
 	cout << " useTsumCheckHits=" << useTsumCheckHits << endl;
+	cout << " TsumCheckFirstHit=" << TsumCheckFirstHit << endl;
 	cout << " TsumCheckLastHit=" << TsumCheckLastHit << endl;
 	cout << " useRecoDelayline=" << useRecoDelayline << endl;
 	cout << " useRecoMCP=" << useRecoMCP << endl;
@@ -79,6 +81,7 @@ Bool_t TRemiReconstructParameter::UpdateFrom(TGo4Parameter *pp)
 		from = (TRemiReconstructParameter *) pp;
 		cout << "**** TRemiReconstructParameter " << GetName() << " updated from auto save file" << endl;
 		useTsumCheckHits = from->useTsumCheckHits;
+		TsumCheckFirstHit = from->TsumCheckFirstHit;
 		TsumCheckLastHit = from->TsumCheckLastHit;
 		useRecoDelayline = from->useRecoDelayline;
 		useRecoMCP = from->useRecoMCP;

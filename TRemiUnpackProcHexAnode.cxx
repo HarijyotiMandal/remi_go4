@@ -641,11 +641,11 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	{
 		for (Int_t i=0; i<mNumHits; i++)
 		{
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i], fconTsum_u, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP], fconTsum_u, i);
 			fRecoSwapU[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP][i], fconTsum_v, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP], fconTsum_v, i);
 			fRecoSwapV[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP][i], fconTsum_w, i);
+			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP], fconTsum_w, i);
 			fRecoSwapW[i]->Fill(result);
 		}
 	}
@@ -679,7 +679,10 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 		Bool_t reconstructedMCP = kFALSE;
 		for (Int_t i=0; i<mNumHits; i++)
 		{
-			if (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+			Bool_t notimesum = (!(fconTsum_u->Test(fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - 2*fRawData->TDC[mTdcChanMCP][i]))) * (!(fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2*fRawData->TDC[mTdcChanMCP][i]))) * (!(fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2*fRawData->TDC[mTdcChanMCP][i])));
+			
+			// Reconstruction of MCP signal is done in two cases: either no MCP signal is recorded or all timesums are wrong
+			if ( (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i])) || (notimesum) )
 			{
 				// first try to reconstruct from U layer and check V and W time-sums
 				if ( fReconstruct->RecoMCP(fRawData->TDC[mTdcChanU1][i], fRawData->TDC[mTdcChanU2][i], fRawData->TDC[mTdcChanMCP][i], (fconTsum_u->GetXLow() + fconTsum_u->GetXUp())/2 + fParaReconst->TsumCenter1) && fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2 * fRawData->TDC[mTdcChanMCP][i]) && fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2 * fRawData->TDC[mTdcChanMCP][i]) )
