@@ -323,6 +323,8 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 		for (Int_t i=0; i<mNumHits; i++)
 		{
 			Bool_t notimesum = (!(fconTsum_x->Test(fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - 2*fRawData->TDC[mTdcChanMCP][i]))) * (!(fconTsum_y->Test(fRawData->TDC[mTdcChanY1][i] + fRawData->TDC[mTdcChanY2][i] - 2*fRawData->TDC[mTdcChanMCP][i])));
+			
+			// Reconstruction of MCP signal is done in two cases: either no MCP signal is recorded or all timesums are wrong
 			if ( (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i])) || (notimesum) )
 			{
 				// first try to reconstruct from X layer and check Y time-sum
