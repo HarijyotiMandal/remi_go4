@@ -39,16 +39,18 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
-		Float_t scaleU; ///< scaling factor for delayline U layer
-		Float_t scaleV; ///< scaling factor for delayline V layer
-		Float_t scaleW; ///< scaling factor for delayline W layer
+		Float_t scaleU; ///< scaling factor for delayline U wire
+		Float_t scaleV; ///< scaling factor for delayline V wire
+		Float_t scaleW; ///< scaling factor for delayline W wire
 		Float_t shiftW; ///< [mm] offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
 		Float_t distancemax; ///< [mm] maximum tolerance for distance between good points
+		Bool_t useRandomCombination; ///< If distancemax is exceeded for all distinct coordinate sets: select random or discard?
 		Float_t xo[3]; ///< [mm] Defines center of distribution 
 		Float_t yo[3]; ///< [mm] Defines center of distribution
 		Float_t phi; ///< [degrees] Angle to rotate 
 		Float_t size_pixel; ///< detector size in TDC channels
 		Float_t size_mm; ///< [mm] real detector size
+		
 		
 	private:
 		void Init();

@@ -614,7 +614,8 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 			*mPos[Hit] = xy13;
 	}
 		
-	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled())
+	// If no poissble combinations fulfill the maximum distance condition, randomly use one of the three possible positions. This can be switched off via the position parameter
+	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled() && (fParaPos->useRandomCombination))
 	{
 // 		TRandom3 random(0);
 		Int_t choice = static_cast<Int_t> (random.Rndm() * 3);

@@ -45,6 +45,7 @@ void TRemiHexAnodeParameter::Init()
   scaleW=0.95;
   shiftW=-2;
   distancemax=1;
+  useRandomCombination=kFALSE;
   for (Int_t i=0; i<3; i++)
   {
     xo[i]=0;
@@ -73,6 +74,7 @@ Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
   cout << " scaleW="<<scaleW<< endl;
   cout << " shiftW="<<shiftW<<endl;
   cout << " distancemax="<<distancemax<<endl;
+  cout << " useRandomCombination" << useRandomCombination << endl;
   cout << " phi="<<phi<<endl;
   for (Int_t i=0; i<3; i++)
   {
@@ -99,6 +101,7 @@ Bool_t TRemiHexAnodeParameter::UpdateFrom(TGo4Parameter *pp)
       scaleW=from->scaleW;
       shiftW=from->shiftW;
       distancemax=from->distancemax;
+	  useRandomCombination = from->useRandomCombination;
       phi=from->phi;
       for (Int_t i=0; i<3; i++)
       {
