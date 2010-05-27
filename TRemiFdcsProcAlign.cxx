@@ -280,6 +280,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fEnE1_Align = std::vector<TH1F*> (mNumAlign);
 		fEnE2_Align = std::vector<TH1F*> (mNumAlign);
 		fEnI_EnE2_Align = std::vector<TH2F*> (mNumAlign);
+		fThetaE1_En_Align = std::vector< std::vector<TH1F*> > (mNumAlign);
 		fCopl_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
@@ -288,6 +289,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fEnE1_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnE2_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnI_EnE2_qAlign = std::vector<TH2F*> (mNumAlign);
+		fThetaE1_En_qAlign = std::vector< std::vector<TH1F*> > (mNumAlign);
 		fCopl_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
@@ -336,6 +338,24 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			name = "qA_EnI_EnE2_"; name += i;
 			title = "Ion energy vs. second electron energy for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i];
 			fEnI_EnE2_qAlign[i] = MakeH2<TH2F> (name, title, hist_en2_bins, hist_en2_min, hist_en2_max, hist_enI_bins, hist_enI_min, hist_enI_max, folder, "Energy E2 [eV]", "Energy ion [eV]");
+			
+			fThetaE1_En_Align[i] = std::vector<TH1F*> (mNumEn2);
+			fThetaE1_En_qAlign[i] = std::vector<TH1F*> (mNumEn2);
+			
+			for (k=0; k<mNumEn2; k++) // Loop over energies
+			{
+				folder = basefolder + "/align/" + i + "/other/ScatE";
+				
+				name = "A_Scat_E"; name = name + k + "_" + i;
+				title = "Scattering angle for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + ", En e2 " + k;
+				fThetaE1_En_Align[i][k] = MakeSinusodialH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+				
+				folder = basefolder + "/qalign/" + i + "/other/ScatE";
+				
+				name = "qA_Scat_E"; name += k; name += "_"; name += i;
+				title = "Scattering angle for phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + ", En e2 " + k;
+				fThetaE1_En_qAlign[i][k] = MakeSinusodialH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+			}
 			
 			fCopl_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -689,6 +709,12 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fThetaE1_Align[i]->Fill(Pe1->Theta(), scale_current);
 				fEnI_EnE2_Align[i]->Fill(Pe2->Energy(), Mol->Energy(mIonMass), scale_current);
 				
+				for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+					if ( ( fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+					{
+						fThetaE1_En_Align[i][k]->Fill(Pe1->Theta(), scale_current);
+					}
+					
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
@@ -730,6 +756,12 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fThetaE1_qAlign[i]->Fill(Pe1->Theta(), scale_current);
 				fEnI_EnE2_qAlign[i]->Fill(Pe2->Energy(), Mol->Energy(mIonMass), scale_current);
 				
+				for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
+					if ( ( fconar_en_e2->At(k))->Test(Pe2->Energy()) )
+					{
+						fThetaE1_En_qAlign[i][k]->Fill(Pe1->Theta(), scale_current);
+					}
+					
 				for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 					for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
