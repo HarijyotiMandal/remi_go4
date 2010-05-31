@@ -45,7 +45,7 @@ void TRemiHexAnodeParameter::Init()
   scaleW=0.95;
   shiftW=-2;
   distancemax=1;
-  useRandomCombination=kFALSE;
+  useRandomCombination=kTRUE;
   for (Int_t i=0; i<3; i++)
   {
     xo[i]=0;
