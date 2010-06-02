@@ -15,6 +15,7 @@
 
 #include "TString.h"
 #include "TH1I.h"
+#include "TProfile.h"
 
 #include <vector>
 
@@ -78,6 +79,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		std::vector<TH2I*>	fU_Tsum_u;	///< Time sum vs. coordinate U-wire
 		std::vector<TH2I*>	fV_Tsum_v;	///< Time sum vs. coordinate V-wire
 		std::vector<TH2I*>	fW_Tsum_w;	///< Time sum vs. coordinate W-wire
+		
 		std::vector<TH1I*>	fUwire;	///< U wire spectra
 		std::vector<TH1I*>	fVwire;	///< V wire spectra
 		std::vector<TH1I*>	fWwire; ///< W wire spectra
@@ -94,6 +96,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		std::vector<TH2I*>	fDuDt;	///< Histogram to show time difference of adjacent hits vs. their U-coordinate difference
 		std::vector<TH2I*>	fDvDt;	///< Histogram to show time difference of adjacent hits vs. their V-coordinate difference
 		std::vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
+		
+		vector<TH1I*>	fDistancemaxPattern;	///< Pattern spectrum to show which coordinate difference fulfill the maximum distance
 		
 		// Reconstruction histograms
 		std::vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U wire

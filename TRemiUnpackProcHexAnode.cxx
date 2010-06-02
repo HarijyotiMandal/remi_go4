@@ -111,6 +111,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fXY_uw = std::vector<TH2I*> (mNumHits);
 	fXY_vw = std::vector<TH2I*> (mNumHits);
 	fPattern = std::vector<TH1I*> (mNumHits);
+	fDistancemaxPattern = std::vector<TH1I*> (mNumHits);
 	if (mUseReconstruct)
 	{
 		fRecoSwapU = std::vector<TH1I*> (mNumHits);
@@ -151,9 +152,15 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		htitle = mWlabel + " wire hit " + (i+1);
 		fWwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
 		
+		// Raw data pattern spectrum
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 64, 0, 64, folder);
+		
+		// Pattern spectrum for coordinate differences
+		hname = "DistMaxPattern_" + mShortName + (i+1);
+		htitle = "Which distances between different (x,y) coordinates are shorter than set maximum for " + mLongName + " " + (i+1);
+		fDistancemaxPattern[i] = MakeH1<TH1I>(hname, htitle, 8, 0, 8, folder, "1: |Uv-Uw|, 2: |Uv-Vw|, 4: |Uw-Vw|");
 		
 		// Time-sum spectra
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/sum";
@@ -271,6 +278,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	hytitle = "x(" + mVlabel + mWlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
+	
 	
 	if (mUseScalef)
 	{
@@ -582,10 +590,12 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 {
 	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
 	TRandom3 random(0);
+	Int_t distmax_pattern=0;
 		
 	// Combine uv and uw layer
 	if(mXY_uv->Distance(*mXY_uw) < fParaPos->distancemax)
 	{
+		distmax_pattern++;
 		xy12 = (*mXY_uv + *mXY_uw) * .5;
 		*mPos[Hit] = xy12;
 	}
@@ -593,6 +603,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	// Combine uv and vw layer
 	if(mXY_uv->Distance(*mXY_vw) < fParaPos->distancemax)
 	{
+		distmax_pattern+=2;
 		xy13 = (*mXY_uv + *mXY_vw) * .5;
 		if(xy12.Enabled()) // If uv and vw have already been combined the two combination have to be combined again
 			*mPos[Hit] = (xy12 + xy13) * .5;
@@ -603,6 +614,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	// Combine uw and vw layer
 	if(mXY_uw->Distance(*mXY_vw) < fParaPos->distancemax)
 	{
+		distmax_pattern+=4;
 		xy23 = (*mXY_uw + *mXY_vw) * .5;
 		if(xy12.Enabled() && xy13.Enabled()) // If all three have been combined, use full geometrical average
 			*mPos[Hit] = (*mXY_uv + *mXY_uw + *mXY_vw) / 3;
@@ -613,6 +625,8 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		else 
 			*mPos[Hit] = xy13;
 	}
+	
+	fDistancemaxPattern[Hit]->Fill(distmax_pattern);
 		
 	// If no poissble combinations fulfill the maximum distance condition, randomly use one of the three possible positions. This can be switched off via the position parameter
 	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled() && (fParaPos->useRandomCombination))
