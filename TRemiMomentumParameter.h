@@ -47,6 +47,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t shiftY;	///< [mm] shift in position space in y-direction
 		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
+		Float_t rotatePr; ///< [deg] rotation of transversal momentum
 		Float_t MinRadius; ///< [mm] minimum radius to be processed
 		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method

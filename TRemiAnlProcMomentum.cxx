@@ -234,6 +234,8 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx - fParaMom->shiftV_x * fParaMom->MASS,
 								 mMomentum[i]->Y() * fParaMom->scalePy - fParaMom->shiftV_y * fParaMom->MASS,
 								 mMomentum[i]->Z() * fParaMom->scalePz);
+			// Experimental rotation parameter
+			mMomentum[i]->RotateZ(fParaMom->rotatePr);
 		}
 		else
 			mMomentum[i]->Disable();

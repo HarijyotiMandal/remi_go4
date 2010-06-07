@@ -45,6 +45,7 @@ void TRemiMomentumParameter::Init()
 	shiftY = 0.;
 	shiftV_x = 0.;
 	shiftV_y = 0.;
+	rotatePr = 0.;
 	MinRadius = 0.;
 	MagneticField = 0.;
 	NewtonPo = 2.0;
@@ -76,6 +77,7 @@ Int_t TRemiMomentumParameter::PrintParameter(Text_t * n, Int_t)
 	cout << " shiftY=" << shiftY << endl;
 	cout << " shiftV_x=" << shiftV_x << endl;
 	cout << " shiftV_y=" << shiftV_y << endl;
+	cout << " rotatePr=" << rotatePr << endl;
 	cout << " MinRadius=" << MinRadius << endl;
 	cout << " MagneticField=" << MagneticField << endl;
 	cout << " ACCEL_DIRECTION=" << ACCEL_DIRECTION << endl;
@@ -106,6 +108,7 @@ Bool_t TRemiMomentumParameter::UpdateFrom(TGo4Parameter *pp)
 		shiftY = from->shiftY;
 		shiftV_x = from->shiftV_x;
 		shiftV_y = from->shiftV_y;
+		rotatePr = from->rotatePr;
 		MinRadius = from->MinRadius;
 		MagneticField = from->MagneticField;
 		ACCEL_DIRECTION = from->ACCEL_DIRECTION;
