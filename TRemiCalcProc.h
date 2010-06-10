@@ -16,14 +16,15 @@
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
 
-#include "TRemiAnlProcMomentum.h"
-#include "TRemiPxyz.h"
-#include "TRemiAnlProcDiss.h"
-#include "TRemiIncludeFunctions.h"
-#include "TRemiUnpackEvent.h"
-#include "TRemiAnlEvent.h"
-#include "TRemiAnlParameter.h"
+#include "TRemiCalcProcMomentum.h"
+#include "TRemiCalcProcDiss.h"
+#include "TRemiCalcProcSumSpectra.h"
+#include "TRemiCalcEvent.h"
+#include "TRemiCalcParameter.h"
 #include "TRemiMomentumParameter.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiIncludeFunctions.h"
+#include "TRemiPxyz.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
@@ -32,42 +33,27 @@
 
 #include <vector>
 
-class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
+class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 
 /**
  * \brief Main class running the Analysis step
  */
-class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
+class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
 {
       
 	public:
-		TRemiAnlProc() ;
-		TRemiAnlProc(const char * name);
-		virtual ~TRemiAnlProc() ;
+		TRemiCalcProc() ;
+		TRemiCalcProc(const char * name);
+		virtual ~TRemiCalcProc() ;
 	
-		void AnlProcessor(TRemiAnlEvent* target);
+		void CalcProcessor(TRemiCalcEvent* target);
 	
 	private:
 		
-		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
-		TH1I*	fPz_sum;	///< Histogram for longitudinal momentum sum
-		TH2I*	fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum
-		TH1I*	fPx_sum;	///< Histogram for x-momentum sum
-		TH2I*	fPy_Pysum;	///< Histogram for y-momentum ion vs. sum
-		TH1I*	fPy_sum;	///< Histogram for y-momentum sum
-		TH2I*	fPxr_Pxesum;	///< Histogram for ion calibration x-direction
-		TH2I*	fPyr_Pyesum;	///< Histogram for ion calibration y-direction
-		TH2I*	fPzr_Pzesum;	///< Histogram for ion calibration z-direction
-		TH1I*	fE_sum;	///< Histogram showing energy sum
-		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
-		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
-		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
-		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
 		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
-		std::vector<TH1I*>	fRad_e2;	///< Showing radius of electrons to check detection efficiency
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 	  
 	  // Histograms after energy sum condition
@@ -88,12 +74,12 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
-		TRemiAnlProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
-		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
+		TRemiCalcProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
+		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		
-		TRemiAnlProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 		
-		TRemiAnlParameter*	fParaAnl;	///< Global parameter for analysis step
+		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
@@ -104,14 +90,15 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
+		
+		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
 	
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
 		
-		Double_t mHistPsumMax; ///< Maximum momentum value in transverse sum plots
 		
 
-	ClassDef(TRemiAnlProc,1);
+	ClassDef(TRemiCalcProc,1);
 };
 #endif //TRemiANLPROCESSOR_H
 

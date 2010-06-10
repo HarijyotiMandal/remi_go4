@@ -1,105 +1,105 @@
-#include "TRemiFdcsProcAlign.h"
+#include "TRemiFinishProcAlign.h"
 
 #include "TRemiPxyz.h"
-#include "TRemiFdcsParameter.h"
+#include "TRemiFinishParameter.h"
 
 #include "TString.h"
 
 /** 
  * \brief Default constructor
  */
-TRemiFdcsProcAlign::TRemiFdcsProcAlign()
+TRemiFinishProcAlign::TRemiFinishProcAlign()
 {
-	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
-	Init(FdcsConfig);
+	ConfigFile *FinConfig = new ConfigFile ("Fin.conf");
+	Init(FinConfig);
 }
 
 /**
  * \brief Constructor with a ConfigFile object being transmitted
  */
-TRemiFdcsProcAlign::TRemiFdcsProcAlign(ConfigFile *FdcsConfig)
+TRemiFinishProcAlign::TRemiFinishProcAlign(ConfigFile *FinConfig)
 {
-	Init(FdcsConfig);
+	Init(FinConfig);
 }
 
 /**
  * \brief Destructor
  */
-TRemiFdcsProcAlign::~TRemiFdcsProcAlign()
+TRemiFinishProcAlign::~TRemiFinishProcAlign()
 {
 }
 
 /**
  * \brief Initialise member objects
  */
-void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
+void TRemiFinishProcAlign::Init (ConfigFile *FinConfig)
 {
 	//-----------------------//
 	// Load member constants //
 	//-----------------------//
 	
-	mNumEn2 = FdcsConfig->read ("align_num_energies_e2", 1);
-	mNumScat = FdcsConfig->read ("align_num_scattering_angles", 1);
-	mNumThetaM = FdcsConfig->read ("align_num_phi_mol", 1);
+	mNumEn2 = FinConfig->read ("align_num_energies_e2", 1);
+	mNumScat = FinConfig->read ("align_num_scattering_angles", 1);
+	mNumThetaM = FinConfig->read ("align_num_phi_mol", 1);
 	
 	//-----------------------------------//
 	// Load constants for initialisation //
 	//-----------------------------------//
 	 
-	Double_t hist_fdcs_min = FdcsConfig->read ("align_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
-	Double_t hist_fdcs_max = FdcsConfig->read ("align_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
-	Int_t hist_fdcs_bins = FdcsConfig->read ("align_hist_fdcs_bins", 20); // number of bins in a FDCS histogram
+	Double_t hist_fdcs_min = FinConfig->read ("align_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
+	Double_t hist_fdcs_max = FinConfig->read ("align_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
+	Int_t hist_fdcs_bins = FinConfig->read ("align_hist_fdcs_bins", 20); // number of bins in a FDCS histogram
 
-	Double_t hist_fdcs3d_phimin = FdcsConfig->read ("align_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_phimax = FdcsConfig->read ("align_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_phibins = FdcsConfig->read ("align_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
-	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("align_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("align_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("align_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
-	Int_t hist_fdcs3d_smoothing = FdcsConfig->read ("align_hist_fdcs3d_smoothing", 0); 
+	Double_t hist_fdcs3d_phimin = FinConfig->read ("align_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_phimax = FinConfig->read ("align_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_phibins = FinConfig->read ("align_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamin = FinConfig->read ("align_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamax = FinConfig->read ("align_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_thetabins = FinConfig->read ("align_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Int_t hist_fdcs3d_smoothing = FinConfig->read ("align_hist_fdcs3d_smoothing", 0); 
 	
-	Double_t hist_scat_min = FdcsConfig->read ("align_hist_scat_min", 0.); // minimum scattering angle to plot
-	Double_t hist_scat_max = FdcsConfig->read ("align_hist_scat_max", 45.); // maximum scattering angle to plot
-	Int_t hist_scat_bins = FdcsConfig->read ("align_hist_scat_bins", 90); // number of bins in scattering angle histograms
+	Double_t hist_scat_min = FinConfig->read ("align_hist_scat_min", 0.); // minimum scattering angle to plot
+	Double_t hist_scat_max = FinConfig->read ("align_hist_scat_max", 45.); // maximum scattering angle to plot
+	Int_t hist_scat_bins = FinConfig->read ("align_hist_scat_bins", 90); // number of bins in scattering angle histograms
 
-	Double_t hist_en1_min = FdcsConfig->read ("align_hist_en1_min", 0.); // minimum first electron energy to plot
-	Double_t hist_en1_max = FdcsConfig->read ("align_hist_en1_max", 200.); // maximum first electron energy to plot
-	Int_t hist_en1_bins = FdcsConfig->read("align_hist_en1_bins", 50); // number of bins in first electron energy histograms
+	Double_t hist_en1_min = FinConfig->read ("align_hist_en1_min", 0.); // minimum first electron energy to plot
+	Double_t hist_en1_max = FinConfig->read ("align_hist_en1_max", 200.); // maximum first electron energy to plot
+	Int_t hist_en1_bins = FinConfig->read("align_hist_en1_bins", 50); // number of bins in first electron energy histograms
 	
-	Double_t hist_en2_min = FdcsConfig->read ("align_hist_en2_min", 0.); // minimum second electron energy to plot
-	Double_t hist_en2_max = FdcsConfig->read ("align_hist_en2_max", 30.); // maximum second electron energy to plot
-	Int_t hist_en2_bins = FdcsConfig->read ("align_hist_en2_bins", 60); // number of bins in second electron energy histograms
+	Double_t hist_en2_min = FinConfig->read ("align_hist_en2_min", 0.); // minimum second electron energy to plot
+	Double_t hist_en2_max = FinConfig->read ("align_hist_en2_max", 30.); // maximum second electron energy to plot
+	Int_t hist_en2_bins = FinConfig->read ("align_hist_en2_bins", 60); // number of bins in second electron energy histograms
 
-	Double_t hist_enI_min = FdcsConfig->read ("align_hist_enI_min", 0.); // minimum ion energy to plot
-	Double_t hist_enI_max = FdcsConfig->read ("align_hist_enI_max", 1.); // maximum ion energy to plot
-	Int_t hist_enI_bins = FdcsConfig->read ("align_hist_enI_bins", 60); // number of bins in ion energy histograms
+	Double_t hist_enI_min = FinConfig->read ("align_hist_enI_min", 0.); // minimum ion energy to plot
+	Double_t hist_enI_max = FinConfig->read ("align_hist_enI_max", 1.); // maximum ion energy to plot
+	Int_t hist_enI_bins = FinConfig->read ("align_hist_enI_bins", 60); // number of bins in ion energy histograms
 
-	Double_t hist_thetaM_min = FdcsConfig->read ("align_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot
-	Double_t hist_thetaM_max = FdcsConfig->read ("align_hist_thetaM_max", 90.); // maximum polar angle of mol. axis to plot
-	Int_t hist_thetaM_bins = FdcsConfig->read ("align_hist_thetaM_bins", 90); // number of bins in polar angle of mol. axis histograms
+	Double_t hist_thetaM_min = FinConfig->read ("align_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot
+	Double_t hist_thetaM_max = FinConfig->read ("align_hist_thetaM_max", 90.); // maximum polar angle of mol. axis to plot
+	Int_t hist_thetaM_bins = FinConfig->read ("align_hist_thetaM_bins", 90); // number of bins in polar angle of mol. axis histograms
 
-	Double_t hist_phiM_min = FdcsConfig->read ("align_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot
-	Double_t hist_phiM_max = FdcsConfig->read ("align_hist_phiM_max", 180.); // maximum azimuthal angle of mol. axis to plot
-	Int_t hist_phiM_bins = FdcsConfig->read ("align_hist_phiM_bins", 90); // number of bins in azimuthal angle of mol. axis histograms
+	Double_t hist_phiM_min = FinConfig->read ("align_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot
+	Double_t hist_phiM_max = FinConfig->read ("align_hist_phiM_max", 180.); // maximum azimuthal angle of mol. axis to plot
+	Int_t hist_phiM_bins = FinConfig->read ("align_hist_phiM_bins", 90); // number of bins in azimuthal angle of mol. axis histograms
 	
-	Double_t hist_3d_thetaM_min = FdcsConfig->read ("align_3d_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot in 3d plots
-	Double_t hist_3d_thetaM_max = FdcsConfig->read ("align_3d_hist_thetaM_max", 180.); // maximum polar angle of mol. axis to plot in 3d plots
-	Int_t hist_3d_thetaM_bins = FdcsConfig->read ("align_3d_hist_thetaM_bins", 16); // number of bins in polar angle of mol. axis histograms  in 3d plots
+	Double_t hist_3d_thetaM_min = FinConfig->read ("align_3d_hist_thetaM_min", 0.); // minimum polar angle of mol. axis to plot in 3d plots
+	Double_t hist_3d_thetaM_max = FinConfig->read ("align_3d_hist_thetaM_max", 180.); // maximum polar angle of mol. axis to plot in 3d plots
+	Int_t hist_3d_thetaM_bins = FinConfig->read ("align_3d_hist_thetaM_bins", 16); // number of bins in polar angle of mol. axis histograms  in 3d plots
 
-	Double_t hist_3d_phiM_min = FdcsConfig->read ("align_3d_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot in 3d plots
-	Double_t hist_3d_phiM_max = FdcsConfig->read ("align_3d_hist_phiM_max", 360.); // maximum azimuthal angle of mol. axis to plot in 3d plots
-	Int_t hist_3d_phiM_bins = FdcsConfig->read ("align_3d_hist_phiM_bins", 30); // number of bins in azimuthal angle of mol. axis histograms in 3d plots
+	Double_t hist_3d_phiM_min = FinConfig->read ("align_3d_hist_phiM_min", 0.); // minimum azimuthal angle of mol. axis to plot in 3d plots
+	Double_t hist_3d_phiM_max = FinConfig->read ("align_3d_hist_phiM_max", 360.); // maximum azimuthal angle of mol. axis to plot in 3d plots
+	Int_t hist_3d_phiM_bins = FinConfig->read ("align_3d_hist_phiM_bins", 30); // number of bins in azimuthal angle of mol. axis histograms in 3d plots
 	
 	
-	Double_t hist_mom_min = FdcsConfig->read ("align_hist_mom_min", 0.); // Minimum absolute momentum value of fragment ion
-	Double_t hist_mom_max = FdcsConfig->read ("align_hist_mom_max", 10.); // Maximum absolute momentum value of fragment ion
-	Int_t hist_mom_bins = FdcsConfig->read ("align_hist_mom_bins", 100); // number of bins for momentum value hist.
+	Double_t hist_mom_min = FinConfig->read ("align_hist_mom_min", 0.); // Minimum absolute momentum value of fragment ion
+	Double_t hist_mom_max = FinConfig->read ("align_hist_mom_max", 10.); // Maximum absolute momentum value of fragment ion
+	Int_t hist_mom_bins = FinConfig->read ("align_hist_mom_bins", 100); // number of bins for momentum value hist.
 	
-	mNumAlign = FdcsConfig->read ("align_num_alignments", 0);	// number of alignments of molecular axis
+	mNumAlign = FinConfig->read ("align_num_alignments", 0);	// number of alignments of molecular axis
 
-	mNumOrien = FdcsConfig->read ("orien_num_orientations", 0);	// number of orientations of molecular axis
+	mNumOrien = FinConfig->read ("orien_num_orientations", 0);	// number of orientations of molecular axis
 	
-	mIonMass = 1836 * FdcsConfig->read("align_ion_mass_amu", 1);	// mass of the ion
+	mIonMass = 1836 * FinConfig->read("align_ion_mass_amu", 1);	// mass of the ion
 
 	//-------------------//
 	// Create histograms //
@@ -108,7 +108,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	TString basefolder, folder, name, title, axisname;
 	Long_t i, j, k; // loop variables, have to be Long_t because TString additions will fail with Int_t
 	
-	basefolder = "Fdcs/O"; 
+	basefolder = "Fin/O"; 
 	
 	// Histograms averaged over all phi angles
 	
@@ -295,9 +295,9 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		{
 			// Read current phi an theta angle from config file
 			fieldname = basename + "mol_phi_" + i;
-			mAlignPhi[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			mAlignPhi[i] = FinConfig->read(fieldname.Data(), 0.);
 			fieldname = basename + "mol_theta_" + i;
-			mAlignTheta[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			mAlignTheta[i] = FinConfig->read(fieldname.Data(), 0.);
 			
 			// make histograms
 			folder = basefolder + "/align/" + i + "/other";
@@ -359,37 +359,37 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					folder = basefolder + "/align/" + i + "/S" + j + "/E" + k;
 					
 					name = "A_Copl_"; name+= i; name+= j; name+= k;
-					title = "Coplanar Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Coplanar Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fCopl_Align[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 					
 					name = "A_Perp_"; name+= i; name+= j; name+= k;
-					title = "Perpendicular plane Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Perpendicular plane Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fPerp_Align[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 					
 					name = "A_Norm_"; name+= i; name+= j; name+= k;
-					title = "Normal plane Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Normal plane Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fNorm_Align[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 					
 					name = "A_3D_"; name+= i; name+= j; name+= k;
-					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "3d Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_Align[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
 					folder = basefolder + "/qalign/" + i + "/S" + j + "/E" + k;
 					
 					name = "qA_Copl_"; name+= i; name+= j; name+= k;
-					title = "Coplanar Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Coplanar Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fCopl_qAlign[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 					
 					name = "qA_Perp_"; name+= i; name+= j; name+= k;
-					title = "Perpendicular plane Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Perpendicular plane Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fPerp_qAlign[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
 					
 					name = "qA_Norm_"; name+= i; name+= j; name+= k;
-					title = "Normal plane Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Normal plane Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fNorm_qAlign[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 					
 					name = "qA_3D_"; name+= i; name+= j; name+= k;
-					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "3d Fin with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_qAlign[i][j][k] = MakeSphericalH2smooth<TH2Fsmooth> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
 					
 				}
@@ -423,9 +423,9 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		{
 			// Read current phi an theta angle from config file
 			fieldname = basename + "mol_phi_" + i;
-			mOrienPhi[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			mOrienPhi[i] = FinConfig->read(fieldname.Data(), 0.);
 			fieldname = basename + "mol_theta_" + i;
-			mOrienTheta[i] = FdcsConfig->read(fieldname.Data(), 0.);
+			mOrienTheta[i] = FinConfig->read(fieldname.Data(), 0.);
 			
 			// make histograms
 			folder = basefolder + "/orien/" + i + "/other";
@@ -480,37 +480,37 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					folder = basefolder + "/orien/" + i + "/S" + j + "/E" + k;
 					
 					name = "Or_Copl_"; name+= i; name+= j; name+= k;
-					title = "Coplanar Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Coplanar Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fCopl_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "Or_Perp_"; name+= i; name+= j; name+= k;
-					title = "Perpendicular plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Perpendicular plane Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fPerp_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "Or_Norm_"; name+= i; name+= j; name+= k;
-					title = "Normal plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Normal plane Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fNorm_Orien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "Or_3D_"; name+= i; name+= j; name+= k;
-					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "3d Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_Orien[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
 					folder = basefolder + "/qorien/" + i + "/S" + j + "/E" + k;
 					
 					name = "qOr_Copl_"; name+= i; name+= j; name+= k;
-					title = "Coplanar Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Coplanar Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fCopl_qOrien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "qOr_Perp_"; name+= i; name+= j; name+= k;
-					title = "Perpendicular plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Perpendicular plane Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fPerp_qOrien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "qOr_Norm_"; name+= i; name+= j; name+= k;
-					title = "Normal plane Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "Normal plane Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					fNorm_qOrien[i][j][k] = MakeH1<TH1F> (name, title, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
 					
 					name = "qOr_3D_"; name+= i; name+= j; name+= k;
-					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					title = "3d Fin with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_qOrien[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
 				}
@@ -546,7 +546,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fMomM_e2[i] = MakeH1<TH1F>(name, title, hist_mom_bins, hist_mom_min, hist_mom_max, folder);
 	}
 	
-	cout << "**** TRemiFdcsProcAlign: Created Histograms" << endl;
+	cout << "**** TRemiFinishProcAlign: Created Histograms" << endl;
 	
 	//-------------------//
 	// Create conditions //
@@ -569,7 +569,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	
 	fcon_mom = MakeWinCon("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", basefolder);
 
-	cout << "**** TRemiFdcsProcAlign: Created conditions" << endl;
+	cout << "**** TRemiFinishProcAlign: Created conditions" << endl;
 }
 
 /**
@@ -578,10 +578,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
  * \param Pe1 First electron momentum vector
  * \param Pe2 Second electron momentum vector
  * \param Pq Momentum transfer vector
- * \param ParaFdcs Parameter object of the Fdcs step
- * \param current_scale Current Fdcs scale factor for event
+ * \param ParaFin Parameter object of the Fin step
+ * \param current_scale Current Fin scale factor for event
  */
-void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFdcsParameter *ParaFdcs, Float_t scale_current)
+void TRemiFinishProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFinishParameter *ParaFin, Float_t scale_current)
 {
 	Long_t i, j, k; 
 	
@@ -589,11 +589,11 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 	Double_t ion_mom = Mol->Length();
 	fMomM->Fill(ion_mom, scale_current);
 	fEnI_EnE2->Fill(Pe2->Energy(), Mol->Energy(static_cast<Double_t>(mIonMass)), scale_current);
-	if ((TMath::Sqrt(Mol->Y()*Mol->Y()+Mol->Z()*Mol->Z())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+	if ((TMath::Sqrt(Mol->Y()*Mol->Y()+Mol->Z()*Mol->Z())/ion_mom)<ParaFin->SmallTransMomentum) 
 		fMomXCut->Fill(TMath::Abs(Mol->X()), scale_current);
-	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Z()*Mol->Z())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Z()*Mol->Z())/ion_mom)<ParaFin->SmallTransMomentum) 
 		fMomYCut->Fill(TMath::Abs(Mol->Y()), scale_current);
-	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Y()*Mol->Y())/ion_mom)<ParaFdcs->SmallTransMomentum) 
+	if ((TMath::Sqrt(Mol->X()*Mol->X()+Mol->Y()*Mol->Y())/ion_mom)<ParaFin->SmallTransMomentum) 
 		fMomZCut->Fill(TMath::Abs(Mol->Z()), scale_current);
 	
 	// fill ion momentum spectra as function of second electron energy
@@ -663,12 +663,12 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 						{
 							// coplanar cross section
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fCopl_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							
 							// perpendicular cross section (rotate second electron momentum, obtain cross section and rotate back)
 							Pe2->RotateZ(90);
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fPerp_pav[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							Pe2->RotateZ(-90);
 						}
@@ -681,7 +681,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			Mol->RotateZ(-mAlignPhi[i]);
 			Mol->RotateY(-mAlignTheta[i]);
 			
-			if (Mol->ThetaSym() < ParaFdcs->AlignedAxisTol) 
+			if (Mol->ThetaSym() < ParaFin->AlignedAxisTol) 
 			{
 				fEnE1_Align[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_Align[i]->Fill(Pe2->Energy(), scale_current);
@@ -693,17 +693,17 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 						{
 							// coplanar cross section
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fCopl_Align[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							
 							// perpendicular plane cross section (rotate second electron momentum, obtain cross section and rotate back)
 							Pe2->RotateZ(-90);
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fPerp_Align[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							Pe2->RotateZ(90);
 							
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-							if (Pe2->ThetaSym() > (90 - ParaFdcs->OutOfPlane) )
+							if (Pe2->ThetaSym() > (90 - ParaFin->OutOfPlane) )
 								fNorm_Align[i][j][k]->Fill(Pe2->Phi(), scale_current);
 							
 							// 3d plot
@@ -722,7 +722,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			Mol->RotateZ(-mAlignPhi[i]);
 			Mol->RotateY(-mAlignTheta[i]);
 			
-			if (Mol->ThetaSym() < ParaFdcs->AlignedAxisTol) 
+			if (Mol->ThetaSym() < ParaFin->AlignedAxisTol) 
 			{
 				fEnE1_qAlign[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_qAlign[i]->Fill(Pe2->Energy(), scale_current);
@@ -734,17 +734,17 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 				{
 							// coplanar cross section
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+					if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 						fCopl_qAlign[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							
 							// perpendicular plane cross section (rotate second electron momentum, obtain cross section and rotate back)
 					Pe2->RotateZ(-90);
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+					if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 						fPerp_qAlign[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 					Pe2->RotateZ(90);
 							
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-					if (Pe2->ThetaSym() > (90 - ParaFdcs->OutOfPlane) )
+					if (Pe2->ThetaSym() > (90 - ParaFin->OutOfPlane) )
 						fNorm_qAlign[i][j][k]->Fill(Pe2->Phi(), scale_current);
 							
 							// 3d plot
@@ -766,7 +766,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			Mol->RotateZ(-mOrienPhi[i]);
 			Mol->RotateY(-mOrienTheta[i]);
 			
-			if (Mol->Theta() < ParaFdcs->OrientedAxisTol)
+			if (Mol->Theta() < ParaFin->OrientedAxisTol)
 			{
 				fEnE1_Orien[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_Orien[i]->Fill(Pe2->Energy(), scale_current);
@@ -777,17 +777,17 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 						{
 							// coplanar cross section
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fCopl_Orien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 									
 							// perpendicular plane cross section (rotate second electron momentum, obtain cross section and rotate back)
 							Pe2->RotateZ(-90);
-							if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+							if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 								fPerp_Orien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 							Pe2->RotateZ(90);
 									
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-							if (Pe2->ThetaSym() > (90 - ParaFdcs->OutOfPlane) )
+							if (Pe2->ThetaSym() > (90 - ParaFin->OutOfPlane) )
 								fNorm_Orien[i][j][k]->Fill(Pe2->Phi(), scale_current);
 									
 							// 3d plot
@@ -806,7 +806,7 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 			Mol->RotateZ(-mOrienPhi[i]);
 			Mol->RotateY(-mOrienTheta[i]);
 			
-			if (Mol->Theta() < ParaFdcs->OrientedAxisTol)
+			if (Mol->Theta() < ParaFin->OrientedAxisTol)
 			{
 				fEnE1_qOrien[i]->Fill(Pe1->Energy(), scale_current);
 				fEnE2_qOrien[i]->Fill(Pe2->Energy(), scale_current);
@@ -817,17 +817,17 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 						if ( (fconar_scat->At(j))->Test(Pe1->Theta()) && (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
 				{
 							// coplanar cross section
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+					if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 						fCopl_qOrien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 									
 							// perpendicular plane cross section (rotate second electron momentum, obtain cross section and rotate back)
 					Pe2->RotateZ(-90);
-					if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+					if (Pe2->OutOfScatPlane() < ParaFin->OutOfPlane)
 						fPerp_qOrien[i][j][k]->Fill(Pe2->Theta2Pi(), scale_current);
 					Pe2->RotateZ(90);
 									
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-					if (Pe2->ThetaSym() > (90 - ParaFdcs->OutOfPlane) )
+					if (Pe2->ThetaSym() > (90 - ParaFin->OutOfPlane) )
 						fNorm_qOrien[i][j][k]->Fill(Pe2->Phi(), scale_current);
 									
 							// 3d plot
@@ -844,5 +844,5 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 	}
 }
 
-ClassImp(TRemiFdcsProcAlign);
+ClassImp(TRemiFinishProcAlign);
 

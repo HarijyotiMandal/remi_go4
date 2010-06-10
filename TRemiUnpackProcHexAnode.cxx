@@ -171,20 +171,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		
 		hname = "TsumCo_" + mUlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mUlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mUlabel + " [TDC bins]";
-		hytitle = mUlabel + " [mm]";
+		hytitle = "Time sum " + mUlabel + " [TDC bins]";
+		hxtitle = mUlabel + " [mm]";
 		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mVlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mVlabel + " [TDC bins]";
-		hytitle = mVlabel + " [mm]";
+		hytitle = "Time sum " + mVlabel + " [TDC bins]";
+		hxtitle = mVlabel + " [mm]";
 		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mWlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mWlabel + " [TDC bins]";
-		hytitle = mWlabel + " [mm]";
+		hytitle = "Time sum " + mWlabel + " [TDC bins]";
+		hxtitle = mWlabel + " [mm]";
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 		
 		if (mUseReconstruct)
@@ -383,10 +383,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
 	
-	//----------------------//
-	// Initialise constants //
-	//----------------------//
-	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
 }
 
 /**
@@ -409,6 +405,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	Bool_t flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
 	TRandom3 random(0);
+	Double_t det_raw2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	// Perform reconstruction on Raw-Data
 	if (mUseReconstruct)
@@ -462,9 +459,9 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		{
 			
 			// calculate wire coordinates
-			mU[i] = mDET_PX2MM * fParaPos->scaleU * ( static_cast<Float_t>( fRawData->TDC[mTdcChanU1][i] - fRawData->TDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
-			mV[i] = mDET_PX2MM * fParaPos->scaleV * ( static_cast<Float_t>( fRawData->TDC[mTdcChanV1][i] - fRawData->TDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
-			mW[i] = mDET_PX2MM * fParaPos->scaleW * ( static_cast<Float_t>( fRawData->TDC[mTdcChanW1][i] - fRawData->TDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) + fParaPos->shiftW;
+			mU[i] = det_raw2mm * fParaPos->scaleU * ( static_cast<Float_t>( fRawData->TDC[mTdcChanU1][i] - fRawData->TDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			mV[i] = det_raw2mm * fParaPos->scaleV * ( static_cast<Float_t>( fRawData->TDC[mTdcChanV1][i] - fRawData->TDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
+			mW[i] = det_raw2mm * fParaPos->scaleW * ( static_cast<Float_t>( fRawData->TDC[mTdcChanW1][i] - fRawData->TDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) + fParaPos->shiftW;
 			
 			// Insert hole if activated
 			if (mIsHole)
@@ -485,9 +482,9 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			// Check if layer has valid contents: Check time sum and position within detector boundaries
 			// NOTE: This is a product of three boolean expressions
-			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]) * (!miss_u[i]) * (TMath::Abs(mU[i]) < fParaPos->SIZE_MM/2);
-			mFlag_Tsum_v[i] = fconTsum_v->Test(tsum_v[i]) * (!miss_v[i]) * (TMath::Abs(mV[i]) < fParaPos->SIZE_MM/2);
-			mFlag_Tsum_w[i] = fconTsum_w->Test(tsum_w[i]) * (!miss_w[i]) * (TMath::Abs(mW[i]) < fParaPos->SIZE_MM/2);
+			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]) * (!miss_u[i]) * (TMath::Abs(mU[i]) < fParaPos->size_mm/2);
+			mFlag_Tsum_v[i] = fconTsum_v->Test(tsum_v[i]) * (!miss_v[i]) * (TMath::Abs(mV[i]) < fParaPos->size_mm/2);
+			mFlag_Tsum_w[i] = fconTsum_w->Test(tsum_w[i]) * (!miss_w[i]) * (TMath::Abs(mW[i]) < fParaPos->size_mm/2);
 
 			if (mFlag_Tsum_u[i])
 				fUwire[i]->Fill(mU[i]);

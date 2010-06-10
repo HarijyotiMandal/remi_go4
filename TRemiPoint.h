@@ -18,6 +18,8 @@ class TRemiPoint
 		TRemiPoint (Bool_t flag);
 		TRemiPoint (Bool_t flag, Type x1, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
 		
+		virtual ~TRemiPoint ();
+		
 		const Type& operator [] (Int_t index) const;
 		
 		TRemiPoint& operator += (const TRemiPoint &point2);
@@ -36,6 +38,8 @@ class TRemiPoint
 		
 		Type Distance (const TRemiPoint &point2) const;
 		
+		void Normalize ();
+		
 		void Disable();
 		void Enable();
 		void SetEnabled(Bool_t flag);
@@ -44,6 +48,8 @@ class TRemiPoint
 	protected :
 		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
 		Type mData[DIM]; ///< stores the components of the point vector
+		
+	ClassDef(TRemiPoint, 1);
 };
 
 #include "TRemiPoint.inline.h"

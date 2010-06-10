@@ -51,8 +51,8 @@ void TRemiWaSParameter::Init()
 	xo=53;
 	yo=50;
 	phi=-145;
-	SIZE_MM=40;
-	SIZE_PIXEL=1000;
+	size_mm=40;
+	size_raw=1000;
 	useCR=0; 
 	mw=0;
 	ms=0;
@@ -73,8 +73,8 @@ Int_t TRemiWaSParameter::PrintParameter(Text_t * n, Int_t)
   cout << " phi="<<phi<<endl;
   cout << " xo="<<xo<<endl;
   cout << " yo="<<yo<<endl;
-  cout << " SIZE_MM="<<SIZE_MM<<endl;
-  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
+  cout << " SIZE_MM="<<size_mm<<endl;
+  cout << " SIZE_PIXEL="<<size_raw<<endl;
   cout << " useCR="<<useCR<<endl;
   cout << " mw="<<mw<<endl;
   cout << " ms="<<ms<<endl;
@@ -98,8 +98,8 @@ Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
       phi=from->phi;
       xo=from->xo;
       yo=from->yo;
-	  SIZE_MM=from->SIZE_MM;
-	  SIZE_PIXEL=from->SIZE_PIXEL;
+	  size_mm=from->size_mm;
+	  size_raw=from->size_raw;
 	  useCR=from->useCR;
 	  mw=from->mw;
 	  ms=from->ms;

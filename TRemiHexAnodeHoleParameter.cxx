@@ -21,7 +21,7 @@
  * \brief Default constructor
  */
 TRemiHexAnodeHoleParameter::TRemiHexAnodeHoleParameter() 
-	: TGo4Parameter("e2eHexAnodeHoleParameter")
+	: TGo4Parameter("RemiHexAnodeHoleParameter")
 { 
 	InitHoleParam();
 }

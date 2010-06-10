@@ -22,7 +22,7 @@
  */
 //***********************************************************
 TRemiReconstructParameter::TRemiReconstructParameter() 
-: TGo4Parameter("e2eRecoDParameter")
+: TGo4Parameter("RemiReconstructParameter")
 { 
 	Init();
 }

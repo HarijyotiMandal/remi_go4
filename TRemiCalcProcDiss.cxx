@@ -1,44 +1,44 @@
-#include "TRemiAnlProcDiss.h"
+#include "TRemiCalcProcDiss.h"
 
 #include "TRandom3.h"
 
 /**
  * \brief Default constructor
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss()
+TRemiCalcProcDiss::TRemiCalcProcDiss()
 {
 }
 
 /**
  * \brief This constructor is used
- * \param AnlConf ConfigFile object from TRemiAnlProc
+ * \param CalcConf ConfigFile object from TRemiCalcProc
  * \param NameAdd Name addition that is added to histogram and folder names
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
+TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd)
 {
 	mNameAdd = NameAdd;
-	TString basefolder= "Anl", folder, hname, htitle, paraname, fieldname, basename;
+	TString basefolder= "Calc", folder, hname, htitle, paraname, fieldname, basename;
 	
 	//----------------//
 	// Read constants //
 	//----------------//
-	mNumElec = AnlConf->read("num_electrons", 2);
+	mNumElec = CalcConf->read("num_electrons", 2);
 	
-	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
-	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
+	Double_t hist_pion_max = CalcConf->read ("anl_ions_hist_plong_max", 5.);
+	Int_t hist_pion_bins = CalcConf->read ("anl_ions_hist_plong_bins", 100);
 	
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
-	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
-	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	Double_t hist_esum_min = CalcConf->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = CalcConf->read ("anl_hist_esum_max", 250.);
+	Int_t hist_esum_bins = CalcConf->read ("anl_hist_esum_bins", 500);
 	
 	// Constants for momentum sum spectra
-	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
-	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
+	mHistPsumMax = CalcConf->read ("anl_hist_sum_ptrans_max", 1.); 
+	Int_t hist_sum_ptrans_bins = CalcConf->read ("anl_hist_sum_ptrans_bins", 100);
 	
-	TString ion_short = AnlConf->read<TString> ("anl_ions_shortname", "I");
+	TString ion_short = CalcConf->read<TString> ("anl_ions_shortname", "I");
 	
-	TString parname_global = AnlConf->read<std::string>("anl_parname_global");
+	TString parname_global = CalcConf->read<std::string>("anl_parname_global");
 
 	//-----------------//
 	// Make Parameters //
@@ -49,7 +49,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	paraname = "Par " + ion_short + " dissociation";
 	fParaDiss = MakeParam<TRemiDissociationParameter> (paraname, basefolder);
 	
-	fParaAnl = MakeParam<TRemiAnlParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread
+	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread
 	
 	//-------------------//
 	// Create histograms //
@@ -75,7 +75,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	fPcal_Diss_z = MakeH2<TH2I>("Pz_CalDiss", "Calibrate z momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Pz_e) [a.u.]", "Pz ion [a.u.]");
 	
 	// Initialise Projectile vector
-	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
+	Po = TRemiPxyz (0, 0, fParaCalc->P_Proj, kTRUE);
 	Pq = TRemiPxyz (kTRUE);
 	
 	// Initialise constants
@@ -83,7 +83,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 }
 
 
-TRemiAnlProcDiss::~TRemiAnlProcDiss()
+TRemiCalcProcDiss::~TRemiCalcProcDiss()
 {
 }
 
@@ -92,7 +92,7 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
+void TRemiCalcProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
 {
 	Int_t i;
 	Float_t randomhelp;
@@ -123,4 +123,4 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*
 	fPion_esum->Fill(Pe[0]->Energy() + Pe[1]->Energy(), Pr->Length());
 }
 
-ClassImp(TRemiAnlProcDiss);
+ClassImp(TRemiCalcProcDiss);

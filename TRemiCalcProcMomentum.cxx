@@ -1,15 +1,15 @@
-#include "TRemiAnlProcMomentum.h"
+#include "TRemiCalcProcMomentum.h"
 
 #include "TMath.h"
 
 /**
  * \brief Principal constructor using configuration file
- * \param AnlConf ConfigFile object of the Analysis step
+ * \param CalcConf ConfigFile object of the Analysis step
  * \param Particle String to identify particle in configuration file
  */
-TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle)
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle)
 {
-	TString fieldname, basename="anl_", hname, htitle, folder, basefolder = "Anl", cname, ctitle, hxtitle, hytitle, paraname;
+	TString fieldname, basename="anl_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
 	Long_t i;
 	
 	//------------------------------------------//
@@ -17,36 +17,36 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//------------------------------------------//
 	
 	fieldname = "num_" + Particle;
-	mNumHits = AnlConf->read (fieldname.Data(), 1);
+	mNumHits = CalcConf->read (fieldname.Data(), 1);
 
 	basename = basename + Particle + "_";
 	
 	fieldname = basename + "shortname";
-	mShortName = AnlConf->read (fieldname.Data(), TString(Particle(0, 3)));
+	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
 	fieldname = basename + "longname";
-	mLongName = AnlConf->read<std::string> (fieldname.Data(), Particle.Data());
+	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 	
 	fieldname = basename + "hist_plong_min";
-	Double_t hist_plong_min = AnlConf->read(fieldname.Data(), -1.);
+	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t hist_plong_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_ptrans_max";
-	Double_t hist_ptrans_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
-	Int_t hist_ptrans_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_newton_bins";
-	Int_t hist_newton_bins = AnlConf->read(fieldname.Data(), 21);
+	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
 	
 	fieldname = basename + "hist_alpha_min";
-	Double_t hist_alpha_min = AnlConf->read (fieldname.Data(), 0.);
+	Double_t hist_alpha_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_alpha_max";
-	Double_t hist_alpha_max = AnlConf->read (fieldname.Data(), 1.);
+	Double_t hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_alpha_bins";
-	Int_t hist_alpha_bins = AnlConf->read (fieldname.Data(), 100);
+	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 
 	
 	//-----------------//
@@ -74,11 +74,6 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	mCHARGE_ABS = TMath::Abs(mCHARGE);
 	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
 
-  	// Constants for Newton algorithm
-	mNewton_dm = fParaMom->DRIFT * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	mNewton_twoam = 2 * fParaMom->ACCEL * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	mNewton_twomq = 2 * fParaMom->U * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
-	
 	// Constant for transverse momentum
 	mPtrans_const = mCHARGE_ABS * mMILLI / (2 * mAUP);
 	
@@ -137,12 +132,12 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 /**
  * \brief Default constructor. Not to be used.
  */
-TRemiAnlProcMomentum::TRemiAnlProcMomentum()
+TRemiCalcProcMomentum::TRemiCalcProcMomentum()
 {
 }
 
 
-TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
+TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 {
 }
 
@@ -153,7 +148,7 @@ TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
  * 
  * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
  */
-void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos)
+void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos)
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -165,11 +160,12 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
 /**
  * \brief Calculates momentum
  * 
- * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. The Newton method requires a absolute time-of-flight. If this has not been set properly during the unpack step, the additional parameter element shiftT in fParaMom can be used. For further calibration, scaleT and scalePz scale the time-of-flight and the longitudinal momentum, respectively.
+ * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. If the drift length of the spectrometer is set to zero, the longitudinal momentum is calculated analytically. In this case the Newton parameter elements have no effect.
+ * Both the Newton method and the analytic calculation requires a absolute time-of-flight. If this has not been set properly during the unpack step, the additional parameter element shiftT in fParaMom can be used. For further calibration, scaleT and scalePz scale the time-of-flight and the longitudinal momentum, respectively.
  * 
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used. 
  */
-void TRemiAnlProcMomentum::CalculateMomentum()
+void TRemiCalcProcMomentum::CalculateMomentum()
 {
 	// Variables used in Newton algorithm
 	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg;
@@ -178,6 +174,12 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 	// Variables for transverse momentum
 	Float_t omega, alpha, pr, phi, b_field;
 	
+	// Constants for Newton algorithm
+	Double_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Double_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
+	
+
 	for(Int_t i=0; i<mNumHits; i++)
 	{
 		
@@ -190,22 +192,29 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 		
 			mTof[i] = (mTof[i] - fParaMom->shiftT);
 			n_tof_input = mTof[i] * fParaMom->scaleT;
-			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
-			n_pz = fParaMom->NewtonPo; // set momentum to start value;
-			n_arg = n_pz*n_pz + mNewton_twomq;
-			n_sqrtarg = sqrt(n_arg);
-			n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
-			n_i = 0;
-			while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
-			{
-				n_dtof = - mNewton_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * mNewton_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
-				n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
-				n_i++;
-				n_arg = n_pz*n_pz + mNewton_twomq;
-				n_sqrtarg = sqrt(n_arg);
-				n_tof = - n_tof_input + mNewton_dm / n_sqrtarg + mNewton_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+			if (fParaMom->drift == 0.)
+			{ // if drift length is 0, calculate momentum analytically
+			n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO*fParaMom->u*mCHARGE - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
 			}
-			fNewtonI[i]->Fill(n_i); // iterations spectrum
+			else
+			{ // use Newton iteration
+				n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
+				n_pz = fParaMom->NewtonPo; // set momentum to start value;
+				n_arg = n_pz*n_pz + n_twomq;
+				n_sqrtarg = sqrt(n_arg);
+				n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
+				n_i = 0;
+				while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
+				{
+					n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * n_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+					n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
+					n_i++;
+					n_arg = n_pz*n_pz + n_twomq;
+					n_sqrtarg = sqrt(n_arg);
+					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+				}
+				fNewtonI[i]->Fill(n_i); // iterations spectrum
+			}
 
 		// Transverse momentum in au
 				
@@ -229,7 +238,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 			}
 			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
 			
-			// Final scaling of momenta
+			// Fin scaling of momenta
 			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx - fParaMom->shiftV_x * fParaMom->MASS,
 								 mMomentum[i]->Y() * fParaMom->scalePy - fParaMom->shiftV_y * fParaMom->MASS,
 								 mMomentum[i]->Z() * fParaMom->scalePz);
@@ -243,7 +252,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 /**
  * \brief Fills momentum related histograms
  */
-void TRemiAnlProcMomentum::FillMomentumHistograms()
+void TRemiCalcProcMomentum::FillMomentumHistograms()
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -260,9 +269,9 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 /**
  * \brief Returns a std::vector of the 3-D momenta for this kind of particle
  */
-std::vector<TRemiPxyz*> TRemiAnlProcMomentum::GetMomentum()
+std::vector<TRemiPxyz*> TRemiCalcProcMomentum::GetMomentum()
 {
 	return mMomentum;
 }
 
-ClassImp(TRemiAnlProcMomentum);
+ClassImp(TRemiCalcProcMomentum);

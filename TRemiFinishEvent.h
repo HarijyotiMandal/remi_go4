@@ -17,19 +17,19 @@
 #define TRemiFDCSEVENT_H
 
 #include "TRemiEventElement.h"
-#include "TRemiFdcsProc.h"
+#include "TRemiFinishProc.h"
 
-class TRemiFdcsProc; // This declaration is unavoidable because of a loop inclusion between TRemiFdcsProc and TRemiFdcsEvent
+class TRemiFinishProc; // This declaration is unavoidable because of a loop inclusion between TRemiFinishProc and TRemiFinishEvent
 
 /**
- * \brief Defines the event produced by the Fdcs step
+ * \brief Defines the event produced by the Fin step
  */
-class TRemiFdcsEvent : public TRemiEventElement
+class TRemiFinishEvent : public TRemiEventElement
    {
    public:
-       TRemiFdcsEvent();
-       TRemiFdcsEvent(const char* name) ;
-      virtual ~TRemiFdcsEvent();
+       TRemiFinishEvent();
+       TRemiFinishEvent(const char* name) ;
+      virtual ~TRemiFinishEvent();
       virtual Int_t Init();
       virtual Int_t Fill();
       virtual void  Clear(Option_t *t="");  
@@ -37,10 +37,10 @@ class TRemiFdcsEvent : public TRemiEventElement
    private:
       // this object is streamed. Therefore pointers must be excluded!
       // Otherwise these objects are streamed as well
-      TRemiFdcsProc     * fxe2eCP;  //! Don't put this to file
+      TRemiFinishProc     * fxe2eCP;  //! Don't put this to file
       //      TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 
-ClassDef(TRemiFdcsEvent,1);         
+ClassDef(TRemiFinishEvent,1);         
 };
 #endif //TRemiFDCSEVENT_H
 

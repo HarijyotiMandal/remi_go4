@@ -7,9 +7,7 @@
 /**
  * \brief Class to store components of the 3d momentum std::vector and their angles
  * 
- * All angles necessary for FDCS are calculated at initialisation of object
- * \todo implement Rotate-function for arbitrary rotation axis ?
- * \todo implement SetPhiThetaR()
+ * All angles necessary for FDCS are calculated at initialisation of object and re-calculated with each operation that alters them
  */
 class TRemiPxyz : public TRemiPoint<Double_t, 3>
 {
@@ -17,6 +15,8 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		TRemiPxyz ();
 		TRemiPxyz (Bool_t flag);
 		TRemiPxyz (Double_t xvalue, Double_t yvalue, Double_t zvalue, Bool_t flag=kTRUE);
+		
+		virtual ~TRemiPxyz();
 		
 		TRemiPxyz& operator= (const TRemiPoint<Double_t, 3> &xyz2);
 		TRemiPxyz operator % (const TRemiPxyz &point2) const;
@@ -37,6 +37,8 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		void RotateY (Double_t angle);
 		void RotateZ (Double_t angle);
 		
+		void Rotate (TRemiPoint<Double_t, 3> axis, Double_t angle);
+		
 		Double_t Angle (const TRemiPoint<Double_t, 3> &point2) const;
 		
 		Double_t Phi () const;
@@ -55,6 +57,8 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 		Double_t mTheta; ///< Polar angle theta
 		Double_t mRho; ///< radius in the xy-plane
 //		Double_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
+
+	ClassDef(TRemiPxyz, 1);
 };
 
 #endif

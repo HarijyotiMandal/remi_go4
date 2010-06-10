@@ -28,19 +28,20 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 		TRemiUnpackProcExtract();
 		TRemiUnpackProcExtract(ConfigFile* UnpackConf);
 		~TRemiUnpackProcExtract();
-		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output); 
-	
+		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output);
+
 	private :
-		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms 
-		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms 
+		TGo4MbsSubEvent* fSubevt;
+		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms
+		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
 		TH1I*	fCounter; ///< Counts the occurence of the pulser
-		
+
 		TGo4WinCond*	fcon_tpulser;	///< Condition to set valid pulser time window
-		
+
 		Int_t mNumTdcChan; ///< No. of TDC channels
 		Int_t mNumTdcHits; ///< No. of TDC hits
 		Int_t mNumAdcChan; ///< No. of ADC channels
-		
+
 		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
 
 	ClassDef(TRemiUnpackProcExtract, 1);

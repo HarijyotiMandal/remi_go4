@@ -1,0 +1,149 @@
+//---------------------------------------------------------------
+//        Go4 Release Package v2.8-0 (build 20800) 
+//                      23-Sep-2004
+//---------------------------------------------------------------
+//	 The GSI Online Offline Object Oriented (Go4) Project
+//	 Experiment Data Processing at DVEE department, GSI
+//---------------------------------------------------------------
+//
+//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
+//                    Planckstr. 1, 64291 Darmstadt, Germany
+//Contact:            http://go4.gsi.de
+//----------------------------------------------------------------
+//This software can be used under the license agreements as stated
+//in Go4License.txt file which is part of the distribution.
+//----------------------------------------------------------------
+#include "TRemiFinishProc.h"
+
+#include "ConfigFile.h"
+
+#include "Riostream.h"
+
+//***********************************************************
+/**
+ * \brief Principal constructor, is used in TRemiFinishFact
+ */
+TRemiFinishProc::TRemiFinishProc(const char* name)
+:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
+{
+	Long_t i;
+	TString hname, htitle, folder, basefolder = "Fin";
+	
+	cout << "**** TRemiFinishProc: Create" << endl;
+	
+	//---------------------------------------//
+	// Initialise constants from Config file //
+	//---------------------------------------//
+	
+	ConfigFile *FinishConfig = new ConfigFile ("Finish.conf");
+	mNumElec = FinishConfig->read ("num_electrons", 1);
+	mNumIon = FinishConfig->read ("num_ions", 1);
+	
+	// here you can read any other property from the Finish.conf config file
+	
+	cout << "**** TRemiFinishProc: Loaded configuration settings" << endl;
+	
+	
+	//------------------------//
+	// Creation of parameters //
+	//------------------------//
+	
+	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish Parameter");
+	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
+	
+	//------------------------//
+	// Creation of Histograms //
+	//------------------------//
+	
+	// create any histograms here. Please not that you have to define them in the .h file!
+	
+	
+	cout << "**** TRemiFinishProc: Created Histograms" << endl;
+	
+	// ---------------------- //
+	// Creation of conditions //
+	// ---------------------- //
+	
+	// Create any conditions here. Please not that you have to define them in the .h file!
+	
+	cout << "**** TRemiFinishProc: Created Conditions" << endl;
+	
+	//-------------------------//
+	// Create momentum objects //
+	//-------------------------//
+	
+	Pr = std::vector<TRemiPxyz*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	Pr[i] = new TRemiPxyz (kTRUE);
+	Pe = std::vector<TRemiPxyz*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+		Pe[i] = new TRemiPxyz (kTRUE);
+	Po = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
+	
+	cout << "**** TRemiFinishProc: Created momentum objects" << endl;
+}
+//***********************************************************
+TRemiFinishProc::TRemiFinishProc() 
+: TGo4EventProcessor("RemiFinishishProc"),fInput(0)
+{ 
+}
+//***********************************************************
+TRemiFinishProc::~TRemiFinishProc() 
+{ 
+}
+//***********************************************************
+
+/**
+ * \brief Event processor
+ * 
+ * This functions is called once for every event
+ */
+void TRemiFinishProc::FinishProcessor (TRemiFinishEvent* poutevt) 
+{
+	
+	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	
+	if (fInput->IsValid())
+	{
+		Int_t i;
+		
+		//-----------------//
+		// Get input event //
+		//-----------------//
+		
+		// electrons
+		for(i=0; i<mNumElec; i++)
+		{
+			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+			Pe[i]->SetEnabled (fInput->fiFlage);
+		}
+		
+		// ions
+		for(i=0; i<mNumIon; i++)
+		{
+			Pr[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
+			Pr[i]->SetEnabled(fInput->fiFlagr[0]);
+		}
+		
+		if ( (Pe[0]->Enabled()) && (Pe[0]->Rho()>.1))
+		{
+		
+		// Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
+
+
+
+		}
+
+		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		
+	} //  if (fInput->IsValid())
+	else 
+		poutevt->SetValid(kFALSE);
+
+} // Fin Processor
+
+//----------------------------END OF GO4 SOURCE FILE ---------------------
+
+
+//----------------------------END OF GO4 SOURCE FILE ---------------------
+

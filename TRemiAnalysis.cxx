@@ -29,17 +29,17 @@
 #include "Go4EventServer.h"
 
 #include "TRemiUnpackFact.h"
-#include "TRemiAnlFact.h"
-#include "TRemiFdcsFact.h"
+#include "TRemiCalcFact.h"
+#include "TRemiFinishFact.h"
 #include "TRemiUnpackEvent.h"
-#include "TRemiAnlEvent.h"
-#include "TRemiFdcsEvent.h"
+#include "TRemiCalcEvent.h"
+#include "TRemiFinishEvent.h"
 
 //#include "THStack.h"
 
 //***********************************************************
 TRemiAnalysis::TRemiAnalysis()
-: fUserFile(0),fMbsEvent(0),fRawEvent(0),fAnlEvent(0),fFdcsEvent(0)
+: fUserFile(0),fMbsEvent(0),fUnpackEvent(0),fCalcEvent(0),fFinishEvent(0)
 {
   cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
@@ -48,9 +48,9 @@ TRemiAnalysis::TRemiAnalysis()
 TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1, Text_t * out2, Text_t * out3, Bool_t enable1, Bool_t enable2, Bool_t enable3)
   : fUserFile(0),
     fMbsEvent(0),
-    fRawEvent(0),
-    fAnlEvent(0),
-    fFdcsEvent(0),
+    fUnpackEvent(0),
+    fCalcEvent(0),
+    fFinishEvent(0),
     fSize(0),
     fEvents(0),
     fLastEvent(0)
@@ -78,11 +78,11 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	TGo4AnalysisStep*            step1;
 	TGo4FileSourceParameter*     source2;
 	TGo4FileStoreParameter*      store2;
-	TRemiAnlFact*                 factory2;
+	TRemiCalcFact*                 factory2;
 	TGo4AnalysisStep*            step2;
 	TGo4FileSourceParameter*     source3;
 	TGo4FileStoreParameter*      store3;
-	TRemiFdcsFact*                 factory3;
+	TRemiFinishFact*                 factory3;
 	TGo4AnalysisStep*            step3;
 	
 	factory1 = new TRemiUnpackFact("UnpackFactory");
@@ -115,7 +115,11 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsevent,store1,0);
 			cout << "**** Unpack: Create mbs event server input "  << input << endl;
 			break;
-		default:break;
+		default:
+			mbsfile   = new TGo4MbsFileParameter(input);
+			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsfile,store1,0);
+			cout << "**** Unpack: Create file input " << input << endl;
+			break;
 	}
 	AddAnalysisStep(step1);
 	
@@ -128,10 +132,10 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	// second step definitions:
 	// If source is enabled, take output file from step 1 as input.
 	// otherwise we use output event from step 1 (set in factory)
-	factory2 = new TRemiAnlFact("AnalysisFactory");
+	factory2 = new TRemiCalcFact("CalculateFactory");
 	source2  = new TGo4FileSourceParameter(out1);
 	store2   = new TGo4FileStoreParameter(out2);
-	step2    = new TGo4AnalysisStep("Analysis",factory2,source2,store2,0);
+	step2    = new TGo4AnalysisStep("Calculate",factory2,source2,store2,0);
 	store2->SetOverwriteMode(kTRUE);
 	step2->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
 	step2->SetStoreEnabled(enable2);
@@ -142,10 +146,10 @@ TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * ou
 	// third step definitions:
 	// If source is enabled, take output file from step 2 as input.
 	// otherwise we use output event from step 2 (set in factory)
-	factory3 = new TRemiFdcsFact("FdcsFactory");
+	factory3 = new TRemiFinishFact("FinishFactory");
 	source3  = new TGo4FileSourceParameter(out2);
 	store3   = new TGo4FileStoreParameter(out3);
-	step3    = new TGo4AnalysisStep("Fdcs",factory3,source3,store3,0);
+	step3    = new TGo4AnalysisStep("Finish",factory3,source3,store3,0);
 	store3->SetOverwriteMode(kTRUE);
 	step3->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
 	step3->SetStoreEnabled(enable3);
@@ -170,9 +174,9 @@ Int_t TRemiAnalysis::UserPreLoop()
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
-	fRawEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
-	fAnlEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
-	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
+	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
+	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
+	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
 	fEvents=0;
 	fLastEvent=0;
 	
@@ -213,7 +217,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 		{
 			cout <<"Last Buffer:"<<endl;
 			cout <<"\tNumber: "<<bufheader->l_buf << endl;
-			cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
+// 			cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
 			cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
 		}
 	
@@ -280,9 +284,9 @@ Int_t TRemiAnalysis::UserPostLoop()
 //////////////////////////////////////////////////////////////////////
 
    fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
-   fRawEvent = 0;
-   fAnlEvent = 0;
-   fFdcsEvent = 0;
+   fUnpackEvent = 0;
+   fCalcEvent = 0;
+   fFinishEvent = 0;
    fEvents=0;
    return 0;
 }
@@ -308,7 +312,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 			{
 				cout <<"First Buffer:"<<endl;
 				cout <<"\tNumber: "<<bufheader->l_buf << endl;
-				cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
+// 				cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
 				cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
 			}
 	// Search for Makros to be executed before the reading Datafile

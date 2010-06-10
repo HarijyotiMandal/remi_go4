@@ -13,38 +13,38 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiFdcsEvent.h"
+#include "TRemiFinishEvent.h"
 
 #include "Riostream.h"
 
-#include "TRemiFdcsProc.h"
+#include "TRemiFinishProc.h"
 
 
 //***********************************************************
-TRemiFdcsEvent::TRemiFdcsEvent() 
+TRemiFinishEvent::TRemiFinishEvent() 
   :TRemiEventElement(),fxe2eCP(0)
 { 
 }
 //***********************************************************
-TRemiFdcsEvent::TRemiFdcsEvent(const char* name) 
+TRemiFinishEvent::TRemiFinishEvent(const char* name) 
   :TRemiEventElement(name),fxe2eCP(0)
 { 
 }
 //***********************************************************
-TRemiFdcsEvent::~TRemiFdcsEvent() 
+TRemiFinishEvent::~TRemiFinishEvent() 
 { 
 }
 //***********************************************************
 
 
 //-----------------------------------------------------------
-Int_t TRemiFdcsEvent::Init()
+Int_t TRemiFinishEvent::Init()
 { 
    // check for different source types
   Int_t rev = 0;
-  if(CheckEventSource("TRemiFdcsProc")){
-    fxe2eCP = (TRemiFdcsProc*)GetEventSource();
-    cout << "**** e2eFdcsEvent init for Fdcs step"<< endl;
+  if(CheckEventSource("TRemiFinishProc")){
+    fxe2eCP = (TRemiFinishProc*)GetEventSource();
+    cout << "**** RemiFinishEvent init for Finish step"<< endl;
   }
   // This event is never used as input from file
   //   else if(CheckEventSource("TGo4FileSource")) fxe2eFS = (TGo4FileSource*)GetEventSource();
@@ -53,19 +53,19 @@ Int_t TRemiFdcsEvent::Init()
 
 }
 //-----------------------------------------------------------
-Int_t TRemiFdcsEvent::Fill()
+Int_t TRemiFinishEvent::Fill()
 { 
    // check for different source types
    Int_t rev = 0;
    Clear();
-   if(fxe2eCP)fxe2eCP->FdcsProcessor(this);
+   if(fxe2eCP)fxe2eCP->FinishProcessor(this);
    // This event is never used as input from file
    //   if(fxe2eFS)fxe2eFS->BuildEvent(this);
    return rev;
 
 }
 //-----------------------------------------------------------
-void TRemiFdcsEvent::Clear(Option_t *t)
+void TRemiFinishEvent::Clear(Option_t *t)
 { 
 }
 

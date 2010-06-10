@@ -18,16 +18,16 @@
 
 #include "TGo4EventServerFactory.h"
 
-class TRemiAnlFact : public TGo4EventServerFactory {
+class TRemiCalcFact : public TGo4EventServerFactory {
    public:   
-      TRemiAnlFact() ;
-      TRemiAnlFact(const char* name);
+      TRemiCalcFact() ;
+      TRemiCalcFact(const char* name);
       virtual TGo4EventElement   * CreateInputEvent();
       virtual TGo4EventElement   * CreateOutputEvent();
       virtual TGo4EventProcessor * CreateEventProcessor(TGo4EventProcessorParameter* par);
-      virtual ~TRemiAnlFact() ;
+      virtual ~TRemiCalcFact() ;
 
-ClassDef(TRemiAnlFact,1);            
+ClassDef(TRemiCalcFact,1);            
 };
 #endif //TRemiANLFACTORY_H
 

@@ -1,30 +1,82 @@
-#include "TMath.h"
 #include "TRemiIncludeFunctions.h"
 
-#include "TH1.h"
-#include "TH2.h"
 #include "TCutG.h"
-#include "TGo4PolyCond.h"
-#include "TGo4Parameter.h"
-#include "TGo4Analysis.h"
 
-
+/**
+ * \brief Default constructor
+ * 
+ * Will lead the config file to be uninitialised!
+ */
 TRemiIncludeFunctions::TRemiIncludeFunctions()
-	{
-	}
+{
+	fHistoStore = std::vector<TH1*> ();
+	fConfigFile = 0;
+}
+
+/**
+ * \brief Constructor with initialisation of Config file
+ */
+TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
+{
+	fHistoStore = std::vector<TH1*> ();
+	fConfigFile = new ConfigFile(config_name);
+}
+
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
+{
+	cout << "deleting TRemiIncludeFunctions Member" << endl;
+}
+
+/**
+ * \brief Function to make a basic one-value parameter object
+ * \param name Short name of the parameter
+ * \param title Long description of the parameter
+ * \param folder (optional) to place the parameter in the Go4 browser tree
+ */
+TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString title, TString folder) const
+{
+	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
+	if (!parameter)
 	{
-		cout << "deleting TRemiIncludeFunctions Member" << endl;
+		parameter = new TRemiBasicParameter(name, title);
+		if (folder.Length()!=0)
+			TGo4Analysis::Instance()->AddParameter(parameter, folder);
+		else
+			TGo4Analysis::Instance()->AddParameter(parameter);
 	}
+	return parameter;
+}
+
+/**
+ * \brief Allows to directly use the value of a single-value basic parameter
+ * \param name Short name of the parameter
+ * \param title Long description of the parameter
+ * \param folder (optional) to place the parameter in the Go4 browser tree
+ * 
+ * Parameter will be accessible in the GUI
+ */
+Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, TString folder)
+{
+	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
+	if (!parameter)
+	{
+		parameter = new TRemiBasicParameter(name, title);
+		if (folder.Length()!=0)
+			TGo4Analysis::Instance()->AddParameter(parameter, folder);
+		else
+			TGo4Analysis::Instance()->AddParameter(parameter);
+		fBasicParameterStore.push_back(parameter);
+	}
+	return parameter->Value;
+}
 
 /**
  * \brief Function to make Window conditions
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
-	TString fullname = MakeName(name, folder);
-	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (wincond) 
 		wincond->ResetCounts();
 	else
@@ -50,8 +102,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
  */
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (polycond) 
 		polycond->ResetCounts();
 	else
@@ -102,8 +153,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
 	if (condarray) 
 		condarray->ResetCounts();
 	else
@@ -155,8 +205,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
  */
 TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
 {
-	TString fullname = MakeName(name, folder);
-	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(fullname);
+	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(name);
 	if (!picture)
 	{
 		picture = new TGo4Picture (name, title, numY, numX);
@@ -196,6 +245,358 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 		}
 	}
 }
+
+/**
+ * \brief Fill & Go function to easily make and fill unweighted one-dimensional histograms with equidistant bins
+ * \param value Value to fill into the histogram
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param nbinsx No. of bins to create 
+ * \param xlow Lower boundary of first bin (included)
+ * \param xup Upper boundary of last bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+ * 
+ * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo1DHist (myvalue, "myname", "mytitle", 10, 0, 10, "myfolder", "xaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
+{
+	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+	}
+	histo->Fill(value);
+}
+
+/**
+ * \brief Fill & Go function to easily make and fill unweighted one-dimensional histograms with equidistant bins using input from a Config File
+ * \param value Value to fill into the histogram
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
+ * \param field_xlow name of ConfigFile field that contains Lower boundary of first bin (included)
+ * \param field_xup name of ConfigFile field that contains Upper boundary of last bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+ * 
+  * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo1DHist (myvalue, "myname", "mytitle", "hist_bins", "hist_min", "hist_max", "myfolder", "xaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
+{
+	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		Int_t nbinsx;
+		Double_t xlow, xup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+		}
+		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+	}
+	histo->Fill(value);
+}
+
+
+/**
+ * \brief Fill & Go function to easily make and fill weighted one-dimensional histograms with equidistant bins
+ * \param value Value to fill into the histogram
+ * \param weight Weight for this value
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param nbinsx No. of bins to create 
+ * \param xlow Lower boundary of first bin (included)
+ * \param xup Upper boundary of last bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+ * 
+  * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo1DHist (myvalue, myweight, "myname", "mytitle", 10, 0, 10, "myfolder", "xaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
+{
+	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+		histo->Sumw2();
+	}
+	histo->Fill(value, weight);
+}
+
+/**
+ * \brief Fill & Go function to easily make and fill weighted one-dimensional histograms with equidistant bins using input from a Config File
+ * \param value Value to fill into the histogram
+ * \param weight Weight for this value
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
+ * \param field_xlow name of ConfigFile field that contains Lower boundary of first bin (included)
+ * \param field_xup name of ConfigFile field that contains Upper boundary of last bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+  * Example how to make and fill a histogram using this function:
+ * 
+ * Example how to create a pointer to a histogram of class \c TH1I using this function:
+ * \code
+ * FillTo1DHist (myvalue, "myname", "mytitle", "hist_bins", "hist_min", "hist_max", "myfolder", "xaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
+{
+	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		Int_t nbinsx;
+		Double_t xlow, xup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+		}
+		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+		histo->Sumw2();
+	}
+	histo->Fill(value, weight);
+}
+
+
+/**
+ * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with equidistant bins
+ * \param xvalue X-value to fill into the histogram
+ * \param yvalue Y-value to fill into the histogram
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param nbinsx No. of bins along \c x axis
+ * \param xlow Lower boundary of first \c x bin (included)
+ * \param xup Upper boundary of last \c x bin (excluded)
+ * \param nbinsy No. of bins along \c y axis
+ * \param ylow Lower boundary of first \c y bin (included)
+ * \param yup Upper boundary of last \c y bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ * \param ztitle (optional) Title for the Z axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+ * 
+ * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo2DHist (myxvalue, myyvalue, "myname", "mytitle", 10, 0, 10, 20, 0, 20, "myfolder", "xaxis", "yaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+	}
+	histo->Fill(xvalue, yvalue);
+}
+
+/**
+ * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with equidistant bins using input from a Config File
+ * \param xvalue X-value to fill into the histogram
+ * \param yvalue Y-value to fill into the histogram
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+ * \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+ * \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+ * \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+ * \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+ * \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ * \param ztitle (optional) Title for the Z axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+ * 
+ * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo2DHist (myxvalue, myyvalue, "myname", "mytitle", "hist_xbins", "hist_xmin", "hist_xmax", "hist_ybins", "hist_ymin", "hist_ymax", "myfolder", "xaxis", "yaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		Int_t nbinsx, nbinsy;
+		Double_t xlow, xup, ylow, yup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
+			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
+			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+			nbinsy = DEFAULT_NBINS;
+			ylow = DEFAULT_LOWER;
+			yup = DEFAULT_UPPER;
+		}
+		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+	}
+	histo->Fill(xvalue, yvalue);
+}
+
+
+/**
+ * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with equidistant bins
+ * \param xvalue X-value to fill into the histogram
+ * \param yvalue Y-value to fill into the histogram
+ * \param weight Weight for this value
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param nbinsx No. of bins along \c x axis
+ * \param xlow Lower boundary of first \c x bin (included)
+ * \param xup Upper boundary of last \c x bin (excluded)
+ * \param nbinsy No. of bins along \c y axis
+ * \param ylow Lower boundary of first \c y bin (included)
+ * \param yup Upper boundary of last \c y bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ * \param ztitle (optional) Title for the Z axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+ * 
+ * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo2DHist (myxvalue, myyvalue, myweight, "myname", "mytitle", 10, 0, 10, 20, 0, 20, "myfolder", "xaxis", "yaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+		histo->Sumw2();
+	}
+	histo->Fill(xvalue, yvalue, weight);
+}
+
+/**
+ * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with equidistant bins using input from a Config File
+ * \param xvalue X-value to fill into the histogram
+ * \param yvalue Y-value to fill into the histogram
+ * \param weight Weight for this value
+ * \param name Internal name of the histogram in the object browser
+ * \param title Long title for the histogram
+ * \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+ * \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+ * \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+ * \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+ * \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+ * \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+ * \param folder (optional) Internal path in the object browser were to add this histogram
+ * \param xtitle (optional) Title for the X axis
+ * \param ytitle (optional) Title for the Y axis
+ * \param ztitle (optional) Title for the Z axis
+ *
+ * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+ * 
+ * This function only creates histograms with equidistant bins both in \c x and \c y direction.
+ * 
+ * Example how to make and fill a histogram using this function:
+ * \code
+ * FillTo2DHist (myxvalue, myyvalue, "myname", "mytitle", "hist_xbins", "hist_xmin", "hist_xmax", "hist_ybins", "hist_ymin", "hist_ymax", "myfolder", "xaxis", "yaxis");
+ * \endcode
+ */
+void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if (!histo) 
+	{
+		Int_t nbinsx, nbinsy;
+		Double_t xlow, xup, ylow, yup;
+		if (fConfigFile)
+		{
+			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
+			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
+			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
+			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
+			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
+			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
+		}
+		else
+		{
+			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+			nbinsx = DEFAULT_NBINS;
+			xlow = DEFAULT_LOWER;
+			xup = DEFAULT_UPPER;
+			nbinsy = DEFAULT_NBINS;
+			ylow = DEFAULT_LOWER;
+			yup = DEFAULT_UPPER;
+		}
+		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+		histo->Sumw2();
+	}
+	histo->Fill(xvalue, yvalue, weight);
+}
+
 
 /**
  * \brief Adds a histogram to the object tree and sets axis titles if requested
@@ -239,3 +640,4 @@ TString TRemiIncludeFunctions::MakeName(TString name, TString folder)
 	return (fullname+name);
 }
 
+ClassImp(TRemiIncludeFunctions);

@@ -90,8 +90,8 @@ TRemiAnalysis* analysis;
 
 // some defaults:
 strcpy(serv,"Go4AnalysisServer"); // name (servermode only) 
-strcpy(out,"gauss_e2eEvent");
-strcpy(anl,"gauss_e2eAnl");
+strcpy(out,"gauss_RemiEvent");
+strcpy(anl,"gauss_RemiAnl");
 strcpy(hostname,"localhost");    
 
 // Now parse arguments
@@ -110,9 +110,9 @@ strcpy(hostname,"localhost");
    strncpy(asf,outname,120);     // auto save file
    strcat(asf,"_AS");
    strncpy(out,outname,110);     // output root file
-   strcat(out,"_e2eEvent"); // append name of output event object
+   strcat(out,"_RemiEvent"); // append name of output event object
    strncpy(anl,outname,110);     // output root file
-   strcat(anl,"_e2eAnl");   // append name of output event object
+   strcat(anl,"_RemiAnl");   // append name of output event object
    strncpy(serv,argv[2],110);     // input (file with full path)
    
 if(strstr(argv[1],"-gui"))
@@ -197,16 +197,16 @@ TGo4Log::Instance();        // init logger object
 TGo4Log::SetIgnoreLevel(1); // set this to 1 to suppress detailed debug output
                             // set this to 2 to get warnings and errors only
                             // set this to 3 to get errors only
-TGo4Log::OpenLogfile("e2eLogfile.txt","--Logfile for go4 e2e--",kFALSE);
+TGo4Log::OpenLogfile("RemiLogfile.txt","--Logfile for GENERiC--",kFALSE);
 TGo4Log::LogfileEnable(kFALSE); // will enable or disable logging all messages
 
 analysis = new TRemiAnalysis(serv,intype,sport,out,anl,fdcs,writeout1,writeout2,writeout3);
 if(servermode)
 {
    //==================== password settings for gui login (for analysis server only)
-   analysis->SetAdministratorPassword("e2eadmin");
-   analysis->SetControllerPassword("e2ectrl");
-   analysis->SetObserverPassword("e2eview");
+   analysis->SetAdministratorPassword("Remiadmin");
+   analysis->SetControllerPassword("Remictrl");
+   analysis->SetObserverPassword("Remiview");
    // note: do not change go4 default passwords for analysis in client mode
    // autoconnect to gui server will not work then!!!
 }

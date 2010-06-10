@@ -25,15 +25,15 @@
 #include "Go4StatusBase/TGo4Parameter.h"
 
 /**
- * \brief Parameter class for the Fdcs step
+ * \brief Parameter class for the Fin step
  */
-class TRemiFdcsParameter : public TGo4Parameter 
+class TRemiFinishParameter : public TGo4Parameter 
 {
 	
 	public:
-		TRemiFdcsParameter();  
-		TRemiFdcsParameter(const char* name); 
-		virtual ~TRemiFdcsParameter();
+		TRemiFinishParameter();  
+		TRemiFinishParameter(const char* name); 
+		virtual ~TRemiFinishParameter();
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t);
 		Bool_t UpdateFrom(TGo4Parameter *);
@@ -54,7 +54,7 @@ class TRemiFdcsParameter : public TGo4Parameter
 		Float_t	OrientedAxisTol;	///< [deg] Maximum off-axis angle for the oriented molecule
 		Float_t SmallTransMomentum;	///< [a.u.] Boundary for "small" transverse momentum
 		
-	ClassDef(TRemiFdcsParameter,1);
+	ClassDef(TRemiFinishParameter,1);
 };
 
 #endif //SPARFDCS_H

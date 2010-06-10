@@ -106,14 +106,14 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 		hname = "TsumCo_" + mXlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mXlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mXlabel + " [TDC bins]";
-		hytitle = mXlabel + " [mm]";
+		hytitle = "Time sum " + mXlabel + " [TDC bins]";
+		hxtitle = mXlabel + " [mm]";
 		fX_Tsum_x[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		hname = "TsumCo_" + mYlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mYlabel + " wire hit " + (i+1);
-		hxtitle = "Time sum " + mYlabel + " [TDC bins]";
-		hytitle = mYlabel + " [mm]";
+		hytitle = "Time sum " + mYlabel + " [TDC bins]";
+		hxtitle = mYlabel + " [mm]";
 		fY_Tsum_y[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 		if (mUseReconstruct)
@@ -149,7 +149,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 	if (mUseReconstruct)
 	{
-		folder = basefolder + "/" + mShortName + "1/delay/reco";
+		folder = basefolder + "/" + mShortName + "1/dline/reco";
 		hname = "RecoSort_" + mShortName;
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
@@ -205,6 +205,8 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 	Bool_t flag_pos[mNumHits];
 	Int_t tsum_x[mNumHits], tsum_y[mNumHits];
 	TRandom3 random(0);
+
+	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	// Perform reconstruction on Raw-Data
 	if (mUseReconstruct)
@@ -247,8 +249,8 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		{
 			
 			// calculate wire coordinates
-			mPos[i]->SetX( fParaPos->size_mm / fParaPos->size_pixel * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) );
-			mPos[i]->SetY( fParaPos->size_mm / fParaPos->size_pixel * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) );
+			mPos[i]->SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) );
+			mPos[i]->SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) );
 			
 			// calculate time-sums for each wire
 			tsum_x[i] = fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
@@ -261,11 +263,12 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 
 			// Check if layer has valid contents: Check time sum and position within detector boundaries
 			// NOTE: This is a product of three boolean expressions
-			mFlag_Tsum_x[i] = fconTsum_x->Test(tsum_x[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i]->X()) < (fParaPos->size_mm/2 + fParaPos->tolerance));
-			mFlag_Tsum_y[i] = fconTsum_y->Test(tsum_y[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i]->Y()) < (fParaPos->size_mm/2 + fParaPos->tolerance));
+			mFlag_Tsum_x[i] = fconTsum_x->Test(tsum_x[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i]->X()) < fParaPos->size_mm/2);
+			mFlag_Tsum_y[i] = fconTsum_y->Test(tsum_y[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i]->Y()) < fParaPos->size_mm/2);
 
 			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
 			{
+				mPos[i]->Rotate(fParaPos->phi);
 				mPos[i]->Enable();
 			}
 		}

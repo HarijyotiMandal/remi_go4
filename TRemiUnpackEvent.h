@@ -57,8 +57,8 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Float_t fiYr[10];
 		Float_t fiTr[10];
 	private:
-		TRemiUnpackProc * fxe2eEP;  //! Don't put this to file
-		TGo4FileSource * fxe2eFS;  //! Don't put this to file
+		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
+		TGo4FileSource * fxRemiFS;  //! Don't put this to file
 	
 	ClassDef(TRemiUnpackEvent,2);         
 };

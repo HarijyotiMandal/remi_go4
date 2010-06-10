@@ -26,8 +26,8 @@ class TFile;
 class TH1D;
 class TGo4MbsEvent;
 class TRemiUnpackEvent;
-class TRemiAnlEvent;
-class TRemiFdcsEvent;
+class TRemiCalcEvent;
+class TRemiFinishEvent;
 
 /**
  * \brief Main analysis class
@@ -45,9 +45,9 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 	private:      
 		TFile              *fUserFile;
 		TGo4MbsEvent       *fMbsEvent;
-		TRemiUnpackEvent    *fRawEvent;
-		TRemiAnlEvent       *fAnlEvent;
-		TRemiFdcsEvent      *fFdcsEvent;
+		TRemiUnpackEvent    *fUnpackEvent;
+		TRemiCalcEvent       *fCalcEvent;
+		TRemiFinishEvent      *fFinishEvent;
 		TH1D               *fSize;
 		Int_t               fEvents;
 		Int_t               fLastEvent;

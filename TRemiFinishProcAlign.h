@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiFdcsProcAlign
+// C++ Interface: TRemiFinishProcAlign
 //
 // Description: 
 //
@@ -14,7 +14,7 @@
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
-#include "TRemiFdcsParameter.h"
+#include "TRemiFinishParameter.h"
 #include "TH2Fsmooth.h"
 
 #include "ConfigFile.h"
@@ -23,22 +23,22 @@
 
 
 /**
- * \brief Handles special Fdcs spectra for the oriented molecule case
+ * \brief Handles special Fin spectra for the oriented molecule case
  * 
  */
-class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
+class TRemiFinishProcAlign : protected TRemiIncludeFunctions
 {
 	
 	public:
 
-		TRemiFdcsProcAlign();
-		TRemiFdcsProcAlign(ConfigFile *FdcsConf);
-		~TRemiFdcsProcAlign();
+		TRemiFinishProcAlign();
+		TRemiFinishProcAlign(ConfigFile *FinConf);
+		~TRemiFinishProcAlign();
 		
-		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFdcsParameter *ParaFdcs, Float_t scale_current=1);
+		void AnalyseEvent(TRemiPxyz *Pr, TRemiPxyz *Pe1, TRemiPxyz *Pe2, TRemiPxyz *Pq, TRemiFinishParameter *ParaFin, Float_t scale_current=1);
 		
 	protected:
-		void Init(ConfigFile *FdcsConfig = 0);
+		void Init(ConfigFile *FinConfig = 0);
 		
 		TGo4CondArray *fconar_theta_m; ///< Condition Array for molecular axis polar angle
 		TGo4CondArray *fconar_scat; ///< Condition Array for scattering angle
@@ -145,7 +145,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		Int_t mIonMass;	///< Mass of the ion in au
 
 
-	ClassDef(TRemiFdcsProcAlign, 1);
+	ClassDef(TRemiFinishProcAlign, 1);
 };
 
 #endif

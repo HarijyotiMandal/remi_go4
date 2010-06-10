@@ -67,11 +67,11 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 		hname = "X_Tof_" + mShortName + (i+1);
 		htitle = mLongName + " X vs. time-of-flight " + (i+1);
-		fX_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
+		fX_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
 	
 		hname = "Y_Tof_" + mShortName + (i+1);
 		htitle = mLongName + " Y vs. time-of-flight " + (i+1);
-		fY_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "radius [mm]");
+		fY_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 	}
 	
 	// Histograms to check for lost events

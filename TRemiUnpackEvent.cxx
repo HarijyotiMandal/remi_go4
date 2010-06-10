@@ -23,12 +23,12 @@
 
 //***********************************************************
 TRemiUnpackEvent::TRemiUnpackEvent() 
-  :TRemiEventElement(),fxe2eEP(0),fxe2eFS(0)
+  :TRemiEventElement(),fxRemiEP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
-  :TRemiEventElement(name),fxe2eEP(0),fxe2eFS(0)
+  :TRemiEventElement(name),fxRemiEP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
@@ -48,20 +48,20 @@ Int_t TRemiUnpackEvent::Init()
 	// is it used by Unpack step as output?
 	if(CheckEventSource("TRemiUnpackProc"))
 	{
-		fxe2eEP = (TRemiUnpackProc*)GetEventSource();
-		cout << "**** e2eUnpackEvent init for Unpack step"<< endl;
+		fxRemiEP = (TRemiUnpackProc*)GetEventSource();
+		cout << "**** RemiUnpackEvent init for Unpack step"<< endl;
 	}
 	// or is it used from Analysis step as input
 	else if(CheckEventSource("TGo4FileSource"))
 	{
-		fxe2eFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** e2eUnpackEvent init for Analysis step"<< endl;
+		fxRemiFS = (TGo4FileSource*)GetEventSource();
+		cout << "**** RemiUnpackEvent init for Calculate step"<< endl;
 	}
 	else          
 		rev=1;
 	
 	// check for macro file and run it if existing
-	RunMacro(fxe2eFS);
+	RunMacro(fxRemiFS);
 	return rev;
 }
 
@@ -72,10 +72,10 @@ Int_t TRemiUnpackEvent::Fill()
 { 
 	Int_t rev=0;
 	Clear();
-	if(fxe2eEP)
-		fxe2eEP->UnpackProcessor(this);  // user event processing method
-	if(fxe2eFS)
-		fxe2eFS->BuildEvent(this); // method from framework to restore event from file
+	if(fxRemiEP)
+		fxRemiEP->UnpackProcessor(this);  // user event processing method
+	if(fxRemiFS)
+		fxRemiFS->BuildEvent(this); // method from framework to restore event from file
 	return rev;
 }
 

@@ -1,38 +1,30 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//		
+//		Defissions for the main processing file in the Unpack step
 //----------------------------------------------------------------
+
 #ifndef TRemiUNPACKPROCESSOR_H
 #define TRemiUNPACKPROCESSOR_H
 
-// Global definitions for the analysis
 
-
-#include "ConfigFile.h"
-
-#include "TString.h"
-
-#include "TGo4EventProcessor.h"
-
-#include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackProcTac.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
+#include "TRemiBasicParameter.h"
 #include "TRemiExtracted.h"
+#include "TRemiIncludeFunctions.h"
+
+#include "ConfigFile.h"
+
+#include "TGo4EventProcessor.h"
+
+#include "TString.h"
 
 class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
 
@@ -62,19 +54,16 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TString mDetIon;	///< Type of ion detector
 		
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
-		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
-		Double_t mTacRange;	///< Range of the TAC values
 		
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
 		
 	// electron related objects
 		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
 		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		std::vector <TH1I*>	fTofe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
 		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
+		
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
@@ -82,26 +71,23 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
-		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
-		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
+		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
+		
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
+		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
+
 	// other objects
 		
-		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
-		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
-		TH2I          *fXr_Tr_triple; 
-		TH2I          *fYr_Tr_triple;
-		TH2I          *fTr1_Te1;
-		TH2I          *fTe1Tr1_Te1;
-		TH2I          *fTe1Tr1_Te;
+		TH2I*	fTr1_Te1;	///< Histogram for Ion Tof vs. 1st electron Tof
+		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
 		TH1I          *fOutputValid; ///< Count valid output events
 		
 		TGo4MbsEvent  *fInput;	///< Input event
-	
+		
 	
 	ClassDef(TRemiUnpackProc,1);
 };

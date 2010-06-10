@@ -49,7 +49,7 @@ void TRemiEventElement::RunMacro(TGo4FileSource *rootfile) const
 		if(fFile) 
 		{
 			fFile.close();
-			cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
+			cout << "*** TRemiEventElement: Found macro " << filename << endl;
 			TString command = ".x " + filename;
 			gROOT->ProcessLine(command);
 		}

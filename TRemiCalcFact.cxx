@@ -13,46 +13,47 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiFdcsFact.h"
+#include "TRemiCalcFact.h"
 
-#include "TRemiAnlEvent.h"
-#include "TRemiFdcsEvent.h"
-#include "TRemiFdcsProc.h"
+#include "TRemiUnpackEvent.h"
+#include "TRemiCalcEvent.h"
+#include "TRemiCalcProc.h"
 
 
 //***********************************************************
-TRemiFdcsFact::TRemiFdcsFact(const char* name)
+TRemiCalcFact::TRemiCalcFact(const char* name)
 : TGo4EventServerFactory(name)
 {}
 //***********************************************************
-TRemiFdcsFact::TRemiFdcsFact() 
+TRemiCalcFact::TRemiCalcFact() 
 : TGo4EventServerFactory()
 {}
 //***********************************************************
-TRemiFdcsFact::~TRemiFdcsFact() 
+TRemiCalcFact::~TRemiCalcFact() 
 {}
 //***********************************************************
 
 //-----------------------------------------------------------
-TGo4EventProcessor * TRemiFdcsFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
+TGo4EventProcessor * TRemiCalcFact::CreateEventProcessor(TGo4EventProcessorParameter* par)
 { 
-   TRemiFdcsProc*    fdcsproc      = new TRemiFdcsProc("e2eFdcsProc");
-   return fdcsproc;
+   TRemiCalcProc*    calcproc      = new TRemiCalcProc("RemiCalcProc");
+   return calcproc;
 }
 //-----------------------------------------------------------
-TGo4EventElement * TRemiFdcsFact::CreateOutputEvent()
+TGo4EventElement * TRemiCalcFact::CreateOutputEvent()
 { 
-   TRemiFdcsEvent* fdcsevent = new TRemiFdcsEvent("e2eFdcsEvent");
-   SetOutputEvent(fdcsevent); // important for some event store implementations!!!
-   return fdcsevent;
+   TRemiCalcEvent* calcevent = new TRemiCalcEvent("RemiCalcEvent");
+   SetOutputEvent(calcevent); // important for some event store implementations!!!
+   return calcevent;
 }
 
 //-----------------------------------------------------------
-TGo4EventElement * TRemiFdcsFact::CreateInputEvent()
-{  // name is given in TRemiAnlEvent
-   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
-   return anlevent;
+TGo4EventElement * TRemiCalcFact::CreateInputEvent()
+{  // name is given in TRemiUnpackEvent
+   TRemiUnpackEvent* event = new TRemiUnpackEvent();
+   return event;
 }
+
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 

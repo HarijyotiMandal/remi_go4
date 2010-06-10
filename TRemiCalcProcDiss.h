@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiAnlProcDiss
+// C++ Interface: TRemiCalcProcDiss
 //
 // Description: 
 //
@@ -16,7 +16,7 @@
 #include "TRemiPxyz.h"
 #include "TRemiMomentumParameter.h"
 #include "TRemiDissociationParameter.h"
-#include "TRemiAnlParameter.h"
+#include "TRemiCalcParameter.h"
 
 #include "ConfigFile.h"
 
@@ -30,20 +30,20 @@
  * \brief Handles momentum of dissociated molecules
  *
  */
-class TRemiAnlProcDiss : protected TRemiIncludeFunctions
+class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiAnlProcDiss();
-		TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd = "");
+		TRemiCalcProcDiss();
+		TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd = "");
 	
-		~TRemiAnlProcDiss();
+		~TRemiCalcProcDiss();
 		
 		void AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe);
 		
 	protected:
 		TRemiMomentumParameter*	fParaMomIon; 	///< Ion momentum parameter object;
 		TRemiDissociationParameter*	fParaDiss;	///< Parameter object for dissociation
-		TRemiAnlParameter*	fParaAnl;	///< Global parameter object for analysis step
+		TRemiCalcParameter*	fParaCalc;	///< Global parameter object for analysis step
 		
 		TH1*	fPz_i; ///< longitudinal momentum
 		TH2*	fPxy_i; ///< transversal momentum
@@ -64,7 +64,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		
 		TString mNameAdd; ///< String to add to histogram names etc
 	
-	ClassDef(TRemiAnlProcDiss, 1);
+	ClassDef(TRemiCalcProcDiss, 1);
 };
 
 #endif

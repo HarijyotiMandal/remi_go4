@@ -13,19 +13,19 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiFdcsParameter.h"
+#include "TRemiFinishParameter.h"
 
 #include "Riostream.h"
 
-// Fdcs parameter class
+// Fin parameter class
 //***********************************************************
-TRemiFdcsParameter::TRemiFdcsParameter() 
-: TGo4Parameter("e2eFdcsParameter")
+TRemiFinishParameter::TRemiFinishParameter() 
+: TGo4Parameter("e2eFinParameter")
 { 
 	Init();
 }
 //***********************************************************
-TRemiFdcsParameter::TRemiFdcsParameter(const char* name) 
+TRemiFinishParameter::TRemiFinishParameter(const char* name) 
 : TGo4Parameter(name)
 { 
 	Init();
@@ -34,7 +34,7 @@ TRemiFdcsParameter::TRemiFdcsParameter(const char* name)
 /**
  * \brief Initialise parameter values
  */
-void TRemiFdcsParameter::Init()
+void TRemiFinishParameter::Init()
 {
 	scale_1 = 1;
 	scale_2 = 1;
@@ -55,13 +55,13 @@ void TRemiFdcsParameter::Init()
 }
 
 //***********************************************************
-TRemiFdcsParameter::~TRemiFdcsParameter() 
+TRemiFinishParameter::~TRemiFinishParameter() 
 { 
 }
 //***********************************************************
 
 //-----------------------------------------------------------
-Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
+Int_t TRemiFinishParameter::PrintParameter(Text_t * n, Int_t)
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
 	cout << " scale_1=" << scale_1 << endl;
@@ -85,13 +85,13 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	return 0;
 }
 //-----------------------------------------------------------
-Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiFinishParameter::UpdateFrom(TGo4Parameter *pp)
 {
-	if(pp->InheritsFrom("TRemiFdcsParameter"))
+	if(pp->InheritsFrom("TRemiFinishParameter"))
 	{
-		TRemiFdcsParameter * from;
-		from = (TRemiFdcsParameter *) pp;
-		cout << "**** TRemiFdcsParameter " << GetName() << " updated from auto save file" << endl;
+		TRemiFinishParameter * from;
+		from = (TRemiFinishParameter *) pp;
+		cout << "**** TRemiFinishParameter " << GetName() << " updated from auto save file" << endl;
 		scale_1 = from->scale_1;
 		scale_2 = from->scale_2;
 		scale_3 = from->scale_3;
@@ -116,7 +116,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 	return kTRUE;
 }
 
-ClassImp(TRemiFdcsParameter);
+ClassImp(TRemiFinishParameter);
 
 
 

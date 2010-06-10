@@ -16,21 +16,21 @@
 #ifndef TRemiANLEVENT_H
 #define TRemiANLEVENT_H
 
-#include "TRemiAnlProc.h"
+#include "TRemiCalcProc.h"
 #include "TRemiEventElement.h"
 
-class TRemiAnlProc; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
+class TRemiCalcProc; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 
 
 /**
  * \brief Defines the event produced by the Analysis step
  */
-class TRemiAnlEvent : public TRemiEventElement
+class TRemiCalcEvent : public TRemiEventElement
 {
 	public:
-		TRemiAnlEvent() ;
-		TRemiAnlEvent(const char* name) ;
-		virtual ~TRemiAnlEvent() ;
+		TRemiCalcEvent() ;
+		TRemiCalcEvent(const char* name) ;
+		virtual ~TRemiCalcEvent() ;
 		Int_t Init();
 		Int_t Fill();
 		void  Clear(Option_t *t="");  
@@ -48,10 +48,10 @@ class TRemiAnlEvent : public TRemiEventElement
 	private:
 		// this object is streamed. Therefore pointers must be excluded!
 		// Otherwise these objects are streamed as well
-		TRemiAnlProc     * fxe2eCP;  //! Don't put this to file
+		TRemiCalcProc     * fxe2eCP;  //! Don't put this to file
 		TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 	
-ClassDef(TRemiAnlEvent,1);         
+ClassDef(TRemiCalcEvent,1);         
 };
 #endif //TRemiANLEVENT_H
 

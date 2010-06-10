@@ -45,7 +45,6 @@ Bool_t conpar_online()
 		ParaElec->phi=0;
 		ParaElec->size_pixel=9850;
 		ParaElec->size_mm=80;
-		ParaElec->tolerance=5;
 	}
 	
 	TRemiDelaylineParameter* ParaIon = GetParameter<TRemiDelaylineParameter> ("Par i delayline", "TRemiDelaylineParameter");
@@ -58,9 +57,9 @@ Bool_t conpar_online()
 		ParaIon->phi=0;
 		ParaIon->size_pixel=9850;
 		ParaIon->size_mm=80;
-		ParaIon->tolerance=5;
 	}
 	
 	return kTRUE;
 
 }
+
