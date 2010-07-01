@@ -183,6 +183,12 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
 	
+	if (mUseTimesumCor)
+	{
+		fTimesumCorX = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mXlabel);
+		fTimesumCorY = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mYlabel);
+	}
+	
 }
 
 /**
@@ -248,23 +254,37 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		if(flag_pos[i] || (!miss_x[i]) || (!miss_y[i]) )
 		{
 			
-			// calculate wire coordinates
-			mPos[i]->SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) );
-			mPos[i]->SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) );
-			
 			// calculate time-sums for each wire
 			tsum_x[i] = fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_y[i] = fRawData->TDC[mTdcChanY1][i] + fRawData->TDC[mTdcChanY2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-
-			fTsum_x[i]->Fill(tsum_x[i]);
-			fTsum_y[i]->Fill(tsum_y[i]);
-			fX_Tsum_x[i]->Fill(mPos[i]->X(), tsum_x[i]);
-			fY_Tsum_y[i]->Fill(mPos[i]->Y(), tsum_y[i]);
-
+			
 			// Check if layer has valid contents: Check time sum and position within detector boundaries
 			// NOTE: This is a product of three boolean expressions
 			mFlag_Tsum_x[i] = fconTsum_x->Test(tsum_x[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i]->X()) < fParaPos->size_mm/2);
 			mFlag_Tsum_y[i] = fconTsum_y->Test(tsum_y[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i]->Y()) < fParaPos->size_mm/2);
+			
+			// calculate wire coordinates
+			mPos[i]->SetX( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5  );
+			mPos[i]->SetY( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			
+			// correct timesums if activated
+			if (mUseTimesumCor)
+			{
+				if (mFlag_Tsum_x[i])
+					mPos[i]->SetX( fTimesumCorX->CorrectTimesum(mPos[i]->X(), tsum_x[i], fParaPos->size_pixel) );
+				if (mFlag_Tsum_y[i])
+					mPos[i]->SetY( fTimesumCorY->CorrectTimesum(mPos[i]->Y(), tsum_y[i], fParaPos->size_pixel) );
+			}
+			
+			// scale coordinates
+			mPos[i]->ScaleX( det_px2mm * fParaPos->scaleX );
+			mPos[i]->ScaleY( det_px2mm * fParaPos->scaleY );
+			
+			// fill histograms
+			fTsum_x[i]->Fill(tsum_x[i]);
+			fTsum_y[i]->Fill(tsum_y[i]);
+			fX_Tsum_x[i]->Fill(mPos[i]->X(), tsum_x[i]);
+			fY_Tsum_y[i]->Fill(mPos[i]->Y(), tsum_y[i]);
 
 			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
 			{

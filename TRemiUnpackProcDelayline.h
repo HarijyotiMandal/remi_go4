@@ -1,20 +1,21 @@
 #ifndef SDELAY_H
 #define SDELAY_H
 
-#include <vector>
-
-#include "ConfigFile.h"
-
-#include "TString.h"
-#include "TH1I.h"
-
-#include "TGo4WinCond.h"
-
+#include "TRemiUnpackProcTimesumCor.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiDelaylineParameter.h"
 #include "TRemiReconstructParameter.h"
 #include "TRemiUnpackProcReconstruct.h"
 #include "TRemiXY.h"
+
+#include "ConfigFile.h"
+
+#include "TGo4WinCond.h"
+
+#include "TString.h"
+#include "TH1I.h"
+
+#include <vector>
 
 /**
  * \brief Extended class to get event information from single 2-wire delayline detector
@@ -44,6 +45,11 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		Int_t mTdcChanX2; ///< Tdc channel of delay-line signal x2
 		Int_t mTdcChanY1; ///< Tdc channel of delay-line signal y1
 		Int_t mTdcChanY2; ///< Tdc channel of delay-line signal y2
+		
+		Bool_t mUseTimesumCor;	///< Use time sum correction?
+		
+		TRemiUnpackProcTimesumCor*	fTimesumCorX;	///< Time sum correction for X wire
+		TRemiUnpackProcTimesumCor*	fTimesumCorY;	///< Time sum correction for Y wire
 		
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
 		

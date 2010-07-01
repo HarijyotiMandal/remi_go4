@@ -496,11 +496,11 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			if (mUseTimesumCor)
 			{
 				if (mFlag_Tsum_u[i])
-					mU[i] = fTimesumCorU->CorrectTimesum(mU[i], tsum_u[i], fParaPos->size_mm);
+					mU[i] = fTimesumCorU->CorrectTimesum(mU[i], tsum_u[i], fParaPos->size_pixel);
 				if (mFlag_Tsum_v[i])
-					mV[i] = fTimesumCorV->CorrectTimesum(mV[i], tsum_v[i], fParaPos->size_mm);
+					mV[i] = fTimesumCorV->CorrectTimesum(mV[i], tsum_v[i], fParaPos->size_pixel);
 				if (mFlag_Tsum_w[i])
-					mW[i] = fTimesumCorW->CorrectTimesum(mW[i], tsum_w[i], fParaPos->size_mm);
+					mW[i] = fTimesumCorW->CorrectTimesum(mW[i], tsum_w[i], fParaPos->size_pixel);
 			}
 			
 			// scale wire coordinates

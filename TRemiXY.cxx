@@ -98,6 +98,22 @@ void TRemiXY::SetXY (Double_t xvalue, Double_t yvalue)
 }
 
 /**
+* \brief Multiplies the X coordinate with value
+*/
+void TRemiXY::ScaleX (Double_t value)
+{
+	mData[0] *= value;
+}
+
+/**
+* \brief Multiplies the X coordinate with value
+*/
+void TRemiXY::ScaleY (Double_t value)
+{
+	mData[1] *= value;
+}
+
+/**
  * \brief Returns azimuthal angle
  * \return Phi in degrees
  */
