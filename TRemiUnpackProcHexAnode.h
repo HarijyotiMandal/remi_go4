@@ -1,6 +1,7 @@
 #ifndef SDELAYHEX_H
 #define SDELAYHEX_H
 
+#include "TRemiUnpackProcTimesumCor.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiHexAnodeParameter.h"
 #include "TRemiReconstructParameter.h"
@@ -15,7 +16,6 @@
 
 #include "TString.h"
 #include "TH1I.h"
-#include "TProfile.h"
 
 #include <vector>
 
@@ -53,6 +53,12 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Int_t mTdcChanV2; ///< Tdc channel of delay-line signal v2
 		Int_t mTdcChanW1; ///< Tdc channel of delay-line signal w1
 		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
+		
+		Bool_t mUseTimesumCor;	///< Use time sum correction?
+		
+		TRemiUnpackProcTimesumCor*	fTimesumCorU;	///< Time sum correction for U wire
+		TRemiUnpackProcTimesumCor*	fTimesumCorV;	///< Time sum correction for V wire
+		TRemiUnpackProcTimesumCor*	fTimesumCorW;	///< Time sum correction for W wire
 		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		

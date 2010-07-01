@@ -34,6 +34,7 @@
 #pragma link C++ class TRemiUnpackProcWaSAnode+;
 #pragma link C++ class TRemiUnpackProcExtract+;
 #pragma link C++ class TRemiUnpackProcReconstruct+;
+#pragma link C++ class TRemiUnpackProcTimesumCor+;
 #pragma link C++ class TRemiUnpackFact+;
 #pragma link C++ class TRemiAnlEvent+;
 #pragma link C++ class TRemiAnlProc+;
@@ -55,6 +56,7 @@
 #pragma link C++ class TRemiElasticParameter+;
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiUnpackParameter+;
+#pragma link C++ class TRemiTimesumCorParameter+;
 #pragma link C++ class TRemiAnlParameter+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;

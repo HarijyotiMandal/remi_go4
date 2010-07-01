@@ -69,6 +69,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "use_scalef";
 	mUseScalef = UnpackConf->read (fieldname.Data(), false);
 	
+	fieldname = basename + "use_timesum_correction";
+	mUseTimesumCor = UnpackConf->read (fieldname.Data(), false);
+	
 	if (mUseScalef)
 	{
 		fieldname = basename + "scalef_min";
@@ -391,6 +394,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
 	
+	if (mUseTimesumCor)
+	{
+		fTimesumCorU = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mUlabel);
+		fTimesumCorV = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mVlabel);
+		fTimesumCorW = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mWlabel);
+	}
+	
 }
 
 /**
@@ -466,10 +476,38 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		if(flag_pos[i] || (!miss_u[i]) || (!miss_v[i]) || (!miss_w[i]) )
 		{
 			
+			// calculate time-sums for each wire
+			tsum_u[i] = fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
+			tsum_v[i] = fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
+			tsum_w[i] = fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
+			
+			// Check if layer has valid contents: Check time sum and position within detector boundaries
+			// NOTE: This is a product of three boolean expressions
+			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]) * (!miss_u[i]) * (TMath::Abs(mU[i]) < fParaPos->size_pixel/2);
+			mFlag_Tsum_v[i] = fconTsum_v->Test(tsum_v[i]) * (!miss_v[i]) * (TMath::Abs(mV[i]) < fParaPos->size_pixel/2);
+			mFlag_Tsum_w[i] = fconTsum_w->Test(tsum_w[i]) * (!miss_w[i]) * (TMath::Abs(mW[i]) < fParaPos->size_pixel/2);
+
 			// calculate wire coordinates
-			mU[i] = det_raw2mm * fParaPos->scaleU * ( static_cast<Float_t>( fRawData->TDC[mTdcChanU1][i] - fRawData->TDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
-			mV[i] = det_raw2mm * fParaPos->scaleV * ( static_cast<Float_t>( fRawData->TDC[mTdcChanV1][i] - fRawData->TDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
-			mW[i] = det_raw2mm * fParaPos->scaleW * ( static_cast<Float_t>( fRawData->TDC[mTdcChanW1][i] - fRawData->TDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) + fParaPos->shiftW;
+			mU[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanU1][i] - fRawData->TDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			mV[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanV1][i] - fRawData->TDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
+			mW[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanW1][i] - fRawData->TDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
+			
+			// correct timesums if activated
+			if (mUseTimesumCor)
+			{
+				if (mFlag_Tsum_u[i])
+					mU[i] = fTimesumCorU->CorrectTimesum(mU[i], tsum_u[i], fParaPos->size_mm);
+				if (mFlag_Tsum_v[i])
+					mV[i] = fTimesumCorV->CorrectTimesum(mV[i], tsum_v[i], fParaPos->size_mm);
+				if (mFlag_Tsum_w[i])
+					mW[i] = fTimesumCorW->CorrectTimesum(mW[i], tsum_w[i], fParaPos->size_mm);
+			}
+			
+			// scale wire coordinates
+			mU[i] *= det_raw2mm * fParaPos->scaleU;
+			mV[i] *= det_raw2mm * fParaPos->scaleV;
+			mW[i] *= det_raw2mm * fParaPos->scaleW;
+			mW[i] += fParaPos->shiftW;
 			
 			// Insert hole if activated
 			if (mIsHole)
@@ -478,31 +516,23 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 				mV[i] = fHole->CorrectVvalue(mV[i]);
 				mW[i] = fHole->CorrectWvalue(mW[i]);
 			}
-			
-			// calculate time-sums for each wire
-			tsum_u[i] = fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-			tsum_v[i] = fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-			tsum_w[i] = fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-
-			fTsum_u[i]->Fill(tsum_u[i]);
-			fTsum_v[i]->Fill(tsum_v[i]);
-			fTsum_w[i]->Fill(tsum_w[i]);
-
-			// Check if layer has valid contents: Check time sum and position within detector boundaries
-			// NOTE: This is a product of three boolean expressions
-			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]) * (!miss_u[i]) * (TMath::Abs(mU[i]) < fParaPos->size_mm/2);
-			mFlag_Tsum_v[i] = fconTsum_v->Test(tsum_v[i]) * (!miss_v[i]) * (TMath::Abs(mV[i]) < fParaPos->size_mm/2);
-			mFlag_Tsum_w[i] = fconTsum_w->Test(tsum_w[i]) * (!miss_w[i]) * (TMath::Abs(mW[i]) < fParaPos->size_mm/2);
-
+			// Fill Histograms
 			if (mFlag_Tsum_u[i])
 				fUwire[i]->Fill(mU[i]);
 			if (mFlag_Tsum_v[i])
 				fVwire[i]->Fill(mV[i]);
 			if (mFlag_Tsum_w[i])
 				fWwire[i]->Fill(mW[i]);
+			
+			fTsum_u[i]->Fill(tsum_u[i]);
+			fTsum_v[i]->Fill(tsum_v[i]);
+			fTsum_w[i]->Fill(tsum_w[i]);
+			
 			fU_Tsum_u[i]->Fill(mU[i], tsum_u[i]);
 			fV_Tsum_v[i]->Fill(mV[i], tsum_v[i]);
 			fW_Tsum_w[i]->Fill(mW[i], tsum_w[i]);
+			
+			// Find position from Wire information
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_v[i])	//positions from uv - layer
 			{
