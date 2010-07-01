@@ -681,7 +681,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 {
 	Int_t result;
 	
-	// Permute hits of MCP and position signals to find events fulfilling time-sum condition
+	// Permute hits position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHits)
 	{
 		for (Int_t i=0; i<mNumHits; i++)
@@ -692,6 +692,45 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 			fRecoSwapV[i]->Fill(result);
 			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP], fconTsum_w, i);
 			fRecoSwapW[i]->Fill(result);
+		}
+	}
+	
+	// Not for the first hit: Double earlier MCP signal and permute hits position signals to find events fulfilling time-sum condition
+	if (fParaReconst->useTsumCheckHitsDoubleMCP)
+	{
+		Int_t timesumsresult;
+		for (Int_t i=1; i<mNumHits; i++) // start from second hit
+		{
+			timesumsresult = static_cast<Int_t>(mFlag_Tsum_u[i]) + static_cast<Int_t>(mFlag_Tsum_v[i]) + static_cast<Int_t>(mFlag_Tsum_w[i]);
+			
+			if (timesumsresult<2) // if less than two timesums are fulfilled
+			{
+				for (Int_t j=i-1; j>=0; j--) // count backwards through the earlier hits
+				{
+					// first check, if timesums are fulfilled with the current delay line signals
+					Int_t thistimesumresult = static_cast<Int_t>( fconTsum_u->Test(fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) );
+					if (thistimesumresult >= 2)
+					{
+						fRawData->TDC[mTdcChanMCP][i] = fRawData->TDC[mTdcChanMCP][j];
+						break;
+					}
+					else 
+					{
+						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP], fconTsum_u, j, i);
+						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP], fconTsum_v, j, i);
+						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP], fconTsum_w, j, i);
+						
+						thistimesumresult = static_cast<Int_t>( fconTsum_u->Test(fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) );
+						if (thistimesumresult >= 2)
+						{
+							fRawData->TDC[mTdcChanMCP][i] = fRawData->TDC[mTdcChanMCP][j];
+							break;
+						}
+						
+					}
+						
+				}
+			}
 		}
 	}
 	

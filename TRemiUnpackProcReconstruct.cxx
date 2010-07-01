@@ -48,6 +48,23 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
 }
 
 /**
+* \brief Checks hits of two TDC channels for valid time sums and sorts them
+* 
+* The "first" valid time sum event will be swapped the original one.
+* 
+* This fucntion only attempts to find the correct events by its time sum for one single hit of a certain detector/particle. If working with multiple hits, one should repeatedly call this function starting with the first hit. The function itself takes care that no back-swapping takes place once a good event is created in an early hit.
+* \param TdcData1 Vector of Tdc Hits from the first data channel of this delayline wire
+* \param TdcData2 Vector of Tdc Hits fron the second data channel of this delayline wire
+* \param McpData Tdc raw value of the Mcp signal corresponding to this detector
+* \param TsumCondition Window condition object that is used to check for a valid time sum
+* \param Hit No. of current hit. The first hit has the No. 0
+*/
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+{
+	return TsumCheckHits(TdcData1, TdcData2, McpData, TsumCondition, Hit, Hit);
+}
+
+/**
  * \brief Checks hits of two TDC channels for valid time sums and sorts them
  * 
  * The "first" valid time sum event will be swapped the original one.
@@ -57,11 +74,12 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param TdcData2 Vector of Tdc Hits fron the second data channel of this delayline wire
  * \param McpData Tdc raw value of the Mcp signal corresponding to this detector
  * \param TsumCondition Window condition object that is used to check for a valid time sum
- * \param Hit No. of current hit. The first hit has the No. 0
+ * \param McpHit No. of current hit for the MCP signal. The first hit has the No. 0
+ * \param DelaylineHit No. of current hit for the delayline signales. The first hit has the No. 0
  */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit)
 {
-	Double_t time_sum = TdcData1[Hit] + TdcData2[Hit] - 2 * McpData[Hit];
+	Double_t time_sum = TdcData1[DelaylineHit] + TdcData2[DelaylineHit] - 2 * McpData[McpHit];
 	Int_t counter = 0;
 	
 	if (!TsumCondition->Test(time_sum))
@@ -74,11 +92,11 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 		//  - the delay line signal has an equal or higher hit number than the considered MCP signal
 		//  - the delay line signal has a smaller hit number than the considered MCP signal and the earlier hit's time sum was not matching the time sum condition
 		for (Int_t i=fParaReconst->TsumCheckFirstHit-1; i<fParaReconst->TsumCheckLastHit; i++)
-			if ( (fcon_tstart->Test(TdcData1[i])) && ( (i>=Hit) || (!(TsumCondition->Test(TdcData1[i] + TdcData2[i] - 2*McpData[i]))) ) )
+			if ( (fcon_tstart->Test(TdcData1[i])) && ( (i>=DelaylineHit) || (!(TsumCondition->Test(TdcData1[i] + TdcData2[i] - 2*McpData[i]))) ) )
 				for (Int_t j=fParaReconst->TsumCheckFirstHit-1; j<fParaReconst->TsumCheckLastHit; j++)
-					if ( (fcon_tstart->Test(TdcData2[j])) && ( (j>=Hit) || (!(TsumCondition->Test(TdcData1[j] + TdcData2[j] - 2*McpData[j]))) ) )
+					if ( (fcon_tstart->Test(TdcData2[j])) && ( (j>=DelaylineHit) || (!(TsumCondition->Test(TdcData1[j] + TdcData2[j] - 2*McpData[j]))) ) )
 					{
-						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData[Hit];
+						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData[McpHit];
 						if (TsumCondition->Test(time_sum))
 						{
 							sumobject = new TValidTimeSum(TdcData1[i], TdcData2[j], i, j);
@@ -92,16 +110,16 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 			sort (valid_time_sums.begin(), valid_time_sums.end()); 
 			
 			// swap Tdc values of this hit with those fulfilling time sum
-			if (valid_time_sums[0]->mIndex1 != Hit) // only swap if the correct value is not in present hit. 
+			if (valid_time_sums[0]->mIndex1 != DelaylineHit) // only swap if the correct value is not in present hit. 
 			{
-				TdcData1[valid_time_sums[0]->mIndex1] = TdcData1[Hit];
-				TdcData1[Hit] = valid_time_sums[0]->mData1;
+				TdcData1[valid_time_sums[0]->mIndex1] = TdcData1[DelaylineHit];
+				TdcData1[DelaylineHit] = valid_time_sums[0]->mData1;
 				counter++;
 			}
-			if (valid_time_sums[0]->mIndex2 != Hit) // only swap if the correct value is not in present hit. 
+			if (valid_time_sums[0]->mIndex2 != DelaylineHit) // only swap if the correct value is not in present hit. 
 			{
-				TdcData2[valid_time_sums[0]->mIndex2] = TdcData2[Hit];
-				TdcData2[Hit] = valid_time_sums[0]->mData2;
+				TdcData2[valid_time_sums[0]->mIndex2] = TdcData2[DelaylineHit];
+				TdcData2[DelaylineHit] = valid_time_sums[0]->mData2;
 				counter++;
 			}
 			
