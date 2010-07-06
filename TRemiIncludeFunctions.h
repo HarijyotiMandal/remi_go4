@@ -285,12 +285,11 @@ class TRemiIncludeFunctions
 			HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 			if (histo) 
 				return histo;
-			Int_t nbinsxs = nbinsx * (2*nsmooth+1);
-			Double_t borders[nbinsxs+1];
+			Double_t borders[nbinsx+1];
 			Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
 			Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
-			for (Int_t i=0; i<nbinsxs+1; i++)
-				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsxs );
+			for (Int_t i=0; i<nbinsx+1; i++)
+				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
 			if (title.Length() != 0) 
 				histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
 			else 
