@@ -128,22 +128,16 @@ Bool_t conpar_online()
 		Par4->yo[1] = 0.000000;
 		Par4->yo[2] = 0.000000;
 		Par4->phi = 0.000000;
-<<<<<<< .mine
 		Par4->size_raw = 9850.000000;
 		Par4->size_mm = 80.000000;
-=======
-		Par4->size_raw = 5500.000000;
-		Par4->size_mm = 80.000000;
->>>>>>> .r643
 	}
-<<<<<<< .mine
+
 	TRemiCalcParameter* Par5 = GetParameter<TRemiCalcParameter> ("Par analysis global","TRemiCalcParameter");
 	if (Par5)
 	{
 		Par5->P_Proj = 1.000000;
 	}
-=======
->>>>>>> .r643
+
 	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par6)
 	{

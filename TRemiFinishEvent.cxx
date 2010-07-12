@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiFinishEvent::TRemiFinishEvent() 
-  :TRemiEventElement(),fxe2eCP(0)
+  :TRemiEventElement(),fxRemiCP(0)
 { 
 }
 //***********************************************************
 TRemiFinishEvent::TRemiFinishEvent(const char* name) 
-  :TRemiEventElement(name),fxe2eCP(0)
+  :TRemiEventElement(name),fxRemiCP(0)
 { 
 }
 //***********************************************************
@@ -43,7 +43,7 @@ Int_t TRemiFinishEvent::Init()
    // check for different source types
   Int_t rev = 0;
   if(CheckEventSource("TRemiFinishProc")){
-    fxe2eCP = (TRemiFinishProc*)GetEventSource();
+    fxRemiCP = (TRemiFinishProc*)GetEventSource();
     cout << "**** RemiFinishEvent init for Finish step"<< endl;
   }
   // This event is never used as input from file

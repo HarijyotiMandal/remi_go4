@@ -22,12 +22,12 @@
 
 //***********************************************************
 TRemiCalcEvent::TRemiCalcEvent() 
-  :TRemiEventElement(),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
-  :TRemiEventElement(name),fxe2eCP(0),fxe2eFS(0)
+  :TRemiEventElement(name),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
@@ -45,18 +45,18 @@ Int_t TRemiCalcEvent::Init()
 	Clear();
 	if(CheckEventSource("TRemiCalcProc"))
 	{
-		fxe2eCP = (TRemiCalcProc*)GetEventSource();
+		fxRemiCP = (TRemiCalcProc*)GetEventSource();
 		cout << "**** TRemiCalcEvent init for Calculate step"<< endl;
 	}
 	else if(CheckEventSource("TGo4FileSource"))
 	{ 
-		fxe2eFS = (TGo4FileSource*)GetEventSource();
+		fxRemiFS = (TGo4FileSource*)GetEventSource();
 		cout << "**** TRemiCalcEvent init for Finish step"<< endl;
 	}
 	else     rev=1;
 	
 		// check for macro file and run it if existing
-	RunMacro(fxe2eFS);
+	RunMacro(fxRemiFS);
 	return rev;
 
 }

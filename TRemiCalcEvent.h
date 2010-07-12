@@ -48,8 +48,8 @@ class TRemiCalcEvent : public TRemiEventElement
 	private:
 		// this object is streamed. Therefore pointers must be excluded!
 		// Otherwise these objects are streamed as well
-		TRemiCalcProc     * fxe2eCP;  //! Don't put this to file
-		TGo4FileSource  * fxe2eFS;  //! Don't put this to file
+		TRemiCalcProc     * fxRemiCP;  //! Don't put this to file
+		TGo4FileSource  * fxRemiFS;  //! Don't put this to file
 	
 ClassDef(TRemiCalcEvent,1);         
 };
