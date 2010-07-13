@@ -30,8 +30,6 @@ class TRemiFinishEvent : public TRemiEventElement
        TRemiFinishEvent();
        TRemiFinishEvent(const char* name) ;
       virtual ~TRemiFinishEvent();
-      virtual Int_t Init();
-//       virtual Int_t Fill();
       virtual void  Clear(Option_t *t="");  
 
    private:

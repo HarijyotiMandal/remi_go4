@@ -38,46 +38,6 @@ TRemiUnpackEvent::~TRemiUnpackEvent()
 //***********************************************************
 
 /**
- * \brief Initialise Unpack Event
- */
-Int_t TRemiUnpackEvent::Init()
-{ 
-	Int_t rev=0;
-	//cout << "+++ Init event" << endl;
-	Clear();
-	// is it used by Unpack step as output?
-	if(CheckEventSource("TRemiUnpackProc"))
-	{
-		fxRemiEP = (TRemiUnpackProc*)GetEventSource();
-		cout << "**** RemiUnpackEvent init for Unpack step"<< endl;
-	}
-	// or is it used from Analysis step as input
-	else if(CheckEventSource("TGo4FileSource"))
-	{
-		fxRemiFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** RemiUnpackEvent init for Calculate step"<< endl;
-	}
-	else          
-		rev=1;
-	
-	// check for macro file and run it if existing
-	RunMacro(fxRemiFS);
-	return rev;
-}
-
-
-// Int_t TRemiUnpackEvent::Fill()
-// { 
-// 	Int_t rev=0;
-// 	Clear();
-// 	if(fxRemiEP)
-// 		fxRemiEP->UnpackProcessor(this);  // user event processing method
-// 	if(fxRemiFS)
-// 		fxRemiFS->BuildEvent(this); // method from framework to restore event from file
-// 	return rev;
-// }
-
-/**
  * \brief Clear event contents
  */
 void  TRemiUnpackEvent::Clear(Option_t *t)

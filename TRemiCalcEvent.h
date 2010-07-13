@@ -31,8 +31,6 @@ class TRemiCalcEvent : public TRemiEventElement
 		TRemiCalcEvent() ;
 		TRemiCalcEvent(const char* name) ;
 		virtual ~TRemiCalcEvent() ;
-		Int_t Init();
-// 		Int_t Fill();
 		void  Clear(Option_t *t="");  
 	
 		Bool_t fiFlage[10];

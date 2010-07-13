@@ -13,6 +13,8 @@
 #include "TMath.h"
 #include "TRandom3.h"
 
+#include "TClass.h"
+
 /**
  * \brief Principal constructor, used by TRemiCalcFact
  */
@@ -213,6 +215,14 @@ TRemiCalcProc::TRemiCalcProc()
 //***********************************************************
 TRemiCalcProc::~TRemiCalcProc()
 {
+}
+
+/**
+ * \brief Check Event Class
+ */
+Bool_t TRemiCalcProc::CheckEventClass(TClass* cl)
+{
+   return cl->InheritsFrom(TRemiCalcEvent::Class());
 }
 
 //******************************//

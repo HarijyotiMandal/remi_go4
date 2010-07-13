@@ -11,6 +11,8 @@
 #include "TRemiUnpackProcWaSAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 
+#include "TClass.h"
+
 /**
  * \brief Default constructor, not used
  */
@@ -237,6 +239,14 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
  */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
+}
+
+/**
+ * \brief Check Event Class
+ */
+Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
+{
+   return ul->InheritsFrom(TRemiUnpackEvent::Class());
 }
 
 /**

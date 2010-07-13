@@ -32,6 +32,8 @@
 #include "TRemiFinishParameter.h"
 #include "TRemiFinishProcAlign.h"
 
+#include "TClass.h"
+
 //***********************************************************
 /**
  * \brief Principal constructor, is used in TRemiFinishFact
@@ -77,6 +79,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     // ---------------------- //
 
     // Create any conditions here. Please not that you have to define them in the .h file!
+		
+		cout << "**** TRemiFinishProc: Created Conditions" << endl;
 
     //-------------------------//
     // Create momentum objects //
@@ -94,9 +98,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
     mPkick = new TRemiPxyz (kTRUE);
     mRadiusE = std::vector<Double_t> (mNumElec);
-
-
-    cout << "**** TRemiFinishProc: Created Conditions" << endl;
+		
 }
 //***********************************************************
 TRemiFinishProc::TRemiFinishProc()
@@ -108,6 +110,14 @@ TRemiFinishProc::~TRemiFinishProc()
 {
 }
 //***********************************************************
+
+/**
+ * \brief Check Event Class
+ */
+Bool_t TRemiFinishProc::CheckEventClass(TClass* fl)
+{
+   return fl->InheritsFrom(TRemiFinishEvent::Class());
+}
 
 /**
  * \brief Event processor

@@ -48,6 +48,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiUnpackProc(const char* name);
 		virtual ~TRemiUnpackProc() ;
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* ul);
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step

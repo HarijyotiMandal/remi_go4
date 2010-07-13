@@ -46,6 +46,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProc(const char * name);
 		virtual ~TRemiCalcProc() ;
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* cl);
 	
 	private:
 		

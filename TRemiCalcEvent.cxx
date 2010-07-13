@@ -35,43 +35,6 @@ TRemiCalcEvent::~TRemiCalcEvent()
 { 
 }
 //***********************************************************
-
-
-//-----------------------------------------------------------
-Int_t TRemiCalcEvent::Init()
-{ 
-	// check for different source types
-	Int_t rev = 0;
-	Clear();
-	if(CheckEventSource("TRemiCalcProc"))
-	{
-		fxRemiCP = (TRemiCalcProc*)GetEventSource();
-		cout << "**** TRemiCalcEvent init for Calculate step"<< endl;
-	}
-	else if(CheckEventSource("TGo4FileSource"))
-	{ 
-		fxRemiFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** TRemiCalcEvent init for Finish step"<< endl;
-	}
-	else     rev=1;
-	
-		// check for macro file and run it if existing
-	RunMacro(fxRemiFS);
-	return rev;
-
-}
-//-----------------------------------------------------------
-// Int_t TRemiCalcEvent::Fill()
-// { 
-// 	// check for different source types
-// 	Int_t rev = 0;
-// 	Clear();
-// 	if(fxe2eCP)fxe2eCP->CalcProcessor(this);
-// 	if(fxe2eFS)fxe2eFS->BuildEvent(this);
-// 	return rev;
-// 
-// }
-//-----------------------------------------------------------
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
 //-----------------------------------------------------------

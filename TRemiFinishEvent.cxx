@@ -35,36 +35,6 @@ TRemiFinishEvent::~TRemiFinishEvent()
 { 
 }
 //***********************************************************
-
-
-//-----------------------------------------------------------
-Int_t TRemiFinishEvent::Init()
-{ 
-   // check for different source types
-  Int_t rev = 0;
-  if(CheckEventSource("TRemiFinishProc")){
-    fxRemiCP = (TRemiFinishProc*)GetEventSource();
-    cout << "**** RemiFinishEvent init for Finish step"<< endl;
-  }
-  // This event is never used as input from file
-  //   else if(CheckEventSource("TGo4FileSource")) fxe2eFS = (TGo4FileSource*)GetEventSource();
-   else     rev=1;
-   return rev;
-
-}
-//-----------------------------------------------------------
-// Int_t TRemiFinishEvent::Fill()
-// { 
-//    // check for different source types
-//    Int_t rev = 0;
-//    Clear();
-//    if(fxe2eCP)fxe2eCP->FinishProcessor(this);
-//    // This event is never used as input from file
-//    //   if(fxe2eFS)fxe2eFS->BuildEvent(this);
-//    return rev;
-// 
-// }
-//-----------------------------------------------------------
 void TRemiFinishEvent::Clear(Option_t *t)
 { 
 }
