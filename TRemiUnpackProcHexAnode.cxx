@@ -787,7 +787,10 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 					fRecoMcp[i]->Fill(3);
 				}
 				else
+				{
 					fRecoMcp[i]->Fill(0);
+					fRawData->TDC[mTdcChanMCP][i] = -1;
+				}
 			}
 		}
 		
