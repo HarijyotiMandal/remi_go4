@@ -71,6 +71,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >		fqPerp; ///< Fdcs in plane coplanar to momentum transfer, perpendicular to scat. plane
 		std::vector< std::vector<TH1F*> >		fNormPhi; ///< Phi angle between electrons in normal plane
 		std::vector< std::vector<TH2F*> >		f3dplot; ///< 3d plots
+		std::vector< std::vector<TH2F*> >		f3dplotSchulz; ///< 3d plots Schulz's method
 		std::vector< std::vector<TH2Fsmooth*> >		f3dplotS; ///< 3d plots smoothed
 		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
 		std::vector< std::vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition

@@ -139,6 +139,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fqNorm = std::vector< std::vector<TH1F*> > (mNumScat);
 	fqPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	f3dplot = std::vector< std::vector<TH2F*> > (mNumScat);
+	f3dplotSchulz = std::vector< std::vector<TH2F*> > (mNumScat);
 	f3dplotS = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
 	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
 	fQtheta = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -162,6 +163,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fqNorm[i] = std::vector<TH1F*> (mNumEnE2);
 		fqPerp[i] = std::vector<TH1F*> (mNumEnE2);
 		f3dplot[i] = std::vector<TH2F*> (mNumEnE2);
+		f3dplotSchulz[i] = std::vector<TH2F*> (mNumEnE2);
 		f3dplotS[i] = std::vector<TH2Fsmooth*> (mNumEnE2);
 		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
 		fQtheta[i] = std::vector<TH1F*> (mNumEnE2);
@@ -209,7 +211,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
 			f3dplot[i][j] = MakeSphericalH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
-	
+			
+			hname = "3dplotOld_"; hname += i; hname += j;
+			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
+			f3dplotSchulz[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+			
 			hname = "3dplotS_"; hname += i; hname += j;
 			htitle = "FDCS 3D smoothed, Scat "; htitle = htitle + i + ", En2 " + j;
 			f3dplotS[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
@@ -369,7 +375,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
 	TF1* fa1[hist_fdcs_bins+2];
-	Double_t ang_inc = 360/Double_t(hist_fdcs_bins);
+	Double_t ang_inc = (hist_fdcs_max-hist_fdcs_min)/Double_t(hist_fdcs_bins);
 	TString line = "fa", line_name;
 	
 	for(Long_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
@@ -728,6 +734,28 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 							// fill 3D plot (The histograms have been designed to directly plot spherical data, i.e. each bin covers the same fraction of solid angle. Therefore we can feed the angles directly into the histograms and don't have to use Schulz's method
 								f3dplot[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
 								f3dplotS[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
+								
+							// for X Ren: Here we do the schulz method again
+// 								Pe[1]->RotateZ(-90);
+								Int_t phi_polar;
+								for(Int_t ii=0; ii<180; ii+=10)
+								{
+									if(Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
+									{
+// 										phi_polar=i-90;
+										phi_polar=ii;
+										// Check if momentum is in the "back side" of the sphere
+										if (Pe[1]->X() < 0)
+										{
+											phi_polar=phi_polar+180;
+										}
+										f3dplotSchulz[k][l]->Fill(Pe[1]->Theta(), phi_polar, scale_current);
+										
+									}
+									Pe[1]->RotateZ(10);;
+								}//for(i=0;i<180;i=i+10)
+								//Rotate back to initial position
+								Pe[1]->RotateZ(180);
 		
 							// fill FDCS for psi geometries
 								for (i=0; i<mNumPsi; i++) // go through Psi angle conditions
