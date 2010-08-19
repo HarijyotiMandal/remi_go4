@@ -285,6 +285,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fPerp_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_Align = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		f3dplot_Align = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
+		f3dplotSchulz_Align = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
 		fThetaE1_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnE1_qAlign = std::vector<TH1F*> (mNumAlign);
 		fEnE2_qAlign = std::vector<TH1F*> (mNumAlign);
@@ -293,7 +294,8 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fCopl_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fPerp_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
 		fNorm_qAlign = std::vector< std::vector< std::vector<TH1F*> > > (mNumAlign);
-		f3dplot_qAlign = std::vector< std::vector< std::vector<TH2Fsmooth*> > > (mNumAlign);
+		f3dplot_qAlign = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
+		f3dplotSchulz_qAlign = std::vector< std::vector< std::vector<TH2F*> > > (mNumAlign);
 		for (i=0; i<mNumAlign; i++) // loop over alignments
 		{
 			// Read current phi an theta angle from config file
@@ -364,17 +366,20 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fCopl_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
-			f3dplot_qAlign[i] = std::vector< std::vector<TH2Fsmooth*> > (mNumScat);
+			f3dplot_qAlign[i] = std::vector< std::vector<TH2F*> > (mNumScat);
+			f3dplotSchulz_qAlign[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			for (j=0; j<mNumScat; j++)
 			{
 				fCopl_Align[i][j] = std::vector<TH1F*> (mNumEn2);
 				fPerp_Align[i][j] = std::vector<TH1F*> (mNumEn2);
 				fNorm_Align[i][j] = std::vector<TH1F*> (mNumEn2);
 				f3dplot_Align[i][j] = std::vector<TH2F*> (mNumEn2);
+				f3dplotSchulz_Align[i][j] = std::vector<TH2F*> (mNumEn2);
 				fCopl_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
 				fPerp_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
 				fNorm_qAlign[i][j] = std::vector<TH1F*> (mNumEn2);
-				f3dplot_qAlign[i][j] = std::vector<TH2Fsmooth*> (mNumEn2);
+				f3dplot_qAlign[i][j] = std::vector<TH2F*> (mNumEn2);
+				f3dplotSchulz_qAlign[i][j] = std::vector<TH2F*> (mNumEn2);
 				for (k=0; k<mNumEn2; k++)
 				{
 					folder = basefolder + "/align/" + i + "/S" + j + "/E" + k;
@@ -395,6 +400,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_Align[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
+					name = "A_3Dold_"; name+= i; name+= j; name+= k;
+					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					f3dplotSchulz_Align[i][j][k] = MakeH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					
 					folder = basefolder + "/qalign/" + i + "/S" + j + "/E" + k;
 					
 					name = "qA_Copl_"; name+= i; name+= j; name+= k;
@@ -411,7 +420,11 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					
 					name = "qA_3D_"; name+= i; name+= j; name+= k;
 					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
-					f3dplot_qAlign[i][j][k] = MakeSphericalH2smooth<TH2Fsmooth> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
+					f3dplot_qAlign[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					
+					name = "qA_3Dold_"; name+= i; name+= j; name+= k;
+					title = "3d Fdcs with phi_M="; title += mAlignPhi[i]; title += " theta_M="; title += mAlignTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					f3dplotSchulz_qAlign[i][j][k] = MakeH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
 				}
 			}
@@ -433,6 +446,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fPerp_Orien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
 		fNorm_Orien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
 		f3dplot_Orien = std::vector< std::vector< std::vector<TH2F*> > > (mNumOrien);
+		f3dplotSchulz_Orien = std::vector< std::vector< std::vector<TH2F*> > > (mNumOrien);
 		fThetaE1_qOrien = std::vector<TH1F*> (mNumOrien);
 		fEnE1_qOrien = std::vector<TH1F*> (mNumOrien);
 		fEnE2_qOrien = std::vector<TH1F*> (mNumOrien);
@@ -440,6 +454,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		fPerp_qOrien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
 		fNorm_qOrien = std::vector< std::vector< std::vector<TH1F*> > > (mNumOrien);
 		f3dplot_qOrien = std::vector< std::vector< std::vector<TH2F*> > > (mNumOrien);
+		f3dplotSchulz_qOrien = std::vector< std::vector< std::vector<TH2F*> > > (mNumOrien);
 		for (i=0; i<mNumOrien; i++) // loop over orienments
 		{
 			// Read current phi an theta angle from config file
@@ -482,20 +497,24 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fPerp_Orien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_Orien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			f3dplot_Orien[i] = std::vector< std::vector<TH2F*> > (mNumScat);
+			f3dplotSchulz_Orien[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			fCopl_qOrien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_qOrien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_qOrien[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			f3dplot_qOrien[i] = std::vector< std::vector<TH2F*> > (mNumScat);
+			f3dplotSchulz_qOrien[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			for (j=0; j<mNumScat; j++)
 			{
 				fCopl_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
 				fPerp_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
 				fNorm_Orien[i][j] = std::vector<TH1F*> (mNumEn2);
 				f3dplot_Orien[i][j] = std::vector<TH2F*> (mNumEn2);
+				f3dplotSchulz_Orien[i][j] = std::vector<TH2F*> (mNumEn2);
 				fCopl_qOrien[i][j] = std::vector<TH1F*> (mNumEn2);
 				fPerp_qOrien[i][j] = std::vector<TH1F*> (mNumEn2);
 				fNorm_qOrien[i][j] = std::vector<TH1F*> (mNumEn2);
 				f3dplot_qOrien[i][j] = std::vector<TH2F*> (mNumEn2);
+				f3dplotSchulz_qOrien[i][j] = std::vector<TH2F*> (mNumEn2);
 				for (k=0; k<mNumEn2; k++)
 				{
 					folder = basefolder + "/orien/" + i + "/S" + j + "/E" + k;
@@ -516,6 +535,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_Orien[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
+					name = "Or_3Dold_"; name+= i; name+= j; name+= k;
+					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					f3dplotSchulz_Orien[i][j][k] = MakeH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					
 					folder = basefolder + "/qorien/" + i + "/S" + j + "/E" + k;
 					
 					name = "qOr_Copl_"; name+= i; name+= j; name+= k;
@@ -533,6 +556,10 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 					name = "qOr_3D_"; name+= i; name+= j; name+= k;
 					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
 					f3dplot_qOrien[i][j][k] = MakeSphericalH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+					
+					name = "qOr_3Dold_"; name+= i; name+= j; name+= k;
+					title = "3d Fdcs with phi_M="; title += mOrienPhi[i]; title += " theta_M="; title += mOrienTheta[i]; title = title + " Scat " + j + " En2 " + k;
+					f3dplotSchulz_qOrien[i][j][k] = MakeH2<TH2F> (name, title, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
 					
 				}
 			}
@@ -735,6 +762,26 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 							
 							// 3d plot
 							f3dplot_Align[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
+							
+							// for X Ren: Here we do the schulz method again
+							Int_t phi_polar;
+							for(Int_t ii=0; ii<180; ii+=10)
+							{
+								if(Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								{
+									phi_polar=ii;
+									// Check if momentum is in the "back side" of the sphere
+									if (Pe2->X() < 0)
+									{
+										phi_polar=phi_polar+180;
+									}
+									f3dplotSchulz_Align[i][j][k]->Fill(Pe2->Theta(), phi_polar, scale_current);
+								}
+								Pe2->RotateZ(10);;
+							}//for(i=0;i<180;i=i+10)
+							//Rotate back to initial position
+							Pe2->RotateZ(180);
+							
 						}
 			}
 			
@@ -782,6 +829,26 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 							
 							// 3d plot
 					f3dplot_qAlign[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
+					
+					// for X Ren: Here we do the schulz method again
+					Int_t phi_polar;
+					for(Int_t ii=0; ii<180; ii+=10)
+					{
+						if(Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+						{
+							phi_polar=ii;
+							// Check if momentum is in the "back side" of the sphere
+							if (Pe2->X() < 0)
+							{
+								phi_polar=phi_polar+180;
+							}
+							f3dplotSchulz_qAlign[i][j][k]->Fill(Pe2->Theta(), phi_polar, scale_current);
+						}
+						Pe2->RotateZ(10);;
+					}//for(i=0;i<180;i=i+10)
+					//Rotate back to initial position
+					Pe2->RotateZ(180);
+					
 				}
 			}
 			
@@ -825,6 +892,26 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 									
 							// 3d plot
 							f3dplot_Orien[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
+							
+							// for X Ren: Here we do the schulz method again
+							Int_t phi_polar;
+							for(Int_t ii=0; ii<180; ii+=10)
+							{
+								if(Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+								{
+									phi_polar=ii;
+									// Check if momentum is in the "back side" of the sphere
+									if (Pe2->X() < 0)
+									{
+										phi_polar=phi_polar+180;
+									}
+									f3dplotSchulz_Orien[i][j][k]->Fill(Pe2->Theta(), phi_polar, scale_current);
+								}
+								Pe2->RotateZ(10);;
+							}//for(i=0;i<180;i=i+10)
+							//Rotate back to initial position
+							Pe2->RotateZ(180);
+							
 						}
 			}
 			
@@ -865,6 +952,26 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 									
 							// 3d plot
 					f3dplot_qOrien[i][j][k]->Fill(Pe2->Theta(), Pe2->Phi(), scale_current);
+					
+					// for X Ren: Here we do the schulz method again
+					Int_t phi_polar;
+					for(Int_t ii=0; ii<180; ii+=10)
+					{
+						if(Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+						{
+							phi_polar=ii;
+							// Check if momentum is in the "back side" of the sphere
+							if (Pe2->X() < 0)
+							{
+								phi_polar=phi_polar+180;
+							}
+							f3dplotSchulz_qOrien[i][j][k]->Fill(Pe2->Theta(), phi_polar, scale_current);
+						}
+						Pe2->RotateZ(10);;
+					}//for(i=0;i<180;i=i+10)
+					//Rotate back to initial position
+					Pe2->RotateZ(180);
+					
 				}
 			}
 			
