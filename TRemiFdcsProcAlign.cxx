@@ -363,6 +363,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			fPerp_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_Align[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			f3dplot_Align[i] = std::vector< std::vector<TH2F*> > (mNumScat);
+			f3dplotSchulz_Align[i] = std::vector< std::vector<TH2F*> > (mNumScat);
 			fCopl_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fPerp_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
 			fNorm_qAlign[i] = std::vector< std::vector<TH1F*> > (mNumScat);
