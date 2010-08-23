@@ -24,8 +24,12 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	//----------------//
 	mNumElec = AnlConf->read("num_electrons", 2);
 	
-	Double_t hist_pion_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
-	Int_t hist_pion_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
+	Double_t hist_ptrans_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
+	Int_t hist_ptrans_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
+	
+	Double_t hist_plong_min = AnlConf->read ("anl_ions_hist_plong_min", 5.);
+	Double_t hist_plong_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
+	Int_t hist_plong_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
 	
 	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
@@ -56,23 +60,28 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	//-------------------//
 	folder = basefolder + "/Diss" + mNameAdd;
 			
-	hname = "Pz_I" + mNameAdd;
+	hname = "Plong_I" + mNameAdd;
 	htitle = "Longituginal Ion momentum in molecular frame " + mNameAdd;
-	fPz_i = MakeH1<TH1I> (hname, htitle, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, folder);
+	fPz_i = MakeH1<TH1I> (hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder);
 	
-	hname = "Pxy_I" + mNameAdd;
-	htitle = "Transversal ion momentum in molecular frame " + mNameAdd;
-	fPxy_i = MakeH2<TH2I> (hname, htitle, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, 2 * hist_pion_bins, - hist_pion_max, hist_pion_max, folder, "Px", "Py");
+	hname = "Ptrans_I" + mNameAdd;
+	htitle = "Transverse ion momentum in molecular frame " + mNameAdd;
+	fPxy_i = MakeH2<TH2I> (hname, htitle, 2 * hist_ptrans_bins, - hist_ptrans_max, hist_ptrans_max, 2 * hist_ptrans_bins, - hist_ptrans_max, hist_ptrans_max, folder, "Px", "Py");
 	
-	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_pion_bins, 0, hist_pion_max, folder, "En e1 + En e2 [eV]", "|p| ion [a.u.]"); 
+	hname = "PlongPtrans_I" + mNameAdd;
+	htitle = "Transverse vs. Longitudinal ion momentum in molecular frame " + mNameAdd;
+	fPlongPtrans_i = MakeH2<TH2I> (hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 	
-	folder = basefolder + "/Diss" + mNameAdd + "/cal";
-	
-	fPcal_Diss_x = MakeH2<TH2I>("Px_CalDiss", "Calibrate x momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Px_e) [a.u.]", "Px ion [a.u.]");
-	
-	fPcal_Diss_y = MakeH2<TH2I>("Py_CalDiss", "Calibrate y momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Py_e) [a.u.]", "Py ion [a.u.]");
-	
-	fPcal_Diss_z = MakeH2<TH2I>("Pz_CalDiss", "Calibrate z momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Pz_e) [a.u.]", "Pz ion [a.u.]");
+	TString xtitle, xsub;
+	for(Long_t in=1;in<=mNumElec;in++)
+	{
+	  xsub = "En_e"; 
+	  xsub += in;
+	  if(in != mNumElec) xsub += " + ";
+	  xtitle += xsub;
+	}
+	xtitle += " [eV]";
+	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, xtitle, "|p| ion [a.u.]"); 
 	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
@@ -95,32 +104,23 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
 void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
 {
 	Int_t i;
-	Float_t randomhelp;
+
 	Pr_original = *Pr;
 	Pq = Po;
+	DissEsum = 0;
 	for (i=0; i<mNumElec; i++)
+	{
 		Pq -= *Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
+		DissEsum += Pe[i]->Energy();
+	}
 // 	Pq /= (1/mMASS_RATIO);
 	*Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
-	
-	// Fill calibration spectra
-	Pesum = (Pq * -1);
-	if (Pr->Length() < fParaDiss->SmallDissMom)
-	{
-		fPcal_Diss_x->Fill(Pesum.X(), Pr_original.X());
-		fPcal_Diss_y->Fill(Pesum.Y(), Pr_original.Y());
-		fPcal_Diss_z->Fill(Pesum.Z(), Pr_original.Z());
-		
-		randomhelp = (static_cast<Float_t>(gRandom->Rndm())-.5)*mHistPsumMax;
-		fPcal_Diss_x->Fill(randomhelp, -randomhelp);
-		fPcal_Diss_y->Fill(randomhelp, -randomhelp);
-		fPcal_Diss_z->Fill(randomhelp, -randomhelp);
-	}
 	
 	// Fill some histograms
 	fPz_i->Fill(Pr->Z());
 	fPxy_i->Fill(Pr->X(), Pr->Y());
-	fPion_esum->Fill(Pe[0]->Energy() + Pe[1]->Energy(), Pr->Length());
+	fPlongPtrans_i->Fill(Pr->Z(), Pr->Rho());
+	fPion_esum->Fill(DissEsum, Pr->Length());
 }
 
 ClassImp(TRemiAnlProcDiss);

@@ -45,13 +45,10 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TRemiDissociationParameter*	fParaDiss;	///< Parameter object for dissociation
 		TRemiAnlParameter*	fParaAnl;	///< Global parameter object for analysis step
 		
-		TH1*	fPz_i; ///< longitudinal momentum
-		TH2*	fPxy_i; ///< transversal momentum
+		TH1I*	fPz_i; ///< longitudinal momentum
+		TH2I*	fPxy_i; ///< transversal momentum
+		TH2I*	fPlongPtrans_i;	///< Transverse vs. longitudinal momentum
 		TH2I*	fPion_esum; ///< Momentum of the ion plotted versus energy sum
-		
-		TH2I*	fPcal_Diss_x;	///< Calibration histogram in x for dissociative events
-		TH2I*	fPcal_Diss_y;	///< Calibration histogram in x for dissociative events
-		TH2I*	fPcal_Diss_z;	///< Calibration histogram in x for dissociative events
 		
 		TRemiPxyz	Po; ///< Projectile momentum
 		TRemiPxyz	Pq; ///< Momentum object for momentum transfer
@@ -59,8 +56,9 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TRemiPxyz	Pesum;	///< Momentum sum of the electrons
 		
 		Double_t	mHistPsumMax;	///< MAximum value in momentum sum (calibration) plots
-		Double_t mMASS_RATIO; ///< Ratio of the ion mass to the total molecule
-		Int_t mNumElec; ///< No. of electrons
+		Double_t mMASS_RATIO; 		///< Ratio of the ion mass to the total molecule
+		Int_t mNumElec; 			///< No. of electrons
+		Double_t DissEsum;			///< Energy sum for number of electrons
 		
 		TString mNameAdd; ///< String to add to histogram names etc
 	
