@@ -76,6 +76,9 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
 	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
 	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Int_t hist_fdcs3d_perpbins = FdcsConfig->read ("fdcs_hist_fdcs3d_perpbins", 36); // number of theta bins in a FDCS perpendicular map
+	mNumTheta = hist_fdcs3d_perpbins;
+	theta_inc = 180/mNumTheta;
 	Int_t hist_fdcs3d_smoothing = FdcsConfig->read ("fdcs_hist_fdcs3d_smoothing", 0); // smoothing degree in FDCS 3D histograms
 	
 	Double_t hist_kk_min = FdcsConfig->read ("fdcs_hist_kk_min", 0.); // minimum momentum transfer to plot
@@ -144,6 +147,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fQmag = std::vector< std::vector<TH1F*> > (mNumScat);
 	fQtheta = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPe_copl = std::vector< std::vector<TH2F*> > (mNumScat);
+	fPe_plane = std::vector< std::vector<TH2F*> > (mNumScat);
 	fP_recoil = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPxy_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
 	fPxz_recoil = std::vector< std::vector<TH2F*> > (mNumScat);
@@ -168,6 +172,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fQmag[i] = std::vector<TH1F*> (mNumEnE2);
 		fQtheta[i] = std::vector<TH1F*> (mNumEnE2);
 		fPe_copl[i] = std::vector<TH2F*> (mNumEnE2);
+		fPe_plane[i] = std::vector<TH2F*> (mNumEnE2);
 		fP_recoil[i] = std::vector<TH1F*> (mNumEnE2);
 		fPxy_recoil[i] = std::vector<TH2F*> (mNumEnE2);
 		fPxz_recoil[i] = std::vector<TH2F*> (mNumEnE2);
@@ -204,7 +209,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			htitle = "Copl to q plane FDCS, Scat "; htitle = htitle + i + ", En2 " + j;
 			fqPerp[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2");
 			
-			hname = "Test_"; hname += i; hname += j;
+			hname = "NormPhi_"; hname += i; hname += j;
 			htitle = "Phi angle between electrons in Normal plane"; htitle = htitle + i + ", En2 " + j;
 			fNormPhi[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Phi e2, e1");
 	
@@ -233,6 +238,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			hname = "Pe_copl_"; hname += i; hname += j;
 			htitle = "Electron coplanar momentum, Scat "; htitle = htitle + i + ", En2 " + j;
 			fPe_copl[i][j] = MakeH2<TH2F> (hname, htitle, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax, folder, "electron Pz", "electron Px");
+			
+			hname = "Pe_plane_"; hname += i; hname += j;
+			htitle = "Electron FDCS - All perp planes, Scat "; htitle = htitle + i + ", En2 " + j;
+			fPe_plane[i][j] = MakeH2<TH2F> (hname, htitle, hist_fdcs3d_thetabins, -180, 180, hist_fdcs3d_perpbins, 0, 180, folder,"Phi e2", "Theta Plane");
 			
 			hname = "P_rec_"; hname += i; hname += j;
 			htitle = "Recoil ion momentum, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -368,10 +377,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPic_perp_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_norm_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_norm_phi_S = std::vector<TGo4Picture*> (mNumScat);
+	fPic_perp_all_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_copl_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_perp_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_norm_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_norm_phi_E = std::vector<TGo4Picture*> (mNumEnE2);
+	fPic_perp_all_E = std::vector<TGo4Picture*> (mNumEnE2);
 	arc = std::vector<TCrown*> (mNumEnE2);
 	
 	TF1* fa1[hist_fdcs_bins+2];
@@ -414,6 +425,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		pictitle = "Phi angle for scattering angle S"; pictitle +=i;
 		fPic_norm_phi_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm/ee", (mNumEnE2-1)/3+1, 3);
 		
+		picname = "Pperp_all_S"; picname += i;
+		pictitle = "Perp map for scattering angle S"; pictitle +=i;
+		fPic_perp_all_S[i] = MakePicture(picname, pictitle, "Fdcs/Norm/map", (mNumEnE2-1)/3+1, 3);
+		
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 	  {
 			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
@@ -421,6 +436,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			AddHistToPicture(fPerp[i][j], fPic_perp_S[i], j/3, j%3);
 			AddHistToPicture(fNorm[i][j], fPic_norm_S[i], j/3, j%3);
 			AddHistToPicture(fNormPhi[i][j], fPic_norm_phi_S[i], j/3, j%3);
+			AddHistToPicture(fPe_plane[i][j], fPic_perp_all_S[i], j/3, j%3);
 			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 			{
 				TF1* temp = new TF1();
@@ -448,12 +464,17 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		pictitle = "Phi angle for ejection energy E"; pictitle +=i;
 		fPic_norm_phi_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm/ee", (mNumScat-1)/3+1, 3);
 		
+		picname = "Pperp_all_E"; picname += i;
+		pictitle = "Perp map for ejection energy E"; pictitle +=i;
+		fPic_perp_all_E[i] = MakePicture(picname, pictitle, "Fdcs/Norm/map", (mNumEnE2-1)/3+1, 3);
+		
 		for(j=0;j<mNumScat;j++)
 		{
 			AddHistToPicture(fFdcs[j][i], fPic_copl_E[i], j/3, j%3);
 			AddHistToPicture(fPerp[j][i], fPic_perp_E[i], j/3, j%3);
 			AddHistToPicture(fNorm[j][i], fPic_norm_E[i], j/3, j%3);
 			AddHistToPicture(fNormPhi[j][i], fPic_norm_phi_E[i], j/3, j%3);
+			AddHistToPicture(fPe_plane[j][i], fPic_perp_all_E[i], j/3, j%3);
 		}
 	}
 			
@@ -511,6 +532,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 	if (fInput->IsValid())
 	{
 		Int_t i,k,l;
+		Int_t theta_ang;
 		
 		//-----------------//
 		// Get input event //
@@ -709,6 +731,18 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								Pe[1]->RotateZ(-90);
 								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 									fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
+								for(theta_ang=0;theta_ang<180;theta_ang+=theta_inc)
+								{
+									if (Pe[1]->OutOfScatPlane() < theta_inc)
+									{
+										if (Pe[1]->Phi() > 180)
+											fPe_plane[k][l]->Fill(Pe[1]->Theta2Pi()-360,theta_ang, scale_current);
+										else
+											fPe_plane[k][l]->Fill(Pe[1]->Theta2Pi(),theta_ang, scale_current);
+									}
+									Pe[1]->RotateX(-theta_inc);
+								}
+								Pe[1]->RotateX(180);
 								Pe[1]->RotateZ(90);
 								
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)

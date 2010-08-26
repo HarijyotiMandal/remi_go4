@@ -76,6 +76,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >		fQmag; ///< Magnitude of momentum transfer for this condition
 		std::vector< std::vector<TH1F*> >		fQtheta; ///< Polar angle of momentum transfer for this condition
 		std::vector< std::vector<TH2F*> >		fPe_copl;	///< Second electron momentum in scattering plane
+		std::vector< std::vector<TH2F*> >		fPe_plane;	///< Second electron plane map
 		std::vector< std::vector<TH2F*> >		fPxy_recoil;	///< transverse momentum of recoil ion
 		std::vector< std::vector<TH2F*> >		fPxz_recoil;	///< Scattering plane momentum of recoil ion
 		std::vector< std::vector<TH2F*> >		fPyz_recoil;	///< Perpendicular plane momentum of recoil ion
@@ -91,6 +92,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumElec; ///< No. of electrons
 		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
 		Int_t mNumPsi;	///< No. of Psi angle conditions
+		Int_t mNumTheta; ///< No. of Theta bins in Perp plane map
+		Double_t theta_inc; ///< Theta increments
 		// --------------------------------------------------------------------------------------------------------------
 		TRemiAnlEvent		*fInput; ///< Input event
 		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
@@ -104,10 +107,12 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TGo4Picture*>	fPic_perp_S; 	///< Picture for perpendicular fdcs per scattering angle
 		std::vector<TGo4Picture*>	fPic_norm_S; 	///< Picture for normal fdcs per scattering angle
 		std::vector<TGo4Picture*>	fPic_norm_phi_S; 	///< Picture for phi angle per scattering angle
+		std::vector<TGo4Picture*>	fPic_perp_all_S; 	///< Picture for all perpendicular maps
 		std::vector<TGo4Picture*>	fPic_copl_E; 	///< Picture for coplanar fdcs per ejection energy
 		std::vector<TGo4Picture*>	fPic_perp_E; 	///< Picture for perpendicular fdcs per ejection energy
 		std::vector<TGo4Picture*>	fPic_norm_E; 	///< Picture for normal fdcs per ejection energy
 		std::vector<TGo4Picture*>	fPic_norm_phi_E; 	///< Picture for phi angle per ejection energy
+		std::vector<TGo4Picture*>	fPic_perp_all_E; 	///< Picture for all perpendicular maps
 		TGo4Picture			*fPzrTotPic;		///< Pzr overlay with en_e2 condition visualisation
 		TArrow 				*line[18];			///< Lines for angle bins
 		std::vector<TCrown*> arc;				///< arcs for energy conditions
