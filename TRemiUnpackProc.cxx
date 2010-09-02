@@ -153,8 +153,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		htitle = e_longname + " position hit " + (j+1) + " with ion Tof condition";
 		fXYe_ctr[j] = MakeH2<TH2I> (hname, htitle, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, e_hist_xy_bins, e_hist_xy_min, e_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "XY"; hname = hname + e_shortname + (j+1) + "_ct" + r_shortname;
-		htitle = e_longname + " position hit " + (j+1) + " with ion Tof condition";
+		hname = "Tof"; hname = hname + e_shortname + (j+1) + "_ct" + r_shortname;
+		htitle = e_longname + " Tof " + (j+1) + " with ion Tof condition";
 		fTofe_ctr[j] = MakeH1<TH1I> (hname, htitle, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, folder, "Tof [ns]");
 
 		hname = "Rad_Tof_" + e_shortname + (j+1);
@@ -177,7 +177,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 
 // Comment the following line to stop the execution of the parameter and condition setting macro conpar_online.C
-	gROOT->ProcessLine(".x conpar_online.C()");
+// 	gROOT->ProcessLine(".x conpar_online.C()");
 
 } // end of constructor
 
