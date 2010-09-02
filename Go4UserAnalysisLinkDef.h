@@ -26,7 +26,6 @@
 #pragma link C++ class TRemiUnpackProcWaSAnode+;
 #pragma link C++ class TRemiUnpackProcExtract+;
 #pragma link C++ class TRemiUnpackProcReconstruct+;
-#pragma link C++ class TRemiUnpackProcTac+;
 #pragma link C++ class TRemiUnpackFact+;
 #pragma link C++ class TRemiCalcEvent+;
 #pragma link C++ class TRemiCalcProc+;

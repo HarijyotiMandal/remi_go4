@@ -13,7 +13,6 @@
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
-#include "TRemiUnpackProcTac.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiBasicParameter.h"
@@ -71,8 +70,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
-		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
-		
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?

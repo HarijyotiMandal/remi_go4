@@ -62,8 +62,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	Double_t e_hist_xy_max = UnpackConf->read ("unp_electrons_hist_xy_max", 50.);
 	Int_t e_hist_xy_bins = UnpackConf->read ("unp_electrons_hist_xy_bins", 100);
 
-	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
-
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
@@ -229,13 +227,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	fRecoil->SetInput(fExtractedEvent);
 	fRecoil->CalculateTof();
 	mTof_r = fRecoil->GetTof();
-
-	// Calculate ToF via TAC if necessary
-	if (mUseTac)
-	{
-		mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
-		fRecoil->SetTof(mTof_r);
-	}
 
 	fRecoil->FillTofHistograms();
 	fRecoil->TestTofCond();
