@@ -99,17 +99,18 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
-	Int_t *TDCEvent, *ADCEvent;
+// 	Int_t *TDCEvent, *ADCEvent;
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
-	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
-	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
+// 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
+// 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
+	vector<Int_t> TDCEvent, ADCEvent;
 
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
 
 	if(Input == 0)
 	{
-		cout << "AnlProc: no input event !"<< endl;
+		cout << "TRemiUnpackProcExtract: no input event !"<< endl;
 		return;
 	}
 	if(Input->GetTrigger() > mNumTdcHits+1)
@@ -133,6 +134,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
+			vector<Int_t> TDCEvent = vector<int> ();
+			vector<Int_t> ADCEvent = vector<int> ();
 
 			for(i=0; i<lwords; i++) // loop over words
 			{
@@ -140,12 +143,10 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 				data = fSubevt->Data(i); // Get data for current position in the data field
 				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
 				{
-					case 0: TDCEvent[tdc_c] = data;
-					tdc_c++;
+					case 0: TDCEvent.push_back(data);
 					break;
 
-					case 1:	ADCEvent[adc_c] = data;
-					adc_c++;
+					case 1:	ADCEvent.push_back(data);
 					break;
 
 					default: cout << "no valid data " << endl;
@@ -155,6 +156,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		} // if(fSubevt->GetSubcrate() == 0)
 	} // while((fSubevt = Input->NextSubEvent()) != 0)
 
+	tdc_c = TDCEvent.size();
+	adc_c = ADCEvent.size();
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
@@ -229,8 +232,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	Output->PulserTime = Output->TDC[mTdcChanPulser][i-1];
 	fCounter->Fill(i); // Fill puls counter histogram
 
-	free (TDCEvent);
-	free (ADCEvent);
+// 	free (TDCEvent);
+// 	free (ADCEvent);
 }
 
 ClassImp(TRemiUnpackProcExtract);
