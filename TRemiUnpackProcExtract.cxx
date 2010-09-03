@@ -169,7 +169,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	/***** Sorting of ADC-Data**********/
 	for (i=0; i<mNumAdcChan;i++)
 	{
-		Output->ADC[i]=adc_reg[i];
+		// Output->ADC[i]=adc_reg[i];
 		fADCraw[i]->Fill(Output->ADC[i]); // Fill ADC histograms
 	}
 
