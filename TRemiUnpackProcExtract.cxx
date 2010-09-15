@@ -113,11 +113,12 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		cout << "TRemiUnpackProcExtract: no input event !"<< endl;
 		return;
 	}
-	if(Input->GetTrigger() > mNumTdcHits+1)
-	{
-		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
-		return;
-	}
+// WARNING: The following session doesn't make any sense to me. As far as I understand, the Trigger nummer should not be correlated with the number of hits in any way (AS 2010-09-15)
+// 	if(Input->GetTrigger() > mNumTdcHits+1)
+// 	{
+// 		cout << "**** TRemiUnpackProcExtract: Skip trigger event"<<endl;
+// 		return;
+// 	}
 
 	Input->ResetIterator();
 
