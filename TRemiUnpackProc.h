@@ -1,8 +1,8 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.0
-//		
-//		Defissions for the main processing file in the Unpack step
+//
+//		Definitions for the main processing file in the Unpack step
 //----------------------------------------------------------------
 
 #ifndef TRemiUNPACKPROCESSOR_H
@@ -39,56 +39,61 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiUnpackProc(const char* name);
 		virtual ~TRemiUnpackProc() ;
 		void UnpackProcessor(TRemiUnpackEvent* target);
-		
+
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
 		TRemiDelaylineParameter*	fParaIon;	///< Ion position parameter
-		
+
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
-		
+
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
-		
+
 		TString mDetElec;	///< Type of electron detector
 		TString mDetIon;	///< Type of ion detector
-		
+
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
-		
+
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
-	
-		
+
+
 	// electron related objects
-	
+
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
-	
+
+		std::vector <TH2I*>	fXYe_cti;	///< Histogram to show electron position where ion fulfils ToF condition
+		std::vector <TH1I*> fTofe_cti;	///< Histograms to show electron Tof where ion fulufils Tof condition
+		std::vector <TH2I*>	fRadTofe_cti;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+
+
 	// Ion related objects
 		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
-		
+
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
-		
+
 
 	// CE-Phase related objects and values
 		Int_t	mAdcChanPhaseX;
 		Int_t	mAdcChanPhaseY;
 
 	// other objects
-		
+
 		TH1I          *fOutputValid; ///< Count valid output events
-		
+
 		TGo4MbsEvent  *fInput;	///< Input event
-		
+
 		Int_t	mAdcChanDelay;
-		
-	
+
+
 	ClassDef(TRemiUnpackProc,1);
 };
 
