@@ -88,19 +88,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Pe = std::vector<TRemiPxyz*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		Pe[i] = new TRemiPxyz (kTRUE);
-	Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
-	Pq = new TRemiPxyz (kTRUE);
-	mNormal = new TRemiPxyz (kTRUE);
-	mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
-	mPkick = new TRemiPxyz (kTRUE);
-	mRadiusE = std::vector<Double_t> (mNumElec);
-	
-	// Initialise Object for oriented molecules
-	if (mUseAligned)
-		fAligned = new TRemiFinishProcAlign (FinishConfig);
-
-	
-	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 }
 //***********************************************************
 TRemiFinishProc::TRemiFinishProc() 
@@ -136,7 +123,6 @@ void TRemiFinishProc::FinishProcessor (TRemiFinishEvent* poutevt)
 		{
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
-			mRadiusE[i] = fInput->fiRe[i];
 		}
 		
 		// ions
