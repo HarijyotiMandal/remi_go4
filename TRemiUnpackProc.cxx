@@ -322,7 +322,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 
 	// Here set condition for event to be transferred to next step
 	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
-	if ((mPos_r[0]->Enabled()) && ( mCondTof_r[0] ))
+	if ( mCondTof_r[0] )
 	{
 
 		for(i=0; i<mNumElec; i++)
