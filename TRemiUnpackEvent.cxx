@@ -106,6 +106,12 @@ void* destfield;
    memset(destfield,0, sizeof(fiYr[0])); 
    destfield = (void*) &fiTr[0];
    memset(destfield,0, sizeof(fiTr[0])); 
+   destfield = (void*) &fiPhaseX[0]; //!NGJ
+   memset(destfield,0, sizeof(fiPhaseX[0])); 
+   destfield = (void*) &fiPhaseY[0];
+   memset(destfield,0, sizeof(fiPhaseY[0])); //!NGJ
+   destfield = (void*) &fiDelay[0];
+   memset(destfield,0, sizeof(fiDelay[0])); //!NGJ
    //cout << "+++ event clear" << endl;
 }
 

@@ -29,49 +29,6 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 }
 
 /**
- * \brief Function to make a basic one-value parameter object
- * \param name Short name of the parameter
- * \param title Long description of the parameter
- * \param folder (optional) to place the parameter in the Go4 browser tree
- */
-TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString title, TString folder) const
-{
-	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
-	if (!parameter)
-	{
-		parameter = new TRemiBasicParameter(name, title);
-		if (folder.Length()!=0)
-			TGo4Analysis::Instance()->AddParameter(parameter, folder);
-		else
-			TGo4Analysis::Instance()->AddParameter(parameter);
-	}
-	return parameter;
-}
-
-/**
- * \brief Allows to directly use the value of a single-value basic parameter
- * \param name Short name of the parameter
- * \param title Long description of the parameter
- * \param folder (optional) to place the parameter in the Go4 browser tree
- * 
- * Parameter will be accessible in the GUI
- */
-Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, TString folder)
-{
-	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
-	if (!parameter)
-	{
-		parameter = new TRemiBasicParameter(name, title);
-		if (folder.Length()!=0)
-			TGo4Analysis::Instance()->AddParameter(parameter, folder);
-		else
-			TGo4Analysis::Instance()->AddParameter(parameter);
-		fBasicParameterStore.push_back(parameter);
-	}
-	return parameter->Value;
-}
-
-/**
  * \brief Function to make Window conditions
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 

@@ -42,20 +42,20 @@ void TRemiMomentumParameter::Init()
 	scaleT = 1.;
 	shiftT = 0.;
 	shiftX = 0.;
-	shiftY = 0.;
+	shiftY = -15.;
 	shiftV_x = 0.;
 	shiftV_y = 0.;
 	MinRadius = 0.;
 	MagneticField = 0.;
-	NewtonPo = 2.0;
+	NewtonPo = 10.0;
 	NewtonEpsilon = 0.0001;
 	NewtonMaxI= 20;
 	ACCEL_DIRECTION = 1;
-	u=20;
-	accel=.11;
-	drift=.22;
-	MASS=1;
-	CHARGE=-1;
+	u=24.3;
+	accel=0.1522;
+	drift=0.00;
+	MASS=36709;
+	CHARGE=2;
 }
 //***********************************************************
 TRemiMomentumParameter::~TRemiMomentumParameter() 

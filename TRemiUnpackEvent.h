@@ -56,6 +56,9 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Float_t fiXr[10];
 		Float_t fiYr[10];
 		Float_t fiTr[10];
+		Float_t fiPhaseX[10]; //!NGJ
+		Float_t fiPhaseY[10]; //!NGJ
+		Float_t fiDelay[10]; //!NGJ
 	private:
 		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
 		TGo4FileSource * fxRemiFS;  //! Don't put this to file

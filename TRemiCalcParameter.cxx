@@ -32,7 +32,7 @@ TRemiCalcParameter::~TRemiCalcParameter()
  */
 void TRemiCalcParameter::Init()
 {
-	P_Proj = 1.;
+	P_Proj = 0.;
 }
 
 /**

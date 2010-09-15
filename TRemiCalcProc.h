@@ -25,6 +25,7 @@
 #include "TRemiUnpackEvent.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiPxyz.h"
+//#include "TRemiExtracted.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
@@ -49,16 +50,25 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		void CalcProcessor(TRemiCalcEvent* target);
 	
 	private:
+	  
+//		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		
 		vector<TH2I*>	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		vector<TH2I*>	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		vector<TH1I*>	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		vector<TH1I*>	fEnergyIon;	///< Histogram for Ion energies
 	  
+//	  TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 
 		// Momentum objects
 		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
 		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		
+		//Phase information
+		Double_t	mAdcChanPhaseX; 
+		Double_t	mAdcChanPhaseY; 
+		Double_t	mAdcChanPhaseXshift;	
+		Double_t	mAdcChanPhaseYshift;
 		
 		// Input objects
 		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions

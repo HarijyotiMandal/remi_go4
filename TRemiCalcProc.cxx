@@ -24,6 +24,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	cout << "**** TRemiCalcProc: Create" << endl;
 	
+	// Extract MBS data into arrays for TDC and ADC
+//	fExtractor->Extract(fInput, fExtractedEvent);
+	
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
@@ -49,9 +52,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_tof_min";
 	Double_t ion_hist_tof_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t ion_hist_tof_max = CalcConf->read(fieldname.Data(), 5000.);
+	Double_t ion_hist_tof_max = CalcConf->read(fieldname.Data(), 44000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 8800);
 
 	fieldname = basename + "hist_energy_min";
 	Double_t ion_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
@@ -147,10 +150,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		mPosIon[i] = new TRemiXY (kFALSE);
 	}
 	
-	if (mNumElec > 0)
-		fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
-	if (mNumIon > 0)
-		fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
+	fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
+	fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
 	
 	// Create Dissociation handler if required
 	if (mUseDissociation)
@@ -221,25 +222,38 @@ void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
 		// calculation of momenta //
 		//------------------------//
 		
-		if (mNumElec>0)
-		{
-			fMomElec->SetInput(mTofElec, mPosElec);
-			fMomElec->CalculateMomentum();
-			fMomElec->FillMomentumHistograms();
-			mMomElec = fMomElec->GetMomentum();
-			mPosElec = fMomElec->GetPosition();
-			mTofElec = fMomElec->GetTime();
-		}
+		fMomElec->SetInput(mTofElec, mPosElec);
+		fMomElec->CalculateMomentum();
+		fMomElec->FillMomentumHistograms();
+		mMomElec = fMomElec->GetMomentum();
+		mPosElec = fMomElec->GetPosition();
+		mTofElec = fMomElec->GetTime();
 		
-		if (mNumIon>0)
-		{
-			fMomIon->SetInput(mTofIon, mPosIon);
-			fMomIon->CalculateMomentum();
-			fMomIon->FillMomentumHistograms();
-			mMomIon = fMomIon->GetMomentum();
-			mPosIon = fMomIon->GetPosition();
-			mTofIon = fMomIon->GetTime();
-		}
+		fMomIon->SetInput(mTofIon, mPosIon);
+		fMomIon->CalculateMomentum();
+		fMomIon->FillMomentumHistograms();
+		mMomIon = fMomIon->GetMomentum();
+		mPosIon = fMomIon->GetPosition();
+		mTofIon = fMomIon->GetTime();
+		
+		//!NGJ_begin
+		//association of momentum and phase 
+//		for (i=0; i<mNumIon; i++) ///need to update in order to supress the zeros and account for all hits!
+//		{
+		  if(mMomIon[0]->Z()<10000. && double(fInput->fiTr[0])>2153.8 && double(fInput->fiTr[0])<2663.5)
+		  {
+/*	      FILE *fout1;
+	      fout1=fopen("MOMandPhase.dat","a");
+	      fprintf(fout1," %lf %lf %lf \n",double(fInput->fiPhaseX[0]), double(fInput->fiPhaseY[0]),  mMomIon[i]->Z());
+	      fclose(fout1);  */
+	      
+	       FILE *fout1;
+	      fout1=fopen("xyzMOMandPhase.dat","a");
+	      fprintf(fout1," %lf %lf %lf %lf %lf %lf %lf \n", double(fInput->fiDelay[0]), double(fInput->fiTr[0]), double(fInput->fiPhaseX[0]), double(fInput->fiPhaseY[0]), mMomIon[0]->X(), mMomIon[0]->Y(), mMomIon[0]->Z());
+	      fclose(fout1);
+		  }
+//		}//!NGJ_end
+	  
 		
 		// Energy spectra
 		for (i=0; i<mNumIon; i++)
@@ -264,6 +278,7 @@ void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
 		//----------------------------//
 		// Write data to output event //
 		//----------------------------//
+		
 			for(i=0;i<mNumElec;i++)
 			{
 				poutevt->fiFlage[i] = mMomElec[i]->Enabled();
