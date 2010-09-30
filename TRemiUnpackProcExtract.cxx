@@ -25,7 +25,10 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	mNumAdcChan = UnpackConf->read ("num_adc_chan", 16);
 	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
 	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
-
+	
+	mTdcGeoAddress = UnpackConf->read ("tdc_geo_address", 0);
+	mAdcGeoAddress = UnpackConf->read ("adc_geo_address", 2);
+	
 	Double_t hist_raw_tdc_min = UnpackConf->read ("unp_hist_raw_tdc_min", 1);
 	Double_t hist_raw_tdc_max = UnpackConf->read ("unp_hist_raw_tdc_max", 5000);
 	Int_t hist_raw_tdc_bins = UnpackConf->read ("unp_hist_raw_tdc_bins", 1000);
@@ -101,6 +104,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	// ****** VME-Module declarations ******
 	Int_t adc_c=0,tdc_c=0;
 	Int_t *TDCEvent, *ADCEvent;
+	Int_t GEOaddress;
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
@@ -133,19 +137,21 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			for(i=0; i<lwords; i++) // loop over words
 			{
 				data = fSubevt->Data(i); // Get data for current position in the data field
-				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
+				GEOaddress = data >> 26; // Extract GEO address from current data
+				if (GEOaddress == mTdcGeoAddress)
 				{
-					case 0: TDCEvent[tdc_c] = data;
+					TDCEvent[tdc_c] = data;
 					tdc_c++;
-					break;
-
-					case 1:	ADCEvent[adc_c] = data;
+				}
+				else if (GEOaddress == mAdcGeoAddress)
+				{
+					ADCEvent[adc_c] = data;
 					adc_c++;
-					break;
-
-					default: cout << "no valid data " << endl;
-					break;
-				} // switch(data >> 27)
+				}
+				else
+				{
+					cout << "no valid data " << endl;
+				} 
 			}
 		} // if(fSubevt->GetSubcrate() == 0)
 	} // while((fSubevt = Input->NextSubEvent()) != 0)
