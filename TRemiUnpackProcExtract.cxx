@@ -165,7 +165,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
 
 		// ADC values are written into the Output object
-		Output->ADC[channel]=value;
+		if (channel < mNumAdcChan)
+			Output->ADC[channel]=value;
 	}
 
 	// Fill ADC histograms
