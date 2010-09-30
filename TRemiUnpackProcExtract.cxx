@@ -91,34 +91,33 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
+
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
 	Int_t data;
-
+	
 	// ****** VME-Module declarations ******
-	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
-// 	Int_t *TDCEvent, *ADCEvent;
+	Int_t adc_c=0,tdc_c=0;
+	Int_t *TDCEvent, *ADCEvent;
 // 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
-// 	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
-// 	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
-	vector<Int_t> TDCEvent, ADCEvent;
+	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
+	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
 
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
 
 	if(Input == 0)
 	{
-		cout << "TRemiUnpackProcExtract: no input event !"<< endl;
+		cout << "AnlProc: no input event !"<< endl;
 		return;
 	}
-// WARNING: The following session doesn't make any sense to me. As far as I understand, the Trigger nummer should not be correlated with the number of hits in any way (AS 2010-09-15)
-// 	if(Input->GetTrigger() > mNumTdcHits+1)
-// 	{
-// 		cout << "**** TRemiUnpackProcExtract: Skip trigger event"<<endl;
-// 		return;
-// 	}
+	if(Input->GetTrigger() > mNumTdcHits+1)
+	{
+		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
+		return;
+	}
 
 	Input->ResetIterator();
 
@@ -135,19 +134,18 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
-			vector<Int_t> TDCEvent = vector<int> ();
-			vector<Int_t> ADCEvent = vector<int> ();
-
+			
 			for(i=0; i<lwords; i++) // loop over words
 			{
-
 				data = fSubevt->Data(i); // Get data for current position in the data field
 				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
 				{
-					case 0: TDCEvent.push_back(data);
+					case 0: TDCEvent[tdc_c] = data;
+					tdc_c++;
 					break;
 
-					case 1:	ADCEvent.push_back(data);
+					case 1:	ADCEvent[adc_c] = data;
+					adc_c++;
 					break;
 
 					default: cout << "no valid data " << endl;
@@ -157,8 +155,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		} // if(fSubevt->GetSubcrate() == 0)
 	} // while((fSubevt = Input->NextSubEvent()) != 0)
 
-	tdc_c = TDCEvent.size();
-	adc_c = ADCEvent.size();
+	// Decode ADC data
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
@@ -170,10 +167,9 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		Output->ADC[channel]=value;
 	}
 
-	/***** Sorting of ADC-Data**********/
+	// Fill ADC histograms
 	for (i=0; i<mNumAdcChan;i++)
 	{
-		Output->ADC[i]=adc_reg[i];
 		fADCraw[i]->Fill(Output->ADC[i]); // Fill ADC histograms
 	}
 
@@ -198,7 +194,6 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
 	} // for(i = 0; i<tdc_c; i++)
 
-	// bubblesort to arrange TDC hits in increasing order
 	// bubblesort to arrange TDC hits in increasing order
 	for(i=0; i<mNumTdcChan; i++)
 	{
@@ -233,8 +228,8 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	Output->PulserTime = Output->TDC[mTdcChanPulser][i-1];
 	fCounter->Fill(i); // Fill puls counter histogram
 
-// 	free (TDCEvent);
-// 	free (ADCEvent);
+	free (TDCEvent);
+	free (ADCEvent);
 }
 
 ClassImp(TRemiUnpackProcExtract);
