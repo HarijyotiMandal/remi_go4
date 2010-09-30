@@ -110,12 +110,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	if(Input == 0)
 	{
-		cout << "AnlProc: no input event !"<< endl;
-		return;
-	}
-	if(Input->GetTrigger() > mNumTdcHits+1)
-	{
-		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
+		cout << "**** TRemiUnpackProcExtract: no input event !"<< endl;
 		return;
 	}
 
