@@ -105,9 +105,10 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	Int_t adc_c=0,tdc_c=0;
 	Int_t *TDCEvent, *ADCEvent;
 	Int_t GEOaddress;
-// 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
-	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
-	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
+	Int_t TDCEventMax = mNumTdcHits*mNumTdcChan;
+	TDCEvent = (Int_t*) malloc (TDCEventMax*sizeof(Int_t));
+	Int_t ADCEventMax = mNumAdcChan+4;
+	ADCEvent = (Int_t*) malloc (ADCEventMax*sizeof(Int_t));
 
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
@@ -134,7 +135,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			tdc_c=0;
 			i = 0;
 			
-			for(i=0; i<lwords; i++) // loop over words
+			for(i=0; (i<lwords) && (tdc_c<TDCEventMax) && (adc_c<ADCEventMax); i++) // loop over words
 			{
 				data = fSubevt->Data(i); // Get data for current position in the data field
 				GEOaddress = data >> 26; // Extract GEO address from current data
