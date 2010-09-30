@@ -25,7 +25,10 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	mNumAdcChan = UnpackConf->read ("num_adc_chan", 16);
 	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
 	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
-
+	
+	mTdcGeoAddress = UnpackConf->read ("tdc_geo_address", 0);
+	mAdcGeoAddress = UnpackConf->read ("adc_geo_address", 2);
+	
 	Double_t hist_raw_tdc_min = UnpackConf->read ("unp_hist_raw_tdc_min", 1);
 	Double_t hist_raw_tdc_max = UnpackConf->read ("unp_hist_raw_tdc_max", 5000);
 	Int_t hist_raw_tdc_bins = UnpackConf->read ("unp_hist_raw_tdc_bins", 1000);
@@ -91,30 +94,28 @@ TRemiUnpackProcExtract::~TRemiUnpackProcExtract ()
  */
 void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output)
 {
+
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
 	Int_t data;
-
+	
 	// ****** VME-Module declarations ******
-	Int_t adc_c=0,tdc_c=0, adc_reg[mNumAdcChan];
+	Int_t adc_c=0,tdc_c=0;
 	Int_t *TDCEvent, *ADCEvent;
-// 	Int_t TDCEvent[mNumTdcHits*mNumTdcChan],ADCEvent[mNumAdcChan+4];
-	TDCEvent = (Int_t*) malloc (mNumTdcHits*mNumTdcChan*sizeof(Int_t));
-	ADCEvent = (Int_t*) malloc ((mNumAdcChan+4)*sizeof(Int_t));
+	Int_t GEOaddress;
+	Int_t TDCEventMax = mNumTdcHits*mNumTdcChan;
+	TDCEvent = (Int_t*) malloc (TDCEventMax*sizeof(Int_t));
+	Int_t ADCEventMax = mNumAdcChan+4;
+	ADCEvent = (Int_t*) malloc (ADCEventMax*sizeof(Int_t));
 
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		Output->ADC[i] = -1;
 
 	if(Input == 0)
 	{
-		cout << "AnlProc: no input event !"<< endl;
-		return;
-	}
-	if(Input->GetTrigger() > mNumTdcHits+1)
-	{
-		cout << "**** TRemiUnpackProc: Skip trigger event"<<endl;
+		cout << "**** TRemiUnpackProcExtract: no input event !"<< endl;
 		return;
 	}
 
@@ -133,28 +134,30 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
-
-			for(i=0; i<lwords; i++) // loop over words
+			
+			for(i=0; (i<lwords) && (tdc_c<TDCEventMax) && (adc_c<ADCEventMax); i++) // loop over words
 			{
-
 				data = fSubevt->Data(i); // Get data for current position in the data field
-				switch(data >> 27) // sorting via GEO-adress (TDC: 1, ADC: 2)
+				GEOaddress = data >> 26; // Extract GEO address from current data
+				if (GEOaddress == mTdcGeoAddress)
 				{
-					case 0: TDCEvent[tdc_c] = data;
+					TDCEvent[tdc_c] = data;
 					tdc_c++;
-					break;
-
-					case 1:	ADCEvent[adc_c] = data;
+				}
+				else if (GEOaddress == mAdcGeoAddress)
+				{
+					ADCEvent[adc_c] = data;
 					adc_c++;
-					break;
-
-					default: cout << "no valid data " << endl;
-					break;
-				} // switch(data >> 27)
+				}
+				else
+				{
+					cout << "no valid data " << endl;
+				} 
 			}
 		} // if(fSubevt->GetSubcrate() == 0)
 	} // while((fSubevt = Input->NextSubEvent()) != 0)
 
+	// Decode ADC data
 	for(i = 0; i<adc_c; i++)
 	{
 		value	=  ADCEvent[i]&0xfff;   		// first 12 bit are data
@@ -163,13 +166,13 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		if( ADCEvent[i]&0x00001000 ) 	value = 0xffffffff; // ADC overflow p. 41
 
 		// ADC values are written into the Output object
-		Output->ADC[channel]=value;
+		if (channel < mNumAdcChan)
+			Output->ADC[channel]=value;
 	}
 
-	/***** Sorting of ADC-Data**********/
+	// Fill ADC histograms
 	for (i=0; i<mNumAdcChan;i++)
 	{
-		// Output->ADC[i]=adc_reg[i];
 		fADCraw[i]->Fill(Output->ADC[i]); // Fill ADC histograms
 	}
 
@@ -194,7 +197,6 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
 	} // for(i = 0; i<tdc_c; i++)
 
-	// bubblesort to arrange TDC hits in increasing order
 	// bubblesort to arrange TDC hits in increasing order
 	for(i=0; i<mNumTdcChan; i++)
 	{
