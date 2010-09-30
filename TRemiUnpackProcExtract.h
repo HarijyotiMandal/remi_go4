@@ -42,6 +42,9 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 		Int_t mNumTdcHits; ///< No. of TDC hits
 		Int_t mNumAdcChan; ///< No. of ADC channels
 		
+		Int_t mTdcGeoAddress;	///< GEO address of the TDC
+		Int_t mAdcGeoAddress;	///< GEO address of the ADC
+
 		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
 
 	ClassDef(TRemiUnpackProcExtract, 1);
