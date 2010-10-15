@@ -38,22 +38,15 @@ class TRemiFdcsProcScale : protected TRemiIncludeFunctions
 		TGo4CondArray	*fConarPoly;	///< Condition array of polyconditions to select momentum space for each measurement
 		
 		std::vector<TGo4Picture*>	fPicCutRad;	///< Picture for momentum cuts - radial
-		std::vector<TGo4Picture*>	fPicCutRad2pi;	///< Picture for momentum cuts - radial
 		std::vector<TGo4Picture*>	fPicCutHor;	///< Picture for momentum cuts - horizontal
 		
 		TGo4Picture* fPicOverlComb;	///< Picture to show all overlay histograms for all combinations
-		TGo4Picture* fPicScatPlaneComb;	///< Picture to show all scattering plane overlay histograms for all combinations
-		
-		std::vector< TGo4Picture* >	fPicScatPlaneSingle; 	///< Picture to show all scattering plane overlay histograms for a single combination
 		
 		std::vector< std::vector<TH1I*> >	fPzr_cut_rad;	///< Radial cuts through fPzr_overl
-		std::vector< std::vector<TH1I*> >	fPzr_cut_rad2pi;	///< Radial cuts through fPzr_overl
 		std::vector< std::vector<TH1I*> >	fPzr_cut_hor;	///< Horizontal cuts through fPzr_overl
 		
 		std::vector<TH2I*>	fPzr_overl;	///< Second electron momenta overlayed
 		
-		std::vector<TH2I*>	fPzr_scatplane;	///< Second electron momenta in the scattering plane overlayed 
-		
-		ClassDef(TRemiFdcsProcScale, 1);
+	ClassDef(TRemiFdcsProcScale, 1);
 };
 #endif

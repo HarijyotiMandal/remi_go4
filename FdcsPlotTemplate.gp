@@ -1,7 +1,6 @@
 #
 # The followings lines are included from the default template
 #
-set terminal postscript enhanced landscape color
 set style line 0001 lt 1 lc rgb "grey90" lw 0.5
 set grid ls 0001
 set xlabel "Emission angle of second electron [{/Symbol \\260}]"

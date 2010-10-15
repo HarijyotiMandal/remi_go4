@@ -1,4 +1,3 @@
-/home/xuser/e2edaten/hydrogen/auto/rescale/
+/mnt/data0/pflueger/nitrogen100/pzr_cuts/
 radial/
 horizontal/
-radial2pi/

@@ -388,24 +388,14 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	TF1* fa1[hist_fdcs_bins+2];
 	Double_t ang_inc = (hist_fdcs_max-hist_fdcs_min)/Double_t(hist_fdcs_bins);
 	TString line = "fa", line_name;
-	Double_t max, sloap;
 	
 	for(Long_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 	{
 		line_name = line + m;
-		max = hist_pzr_zmax;
-		sloap = TMath::Tan(TMath::DegToRad()* Double_t(m)*ang_inc);
-		if ( (!TMath::Finite(sloap)) || (TMath::Abs(sloap) > 1e3) )
-		{
-			sloap=1e3;
-			max = .01;
-		}
-		else if (TMath::Abs(sloap) > 1.)
-			max = hist_pzr_rmax/sloap;
-		if(Double_t(m)*ang_inc<=90. || Double_t(m)*ang_inc>270.)
-			fa1[m] = new TF1(line_name,"[0]*x",0,max);
-		else fa1[m] = new TF1(line_name,"[0]*x",-max,0);
-		fa1[m]->SetParameter(0, sloap);
+		if(Double_t(m)*ang_inc<=90 || Double_t(m)*ang_inc>=270)
+			fa1[m] = new TF1(line_name,"[0]*x",0,1.5);
+		else fa1[m] = new TF1(line_name,"[0]*x",-1.5,0);
+		fa1[m]->SetParameter(0, TMath::Tan(TMath::DegToRad()* Double_t(m)*ang_inc));
 		fa1[m]->SetLineWidth(1);
 	}
 	
@@ -780,11 +770,13 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								f3dplotS[k][l]->Fill(Pe[1]->Theta(), Pe[1]->Phi(), scale_current);
 								
 							// for X Ren: Here we do the schulz method again
+// 								Pe[1]->RotateZ(-90);
 								Int_t phi_polar;
 								for(Int_t ii=0; ii<180; ii+=10)
 								{
 									if(Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 									{
+// 										phi_polar=i-90;
 										phi_polar=ii;
 										// Check if momentum is in the "back side" of the sphere
 										if (Pe[1]->X() < 0)
@@ -792,6 +784,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 											phi_polar=phi_polar+180;
 										}
 										f3dplotSchulz[k][l]->Fill(Pe[1]->Theta(), phi_polar, scale_current);
+										
 									}
 									Pe[1]->RotateZ(10);;
 								}//for(i=0;i<180;i=i+10)

@@ -50,7 +50,7 @@ TGo4EventElement * TRemiFdcsFact::CreateOutputEvent()
 //-----------------------------------------------------------
 TGo4EventElement * TRemiFdcsFact::CreateInputEvent()
 {  // name is given in TRemiAnlEvent
-   TRemiAnlEvent* anlevent = new TRemiAnlEvent("e2eAnlEvent");
+   TRemiAnlEvent* anlevent = new TRemiAnlEvent("RemiAnlEvent");
    return anlevent;
 }
 
