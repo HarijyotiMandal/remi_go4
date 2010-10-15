@@ -106,6 +106,21 @@ Bool_t ExportCuts ( )
 				i++;
 			}
 		}
+		// radial2pi
+		folder = "Histograms/Fdcs/scale/radial2pi/" + comblabels[j];
+		cout << folder << endl;
+		dir = dirnames[0] + dirnames[3] + combdirs[j];
+		reset=kTRUE;
+		while ( obj = TGo4Analysis::Instance()->NextMatchingObject ( search, folder, reset ) )
+		{
+			AsciiFilename = basename;
+			reset = kFALSE;
+			if ( ( obj->InheritsFrom ( "TH1" ) == kTRUE ) && ( SingleExportCutAscii ( ( TH1* ) obj, AsciiFilename, binary_end, dir ) == kTRUE ) )
+			{
+				i++;
+			}
+		}
+		
 	}
 	cout << "*** " << __FILE__ << ": Saved " << i << " histograms to files\n";
 	

@@ -1,2 +1,5 @@
-Qnorm_ Q_Normal 0 0
-Qperp_ Q_Perpendicular 0 0
+Copl_	Scattering	1	1
+Perp_	Z-Perpendicular	1	0
+Norm_	Z-Normal	0	0
+Qperp_	Q-Perpendicular	0	0
+Qnorm_	Q-Normal	0	0

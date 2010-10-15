@@ -167,9 +167,13 @@ class TRemiIncludeFunctions
 				return histo;
 			Float_t borders[nbinsx+1];
 			Float_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
-			Float_t cxup = TMath::Cos(TMath::DegToRad() * xup);
+			Float_t cxup;
+			if (xup>=180.)
+				cxup=-1;
+			else
+				cxup = TMath::Cos(TMath::DegToRad() * xup);
 			for (Int_t i=0; i<nbinsx+1; i++)
-				borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
+				borders[i] = xlow + static_cast<Double_t>( static_cast<Int_t>((xup-xlow) / nbinsx * i) / 180 ) * 180 + TMath::RadToDeg() * TMath::ACos( cxlow - static_cast<Double_t>( static_cast<Int_t>((xup-xlow) / nbinsx * i) % 180 ) * ( cxlow - cxup)  / nbinsx );
 			if (title.Length() != 0) 
 				histo = new HistoType(name, title, nbinsx, borders);
 			else 
