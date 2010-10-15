@@ -110,11 +110,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     // Energy spectra
     folder = basefolder + "/energy";
 
-    hname = "En_" + electron_short + "1_" + electron_short + "2";
-    htitle = "Energy " + electron_long + " 2 vs. " + electron_long + " 1";
-    hxtitle = "En_" + electron_short + "1 [eV]";
-    hytitle = "En_" + electron_short + "2 [eV]";
-    fEn1_En2 = MakeH2<TH2I>  (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, hxtitle, hytitle);
 
     fEne = std::vector<TH1I*> (mNumElec);
     for (i=0; i<mNumElec; i++)
@@ -139,16 +134,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     htitle = ion_long + " position after scaling and shifing";
     fXYr_scaled = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
 
-    // Histograms with energy sum condition
-    folder = basefolder + "/con_es";
-
-    hname = "Pxy_" + ion_short + "_con_es";
-    htitle = ion_long + " - transversal momentum with energy sum condition";
-    fPxy_con_es = MakeH2<TH2I> (hname, htitle, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
-
-    hname = "Pz_" + ion_short + "_con_es";
-    htitle = ion_long + " - longitudinal momentum with energy sum condition";
-    fPz_con_es = MakeH1<TH1I> (hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
 
     cout << "**** TRemiCalcProc: Created histograms" << endl;
 
@@ -158,7 +143,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     //------------------------//
 
     fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
-    fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Calc");
 
     TString cname, ctitle;
     fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -324,16 +308,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
             // Fill Energy sum spectra
             fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mMomElec);
 
-            // Fill spectrum comparing the first to electrons' energies
-            if ( (mNumElec>1) && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() )
-                fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
-
-            // Fill spectra with energy sum condition
-            if (fcon_esum->Test(energy_sum))
-            {
-                fPxy_con_es->Fill(mMomIon[0]->X(), mMomIon[0]->Y());
-                fPz_con_es->Fill(mMomIon[0]->Z());
-            }
 
             // Analyse dissociation if necessary
             if (mUseDissociation)
@@ -359,7 +333,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
                 poutevt->fiPyr[i] = mMomIon[i]->Y();
                 poutevt->fiPzr[i] = mMomIon[i]->Z();
             }
-            if (fcon_esum->Test(energy_sum) && fcon_psum->Test(mMomSum->Z()))
+            if (fcon_psum->Test(mMomSum->Z()))
                 poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
             else
                 poutevt->SetValid(kFALSE);

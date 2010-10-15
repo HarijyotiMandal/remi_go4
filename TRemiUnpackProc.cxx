@@ -178,10 +178,6 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		htitle = e_longname + " radius hit " + (j+1);
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 
-		hname = "xy_center_" + e_shortname + (j+1);
-		htitle = "Checking " + e_longname + " hit " + (j+1) + " center, radius condition applies";
-		fXye_check_c[j] = MakeH2<TH2I> (hname , htitle , 1, -3, 3, 1, -3, 3, folder);
-
 		hname = "Phixy_" + e_shortname + (j+1);
 		htitle = "Azimuthal angle " + e_longname + " hit " + (j+1) +", radius condition applies";
 		fPhixy_e[j] = MakeH1<TH1I> (hname, htitle, e_hist_phi_bins, e_hist_phi_min, e_hist_phi_max, folder);
@@ -322,7 +318,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			// Fill histograms to check center of electron distirbution
 			if ( fcon_rade[i]->Test(mPos_e[i]->R()) )
 			{
-				fXye_check_c[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
 				fPhixy_e[i]->Fill(mPos_e[i]->Phi());
 			}
 			// Fill Radius histograms
