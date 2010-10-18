@@ -35,21 +35,21 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     mNumIon = CalcConf->read ("num_ions", 1);
     mNumElec = CalcConf->read ("num_electrons", 2);
 
-    TString parname_global = CalcConf->read<std::string> ("anl_parname_global", "Par analysis global");
+    TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
 
     mUseDissociation = CalcConf->read ("use_dissociation", false);
 
     // Constants for energy sum spectra
-    Double_t hist_esum_min = CalcConf->read ("anl_hist_esum_min", 0.);
-    Double_t hist_esum_max = CalcConf->read ("anl_hist_esum_max", 250.);
+    Double_t hist_esum_min = CalcConf->read ("calc_hist_esum_min", 0.);
+    Double_t hist_esum_max = CalcConf->read ("calc_hist_esum_max", 250.);
 
     // Constants for momentum sum spectra
-    Double_t hist_sum_plong_min = CalcConf->read ("anl_hist_sum_plong_min", -1.);
-    Double_t hist_sum_plong_max = CalcConf->read ("anl_hist_sum_plong_max", 1.);
+    Double_t hist_sum_plong_min = CalcConf->read ("calc_hist_sum_plong_min", -1.);
+    Double_t hist_sum_plong_max = CalcConf->read ("calc_hist_sum_plong_max", 1.);
 
 
     // Constants for ion momentum spectra
-    basename = "anl_ions_";
+    basename = "calc_ions_";
 
     fieldname = basename + "shortname";
     TString ion_short = CalcConf->read<TString> (fieldname.Data(), "r");
@@ -76,7 +76,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 
     // Constants for electrons
-    basename = "anl_electrons_";
+    basename = "calc_electrons_";
 
     fieldname = basename + "shortname";
     TString electron_short = CalcConf->read<TString> (fieldname.Data(), "e");
