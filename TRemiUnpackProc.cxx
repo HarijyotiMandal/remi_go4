@@ -355,6 +355,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
+	Bool_t valid;
+
 	// Here set condition for event to be transferred to next step
 	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
 	if (mFlagGood_e[0] && mCondTof_r[0])
@@ -375,16 +377,16 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			poutevt->fiTr[j] = mTof_r[j];
 		}
 
-		poutevt->SetValid(kTRUE);
-		fOutputValid->Fill(1);
+		valid = kTRUE;
 	}
 	else
 	{
-		poutevt->SetValid(kFALSE);
-		fOutputValid->Fill(0);
+		valid = kFALSE;
 	}
+	poutevt->SetValid(valid);
+	fOutputValid->Fill(valid);
 
-  return 0;
+  return valid;
 }
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
