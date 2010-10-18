@@ -218,6 +218,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
     fInput  = (TRemiUnpackEvent*) GetInputEvent();
     poutevt = dynamic_cast<TRemiCalcEvent*> (dest);
 
+	Bool_t valid = 0; // Have a valid output event?
+
     if (fInput->IsValid())
     {
         Int_t i;
@@ -334,13 +336,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
                 poutevt->fiPzr[i] = mMomIon[i]->Z();
             }
             if (fcon_psum->Test(mMomSum->Z()))
-                poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
-            else
-                poutevt->SetValid(kFALSE);
+                valid = kTRUE;       // events are not stored until kTRUE is set
 
+			poutevt->SetValid(valid);
         } // coincidences
     } //  if (inputevt->IsValid())
-    return 0;
+    return valid;
 } // Calc Event Processor
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
