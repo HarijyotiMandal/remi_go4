@@ -52,6 +52,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TString mDetElec;	///< Type of electron detector
 		TString mDetIon;	///< Type of ion detector
 		
+		Bool_t mUseConparOnline; ///< Specifies if conpar_online is read
+		
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
