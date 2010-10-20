@@ -1,7 +1,7 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.0
-//		
+//
 //		This file has to contain a "pragma link" for each class defined in the program
 //----------------------------------------------------------------
 
@@ -34,7 +34,6 @@
 #pragma link C++ class TRemiCalcProcSumSpectra+;
 #pragma link C++ class TRemiFinishEvent+;
 #pragma link C++ class TRemiFinishProc+;
-#pragma link C++ class TRemiFinishProcAlign+;
 #pragma link C++ class TRemiDelaylineParameter;
 #pragma link C++ class TRemiHexAnodeParameter+;
 #pragma link C++ class TRemiHexAnodeHoleParameter+;
