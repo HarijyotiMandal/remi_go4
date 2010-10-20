@@ -44,8 +44,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
-	
-	mUseConparOnline = UnpackConf->read ("read_conpar_online", false);
 
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
@@ -178,13 +176,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 
 
-	// To enable or disable the execution of conpar_online.C
-	// use the corresponding switch in the Unpack.conf
-	if(mUseConparOnline)
-	{
-		gROOT->ProcessLine(".x conpar_online.C()");
-		cout << "**** TRemiUnpackProc: conpar_online macro read!" << endl;
-	}
+// Comment the following line to stop the execution of the parameter and condition setting macro conpar_online.C
+// 	gROOT->ProcessLine(".x conpar_online.C()");
 
 } // end of constructor
 
