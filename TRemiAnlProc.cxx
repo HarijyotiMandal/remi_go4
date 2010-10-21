@@ -282,10 +282,13 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//--------------------------//
 	
 	// picture for ion momentum vs energy sum
-	fPi_Esum_Pic = MakePicture("Pion_esum","1D ion momentum vs Esum","Analysis",1,3);
+	fPi_Esum_Pic = MakePicture("Pion_esum","1D ion momentum vs Esum","Analysis",2,3);
 	AddHistToPicture(fPxr_Pxesum,fPi_Esum_Pic,0,0);
 	AddHistToPicture(fPyr_Pyesum,fPi_Esum_Pic,0,1);
 	AddHistToPicture(fPzr_Pzesum,fPi_Esum_Pic,0,2);
+	AddHistToPicture(fPz_sum,fPi_Esum_Pic,1,0);
+	AddHistToPicture(fEn_pz,fPi_Esum_Pic,1,1);
+	AddHistToPicture(fE_sum_cpsum,fPi_Esum_Pic,1,2);
 	TF1* diag[3]; // line
 	TString linename;
 	for(Long_t i=0; i<3;i++)
