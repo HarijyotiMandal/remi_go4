@@ -6,24 +6,12 @@
 //----------------------------------------------------------------
 #include "TRemiFinishProc.h"
 
+#include "TClass.h"
+
 #include "ConfigFile.h"
 
 #include "Riostream.h"
 
-#include "TH1.h"
-#include "TH2.h"
-
-#include "TGo4WinCond.h"
-#include "TGo4CondArray.h"
-#include "TGo4PolyCond.h"
-
-#include "TRemiFinishEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiPxyz.h"
-#include "TRemiFinishParameter.h"
-#include "TRemiFinishProcAlign.h"
-
-#include "TClass.h"
 
 //***********************************************************
 /**
@@ -41,9 +29,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     // Initialise constants from Config file //
     //---------------------------------------//
 
-    ConfigFile *FinishConfig = new ConfigFile ("Finish.conf");
-    mNumElec = FinishConfig->read ("num_electrons", 1);
-    mNumIon = FinishConfig->read ("num_ions", 1);
+    ConfigFile *FinishConf = new ConfigFile ("Finish.conf");
+    mNumElec = FinishConf->read ("num_electrons", 1);
+    mNumIon = FinishConf->read ("num_ions", 1);
 
     // here you can read any other property from the Finish.conf config file
 
@@ -54,7 +42,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     // Creation of parameters //
     //------------------------//
 
-    fParafdcs = MakeParam<TRemiFinishParameter> ("Par finish", "Finish Parameter");
+    fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish");
     cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
 
     //------------------------//
@@ -83,12 +71,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     Pe = std::vector<TRemiPxyz*> (mNumElec);
     for (i=0; i<mNumElec; i++)
         Pe[i] = new TRemiPxyz (kTRUE);
-    Po = new TRemiPxyz (0, 0, fParafdcs->P_Proj, kTRUE);
-    Pq = new TRemiPxyz (kTRUE);
-    mNormal = new TRemiPxyz (kTRUE);
-    mNormalScat = new TRemiPxyz (0, 1, 0, kTRUE);
-    mPkick = new TRemiPxyz (kTRUE);
-    mRadiusE = std::vector<Double_t> (mNumElec);
+    Po = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
 
 }
 //***********************************************************
@@ -135,7 +118,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
         {
             Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
             Pe[i]->SetEnabled (fInput->fiFlage);
-            mRadiusE[i] = fInput->fiRe[i];
         }
 
         // ions
@@ -152,10 +134,5 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
     } //  if (fInput->IsValid())
     return valid;
-} // Fin Processor
-
-//----------------------------END OF GO4 SOURCE FILE ---------------------
-
-
-//----------------------------END OF GO4 SOURCE FILE ---------------------
+} // Finish Processor
 

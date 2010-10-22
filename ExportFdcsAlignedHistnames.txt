@@ -1,3 +1,0 @@
-A_Copl_	Cop	Scattering	1
-A_Perp_	Per	Perpendicular	1
-A_Norm_	Nor	Normal	0
