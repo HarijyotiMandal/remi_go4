@@ -1,8 +1,13 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Global parameter class for te Finish step
+//----------------------------------------------------------------
 #include "TRemiFinishParameter.h"
 
 #include "Riostream.h"
 
-// Fin parameter class
 //***********************************************************
 TRemiFinishParameter::TRemiFinishParameter()
 : TGo4Parameter("e2eFinParameter")

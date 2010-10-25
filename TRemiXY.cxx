@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Class for two-dimensional position vectors
+//----------------------------------------------------------------
+
 #include "TRemiXY.h"
 #include "TRemiPoint.h"
 

@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Describes Object to contain extracted Raw data
+//----------------------------------------------------------------
 #include "TRemiExtracted.h"
 
 #include <vector>

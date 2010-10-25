@@ -1,17 +1,8 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This is the main analysis class were the individual steps are defined
 //----------------------------------------------------------------
 #include "TRemiAnalysis.h"
 
@@ -44,20 +35,20 @@ TRemiAnalysis::TRemiAnalysis() :
 	fCalcEvent(0),
 	fFinishEvent(0)
 {
-  cout << "Wrong constructor TRemiAnalysis()!" << endl;
+	cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
 //***********************************************************
 // this constructor is used
 TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4Analysis(argc, argv),
 		fUserFile(0),
-    fMbsEvent(0),
-    fUnpackEvent(0),
-    fCalcEvent(0),
-    fFinishEvent(0),
-    fSize(0),
-    fEvents(0),
-    fLastEvent(0)
+	fMbsEvent(0),
+	fUnpackEvent(0),
+	fCalcEvent(0),
+	fFinishEvent(0),
+	fSize(0),
+	fEvents(0),
+	fLastEvent(0)
 {
 	// input: input file name (*.lmd)
 	// out1:  output file name of first analysis step  (*.root)
@@ -68,9 +59,9 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
 	
-	// ----------------------------------------------------------------------------------------
-  // Unpack step
-  // ----------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------
+// Unpack step
+// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
 	
 	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
@@ -80,14 +71,14 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,source1,0,0);
 	
 	step1->SetSourceEnabled(kTRUE);
-  step1->SetStoreEnabled(kFALSE);
-  step1->SetProcessEnabled(kTRUE);
-  step1->SetErrorStopEnabled(kTRUE);
-  AddAnalysisStep(step1);
+	step1->SetStoreEnabled(kFALSE);
+	step1->SetProcessEnabled(kTRUE);
+	step1->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step1);
 	
-  // ----------------------------------------------------------------------------------------
-  // Calc step - gets input from Unpack step
-  // ----------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------
+// Calc step - gets input from Unpack step
+// ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory2 = new TGo4StepFactory("CalcFactory");
 	
 	factory2->DefInputEvent("UnpackEvent","TRemiUnpackEvent");
@@ -103,9 +94,9 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	AddAnalysisStep(step2);
 	
 	
-  // ----------------------------------------------------------------------------------------
-  // Finish step - gets input from Calc step
-  // ----------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------
+// Finish step - gets input from Calc step
+// ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory3 = new TGo4StepFactory("FinishFactory");
 	
 	factory3->DefInputEvent("CalcEvent","TRemiCalcEvent");
@@ -125,7 +116,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 //***********************************************************
 TRemiAnalysis::~TRemiAnalysis()
 {
-  cout << "**** TRemiAnalysis: Delete" << endl;
+cout << "**** TRemiAnalysis: Delete" << endl;
 }
 //***********************************************************
 

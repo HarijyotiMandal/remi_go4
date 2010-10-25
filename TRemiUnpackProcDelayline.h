@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This class calculates the position of a hit on a delayline
+//----------------------------------------------------------------
+
 #ifndef SDELAY_H
 #define SDELAY_H
 

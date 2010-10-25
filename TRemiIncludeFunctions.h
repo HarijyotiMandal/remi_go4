@@ -1,3 +1,11 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Base class for all event processing classes
+//		Contains many functions useful in handling of histograms, parameters, conditions and more
+//----------------------------------------------------------------
+
 #ifndef __IncludeFunction__
 #define __IncludeFunction__
 

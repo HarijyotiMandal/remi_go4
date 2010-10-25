@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Class that handles automatic export of Histograms to Ascii or Images via Gnuplot
+//----------------------------------------------------------------
 #ifndef __TRemiHistExport__
 #define __TRemiHistExport__
 

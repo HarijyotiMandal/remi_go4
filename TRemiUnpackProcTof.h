@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
+//----------------------------------------------------------------
+
 #ifndef STOF_H
 #define STOF_H
 

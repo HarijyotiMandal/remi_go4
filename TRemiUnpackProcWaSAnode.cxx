@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Position-calculating class for Wedge-and-strip detectors
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcWaSAnode.h"
 
 #include "TRandom3.h"

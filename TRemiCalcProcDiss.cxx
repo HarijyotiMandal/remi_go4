@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This class moves electron momenta from impact ionization into a molecular frame if this is defined by a fragment ion
+//----------------------------------------------------------------
 #include "TRemiCalcProcDiss.h"
 
 #include "TRandom3.h"

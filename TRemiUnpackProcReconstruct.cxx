@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This reconstructs missing delayline and hexanode signals. Note that the detector-specific tasks are cared for in the respective position-calculating classes
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcReconstruct.h"
 
 #include <algorithm>

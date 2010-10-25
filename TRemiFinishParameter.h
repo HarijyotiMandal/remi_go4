@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Global parameter class for te Finish step
+//----------------------------------------------------------------
 #ifndef SPARFDCS_H
 #define SPARFDCS_H
 

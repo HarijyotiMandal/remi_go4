@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This class generates some spectra containing momentum and energy sums
+//----------------------------------------------------------------
 #include "TRemiCalcProcSumSpectra.h"
 
 #include "TRandom3.h"

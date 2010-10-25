@@ -1,14 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiUnpackProcTac
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2009
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This enables time-of-flight measurement with an additional time-to-amplitude converter
+//----------------------------------------------------------------
+
 #ifndef TREMIUNPACKPROCTAC_H
 #define TREMIUNPACKPROCTAC_H
 

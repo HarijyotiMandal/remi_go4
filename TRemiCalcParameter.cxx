@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This class describes a global parameter class for the Calc step
+//----------------------------------------------------------------
 #include "TRemiCalcParameter.h"
 
 #include "Riostream.h"
