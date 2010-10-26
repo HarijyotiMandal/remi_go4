@@ -92,7 +92,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 	// other objects
-		
+		TGo4WinCond		*fcon_tofr; /// Ion Tof object
 		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
 		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
@@ -100,9 +100,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTr1_Te1;
 		TH2I          *fTe1Tr1_Te1;
 		TH2I          *fTe1Tr1_Te;
+		TH2I          *fTr1_Tr2;			///< Ion hit_1/hit_2 coinc
+		TH1I					*fTr2Tr1;				///< Ion hit_2 - hit_1
+		TH1I					*fTr3Tr1;				///< Ion hit_3 - hit_1
+		TH1I					*fTr3Tr2;				///< Ion hit_3 - hit_2
 		TH1I          *fOutputValid; ///< Count valid output events
 		TH1I          *fThreeEl_IonTOF;
-		TH2I		  *fXYr_ThreeEl;
+		TH2I		  		*fXYr_ThreeEl;
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	

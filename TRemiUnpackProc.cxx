@@ -243,7 +243,13 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fXr_Tr_triple = MakeH2<TH2I> ("Xr_Tr_triple", "Xr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "X ion [mm]");
 	fYr_Tr_triple = MakeH2<TH2I> ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "Y ion [mm]");
 	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
-	
+	// --------
+	if(mNumIon>1){
+		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins/4, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/4, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
+		fTr3Tr1 = MakeH1<TH1I> ("Tr3Tr1", "Tof ion 3 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
+		fTr3Tr2 = MakeH1<TH1I> ("Tr3Tr2", "Tof ion 3 -  Tof ion 2", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
+	}
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	fThreeEl_IonTOF = MakeH1<TH1I>("ThreeEl_IonTOF", "Ion TOF for 3 electrons", 1000, 0, 10000, "Unpack/coin");
@@ -265,6 +271,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + e_shortname + "/" + (j+1);
 		fcon_rade[j]= MakeWinCon(cname, ctitle, 10, 20, hname, folder);
 	}
+	if(mNumIon>1)
+		fcon_tofr = MakeWinCon("c_Tof_coinc", "recoil ion Time of Flight", 0, 50000, "Tr_triple", "Unpack/r");
 	
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
@@ -393,8 +401,17 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			mFlagGood_e[i] = kFALSE;
 	}
 	
-	// Fill histogram to obtain jet velocity
-	
+	// Two ion coincidences
+	if(mNumIon>1)
+	{
+		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1]))
+			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
+		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[2]))
+			fTr3Tr1->Fill(mTof_r[2]-mTof_r[0]);
+		if(fcon_tofr->Test(mTof_r[1]) && fcon_tofr->Test(mTof_r[2]))
+			fTr3Tr2->Fill(mTof_r[2]-mTof_r[1]);
+	}
 	
 	
 	// Fill Histograms to relate electron and ion time of flights

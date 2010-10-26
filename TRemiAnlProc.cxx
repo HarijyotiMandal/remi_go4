@@ -167,7 +167,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	htitle = "Z-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
 	hxtitle = "Sum(Pz_" + electron_short + ") [a.u.]";
 	hytitle = "Pz_" + ion_short + " [a.u.]";
-	fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
+	fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, hxtitle, hytitle);
 	
 	// Energy spectra
 	folder = basefolder + "/energy";
@@ -364,7 +364,6 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 	{
 		
 		Int_t i;
-		Float_t randomhelp;
 		Float_t energy_sum;
 
 	
@@ -441,10 +440,10 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0]->X());	
 			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0]->Y());	
 			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0]->Z());	
-			randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
-			fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
-			fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
-			fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
+			// randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
+			// fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
+			// fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
+			// fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
 		
 			
 			// Fill energy sum related histograms 
