@@ -36,13 +36,14 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		Int_t mAdcChanSt; ///< ADC-Channel for strip electrode
 		Int_t mAdcChanMe; ///< ADC-Channel for meander electrode
 		
-		TRemiWaSParameter* fParaPos; /**< User parameter for the position calculation */
+		TRemiWaSParameter* fParaPos; /**< User parameter for the position calculation */	
 		
-		std::vector<TH1I*>	fXr;	///< X coordinate spectrum
-		std::vector<TH1I*>	fYr;	///< Y coordinate spectrum
+		std::vector<TH2I*>	fXY_ctr;	///< Position with rad. cond
+		std::vector<TH1I*>	fRad;	///< Radial accumulation
+		std::vector<TH1I*>	fPattern;	///< Signal pattern
 		
-		std::vector<TH1I*>	fPattern;	///< Signal pattern 
-
+		std::vector<TGo4WinCond*> 	fcond_rad; ///< Radius condition for ion pos
+		
 };
 
 #endif

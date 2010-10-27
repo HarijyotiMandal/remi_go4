@@ -46,25 +46,39 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fXr = std::vector<TH1I*> (mNumHits);
-	fYr = std::vector<TH1I*> (mNumHits);
+	fXY_ctr = std::vector<TH2I*> (mNumHits);
+	fRad = std::vector<TH1I*> (mNumHits);
 	fPattern = std::vector<TH1I*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		
-		// Histograms for position from WaS anode
-		hname = "Xr_"; hname += (i+1);
-		htitle = mLongName + " x-position " + (i+1);
-		fXr[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
+		hname = "XY_"; hname = hname + mShortName + (i+1) + "_ctr";
+		htitle = "Ion pos "; htitle = htitle + mLongName + " hit " + (i+1) + " with Rad condition";
+		fXY_ctr[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 		
-		hname = "Yr_"; hname += (i+1);
-		htitle = mLongName + " y-position " + (i+1);
-		fYr[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
+		hname = "Rad_"; hname = hname + mShortName + (i+1);
+		htitle = "Rad "; htitle = htitle + mLongName + " hit " + (i+1);
+		fRad[i] = MakeH1<TH1I> (hname, htitle, hist_xy_bins, 0, hist_xy_max, folder);
 		
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
+	}
+	
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+	fcond_rad = std::vector<TGo4WinCond*> (mNumHits);
+	for (Long_t i=0; i<mNumHits; i++)
+	{
+		folder = basefolder + "/" + mShortName + (i+1);
+		
+		cname = "c_Rad_"; cname = cname + mShortName + (i+1);
+		ctitle = "Condition on " + mLongName + " " + (i+1) + " radius";
+		hname = "Rad_" + mShortName + (i+1);
+		folder = basefolder + "/" + mShortName + "/" + (i+1);
+		fcond_rad[i] = MakeWinCon(cname, ctitle, 0, 50, hname, folder);
 	}
 }
 
@@ -107,14 +121,15 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - fParaPos->xo;
-		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - fParaPos->yo;
+		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - ( fParaPos->xo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) + fParaPos->yo*TMath::Sin(TMath::DegToRad()*fParaPos->phi) );
+		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - ( fParaPos->yo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) - fParaPos->xo*TMath::Sin(TMath::DegToRad()*fParaPos->phi)  );
 		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);	
+		mPos[0]->SetY(yr);
 		mPos[0]->Rotate(fParaPos->phi);
 		mPos[0]->Enable();
-		fXr[0]->Fill(xr);
-		fYr[0]->Fill(yr);
+		fRad[0]->Fill(mPos[0]->R());
+		if( fcond_rad[0]->Test(mPos[0]->R()) )
+			fXY_ctr[0]->Fill(mPos[0]->X(), mPos[0]->Y());
 	}
 	
 }

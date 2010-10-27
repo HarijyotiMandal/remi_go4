@@ -377,7 +377,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 	// Here flag for good electron (time + pos + correct ion) is set !!
-    for(i=0; i<mNumElec; i++)
+	for(i=0; i<mNumElec; i++)
 	{
  		if(mCondTof_e[i] && mCondPos_e[i] && mPos_r[0]->Enabled())
  		{
@@ -431,7 +431,6 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			fXr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->X());
 			fYr_Tr_triple->Fill(mTof_r[0], mPos_r[0]->Y());
 			fTr_triple->Fill(mTof_r[0]);
-
 		}
 	}
 
