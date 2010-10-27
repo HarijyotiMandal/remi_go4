@@ -53,7 +53,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		
-		hname = "XY_"; hname = hname + mShortName + (i+1) + "_ctr";
+		hname = "XY_"; hname = hname + "crad_" + mShortName + (i+1);
 		htitle = "Ion pos "; htitle = htitle + mLongName + " hit " + (i+1) + " with Rad condition";
 		fXY_ctr[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 		
@@ -129,7 +129,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		mPos[0]->Enable();
 		fRad[0]->Fill(mPos[0]->R());
 		if( fcond_rad[0]->Test(mPos[0]->R()) )
-			fXY_ctr[0]->Fill(mPos[0]->X(), mPos[0]->Y());
+			fXY_ctr[0]->Fill( mPos[0]->X(), mPos[0]->Y() );
 	}
 	
 }
