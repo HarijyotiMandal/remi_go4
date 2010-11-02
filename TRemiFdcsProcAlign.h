@@ -43,6 +43,7 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TGo4CondArray *fconar_theta_m; ///< Condition Array for molecular axis polar angle
 		TGo4CondArray *fconar_scat; ///< Condition Array for scattering angle
 		TGo4CondArray *fconar_en_e2; ///< Condition Array for second electron energy
+		TGo4CondArray *fconar_theta_e2;	///< Condition array for second electron polar angle
 		
 		TGo4WinCond	*fcon_mom;	///< Condition on the absolute momentum value to choose for aligned analysis
 		
@@ -119,6 +120,8 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		std::vector< std::vector< std::vector<TH2F*> > > f3dplot_qOrien;	///< 3D plots for oriented molecules with respect to q
 		std::vector< std::vector< std::vector<TH2F*> > > f3dplotSchulz_qOrien;	///< 3D plots for oriented molecules with respect to q
 		
+		std::vector< std::vector< std::vector<TH2F*> > >	fMol_Theta2;	///< 3d Plots of molecular alignment for different kinematics including different second electron emission angles
+		
 		std::vector< std::vector<TH1F*> >	fMol_Theta;	///< Plots of molecular polar angle for different kinematics
 		std::vector< std::vector<TH1F*> >	fMol_Phi;	///< Plots of molecular azimuthal angle for different kinematics
 		std::vector< std::vector<TH2F*> >	fMol;	///< 3d Plots of molecular alignment for different kinematics
@@ -144,11 +147,14 @@ class TRemiFdcsProcAlign : protected TRemiIncludeFunctions
 		TH2F*	fMol_all;	///< 3d Plots of molecular alignment 
 		TH1F*	fMol_Qangle_all;	///< Plots of angle between molecular axis and q
 		TH1F*	fMol_QangleSym_all;	///< Plots of angle between molecular axis and q
+		
+		TH1F*	fTheta_e2;	///< Plot of second electron coplanar polar angle
 
 		
 		Int_t mNumThetaM;	///< No. of molecular axis azimuthal angle conditions
 		Int_t mNumScat;	///< No. of scattering angle conditions
 		Int_t mNumEn2;	///< No. of second electron energy conditions
+		Int_t mNumTheta2;	///< No. of second electorn polar angle conditions
 		
 		Int_t mIonMass;	///< Mass of the ion in au
 

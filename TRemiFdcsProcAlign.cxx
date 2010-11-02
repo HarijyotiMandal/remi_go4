@@ -41,6 +41,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	mNumEn2 = FdcsConfig->read ("align_num_energies_e2", 1);
 	mNumScat = FdcsConfig->read ("align_num_scattering_angles", 1);
 	mNumThetaM = FdcsConfig->read ("align_num_phi_mol", 1);
+	mNumTheta2 = FdcsConfig->read ("align_num_theta_e2", 1);
 	
 	//-----------------------------------//
 	// Load constants for initialisation //
@@ -173,6 +174,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	fMol_Qangle_scat = std::vector<TH1F*> (mNumScat);
 	fMol_QangleSym_scat = std::vector<TH1F*> (mNumScat);
 	
+	fMol_Theta2 = std::vector< std::vector< std::vector<TH2F*> > > (mNumScat);
 	fMol_Theta = std::vector< std::vector<TH1F*> > (mNumScat);
 	fMol_Phi = std::vector< std::vector<TH1F*> > (mNumScat);
 	fMol = std::vector< std::vector<TH2F*> > (mNumScat);
@@ -202,6 +204,7 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 		title = "Angle between molecular axis and q for Scat "; title = title + j;
 		fMol_QangleSym_scat[j] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
 		
+		fMol_Theta2[j] = std::vector< std::vector<TH2F*> > (mNumEn2);
 		fMol_Theta[j] = std::vector<TH1F*> (mNumEn2);
 		fMol_Phi[j] = std::vector<TH1F*> (mNumEn2);
 		fMol[j] = std::vector<TH2F*> (mNumEn2);
@@ -230,6 +233,16 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 			name = "O_Mol_QangleS_"; name += j; name+= k;
 			title = "Angle between molecular axis and q for Scat "; title = title + j + ", En2 " + k;
 			fMol_QangleSym[j][k] = MakeSinusodialH1<TH1F> (name, title, hist_thetaM_bins/2, hist_thetaM_min, hist_thetaM_max, folder);
+			
+			fMol_Theta2[j][k] = std::vector<TH2F*> (mNumTheta2);
+			for (i=0; i<mNumTheta2; i++)
+			{
+				folder = basefolder + "/mol/S" + j + "/E" + k + "/2Th" + i;
+				
+				name = "O_Mol_" ; name += j; name += k; name += i;
+				title = "Molecular axis for Scat "; title = title + j + ", En2 " + k + ", 2nd e theta " + i;
+				fMol_Theta2[j][k][i] = MakeSphericalH2<TH2F>(name, title, hist_3d_thetaM_bins, hist_3d_thetaM_min, hist_3d_thetaM_max, hist_3d_phiM_bins, hist_3d_phiM_min, hist_3d_phiM_max, folder, "Theta_M", "Phi_M");
+			}
 		}
 	}
 	fMol_Theta_en = std::vector<TH1F*> (mNumEn2);
@@ -570,12 +583,8 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	// additional histograms
 	folder = basefolder + "/other";
 	
-// 	Double_t momentum[hist_mom_bins+1];
-// 	for (i=0; i<=hist_mom_bins; i++)
-// 	{
-// 		momentum[i] = hist_mom_min + TMath::Power(TMath::Power(hist_mom_min, 3.) + static_cast<Double_t>(i)/static_cast<Double_t>(hist_mom_bins)*(TMath::Power(hist_mom_max, 3.) - TMath::Power(hist_mom_min, 3.)), 1./3.);
-// 	}
-// 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, momentum, folder);
+	fTheta_e2 = MakeH1<TH1F>("O_ThetaE2", "Polar angle of coplanar second electron", hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder);
+	
 	fMomM = MakeH1<TH1F> ("O_IonMom", "Momentum of the fragment ion", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
 	
 	fMomXCut = MakeH1<TH1F> ("O_IonMomX", "Fragment ion momentum cut along x-axis", hist_mom_bins, hist_mom_min, hist_mom_max, folder);
@@ -615,6 +624,11 @@ void TRemiFdcsProcAlign::Init (ConfigFile *FdcsConfig)
 	for (i=0; i<=mNumEn2; i++)
 		enE2_values[i] = 0;
 	fconar_en_e2 = MakeIncWinCondArray("O_c_enE2", mNumEn2, enE2_values, "Ene_e2", basefolder);
+	
+	Double_t thetaE2_values[mNumTheta2];
+	for (i=0; i<=mNumTheta2; i++)
+		thetaE2_values[i] = 0;
+	fconar_theta_e2 = MakeIncWinCondArray("O_c_thetaE2", mNumTheta2, thetaE2_values, "O_ThetaE2", basefolder);
 	
 	fcon_mom = MakeWinCon("O_c_IonMom", "Fragment ion momentum condition", 0, 10, "O_IonMom", basefolder);
 
@@ -666,6 +680,9 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 		fMol_Qangle_all->Fill(qangle, scale_current);
 		fMol_QangleSym_all->Fill(qangle_sym, scale_current);
 		
+		if (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane)
+			fTheta_e2->Fill(Pe2->Theta2Pi(), scale_current);
+		
 		// producing spectra displaying molecular alignment
 		for (j=0; j<mNumScat; j++) // loop through Scattering angle conditions
 			if ( (fconar_scat->At(j))->Test(Pe1->Theta()) )
@@ -684,7 +701,14 @@ void TRemiFdcsProcAlign::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxyz 
 				fMol_Phi[j][k]->Fill(Mol->PhiSym(), scale_current);
 				fMol_Qangle[j][k]->Fill(qangle, scale_current);
 				fMol_QangleSym[j][k]->Fill(qangle_sym, scale_current);
+			
+				for (i=0; i<mNumTheta2; i++) // Loop through second electron theta angles
+					if ( (Pe2->OutOfScatPlane() < ParaFdcs->OutOfPlane) && (fconar_theta_e2->At(i))->Test(Pe2->Theta2Pi()) )
+					{
+						fMol_Theta2[j][k][i]->Fill(Mol->Theta(), Mol->Phi(), scale_current);
+					}
 			}
+			
 		}
 		for (k=0; k<mNumEn2; k++) // loop through second electron energy conditions
 			if ( (fconar_en_e2->At(k))->Test(Pe2->Energy()) )
