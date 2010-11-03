@@ -63,7 +63,13 @@ void* destfield;
    destfield = (void*) &fiYr[0];
    memset(destfield,0, sizeof(fiYr[0])); 
    destfield = (void*) &fiTr[0];
-   memset(destfield,0, sizeof(fiTr[0])); 
+   memset(destfield,0, sizeof(fiTr[0]));
+   destfield = (void*) &Delay;
+   memset(destfield,0, sizeof(Delay));
+   destfield = (void*) &Delay_ref1;
+   memset(destfield,0, sizeof(Delay_ref1));
+   destfield = (void*) &Delay_ref2;
+   memset(destfield,0, sizeof(Delay_ref2));
    //cout << "+++ event clear" << endl;
 }
 

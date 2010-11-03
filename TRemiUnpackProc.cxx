@@ -13,6 +13,7 @@
 
 #include "TClass.h"
 
+#include "TRandom3.h"
 /**
  * \brief Default constructor, not used
  */
@@ -83,6 +84,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Double_t hist_raw_adc_min = UnpackConf->read ("unp_hist_raw_adc_min", 1);
 	Double_t hist_raw_adc_max = UnpackConf->read ("unp_hist_raw_adc_max", 1<<21);
 	Int_t hist_raw_adc_bins = UnpackConf->read ("unp_hist_raw_adc_bins", 1<<12);
+
+
+	adc_chan_opticaldelay = UnpackConf->read("adc_chan_opticaldelay",1);    
+	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",2);   
+	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",3);
 
 
 	//------------------------//
@@ -357,7 +363,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 	Bool_t valid;
-
+	TRandom3 randomizer(0);
 	// Here set condition for event to be transferred to next step
 	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
 	if (mFlagGood_e[0] && mCondTof_r[0])
@@ -377,7 +383,11 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			poutevt->fiYr[j] = mPos_r[j]->Y();
 			poutevt->fiTr[j] = mTof_r[j];
 		}
-
+		
+		poutevt->Delay = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay] ) + randomizer.Rndm() - 0.5 ;
+ 		poutevt->Delay_ref1 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref1] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref2 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref2] ) + randomizer.Rndm() - 0.5 ;
+		  
 		valid = kTRUE;
 	}
 	else

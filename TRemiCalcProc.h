@@ -50,7 +50,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual Bool_t CheckEventClass(TClass* cl);
 
 	private:
-
+		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
@@ -92,6 +92,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
+ 
+		Int_t adc_chan_opticaldelay;    
+		Int_t adc_chan_opticaldelay_ref1;   
+		Int_t adc_chan_opticaldelay_ref2;
+
+		Int_t calc_hist_raw_adc_min;	
+		Int_t calc_hist_raw_adc_max; 	
+		Int_t calc_hist_raw_adc_bins; 	
+
 
 
 	ClassDef(TRemiCalcProc,1);

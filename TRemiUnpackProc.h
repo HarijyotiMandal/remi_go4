@@ -103,6 +103,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4MbsEvent  *fInput;	///< Input event
 		TRemiUnpackEvent* poutevt; ///< Output event
 
+		Int_t adc_chan_opticaldelay;
+		Int_t adc_chan_opticaldelay_ref1;
+		Int_t adc_chan_opticaldelay_ref2;
+
 
 	ClassDef(TRemiUnpackProc,1);
 };

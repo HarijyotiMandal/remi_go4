@@ -81,7 +81,7 @@ Bool_t conpar_online()
 	TRemiUnpackParameter* Par1 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
 	if (Par1)
 	{
-		Par1->to = 16.900000;
+		Par1->to = 12.400000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)
@@ -123,15 +123,15 @@ Bool_t conpar_online()
 	{
 		Par5->scalePx = 1.000000;
 		Par5->scalePy = 1.000000;
-		Par5->scalePz = 1.000000;
-		Par5->scaleT = 0.947000;
+		Par5->scalePz = 1.100000;
+		Par5->scaleT = 0.850000;
 		Par5->shiftT = 0.000000;
 		Par5->shiftX = 0.925000;
 		Par5->shiftY = 1.613000;
 		Par5->shiftV_x = 0.000000;
 		Par5->shiftV_y = -0.000275;
 		Par5->MinRadius = 0.000000;
-		Par5->MagneticField = 8.600000;
+		Par5->MagneticField = 7.760000;
 		Par5->NewtonPo = -20.000000;
 		Par5->NewtonEpsilon = 0.000100;
 		Par5->NewtonMaxI = 20;
@@ -155,7 +155,7 @@ Bool_t conpar_online()
 		Par6->shiftV_x = 0.000000;
 		Par6->shiftV_y = -0.000275;
 		Par6->MinRadius = 0.000000;
-		Par6->MagneticField = 8.600000;
+		Par6->MagneticField = 7.760000;
 		Par6->NewtonPo = -20.000000;
 		Par6->NewtonEpsilon = 0.000100;
 		Par6->NewtonMaxI = 20;
@@ -169,23 +169,6 @@ Bool_t conpar_online()
 	TRemiFinishParameter* Par7 = GetParameter<TRemiFinishParameter> ("Par finish","TRemiFinishParameter");
 	if (Par7)
 	{
-		Par7->polycon[0] = 0;
-		Par7->polycon[1] = 0;
-		Par7->polycon[2] = 0;
-		Par7->polycon[3] = 0;
-		Par7->scale_1 = 1.000000;
-		Par7->scale_2 = 1.000000;
-		Par7->scale_3 = 1.000000;
-		Par7->scale_12 = 1.000000;
-		Par7->scale_13 = 1.000000;
-		Par7->scale_23 = 1.000000;
-		Par7->scale_123 = 1.000000;
-		Par7->scale_default = 1.000000;
-		Par7->RadialEfficiencyCorrection = 0.000000;
-		Par7->P_Proj = 2.600000;
-		Par7->OutOfPlane = 10.000000;
-		Par7->AlignedAxisTol = 10.000000;
-		Par7->OrientedAxisTol = 10.000000;
-		Par7->SmallTransMomentum = 0.500000;
+		Par7->P_Proj = 0.000000;
 	}
 }

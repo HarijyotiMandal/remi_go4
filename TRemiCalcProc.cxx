@@ -30,11 +30,22 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     //----------------------------------------------------//
 
     ConfigFile *CalcConf = new ConfigFile("Calc.conf");
-
+ 
     mNumIon = CalcConf->read ("num_ions", 1);
     mNumElec = CalcConf->read ("num_electrons", 2);
 
     TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
+  
+    
+    fieldname = calc_hist_raw_adc_min;
+    Int_t calc_hist_raw_adc_min = CalcConf->read(fieldname.Data(), 0);	
+    fieldname = calc_hist_raw_adc_max;
+    Int_t calc_hist_raw_adc_max = CalcConf->read(fieldname.Data(), 4095); 	
+    fieldname = calc_hist_raw_adc_bins;
+    Int_t calc_hist_raw_adc_bins = CalcConf->read(fieldname.Data(), 4096); 	
+
+
+
 
     mUseDissociation = CalcConf->read ("use_dissociation", false);
 
@@ -124,6 +135,18 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     //-------------------//
     // Create histograms //
     //-------------------//
+
+    // Diagrams dependent on optical delay
+    folder = basefolder + "/delay";
+
+    fEne_delay = std::vector<TH2I*> (mNumElec);
+    for (i=0; i<mNumElec; i++)
+    {
+      hname = "En" + electron_short + "_vs_delay" + (i+1);
+      htitle = "Energy" + electron_long + "_vs_optical_delay" + (i+1);
+      fEne_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
+    }
+
 
     // Energy spectra
     folder = basefolder + "/energy";
@@ -302,6 +325,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
         mMomIon = fMomIon->GetMomentum();
         mPosIon = fMomIon->GetPosition();
         mTofIon = fMomIon->GetTime();
+
+	// dependent on optical delay
+	for (i=0; i<mNumElec; i++)
+	  fEne_delay[i]->Fill(fInput->Delay, mMomElec[i]->Energy());
 
         // Energy spectra
         for (i=0; i<mNumElec; i++)
