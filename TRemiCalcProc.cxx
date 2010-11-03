@@ -120,6 +120,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_energy_bins";
 	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
 
+	fieldname = basename + "zoomed_hist_plong" + "_min";
+	Double_t electron_hist_zoom_plong_min = CalcConf->read(fieldname.Data(), -2);
+	fieldname = basename + "zoomed_hist_plong" + "_max";
+	Double_t electron_hist_zoom_plong_max = CalcConf->read(fieldname.Data(), 2);
+	fieldname = basename + "zoomed_hist_plong" + "_bins";
+	Double_t electron_hist_zoom_plong_bins = CalcConf->read(fieldname.Data(), 400);
+
+	fieldname = basename + "zoomed_hist_ptrans" + "_max";
+	Double_t electron_hist_zoom_ptrans_max = CalcConf->read(fieldname.Data(), 1.5);
+	fieldname = basename + "zoomed_hist_ptrans" + "_bins";
+	Double_t electron_hist_zoom_ptrans_bins = CalcConf->read(fieldname.Data(), 400);
 
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -150,6 +161,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "Energy" + electron_long + "_vs_optical_delay" + (i+1);
 	fEne_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
 	}
+
+
+	fPlonge_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	hname = "Plong" + electron_short + "_vs_delay" + (i+1);
+	htitle = "longitudinal momentum" + electron_long + "_vs_optical_delay" + (i+1);
+	fPlonge_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "delay [bits]", "Pz [a.u.]");
+	}
+
+
+	fPre_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	hname = "Pr" + electron_short + "_vs_delay" + (i+1);
+	htitle = "radial transverse momentum" + electron_long + "_vs_optical_delay" + (i+1);
+	fPre_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
+	}
+
 
 
 	// Energy spectra
@@ -328,9 +358,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		mPosIon = fMomIon->GetPosition();
 		mTofIon = fMomIon->GetTime();
 
-	// dependent on optical delay
-	for (i=0; i<mNumElec; i++)
-	fEne_delay[i]->Fill(fInput->Delay, mMomElec[i]->Energy());
+		// dependent on optical delay
+		for (i=0; i<mNumElec; i++)
+		fEne_delay[i]->Fill(fInput->Delay, mMomElec[i]->Energy());
+		for (i=0; i<mNumElec; i++)
+		fPlonge_delay[i]->Fill(fInput->Delay, mMomElec[i]->Z());
+		for (i=0; i<mNumElec; i++)
+		fPre_delay[i]->Fill(fInput->Delay, mMomElec[i]->Rho());
+
 
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
