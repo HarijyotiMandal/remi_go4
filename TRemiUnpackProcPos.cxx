@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This is the base class for all position-calculating classes
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcPos.h"
 
 /**

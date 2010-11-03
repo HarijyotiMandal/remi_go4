@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This contains the actual momentum calculation class
+//----------------------------------------------------------------
 #include "TRemiCalcProcMomentum.h"
 
 #include "TMath.h"

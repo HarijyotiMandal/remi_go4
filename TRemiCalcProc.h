@@ -1,17 +1,8 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800)
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This is the header for the main processing class of the Calculate step
 //----------------------------------------------------------------
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
@@ -56,6 +47,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		
+		TH2I*	fEn1_En2;	///< Histogram comparing the electrons' energy
 
 		// Momentum objects
 		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions

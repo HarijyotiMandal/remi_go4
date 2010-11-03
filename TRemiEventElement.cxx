@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		General base class for Event classes defined in GENERiC
+//----------------------------------------------------------------
 #include "TRemiEventElement.h"
 
 #include "TGo4EventElement.h"

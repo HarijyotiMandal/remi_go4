@@ -1,25 +1,16 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Parameter class for the position calculation for Hexanodes
 //----------------------------------------------------------------
 #include "TRemiHexAnodeParameter.h"
 
 #include "Riostream.h"
 
 /**
- * \brief Default constructor
- */
+* \brief Default constructor
+*/
 TRemiHexAnodeParameter::TRemiHexAnodeParameter() 
 : TGo4Parameter("RemiHexAnodeParameter")
 { 
@@ -27,8 +18,8 @@ TRemiHexAnodeParameter::TRemiHexAnodeParameter()
 }
 
 /**
- * \brief Constructor with name
- */
+* \brief Constructor with name
+*/
 TRemiHexAnodeParameter::TRemiHexAnodeParameter(const char* name) 
 : TGo4Parameter(name)
 { 
@@ -36,81 +27,81 @@ TRemiHexAnodeParameter::TRemiHexAnodeParameter(const char* name)
 }
 
 /**
- * \brief Initialise parameter values
- */
+* \brief Initialise parameter values
+*/
 void TRemiHexAnodeParameter::Init()
 {
-  scaleU=1;
-  scaleV=0.97;
-  scaleW=0.95;
-  shiftW=-2;
-  distancemax=1;
-  for (Int_t i=0; i<3; i++)
-  {
-    xo[i]=0;
-    yo[i]=0;
-  }
-  phi=0;
-  size_raw=9850;
-  size_mm=80;
+	scaleU=1;
+	scaleV=0.97;
+	scaleW=0.95;
+	shiftW=-2;
+	distancemax=1;
+	for (Int_t i=0; i<3; i++)
+	{
+		xo[i]=0;
+		yo[i]=0;
+	}
+	phi=0;
+	size_raw=9850;
+	size_mm=80;
 }
 
 /**
- * \brief Destructor
- */
+* \brief Destructor
+*/
 TRemiHexAnodeParameter::~TRemiHexAnodeParameter() 
 { 
 }
 
 /**
- * \brief Print parameters
- */
+* \brief Print parameters
+*/
 Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
 {
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scaleU="<<scaleU<<endl;
-  cout << " scaleV="<<scaleV<< endl;
-  cout << " scaleW="<<scaleW<< endl;
-  cout << " shiftW="<<shiftW<<endl;
-  cout << " distancemax="<<distancemax<<endl;
-  cout << " phi="<<phi<<endl;
-  for (Int_t i=0; i<3; i++)
-  {
-    cout << " xo["<<i<<"]="<<xo[i]<<endl;
-    cout << " yo["<<i<<"]="<<yo[i]<<endl;
-  }
-  cout << " SIZE_MM="<<size_mm<<endl;
-  cout << " SIZE_PIXEL="<<size_raw<<endl;
-  return 0;
+	cout << "Parameter " << GetName()<<":" <<endl; 
+	cout << " scaleU="<<scaleU<<endl;
+	cout << " scaleV="<<scaleV<< endl;
+	cout << " scaleW="<<scaleW<< endl;
+	cout << " shiftW="<<shiftW<<endl;
+	cout << " distancemax="<<distancemax<<endl;
+	cout << " phi="<<phi<<endl;
+	for (Int_t i=0; i<3; i++)
+	{
+		cout << " xo["<<i<<"]="<<xo[i]<<endl;
+		cout << " yo["<<i<<"]="<<yo[i]<<endl;
+	}
+	cout << " SIZE_MM="<<size_mm<<endl;
+	cout << " SIZE_PIXEL="<<size_raw<<endl;
+	return 0;
 }
 
 /**
- * \brief Update parameters from GUI
- */
+* \brief Update parameters from GUI
+*/
 Bool_t TRemiHexAnodeParameter::UpdateFrom(TGo4Parameter *pp)
 {
-  if(pp->InheritsFrom("TRemiHexAnodeParameter"))
-  {
-      TRemiHexAnodeParameter * from;
-      from = (TRemiHexAnodeParameter *) pp;
-      cout << "**** TRemiHexAnodeParameter " << GetName() << " updated" << endl;
-      scaleU=from->scaleU;
-      scaleV=from->scaleV;
-      scaleW=from->scaleW;
-      shiftW=from->shiftW;
-      distancemax=from->distancemax;
-      phi=from->phi;
-      for (Int_t i=0; i<3; i++)
-      {
-        xo[i]=from->xo[i];
-        yo[i]=from->yo[i];
-      }
-      size_mm=from->size_mm;
-      size_raw=from->size_raw;
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
+if(pp->InheritsFrom("TRemiHexAnodeParameter"))
+{
+	TRemiHexAnodeParameter * from;
+	from = (TRemiHexAnodeParameter *) pp;
+	cout << "**** TRemiHexAnodeParameter " << GetName() << " updated" << endl;
+	scaleU=from->scaleU;
+	scaleV=from->scaleV;
+	scaleW=from->scaleW;
+	shiftW=from->shiftW;
+	distancemax=from->distancemax;
+	phi=from->phi;
+	for (Int_t i=0; i<3; i++)
+	{
+		xo[i]=from->xo[i];
+		yo[i]=from->yo[i];
+	}
+	size_mm=from->size_mm;
+	size_raw=from->size_raw;
+}
+else
+	cout << "Wrong parameter object: " << pp->ClassName() << endl;
+return kTRUE;
 }
 
 ClassImp(TRemiHexAnodeParameter);

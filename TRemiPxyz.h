@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		Three-component momentum vector class
+//----------------------------------------------------------------
 #ifndef SPXYZ_H
 #define SPXYZ_H
 

@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiCalcParameter
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2009
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This class describes a global parameter class for the Calc step
+//----------------------------------------------------------------
 #ifndef TREMIANLPARAMETER_H
 #define TREMIANLPARAMETER_H
 

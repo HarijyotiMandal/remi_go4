@@ -1,8 +1,9 @@
-/*
-GENERiC analysis code for Reaction Microscopes
-
-Interface file for class TRemiUnpackProcExtract
-*/
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This is the main header for the ExtractMBS step
+//----------------------------------------------------------------
 
 #ifndef SEXTR_H
 #define SEXTR_H

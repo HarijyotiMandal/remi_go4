@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This enables time-of-flight measurement with an additional time-to-amplitude converter
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcTac.h"
 
 #include "TRandom3.h"

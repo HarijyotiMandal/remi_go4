@@ -1,20 +1,9 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
+//		Parameter class for the automatic export of Histograms to Ascii or Images via Gnuplot
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
-
-// Parameter class for TOF measured with TAC
 
 #ifndef SPAREXPHP_H
 #define SPAREXPHP_H
@@ -31,22 +20,23 @@
 /**
  * \brief Parameter class controlling the automatic export of histograms
  */
-class TRemiHistExportParameter : public TGo4Parameter {
+class TRemiHistExportParameter : public TGo4Parameter 
+{
 
-public:
-           TRemiHistExportParameter();  
-           TRemiHistExportParameter(const char* name); 
-  virtual ~TRemiHistExportParameter();
-  Int_t PrintParameter(Text_t * n, Int_t);
-  Bool_t UpdateFrom(TGo4Parameter *);
-
-  Bool_t useAutoExport; ///< Export Histograms at the end of analysis run
-  TString SearchString; ///< Search string, * finds all histograms
-  TString AsciiFolder; ///< Folder to store ASCII files
-  Bool_t useGnuplot; ///< Use Gnuplot to directly create EPS graphs
-  TString EpsFolder; ///< Folder to store EPS files
-
-ClassDef(TRemiHistExportParameter,1);
+	public:
+		TRemiHistExportParameter();  
+		TRemiHistExportParameter(const char* name); 
+		virtual ~TRemiHistExportParameter();
+		Int_t PrintParameter(Text_t * n, Int_t);
+		Bool_t UpdateFrom(TGo4Parameter *);
+		
+		Bool_t useAutoExport; ///< Export Histograms at the end of analysis run
+		TString SearchString; ///< Search string, * finds all histograms
+		TString AsciiFolder; ///< Folder to store ASCII files
+		Bool_t useGnuplot; ///< Use Gnuplot to directly create EPS graphs
+		TString EpsFolder; ///< Folder to store EPS files
+	
+	ClassDef(TRemiHistExportParameter,1);
 };
 
 

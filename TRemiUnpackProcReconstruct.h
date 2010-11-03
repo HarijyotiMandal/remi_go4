@@ -1,14 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiUnpackProcReconstruct
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This reconstructs missing delayline and hexanode signals. Note that the detector-specific tasks are cared for in the respective position-calculating classes
+//----------------------------------------------------------------
+
 #ifndef TREMIUNPACKPROCRECONSTRUCT_H
 #define TREMIUNPACKPROCRECONSTRUCT_H
 

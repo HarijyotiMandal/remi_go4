@@ -1,12 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiUnpackProcPos
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-//
+//		This is the base class for all position-calculating classes
+//----------------------------------------------------------------
+
 #ifndef TREMIUNPACKPROCPOS_H
 #define TREMIUNPACKPROCPOS_H
 

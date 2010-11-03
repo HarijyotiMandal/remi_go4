@@ -1,8 +1,9 @@
-/*
-GENERiC analysis code for Reaction Microscopes
-
-Implementation file for class TRemiUnpackProcExtract
-*/
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This is the main processing file for the ExtractMBS step
+//----------------------------------------------------------------
 #include "TRemiUnpackProcExtract.h"
 
 

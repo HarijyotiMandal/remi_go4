@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
+//
+//		This class calculates the position of a hit on a delayline
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcDelayline.h"
 
 #include "TRandom3.h"

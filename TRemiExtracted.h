@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiExtracted
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		Describes Object to contain extracted Raw data
+//----------------------------------------------------------------
 #ifndef TREMIEXTRACTED_H
 #define TREMIEXTRACTED_H
 

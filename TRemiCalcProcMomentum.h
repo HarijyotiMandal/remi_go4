@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.0
 //
-// C++ Interface: TRemiCalcProcMomentum
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2009
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This is the header of the actual momentum calculation class
+//----------------------------------------------------------------
 #ifndef TREMIANLMOMENTUM_H
 #define TREMIANLMOMENTUM_H
 
