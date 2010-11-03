@@ -182,17 +182,25 @@ void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz* MomSumElec, TRe
  */
 void TRemiCalcProcSumSpectra::FillEnergySumSpectra (Double_t EnergySum, TRemiPxyz *MomSum, vector<TRemiPxyz*> MomElec)
 {
-	Double_t i;
-	fE_sum->Fill(EnergySum);
+        Double_t i;
+	for (i=0; i<mNumElec; i++)
+       	{
+		fEn_pz->Fill(EnergySum, MomElec[i]->Z());
+		fEn_px->Fill(EnergySum, MomElec[i]->X());
+		fEn_py->Fill(EnergySum, MomElec[i]->Y());
+	}
+
+	
+        fE_sum->Fill(EnergySum);
 	if(fcon_psum->Test(MomSum->Z()))
 	{
 		fE_sum_cpsum->Fill(EnergySum);
-		for (i=0; i<mNumElec; i++)
-		{
-			fEn_pz->Fill(EnergySum, MomElec[i]->Z());
-			fEn_px->Fill(EnergySum, MomElec[i]->X());
-			fEn_py->Fill(EnergySum, MomElec[i]->Y());
-		}
+		//		for (i=0; i<mNumElec; i++)
+		//		{
+		//			fEn_pz->Fill(EnergySum, MomElec[i]->Z());
+		//			fEn_px->Fill(EnergySum, MomElec[i]->X());
+		//			fEn_py->Fill(EnergySum, MomElec[i]->Y());
+		//		}
 	}
 }
 

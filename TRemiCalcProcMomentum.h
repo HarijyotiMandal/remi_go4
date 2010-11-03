@@ -61,10 +61,31 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
-		std::vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
+		// inserted by KS 29.10.2010
+
+		std::vector<TH1I*>	fCoPlong;	///< Coarse Histograms for longitudinal momentum
 		
+		// end of insertion
+
+		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
+
+		// inserted by KS 29.10.2010
+
+		std::vector<TH2I*>	fPxPlong;	///< Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPyPlong;	///< Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fZoomPyPlong;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2I*>	fZoomPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2D*>	fZoomSinCorrPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH1I*>	fPx;	///< Histograms to show X momentum
+		std::vector<TH1I*>	fPy;	///< Histograms to show X momentum
+		std::vector<TH1I*>	fPr;	///< Histograms to show r momentum
+
+		// end of insertion
+
+		std::vector<TH2I*>	fPxPy;	///< Histograms to show XY momentum
+		std::vector<TH2I*>	fZoomPxPy;	///< zoomed Histograms to show XY momentum
 		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
 		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 

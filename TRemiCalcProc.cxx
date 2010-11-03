@@ -21,8 +21,7 @@
 TRemiCalcProc::TRemiCalcProc(const char* name)
         :TGo4EventProcessor(name)
 {
-    TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
-    Long_t i;
+    TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname; Long_t i;
 
     cout << "**** TRemiCalcProc: Create" << endl;
 
@@ -38,6 +37,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
 
     mUseDissociation = CalcConf->read ("use_dissociation", false);
+
+    // Constants for ion XY-Histogramm values
+    basename="calc_";
+
+    fieldname = basename + "ions_" + "hist_xy_min";
+    Double_t calc_ions_hist_xy_min = CalcConf->read (fieldname.Data() , -50);
+    fieldname = basename + "ions_" + "hist_xy_max";
+    Double_t calc_ions_hist_xy_max = CalcConf->read (fieldname.Data(), 50);
+    fieldname = basename + "ions_" + "hist_xy_bins";
+    Int_t calc_ions_hist_xy_bins = CalcConf->read (fieldname.Data(), 200);    
+    // Constants for electron XY-Histogramm values
+    fieldname = basename + "electrons_" + "hist_xy_min";
+    Double_t calc_electrons_hist_xy_min = CalcConf->read (fieldname.Data(), -50);
+    fieldname = basename + "electrons_" + "hist_xy_max";
+    Double_t calc_electrons_hist_xy_max = CalcConf->read (fieldname.Data(), 50);
+    fieldname = basename + "electrons_" + "hist_xy_bins";
+    Int_t calc_electrons_hist_xy_bins = CalcConf->read (fieldname.Data(), 200);
+
+
 
     // Constants for energy sum spectra
     Double_t hist_esum_min = CalcConf->read ("calc_hist_esum_min", 0.);
@@ -120,7 +138,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
     }
 
     // Check histograms
-    folder = basefolder + "/check";
+    folder = basefolder + "/check-e";
+
+    hname = "XY" + electron_short + "_scaled";
+    htitle = electron_long + " position after scaling and shifing";
+    fXYe_scaled = MakeH2<TH2I> (hname, htitle, calc_electrons_hist_xy_bins,  calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+
+
+    folder = basefolder + "/check-i";
 
     hname = "Tof" + ion_short + "_input";
     htitle = ion_long + " time-of-flight as come from Unpack step";
@@ -132,7 +158,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
     hname = "XY" + ion_short + "_scaled";
     htitle = ion_long + " position after scaling and shifing";
-    fXYr_scaled = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
+    fXYr_scaled = MakeH2<TH2I> (hname, htitle, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 
     cout << "**** TRemiCalcProc: Created histograms" << endl;
@@ -257,7 +283,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
         fTr_input->Fill(mTofIon[0]);
         fXYr_input->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
         fXYr_scaled->Fill( mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
-
+        fXYe_scaled->Fill( mPosElec[0]->X() - fParaMomElec->shiftX, mPosElec[0]->Y() - fParaMomElec->shiftY );
 
         //------------------------//
         // calculation of momenta //

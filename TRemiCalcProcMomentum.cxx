@@ -32,11 +32,38 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
 	Int_t hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+  
+        //inserted by KS for additional zoomed view of ion longitudinal momentum
+
+	fieldname = basename + "zoomed_hist_plong_min";
+	Double_t zoomed_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
+	fieldname = basename + "zoomed_hist_plong_max";
+	Double_t zoomed_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "zoomed_hist_plong_bins";
+	Int_t zoomed_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+
+	// end of insertion
+
+        //inserted by KS for additional coarse view of ion longitudinal momentum
+
+	Double_t coarse_hist_plong_min = hist_plong_min * 50;
+        Double_t coarse_hist_plong_max = hist_plong_max * 50;
+
+	// end of insertion
 
 	fieldname = basename + "hist_ptrans_max";
 	Double_t hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
 	Int_t hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
+
+        //inserted by KS for additional zoomed view of ion transversal momentum
+
+	fieldname = basename + "zoomed_hist_ptrans_max";
+	Double_t zoomed_hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "zoomed_hist_ptrans_bins";
+	Int_t zoomed_hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
+
+	// end of insertion
 
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
@@ -82,25 +109,108 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-------------------//
 
 	fPlong = std::vector<TH1I*> (mNumHits);
-	fPlongPtrans = std::vector<TH2I*> (mNumHits);
-	fPxy = std::vector <TH2I*> (mNumHits);
+	fCoPlong = std::vector<TH1I*> (mNumHits);
+
+	// inserted by KS 29.10.2010
+
+	fPx = std::vector<TH1I*> (mNumHits);	
+	fPy = std::vector<TH1I*> (mNumHits);
+	fPr = std::vector<TH1I*> (mNumHits);
+
+	// end of insertion
+
+	fPxPy = std::vector <TH2I*> (mNumHits);
+	fZoomPxPy = std::vector <TH2I*> (mNumHits);
+
+	// inserted by KS 29.10.2010	
+	
+	fPxPlong = std::vector<TH2I*> (mNumHits);
+	fZoomPxPlong = std::vector<TH2I*> (mNumHits);
+	fPyPlong = std::vector<TH2I*> (mNumHits);
+	fZoomPyPlong = std::vector<TH2I*> (mNumHits);
+	fPtransPlong = std::vector<TH2I*> (mNumHits);
+	fZoomPtransPlong = std::vector<TH2I*> (mNumHits);
+	fZoomSinCorrPtransPlong = std::vector<TH2D*> (mNumHits);
+
+	// end of insertion
+
 	fNewtonI = std::vector <TH1I*> (mNumHits);
 	fRad_alpha = std::vector <TH2I*> (mNumHits);
 	for (i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/mom/" + mShortName + (i+1);
 
+		// inserted by KS 19.10.2010 for coarse view of ion longitudinal momentum (Pz)
+
+		hname = "CoarsePlong_" + mShortName + (i+1);
+		htitle = "Coarse Longitudinal momentum " + mLongName + " " + (i+1);
+		fCoPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, coarse_hist_plong_min, coarse_hist_plong_max, folder, "P_z [a.u.]");
+
+		// end of insertion
+
 		hname = "Plong_" + mShortName + (i+1);
 		htitle = "Longitudinal momentum " + mLongName + " " + (i+1);
 		fPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "P_z [a.u.]");
 
-		hname = "Ptrans_" + mShortName + (i+1);
-		htitle = "Transverse momentum " + mLongName + " " + (i+1);
-		fPxy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+		// inserted by KS-AS-MS 29.10.2010
 
-		hname = "PlongPtrans_" + mShortName + (i+1);
+		hname = "Px_" + mShortName + (i+1);
+		htitle = "X momentum " + mLongName + " " + (i+1);
+		fPx[i] = MakeH1<TH1I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]");
+
+		hname = "Py_" + mShortName + (i+1);
+		htitle = "Y momentum " + mLongName + " " + (i+1);
+		fPy[i] = MakeH1<TH1I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_y [a.u.]");
+
+		hname = "Pr_" + mShortName + (i+1);
+		htitle = "Transverse (radial) momentum" + mLongName + " " + (i+1);
+		fPr[i] = MakeH1<TH1I>(hname, htitle, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_r [a.u.]");
+
+		// end of insertion
+
+		hname = "PxPy_" + mShortName + (i+1);
+		htitle = "Transverse momentum " + mLongName + " " + (i+1);
+		fPxPy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+
+		hname = "ZoomPxPy_" + mShortName + (i+1);
+		htitle = "zoomed Transverse momentum " + mLongName + " " + (i+1);
+		fZoomPxPy[i] = MakeH2<TH2I>(hname, htitle, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+
+		// inserted by KS 29.10.2010
+
+		hname = "PxPlong_" + mShortName + (i+1);
+		htitle = "X momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fPxPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+
+		hname = "ZoomPxPlong_" + mShortName + (i+1);
+		htitle = "zoomed X momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min,zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+
+		hname = "PyPlong_" + mShortName + (i+1);
+		htitle = "Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fPyPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+
+		hname = "ZoomPyPlong_" + mShortName + (i+1);
+		htitle = "zoomed Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+
+		// end of insertion
+
+		hname = "PrPlong_" + mShortName + (i+1);
 		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPlongPtrans[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		fPtransPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+
+		// inserted by KS 29.10.2010
+
+		hname = "ZoomPrPlong_" + mShortName + (i+1);
+		htitle = "zoomed Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fZoomPtransPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, zoomed_hist_ptrans_bins, 0, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+
+		hname = "ZoomSinCorrPrPlong_" + mShortName + (i+1);
+		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, zoomed_hist_ptrans_bins, 0, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+
+		// end of insertion
 
 		hname = "Rad_alpha_" + mShortName + (i+1);
 		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
@@ -250,9 +360,31 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 	{
 		if (mMomentum[i]->Enabled())
 		{
+			fCoPlong[i]->Fill(mMomentum[i]->Z());
 			fPlong[i]->Fill(mMomentum[i]->Z());
-			fPlongPtrans[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
-			fPxy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
+
+			// inserted by KS 29.10.2010
+
+			fPx[i]->Fill(mMomentum[i]->X());
+			fPy[i]->Fill(mMomentum[i]->Y());
+			fPr[i]->Fill(mMomentum[i]->Rho());
+
+			// end of insertion
+
+			// inserted by KS 29.10.2010
+
+			fPxPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->X());
+			fZoomPxPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->X());
+			fPyPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Y());
+			fZoomPyPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Y());
+			fPtransPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
+			fZoomPtransPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
+			fZoomSinCorrPtransPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
+
+			// end of insertion
+
+			fPxPy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
+			fZoomPxPy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
 		}
 // 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
 	}
