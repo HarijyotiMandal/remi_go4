@@ -41,9 +41,14 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual Bool_t CheckEventClass(TClass* cl);
 
 	private:
-		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
-		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
+
+
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
+		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
+		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
+
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
