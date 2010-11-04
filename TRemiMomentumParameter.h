@@ -27,29 +27,29 @@ class TRemiMomentumParameter : public TGo4Parameter
 		TRemiMomentumParameter(const char* name); 
 		virtual ~TRemiMomentumParameter();
 		void Init();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
+		Float_t scaleT;	///< scaling factor for time-of-flight
+		Float_t shiftX;	///< [mm] shift in position space in x-direction
+		Float_t shiftY;	///< [mm] shift in position space in y-direction
+		Float_t shiftT;	///< [ns] allows for fine tuning of the time offset
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
-		Float_t scaleT;	///< scaling factor for time-of-flight
-		Float_t shiftT;	///< [ns] allows for fine tuning of the time offset
-		Float_t shiftX;	///< [mm] shift in position space in x-direction
-		Float_t shiftY;	///< [mm] shift in position space in y-direction
 		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
-		Float_t MinRadius; ///< [mm] minimum radius to be processed
+		Float_t scaleEn; ///< scaling factor for the particle energy
 		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
-		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
-		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
-		Int_t NewtonMaxI; ///< maximum number of Newton iterations
-		Int_t ACCEL_DIRECTION; ///< direction of acceleration: positive for +z, negative for -z
 		Float_t u; ///< [V] acceleration voltage. Use correct sign! 
 		Float_t accel; ///< [m] acceleration length
 		Float_t drift; ///< [m] drift length
+		Int_t ACCEL_DIRECTION; ///< direction of acceleration: positive for +z, negative for -z
 		Int_t MASS; ///< [a.u.] mass of particle
 		Int_t CHARGE; ///< [e] charge of particle. Use correct sign! 
+		Float_t MinRadius; ///< [mm] minimum radius to be processed
+		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
+		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
+		Int_t NewtonMaxI; ///< maximum number of Newton iterations
+		
 	
 	ClassDef(TRemiMomentumParameter,1);
 };
