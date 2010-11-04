@@ -101,26 +101,26 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe)
+void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe)
 {
 	Int_t i;
 
-	Pr_original = *Pr;
+	Pr_original = Pr;
 	Pq = Po;
 	DissEsum = 0;
 	for (i=0; i<mNumElec; i++)
 	{
-		Pq -= *Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
-		DissEsum += Pe[i]->Energy();
+		Pq -= Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
+		DissEsum += Pe[i].Energy();
 	}
 // 	Pq /= (1/mMASS_RATIO);
-	*Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+	Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
 	// Fill some histograms
-	fPz_i->Fill(Pr->Z());
-	fPxy_i->Fill(Pr->X(), Pr->Y());
-	fPlongPtrans_i->Fill(Pr->Z(), Pr->Rho());
-	fPion_esum->Fill(DissEsum, Pr->Length());
+	fPz_i->Fill(Pr.Z());
+	fPxy_i->Fill(Pr.X(), Pr.Y());
+	fPlongPtrans_i->Fill(Pr.Z(), Pr.Rho());
+	fPion_esum->Fill(DissEsum, Pr.Length());
 }
 
 ClassImp(TRemiAnlProcDiss);

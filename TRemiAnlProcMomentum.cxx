@@ -120,11 +120,11 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//-----------------------//
 	mPos = std::vector<TRemiXY*> (mNumHits);
 	mTof = std::vector<Double_t> (mNumHits);
-	mMomentum = std::vector<TRemiPxyz*> (mNumHits);
+	mMomentum = std::vector<TRemiPxyz> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
 		mPos[i] = new TRemiXY (kFALSE);
-		mMomentum[i] = new TRemiPxyz (kFALSE);
+		mMomentum[i] = TRemiPxyz (kFALSE);
 	}
 
 }
@@ -185,7 +185,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 		
 		if((mPos[i]->Enabled()) && (mPos[i]->R() >= fParaMom->MinRadius) )
 		{
-			mMomentum[i]->Enable();
+			mMomentum[i].Enable();
 		
 		// Longitudinal momentum in au
 		
@@ -228,17 +228,17 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 				phi = fmod(mPos[i]->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 				
 			}
-			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
+			mMomentum[i].SetRhoPhiZ(pr, phi, n_pz);
 			
 			// Final scaling of momenta
-			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx - fParaMom->shiftV_x * fParaMom->MASS,
-								 mMomentum[i]->Y() * fParaMom->scalePy - fParaMom->shiftV_y * fParaMom->MASS,
-								 mMomentum[i]->Z() * fParaMom->scalePz);
+			mMomentum[i].SetXYZ(mMomentum[i].X() * fParaMom->scalePx - fParaMom->shiftV_x * fParaMom->MASS,
+								 mMomentum[i].Y() * fParaMom->scalePy - fParaMom->shiftV_y * fParaMom->MASS,
+								 mMomentum[i].Z() * fParaMom->scalePz);
 			// Experimental rotation parameter
-			mMomentum[i]->RotateZ(fParaMom->rotatePr);
+			mMomentum[i].RotateZ(fParaMom->rotatePr);
 		}
 		else
-			mMomentum[i]->Disable();
+			mMomentum[i].Disable();
 	}
 
 }
@@ -250,11 +250,11 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		if (mMomentum[i]->Enabled())
+		if (mMomentum[i].Enabled())
 		{
-			fPlong[i]->Fill(mMomentum[i]->Z());
-			fPlongPtrans[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
-			fPxy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
+			fPlong[i]->Fill(mMomentum[i].Z());
+			fPlongPtrans[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
+			fPxy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 		}
 // 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
 	}
@@ -263,7 +263,7 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 /**
  * \brief Returns a std::vector of the 3-D momenta for this kind of particle
  */
-std::vector<TRemiPxyz*> TRemiAnlProcMomentum::GetMomentum()
+std::vector<TRemiPxyz> TRemiAnlProcMomentum::GetMomentum()
 {
 	return mMomentum;
 }

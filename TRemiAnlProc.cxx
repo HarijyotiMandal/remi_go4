@@ -306,20 +306,20 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 
-	mMomElec = std::vector<TRemiPxyz*> (mNumElec);
+	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	mPosElec = std::vector<TRemiXY*> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
-		mMomElec[i] = new TRemiPxyz (kTRUE);
+		mMomElec[i] = TRemiPxyz (kTRUE);
 		mPosElec[i] = new TRemiXY (kFALSE);
 	}
-	mMomIon = std::vector<TRemiPxyz*> (mNumIon);
+	mMomIon = std::vector<TRemiPxyz> (mNumIon);
 	mPosIon = std::vector<TRemiXY*> (mNumIon);
 	mTofIon = std::vector<Double_t> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
-		mMomIon[i] = new TRemiPxyz (kTRUE);
+		mMomIon[i] = TRemiPxyz (kTRUE);
 		mPosIon[i] = new TRemiXY (kFALSE);
 	}
 	
@@ -419,27 +419,27 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
-			fEne[i]->Fill(mMomElec[i]->Energy());
+			fEne[i]->Fill(mMomElec[i].Energy());
 						 
 		//----------------------------------------//
 		// spectra with valid triple coincidences //
 		//----------------------------------------//
 		
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() && (mMomElec[0]->Z() < fParaAnl->P_Proj) && (mMomElec[1]->Z() < fParaAnl->P_Proj) && fcon_ene[0]->Test(mMomElec[0]->Energy()) )
+		if ( mMomIon[0].Enabled() && mMomElec[0].Enabled() && mMomElec[1].Enabled() && (mMomElec[0].Z() < fParaAnl->P_Proj) && (mMomElec[1].Z() < fParaAnl->P_Proj) && fcon_ene[0]->Test(mMomElec[0].Energy()) )
 		{
-			*mMomSumElec = *mMomElec[0] + *mMomElec[1] - *mMomProj; // Sum of electron momenta
-			*mMomSum = *mMomSumElec + *mMomIon[0]; // Sum of all momenta
+			*mMomSumElec = mMomElec[0] + mMomElec[1] - *mMomProj; // Sum of electron momenta
+			*mMomSum = *mMomSumElec + mMomIon[0]; // Sum of all momenta
 			
 			// Fill Momentum sum spectra
-			fPx_Pxsum->Fill(mMomSum->X(), mMomIon[0]->X());
-			fPy_Pysum->Fill(mMomSum->Y(), mMomIon[0]->Y());
+			fPx_Pxsum->Fill(mMomSum->X(), mMomIon[0].X());
+			fPy_Pysum->Fill(mMomSum->Y(), mMomIon[0].Y());
 			fPx_sum->Fill(mMomSum->X());
 			fPy_sum->Fill(mMomSum->Y());
-			fPz_Pzsum->Fill(mMomSum->Z(), mMomIon[0]->Z());
+			fPz_Pzsum->Fill(mMomSum->Z(), mMomIon[0].Z());
 			fPz_sum->Fill(mMomSum->Z());
-			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0]->X());	
-			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0]->Y());	
-			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0]->Z());	
+			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0].X());	
+			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0].Y());	
+			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0].Z());	
 			// randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			// fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
 			// fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
@@ -447,39 +447,39 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		
 			
 			// Fill energy sum related histograms 
-			energy_sum = mMomElec[0]->Energy() + mMomElec[1]->Energy();
+			energy_sum = mMomElec[0].Energy() + mMomElec[1].Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
 			{
 				fE_sum_cpsum->Fill(energy_sum);
 				for (i=0; i<mNumElec; i++)
 				{
-					fEn_pz->Fill(energy_sum, mMomElec[i]->Z());
-					fEn_px->Fill(energy_sum, mMomElec[i]->X());
-					fEn_py->Fill(energy_sum, mMomElec[i]->Y());
+					fEn_pz->Fill(energy_sum, mMomElec[i].Z());
+					fEn_px->Fill(energy_sum, mMomElec[i].X());
+					fEn_py->Fill(energy_sum, mMomElec[i].Y());
 				}
-				fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
+				fEn1_En2->Fill(mMomElec[0].Energy(), mMomElec[1].Energy());
 			}
 			
 			fE_sum->Fill(energy_sum);
 			
 			// --------------------------
 			// triple electron energy sum
-			if(mNumElec==3 && mMomElec[2]->Enabled())
+			if(mNumElec==3 && mMomElec[2].Enabled())
 			{
-			  fE_sum_triple->Fill(mMomElec[0]->Energy() + mMomElec[1]->Energy() + mMomElec[2]->Energy());
-			  fEn1_En2_En3->Fill(mMomElec[0]->Energy() + mMomElec[1]->Energy(), mMomElec[2]->Energy());
+			  fE_sum_triple->Fill(mMomElec[0].Energy() + mMomElec[1].Energy() + mMomElec[2].Energy());
+			  fEn1_En2_En3->Fill(mMomElec[0].Energy() + mMomElec[1].Energy(), mMomElec[2].Energy());
 			}
 			// --------------------------
 			
 			if (fcon_esum->Test(energy_sum))
 			{
-				fPxy_con_es->Fill(mMomIon[0]->X(), mMomIon[0]->Y());
-				fPz_con_es->Fill(mMomIon[0]->Z());
+				fPxy_con_es->Fill(mMomIon[0].X(), mMomIon[0].Y());
+				fPz_con_es->Fill(mMomIon[0].Z());
 				for(i=0;i<mNumElec;i++)
-				  fEne_con_es[i]->Fill(mMomElec[i]->Energy());
+				  fEne_con_es[i]->Fill(mMomElec[i].Energy());
 				// fill long momentum difference spectrum w-w/o energy sum condition
-				fPz_con_es_diff->Fill(mMomIon[0]->Z(),-1);
-			}else fPz_con_es_diff->Fill(mMomIon[0]->Z());
+				fPz_con_es_diff->Fill(mMomIon[0].Z(),-1);
+			}else fPz_con_es_diff->Fill(mMomIon[0].Z());
 			
 			// other histograms
 			fRad_e2[0]->Fill(mPosElec[0]->R());
@@ -496,18 +496,18 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		//----------------------------//
 			for(i=0;i<mNumElec;i++)
 			{
-				poutevt->fiFlage[i] = mMomElec[i]->Enabled();
-				poutevt->fiPxe[i] = mMomElec[i]->X();
-				poutevt->fiPye[i] = mMomElec[i]->Y();
-				poutevt->fiPze[i] = mMomElec[i]->Z();
+				poutevt->fiFlage[i] = mMomElec[i].Enabled();
+				poutevt->fiPxe[i] = mMomElec[i].X();
+				poutevt->fiPye[i] = mMomElec[i].Y();
+				poutevt->fiPze[i] = mMomElec[i].Z();
 				poutevt->fiRe[i] = mPosElec[i]->R();
 			}
 			for(i=0; i<mNumIon; i++)
 			{
-				poutevt->fiFlagr[i] = mMomIon[i]->Enabled();;
-				poutevt->fiPxr[i] = mMomIon[i]->X();
-				poutevt->fiPyr[i] = mMomIon[i]->Y();
-				poutevt->fiPzr[i] = mMomIon[i]->Z();
+				poutevt->fiFlagr[i] = mMomIon[i].Enabled();;
+				poutevt->fiPxr[i] = mMomIon[i].X();
+				poutevt->fiPyr[i] = mMomIon[i].Y();
+				poutevt->fiPzr[i] = mMomIon[i].Z();
 			}
 			if (fcon_esum->Test(energy_sum) && fcon_psum->Test(mMomSum->Z()))  
 				poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set

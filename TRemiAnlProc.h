@@ -81,8 +81,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fPz_con_es_diff; ///< Difference spectrum ion longitudinal momentum w-w/o energy sum condition
 		
 		// Momentum objects
-		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
-		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
+		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons
 		
 		TRemiPxyz*	mMomSum; ///< Total momentum sum
 		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
