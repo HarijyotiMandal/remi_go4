@@ -16,6 +16,7 @@
 #pragma link C++ class TRemiEventElement;
 #pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiHistExport+;
+#pragma link C++ class TRemiExMBSProc+;
 #pragma link C++ class TRemiUnpackEvent+;
 #pragma link C++ class TRemiUnpackProc+;
 #pragma link C++ class TRemiUnpackProcTof+;

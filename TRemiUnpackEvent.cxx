@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.0
 //
-//		This class defines the interface object between the Unpack and the Calculate step
+//		This class defines the interface object between the Extract and the Unpack step
 //----------------------------------------------------------------
 
 #include "TRemiUnpackEvent.h"
