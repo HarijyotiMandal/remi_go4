@@ -7,6 +7,8 @@
 
 #include "TRemiUnpackProcTof.h"
 
+#include "TRandom3.h"
+
 /**
  * \brief Default constructor. Not to be used!
  * 
@@ -114,11 +116,13 @@ void TRemiUnpackProcTof::SetInput(TRemiExtracted *Input)
  */
 void TRemiUnpackProcTof::CalculateTof()
 {
+	TRandom3 random(0);
+	
 	for (Int_t i=0; i<mNumHits; i++)
 	{
 		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 		{
-			mTof[i] = mTdcBins2ns * static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) - fParaGlobal->to;
+			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;
