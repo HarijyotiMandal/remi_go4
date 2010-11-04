@@ -194,7 +194,6 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 			mMomentum[i]->Enable();
 
 		// Longitudinal momentum in au
-#include "../../../bin/root_v522/include/TMath.h"
 
 			mTof[i] = (mTof[i] - fParaMom->shiftT);
 			n_tof_input = mTof[i] * fParaMom->scaleT;
@@ -237,11 +236,10 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 			}
 			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
 
-			// Final scaling of momenta
-			Float_t scalePall = TMath::Sqrt(fParaMom->scaleEn);
-			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
-								 mMomentum[i]->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
-								 mMomentum[i]->Z() * fParaMom->scalePz * scalePall);
+			// Fin scaling of momenta
+			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx - fParaMom->shiftV_x * fParaMom->MASS,
+								 mMomentum[i]->Y() * fParaMom->scalePy - fParaMom->shiftV_y * fParaMom->MASS,
+								 mMomentum[i]->Z() * fParaMom->scalePz);
 		}
 		else
 			mMomentum[i]->Disable();

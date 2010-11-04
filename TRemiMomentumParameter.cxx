@@ -36,7 +36,6 @@ void TRemiMomentumParameter::Init()
 	shiftY = 0.;
 	shiftV_x = 0.;
 	shiftV_y = 0.;
-	scaleEn = 1.;
 	MinRadius = 0.;
 	MagneticField = 0.;
 	NewtonPo = 2.0;
@@ -55,6 +54,65 @@ TRemiMomentumParameter::~TRemiMomentumParameter()
 }
 //***********************************************************
 
+//-----------------------------------------------------------
+Int_t TRemiMomentumParameter::PrintParameter(Text_t * n, Int_t)
+{
+	cout << "Parameter " << GetName()<<":" <<endl; 
+	cout << " scalePx="<<scalePx<< endl;
+	cout << " scalePy="<<scalePy<< endl;
+	cout << " scalePz="<<scalePz<<endl;
+	cout << " scaleT=" << scaleT << endl;
+	cout << " shiftT=" << shiftT << endl;
+	cout << " shiftX=" << shiftX << endl;
+	cout << " shiftY=" << shiftY << endl;
+	cout << " shiftV_x=" << shiftV_x << endl;
+	cout << " shiftV_y=" << shiftV_y << endl;
+	cout << " MinRadius=" << MinRadius << endl;
+	cout << " MagneticField=" << MagneticField << endl;
+	cout << " ACCEL_DIRECTION=" << ACCEL_DIRECTION << endl;
+	cout << " u="<<u<<endl;
+	cout << " accel="<<accel<<endl;
+	cout << " drift="<<drift<<endl;
+	cout << " MASS="<<MASS<<endl;
+	cout << " CHARGE="<<CHARGE<<endl;
+	cout << " NewtonPo="<<NewtonPo<<endl;
+	cout << " NewtonEpsilon="<<NewtonEpsilon<<endl;
+	cout << " NewtonMaxI="<<NewtonMaxI<<endl;
+	return 0;
+}
+//-----------------------------------------------------------
+Bool_t TRemiMomentumParameter::UpdateFrom(TGo4Parameter *pp)
+{
+	if(pp->InheritsFrom("TRemiMomentumParameter"))
+	{
+		TRemiMomentumParameter * from;
+		from = (TRemiMomentumParameter *) pp;
+		cout << "**** TRemiMomentumParameter " << GetName() << " updated from auto save file" << endl;
+		scalePx=from->scalePx;
+		scalePy=from->scalePy;
+		scalePz=from->scalePz;
+		scaleT = from->scaleT;
+		shiftT = from->shiftT;
+		shiftX = from->shiftX;
+		shiftY = from->shiftY;
+		shiftV_x = from->shiftV_x;
+		shiftV_y = from->shiftV_y;
+		MinRadius = from->MinRadius;
+		MagneticField = from->MagneticField;
+		ACCEL_DIRECTION = from->ACCEL_DIRECTION;
+		u=from->u;
+		accel=from->accel;
+		drift=from->drift;
+		MASS=from->MASS;
+		CHARGE=from->CHARGE;
+		NewtonPo=from->NewtonPo;
+		NewtonEpsilon=from->NewtonEpsilon;
+		NewtonMaxI=from->NewtonMaxI;
+	}
+	else
+		cout << "Wrong parameter object: " << pp->ClassName() << endl;
+	return kTRUE;
+}
 
 ClassImp(TRemiMomentumParameter);
 
