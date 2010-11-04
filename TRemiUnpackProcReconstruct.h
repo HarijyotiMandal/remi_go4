@@ -69,13 +69,14 @@ class TValidTimeSum
 		{ return mIndex1 + mIndex2; }
 			
 		/** \brief ordering operator, necessary for sorting */
-		bool operator< (TValidTimeSum &righthandside)
+/*		bool operator< (TValidTimeSum righthandside)
 		{
 			if (IndexSum() == righthandside.IndexSum())
 				return (MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
 			else
 				return ( IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
-		}
+		}*/
+
 		
 		Double_t mData1; ///< Tdc contents 1
 		Double_t mData2; ///< Tdc contents 2
@@ -83,7 +84,7 @@ class TValidTimeSum
 		Int_t mIndex2; ///< Index of Tdc contents 2
 };
 
-
+bool operator< (TValidTimeSum lefthandside, TValidTimeSum righthandside);
 
 
 #endif

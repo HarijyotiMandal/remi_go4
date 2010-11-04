@@ -79,13 +79,15 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
  */
 Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, std::vector<Int_t> McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit)
 {
+	
+	
 	Double_t time_sum = TdcData1[DelaylineHit] + TdcData2[DelaylineHit] - 2 * McpData[McpHit];
 	Int_t counter = 0;
 	
 	if (!TsumCondition->Test(time_sum))
 	{
-		std::vector<TValidTimeSum*> valid_time_sums = std::vector<TValidTimeSum*> ();
-		TValidTimeSum *sumobject;
+		std::vector<TValidTimeSum> valid_time_sums = std::vector<TValidTimeSum> ();
+		TValidTimeSum sumobject;
 		
 		// permutate over all possible hit combinations and check for valid time sums. 
 		// A delay line hit is considered for a possibly valid time sum if either
@@ -99,7 +101,7 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData[McpHit];
 						if (TsumCondition->Test(time_sum))
 						{
-							sumobject = new TValidTimeSum(TdcData1[i], TdcData2[j], i, j);
+							sumobject = TValidTimeSum(TdcData1[i], TdcData2[j], i, j);
 							valid_time_sums.push_back(sumobject);
 						}
 					}
@@ -110,26 +112,26 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, st
 			sort (valid_time_sums.begin(), valid_time_sums.end()); 
 			
 			// swap Tdc values of this hit with those fulfilling time sum
-			if (valid_time_sums[0]->mIndex1 != DelaylineHit) // only swap if the correct value is not in present hit. 
+			if (valid_time_sums[0].mIndex1 != DelaylineHit) // only swap if the correct value is not in present hit. 
 			{
-				TdcData1[valid_time_sums[0]->mIndex1] = TdcData1[DelaylineHit];
-				TdcData1[DelaylineHit] = valid_time_sums[0]->mData1;
+				TdcData1[valid_time_sums[0].mIndex1] = TdcData1[DelaylineHit];
+				TdcData1[DelaylineHit] = valid_time_sums[0].mData1;
 				counter++;
 			}
-			if (valid_time_sums[0]->mIndex2 != DelaylineHit) // only swap if the correct value is not in present hit. 
+			if (valid_time_sums[0].mIndex2 != DelaylineHit) // only swap if the correct value is not in present hit. 
 			{
-				TdcData2[valid_time_sums[0]->mIndex2] = TdcData2[DelaylineHit];
-				TdcData2[DelaylineHit] = valid_time_sums[0]->mData2;
+				TdcData2[valid_time_sums[0].mIndex2] = TdcData2[DelaylineHit];
+				TdcData2[DelaylineHit] = valid_time_sums[0].mData2;
 				counter++;
 			}
 			
 			// Clear memory
-			std::vector<TValidTimeSum*>::iterator it = valid_time_sums.begin();
+/*			std::vector<TValidTimeSum>::iterator it = valid_time_sums.begin();
 			while (it != valid_time_sums.end())
 			{
 				delete *it;
 				it++;
-			}
+			}*/
 		}
  	}
 	return counter;
@@ -180,3 +182,14 @@ Int_t TRemiUnpackProcReconstruct::RecoMCP(Int_t Delayline1, Int_t Delayline2, In
 	}
 	return 0;
 }
+
+/** \brief ordering operator, necessary for sorting */
+bool operator< (TValidTimeSum lefthandside, TValidTimeSum righthandside)
+{
+	if (lefthandside.IndexSum() == righthandside.IndexSum())
+		return (lefthandside.MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
+		else
+			return ( lefthandside.IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
+}
+
+
