@@ -307,20 +307,20 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//-------------------------//
 
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
-	mPosElec = std::vector<TRemiXY*> (mNumElec);
+	mPosElec = std::vector<TRemiXY> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
 		mMomElec[i] = TRemiPxyz (kTRUE);
-		mPosElec[i] = new TRemiXY (kFALSE);
+		mPosElec[i] = TRemiXY (kFALSE);
 	}
 	mMomIon = std::vector<TRemiPxyz> (mNumIon);
-	mPosIon = std::vector<TRemiXY*> (mNumIon);
+	mPosIon = std::vector<TRemiXY> (mNumIon);
 	mTofIon = std::vector<Double_t> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
 		mMomIon[i] = TRemiPxyz (kTRUE);
-		mPosIon[i] = new TRemiXY (kFALSE);
+		mPosIon[i] = TRemiXY (kFALSE);
 	}
 	
 	mMomSum = new TRemiPxyz (kTRUE);
@@ -375,29 +375,29 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		{
 			if (fInput->fiFlage[i])
 			{
-				mPosElec[i]->Enable();
-				mPosElec[i]->SetXY(fInput->fiXe[i], fInput->fiYe[i]);
+				mPosElec[i].Enable();
+				mPosElec[i].SetXY(fInput->fiXe[i], fInput->fiYe[i]);
 				mTofElec[i] = fInput->fiTe[i];
 			}
 			else
-				mPosElec[i]->Disable();
+				mPosElec[i].Disable();
 		}
 		for (i=0; i<mNumIon; i++)
 		{
 			if (fInput->fiFlagr)
 			{
-				mPosIon[i]->Enable();
-				mPosIon[i]->SetXY(fInput->fiXr[i], fInput->fiYr[i]);
+				mPosIon[i].Enable();
+				mPosIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
 				mTofIon[i] = fInput->fiTr[i];
 			}
 			else
-				mPosIon[i]->Disable();
+				mPosIon[i].Disable();
 		}
 
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
-		fXYr_input->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-		fXYr_scaled->Fill( mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
+		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
+		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
 		
 		//------------------------//
 		// calculation of momenta //
@@ -482,8 +482,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}else fPz_con_es_diff->Fill(mMomIon[0].Z());
 			
 			// other histograms
-			fRad_e2[0]->Fill(mPosElec[0]->R());
-			fRad_e2[1]->Fill(mPosElec[1]->R());
+			fRad_e2[0]->Fill(mPosElec[0].R());
+			fRad_e2[1]->Fill(mPosElec[1].R());
 			
 			// Analyse dissociation
 			if (mUseDissociation)
@@ -500,7 +500,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 				poutevt->fiPxe[i] = mMomElec[i].X();
 				poutevt->fiPye[i] = mMomElec[i].Y();
 				poutevt->fiPze[i] = mMomElec[i].Z();
-				poutevt->fiRe[i] = mPosElec[i]->R();
+				poutevt->fiRe[i] = mPosElec[i].R();
 			}
 			for(i=0; i<mNumIon; i++)
 			{

@@ -118,12 +118,12 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
-	mPos = std::vector<TRemiXY*> (mNumHits);
+	mPos = std::vector<TRemiXY> (mNumHits);
 	mTof = std::vector<Double_t> (mNumHits);
 	mMomentum = std::vector<TRemiPxyz> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		mPos[i] = new TRemiXY (kFALSE);
+		mPos[i] = TRemiXY (kFALSE);
 		mMomentum[i] = TRemiPxyz (kFALSE);
 	}
 
@@ -148,11 +148,11 @@ TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
  * 
  * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
  */
-void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos)
+void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY> Pos)
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		*mPos[i] = *Pos[i];
+		mPos[i] = Pos[i];
 		mTof[i] = Tof[i];
 	}
 }
@@ -183,7 +183,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 	{
 		
 		
-		if((mPos[i]->Enabled()) && (mPos[i]->R() >= fParaMom->MinRadius) )
+		if((mPos[i].Enabled()) && (mPos[i].R() >= fParaMom->MinRadius) )
 		{
 			mMomentum[i].Enable();
 		
@@ -210,22 +210,21 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 
 		// Transverse momentum in au
 				
-			mPos[i]->SetXY (mPos[i]->X() - fParaMom->shiftX, mPos[i]->Y() - fParaMom->shiftY);
+			mPos[i].SetXY (mPos[i].X() - fParaMom->shiftX, mPos[i].Y() - fParaMom->shiftY);
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
-				pr = mPos[i]->R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
-				phi = mPos[i]->Phi(); // phi is in degrees
+				pr = mPos[i].R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
+				phi = mPos[i].Phi(); // phi is in degrees
 			}
 			else // full calculation using magnetic field
 			{	
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
 				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
-				fRad_alpha[i]->Fill(alpha/TMath::TwoPi(), mPos[i]->R());
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
-				pr = mPtrans_const * b_field * mPos[i]->R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
-				phi = fmod(mPos[i]->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				pr = mPtrans_const * b_field * mPos[i].R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
+				phi = fmod(mPos[i].Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 				
 			}
 			mMomentum[i].SetRhoPhiZ(pr, phi, n_pz);
@@ -256,7 +255,7 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 			fPlongPtrans[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
 			fPxy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 		}
-// 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
+		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
 	}
 }
 

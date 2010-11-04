@@ -92,8 +92,8 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4Picture*	fPi_Esum_Pic; ///< Picture for 1D ion momentum vs energy sum
 		
 		// Input objects
-		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
-		std::vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
+		std::vector<TRemiXY>	mPosIon;	///< Positions of the ions
+		std::vector<TRemiXY>	mPosElec;	///< Positions of the electrons
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
