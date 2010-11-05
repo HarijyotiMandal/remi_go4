@@ -439,10 +439,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Fill Energy sum spectra
 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mMomElec);
 
-			// Fill spectrum comparing the first to second electrons' energies
-			if ( (mNumElec>1) && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() )
-				fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
-
 			// Analyse dissociation if necessary
 			if (mUseDissociation)
 			{

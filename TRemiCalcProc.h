@@ -55,8 +55,6 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		
-		TH2I*	fEn1_En2;	///< Histogram comparing the electrons' energy
-
 		// Momentum objects
 		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
 		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
