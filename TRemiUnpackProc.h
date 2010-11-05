@@ -43,7 +43,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		virtual Bool_t CheckEventClass(TClass* ul);
 
 	private:
-		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		TRemiUnpackParameter*	fParaGlobal; ///< Global parameter settings for the Unpack step
 
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons

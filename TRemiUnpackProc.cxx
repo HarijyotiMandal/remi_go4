@@ -95,7 +95,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Creation of parameters //
 	//------------------------//
 
-	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
+	fParaGlobal = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 
 
 	//--------------------------------//
@@ -384,7 +384,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			poutevt->fiTr[j] = mTof_r[j];
 		}
 		
-		poutevt->Delay = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay] ) + randomizer.Rndm() - 0.5 - fParaGlobal->delay_shift ;
  		poutevt->Delay_ref1 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref1] ) + randomizer.Rndm() - 0.5 ;
 		poutevt->Delay_ref2 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref2] ) + randomizer.Rndm() - 0.5 ;
 		  
