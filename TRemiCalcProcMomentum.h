@@ -75,6 +75,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		std::vector<TH2D*>	fZoomSinCorrPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
 	        std::vector<TH1D*>      fTheta;         /// Angular distribution
  		std::vector<TH1D*>      fThetaSin;      /// Angular Dist. devided by sin(Theta)
+ 		std::vector<TH1D*>      fThetaSinOdial;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
 		std::vector<TH1I*>	fPx;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPy;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPr;	///< Histograms to show r momentum

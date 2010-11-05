@@ -139,6 +139,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fZoomSinCorrPtransPlong = std::vector<TH2D*> (mNumHits);
 	fTheta = std::vector<TH1D*> (mNumHits);
 	fThetaSin = std::vector<TH1D*> (mNumHits);
+	fThetaSinOdial = std::vector<TH1D*> (mNumHits);
 
 	// end of insertion
 
@@ -225,6 +226,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		hname = "ThetaSin_" + mShortName + (i+1);
 		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
 		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+
+		hname = "ThetaSinOdial_" + mShortName + (i+1);
+		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
+		fThetaSinOdial[i] = MakeSinusodialH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
 
 		// end of insertion
@@ -400,6 +405,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 			fZoomSinCorrPtransPlong[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho(), (1/(mMomentum[i]->Rho())));
 			fTheta[i]->Fill(mMomentum[i]->Theta());
 			fThetaSin[i]->Fill(mMomentum[i]->Theta(), (1/(sin((mMomentum[i]->Theta())*3.141592654/180))));
+		        fThetaSinOdial[i]->Fill(mMomentum[i]->Theta());
 
 			// end of insertion
 
