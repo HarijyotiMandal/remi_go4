@@ -334,6 +334,7 @@ void TRemiPxyz::Calculate()
 	mTheta = TMath::RadToDeg() * TMath::ATan (mRho/mData[2]); // Theta = atan (Rho/z), now reaches from -90 to 90
 	if (mData[2] < 0) // if z < 0, accounts for Theta values between 90 and 180
 		mTheta += 180;
+
 	// calculate Energy (in eV)
 // 	mEnergy = Length2() * 13.606; 
 }
