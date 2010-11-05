@@ -1,6 +1,8 @@
 #include "TRemiAnlProcMomentum.h"
 
 #include "TMath.h"
+#include <algorithm>
+#include <functional>
 
 /**
  * \brief Principal constructor using configuration file
@@ -238,8 +240,13 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 		}
 		else
 			mMomentum[i].Disable();
-	}
 
+	}
+	
+	// Sort particles by energy
+	// Corresponding operator is defines in TRemiPxyz
+	sort (mMomentum.begin(), mMomentum.end());
+	
 }
 
 /**

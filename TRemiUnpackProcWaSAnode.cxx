@@ -103,35 +103,37 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_pixel;
 	
-	mPos[0]->Disable();
-	
-	// Create pattern
-	pattern[0]=
-			(fRawData->ADC[0]>0 && fRawData->ADC[0]<3840 ? 0x1 : 0) +
-			(fRawData->ADC[1]>0 && fRawData->ADC[1]<3840 ? 0x2 : 0) +
-			(fRawData->ADC[2]>0 && fRawData->ADC[2]<3840 ? 0x4 : 0);
-	if( pattern[0]==7 ) flag_pos[0] = kTRUE;
-	fPattern[0]->Fill(pattern[0]);
-	
-	// Calculate position
-	if ( flag_pos[0] )
+	for(Int_t i=0; i<mNumHits; i++)
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
-		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - ( fParaPos->xo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) + fParaPos->yo*TMath::Sin(TMath::DegToRad()*fParaPos->phi) );
-		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - ( fParaPos->yo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) - fParaPos->xo*TMath::Sin(TMath::DegToRad()*fParaPos->phi)  );
-		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);
-		mPos[0]->Rotate(fParaPos->phi);
-		mPos[0]->Enable();
-		fRad[0]->Fill(mPos[0]->R());
-		if( fcond_rad[0]->Test(mPos[0]->R()) )
-			fXY_ctr[0]->Fill( mPos[0]->X(), mPos[0]->Y() );
+		mPos[i]->Disable();
+		
+		// Create pattern
+		pattern[i]=
+				(fRawData->ADC[0]>0 && fRawData->ADC[0]<3840 ? 0x1 : 0) +
+				(fRawData->ADC[1]>0 && fRawData->ADC[1]<3840 ? 0x2 : 0) +
+				(fRawData->ADC[2]>0 && fRawData->ADC[2]<3840 ? 0x4 : 0);
+		if( pattern[i]==7 ) flag_pos[i] = kTRUE;
+		fPattern[i]->Fill(pattern[i]);
+		
+		// Calculate position
+		if ( flag_pos[i] )
+		{
+			q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
+			qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
+			xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - ( fParaPos->xo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) + fParaPos->yo*TMath::Sin(TMath::DegToRad()*fParaPos->phi) );
+			yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - ( fParaPos->yo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) - fParaPos->xo*TMath::Sin(TMath::DegToRad()*fParaPos->phi)  );
+			mPos[i]->SetX(xr);
+			mPos[i]->SetY(yr);
+			mPos[i]->Rotate(fParaPos->phi);
+			mPos[i]->Enable();
+			fRad[i]->Fill(mPos[i]->R());
+			if( fcond_rad[i]->Test(mPos[i]->R()) )
+				fXY_ctr[i]->Fill( mPos[i]->X(), mPos[i]->Y() );
+		}
 	}
-	
 }
 
 /**

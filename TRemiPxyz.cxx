@@ -68,6 +68,15 @@ TRemiPxyz TRemiPxyz::operator % (const TRemiPxyz &point2) const
 }
 
 /**
+ * \brief Sorting operator
+ */
+bool operator< (TRemiPxyz lefthandside, TRemiPxyz righthandside)
+{
+	return (lefthandside.Energy() > righthandside.Energy() );
+}
+
+
+/**
  * \brief Returns X position 
  */
 Double_t TRemiPxyz::X () const
@@ -146,7 +155,9 @@ void TRemiPxyz::SetRhoPhiZ (Double_t rhovalue, Double_t phivalue, Double_t zvalu
 
 /**
  * \brief Sets the vector values from spherical coordinate input
- * \param 
+ * \param phivalue Azimuthal angle of the vector
+ * \param thetavalue Polar angle of the vector
+ * \param rvalue Radius (Length) of the vector
  */
 void TRemiPxyz::SetPhiThetaR (Double_t phivalue, Double_t thetavalue, Double_t rvalue)
 {

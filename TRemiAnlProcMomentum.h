@@ -58,6 +58,7 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
 		std::vector<Double_t>	mTof;	///< Time of flights of current particle
 		std::vector<TRemiPxyz>	mMomentum;	///< Momentum std::vectors of current particle
+		TRemiPxyz	cache; ///< momentum cache
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		

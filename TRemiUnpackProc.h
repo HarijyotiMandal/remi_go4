@@ -64,6 +64,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		Int_t	mAdcChanTac;	///< No. of the ADC channel which contains the TAC output
 		Double_t mTacRange;	///< Range of the TAC values
+		Bool_t mUseCoinc;		///< Ion coincidences
 		
 		Bool_t mUseConparOnline; ///< Specifies if conpar_online is read
 		
@@ -93,6 +94,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	// other objects
 		TGo4WinCond		*fcon_tofr; /// Ion Tof object
+		TGo4WinCond		*fcon_tdiffr; /// Ion Tof difference
 		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
 		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
@@ -101,6 +103,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTe1Tr1_Te1;
 		TH2I          *fTe1Tr1_Te;
 		TH2I          *fTr1_Tr2;			///< Ion hit_1/hit_2 coinc
+		TH2I					*fTr1_Tr2_ctd;	///< Ion hit_1/hit_2 coinc w/ TOF diff cond
 		TH1I					*fTr2Tr1;				///< Ion hit_2 - hit_1
 		TH1I					*fTr3Tr1;				///< Ion hit_3 - hit_1
 		TH1I					*fTr3Tr2;				///< Ion hit_3 - hit_2

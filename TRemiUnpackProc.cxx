@@ -104,6 +104,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	Int_t r_hist_xy_bins = UnpackConf->read ("unp_ions_hist_xy_bins", 100);
 	
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
+	mUseCoinc = UnpackConf->read ("unp_ions_coincidence", false);
 	
 	Double_t r_hist_tac_min, r_hist_tac_max; Int_t r_hist_tac_bins;
 	if (mUseTac) 
@@ -244,11 +245,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fYr_Tr_triple = MakeH2<TH2I> ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "Y ion [mm]");
 	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
 	// --------
-	if(mNumIon>1){
-		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins/4, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/4, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
-		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
-		fTr3Tr1 = MakeH1<TH1I> ("Tr3Tr1", "Tof ion 3 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
-		fTr3Tr2 = MakeH1<TH1I> ("Tr3Tr2", "Tof ion 3 -  Tof ion 2", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin");
+	if(mNumIon>1 && mUseCoinc){
+		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr3Tr1 = MakeH1<TH1I> ("Tr3Tr1", "Tof ion 3 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr3Tr2 = MakeH1<TH1I> ("Tr3Tr2", "Tof ion 3 -  Tof ion 2", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
 	}
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
@@ -271,8 +273,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + e_shortname + "/" + (j+1);
 		fcon_rade[j]= MakeWinCon(cname, ctitle, 10, 20, hname, folder);
 	}
-	if(mNumIon>1)
+	if(mNumIon>1 && mUseCoinc)
+	{
 		fcon_tofr = MakeWinCon("c_Tof_coinc", "recoil ion Time of Flight", 0, 50000, "Tr_triple", "Unpack/r");
+		fcon_tdiffr = MakeWinCon("c_Tof_diff", "recoil ion TOF difference", 0, 10000, "Tr2Tr1", "Unpack/r");
+	}
 	
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
@@ -402,9 +407,11 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	}
 	
 	// Two ion coincidences
-	if(mNumIon>1)
+	if(mNumIon>1 && mUseCoinc)
 	{
 		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+		if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
+			fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
 		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1]))
 			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
 		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[2]))

@@ -61,4 +61,6 @@ class TRemiPxyz : public TRemiPoint<Double_t, 3>
 	ClassDef(TRemiPxyz, 1);
 };
 
+bool operator< (TRemiPxyz lefthandside, TRemiPxyz righthandside);
+
 #endif

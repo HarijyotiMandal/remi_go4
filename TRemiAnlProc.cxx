@@ -440,12 +440,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0].X());	
 			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0].Y());	
 			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0].Z());	
-			// randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
-			// fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
-			// fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
-			// fPzr_Pzesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pxesum
 		
-			
 			// Fill energy sum related histograms 
 			energy_sum = mMomElec[0].Energy() + mMomElec[1].Energy();
 			if(fcon_psum->Test(mMomSum->Z()))
