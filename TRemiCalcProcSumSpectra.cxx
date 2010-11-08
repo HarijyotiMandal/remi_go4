@@ -89,6 +89,7 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
 	// Momentum sum histograms
 	folder = basefolder + "/mom/sum";
 
+
 	hname = "Pz" + ion_short + "_Pzsum";
 	htitle = "Longitudinal momentum " + ion_long + " vs. momentum sum";
 	hytitle = "Pz_" + ion_short + " [a.u.]";
@@ -167,6 +168,7 @@ TRemiCalcProcSumSpectra::~TRemiCalcProcSumSpectra()
  */
 void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz* MomSumElec, TRemiPxyz* MomSum, TRemiPxyz* MomIon)
 {
+
 	fPx_Pxsum->Fill(MomSum->X(), MomIon->X());
 	fPy_Pysum->Fill(MomSum->Y(), MomIon->Y());
 	fPx_sum->Fill(MomSum->X());

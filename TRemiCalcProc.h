@@ -49,6 +49,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
 
+		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
@@ -81,6 +82,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiUnpackEvent  *fInput; ///< Input event
 		TRemiCalcEvent		*poutevt; ///< Output event
 
+		TGo4WinCond		*fcon_plongsum; ///< Condition on Z momentum sum
 		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 

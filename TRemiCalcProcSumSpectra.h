@@ -35,6 +35,7 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		void FillEnergySumSpectra(Double_t EnergySum, TRemiPxyz *MomSum, vector <TRemiPxyz*> MomElec);
 		
 	protected:
+
 		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
 		TH1I*	fPz_sum;	///< Histogram for longitudinal momentum sum
 		TH2I*	fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum

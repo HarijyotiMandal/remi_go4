@@ -251,12 +251,27 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
+	//sum histograms
+
+	folder = basefolder + "/mom/sum";
+
+	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
+	htitle = "longitudinal momentum sum of 1st " + ion_long + " plus " +"1st " + electron_long;
+	hytitle = "counts";
+	fPlongSum_i_e = MakeH1<TH1I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Sum(Pz) [a.u.]", hytitle);
+
+
+
+
 
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
 
-	fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
+	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
+	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, "Calc");
+
+	fcon_psum = MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
 
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -430,6 +445,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 			// Fill Momentum sum spectra
 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mMomIon[0]);
+			fPlongSum_i_e->Fill(mMomIon[0]->Z() + mMomElec[0]->Z());
+
+
 
 			// Calculate energy sum. Change this if necessary
 			energy_sum = 0;
@@ -463,6 +481,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				poutevt->fiPyr[i] = mMomIon[i]->Y();
 				poutevt->fiPzr[i] = mMomIon[i]->Z();
 			}
+
+			if (fcon_plongsum->Test(mMomElec[0]->Z() + mMomIon[0]->Z()))
+				valid = kTRUE;       // events are not stored until kTRUE is set
+
+
 			if (fcon_psum->Test(mMomSum->Z()))
 				valid = kTRUE;       // events are not stored until kTRUE is set
 

@@ -64,8 +64,11 @@ Bool_t conpar_online()
 
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
+	SetWindowCondition("c_plongsum",-0.182584,0.140449);
 	SetWindowCondition("c_psum",-50,50);
 	SetWindowCondition("c_ene1",-0.246711,131.25);
+	SetWindowCondition("c_ene2",0,35);
+	SetWindowCondition("c_ene3",0,35);
 
 	// Set Parameter
 
