@@ -260,8 +260,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hytitle = "counts";
 	fPlongSum_i_e = MakeH1<TH1I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Sum(Pz) [a.u.]", hytitle);
 
+	//coincidence histograms
 
+	folder = basefolder + "/mom/coin";
 
+	hname = "Plong_" + ion_short + "_Plong_" + electron_short;
+	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
 
 
 	//------------------------//
@@ -446,6 +451,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Fill Momentum sum spectra
 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mMomIon[0]);
 			fPlongSum_i_e->Fill(mMomIon[0]->Z() + mMomElec[0]->Z());
+
+
+			fPlongi_Plonge->Fill(mMomElec[0]->Z(),  mMomIon[0]->Z());
 
 
 
