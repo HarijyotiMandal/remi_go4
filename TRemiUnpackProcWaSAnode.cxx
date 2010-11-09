@@ -99,6 +99,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Bool_t flag_pos[mNumHits];
 	TRandom3 random(0);
 	
+	mPos[0]->SetXY(0.,0.);
 	mPos[0]->Disable();
 	
 	// Create pattern

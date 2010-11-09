@@ -86,11 +86,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
-		fcon_Tof[i] = MakeWinCon(cname, ctitle, 0, 200, hname, folder);
+		fcon_Tof[i] = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 	}
 	
 	//-----------------------//
-	// Create member std::vectors //
+	// Create member vectors //
 	//-----------------------//
 	mTof = std::vector<Double_t>(mNumHits);
 	mFlagTof = std::vector<Bool_t>(mNumHits);

@@ -114,8 +114,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		cname = "Poly_"; cname = cname + mShortName + (i+1);
 		ctitle = "Polygon condition for "; ctitle = ctitle + mLongName + " " + (i+1);
-		Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
-		Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
+		Double_t xvalues[5] = {-hist_xy_min, -hist_xy_min, hist_xy_max, hist_xy_max, -hist_xy_min};
+		Double_t yvalues[5] = {-hist_xy_min, hist_xy_max, hist_xy_max, -hist_xy_min, -hist_xy_min};
 		hname = "XY_ct_"; hname = hname + mShortName + (i+1);
 		fcon_pos[i] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	}
@@ -175,17 +175,16 @@ std::vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
 
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event
+ * 
+ * This does not check if the position object itself has been "enabled". If it is disabled, its value should usually be 0,0
  */
 std::vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
 { 
 	std::vector<Bool_t> flags (mNumHits);
-	// first check polygon conditions
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		if (mPos[i]->Enabled())
-			flags[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
-		else
-			flags[i] = kFALSE;
+		// test polygon condition
+		flags[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
 	}
 	// then return std::vector of booleans
 	return flags; 

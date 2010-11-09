@@ -422,6 +422,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	for(Int_t i=0; i<mNumHits; i++)
 	{
 		// reset all temporary and member variables
+		mPos[i]->SetXY(0.,0.);
 		mPos[i]->Disable();
 		mXY_uv->Disable();
 		mXY_uw->Disable();

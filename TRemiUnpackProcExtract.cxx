@@ -78,7 +78,7 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	// Create conditions //
 	//-------------------//
 
-	fcon_tpulser = MakeWinCon(condname_tstart, "Time window for the pulser", 0, 2200000, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fcon_tpulser = MakeWinCon(condname_tstart, "Time window for the pulser", hist_raw_tdc_min, hist_raw_tdc_max, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 }
 
 /**
