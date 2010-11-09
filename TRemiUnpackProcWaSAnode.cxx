@@ -97,7 +97,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	mPos[0]->SetXY(0.,0.);
+	mPos[0]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
 	mPos[0]->Disable();
 	
 	// Create pattern
