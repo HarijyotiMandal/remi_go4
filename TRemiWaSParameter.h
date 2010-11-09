@@ -27,8 +27,6 @@ class TRemiWaSParameter : public TGo4Parameter
 		TRemiWaSParameter(const char* name); 
 		virtual ~TRemiWaSParameter();
 		void Init();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t ADCscale[3]; ///< Scaling factors for the electrodes Wedge, Strip and Meander
 		Float_t scalex; ///< Scales X coordinate
@@ -36,8 +34,8 @@ class TRemiWaSParameter : public TGo4Parameter
 		Float_t phi; ///< Angle to rotate image
 		Float_t xo; ///< X origin
 		Float_t yo; ///< Y origin
-		Float_t SIZE_MM; ///< [mm] real detector size
-		Float_t SIZE_PIXEL; ///< pixel size
+		Float_t size_mm; ///< [mm] real detector size
+		Float_t size_raw; ///< pixel size
 		Bool_t useCR; ///< Wether to use cross-talk reconstruction
 		Float_t mw; ///< cross-talk strength factor meander-wedge 
 		Float_t ms; ///< cross-talk strength factor meander-strip

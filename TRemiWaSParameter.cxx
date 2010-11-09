@@ -40,8 +40,8 @@ void TRemiWaSParameter::Init()
 	xo=53;
 	yo=50;
 	phi=-145;
-	SIZE_MM=40;
-	SIZE_PIXEL=1000;
+	size_mm=40;
+	size_raw=1000;
 	useCR=0; 
 	mw=0;
 	ms=0;
@@ -53,55 +53,6 @@ TRemiWaSParameter::~TRemiWaSParameter()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t TRemiWaSParameter::PrintParameter(Text_t * n, Int_t)
-{
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scalex="<<scalex<<endl;
-  cout << " scaley="<<scaley<< endl;
-  cout << " phi="<<phi<<endl;
-  cout << " xo="<<xo<<endl;
-  cout << " yo="<<yo<<endl;
-  cout << " SIZE_MM="<<SIZE_MM<<endl;
-  cout << " SIZE_PIXEL="<<SIZE_PIXEL<<endl;
-  cout << " useCR="<<useCR<<endl;
-  cout << " mw="<<mw<<endl;
-  cout << " ms="<<ms<<endl;
-  cout << " ws="<<ws<<endl;
-  for(Int_t i=0;i<3;i++)
-  {
-  	cout << " ADCscale["<<i<<"]="<<ADCscale[i]<<endl;
-  }
-  return 0;
-}
-//-----------------------------------------------------------
-Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
-{
-  if(pp->InheritsFrom("TRemiWaSParameter"))
-  {
-      TRemiWaSParameter * from;
-      from = (TRemiWaSParameter *) pp;
-      cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
-      scalex=from->scalex;
-      scaley=from->scaley;
-      phi=from->phi;
-      xo=from->xo;
-      yo=from->yo;
-	  SIZE_MM=from->SIZE_MM;
-	  SIZE_PIXEL=from->SIZE_PIXEL;
-	  useCR=from->useCR;
-	  mw=from->mw;
-	  ms=from->ms;
-	  ws=from->ws;
-      for(Int_t i=0;i<3;i++)
-      {
-	  ADCscale[i]=from->ADCscale[i];
-      }
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
-}
 
 ClassImp(TRemiWaSParameter);
 
