@@ -22,29 +22,9 @@ Bool_t conpar_online()
 	SetPolyCondition("Poly_e1",5,x,y);
 
 	SetWindowCondition("c_Rad_e1",-3.8109,23.8583);
-	SetWindowCondition("c_Tof_e2",-8.22369,345.395);
-
-	x[0] = -50;	y[0] = -50;
-	x[1] = -50;	y[1] = 50;
-	x[2] = 50;	y[2] = 50;
-	x[3] = 50;	y[3] = -50;
-	x[4] = -50;	y[4] = -50;
-	SetPolyCondition("Poly_e2",5,x,y);
-
-	SetWindowCondition("c_Rad_e2",-1.48026,19.9836);
-	SetWindowCondition("c_Tof_e3",-0.67205,447.917);
-
-	x[0] = -50;	y[0] = -50;
-	x[1] = -50;	y[1] = 50;
-	x[2] = 50;	y[2] = 50;
-	x[3] = 50;	y[3] = -50;
-	x[4] = -50;	y[4] = -50;
-	SetPolyCondition("Poly_e3",5,x,y);
-
-	SetWindowCondition("c_Rad_e3",-0.551261,29.4235);
 	SetWindowCondition("c_Tsum_xe",3030.65,3188.7);
 	SetWindowCondition("c_Tsum_ye",3079.17,3241.45);
-	SetWindowCondition("c_Tof_i1",12198.1,12393.3);
+	SetWindowCondition("c_Tof_i1",12145.5,12413.1);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -53,22 +33,11 @@ Bool_t conpar_online()
 	x[4] = -50;	y[4] = -50;
 	SetPolyCondition("Poly_i1",5,x,y);
 
-	SetWindowCondition("c_Tof_i2",12243.1,12387);
-
-	x[0] = -50;	y[0] = -50;
-	x[1] = -50;	y[1] = 50;
-	x[2] = 50;	y[2] = 50;
-	x[3] = 50;	y[3] = -50;
-	x[4] = -50;	y[4] = -50;
-	SetPolyCondition("Poly_i2",5,x,y);
-
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
 	SetWindowCondition("c_plongsum",-2.14185,2.05056);
 	SetWindowCondition("c_psum",-50,50);
 	SetWindowCondition("c_ene1",-0.246711,131.25);
-	SetWindowCondition("c_ene2",0,35);
-	SetWindowCondition("c_ene3",0,35);
 
 	// Set Parameter
 

@@ -33,7 +33,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	ConfigFile *CalcConf = new ConfigFile("Calc.conf");
 
 	mNumIon = CalcConf->read ("num_ions", 1);
-	mNumElec = CalcConf->read ("num_electrons", 2);
+	mNumElec = CalcConf->read ("num_electrons", 1);
 
 	TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
 
@@ -496,6 +496,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 			if (fcon_psum->Test(mMomSum->Z()))
 				valid = kTRUE;       // events are not stored until kTRUE is set
+			
+			poutevt->Delay = static_cast<Double_t>( fInput->Delay );
+			poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
+			poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
 
 			poutevt->SetValid(valid);
 		} // coincidences

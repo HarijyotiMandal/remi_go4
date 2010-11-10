@@ -32,29 +32,40 @@ class TRemiFinishEvent; // This declaration is unavoidable because of a loop inc
  */
 class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 {
-public:
-    TRemiFinishProc() ;
-    TRemiFinishProc(const char* name);
-    virtual ~TRemiFinishProc() ;
+        public:
+                TRemiFinishProc() ;
+		TRemiFinishProc(const char* name);
+		virtual ~TRemiFinishProc() ;
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* fl);
 
-private:
-    TRemiCalcEvent		*fInput; ///< Input event
-    TRemiFinishEvent	*poutevt; ///< Output event
-
-    Int_t mNumElec;	///< No. of electrons
-    Int_t mNumIon;	///< No. of ions
-
-    TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
-
-    std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
-    std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
-    TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
+        private:
+		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
+		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
+		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
 
 
-    ClassDef(TRemiFinishProc,1);
+
+		TRemiCalcEvent		*fInput; ///< Input event
+		TRemiFinishEvent	*poutevt; ///< Output event
+
+		Int_t mNumElec;	///< No. of electrons
+		Int_t mNumIon;	///< No. of ions
+
+		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
+
+		std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
+		std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
+		TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
+
+		Int_t calc_hist_raw_adc_min;	
+		Int_t calc_hist_raw_adc_max; 	
+		Int_t calc_hist_raw_adc_bins; 	
+
+		ClassDef(TRemiFinishProc,1);
 };
 #endif //TRemiFDCSPROCESSOR_H
 

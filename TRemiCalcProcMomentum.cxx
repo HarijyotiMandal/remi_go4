@@ -238,7 +238,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
 		hxtitle = "Tof_" + mShortName + (i+1) + " / T_c = alpha / (2 Pi)";
 		hytitle = "Rad_" + mShortName + (i+1) + " [mm]";
-		fRad_alpha[i] = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, 250, 0, 50, folder, hxtitle, hytitle);
+		fRad_alpha[i] = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, 820, 0, 41, folder, hxtitle, hytitle);
 
 		hname = "NewtonI_" + mShortName + (i+1);
 		htitle = "Newton iterations to get " + mLongName + " " + (i+1) + " longitudinal momentum";

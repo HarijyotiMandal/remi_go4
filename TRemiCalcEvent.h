@@ -33,6 +33,9 @@ class TRemiCalcEvent : public TRemiEventElement
 		Float_t fiPxr[10];
 		Float_t fiPyr[10];
 		Float_t fiPzr[10];
+		Double_t Delay;
+		Double_t Delay_ref1;
+		Double_t Delay_ref2;
 	
 	private:
 		// this object is streamed. Therefore pointers must be excluded!
