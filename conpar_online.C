@@ -35,7 +35,7 @@ Bool_t conpar_online()
 
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
-	SetWindowCondition("c_plongsum",-2.14185,2.05056);
+	SetWindowCondition("c_plongsum",-0.101156,0.144509);
 	SetWindowCondition("c_psum",-50,50);
 	SetWindowCondition("c_ene1",-0.246711,131.25);
 
@@ -54,7 +54,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.400000;
-		Par1->delay_shift = -604.000000;
+		Par1->delay_shift = -227.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)

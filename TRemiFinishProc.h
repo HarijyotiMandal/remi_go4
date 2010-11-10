@@ -47,6 +47,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
 
+		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 
 
 		TRemiCalcEvent		*fInput; ///< Input event

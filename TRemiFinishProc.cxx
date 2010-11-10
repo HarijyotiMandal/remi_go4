@@ -224,6 +224,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		    fPri_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
 		  }
 
+		// Energy spectra
+		folder = basefolder + "/energy";
+
+		fEne = std::vector<TH1I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		  {
+		    hname = "En_" + electron_short + (i+1) + basename;
+		    htitle = "Energy " + electron_long + " " + (i+1);
+		    fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+		  }
+
 
 
 		cout << "**** TRemiFinishProc: Created Histograms" << endl;
@@ -320,6 +331,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    for (i=0; i<mNumIon; i++)
 		      fPri_delay[i]->Fill(fInput->Delay, mMomIon[i]->Rho());
 
+		    // Energy spectra
+		    for (i=0; i<mNumElec; i++)
+		      fEne[i]->Fill(mMomElec[i]->Energy());
 
 
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
