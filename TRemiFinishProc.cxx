@@ -65,13 +65,13 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     // Create momentum objects //
     //-------------------------//
 
-    Pr = std::vector<TRemiPxyz*> (mNumIon);
+    mMomIon = std::vector<TRemiPxyz*> (mNumIon);
     for (i=0; i<mNumIon; i++)
-        Pr[i] = new TRemiPxyz (kTRUE);
-    Pe = std::vector<TRemiPxyz*> (mNumElec);
+        mMomIon[i] = new TRemiPxyz (kTRUE);
+    mMomElec = std::vector<TRemiPxyz*> (mNumElec);
     for (i=0; i<mNumElec; i++)
-        Pe[i] = new TRemiPxyz (kTRUE);
-    Po = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
+        mMomElec[i] = new TRemiPxyz (kTRUE);
+    mMomProj = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
 
 }
 //***********************************************************
@@ -116,15 +116,15 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
         // electrons
         for (i=0; i<mNumElec; i++)
         {
-            Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-            Pe[i]->SetEnabled (fInput->fiFlage);
+            mMomElec[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+            mMomElec[i]->SetEnabled (fInput->fiFlage);
         }
 
         // ions
         for (i=0; i<mNumIon; i++)
         {
-            Pr[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
-            Pr[i]->SetEnabled(fInput->fiFlagr[0]);
+            mMomIon[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
+            mMomIon[i]->SetEnabled(fInput->fiFlagr[0]);
         }
 
         // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
