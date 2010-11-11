@@ -194,7 +194,6 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 			mMomentum[i]->Enable();
 
 		// Longitudinal momentum in au
-#include "../../../bin/root_v522/include/TMath.h"
 
 			mTof[i] = (mTof[i] - fParaMom->shiftT);
 			n_tof_input = mTof[i] * fParaMom->scaleT;
