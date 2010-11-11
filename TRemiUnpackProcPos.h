@@ -30,7 +30,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 	
 		~TRemiUnpackProcPos();
 		
-		virtual void CalculatePosition() = 0; ///< Has to be overwritten by extended classes
+		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
 		
 		void FillPosHistograms() const;
 		

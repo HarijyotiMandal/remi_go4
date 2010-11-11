@@ -74,10 +74,6 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
 	}
 	
-	//----------------------//
-	// Initialise constants //
-	//----------------------//
-	mDET_PX2MM = fParaPos->SIZE_MM / fParaPos->SIZE_PIXEL;
 }
 
 /**
@@ -99,6 +95,9 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Bool_t flag_pos[mNumHits];
 	TRandom3 random(0);
 	
+	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
+	
+	mPos[0]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
 	mPos[0]->Disable();
 	
 	// Create pattern
@@ -117,12 +116,12 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr=mDET_PX2MM*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
-		yr=mDET_PX2MM*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
+		xr=det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
+		yr=det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
 		mPos[0]->SetX(xr);
 		mPos[0]->SetY(yr);
 		mPos[0]->Rotate(fParaPos->phi);
-		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->SIZE_MM-5)/2,2)<0 ) {
+		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) {
 			mPos[0]->Enable();
 			fXr[0]->Fill(xr);
 			fYr[0]->Fill(yr);

@@ -361,11 +361,23 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-	Bool_t valid;
+	Bool_t valid=kTRUE;
 
+	
 	// Here set condition for event to be transferred to next step
-	// Current setting is: First electron must be "good" (see above) and first Ion must fulfill a certain time-of-flight window (this selects a certain specie)
-	if (mFlagGood_e[0] && mCondTof_r[0])
+	// Current setting is: Time of flight and position conditions for all electron and ion hits have to fulfilled. 
+	for (i=0; i<mNumElec; i++)
+	{
+		valid *= mCondTof_e[i];
+		valid *= mCondPos_e[i];
+	}
+	for (j=0; j<mNumIon; j++)
+	{
+		valid *= mCondTof_r[j];
+		valid *= mCondPos_r[j];
+	}
+	
+	if (valid)
 	{
 
 		for(i=0; i<mNumElec; i++)
@@ -383,12 +395,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			poutevt->fiTr[j] = mTof_r[j];
 		}
 
-		valid = kTRUE;
 	}
-	else
-	{
-		valid = kFALSE;
-	}
+	
 	poutevt->SetValid(valid);
 	fOutputValid->Fill(valid);
 

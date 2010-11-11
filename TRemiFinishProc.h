@@ -49,9 +49,9 @@ private:
 
     TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
 
-    std::vector <TRemiPxyz*> Pr; ///< Ion momentum vectors
-    std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
-    TRemiPxyz *Po; ///< Initial momentum std::vector of the projectile;
+    std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
+    std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
+    TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
 
 
     ClassDef(TRemiFinishProc,1);

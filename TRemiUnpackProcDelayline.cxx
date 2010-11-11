@@ -223,6 +223,7 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 	for(Int_t i=0; i<mNumHits; i++)
 	{
 		// reset all temporary and member variables
+		mPos[i]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
 		mPos[i]->Disable();
 		miss_x[i] = 0;
 		miss_y[i] = 0;
