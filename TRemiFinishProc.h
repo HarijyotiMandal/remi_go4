@@ -28,33 +28,33 @@
 class TRemiFinishEvent; // This declaration is unavoidable because of a loop inclusion between TRemiFinishProc and TRemiFinishEvent
 
 /**
- * \brief Main class running the Fin step
+ * \brief Main class running the Finish step
  */
 class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 {
-public:
-    TRemiFinishProc() ;
-    TRemiFinishProc(const char* name);
-    virtual ~TRemiFinishProc() ;
-		virtual Bool_t BuildEvent(TGo4EventElement* dest);
-		/** This method checks if event class is suited for the source */
-		virtual Bool_t CheckEventClass(TClass* fl);
-
-private:
-    TRemiCalcEvent		*fInput; ///< Input event
-    TRemiFinishEvent	*poutevt; ///< Output event
-
-    Int_t mNumElec;	///< No. of electrons
-    Int_t mNumIon;	///< No. of ions
-
-    TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
-
-    std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
-    std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
-    TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
-
-
-    ClassDef(TRemiFinishProc,1);
+	public:
+		TRemiFinishProc() ;
+		TRemiFinishProc(const char* name);
+		virtual ~TRemiFinishProc() ;
+			virtual Bool_t BuildEvent(TGo4EventElement* dest);
+			/** This method checks if event class is suited for the source */
+			virtual Bool_t CheckEventClass(TClass* fl);
+	
+	private:
+		TRemiCalcEvent		*fInput; ///< Input event
+		TRemiFinishEvent	*poutevt; ///< Output event
+	
+		Int_t mNumElec;	///< No. of electrons
+		Int_t mNumIon;	///< No. of ions
+	
+		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Finish step
+	
+		std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
+		std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
+		TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
+	
+	
+		ClassDef(TRemiFinishProc,1);
 };
 #endif //TRemiFDCSPROCESSOR_H
 

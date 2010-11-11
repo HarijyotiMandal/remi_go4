@@ -17,6 +17,7 @@
 #include "TRemiUnpackProcTac.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
+#include "TRemiBasicParameter.h"
 #include "TRemiExtracted.h"
 #include "TRemiIncludeFunctions.h"
 
@@ -62,12 +63,9 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	// electron related objects
 		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXye_check_c;	///< Histograms to check electron distribution center
-		std::vector <TH1I*>	fPhixy_e;	///< Histograms for azimuthal angle of electron
 		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
+		std::vector <TH1I*>	fTofe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
 		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		
-		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
 		
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
@@ -93,7 +91,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 		TRemiUnpackEvent* poutevt; ///< Output event
-	
 	
 	ClassDef(TRemiUnpackProc,1);
 };

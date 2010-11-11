@@ -19,7 +19,7 @@
 * \brief Principal constructor, used by TRemiCalcFact
 */
 TRemiCalcProc::TRemiCalcProc(const char* name)
-		:TGo4EventProcessor(name)
+		:TGo4EventProcessor(name), TRemiIncludeFunctions("Calc.conf")
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;
@@ -197,8 +197,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mMomSumElec = new TRemiPxyz (kTRUE);
 	mMomProj = new TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
-	fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
-	fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
+	if (mNumElec > 0)
+		fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
+	if (mNumIon > 0)
+		fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
 
 	fSumSpectra = new TRemiCalcProcSumSpectra(CalcConf, "ions", "electrons");
 
@@ -279,19 +281,25 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		fMomElec->SetInput(mTofElec, mPosElec);
-		fMomElec->CalculateMomentum();
-		fMomElec->FillMomentumHistograms();
-		mMomElec = fMomElec->GetMomentum();
-		mPosElec = fMomElec->GetPosition();
-		mTofElec = fMomElec->GetTime();
+		if (mNumElec>0)
+		{
+			fMomElec->SetInput(mTofElec, mPosElec);
+			fMomElec->CalculateMomentum();
+			fMomElec->FillMomentumHistograms();
+			mMomElec = fMomElec->GetMomentum();
+			mPosElec = fMomElec->GetPosition();
+			mTofElec = fMomElec->GetTime();
+		}
 
-		fMomIon->SetInput(mTofIon, mPosIon);
-		fMomIon->CalculateMomentum();
-		fMomIon->FillMomentumHistograms();
-		mMomIon = fMomIon->GetMomentum();
-		mPosIon = fMomIon->GetPosition();
-		mTofIon = fMomIon->GetTime();
+		if (mNumIon>0)
+		{
+			fMomIon->SetInput(mTofIon, mPosIon);
+			fMomIon->CalculateMomentum();
+			fMomIon->FillMomentumHistograms();
+			mMomIon = fMomIon->GetMomentum();
+			mPosIon = fMomIon->GetPosition();
+			mTofIon = fMomIon->GetTime();
+		}
 
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
@@ -326,7 +334,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Fill Energy sum spectra
 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mMomElec);
 
-			// Fill spectrum comparing the first to electrons' energies
+			// Fill spectrum comparing the first to the second electrons' energies
 			if ( (mNumElec>1) && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() )
 				fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
 
@@ -361,10 +369,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				poutevt->fiPyr[i] = mMomIon[i]->Y();
 				poutevt->fiPzr[i] = mMomIon[i]->Z();
 			}
-			if (fcon_esum->Test(energy_sum) && fcon_psum->Test(mMomSum->Z()))
-				valid = kTRUE;       // events are not stored until kTRUE is set
 
-			poutevt->SetValid(valid);
+
+			if (fcon_psum->Test(mMomSum->Z()))
+				valid = kTRUE;       // events are not stored until kTRUE is set
+			
 		} // coincidences
 	} //  if (inputevt->IsValid())
 	return valid;

@@ -43,8 +43,6 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		Int_t mAdcChanSt; ///< ADC-Channel for strip electrode
 		Int_t mAdcChanMe; ///< ADC-Channel for meander electrode
 		
-		Double_t mDET_PX2MM; ///< Conversion factor pixel to mm
-
 		TRemiWaSParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		std::vector<TH1I*>	fXr;	///< X coordinate spectrum
