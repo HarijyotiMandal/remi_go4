@@ -99,6 +99,7 @@ class TRemiIncludeFunctions
 		
 	private:
 		TString MakeName(TString name, TString folder = "") const;
+		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup);
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void AddCondition (TGo4Condition* cond, TString folder);
 		

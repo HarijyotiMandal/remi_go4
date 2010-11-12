@@ -178,11 +178,9 @@ template <class HistoType>
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
 		return histo;
-	Float_t borders[nbinsx+1];
-	Float_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
-	Float_t cxup = TMath::Cos(TMath::DegToRad() * xup);
-	for (Int_t i=0; i<nbinsx+1; i++)
-		borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
+	Double_t borders[nbinsx+1];
+	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
+		return 0;
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, borders);
 	else 
@@ -310,10 +308,8 @@ template <class HistoType>
 	if (histo) 
 		return histo;
 	Double_t borders[nbinsx+1];
-	Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
-	Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
-	for (Int_t i=0; i<nbinsx+1; i++)
-		borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
+	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
+		return 0;
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup);
 	else 
@@ -354,12 +350,9 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString t
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
 		return histo;
-	Int_t nbinsxs = nbinsx * (2*nsmooth+1);
-	Double_t borders[nbinsxs+1];
-	Double_t cxlow = TMath::Cos(TMath::DegToRad() * xlow);
-	Double_t cxup = TMath::Cos(TMath::DegToRad() * xup);
-	for (Int_t i=0; i<nbinsxs+1; i++)
-		borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsxs );
+	Double_t borders[nbinsx+1];
+	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
+		return 0;
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup, nsmooth, kFALSE, kTRUE);
 	else 

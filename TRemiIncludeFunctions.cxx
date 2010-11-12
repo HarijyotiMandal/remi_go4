@@ -647,4 +647,23 @@ TString TRemiIncludeFunctions::MakeName(TString name, TString folder) const
 	return (fullname+name);
 }
 
+/**
+ * \brief Creates the list of borders for sinudoidally binned histograms
+ * \param borders Array in which the resulting border values are written to. Has to be an array of size \p nbinsx + 1 
+ * \param nbinsx Number of bins to generate
+ * \param xlow Lower boundary of first bin in degrees (included) Minimum: 0
+ * \param xup Upper boundary of last bin in degrees (excluded) Maximum: 180
+ * \return true if list could be generated
+ */
+Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbinsx, Double_t xlow, Double_t xup)
+{
+	if (xup <= xlow)
+		return kFALSE; // stop if the upper border is not smaller than the lower one
+	Float_t cxlow = xlow>0 ? TMath::Cos(TMath::DegToRad() * xlow) : 1;
+	Float_t cxup = xup<180 ? TMath::Cos(TMath::DegToRad() * xup) : 0;
+	for (Int_t i=0; i<nbinsx+1; i++)
+		borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
+	return kTRUE;
+}
+
 ClassImp(TRemiIncludeFunctions);
