@@ -98,7 +98,7 @@ class TRemiIncludeFunctions
 		
 		
 	private:
-		TString MakeName(TString name, TString folder = "");
+		TString MakeName(TString name, TString folder = "") const;
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void AddCondition (TGo4Condition* cond, TString folder);
 		

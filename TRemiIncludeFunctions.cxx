@@ -43,7 +43,7 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
  */
 TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString title, TString folder) const
 {
-	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
+	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter( name ));
 	if (!parameter)
 	{
 		parameter = new TRemiBasicParameter(name, title);
@@ -65,7 +65,7 @@ TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString
  */
 Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, TString folder)
 {
-	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter(name));
+	TRemiBasicParameter* parameter = dynamic_cast<TRemiBasicParameter*> (TGo4Analysis::Instance()->GetParameter( MakeName(name, folder) ));
 	if (!parameter)
 	{
 		parameter = new TRemiBasicParameter(name, title);
@@ -83,7 +83,7 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
-	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (wincond) 
 		wincond->ResetCounts();
 	else
@@ -109,7 +109,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
  */
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
-	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (polycond) 
 		polycond->ResetCounts();
 	else
@@ -136,7 +136,7 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (condarray) 
 		condarray->ResetCounts();
 	else
@@ -160,7 +160,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(name));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (condarray) 
 		condarray->ResetCounts();
 	else
@@ -185,7 +185,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
 {
 	TString fullname = MakeName(name, folder);
-	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition(fullname));
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (condarray) 
 		condarray->ResetCounts();
 	else
@@ -212,7 +212,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
  */
 TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
 {
-	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture(name);
+	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture( name );
 	if (!picture)
 	{
 		picture = new TGo4Picture (name, title, numY, numX);
@@ -276,7 +276,7 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
  */
 void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
 {
-	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
@@ -307,7 +307,7 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
  */
 void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
 {
-	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		Int_t nbinsx;
@@ -355,7 +355,7 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
  */
 void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
 {
-	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
@@ -388,7 +388,7 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
  */
 void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
 {
-	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		Int_t nbinsx;
@@ -441,7 +441,7 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
  */
 void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
-	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
@@ -477,7 +477,7 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
  */
 void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
-	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		Int_t nbinsx, nbinsy;
@@ -536,7 +536,7 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
  */
 void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
-	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
@@ -574,7 +574,7 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
  */
 void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
-	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram(name));
+	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
 		Int_t nbinsx, nbinsy;
@@ -636,7 +636,7 @@ void TRemiIncludeFunctions::AddCondition(TGo4Condition* cond, TString folder)
 /**
  * \brief Creates a full name from a object name and a folder
  */
-TString TRemiIncludeFunctions::MakeName(TString name, TString folder)
+TString TRemiIncludeFunctions::MakeName(TString name, TString folder) const
 {
 	TString fullname;
 	if (folder.Length() != 0) 
