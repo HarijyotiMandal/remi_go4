@@ -36,9 +36,10 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiFinishProc() ;
 		TRemiFinishProc(const char* name);
 		virtual ~TRemiFinishProc() ;
-			virtual Bool_t BuildEvent(TGo4EventElement* dest);
-			/** This method checks if event class is suited for the source */
-			virtual Bool_t CheckEventClass(TClass* fl);
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* fl);
 	
 	private:
 		TRemiCalcEvent		*fInput; ///< Input event
