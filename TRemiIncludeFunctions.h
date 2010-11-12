@@ -88,7 +88,7 @@ class TRemiIncludeFunctions
 		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		template <class HistoType> HistoType* MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "");
-		template <class HistoType> HistoType* MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		template <class HistoType> HistoType* MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		
 		// 2D
 		template <class HistoType> HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");

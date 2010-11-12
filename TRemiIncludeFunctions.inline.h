@@ -156,7 +156,7 @@ template <class HistoType>
 }
 
 /**
-* \brief Function to make one-dimensional histograms with sinusodial binning
+* \brief Function to make one-dimensional histograms with sinusoidal binning
 * \tparam HistoType has to be extended class of TH1
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
@@ -173,7 +173,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeSinusodialH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder, TString xtitle, TString ytitle)
+		HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder, TString xtitle, TString ytitle)
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
