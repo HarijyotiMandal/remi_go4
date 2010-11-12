@@ -71,10 +71,13 @@ class TRemiIncludeFunctions
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		// Fill 'n' Go histogram functions
+		// 1D
 		void FillTo1DHist (Double_t value, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillTo1DHist (Double_t value, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		
+		// 2D
 		void FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void FillTo2DHist (Double_t xvalue, Double_t yvalue, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void FillToWeighted2DHist (Double_t xvalue, Double_t yvalue, Double_t weight, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
