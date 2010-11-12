@@ -28,7 +28,7 @@
 class TRemiFinishEvent; // This declaration is unavoidable because of a loop inclusion between TRemiFinishProc and TRemiFinishEvent
 
 /**
- * \brief Main class running the Fin step
+ * \brief Main class running the Finish step
  */
 class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 {
@@ -37,6 +37,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiFinishProc(const char* name);
 		virtual ~TRemiFinishProc() ;
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* fl);
 

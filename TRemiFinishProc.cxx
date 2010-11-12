@@ -18,7 +18,7 @@
  * \brief Principal constructor, is used in TRemiFinishFact
  */
 TRemiFinishProc::TRemiFinishProc(const char* name)
-        :TGo4EventProcessor(name)
+		:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
 {
                 Long_t i;
 		TString hname, htitle, folder, fieldname, basename = "finish_" , basefolder = "Fin";
@@ -287,33 +287,32 @@ Bool_t TRemiFinishProc::CheckEventClass(TClass* fl)
 Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 {
 	        Bool_t valid=0; // Have a valid output event?
-
-		fInput  = (TRemiCalcEvent*) GetInputEvent();
-		poutevt = dynamic_cast<TRemiFinishEvent*> (dest);
-
-		if (fInput->IsValid())
-		  {
-		    Int_t i;
-
-		    //-----------------//
-		    // Get input event //
-		    //-----------------//
-
-		    // electrons
-		    for (i=0; i<mNumElec; i++)
-		      {
+	
+	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	poutevt = dynamic_cast<TRemiFinishEvent*> (dest);
+	
+	if (fInput->IsValid())
+	{
+		Int_t i;
+		
+		//-----------------//
+		// Get input event //
+		//-----------------//
+		
+		// electrons
+		for(i=0; i<mNumElec; i++)
+		{
 			mMomElec[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			mMomElec[i]->SetEnabled (fInput->fiFlage);
-		      }
-
-		    // ions
-		    for (i=0; i<mNumIon; i++)
-		      {
+		}
+		
+		// ions
+		for(i=0; i<mNumIon; i++)
+		{
 			mMomIon[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
 			mMomIon[i]->SetEnabled(fInput->fiFlagr[0]);
-		      }
-
-
+		}
+		
 
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...

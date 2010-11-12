@@ -116,8 +116,8 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr=det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
-		yr=det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
+		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
+		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
 		mPos[0]->SetX(xr);
 		mPos[0]->SetY(yr);
 		mPos[0]->Rotate(fParaPos->phi);

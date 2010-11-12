@@ -292,7 +292,8 @@ void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRem
 /**
  * \brief Calculates momentum
  *
- * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. The Newton method requires a absolute time-of-flight. If this has not been set properly during the unpack step, the additional parameter element shiftT in fParaMom can be used. For further calibration, scaleT and scalePz scale the time-of-flight and the longitudinal momentum, respectively.
+ * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. If the drift length of the spectrometer is set to zero, the longitudinal momentum is calculated analytically. In this case the Newton parameter elements have no effect.
+ * Both the Newton method and the analytic calculation requires a absolute time-of-flight. If this has not been set properly during the unpack step, the additional parameter element shiftT in fParaMom can be used. For further calibration, scaleT and scalePz scale the time-of-flight and the longitudinal momentum, respectively.
  *
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used.
  */
@@ -323,22 +324,29 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 			mTof[i] = (mTof[i] - fParaMom->shiftT);
 			n_tof_input = mTof[i] * fParaMom->scaleT;
-			n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
-			n_pz = fParaMom->NewtonPo; // set momentum to start value;
-			n_arg = n_pz*n_pz + n_twomq;
-			n_sqrtarg = sqrt(n_arg);
-			n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
-			n_i = 0;
-			while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
-			{
-				n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * n_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
-				n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
-				n_i++;
+			if (fParaMom->drift == 0.)
+			{ // if drift length is 0, calculate momentum analytically
+			n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO*fParaMom->u*mCHARGE - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
+			}
+			else
+			{ // use Newton iteration
+				n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
+				n_pz = fParaMom->NewtonPo; // set momentum to start value;
 				n_arg = n_pz*n_pz + n_twomq;
 				n_sqrtarg = sqrt(n_arg);
-				n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+				n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the function tof at initial pz
+				n_i = 0;
+				while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
+				{
+					n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mACCEL_DIRECTION * n_twoam / (n_arg + mACCEL_DIRECTION * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+					n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
+					n_i++;
+					n_arg = n_pz*n_pz + n_twomq;
+					n_sqrtarg = sqrt(n_arg);
+					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+				}
+				fNewtonI[i]->Fill(n_i); // iterations spectrum
 			}
-			fNewtonI[i]->Fill(n_i); // iterations spectrum
 
 		// Transverse momentum in au
 
