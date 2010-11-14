@@ -161,8 +161,8 @@ template <class HistoType>
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
 * \param nbinsx No. of bins to create 
-* \param xlow Lower boundary of first bin in degrees (included) Minimum: 0
-* \param xup Upper boundary of last bin in degrees (excluded) Maximum: 180
+* \param xlow Lower boundary of first bin in degrees (included) 
+* \param xup Upper boundary of last bin in degrees (excluded) 
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis

@@ -8,6 +8,7 @@
 #include "TRemiIncludeFunctions.h"
 
 #include "TCutG.h"
+#include "TRandom3.h"
 
 /**
  * \brief Default constructor
@@ -651,18 +652,51 @@ TString TRemiIncludeFunctions::MakeName(TString name, TString folder) const
  * \brief Creates the list of borders for sinudoidally binned histograms
  * \param borders Array in which the resulting border values are written to. Has to be an array of size \p nbinsx + 1 
  * \param nbinsx Number of bins to generate
- * \param xlow Lower boundary of first bin in degrees (included) Minimum: 0
- * \param xup Upper boundary of last bin in degrees (excluded) Maximum: 180
+ * \param xlow Lower boundary of first bin in degrees (included) 
+ * \param xup Upper boundary of last bin in degrees (excluded) 
  * \return true if list could be generated
  */
 Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbinsx, Double_t xlow, Double_t xup)
 {
 	if (xup <= xlow)
 		return kFALSE; // stop if the upper border is not smaller than the lower one
-	Float_t cxlow = xlow>0 ? TMath::Cos(TMath::DegToRad() * xlow) : 1;
-	Float_t cxup = xup<180 ? TMath::Cos(TMath::DegToRad() * xup) : 0;
+	TRandom3 random(0);
+	Double_t squeeze, fullrange, this_xlow, this_xup, this_range, this_cxlow, this_cxup;
+	Int_t j=0, past_bins=0, this_nbinsx, halfperiods;
+	fullrange = xup - xlow;
+	halfperiods = static_cast<Int_t>(fullrange/180.)+1;
+	Double_t tempborders[nbinsx+halfperiods+1]; // create tempborders array to avoid segfault on original array if initial partioning is larger than intended
+	while (j != nbinsx+1)
+	{
+		squeeze = random.Rndm();
+		this_xlow = xlow;
+		j=0;
+		past_bins=0;
+		do
+		{
+			this_xup = static_cast<Int_t>( (this_xlow + 180) / 180) * 180.;
+			if (this_xup > xup)
+				this_xup = xup;
+			this_range = this_xup - this_xlow;
+			this_nbinsx = static_cast<Int_t>(this_range / fullrange * nbinsx + squeeze);
+			this_cxlow = TMath::Cos(TMath::DegToRad() * fmod(this_xlow,180.) );
+			if (fmod(this_xup,180.)==0)
+				this_cxup = -1;
+			else
+				this_cxup = TMath::Cos(TMath::DegToRad() * fmod(this_xup,180.));
+			while (j<past_bins+this_nbinsx+1)
+			{
+				tempborders[j] = this_xlow - TMath::RadToDeg() * TMath::ACos( this_cxlow ) + TMath::RadToDeg() * TMath::ACos( this_cxlow - (j-past_bins) * (this_cxlow - this_cxup) / this_nbinsx );
+				j++;
+			}
+			this_xlow = this_xup;
+			past_bins += this_nbinsx;
+		}
+		while (this_xup < xup);
+	}
+	// Transfer borders into output array
 	for (Int_t i=0; i<nbinsx+1; i++)
-		borders[i] = xlow + TMath::RadToDeg() * TMath::ACos( cxlow - i * (cxlow - cxup) / nbinsx );
+		borders[i]=tempborders[i];
 	return kTRUE;
 }
 
