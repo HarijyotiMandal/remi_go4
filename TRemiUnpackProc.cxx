@@ -361,6 +361,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		valid *= mCondTof_r[j];
 		valid *= mCondPos_r[j];
 	}
+	// Additionally check if first electron's and first ion's positions are enabled.
+	valid *= mPos_e[0]->Enabled();
+	valid *= mPos_r[0]->Enabled();
 	
 	if (valid)
 	{
