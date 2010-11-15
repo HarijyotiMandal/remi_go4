@@ -12,7 +12,7 @@ Bool_t conpar_online()
 	// Set Conditions
 
 	SetWindowCondition("c_tstart",0,2.2e+06);
-	SetWindowCondition("c_Tof_e1",29.7448,74.1811);
+	SetWindowCondition("c_Tof_e1",25,75);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -21,10 +21,9 @@ Bool_t conpar_online()
 	x[4] = -50;	y[4] = -50;
 	SetPolyCondition("Poly_e1",5,x,y);
 
-	SetWindowCondition("c_Rad_e1",-3.8109,23.8583);
 	SetWindowCondition("c_Tsum_xe",3030.65,3188.7);
 	SetWindowCondition("c_Tsum_ye",3079.17,3241.45);
-	SetWindowCondition("c_Tof_i1",12145.5,12413.1);
+	SetWindowCondition("c_Tof_i1",17770,17880);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -35,9 +34,9 @@ Bool_t conpar_online()
 
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
-	SetWindowCondition("c_plongsum",-0.101156,0.144509);
-	SetWindowCondition("c_psum",-50,50);
-	SetWindowCondition("c_ene1",-0.246711,131.25);
+	SetWindowCondition("c_plongsum",-0.346821,0.223988);
+	SetWindowCondition("c_psum",-1,1);
+	SetWindowCondition("c_ene1",0,35);
 
 	// Set Parameter
 
@@ -54,7 +53,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.400000;
-		Par1->delay_shift = -227.000000;
+		Par1->delay_shift = 0.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)
@@ -99,11 +98,11 @@ Bool_t conpar_online()
 		Par5->shiftY = 1.613000;
 		Par5->shiftT = 0.000000;
 		Par5->scalePx = 1.000000;
-		Par5->scalePy = 1.000000;
-		Par5->scalePz = 1.100000;
+		Par5->scalePy = 0.980000;
+		Par5->scalePz = 1.080000;
 		Par5->shiftV_x = 0.000000;
-		Par5->shiftV_y = -0.000275;
-		Par5->scaleEn = 0.950000;
+		Par5->shiftV_y = -0.000190;
+		Par5->scaleEn = 1.000000;
 		Par5->MagneticField = 7.760000;
 		Par5->u = -126.400002;
 		Par5->accel = 0.124600;
@@ -119,7 +118,7 @@ Bool_t conpar_online()
 	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
 	if (Par6)
 	{
-		Par6->scaleT = 0.853200;
+		Par6->scaleT = 0.853450;
 		Par6->shiftX = -0.350000;
 		Par6->shiftY = 2.250000;
 		Par6->shiftT = 0.000000;
@@ -127,14 +126,14 @@ Bool_t conpar_online()
 		Par6->scalePy = 1.000000;
 		Par6->scalePz = 1.000000;
 		Par6->shiftV_x = 0.000000;
-		Par6->shiftV_y = -0.000275;
+		Par6->shiftV_y = -0.000190;
 		Par6->scaleEn = 1.000000;
 		Par6->MagneticField = 7.760000;
 		Par6->u = 126.400002;
 		Par6->accel = 0.124600;
 		Par6->drift = 0.010000;
 		Par6->ACCEL_DIRECTION = -1;
-		Par6->MASS = 72920;
+		Par6->MASS = 153132;
 		Par6->CHARGE = 1;
 		Par6->MinRadius = 0.000000;
 		Par6->NewtonPo = -20.000000;

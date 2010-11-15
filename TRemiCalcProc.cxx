@@ -46,7 +46,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Int_t calc_hist_raw_adc_bins = CalcConf->read(fieldname.Data(), 4096); 	
 
 
-
+	mHistPsumMax = CalcConf->read ("calc_hist_sum_ptrans_max", 1.);
 
 	mUseDissociation = CalcConf->read ("use_dissociation", false);
 
@@ -462,7 +462,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 
 			fPlongi_Plonge->Fill(mMomElec[0]->Z(),  mMomIon[0]->Z());
-
+			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
+			fPlongi_Plonge->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Plongi_Plonge
 
 
 			// Calculate energy sum. Change this if necessary
