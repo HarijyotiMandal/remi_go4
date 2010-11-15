@@ -39,8 +39,6 @@
  * \brief Provides a set of useful functions for the analysis. 
  * 
  * Should be extended by other classes to use the functions
- * 
- * For use as a initialised object use UserFunction
  */
 class TRemiIncludeFunctions 
 {
@@ -126,6 +124,8 @@ class TRemiIncludeFunctions
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		void AddCondition (TGo4Condition* cond, TString folder);
 		
+		/** \name Internal histogram creators for Fill 'n' Go functions */
+		//@{
 		template <class HistoType> HistoType* CreateH1(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		template <class HistoType> HistoType* CreateH1(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		
@@ -137,6 +137,7 @@ class TRemiIncludeFunctions
 		
 		template <class HistoType> HistoType* CreateSphericalH2(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		template <class HistoType> HistoType* CreateSphericalH2(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		//@}
 		
 		template <class Type> Type ReadFromConfigFile (TString field, Type Default);
 		
