@@ -361,9 +361,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	pname = "TimeSums_" + mShortName;
 	ptitle = "Time sum conditions for " + mLongName;
 	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 3);
-	AddCondToPicture(fconTsum_u, fPicOverlap, 0, 0);
-	AddCondToPicture(fconTsum_v, fPicOverlap, 0, 1);
-	AddCondToPicture(fconTsum_w, fPicOverlap, 0, 2);
+	AddCondToPicture(fconTsum_u, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_v, fPicTimeSums, 0, 1);
+	AddCondToPicture(fconTsum_w, fPicTimeSums, 0, 2);
 	
 	//-----------------------------//
 	// Initialise hole environment //

@@ -68,13 +68,16 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
 
+	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
+	
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
 
 	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 
-
+	cout << "**** TRemiUnpackProc: Created Parameter" << endl;
+	
 	//--------------------------------//
 	// Initialise objects and vectors //
 	//--------------------------------//
@@ -111,6 +114,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		mFlagGood_e = std::vector<Bool_t> (mNumElec);
 	}
 	
+	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
+	
+	
 	if (mNumIon>0)
 	{
 		// Ion detector object
@@ -138,6 +144,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		mCondPos_r = std::vector<Bool_t> (mNumIon);
 		mCondTof_r = std::vector<Bool_t> (mNumIon);
 	}
+	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
+	
 
 	// ------------------------//
 	// Creation of histograms  //
@@ -302,7 +310,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
-
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//

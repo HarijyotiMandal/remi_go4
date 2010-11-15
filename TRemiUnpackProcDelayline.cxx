@@ -21,7 +21,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
  */
 TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -181,6 +181,20 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hname = "Tsum_" + mYlabel + "1";
 	fconTsum_y = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
+	
+	//-----------------//
+	// Create pictures //
+	//-----------------//
+	folder = basefolder;
+	
+	// picture with Time Sums
+	pname = "TimeSums_" + mShortName;
+	ptitle = "Time sum conditions for " + mLongName;
+	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 2);
+	AddCondToPicture(fconTsum_x, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_y, fPicTimeSums, 0, 1);
+	
+	
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
