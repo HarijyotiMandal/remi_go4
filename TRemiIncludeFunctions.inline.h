@@ -148,15 +148,15 @@ template <class HistoType>
 * \tparam HistoType has to be extended class of TH1
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
-* \param field_xlow name of ConfigFile field that contains Lower boundary of first bin in degrees (included)
-* \param field_xup name of ConfigFile field that contains Upper boundary of last bin in degrees (excluded)
+* \param nbinsx No. of bins to create 
+* \param xlow Lower boundary of first bin in degrees (included) 
+* \param xup Upper boundary of last bin in degrees (excluded) 
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 * 
-* Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a std::vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
+* Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
 * 
 * This had to be implemented inline, because it is a template function.
 */
@@ -182,15 +182,15 @@ HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title,
 * \tparam HistoType has to be extended class of TH1
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param nbinsx No. of bins to create 
-* \param xlow Lower boundary of first bin in degrees (included) 
-* \param xup Upper boundary of last bin in degrees (excluded) 
+* \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
+* \param field_xlow name of ConfigFile field that contains Lower boundary of first bin in degrees (included)
+* \param field_xup name of ConfigFile field that contains Upper boundary of last bin in degrees (excluded)
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
 * \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
 * 
-* Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a std::vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
+* Filling this histogram with the distribution \f$\sin(x)\f$ will look like a uniform distribution. This is especially useful if you want to plot the \f$\theta\f$-angle of a vector in spherical coordinates with collecting equal parts of the solid angle into each bin.
 * 
 * This had to be implemented inline, because it is a template function.
 */
@@ -544,6 +544,69 @@ HistoType* TRemiIncludeFunctions::CreateH1(TString name, TString title, TString 
 }
 
 /**
+* \brief Function to create general one-dimensional histograms with sinusoidal bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH1
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins to create 
+* \param xlow Lower boundary of first bin (included)
+* \param xup Upper boundary of last bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo1DHist() or FillToWeighted1DHist() instead.
+* 
+* This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateSinusoidalH1(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
+{
+	HistoType* histo;
+	Double_t borders[nbinsx+1];
+	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
+		return 0;
+	if (title.Length() != 0) 
+		histo = new HistoType(name, title, nbinsx, borders);
+	else 
+		histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
+	AddHistogram (histo, folder, xtitle, ytitle);
+	fHistoStore.push_back(histo);
+	return histo;
+}
+
+/**
+* \brief Function to create general one-dimensional histograms with sinusoidal bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH1
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param field_nbinsx name of ConfigFile field that contains No. of bins to create 
+* \param field_xlow name of ConfigFile field that contains Lower boundary of first bin in degrees (included)
+* \param field_xup name of ConfigFile field that contains Upper boundary of last bin in degrees (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo1DHist() or FillToWeighted1DHist() instead.
+* 
+* This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateSinusoidalH1(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
+{
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	return CreateH1<HistoType>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+}
+
+/**
 * \brief Function to create general two-dimensional histograms with equidistant bins for internal use in the Fill & Go functions
 * \tparam HistoType has to be extended class of TH2
 * \param name Internal name of the histogram in the object browser
@@ -604,6 +667,80 @@ HistoType* TRemiIncludeFunctions::CreateH2(TString name, TString title, Int_t nb
 */
 template <class HistoType>
 HistoType* TRemiIncludeFunctions::CreateH2(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
+	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
+	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	return CreateH2<HistoType>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+}
+
+/**
+* \brief Function to create general two-dimensional histograms with spherical bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH2
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo2DHist() or FillToWeighted2DHist() instead.
+* 
+* This function only creates histograms with equidistant bins both in \c x and \c y direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	HistoType* histo;
+	Double_t borders[nbinsx+1];
+	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
+		return 0;
+	if (title.Length() != 0) 
+		histo = new HistoType(name, title, nbinsx, borders, nbinsy, ylow, yup);
+	else 
+		histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup);
+	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+	fHistoStore.push_back(histo);
+	return histo;
+}
+
+/**
+* \brief Function to create general two-dimensional histograms with spherical bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH2
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo2DHist() or FillToWeighted2DHist() instead.
+* 
+* This function only creates histograms with equidistant bins both in \c x and \c y direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
