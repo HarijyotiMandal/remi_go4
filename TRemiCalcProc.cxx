@@ -38,11 +38,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
 
 	
-	fieldname = calc_hist_raw_adc_min;
+	fieldname = "calc_hist_raw_adc_min";
 	Int_t calc_hist_raw_adc_min = CalcConf->read(fieldname.Data(), 0);	
-	fieldname = calc_hist_raw_adc_max;
+	fieldname = "calc_hist_raw_adc_max";
 	Int_t calc_hist_raw_adc_max = CalcConf->read(fieldname.Data(), 4095); 	
-	fieldname = calc_hist_raw_adc_bins;
+	fieldname = "calc_hist_raw_adc_bins";
 	Int_t calc_hist_raw_adc_bins = CalcConf->read(fieldname.Data(), 4096); 	
 
 
