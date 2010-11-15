@@ -311,22 +311,7 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
 	TH1I* histo = dynamic_cast<TH1I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
-		Int_t nbinsx;
-		Double_t xlow, xup;
-		if (fConfigFile)
-		{
-			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-		}
-		else
-		{
-			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
-			nbinsx = DEFAULT_NBINS;
-			xlow = DEFAULT_LOWER;
-			xup = DEFAULT_UPPER;
-		}
-		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+		histo = CreateH1<TH1I>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	}
 	histo->Fill(value);
 }
@@ -392,22 +377,7 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
 	TH1F* histo = dynamic_cast<TH1F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
-		Int_t nbinsx;
-		Double_t xlow, xup;
-		if (fConfigFile)
-		{
-			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-		}
-		else
-		{
-			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
-			nbinsx = DEFAULT_NBINS;
-			xlow = DEFAULT_LOWER;
-			xup = DEFAULT_UPPER;
-		}
-		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
+		histo = CreateH1<TH1F>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
 	histo->Fill(value, weight);
@@ -481,28 +451,7 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
 	TH2I* histo = dynamic_cast<TH2I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
-		Int_t nbinsx, nbinsy;
-		Double_t xlow, xup, ylow, yup;
-		if (fConfigFile)
-		{
-			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
-			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
-			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
-		}
-		else
-		{
-			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
-			nbinsx = DEFAULT_NBINS;
-			xlow = DEFAULT_LOWER;
-			xup = DEFAULT_UPPER;
-			nbinsy = DEFAULT_NBINS;
-			ylow = DEFAULT_LOWER;
-			yup = DEFAULT_UPPER;
-		}
-		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+		histo = CreateH2<TH2I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	}
 	histo->Fill(xvalue, yvalue);
 }
@@ -578,28 +527,7 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 	TH2F* histo = dynamic_cast<TH2F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
 	if (!histo) 
 	{
-		Int_t nbinsx, nbinsy;
-		Double_t xlow, xup, ylow, yup;
-		if (fConfigFile)
-		{
-			nbinsx = fConfigFile->read<Int_t>(field_nbinsx.Data(), DEFAULT_NBINS);
-			xlow = fConfigFile->read<Double_t>(field_xlow.Data(), DEFAULT_LOWER);
-			xup = fConfigFile->read<Double_t>(field_xup.Data(), DEFAULT_UPPER);
-			nbinsy = fConfigFile->read<Int_t>(field_nbinsy.Data(), DEFAULT_NBINS);
-			ylow = fConfigFile->read<Double_t>(field_ylow.Data(), DEFAULT_LOWER);
-			yup = fConfigFile->read<Double_t>(field_yup.Data(), DEFAULT_UPPER);
-		}
-		else
-		{
-			cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
-			nbinsx = DEFAULT_NBINS;
-			xlow = DEFAULT_LOWER;
-			xup = DEFAULT_UPPER;
-			nbinsy = DEFAULT_NBINS;
-			ylow = DEFAULT_LOWER;
-			yup = DEFAULT_UPPER;
-		}
-		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
+		histo = CreateH2<TH2F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}
 	histo->Fill(xvalue, yvalue, weight);
