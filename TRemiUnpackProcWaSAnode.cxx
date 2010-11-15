@@ -80,6 +80,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		fcond_rad[i] = MakeWinCon(cname, ctitle, 0, 50, hname, folder);
 	}
+	
 }
 
 /**
@@ -106,12 +107,12 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	for(Int_t i=0; i<mNumHits; i++)
 	{
 		mPos[i]->Disable();
-		
+		flag_pos[i] = kFALSE;
 		// Create pattern
 		pattern[i]=
-				(fRawData->ADC[0]>0 && fRawData->ADC[0]<3840 ? 0x1 : 0) +
-				(fRawData->ADC[1]>0 && fRawData->ADC[1]<3840 ? 0x2 : 0) +
-				(fRawData->ADC[2]>0 && fRawData->ADC[2]<3840 ? 0x4 : 0);
+				(fRawData->ADC[0]>fParaPos->ADCoffset && fRawData->ADC[0]<3840 ? 0x1 : 0) +
+				(fRawData->ADC[1]>fParaPos->ADCoffset && fRawData->ADC[1]<3840 ? 0x2 : 0) +
+				(fRawData->ADC[2]>fParaPos->ADCoffset && fRawData->ADC[2]<3840 ? 0x4 : 0);
 		if( pattern[i]==7 ) flag_pos[i] = kTRUE;
 		fPattern[i]->Fill(pattern[i]);
 		

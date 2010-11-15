@@ -39,6 +39,7 @@ class TRemiWaSParameter : public TGo4Parameter
 		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t ADCscale[3]; ///< Scaling factors for the electrodes Wedge, Strip and Meander
+		Int_t ADCoffset;  ///< ADC range minimum channel value
 		Float_t scalex; ///< Scales X coordinate
 		Float_t scaley; ///< Scales Y coordinate
 		Float_t phi; ///< Angle to rotate image
