@@ -556,7 +556,7 @@ HistoType* TRemiIncludeFunctions::CreateH1(TString name, TString title, TString 
 * \param ytitle (optional) Title for the Y axis
 * \return Pointer to the desired object. 
 * 
-* NOTE: This function cannot be called directly in any Event processing class. Use FillTo1DHist() or FillToWeighted1DHist() instead.
+* NOTE: This function cannot be called directly in any Event processing class. Use FillToSinusoidal1DHist() or FillToWeightedSinusoidal1DHist() instead.
 * 
 * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
 * 
@@ -591,7 +591,7 @@ HistoType* TRemiIncludeFunctions::CreateSinusoidalH1(TString name, TString title
 * \param ytitle (optional) Title for the Y axis
 * \return Pointer to the desired object. 
 * 
-* NOTE: This function cannot be called directly in any Event processing class. Use FillTo1DHist() or FillToWeighted1DHist() instead.
+* NOTE: This function cannot be called directly in any Event processing class. Use FillToSinusoidal1DHist() or FillToWeightedSinusoidal1DHist() instead.
 * 
 * This function only creates histograms with \p nbinsx equidistant bins between \p xlow and \p xup.
 * 
@@ -694,7 +694,7 @@ HistoType* TRemiIncludeFunctions::CreateH2(TString name, TString title, TString 
 * \param ztitle (optional) Title for the Z axis
 * \return Pointer to the desired object. 
 * 
-* NOTE: This function cannot be called directly in any Event processing class. Use FillTo2DHist() or FillToWeighted2DHist() instead.
+* NOTE: This function cannot be called directly in any Event processing class. Use FillToSpherical2DHist() or FillToWeightedSpherical2DHist() instead.
 * 
 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
 * 
@@ -733,7 +733,7 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 * \param ztitle (optional) Title for the Z axis
 * \return Pointer to the desired object. 
 * 
-* NOTE: This function cannot be called directly in any Event processing class. Use FillTo2DHist() or FillToWeighted2DHist() instead.
+* NOTE: This function cannot be called directly in any Event processing class. Use FillToSpherical2DHist() or FillToWeightedSpherical2DHist() instead.
 * 
 * This function only creates histograms with equidistant bins both in \c x and \c y direction.
 * 
