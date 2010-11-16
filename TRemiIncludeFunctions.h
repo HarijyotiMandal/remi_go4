@@ -28,6 +28,8 @@
 #include "TH2.h"
 #include "TString.h"
 #include "TObject.h"
+#include "TLine.h"
+#include "TArc.h"
 #include "TMath.h"
 #include "Riostream.h"
 
@@ -63,8 +65,14 @@ class TRemiIncludeFunctions
 		
 		// Funtions for Pictures
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
-		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TGo4Picture* picture, TH1* hist, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TGo4Picture* picture, TString histname, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TGo4Picture* picture, TGo4Condition* cond, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TGo4Picture* picture, TString condname, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(TGo4Picture* picture, TLine* line, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY=0, Int_t posX=0);
+		void AddArcToPicture(TGo4Picture* picture, TArc* arc, Int_t posY=0, Int_t posX=0);
+		void AddCircleToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t radius, Int_t posY=0, Int_t posX=0);
 		
 		// Functions around the Basic Parameter class
 		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;

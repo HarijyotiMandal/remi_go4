@@ -323,24 +323,71 @@ TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TSt
 }
 
 /**
- * \brief Adds a single histogram to a TGo4Picture
+ * \brief Adds a histogram to a TGo4Picture
+ * \param picture Pointer to the Picture
+ * \param hist Pointer to the histogram
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
  * 
- * If there already exists any object in the desired slot, no new histogram will be added.
+ * If there already exists an histogram in the picture, a superposition of histograms will be created.
+ * 
+ * A check is performed that the same histogram will not be added again
  */
-void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddHistToPicture(TGo4Picture* picture, TH1* hist, Int_t posY, Int_t posX)
 {
-	if ( (picture != 0) && (picture->Pic(posY, posX)->GetObjName(0)==0) && (hist != 0) )
-		picture->Pic(posY, posX)->AddObject(hist);
+	if ( (picture != 0) && (picture->Pic(posY, posX) != 0) && (hist != 0) )
+	{
+		Int_t numobj = picture->Pic(posY, posX)->GetNumObjNames();
+		if (numobj==0)
+			picture->Pic(posY, posX)->AddObject(hist);
+		else
+		{
+			Bool_t existing = kFALSE;
+			for (Int_t i=0; i<numobj; i++)
+				if (*(hist->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+					existing = kTRUE;
+			
+			if ( existing == kFALSE )
+			{
+				picture->SetSuperimpose(true);
+				picture->Pic(posY, posX)->AddObject(hist);
+			}
+		}
+	}
+}
+
+/**
+* \brief Adds a histogram identified by its name to a TGo4Picture
+* \param picture Pointer to the Picture
+* \param histname Name of the histogram
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* If there already exists an histogram in the picture, a superposition of histograms will be created.
+* 
+* A check is performed that the same histogram will not be added again
+*/
+void TRemiIncludeFunctions::AddHistToPicture(TGo4Picture* picture, TString histname, Int_t posY, Int_t posX)
+{
+	TH1* hist = TGo4Analysis::Instance()->GetHistogram(histname);
+	if (hist)
+		AddHistToPicture(picture, hist, posY, posX);
 }
 
 /**
  * \brief Adds a combination of histogram and condition to a Go4Picture
+ * \param picture Pointer to the Picture
+ * \param cond Pointer to the condition
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
+ * 
+ * The condition \c cond has to have a histogram linked to it. This will be shown in the picture. If no linked histogram is found for the condition, nothing will be added to the picture.
  * 
  * If there already exists any object in the desired slot, nothing will be added.
  */
-void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddCondToPicture(TGo4Picture* picture, TGo4Condition* cond, Int_t posY, Int_t posX)
 {
-	if (picture != 0) 
+	if (picture != 0 && (picture->Pic(posY, posX) != 0)) 
 		if (picture->Pic(posY, posX)->GetObjName(0)==0) 
 			if (cond != 0) 
 				if (cond->GetLinkedHistogram() != 0) 
@@ -353,6 +400,91 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 		}
 	}
 }
+
+/**
+* \brief Adds a combination of histogram and condition to a Go4Picture
+* \param picture Pointer to the Picture
+* \param condname Name of the condition
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* The condition \c cond has to have a histogram linked to it. This will be shown in the picture. If no linked histogram is found for the condition, nothing will be added to the picture.
+* 
+* If there already exists any object in the desired slot, nothing will be added.
+*/
+void TRemiIncludeFunctions::AddCondToPicture(TGo4Picture* picture, TString condname, Int_t posY, Int_t posX)
+{
+	TGo4Condition* cond = TGo4Analysis::Instance()->GetAnalysisCondition(condname);
+	if (cond)
+		AddCondToPicture(picture, cond, posY, posX);
+}
+
+
+/**
+* \brief Adds a simple Line from a TLine object to a Go4Picture
+* \param picture Pointer to the Picture
+* \param line Pointer to the line object
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+*
+* No check for existance of the line is performed
+*/
+void TRemiIncludeFunctions::AddLineToPicture(TGo4Picture* picture, TLine* line, Int_t posY, Int_t posX)
+{
+	if (picture != 0 && (picture->Pic(posY, posX) != 0) && line != 0)
+		picture->Pic(posY, posX)->AddSpecialObject(line, "same");
+}
+
+/**
+* \brief Adds a simple Line entered as two points to a Go4Picture
+* \param picture Pointer to the Picture
+* \param x1 x-value of first point
+* \param y1 y-value of first point
+* \param x2 x-value of second point
+* \param y2 y-value of second point
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+*
+* No check for existance of the line is performed
+*/
+void TRemiIncludeFunctions::AddLineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY, Int_t posX)
+{
+	TLine *line = new TLine(x1, y1, x2, y2);
+	AddLineToPicture(picture, line, posY, posX);
+}
+
+/**
+* \brief Adds a simple Arc from a TArc object to a Go4Picture
+* \param picture Pointer to the Picture
+* \param arc Pointer to the arc object
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+*
+* No check for existance of the arc is performed
+*/
+void TRemiIncludeFunctions::AddArcToPicture(TGo4Picture* picture, TArc* arc, Int_t posY, Int_t posX)
+{
+	if (picture != 0 && (picture->Pic(posY, posX) != 0) && arc != 0)
+		picture->Pic(posY, posX)->AddSpecialObject(arc, "same");
+}
+
+/**
+* \brief Adds a simple circle entered by center and radius to a Go4Picture
+* \param picture Pointer to the Picture
+* \param x1 x-value of center
+* \param y1 y-value of center
+* \param radius radius of circle
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* No check for existance of the arc is performed
+*/
+void TRemiIncludeFunctions::AddCircleToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t radius, Int_t posY, Int_t posX)
+{
+	TArc *arc = new TArc(x1, y1, radius);
+	AddArcToPicture(picture, arc, posY, posX);
+}
+
 
 /**
 * \brief Test & Go function to easily make and test a 1D window condition
