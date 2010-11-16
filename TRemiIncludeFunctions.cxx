@@ -496,7 +496,7 @@ void TRemiIncludeFunctions::AddCircleToPicture(TGo4Picture* picture, Double_t x1
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
-Bool_t TRemiIncludeFunctions::TestWinCondition (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
+Bool_t TRemiIncludeFunctions::TestWinCond (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> ( TGo4Analysis::Instance()->GetAnalysisCondition( MakeName(name, folder)  ) );
 	if (!wincond)

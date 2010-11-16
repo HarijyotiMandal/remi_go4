@@ -79,8 +79,8 @@ class TRemiIncludeFunctions
 		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
 		
 		// Test 'n' Go condition function
-		Bool_t TestWinCondition (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
-		Bool_t TestWinCondition (Double_t value, TString name, TString title, TString histo_name, TString folder="");
+		Bool_t TestWinCond (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
+		Bool_t TestWinCond (Double_t value, TString name, TString title, TString histo_name, TString folder="");
 		
 		/** \name Fill 'n' Go histogram functions 
 		* Allow the creation and filling of a histogram in a single line. No additional definition to this is necessary.
