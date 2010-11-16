@@ -517,6 +517,37 @@ Bool_t TRemiIncludeFunctions::TestWinCond (Double_t value, TString name, TString
 }
 
 /**
+* \brief Test & Go function to easily make and test a 1D window condition which is initialised via its linked histogram
+* \param value Value to test
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param histo_name Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+Bool_t TRemiIncludeFunctions::TestWinCond (Double_t value, TString name, TString title,  TString histo_name, TString folder)
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> ( TGo4Analysis::Instance()->GetAnalysisCondition( MakeName(name, folder)  ) );
+	if (!wincond)
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			if (title.Length() == 0) 
+				title = name + " window condition";
+			wincond = new TGo4WinCond(name, title); 
+			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			wincond->Enable();
+			if (folder.Length() != 0)
+				TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
+			else
+				TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
+			wincond->SetHistogram(histo_name); // link with histogram
+		}
+	}
+	return wincond->Test(value);
+}
+
+/**
 * \brief Fill & Go function to easily make and fill unweighted one-dimensional histograms with equidistant bins
 * \param value Value to fill into the histogram
 * \param name Internal name of the histogram in the object browser
