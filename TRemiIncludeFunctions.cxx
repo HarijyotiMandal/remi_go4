@@ -40,7 +40,7 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
  * \brief Function to make a basic one-value parameter object
  * \param name Short name of the parameter
  * \param title Long description of the parameter
- * \param folder (optional) to place the parameter in the Go4 browser tree
+ * \param folder (optional) Folder to place the parameter in the Go4 browser tree
  */
 TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString title, TString folder) const
 {
@@ -60,7 +60,7 @@ TRemiBasicParameter* TRemiIncludeFunctions::MakeBasicParam(TString name, TString
  * \brief Allows to directly use the value of a single-value basic parameter
  * \param name Short name of the parameter
  * \param title Long description of the parameter
- * \param folder (optional) to place the parameter in the Go4 browser tree
+ * \param folder (optional) Folder to place the parameter in the Go4 browser tree
  * 
  * Parameter will be accessible in the GUI
  */
@@ -81,6 +81,12 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 
 /**
  * \brief Function to make Window conditions
+ * \param name Short (internal) name of condition
+ * \param title Long description of conditions
+ * \param left Lower border of default condition
+ * \param right Upper border of default condition
+ * \param histo_name (optional) Name of histogram to link condition with
+ * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) 
 {
@@ -89,25 +95,31 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 		wincond->ResetCounts();
 	else
 	{
-		if (title.Length() != 0) 
-			wincond = new TGo4WinCond(name, title); 
-		else 
-		{ 
-			TString stitle = name;
-			stitle += " window condition";
-			wincond = new TGo4WinCond(name, stitle);
-		}
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		wincond = new TGo4WinCond(name, title); 
 		wincond->SetValues(left, right);
 		wincond->Enable();
-		TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
+		else
+			TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
 	}
-	wincond->SetHistogram(histo_name); // link with histogram
+	if (histo_name.Length() != 0)
+		wincond->SetHistogram(histo_name); // link with histogram
 	return wincond;
 }
 
 /**
- * \brief Function to make Polygon condition				
- */
+* \brief Function to make Polygon condition from lists of x and y values				
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param points (N+1) where N is the no. of points in initial polygon
+* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
+* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
@@ -115,24 +127,62 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 		polycond->ResetCounts();
 	else
 	{
-		if (title.Length() != 0) 
-			polycond = new TGo4PolyCond(name, title); 
-		else 
-		{ 
-			TString stitle = name;
-			stitle += " Polygon condition";
-			polycond = new TGo4PolyCond(name, stitle);
-		}
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		polycond = new TGo4PolyCond(name, title); 
 		polycond->SetValues(xvalues, yvalues, points);
 		polycond->Enable();
-		AddCondition(polycond, folder);
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
+		else
+			TGo4Analysis::Instance()->AddAnalysisCondition(polycond);
 	}
-	polycond->SetHistogram(histo_name); // link with histogram
-	return polycond;
+	if (histo_name.Length() != 0)
+		polycond->SetHistogram(histo_name); // link with histogram
+		return polycond;
+}
+
+/**
+* \brief Function to make Polygon condition from a TCutG object				
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param points (N+1) where N is the no. of points in initial polygon
+* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
+* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name, TString folder)
+{
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (polycond) 
+		polycond->ResetCounts();
+	else
+	{
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		polycond = new TGo4PolyCond(name, title); 
+		polycond->SetValues(cut);
+		polycond->Enable();
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
+		else
+			TGo4Analysis::Instance()->AddAnalysisCondition(polycond);
+	}
+	if (histo_name.Length() != 0)
+		polycond->SetHistogram(histo_name); // link with histogram
+		return polycond;
 }
 
 /**
  * \brief Function to make standard window condition array with separated low and high values for each condition
+ * \param name Short (internal) name of condition
+ * \param title Long description of conditions
+ * \param elements No. of conditions in this array
+ * \param lowvalues Lower borders of default conditions, has to be array of size \c elements
+ * \param highvalues Upper borders of default conditions, has to be array of size \c elements
+ * \param histo_name (optional) Name of histogram to link condition with
+ * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
 {
@@ -152,12 +202,19 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 		else
 			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
 	}
-	condarray->SetHistogram(histo_name); // link with histogram
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
   	return condarray;
 }
 
 /**
  * \brief Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
+ * \param name Short (internal) name of condition
+ * \param title Long description of conditions
+ * \param elements No. of conditions in this array
+ * \param values Borders of default conditions, has to be array of size (\c elements + 1)
+ * \param histo_name (optional) Name of histogram to link condition with
+ * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
 {
@@ -176,12 +233,19 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 		else
 			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
 	}
-	condarray->SetHistogram(histo_name); // link with histogram
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
 	return condarray;
 }
 
 /**
  * \brief Function to make polygon condition array where all conditions are initialized with the same cut
+ * \param name Short (internal) name of condition
+ * \param title Long description of conditions
+ * \param elements No. of conditions in this array
+ * \param cut TCutG with the initial polygon for all conditions
+ * \param histo_name (optional) Name of histogram to link condition with
+ * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
 TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
 {
@@ -199,8 +263,41 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		else
 			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
 	}
-	condarray->SetHistogram(histo_name); // link with histogram
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
 	return condarray;
+}
+
+/**
+* \brief Function to make polygon condition array where all conditions are initialized with the same list of x and y values
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param elements No. of conditions in this array
+* \param cut TCutG with the initial polygon for all conditions
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
+{
+	TString fullname = MakeName(name, folder);
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (condarray) 
+		condarray->ResetCounts();
+	else
+	{
+		condarray = new TGo4CondArray(name, elements, kPOLYGON);
+		TCutG *cut = new TCutG ("polycondcut", points, xvalues, yvalues);
+		condarray->SetValues(cut);
+		delete (cut);
+		condarray->Enable();
+		if (folder.Length() != 0) 
+			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
+		else
+			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
+	}
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
+		return condarray;
 }
 
 /**
@@ -255,6 +352,36 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 			picture->Pic(posY, posX)->AddObject(hist);
 		}
 	}
+}
+
+/**
+* \brief Test & Go function to easily make and test a 1D window condition
+* \param value Value to test
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param left Lower border of default condition
+* \param right Upper border of default condition
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+Bool_t TRemiIncludeFunctions::TestWinCondition (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> ( TGo4Analysis::Instance()->GetAnalysisCondition( MakeName(name, folder)  ) );
+	if (!wincond)
+	{
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		wincond = new TGo4WinCond(name, title); 
+		wincond->SetValues(left, right);
+		wincond->Enable();
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
+		else
+			TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
+		if (histo_name.Length() != 0)
+			wincond->SetHistogram(histo_name); // link with histogram
+	}
+	return wincond->Test(value);
 }
 
 /**

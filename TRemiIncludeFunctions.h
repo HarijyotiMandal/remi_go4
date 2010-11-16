@@ -49,16 +49,14 @@ class TRemiIncludeFunctions
 	
 	protected:
 		
-		// Functions around the Basic Parameter class
-		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;
-		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
-		
 		// Condition make functions
-		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder = "");
-		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder = "");
-		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder = "");
-		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder = "");
-		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder = "");
+		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder = "");
+		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
+		TGo4PolyCond* MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name="", TString folder = "");
+		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name="", TString folder = "");
+		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name="", TString folder = "");
+		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name="", TString folder = "");
+		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
 		
 		// Parameter make function
 		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "");
@@ -68,12 +66,20 @@ class TRemiIncludeFunctions
 		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
+		// Functions around the Basic Parameter class
+		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;
+		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
+		
+		// Test 'n' Go condition function
+		Bool_t TestWinCondition (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
+		Bool_t TestWinCondition (Double_t value, TString name, TString title, TString histo_name, TString folder="");
+		
 		/** \name Fill 'n' Go histogram functions 
 		* Allow the creation and filling of a histogram in a single line. No additional definition to this is necessary.
 		*/
 		//@{
 		// 1D
-		void FillTo1DHist (Double_t value, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		void FillTo1DHist (Double_t value, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillTo1DHist (Double_t value, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
 		void FillToWeighted1DHist (Double_t value, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
