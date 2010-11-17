@@ -33,7 +33,7 @@ class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 	
 		~TRemiCalcProcDiss();
 		
-		void AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe);
+		void AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe);
 		
 	protected:
 		TRemiMomentumParameter*	fParaMomIon; 	///< Ion momentum parameter object;

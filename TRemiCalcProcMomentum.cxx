@@ -16,7 +16,7 @@
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
-	Long_t i;
+	ULong_t i;
 
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -124,13 +124,13 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
-	mPos = std::vector<TRemiXY*> (mNumHits);
+	mPos = std::vector<TRemiXY> (mNumHits);
 	mTof = std::vector<Double_t> (mNumHits);
-	mMomentum = std::vector<TRemiPxyz*> (mNumHits);
-	for (Int_t i=0; i<mNumHits; i++)
+	mMomentum = std::vector<TRemiPxyz> (mNumHits);
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		mPos[i] = new TRemiXY (kFALSE);
-		mMomentum[i] = new TRemiPxyz (kFALSE);
+		mPos[i] = TRemiXY (kFALSE);
+		mMomentum[i] = TRemiPxyz (kFALSE);
 	}
 
 }
@@ -154,11 +154,11 @@ TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
  *
  * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
  */
-void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos)
+void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY> Pos)
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		*mPos[i] = *Pos[i];
+		mPos[i] = Pos[i];
 		mTof[i] = Tof[i];
 	}
 }
@@ -186,13 +186,13 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
 
 
-	for(Int_t i=0; i<mNumHits; i++)
+	for(UInt_t i=0; i<mNumHits; i++)
 	{
 
 
-		if((mPos[i]->Enabled()) && (mPos[i]->R() >= fParaMom->MinRadius) )
+		if((mPos[i].Enabled()) && (mPos[i].R() >= fParaMom->MinRadius) )
 		{
-			mMomentum[i]->Enable();
+			mMomentum[i].Enable();
 
 		// Longitudinal momentum in au
 
@@ -224,34 +224,33 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 		// Transverse momentum in au
 
-			mPos[i]->SetXY (mPos[i]->X() - fParaMom->shiftX, mPos[i]->Y() - fParaMom->shiftY);
+			mPos[i].SetXY (mPos[i].X() - fParaMom->shiftX, mPos[i].Y() - fParaMom->shiftY);
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
-				pr = mPos[i]->R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
-				phi = mPos[i]->Phi(); // phi is in degrees
+				pr = mPos[i].R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
+				phi = mPos[i].Phi(); // phi is in degrees
 			}
 			else // full calculation using magnetic field
 			{
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
 				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
-				fRad_alpha[i]->Fill(alpha/TMath::TwoPi(), mPos[i]->R());
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
-				pr = mPtrans_const * b_field * mPos[i]->R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
-				phi = fmod(mPos[i]->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				pr = mPtrans_const * b_field * mPos[i].R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
+				phi = fmod(mPos[i].Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 
 			}
-			mMomentum[i]->SetRhoPhiZ(pr, phi, n_pz);
+			mMomentum[i].SetRhoPhiZ(pr, phi, n_pz);
 
 			// Final scaling of momenta
 			Float_t scalePall = TMath::Sqrt(fParaMom->scaleEn);
-			mMomentum[i]->SetXYZ(mMomentum[i]->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
-								 mMomentum[i]->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
-								 mMomentum[i]->Z() * fParaMom->scalePz * scalePall);
+			mMomentum[i].SetXYZ(mMomentum[i].X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
+								 mMomentum[i].Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
+								 mMomentum[i].Z() * fParaMom->scalePz * scalePall);
 		}
 		else
-			mMomentum[i]->Disable();
+			mMomentum[i].Disable();
 	}
 
 }
@@ -261,24 +260,67 @@ void TRemiCalcProcMomentum::CalculateMomentum()
  */
 void TRemiCalcProcMomentum::FillMomentumHistograms()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		if (mMomentum[i]->Enabled())
+		if (mMomentum[i].Enabled())
 		{
-			fPlong[i]->Fill(mMomentum[i]->Z());
-			fPlongPtrans[i]->Fill(mMomentum[i]->Z(), mMomentum[i]->Rho());
-			fPxy[i]->Fill(mMomentum[i]->X(), mMomentum[i]->Y());
+			fPlong[i]->Fill(mMomentum[i].Z());
+			fPlongPtrans[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
+			fPxy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 		}
-// 		fRad_alpha[i]->Fill(mTof[i]/(TMath::TwoPi() * mMASS / (mCHARGE_ABS * fParaMom->MagneticField * mGS2T)), mPos[i]->R());
+		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
 	}
 }
 
 /**
- * \brief Returns a std::vector of the 3-D momenta for this kind of particle
+ * \brief Returns a vector of the 3-D momenta for this kind of particle
+ * \param Momentum Output vector for the momenta
  */
-std::vector<TRemiPxyz*> TRemiCalcProcMomentum::GetMomentum()
+void TRemiCalcProcMomentum::GetMomentum(std::vector< TRemiPxyz >& Momentum)
 {
-	return mMomentum;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i < Momentum.size())
+			Momentum[i] = mMomentum[i];
+		else
+			Momentum.push_back(mMomentum[i]);
+	}
 }
+
+/**
+* \brief Returns the positions currently in use by class
+* \param Position Output vector for the shifted positions
+*
+* Can be used to get revised positions after corrections were applied in CalculateMomentum()
+*/
+void TRemiCalcProcMomentum::GetPosition(std::vector< TRemiXY >& Position)
+{
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i < Position.size())
+			Position[i] = mPos[i];
+		else
+			Position.push_back(mPos[i]);
+	}
+}
+
+/**
+* \brief Returns the times currently in use by class
+* \param 
+* 
+* Can be used to get revised times after corrections were applied in CalculateMomentum()
+*/
+void TRemiCalcProcMomentum::GetTime(std::vector< Double_t >& Time)
+{
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i < Time.size())
+			Time[i] = mTof[i];
+		else
+			Time.push_back(mTof[i]);
+	}
+}
+
+
 
 ClassImp(TRemiCalcProcMomentum);

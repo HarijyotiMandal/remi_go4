@@ -165,17 +165,17 @@ TRemiCalcProcSumSpectra::~TRemiCalcProcSumSpectra()
 /**
  * \brief Fill all spectra containing momentum sums
  */
-void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz* MomSumElec, TRemiPxyz* MomSum, TRemiPxyz* MomIon)
+void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz MomSumElec, TRemiPxyz MomSum, TRemiPxyz MomIon)
 {
-	fPx_Pxsum->Fill(MomSum->X(), MomIon->X());
-	fPy_Pysum->Fill(MomSum->Y(), MomIon->Y());
-	fPx_sum->Fill(MomSum->X());
-	fPy_sum->Fill(MomSum->Y());
-	fPz_Pzsum->Fill(MomSum->Z(), MomIon->Z());
-	fPz_sum->Fill(MomSum->Z());
-	fPxr_Pxesum->Fill(MomSumElec->X(), MomIon->X());
-	fPyr_Pyesum->Fill(MomSumElec->Y(), MomIon->Y());
-	fPzr_Pzesum->Fill(MomSumElec->Z(), MomIon->Z());
+	fPx_Pxsum->Fill(MomSum.X(), MomIon.X());
+	fPy_Pysum->Fill(MomSum.Y(), MomIon.Y());
+	fPx_sum->Fill(MomSum.X());
+	fPy_sum->Fill(MomSum.Y());
+	fPz_Pzsum->Fill(MomSum.Z(), MomIon.Z());
+	fPz_sum->Fill(MomSum.Z());
+	fPxr_Pxesum->Fill(MomSumElec.X(), MomIon.X());
+	fPyr_Pyesum->Fill(MomSumElec.Y(), MomIon.Y());
+	fPzr_Pzesum->Fill(MomSumElec.Z(), MomIon.Z());
 	Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 	fPxr_Pxesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pxr_Pxesum
 	fPyr_Pyesum->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Pyr_Pyesum
@@ -186,18 +186,18 @@ void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz* MomSumElec, TRe
 /**
  * \brief Fill all spectra containing electron sums
  */
-void TRemiCalcProcSumSpectra::FillEnergySumSpectra (Double_t EnergySum, TRemiPxyz *MomSum, vector<TRemiPxyz*> MomElec)
+void TRemiCalcProcSumSpectra::FillEnergySumSpectra (Double_t EnergySum, TRemiPxyz MomSum, vector<TRemiPxyz> MomElec)
 {
 	Double_t i;
 	fE_sum->Fill(EnergySum);
-	if(fcon_psum->Test(MomSum->Z()))
+	if(fcon_psum->Test(MomSum.Z()))
 	{
 		fE_sum_cpsum->Fill(EnergySum);
 		for (i=0; i<mNumElec; i++)
 		{
-			fEn_pz->Fill(EnergySum, MomElec[i]->Z());
-			fEn_px->Fill(EnergySum, MomElec[i]->X());
-			fEn_py->Fill(EnergySum, MomElec[i]->Y());
+			fEn_pz->Fill(EnergySum, MomElec[i].Z());
+			fEn_px->Fill(EnergySum, MomElec[i].X());
+			fEn_py->Fill(EnergySum, MomElec[i].Y());
 		}
 	}
 }

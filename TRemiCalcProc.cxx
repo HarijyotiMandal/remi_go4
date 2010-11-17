@@ -176,26 +176,26 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 
-	mMomElec = std::vector<TRemiPxyz*> (mNumElec);
-	mPosElec = std::vector<TRemiXY*> (mNumElec);
+	mMomElec = std::vector<TRemiPxyz> (mNumElec);
+	mPosElec = std::vector<TRemiXY> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
-		mMomElec[i] = new TRemiPxyz (kTRUE);
-		mPosElec[i] = new TRemiXY (kFALSE);
+		mMomElec[i] = TRemiPxyz (kTRUE);
+		mPosElec[i] = TRemiXY (kFALSE);
 	}
-	mMomIon = std::vector<TRemiPxyz*> (mNumIon);
-	mPosIon = std::vector<TRemiXY*> (mNumIon);
+	mMomIon = std::vector<TRemiPxyz> (mNumIon);
+	mPosIon = std::vector<TRemiXY> (mNumIon);
 	mTofIon = std::vector<Double_t> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
-		mMomIon[i] = new TRemiPxyz (kTRUE);
-		mPosIon[i] = new TRemiXY (kFALSE);
+		mMomIon[i] = TRemiPxyz (kTRUE);
+		mPosIon[i] = TRemiXY (kFALSE);
 	}
 
-	mMomSum = new TRemiPxyz (kTRUE);
-	mMomSumElec = new TRemiPxyz (kTRUE);
-	mMomProj = new TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
+	mMomSum = TRemiPxyz (kTRUE);
+	mMomSumElec = TRemiPxyz (kTRUE);
+	mMomProj = TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
 	if (mNumElec > 0)
 		fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
@@ -252,29 +252,29 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			if (fInput->fiFlage[i])
 			{
-				mPosElec[i]->Enable();
-				mPosElec[i]->SetXY(fInput->fiXe[i], fInput->fiYe[i]);
+				mPosElec[i].Enable();
+				mPosElec[i].SetXY(fInput->fiXe[i], fInput->fiYe[i]);
 				mTofElec[i] = fInput->fiTe[i];
 			}
 			else
-				mPosElec[i]->Disable();
+				mPosElec[i].Disable();
 		}
 		for (i=0; i<mNumIon; i++)
 		{
 			if (fInput->fiFlagr)
 			{
-				mPosIon[i]->Enable();
-				mPosIon[i]->SetXY(fInput->fiXr[i], fInput->fiYr[i]);
+				mPosIon[i].Enable();
+				mPosIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
 				mTofIon[i] = fInput->fiTr[i];
 			}
 			else
-				mPosIon[i]->Disable();
+				mPosIon[i].Disable();
 		}
 
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
-		fXYr_input->Fill(mPosIon[0]->X(), mPosIon[0]->Y());
-		fXYr_scaled->Fill( mPosIon[0]->X() - fParaMomIon->shiftX, mPosIon[0]->Y() - fParaMomIon->shiftY );
+		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
+		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
 
 
 		//------------------------//
@@ -286,9 +286,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomElec->SetInput(mTofElec, mPosElec);
 			fMomElec->CalculateMomentum();
 			fMomElec->FillMomentumHistograms();
-			mMomElec = fMomElec->GetMomentum();
-			mPosElec = fMomElec->GetPosition();
-			mTofElec = fMomElec->GetTime();
+			fMomElec->GetMomentum(mMomElec);
+			fMomElec->GetPosition(mPosElec);
+			fMomElec->GetTime(mTofElec);
 		}
 
 		if (mNumIon>0)
@@ -296,14 +296,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomIon->SetInput(mTofIon, mPosIon);
 			fMomIon->CalculateMomentum();
 			fMomIon->FillMomentumHistograms();
-			mMomIon = fMomIon->GetMomentum();
-			mPosIon = fMomIon->GetPosition();
-			mTofIon = fMomIon->GetTime();
+			fMomIon->GetMomentum(mMomIon);
+			fMomIon->GetPosition(mPosIon);
+			fMomIon->GetTime(mTofIon);
 		}
 
 		// Energy spectra
 		for (i=0; i<mNumElec; i++)
-			fEne[i]->Fill(mMomElec[i]->Energy());
+			fEne[i]->Fill(mMomElec[i].Energy());
 
 
 		//-------------------------------------------//
@@ -312,16 +312,16 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		// Here the condition has to be applied which is counted as a useful coincidence
 		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && fcon_ene[0]->Test(mMomElec[0]->Energy()) )
+		if ( mMomIon[0].Enabled() && mMomElec[0].Enabled() && fcon_ene[0]->Test(mMomElec[0].Energy()) )
 		{
 			// Calculation of momentum sum. Change this if necessary
-			*mMomSumElec = *mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero)
+			mMomSumElec = mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero)
 			for (i=0; i<mNumElec; i++)
-				*mMomSumElec += *mMomElec[i]; // Add all electron's momenta to it
+				mMomSumElec += mMomElec[i]; // Add all electron's momenta to it
 
-			*mMomSum = *mMomSumElec;
+			mMomSum = mMomSumElec;
 			for (i=0; i<mNumIon; i++)
-				*mMomSum += *mMomIon[i]; // Sum of all momenta: Add all ion's momenta to the electron momentum sum
+				mMomSum += mMomIon[i]; // Sum of all momenta: Add all ion's momenta to the electron momentum sum
 
 			// Fill Momentum sum spectra
 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mMomIon[0]);
@@ -329,20 +329,20 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Calculate energy sum. Change this if necessary
 			energy_sum = 0;
 			for (i=0; i<mNumElec; i++)
-				energy_sum += mMomElec[i]->Energy();
+				energy_sum += mMomElec[i].Energy();
 
 			// Fill Energy sum spectra
 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mMomElec);
 
 			// Fill spectrum comparing the first to the second electrons' energies
-			if ( (mNumElec>1) && mMomElec[0]->Enabled() && mMomElec[1]->Enabled() )
-				fEn1_En2->Fill(mMomElec[0]->Energy(), mMomElec[1]->Energy());
+			if ( (mNumElec>1) && mMomElec[0].Enabled() && mMomElec[1].Enabled() )
+				fEn1_En2->Fill(mMomElec[0].Energy(), mMomElec[1].Energy());
 
 			// Fill spectra with energy sum condition
 			if (fcon_esum->Test(energy_sum))
 			{
-				fPxy_con_es->Fill(mMomIon[0]->X(), mMomIon[0]->Y());
-				fPz_con_es->Fill(mMomIon[0]->Z());
+				fPxy_con_es->Fill(mMomIon[0].X(), mMomIon[0].Y());
+				fPz_con_es->Fill(mMomIon[0].Z());
 			}
 
 			// Analyse dissociation if necessary
@@ -356,22 +356,22 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			//----------------------------//
 			for (i=0;i<mNumElec;i++)
 			{
-				poutevt->fiFlage[i] = mMomElec[i]->Enabled();
-				poutevt->fiPxe[i] = mMomElec[i]->X();
-				poutevt->fiPye[i] = mMomElec[i]->Y();
-				poutevt->fiPze[i] = mMomElec[i]->Z();
-				poutevt->fiRe[i] = mPosElec[i]->R();
+				poutevt->fiFlage[i] = mMomElec[i].Enabled();
+				poutevt->fiPxe[i] = mMomElec[i].X();
+				poutevt->fiPye[i] = mMomElec[i].Y();
+				poutevt->fiPze[i] = mMomElec[i].Z();
+				poutevt->fiRe[i] = mPosElec[i].R();
 			}
 			for (i=0; i<mNumIon; i++)
 			{
-				poutevt->fiFlagr[i] = mMomIon[i]->Enabled();;
-				poutevt->fiPxr[i] = mMomIon[i]->X();
-				poutevt->fiPyr[i] = mMomIon[i]->Y();
-				poutevt->fiPzr[i] = mMomIon[i]->Z();
+				poutevt->fiFlagr[i] = mMomIon[i].Enabled();;
+				poutevt->fiPxr[i] = mMomIon[i].X();
+				poutevt->fiPyr[i] = mMomIon[i].Y();
+				poutevt->fiPzr[i] = mMomIon[i].Z();
 			}
 
 
-			if (fcon_psum->Test(mMomSum->Z()))
+			if (fcon_psum->Test(mMomSum.Z()))
 				valid = kTRUE;       // events are not stored until kTRUE is set
 			
 		} // coincidences
