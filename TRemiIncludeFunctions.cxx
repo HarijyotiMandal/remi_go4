@@ -490,6 +490,8 @@ void TRemiIncludeFunctions::AddCircleToPicture(TGo4Picture* picture, Double_t x1
 * \param picture Pointer to the Picture
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* Only acts on the specified (or default) slot. Does not remove histograms and/or conditions
 */
 void TRemiIncludeFunctions::ClearPicture(TGo4Picture* picture, Int_t posY, Int_t posX)
 {
