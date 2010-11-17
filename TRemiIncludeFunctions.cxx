@@ -485,6 +485,20 @@ void TRemiIncludeFunctions::AddCircleToPicture(TGo4Picture* picture, Double_t x1
 	AddArcToPicture(picture, arc, posY, posX);
 }
 
+/**
+* \brief Removes all special objects from a picture, i.e. all Lines, Circles etc,
+* \param picture Pointer to the Picture
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+*/
+void TRemiIncludeFunctions::ClearPicture(TGo4Picture* picture, Int_t posY, Int_t posX)
+{
+	TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
+	if (specialObjects)
+		specialObjects->Delete();
+}
+
+
 
 /**
 * \brief Test & Go function to easily make and test a 1D window condition
