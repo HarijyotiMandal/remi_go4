@@ -250,7 +250,10 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 								 mMomentum[i].Z() * fParaMom->scalePz * scalePall);
 		}
 		else
+		{
 			mMomentum[i].Disable();
+			mMomentum[i].SetXYZ(0, 0, 0);
+		}
 	}
 
 }
