@@ -15,20 +15,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
-	
+
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
-	
+
 	basename = basename + particle + "_";
-	
+
 	fieldname = basename + "ulabel";
 	mUlabel = UnpackConf->read<TString>(fieldname.Data(), "u");
 	fieldname = basename + "vlabel";
 	mVlabel = UnpackConf->read<TString>(fieldname.Data(), "v");
 	fieldname = basename + "wlabel";
 	mWlabel = UnpackConf->read<TString>(fieldname.Data(), "w");
-	
+
 	fieldname = basename + "tdc_u1";
 	mTdcChanU1 = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_u2";
@@ -41,37 +41,37 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mTdcChanW1 = UnpackConf->read (fieldname.Data(), 5);
 	fieldname = basename + "tdc_w2";
 	mTdcChanW2 = UnpackConf->read (fieldname.Data(), 6);
-	
+
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
-	
+
 	fieldname = basename + "hist_xy_min";
 	Double_t hist_xy_min = UnpackConf->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";
 	Double_t hist_xy_max = UnpackConf->read (fieldname.Data(), 50);
 	fieldname = basename + "hist_xy_bins";
 	Int_t hist_xy_bins = UnpackConf->read (fieldname.Data(), 200);
-	
+
 	fieldname = basename + "hist_tsum_min";
 	Double_t hist_tsum_min = UnpackConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tsum_max";
 	Double_t hist_tsum_max = UnpackConf->read (fieldname.Data(), 20000.);
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = UnpackConf->read (fieldname.Data(), 5000);
-	
+
 	fieldname = basename + "hist_tof_max";
 	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
-	
+
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = UnpackConf->read (fieldname.Data(), false);
-	
+
 	fieldname = basename + "use_scalef";
 	mUseScalef = UnpackConf->read (fieldname.Data(), false);
-	
+
 	fieldname = basename + "use_timesum_correction";
 	mUseTimesumCor = UnpackConf->read (fieldname.Data(), false);
-	
+
 	if (mUseScalef)
 	{
 		fieldname = basename + "scalef_min";
@@ -84,20 +84,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		mScalefMinerror = UnpackConf->read (fieldname.Data(), 1.);
 	}
 
-	
+
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
 	paraname = "Par "; paraname = paraname + mShortName + " hexanode";
 	fParaPos = MakeParam<TRemiHexAnodeParameter>(paraname, folder);
-	
+
 	if (mUseReconstruct)
 	{
 		paraname = "Par " + mShortName + " reconstruct";
 		fParaReconst = MakeParam<TRemiReconstructParameter>(paraname, folder);
 	}
-	
+
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -128,12 +128,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel;
-		
-		// Histograms for position from each layer 
+
+		// Histograms for position from each layer
 		hname = "XY_"; hname += mUlabel + mVlabel + (i+1);
 		htitle = mLongName + " position from " + mUlabel + mVlabel + " layer hit " + (i+1);
 		fXY_uv[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
-		
+
 		hname = "XY_"; hname += mUlabel + mWlabel + (i+1);
 		htitle = mLongName + " position from " + mUlabel + mWlabel + " layer hit " + (i+1);
 		fXY_uw[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
@@ -146,57 +146,57 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		hname = mUlabel + (i+1);
 		htitle = mUlabel + " wire hit " + (i+1);
 		fUwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
-		
+
 		hname = mVlabel + (i+1);
 		htitle = mVlabel + " wire hit " + (i+1);
 		fVwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
-		
+
 		hname = mWlabel + (i+1);
 		htitle = mWlabel + " wire hit " + (i+1);
 		fWwire[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "[mm]");
-		
+
 		// Raw data pattern spectrum
 		hname = "Pat_"; hname = hname + mShortName + (i+1);
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 64, 0, 64, folder);
-		
+
 		// Pattern spectrum for coordinate differences
 		hname = "DistMaxPattern_" + mShortName + (i+1);
 		htitle = "Which distances between different (x,y) coordinates are shorter than set maximum for " + mLongName + " " + (i+1);
 		fDistancemaxPattern[i] = MakeH1<TH1I>(hname, htitle, 8, 0, 8, folder, "1: |Uv-Uw|, 2: |Uv-Vw|, 4: |Uw-Vw|");
-		
+
 		// Time-sum spectra
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/sum";
 		hname = "Tsum_" + mUlabel + (i+1);
 		htitle = "Time sum " + mUlabel + " wire hit " + (i+1);
 		fTsum_u[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
-	
+
 		hname = "Tsum_" + mVlabel + (i+1);
 		htitle = "Time sum " + mVlabel + " wire hit " + (i+1);
 		fTsum_v[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
-	
+
 		hname = "Tsum_" + mWlabel + (i+1);
 		htitle = "Time sum " + mWlabel + " wire hit " + (i+1);
 		fTsum_w[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
-		
+
 		hname = "TsumCo_" + mUlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mUlabel + " wire hit " + (i+1);
 		hytitle = "Time sum " + mUlabel + " [TDC bins]";
 		hxtitle = mUlabel + " [mm]";
 		fU_Tsum_u[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-	
+
 		hname = "TsumCo_" + mVlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mVlabel + " wire hit " + (i+1);
 		hytitle = "Time sum " + mVlabel + " [TDC bins]";
 		hxtitle = mVlabel + " [mm]";
 		fV_Tsum_v[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-	
+
 		hname = "TsumCo_" + mWlabel + (i+1);
 		htitle = "Time sum vs. coordinate " + mWlabel + " wire hit " + (i+1);
 		hytitle = "Time sum " + mWlabel + " [TDC bins]";
 		hxtitle = mWlabel + " [mm]";
 		fW_Tsum_w[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-		
+
 		if (mUseReconstruct)
 		{
 			// Reconstruction spectra
@@ -204,28 +204,28 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 			hname = "RecoSwap_" + mUlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mUlabel + " layer, hit " + (i+1);
 			fRecoSwapU[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-	
+
 			hname = "RecoSwap_" + mVlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mVlabel + " layer, hit " + (i+1);
 			fRecoSwapV[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-	
+
 			hname = "RecoSwap_" + mWlabel + (i+1);
 			htitle = "No. of swapped delayline signals " + mWlabel + " layer, hit " + (i+1);
 			fRecoSwapW[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-	
+
 			folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel + "/reco";
 			hname = "RecoDel_" + mUlabel + (i+1);
 			htitle = "Reconstructed delayline signals " + mUlabel + " layer, hit " + (i+1);
 			fRecoDelayU[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-	
+
 			hname = "RecoDel_" + mVlabel + (i+1);
 			htitle = "Reconstructed delayline signals " + mVlabel + " layer, hit " + (i+1);
 			fRecoDelayV[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-	
+
 			hname = "RecoDel_" + mWlabel + (i+1);
 			htitle = "Reconstructed delayline signals " + mWlabel + " layer, hit " + (i+1);
 			fRecoDelayW[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-	
+
 			hname = "RecoMcp_" + mShortName + (i+1);
 			htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
 			hxtitle = "0: none, 1: from " + mUlabel + ", 2: from " + mVlabel + ", 3: from " + mWlabel;
@@ -233,7 +233,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		}
 
 	}
-	
+
 	if (mUseReconstruct)
 	{
 		folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
@@ -241,48 +241,48 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
 	}
-	
-	
+
+
 	// Histograms for layer overlay check
 	folder = basefolder + "/" + mShortName + "_check";
-	
+
 	hname = "Y" + mUlabel + mVlabel + "_Y" + mUlabel + mWlabel;
 	hxtitle = "y(" + mUlabel + mVlabel + ") - y(" + mUlabel + mWlabel + ")";
 	hytitle = "y(" + mUlabel + mWlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fYuv_yuw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
+
 	hname = "Y" + mVlabel + mWlabel + "_Y" + mUlabel + mVlabel;
 	hxtitle = "y(" + mVlabel + mWlabel + ") - y(" + mUlabel + mVlabel + ")";
 	hytitle = "y(" + mUlabel + mVlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fYvw_yuv = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
+
 	hname = "Y" + mUlabel + mWlabel + "_Y" + mVlabel + mWlabel;
 	hxtitle = "y(" + mUlabel + mWlabel + ") - y(" + mVlabel + mWlabel + ")";
 	hytitle = "y(" + mVlabel + mWlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fYuw_yvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
+
 	hname = "X" + mUlabel + mVlabel + "_X" + mUlabel + mWlabel;
 	hxtitle = "x(" + mUlabel + mVlabel + ") - x(" + mUlabel + mWlabel + ")";
 	hytitle = "x(" + mUlabel + mWlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fXuv_xuw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
+
 	hname = "X" + mVlabel + mWlabel + "_X" + mUlabel + mVlabel;
 	hxtitle = "x(" + mVlabel + mWlabel + ") - x(" + mUlabel + mVlabel + ")";
 	hytitle = "x(" + mUlabel + mVlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fXvw_xuv = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
+
 	hname = "X" + mUlabel + mWlabel + "_X" + mVlabel + mWlabel;
 	hxtitle = "x(" + mUlabel + mWlabel + ") - x(" + mVlabel + mWlabel + ")";
 	hytitle = "x(" + mVlabel + mWlabel + ")";
 	htitle = hytitle + " vs. " + hxtitle;
 	fXuw_xvw = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min/10, hist_xy_max/10, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
-	
-	
+
+
 	if (mUseScalef)
 	{
 		hname = "Scalef_" + mShortName;
@@ -292,7 +292,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		Int_t bins = static_cast<Int_t> ( (mScalefMax - mScalefMin) / mScalefStepsize );
 		fScalefactors = MakeH2<TH2I> (hname, htitle, bins, mScalefMin, mScalefMax, bins, mScalefMin, mScalefMax, folder, hxtitle, hytitle);
 	}
-	
+
 	// Histograms to check for lost events
 	if (mNumHits>1)
 	{
@@ -307,13 +307,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
 			hytitle = mUlabel + " " + mShortName + (i+2) + " - " + mUlabel + " " + mShortName + (i+1) + " [mm]";
 			fDuDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-			
+
 			hname = "DvDt_" + mShortName + (i+1) + (i+2);
 			htitle = mVlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
 			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
 			hytitle = mVlabel + " " + mShortName + (i+2) + " - " + mVlabel + " " + mShortName + (i+1) + " [mm]";
 			fDvDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-			
+
 			hname = "DwDt_" + mShortName + (i+1) + (i+2);
 			htitle = mWlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
 			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
@@ -321,7 +321,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 			fDwDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
 		}
 	}
-	
+
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -334,41 +334,41 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	ctitle = "Time sum condition " + mUlabel + " wire";
 	hname = "Tsum_" + mUlabel + "1";
 	fconTsum_u = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
-	
+
 	cname = "c_Tsum_" + mVlabel;
 	ctitle = "Time sum condition " + mVlabel + " wire";
 	hname = "Tsum_" + mVlabel + "1";
 	fconTsum_v = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
-	
+
 	cname = "c_Tsum_" + mWlabel;
 	ctitle = "Time sum condition " + mWlabel + " wire";
 	hname = "Tsum_" + mWlabel + "1";
 	fconTsum_w = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
-	
+
 	//-----------------//
 	// Create pictures //
 	//-----------------//
 	folder = basefolder;
-	
+
 	// picture for layer overlay check
 	pname = "Overlap_" + mShortName;
 	ptitle = "Check overlap of hex-anode layers for " + mLongName;
 	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
-	AddHistToPicture(fYuv_yuw, fPicOverlap, 0, 1);
-	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 2);
-	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 0);
-	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 1);
-	AddHistToPicture(fXuw_xvw, fPicOverlap, 1, 2);
-	
+	AddHistToPicture(fPicOverlap, fYvw_yuv, 0, 0);
+	AddHistToPicture(fPicOverlap, fYuv_yuw, 0, 1);
+	AddHistToPicture(fPicOverlap, fYuw_yvw, 0, 2);
+	AddHistToPicture(fPicOverlap, fXvw_xuv, 1, 0);
+	AddHistToPicture(fPicOverlap, fXuv_xuw, 1, 1);
+	AddHistToPicture(fPicOverlap, fXuw_xvw, 1, 2);
+
 	// picture with Time Sums
 	pname = "TimeSums_" + mShortName;
 	ptitle = "Time sum conditions for " + mLongName;
 	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 3);
-	AddCondToPicture(fconTsum_u, fPicOverlap, 0, 0);
-	AddCondToPicture(fconTsum_v, fPicOverlap, 0, 1);
-	AddCondToPicture(fconTsum_w, fPicOverlap, 0, 2);
-	
+	AddCondToPicture(fPicTimeSums, fconTsum_u, 0, 0);
+	AddCondToPicture(fPicTimeSums, fconTsum_v, 0, 1);
+	AddCondToPicture(fPicTimeSums, fconTsum_w, 0, 2);
+
 	//-----------------------------//
 	// Initialise hole environment //
 	//-----------------------------//
@@ -377,7 +377,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		folder = basefolder + "/" + mShortName;
 		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHits, mUlabel, mVlabel, mWlabel, folder);
 	}
-	
+
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
@@ -390,17 +390,17 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mU = std::vector<Double_t> (mNumHits);
 	mV = std::vector<Double_t> (mNumHits);
 	mW = std::vector<Double_t> (mNumHits);
-	
+
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
-	
+
 	if (mUseTimesumCor)
 	{
 		fTimesumCorU = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mUlabel);
 		fTimesumCorV = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mVlabel);
 		fTimesumCorW = new TRemiUnpackProcTimesumCor (UnpackConf, particle, mWlabel);
 	}
-	
+
 }
 
 /**
@@ -412,23 +412,23 @@ TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
 
 /**
  * \brief calculate positions of current event
- * 
+ *
  */
 void TRemiUnpackProcHexAnode::CalculatePosition()
 {
 	// Definitions
-	
+
 	Int_t miss_u[mNumHits], miss_v[mNumHits], miss_w[mNumHits];
 	Int_t pattern[mNumHits];
 	Bool_t flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
 	TRandom3 random(0);
 	Double_t det_raw2mm = fParaPos->size_mm / fParaPos->size_pixel;
-	
+
 	// Perform reconstruction on Raw-Data
 	if (mUseReconstruct)
 		ReconstructRaw();
-	
+
 	// Create pattern (contains information, which layer has a valid count)
 	for(Int_t i=0; i<mNumHits; i++)
 	{
@@ -448,7 +448,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		tsum_u[i] = 0;
 		tsum_v[i] = 0;
 		tsum_w[i] = 0;
-		
+
 		pattern[i] =
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanU1][i]) ? 0x1  : 0) +
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanU2][i]) ? 0x2  : 0) +
@@ -456,7 +456,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanV2][i]) ? 0x8  : 0) +
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanW1][i]) ? 0x10 : 0) +
 				(fcon_tstart->Test(fRawData->TDC[mTdcChanW2][i]) ? 0x20 : 0);
-		if(pattern[i]==63) 
+		if(pattern[i]==63)
 			flag_pos[i] = kTRUE;
 		else if (pattern[i]==15 || pattern[i]==31 || pattern[i]==47)
 			miss_w[i] = 1;
@@ -464,23 +464,23 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			miss_v[i] = 1;
 		else if (pattern[i]==60 || pattern[i]==61 || pattern[i]==62)
 			miss_u[i] = 1;
-		else 
+		else
 		{
-			miss_w[i] = 1; 
-			miss_v[i] = 1; 
+			miss_w[i] = 1;
+			miss_v[i] = 1;
 			miss_u[i] = 1;
 		}
 		fPattern[i]->Fill(pattern[i]);
 
-		
+
 		if(flag_pos[i] || (!miss_u[i]) || (!miss_v[i]) || (!miss_w[i]) )
 		{
-			
+
 			// calculate time-sums for each wire
 			tsum_u[i] = fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_v[i] = fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
 			tsum_w[i] = fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-			
+
 			// Check if layer has valid contents: Check time sum and position within detector boundaries
 			// NOTE: This is a product of three boolean expressions
 			mFlag_Tsum_u[i] = fconTsum_u->Test(tsum_u[i]) * (!miss_u[i]) * (TMath::Abs(mU[i]) < fParaPos->size_pixel/2);
@@ -491,7 +491,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			mU[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanU1][i] - fRawData->TDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
 			mV[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanV1][i] - fRawData->TDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
 			mW[i] = ( static_cast<Float_t>( fRawData->TDC[mTdcChanW1][i] - fRawData->TDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
-			
+
 			// correct timesums if activated
 			if (mUseTimesumCor)
 			{
@@ -502,13 +502,13 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 				if (mFlag_Tsum_w[i])
 					mW[i] = fTimesumCorW->CorrectTimesum(mW[i], tsum_w[i], fParaPos->size_pixel);
 			}
-			
+
 			// scale wire coordinates
 			mU[i] *= det_raw2mm * fParaPos->scaleU;
 			mV[i] *= det_raw2mm * fParaPos->scaleV;
 			mW[i] *= det_raw2mm * fParaPos->scaleW;
 			mW[i] += fParaPos->shiftW;
-			
+
 			// Insert hole if activated
 			if (mIsHole)
 			{
@@ -523,15 +523,15 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 				fVwire[i]->Fill(mV[i]);
 			if (mFlag_Tsum_w[i])
 				fWwire[i]->Fill(mW[i]);
-			
+
 			fTsum_u[i]->Fill(tsum_u[i]);
 			fTsum_v[i]->Fill(tsum_v[i]);
 			fTsum_w[i]->Fill(tsum_w[i]);
-			
+
 			fU_Tsum_u[i]->Fill(mU[i], tsum_u[i]);
 			fV_Tsum_v[i]->Fill(mV[i], tsum_v[i]);
 			fW_Tsum_w[i]->Fill(mW[i], tsum_w[i]);
-			
+
 			// Find position from Wire information
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_v[i])	//positions from uv - layer
@@ -578,11 +578,11 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			fYuw_yvw->Fill (mXY_uw->Y() - mXY_vw->Y(), mXY_vw->Y());
 			fXuw_xvw->Fill (mXY_uw->X() - mXY_vw->X(), mXY_vw->X());
 		}
-		
+
 		// Run scale factor optimisation if requested
 		if ( (mUseScalef) && (mFlag_Tsum_u[i]) && (mFlag_Tsum_v[i]) && (mFlag_Tsum_w[i]) )
 			FindBestScalefactors (i);
-					
+
 		if (mIsHole)
 			mPos[i] = fHole->GetXYwithHole(mXY_uv, mXY_uw, mXY_vw, i);
 		else
@@ -596,19 +596,19 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			else if(mXY_uv->Enabled())
 				*mPos[i] = *mXY_uv;
 		}
-		
+
 	} // for(Int_t i=0; i<mNumHits; i++)
-	
+
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
 	for (Int_t i=0; i<mNumHits-1; i++)
 	{
 		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])
 			fDuDt[i]->Fill(mTof[i+1]-mTof[i], mU[i+1]-mU[i]);
-	
+
 		if (mFlag_Tsum_v[i] && mFlag_Tsum_v[i+1])
 			fDvDt[i]->Fill(mTof[i+1]-mTof[i], mV[i+1]-mV[i]);
-	
-		if (mFlag_Tsum_w[i] && mFlag_Tsum_w[i+1]) 
+
+		if (mFlag_Tsum_w[i] && mFlag_Tsum_w[i+1])
 			fDwDt[i]->Fill(mTof[i+1]-mTof[i], mW[i+1]-mW[i]);
 	}
 }
@@ -621,7 +621,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
 	TRandom3 random(0);
 	Int_t distmax_pattern=0;
-		
+
 	// Combine uv and uw layer
 	if(mXY_uv->Distance(*mXY_uw) < fParaPos->distancemax)
 	{
@@ -637,7 +637,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		xy13 = (*mXY_uv + *mXY_vw) * .5;
 		if(xy12.Enabled()) // If uv and vw have already been combined the two combination have to be combined again
 			*mPos[Hit] = (xy12 + xy13) * .5;
-		else 
+		else
 			*mPos[Hit] = xy13;
 	}
 
@@ -652,12 +652,12 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 			*mPos[Hit] = (xy12 + xy23) * .5;
 		else if (xy13.Enabled()) // If uv and vw have been combined but not uv and uw
 			*mPos[Hit] = (xy13 + xy23) * .5;
-		else 
+		else
 			*mPos[Hit] = xy13;
 	}
-	
+
 	fDistancemaxPattern[Hit]->Fill(distmax_pattern);
-		
+
 	// If no poissble combinations fulfill the maximum distance condition, randomly use one of the three possible positions. This can be switched off via the position parameter
 	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled() && (fParaPos->useRandomCombination))
 	{
@@ -680,7 +680,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 void TRemiUnpackProcHexAnode::ReconstructRaw ()
 {
 	Int_t result;
-	
+
 	// Permute hits position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHits)
 	{
@@ -694,7 +694,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 			fRecoSwapW[i]->Fill(result);
 		}
 	}
-	
+
 	// Not for the first hit: Double earlier MCP signal and permute hits position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHitsDoubleMCP)
 	{
@@ -702,7 +702,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 		for (Int_t i=1; i<mNumHits; i++) // start from second hit
 		{
 			timesumsresult = static_cast<Int_t>(mFlag_Tsum_u[i]) + static_cast<Int_t>(mFlag_Tsum_v[i]) + static_cast<Int_t>(mFlag_Tsum_w[i]);
-			
+
 			if (timesumsresult<2) // if less than two timesums are fulfilled
 			{
 				for (Int_t j=i-1; j>=0; j--) // count backwards through the earlier hits
@@ -714,26 +714,26 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 						fRawData->TDC[mTdcChanMCP][i] = fRawData->TDC[mTdcChanMCP][j];
 						break;
 					}
-					else 
+					else
 					{
 						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP], fconTsum_u, j, i);
 						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanV1], fRawData->TDC[mTdcChanV2], fRawData->TDC[mTdcChanMCP], fconTsum_v, j, i);
 						result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanW1], fRawData->TDC[mTdcChanW2], fRawData->TDC[mTdcChanMCP], fconTsum_w, j, i);
-						
+
 						thistimesumresult = static_cast<Int_t>( fconTsum_u->Test(fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) ) + static_cast<Int_t>( fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2*fRawData->TDC[mTdcChanMCP][j]) );
 						if (thistimesumresult >= 2)
 						{
 							fRawData->TDC[mTdcChanMCP][i] = fRawData->TDC[mTdcChanMCP][j];
 							break;
 						}
-						
+
 					}
-						
+
 				}
 			}
 		}
 	}
-	
+
 	// Reconstruct a missing delayline-signal if the other signal and the MCP signal are available
 	if (fParaReconst->useRecoDelayline)
 	{
@@ -756,7 +756,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 			}
 		}
 	}
-	
+
 	// Reconstruct a missing MCP signals
 	if (fParaReconst->useRecoMCP)
 	{
@@ -764,7 +764,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 		for (Int_t i=0; i<mNumHits; i++)
 		{
 			Bool_t notimesum = (!(fconTsum_u->Test(fRawData->TDC[mTdcChanU1][i] + fRawData->TDC[mTdcChanU2][i] - 2*fRawData->TDC[mTdcChanMCP][i]))) * (!(fconTsum_v->Test(fRawData->TDC[mTdcChanV1][i] + fRawData->TDC[mTdcChanV2][i] - 2*fRawData->TDC[mTdcChanMCP][i]))) * (!(fconTsum_w->Test(fRawData->TDC[mTdcChanW1][i] + fRawData->TDC[mTdcChanW2][i] - 2*fRawData->TDC[mTdcChanMCP][i])));
-			
+
 			// Reconstruction of MCP signal is done in two cases: either no MCP signal is recorded or all timesums are wrong
 			if ( (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i])) || (notimesum) )
 			{
@@ -793,9 +793,9 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 				}
 			}
 		}
-		
+
 		// Now the hits might be in wrong order, so we have to sort them again. We use a simple, in-place implemented bubble sort algorithm to do so
-		
+
 		if (reconstructedMCP)
 		{
 			Bool_t swapped = kFALSE;
@@ -819,15 +819,15 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 			while ((swapped == kTRUE) && (n>=1) );
 			fRecoSortEvents->Fill(num_swaps);
 		}
-		
+
 	}
-	
-	
+
+
 }
 
 /**
  * \brief Produces histogram to see distribution of best scale factors
- * 
+ *
  * This bases on the section "How to obtain scalefactors" on page 7 of Achim Czasch documentation for hexanodes
  */
 void TRemiUnpackProcHexAnode::FindBestScalefactors(Int_t hit)
@@ -852,7 +852,7 @@ void TRemiUnpackProcHexAnode::FindBestScalefactors(Int_t hit)
 
 /**
  * \brief Swaps two complete HexAnode events
- * 
+ *
  * This is used in the hand-written bubble-sort algorithm in ReconstructRaw()
  */
 void TRemiUnpackProcHexAnode::SwapEvents (Int_t hit1, Int_t hit2)
@@ -865,7 +865,7 @@ void TRemiUnpackProcHexAnode::SwapEvents (Int_t hit1, Int_t hit2)
 	SwapNumbers (fRawData->TDC[mTdcChanW1][hit1], fRawData->TDC[mTdcChanW1][hit2]);
 	SwapNumbers (fRawData->TDC[mTdcChanW2][hit1], fRawData->TDC[mTdcChanW2][hit2]);
 }
-		
+
 /**
 * \brief Swaps two numbers
 */
@@ -876,6 +876,6 @@ void TRemiUnpackProcHexAnode::SwapNumbers (Int_t &one, Int_t &two)
 	one = two;
 	two = temp;
 }
-	
+
 
 ClassImp(TRemiUnpackProcHexAnode);
