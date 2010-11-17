@@ -30,6 +30,7 @@
 #include "TObject.h"
 #include "TLine.h"
 #include "TArc.h"
+#include "TList.h"
 #include "TMath.h"
 #include "Riostream.h"
 
@@ -73,6 +74,7 @@ class TRemiIncludeFunctions
 		void AddLineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY=0, Int_t posX=0);
 		void AddArcToPicture(TGo4Picture* picture, TArc* arc, Int_t posY=0, Int_t posX=0);
 		void AddCircleToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t radius, Int_t posY=0, Int_t posX=0);
+		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		
 		// Functions around the Basic Parameter class
 		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;
