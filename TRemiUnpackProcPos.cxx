@@ -53,7 +53,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fXY_ct = std::vector<TH2I*> (mNumHits);
 	fX_Tof = std::vector<TH2I*> (mNumHits);
 	fY_Tof = std::vector<TH2I*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		hname = "XY_" + mShortName + (i+1);
@@ -87,7 +87,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		folder = basefolder + "/" + mShortName + "_check/lost";
 		fDxDt = std::vector<TH2I*> (mNumHits-1);
 		fDyDt = std::vector<TH2I*> (mNumHits-1);
-		for (Long_t i=0; i<mNumHits-1; i++)
+		for (ULong_t i=0; i<mNumHits-1; i++)
 		{
 			hname = "DxDt_" + mShortName + (i+1) + (i+2);
 			htitle = "X coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
@@ -109,7 +109,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 	fcon_pos = std::vector<TGo4PolyCond*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		cname = "Poly_"; cname = cname + mShortName + (i+1);
@@ -124,7 +124,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create other objects and std::vectors //
 	//----------------------------------//
 	mPos = std::vector<TRemiXY> (mNumHits);
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
 		mPos[i] = TRemiXY (kFALSE);
 	}
@@ -139,7 +139,7 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
 		if (mPos[i].Enabled())
 		{
@@ -156,7 +156,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	}
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (Int_t i=0; i<mNumHits-1; i++)
+	for (UInt_t i=0; i<mNumHits-1; i++)
 	{
 		if (mPos[i].Enabled() && mPos[i+1].Enabled())
 		{

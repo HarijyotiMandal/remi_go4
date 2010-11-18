@@ -128,7 +128,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoDelayW = std::vector<TH1I*> (mNumHits);
 		fRecoMcp = std::vector<TH1I*> (mNumHits);
 	}
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel;
 		
@@ -296,7 +296,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fDuDt = std::vector<TH2I*> (mNumHits-1);
 		fDvDt = std::vector<TH2I*> (mNumHits-1);
 		fDwDt = std::vector<TH2I*> (mNumHits-1);
-		for (Long_t i=0; i<mNumHits-1; i++)
+		for (ULong_t i=0; i<mNumHits-1; i++)
 		{
 			hname = "DuDt_" + mShortName + (i+1) + (i+2);
 			htitle = mUlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
@@ -419,7 +419,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		ReconstructRaw();
 	
 	// Create pattern (contains information, which layer has a valid count)
-	for(Int_t i=0; i<mNumHits; i++)
+	for(UInt_t i=0; i<mNumHits; i++)
 	{
 		// reset all temporary and member variables
 		mPos[i].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
@@ -570,7 +570,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	} // for(Int_t i=0; i<mNumHits; i++)
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (Int_t i=0; i<mNumHits-1; i++)
+	for (UInt_t i=0; i<mNumHits-1; i++)
 	{
 		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])
 			fDuDt[i]->Fill(mTof[i+1]-mTof[i], mU[i+1]-mU[i]);
@@ -647,7 +647,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	// Permute hits of MCP and position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHits)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i], fconTsum_u, i);
 			fRecoSwapU[i]->Fill(result);
@@ -661,7 +661,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	// Reconstruct a missing delayline-signal if the other signal and the MCP signal are available
 	if (fParaReconst->useRecoDelayline)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{
@@ -685,7 +685,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	if (fParaReconst->useRecoMCP)
 	{
 		Bool_t reconstructedMCP = kFALSE;
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{
