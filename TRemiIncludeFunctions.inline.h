@@ -28,7 +28,7 @@
 * This had to be implemented inline, because it is a template function.
 */
 template <class ParameterType> 
-		ParameterType* TRemiIncludeFunctions::MakeParam(TString name, TString folder)
+		ParameterType* TRemiIncludeFunctions::MakeParam(TString name, TString folder) const
 {
 	ParameterType* parameter = dynamic_cast<ParameterType*> (TGo4Analysis::Instance()->GetParameter(name));
 	if (!parameter)
@@ -64,7 +64,7 @@ template <class ParameterType>
 	* This had to be implemented inline, because it is a template function.
 	*/
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
+HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -99,7 +99,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
+HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -130,7 +130,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder, TString xtitle, TString ytitle)
+HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -161,7 +161,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder, TString xtitle, TString ytitle)
+HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -195,7 +195,7 @@ HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title,
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle)
+HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -236,7 +236,7 @@ HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title,
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -271,7 +271,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -312,7 +312,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-		HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -354,7 +354,7 @@ template <class HistoType>
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -403,7 +403,7 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, 
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -450,7 +450,7 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString t
 * This had to be implemented inline, because it is a template function.
 */
 template <class HistoType>
-HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle)
+HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
@@ -758,7 +758,7 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 * \param default Default value
 */
 template <class Type>
-		Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default)
+Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default) const
 {
 	Type value;
 	if (fConfigFile)

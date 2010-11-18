@@ -55,32 +55,32 @@ class TRemiIncludeFunctions
 		
 		/** \name Condition make functions */
 		//@{
-		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder = "");
-		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
-		TGo4PolyCond* MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name="", TString folder = "");
-		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name="", TString folder = "");
-		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name="", TString folder = "");
-		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name="", TString folder = "");
-		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
+		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder = "") const;
+		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "") const;
+		TGo4PolyCond* MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name="", TString folder = "") const;
+		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name="", TString folder = "") const;
+		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name="", TString folder = "") const;
+		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name="", TString folder = "") const;
+		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "") const;
 		//@}
 		
 		// Parameter make function
-		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "");
+		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "") const;
 		
 		/** \name Funtions for Pictures */
 		//@{
-		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
-		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
-		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1) const;
+		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		//@}
 		
 		/** \name Functions for the Basic Parameter class */
@@ -130,26 +130,26 @@ class TRemiIncludeFunctions
 		*/
 		//@{
 		// 1D
-		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
-		template <class HistoType> HistoType* MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
-		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "");
-		template <class HistoType> HistoType* MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "");
-		template <class HistoType> HistoType* MakeSinusoidalH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "");
+		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder = "", TString xtitle = "", TString ytitle = "") const;
+		template <class HistoType> HistoType* MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "") const;
+		template <class HistoType> HistoType* MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder = "", TString xtitle = "", TString ytitle = "") const;
+		template <class HistoType> HistoType* MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder = "", TString xtitle = "", TString ytitle = "") const;
+		template <class HistoType> HistoType* MakeSinusoidalH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder = "", TString xtitle = "", TString ytitle = "") const;
 		
 		// 2D
-		template <class HistoType> HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		template <class HistoType> HistoType* MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		template <class HistoType> HistoType* MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		template <class HistoType> HistoType* MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
+		template <class HistoType> HistoType* MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		template <class HistoType> HistoType* MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		template <class HistoType> HistoType* MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		template <class HistoType> HistoType* MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		//@}
 		
 	private:
 		TString MakeName(TString name, TString folder = "") const;
-		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup);
-		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
-		void AddCondition (TGo4Condition* cond, TString folder);
+		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup) const;
+		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		void AddCondition (TGo4Condition* cond, TString folder) const;
 		
 		/** \name Internal histogram creators for Fill 'n' Go functions */
 		//@{
@@ -166,12 +166,13 @@ class TRemiIncludeFunctions
 		template <class HistoType> HistoType* CreateSphericalH2(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		//@}
 		
-		template <class Type> Type ReadFromConfigFile (TString field, Type Default);
+		template <class Type> Type ReadFromConfigFile (TString field, Type Default) const;
 		
 		// Class Members
 		
 		std::vector<TH1*> fHistoStore; ///< Dynamic array to store histograms created with Fill & Go functions
 		std::vector<TRemiBasicParameter*> fBasicParameterStore;	///< Dynamic array to store histograms created with UseBasicParamValue()
+		std::vector<TGo4Condition*>	fConditionStore;	///< Dynamic array to store conditions created with Test & Go functions
 		ConfigFile* fConfigFile;	///< Config file object for this processor
 		
 		
