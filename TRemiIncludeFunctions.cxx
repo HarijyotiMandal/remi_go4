@@ -402,7 +402,7 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Picture* picture, TGo4Condition
 }
 
 /**
-* \brief Adds a combination of histogram and condition to a Go4Picture
+* \brief Adds a combination of histogram and condition to a Go4Picture by condition name
 * \param picture Pointer to the Picture
 * \param condname Name of the condition
 * \param posY (Default=0) Row of the slot to add the histogram to
@@ -451,6 +451,59 @@ void TRemiIncludeFunctions::AddLineToPicture(TGo4Picture* picture, Double_t x1, 
 {
 	TLine *line = new TLine(x1, y1, x2, y2);
 	AddLineToPicture(picture, line, posY, posX);
+}
+
+/**
+* \brief Adds a 1D function to a Go4Picture
+* \param picture Pointer to the Picture
+* \param function Pointer to the TF1 function (Root) object
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* Only adds function if no function of the same name exists in the picture
+*/
+void TRemiIncludeFunctions::AddTF1ToPicture ( TGo4Picture* picture, TF1* funct, Int_t posY, Int_t posX )
+{
+	if (picture != 0 && (picture->Pic(posY, posX) != 0) && funct != 0)
+	{
+		TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
+		if ( (!specialObjects) || (! specialObjects->FindObject(funct->GetName()) ))
+			picture->Pic(posY, posX)->AddSpecialObject(funct, "same");
+	}
+}
+
+/**
+* \brief Adds a line defined by points as a TF1 object to a Go4Picture
+* \param picture Pointer to the Picture
+* \param function Pointer to the TF1 function (Root) object
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* TF1 lines have a few advantages over conventional lines, therefore this might be useful
+*/
+void TRemiIncludeFunctions::AddTF1LineToPicture ( TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY, Int_t posX )
+{
+	if ( picture != 0) 
+	{
+		if (x1==x2) // avoid zero division
+			x2 = x1 + .0001;
+		Double_t sloap = (y2-y1) / (x2-x1);
+		Double_t offset = y1 - sloap*x1;
+		Double_t xlow = (x1<x2) ? x1 : x2;
+		Double_t xup = (x1<x2) ? x2 : x1;
+		Long_t newpos;
+		TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
+		if (specialObjects)
+			newpos = specialObjects->GetSize();
+		else
+			newpos = 0;
+		TString name = "TF1funct"; name += newpos;
+		TF1* funct = new TF1(name, "[0]+[1]*x", xlow, xup);
+		funct->SetParameter(0, offset);
+		funct->SetParameter(1, sloap);
+		funct->SetLineWidth(1);
+		AddTF1ToPicture(picture, funct, posY, posX);
+	}
 }
 
 /**
