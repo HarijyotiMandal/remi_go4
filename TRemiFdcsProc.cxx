@@ -431,12 +431,12 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 		{
-			AddHistToPicture(fPzx_copl[i], fPe_copl[i][j], j/3, j%3);
-			AddHistToPicture(fPic_copl_S[i], fFdcs[i][j], j/3, j%3);
-			AddHistToPicture(fPic_perp_S[i], fPerp[i][j], j/3, j%3);
-			AddHistToPicture(fPic_norm_S[i], fNorm[i][j], j/3, j%3);
-			AddHistToPicture(fPic_norm_phi_S[i], fNormPhi[i][j], j/3, j%3);
-			AddHistToPicture(fPic_perp_all_S[i], fPe_plane[i][j], j/3, j%3);
+			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
+			AddHistToPicture(fFdcs[i][j], fPic_copl_S[i], j/3, j%3);
+			AddHistToPicture(fPerp[i][j], fPic_perp_S[i], j/3, j%3);
+			AddHistToPicture(fNorm[i][j], fPic_norm_S[i], j/3, j%3);
+			AddHistToPicture(fNormPhi[i][j], fPic_norm_phi_S[i], j/3, j%3);
+			AddHistToPicture(fPe_plane[i][j], fPic_perp_all_S[i], j/3, j%3);
 			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
 			{
 				TF1* temp = new TF1();
@@ -470,11 +470,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 		for(j=0;j<mNumScat;j++)
 		{
-			AddHistToPicture(fPic_copl_E[i], fFdcs[j][i], j/3, j%3);
-			AddHistToPicture(fPic_perp_E[i], fPerp[j][i], j/3, j%3);
-			AddHistToPicture(fPic_norm_E[i], fNorm[j][i], j/3, j%3);
-			AddHistToPicture(fPic_norm_phi_E[i], fNormPhi[j][i], j/3, j%3);
-			AddHistToPicture(fPic_perp_all_E[i], fPe_plane[j][i], j/3, j%3);
+			AddHistToPicture(fFdcs[j][i], fPic_copl_E[i], j/3, j%3);
+			AddHistToPicture(fPerp[j][i], fPic_perp_E[i], j/3, j%3);
+			AddHistToPicture(fNorm[j][i], fPic_norm_E[i], j/3, j%3);
+			AddHistToPicture(fNormPhi[j][i], fPic_norm_phi_E[i], j/3, j%3);
+			AddHistToPicture(fPe_plane[j][i], fPic_perp_all_E[i], j/3, j%3);
 		}
 	}
 
@@ -482,7 +482,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// momentum space overlay with energy e2 conditions
 	// displayed as arcs
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
-	AddHistToPicture(fPzrTotPic,fPzr_overl,0,0);
+	AddHistToPicture(fPzr_overl, fPzrTotPic, 0, 0);
 	for(i=mNumEnE2-1;i>=0;i--)
 	{
 		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,180);

@@ -26,6 +26,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TF1.h"
 #include "TString.h"
 #include "TObject.h"
 #include "TLine.h"
@@ -52,7 +53,8 @@ class TRemiIncludeFunctions
 	
 	protected:
 		
-		// Condition make functions
+		/** \name Condition make functions */
+		//@{
 		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder = "");
 		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
 		TGo4PolyCond* MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name="", TString folder = "");
@@ -60,29 +62,38 @@ class TRemiIncludeFunctions
 		TGo4CondArray* MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name="", TString folder = "");
 		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name="", TString folder = "");
 		TGo4CondArray* MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "");
+		//@}
 		
 		// Parameter make function
 		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "");
 		
-		// Funtions for Pictures
+		/** \name Funtions for Pictures */
+		//@{
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
-		void AddHistToPicture(TGo4Picture* picture, TH1* hist, Int_t posY=0, Int_t posX=0);
-		void AddHistToPicture(TGo4Picture* picture, TString histname, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Picture* picture, TGo4Condition* cond, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Picture* picture, TString condname, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(TGo4Picture* picture, TLine* line, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY=0, Int_t posX=0);
-		void AddArcToPicture(TGo4Picture* picture, TArc* arc, Int_t posY=0, Int_t posX=0);
-		void AddCircleToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t radius, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		//@}
 		
-		// Functions around the Basic Parameter class
+		/** \name Functions for the Basic Parameter class */
+		//@{
 		TRemiBasicParameter* MakeBasicParam(TString name, TString title, TString folder="") const;
 		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
+		//@}
 		
-		// Test 'n' Go condition function
+		/** Test 'n' Go condition functions */
+		//@{
 		Bool_t TestWinCond (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
 		Bool_t TestWinCond (Double_t value, TString name, TString title, TString histo_name, TString folder="");
+		//@}
 		
 		/** \name Fill 'n' Go histogram functions 
 		* Allow the creation and filling of a histogram in a single line. No additional definition to this is necessary.

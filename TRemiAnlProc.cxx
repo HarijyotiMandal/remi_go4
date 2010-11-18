@@ -287,12 +287,12 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	fcon_esum->SetFillStyle(3013);
 	fcon_esum->SetFillColor(2);
 	fPi_Esum_Pic = MakePicture("Momentum Calib","Spectra for momentum calibration","Analysis",2,3);
-	AddHistToPicture(fPi_Esum_Pic,fPxr_Pxesum,0,0);
-	AddHistToPicture(fPi_Esum_Pic,fPyr_Pyesum,0,1);
-	AddHistToPicture(fPi_Esum_Pic,fPzr_Pzesum,0,2);
-	AddCondToPicture(fPi_Esum_Pic,fcon_psum,1,0);
-	AddHistToPicture(fPi_Esum_Pic,fEn_pz,1,1);
-	AddCondToPicture(fPi_Esum_Pic,fcon_esum,1,2);
+	AddHistToPicture(fPxr_Pxesum, fPi_Esum_Pic, 0, 0);
+	AddHistToPicture(fPyr_Pyesum, fPi_Esum_Pic, 0, 1);
+	AddHistToPicture(fPzr_Pzesum, fPi_Esum_Pic, 0, 2);
+	AddCondToPicture(fcon_psum, fPi_Esum_Pic, 1, 0);
+	AddHistToPicture(fEn_pz, fPi_Esum_Pic, 1, 1);
+	AddCondToPicture(fcon_esum, fPi_Esum_Pic, 1, 2);
 	TF1* diag[3]; // line
 	TString linename;
 	for(Long_t i=0; i<3;i++)

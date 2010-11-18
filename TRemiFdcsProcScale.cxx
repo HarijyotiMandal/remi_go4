@@ -120,18 +120,18 @@ TRemiFdcsProcScale::TRemiFdcsProcScale(ConfigFile* FdcsConf)
 		pictitle = "Combined pzr_cuts - radial for combination " + comb_label[j];
 		fPicCutRad[j] = MakePicture(picname, pictitle, folder, (mNumRadCuts)/3+1, 3);
 		for (i=0; i<mNumRadCuts; i++)
-			AddHistToPicture(fPicCutRad[j], fPzr_cut_rad[j][i], i/3, i%3);
-		AddHistToPicture(fPicCutRad[j], fPzr_overl[j], i/3, i%3);
+			AddHistToPicture(fPzr_cut_rad[j][i], fPicCutRad[j], i/3, i%3);
+		AddHistToPicture(fPzr_overl[j], fPicCutRad[j], i/3, i%3);
 
 		folder = basefolder + "/horizontal";
 		picname = "Pzr_Cut_Hor_" + comb_label[j];
 		pictitle = "Combined pzr_cuts - horizontal for combination " + comb_label[j];
 		fPicCutHor[j] = MakePicture(picname, pictitle, folder, (mNumHorCuts)/3+1, 3);
 		for (i=0; i<mNumHorCuts; i++)
-			AddHistToPicture(fPicCutHor[j], fPzr_cut_hor[j][i], i/3, i%3);
-		AddHistToPicture(fPicCutHor[j], fPzr_overl[j], i/3, i%3);
+			AddHistToPicture(fPzr_cut_hor[j][i], fPicCutHor[j], i/3, i%3);
+		AddHistToPicture(fPzr_overl[j], fPicCutHor[j], i/3, i%3);
 
-		AddHistToPicture(fPicOverlComb, fPzr_overl[j], j/3, j%3);
+		AddHistToPicture(fPzr_overl[j], fPicOverlComb, j/3, j%3);
 	}
 
 
