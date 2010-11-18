@@ -486,7 +486,7 @@ void TRemiIncludeFunctions::AddTF1LineToPicture ( TGo4Picture* picture, Double_t
 	if ( picture != 0) 
 	{
 		if (x1==x2) // avoid zero division
-			x2 = x1 + .0001;
+			x2 = x1 + .001;
 		Double_t sloap = (y2-y1) / (x2-x1);
 		Double_t offset = y1 - sloap*x1;
 		Double_t xlow = (x1<x2) ? x1 : x2;
