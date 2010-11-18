@@ -123,10 +123,10 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//----------------------------------//
 	// Create other objects and std::vectors //
 	//----------------------------------//
-	mPos = std::vector<TRemiXY*> (mNumHits);
+	mPos = std::vector<TRemiXY> (mNumHits);
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		mPos[i] = new TRemiXY (kFALSE);
+		mPos[i] = TRemiXY (kFALSE);
 	}
 }
 
@@ -141,16 +141,16 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
-		if (mPos[i]->Enabled())
+		if (mPos[i].Enabled())
 		{
-			fXY[i]->Fill(mPos[i]->X(), mPos[i]->Y());
-			fX[i]->Fill(mPos[i]->X());
-			fY[i]->Fill(mPos[i]->Y());
-			fX_Tof[i]->Fill(mTof[i], mPos[i]->X());
-			fY_Tof[i]->Fill(mTof[i], mPos[i]->Y());
+			fXY[i]->Fill(mPos[i].X(), mPos[i].Y());
+			fX[i]->Fill(mPos[i].X());
+			fY[i]->Fill(mPos[i].Y());
+			fX_Tof[i]->Fill(mTof[i], mPos[i].X());
+			fY_Tof[i]->Fill(mTof[i], mPos[i].Y());
 			if (mFlagTof[i]) // If time-of-flight condition is fulfilled
 			{
-				fXY_ct[i]->Fill(mPos[i]->X(), mPos[i]->Y());
+				fXY_ct[i]->Fill(mPos[i].X(), mPos[i].Y());
 			}
 		}
 	}
@@ -158,10 +158,10 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
 	for (Int_t i=0; i<mNumHits-1; i++)
 	{
-		if (mPos[i]->Enabled() && mPos[i+1]->Enabled())
+		if (mPos[i].Enabled() && mPos[i+1].Enabled())
 		{
-			fDxDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1]->X()-mPos[i]->X());
-			fDyDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1]->Y()-mPos[i]->Y());
+			fDxDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1].X()-mPos[i].X());
+			fDyDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1].Y()-mPos[i].Y());
 		}
 	}
 
@@ -169,25 +169,33 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 /**
  * \brief Returns positions of current event
+ * \param Position Output vector for the conditions
  */
-std::vector<TRemiXY*> TRemiUnpackProcPos::GetPosition() const
-{ return mPos; }
+void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
+{ 
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i < Position.size())
+			Position[i]=mPos[i];
+		else
+			Position.push_back(mPos[i]);
+	}
+}
 
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event
  * 
- * This does not check if the position object itself has been "enabled". If it is disabled, its value should usually be 0,0
+ * This does not check if the position object itself has been "enabled".
  */
-std::vector<Bool_t> TRemiUnpackProcPos::GetCondPos() const
+void TRemiUnpackProcPos::GetCondPos(std::vector<Bool_t> &CondPos) const
 { 
-	std::vector<Bool_t> flags (mNumHits);
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		// test polygon condition
-		flags[i] = fcon_pos[i]->Test(mPos[i]->X(), mPos[i]->Y());
+		if (i < CondPos.size())
+			CondPos[i]= fcon_pos[i]->Test(mPos[i].X(), mPos[i].Y());
+		else
+			CondPos.push_back(fcon_pos[i]->Test(mPos[i].X(), mPos[i].Y()));
 	}
-	// then return std::vector of booleans
-	return flags; 
 }
 
 

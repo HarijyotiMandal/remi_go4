@@ -42,15 +42,15 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		void CalculateTof();
 		void TestTofCond();
 		void FillTofHistograms();
-		std::vector<Double_t> GetTof() const;
-		std::vector<Bool_t> GetCondTof() const;
+		void GetTof(std::vector<Double_t> &Tof) const;
+		void GetCondTof(std::vector<Bool_t> &CondTof) const;
 		void SetTof(std::vector<Double_t> tof);
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
-		Int_t	mNumHits;	///< No. of hits to be considered for this detector
+		UInt_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		

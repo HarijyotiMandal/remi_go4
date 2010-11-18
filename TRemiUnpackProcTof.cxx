@@ -152,17 +152,29 @@ void TRemiUnpackProcTof::FillTofHistograms()
 /**
  * \brief returns Tofs of current event
  */
-std::vector<Double_t> TRemiUnpackProcTof::GetTof() const
+void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
-	return mTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<Tof.size())
+			Tof[i]=mTof[i];
+		else
+			Tof.push_back(mTof[i]);
+	}
 }
 
 /**
  * \brief returns the vector of boolean values for the Time-of-flight condition flags
  */
-std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
+void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 {
-	return mFlagTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<CondTof.size())
+			CondTof[i] = mFlagTof[i];
+		else
+			CondTof.push_back(mFlagTof[i]);
+	}
 }
 
 /**

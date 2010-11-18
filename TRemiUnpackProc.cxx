@@ -105,9 +105,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		}
 		
 		// Electron vectors
-		mPos_e = std::vector<TRemiXY*> (mNumElec);
+		mPos_e = std::vector<TRemiXY> (mNumElec);
 		for (j=0; j<mNumElec; j++)
-			mPos_e[j] = new TRemiXY (kFALSE);
+			mPos_e[j] = TRemiXY (kFALSE);
 		mTof_e = std::vector<Double_t> (mNumElec);
 		mCondPos_e = std::vector<Bool_t> (mNumElec);
 		mCondTof_e = std::vector<Bool_t> (mNumElec);
@@ -137,9 +137,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		}
 		
 		// Recoil ion vectors
-		mPos_r = std::vector<TRemiXY*> (mNumIon);
+		mPos_r = std::vector<TRemiXY> (mNumIon);
 		for (j=0; j<mNumIon; j++)
-			mPos_r[j] = new TRemiXY (kFALSE);
+			mPos_r[j] = TRemiXY (kFALSE);
 		mTof_r = std::vector<Double_t> (mNumIon);
 		mCondPos_r = std::vector<Bool_t> (mNumIon);
 		mCondTof_r = std::vector<Bool_t> (mNumIon);
@@ -238,14 +238,14 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fElectron->CalculateTof();
 	fElectron->FillTofHistograms();
 	fElectron->TestTofCond();
-	mTof_e = fElectron->GetTof();
-	mCondTof_e = fElectron->GetCondTof();
+	fElectron->GetTof(mTof_e);
+	fElectron->GetCondTof(mCondTof_e);
 
 	// Position
 	fElectron->CalculatePosition();
 	fElectron->FillPosHistograms();
-	mPos_e = fElectron->GetPosition();
-	mCondPos_e = fElectron->GetCondPos();
+	fElectron->GetPosition(mPos_e);
+	fElectron->GetCondPos(mCondPos_e);
 
 	//--------------------------//
 	// Get information for ions //
@@ -254,7 +254,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Time of flight
 	fRecoil->SetInput(fExtractedEvent);
 	fRecoil->CalculateTof();
-	mTof_r = fRecoil->GetTof();
+	fRecoil->GetTof(mTof_r);
 
 	// Calculate ToF via TAC if necessary
 	if (mUseTac)
@@ -265,13 +265,13 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	fRecoil->FillTofHistograms();
 	fRecoil->TestTofCond();
-	mCondTof_r = fRecoil->GetCondTof();
+	fRecoil->GetCondTof(mCondTof_r);
 
 	// Position
 	fRecoil->CalculatePosition();
 	fRecoil->FillPosHistograms();
-	mPos_r = fRecoil->GetPosition();
-	mCondPos_r = fRecoil->GetCondPos();
+	fRecoil->GetPosition(mPos_r);
+	fRecoil->GetCondPos(mCondPos_r);
 
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -286,13 +286,13 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			mFlagGood_e[i] = kTRUE;
 
 			// Fill Radius histograms
-			fRadet[i]->Fill(mTof_e[i], mPos_e[i]->R());
-			fRade[i]->Fill(mPos_e[i]->R());
+			fRadet[i]->Fill(mTof_e[i], mPos_e[i].R());
+			fRade[i]->Fill(mPos_e[i].R());
 
 			// Fill electron position and tof spectrum with Ion ToF consition
 			if (mCondTof_r[0])
 			{
-				fXYe_ctr[i]->Fill(mPos_e[i]->X(), mPos_e[i]->Y());
+				fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
 				fTofe_ctr[i]->Fill(mTof_e[i]);
 			}
 		}
@@ -337,16 +337,16 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 		for(i=0; i<mNumElec; i++)
 		{
-			poutevt->fiFlage[i] = mFlagGood_e[i];
-			poutevt->fiXe[i] = mPos_e[i]->X();
-			poutevt->fiYe[i] = mPos_e[i]->Y();
+			poutevt->fiFlage[i] = mPos_e[i].Enabled();
+			poutevt->fiXe[i] = mPos_e[i].X();
+			poutevt->fiYe[i] = mPos_e[i].Y();
 			poutevt->fiTe[i] = mTof_e[i];
 		}
 		for(j=0; j<mNumIon; j++)
 		{
-			poutevt->fiFlagr[j] = mPos_r[j]->Enabled();
-			poutevt->fiXr[j] = mPos_r[j]->X();
-			poutevt->fiYr[j] = mPos_r[j]->Y();
+			poutevt->fiFlagr[j] = mPos_r[j].Enabled();
+			poutevt->fiXr[j] = mPos_r[j].X();
+			poutevt->fiYr[j] = mPos_r[j].Y();
 			poutevt->fiTr[j] = mTof_r[j];
 		}
 

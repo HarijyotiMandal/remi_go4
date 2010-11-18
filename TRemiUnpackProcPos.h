@@ -34,11 +34,11 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		void FillPosHistograms() const;
 		
-		std::vector<TRemiXY*> GetPosition() const;
-		std::vector<Bool_t> GetCondPos() const;
+		void GetPosition(std::vector<TRemiXY> &Position) const;
+		void GetCondPos(std::vector<Bool_t> &CondPos) const;
 	
 	protected:
-		std::vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
+		std::vector<TRemiXY> mPos; ///< Object to store X and Y positions 
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
 		std::vector<TH2I*>	fXY;	///< Position spectra
