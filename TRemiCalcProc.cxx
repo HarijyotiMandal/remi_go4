@@ -162,7 +162,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", "Calc");
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", "Calc");
-	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pzsum", "Calc");
+	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
 
 	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Calc");
 
