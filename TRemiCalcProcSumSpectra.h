@@ -13,6 +13,7 @@
 #include "ConfigFile.h"
 
 #include "TGo4WinCond.h"
+#include "TGo4Picture.h"
 
 #include "TH2.h"
 #include "TH1.h"
@@ -50,12 +51,22 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
 		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
 		
+		/** \name Pictures */
+		//@{
+		TGo4Picture*	fPicPxSums;	///< Picture for X momentum sum histogram
+		TGo4Picture*	fPicPySums;	///< Picture for Y momentum sum histogram
+		TGo4Picture*	fPicPzSums;	///< Picture for Z momentum sum histogram
+		//@}
+			
 		Int_t	mNumIon;	///< Number of ions in the Calculation
 		Int_t	mNumElec;	///< Number of electrons in the Calculation
 		
-		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
-		
-		TGo4WinCond*	fcon_psum;	///< Momentum sum condition
+		/** \name Conditions */
+		//@{
+		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
+		//@}
 
 	
 	ClassDef(TRemiCalcProcSumSpectra, 1);

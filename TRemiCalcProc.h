@@ -78,7 +78,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiUnpackEvent  *fInput; ///< Input event
 		TRemiCalcEvent		*poutevt; ///< Output event
 		
-		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
+		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
