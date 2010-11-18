@@ -208,16 +208,7 @@ void TRemiCalcProcSumSpectra::FillEnergySumSpectra (Double_t EnergySum, TRemiPxy
 
 	
         fE_sum->Fill(EnergySum);
-	if(fcon_psum->Test(MomSum->Z()))
-	{
 		fE_sum_cpsum->Fill(EnergySum);
-		//		for (i=0; i<mNumElec; i++)
-		//		{
-		//			fEn_pz->Fill(EnergySum, MomElec[i]->Z());
-		//			fEn_px->Fill(EnergySum, MomElec[i]->X());
-		//			fEn_py->Fill(EnergySum, MomElec[i]->Y());
-		//		}
-	}
 }
 
 ClassImp(TRemiCalcProcSumSpectra);

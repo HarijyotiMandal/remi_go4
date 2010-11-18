@@ -67,6 +67,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector <TH1I*>	fTofe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
 		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
 
+		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
+
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?

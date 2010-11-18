@@ -210,8 +210,24 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
 
-
-
+	//------------------------//
+	// Creation of conditions //
+	//------------------------//
+	
+	fcon_rade = std::vector<TGo4WinCond*> (mNumElec);
+	for (j=0; j<mNumElec; j++) // loop over electron hits
+	{
+		// Electron radius conditions
+		cname = "c_Rad_" + e_shortname + (j+1);
+		ctitle = "Condition on " + e_longname + " " + (j+1) + " radius";
+		hname = "Rad_" + e_shortname + (j+1);
+		folder = basefolder + "/" + e_shortname + "/" + (j+1);
+		fcon_rade[j]= MakeWinCon(cname, ctitle, 0, e_hist_xy_max, hname, folder);
+	}
+	
+	cout << "**** TRemiUnpackProc: Created conditions" << endl;
+	
+	
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the Unpack.conf
 	if(use_conpar_online)
@@ -350,11 +366,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	TRandom3 randomizer(0);
 	
 	// Here set condition for event to be transferred to next step
-	// Current setting is: Time of flight and position conditions for all electron and ion hits have to fulfilled. 
+	// Current setting is: 
+	// - Positions for the first electron and first ion have to be enabled
+	// - Time of flight and position conditions for all electron and ion hits have to fulfilled. 
+	// - Radius conditions for all electron hits have to be fulfilled
 	for (i=0; i<mNumElec; i++)
 	{
 		valid *= mCondTof_e[i];
 		valid *= mCondPos_e[i];
+		valid *= fcon_rade[i]->Test(mPos_e[i]->R());
 	}
 	for (j=0; j<mNumIon; j++)
 	{

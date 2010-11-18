@@ -445,7 +445,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		// Here the condition has to be applied which is counted as a useful coincidence
 		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition
-		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() && fcon_ene[0]->Test(mMomElec[0]->Energy()) )
+		if ( mMomIon[0]->Enabled() && mMomElec[0]->Enabled() )
 		{
 			// Calculation of momentum sum. Change this if necessary
 			*mMomSumElec = *mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero)
