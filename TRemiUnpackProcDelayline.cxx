@@ -191,8 +191,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	pname = "TimeSums_" + mShortName;
 	ptitle = "Time sum conditions for " + mLongName;
 	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 2);
-	AddCondToPicture(fPicTimeSums, fconTsum_x, 0, 0);
-	AddCondToPicture(fPicTimeSums, fconTsum_y, 0, 1);
+	AddCondToPicture(fconTsum_x, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_y, fPicTimeSums, 0, 1);
 	
 	
 	//---------------------------------//

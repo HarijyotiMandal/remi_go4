@@ -350,20 +350,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	pname = "Overlap_" + mShortName;
 	ptitle = "Check overlap of hex-anode layers for " + mLongName;
 	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
-	AddHistToPicture(fPicOverlap, fYvw_yuv, 0, 0);
-	AddHistToPicture(fPicOverlap, fYuv_yuw, 0, 1);
-	AddHistToPicture(fPicOverlap, fYuw_yvw, 0, 2);
-	AddHistToPicture(fPicOverlap, fXvw_xuv, 1, 0);
-	AddHistToPicture(fPicOverlap, fXuv_xuw, 1, 1);
-	AddHistToPicture(fPicOverlap, fXuw_xvw, 1, 2);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 1);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 2);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 0);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 1);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 2);
 	
 	// picture with Time Sums
 	pname = "TimeSums_" + mShortName;
 	ptitle = "Time sum conditions for " + mLongName;
 	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 3);
-	AddCondToPicture(fPicTimeSums, fconTsum_u, 0, 0);
-	AddCondToPicture(fPicTimeSums, fconTsum_v, 0, 1);
-	AddCondToPicture(fPicTimeSums, fconTsum_w, 0, 2);
+	AddCondToPicture(fconTsum_u, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_v, fPicTimeSums, 0, 1);
+	AddCondToPicture(fconTsum_w, fPicTimeSums, 0, 2);
 	
 	//-----------------------------//
 	// Initialise hole environment //

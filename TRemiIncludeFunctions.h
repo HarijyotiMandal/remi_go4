@@ -70,16 +70,16 @@ class TRemiIncludeFunctions
 		/** \name Funtions for Pictures */
 		//@{
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1);
-		void AddHistToPicture(TGo4Picture* picture, TH1* hist, Int_t posY=0, Int_t posX=0);
-		void AddHistToPicture(TGo4Picture* picture, TString histname, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Picture* picture, TGo4Condition* cond, Int_t posY=0, Int_t posX=0);
-		void AddCondToPicture(TGo4Picture* picture, TString condname, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(TGo4Picture* picture, TLine* line, Int_t posY=0, Int_t posX=0);
-		void AddLineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY=0, Int_t posX=0);
-		void AddTF1ToPicture(TGo4Picture* picture, TF1* funct, Int_t posY=0, Int_t posX=0);
-		void AddTF1LineToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t x2, Double_t y2, Int_t posY=0, Int_t posX=0);
-		void AddArcToPicture(TGo4Picture* picture, TArc* arc, Int_t posY=0, Int_t posX=0);
-		void AddCircleToPicture(TGo4Picture* picture, Double_t x1, Double_t y1, Double_t radius, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
+		void AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0);
 		//@}
 		
