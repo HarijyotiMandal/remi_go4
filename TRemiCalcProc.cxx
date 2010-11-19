@@ -49,6 +49,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mHistPsumMax = CalcConf->read ("calc_hist_sum_ptrans_max", 1.);
 
 	mUseDissociation = CalcConf->read ("use_dissociation", false);
+	
+	Int_t num_electron_plong_cond = CalcConf->read("calc_num_electron_plong_cond", 1);
 
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
@@ -276,12 +278,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Creation of conditions //
 	//------------------------//
 
+	basefolder = "Calc";
+	
 	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
-	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, "Calc");
+	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
 
-	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", "Calc");
-	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", "Calc");
-	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
+	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", basefolder);
+	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", basefolder);
+	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", basefolder);
 
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -290,8 +294,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		cname = "c_en" + electron_short + (i+1);
 		ctitle = "Condition " + electron_long + " " + (i+1);
 		hname = "En_" + electron_short + (i+1);
-		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Calc");
+		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
+	
+	cname = "c_Plong_" + electron_short;
+	hname = "PrPlong_" + electron_short + (Long_t)1;
+	fconAr_Pelong = MakeWinConArray(cname, num_electron_plong_cond, hname, basefolder);
 
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
@@ -503,8 +511,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				poutevt->fiPyr[i] = mMomIon[i].Y();
 				poutevt->fiPzr[i] = mMomIon[i].Z();
 			}
-
-			if (fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()))
+			
+			// Set condtions to transfer event to the finish step
+			// Current setting is:
+			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
+			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
+			Bool_t flag_Plong_e = kFALSE;
+			for (i=0; i<mNumElec; i++)
+				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
+			if (fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) && flag_Plong_e)
 				valid = kTRUE;       // events are not stored until kTRUE is set
 
 			

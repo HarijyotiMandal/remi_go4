@@ -19,6 +19,7 @@
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
+#include "TGo4CondArray.h"
 
 #include "TString.h"
 
@@ -88,6 +89,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
+		
+		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 
 
 		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
