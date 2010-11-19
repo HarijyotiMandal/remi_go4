@@ -368,7 +368,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				poutevt->fiPxe[i] = mMomElec[i].X();
 				poutevt->fiPye[i] = mMomElec[i].Y();
 				poutevt->fiPze[i] = mMomElec[i].Z();
-				poutevt->fiRe[i] = mPosElec[i].R();
 			}
 			for (i=0; i<mNumIon; i++)
 			{

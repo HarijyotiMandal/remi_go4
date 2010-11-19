@@ -6,19 +6,16 @@
 //----------------------------------------------------------------
 #include "TRemiCalcEvent.h"
 
-#include "Riostream.h"
 
-#include "TGo4FileSource.h"
-#include "TRemiCalcProc.h"
 
 //***********************************************************
 TRemiCalcEvent::TRemiCalcEvent() 
-  :TRemiEventElement(),fxRemiCP(0),fxRemiFS(0)
+  :TRemiEventElement()
 { 
 }
 //***********************************************************
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
-  :TRemiEventElement(name),fxRemiCP(0),fxRemiFS(0)
+  :TRemiEventElement(name)
 { 
 }
 //***********************************************************
@@ -28,27 +25,21 @@ TRemiCalcEvent::~TRemiCalcEvent()
 //***********************************************************
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
-//-----------------------------------------------------------
-void* destfield;
-	destfield = (void*) &fiFlage[0];
-	memset(destfield,0, sizeof(fiFlage)); 
-	destfield = (void*) &fiPxe[0];
-	memset(destfield,0, sizeof(fiPxe));
-	destfield = (void*) &fiPye[0];
-	memset(destfield,0, sizeof(fiPye)); 
-	destfield = (void*) &fiPze[0];
-	memset(destfield,0, sizeof(fiPze));
-	destfield = (void*) &fiRe[0];
-	memset(destfield,0, sizeof(fiRe));
-	destfield = (void*) &fiFlagr[0];
-	memset(destfield,0, sizeof(fiFlagr)); 
-	destfield = (void*) &fiPxr[0];
-	memset(destfield,0, sizeof(fiPxr));
-	destfield = (void*) &fiPyr[0];
-	memset(destfield,0, sizeof(fiPyr)); 
-	destfield = (void*) &fiPzr[0];
-	memset(destfield,0, sizeof(fiPzr)); 
-
+	Int_t i;
+	for (i=0; i<finum_elec; i++)
+	{
+		fiFlage[i] = 0;
+		fiPxe[i] = 0;
+		fiPye[i] = 0;
+		fiPze[i] = 0;
+	}
+	for (i=0; i<finum_ion; i++)
+	{
+		fiFlagr[i] = 0;
+		fiPxr[i] = 0;
+		fiPyr[i] = 0;
+		fiPze[i] = 0;
+	}
 }
 
 
