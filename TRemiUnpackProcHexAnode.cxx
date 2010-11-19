@@ -128,7 +128,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoDelayW = std::vector<TH1I*> (mNumHits);
 		fRecoMcp = std::vector<TH1I*> (mNumHits);
 	}
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/" + mUlabel + mVlabel + mWlabel;
 		
@@ -296,7 +296,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fDuDt = std::vector<TH2I*> (mNumHits-1);
 		fDvDt = std::vector<TH2I*> (mNumHits-1);
 		fDwDt = std::vector<TH2I*> (mNumHits-1);
-		for (Long_t i=0; i<mNumHits-1; i++)
+		for (ULong_t i=0; i<mNumHits-1; i++)
 		{
 			hname = "DuDt_" + mShortName + (i+1) + (i+2);
 			htitle = mUlabel + " coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
@@ -351,19 +351,19 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	ptitle = "Check overlap of hex-anode layers for " + mLongName;
 	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
 	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
-	AddHistToPicture(fYuv_yuw, fPicOverlap, 0, 1);
-	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 2);
-	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 0);
-	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 1);
-	AddHistToPicture(fXuw_xvw, fPicOverlap, 1, 2);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 1);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 2);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 0);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 1);
+	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 2);
 	
 	// picture with Time Sums
 	pname = "TimeSums_" + mShortName;
 	ptitle = "Time sum conditions for " + mLongName;
 	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 3);
-	AddCondToPicture(fconTsum_u, fPicOverlap, 0, 0);
-	AddCondToPicture(fconTsum_v, fPicOverlap, 0, 1);
-	AddCondToPicture(fconTsum_w, fPicOverlap, 0, 2);
+	AddCondToPicture(fconTsum_u, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_v, fPicTimeSums, 0, 1);
+	AddCondToPicture(fconTsum_w, fPicTimeSums, 0, 2);
 	
 	//-----------------------------//
 	// Initialise hole environment //
@@ -377,9 +377,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
-	mXY_uv = new TRemiXY (0, 0, kFALSE);
-	mXY_uw = new TRemiXY (0, 0, kFALSE);
-	mXY_vw = new TRemiXY (0, 0, kFALSE);
+	mXY_uv = TRemiXY (0, 0, kFALSE);
+	mXY_uw = TRemiXY (0, 0, kFALSE);
+	mXY_vw = TRemiXY (0, 0, kFALSE);
 	mFlag_Tsum_u = std::vector<Bool_t> (mNumHits);
 	mFlag_Tsum_v = std::vector<Bool_t> (mNumHits);
 	mFlag_Tsum_w = std::vector<Bool_t> (mNumHits);
@@ -419,14 +419,14 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		ReconstructRaw();
 	
 	// Create pattern (contains information, which layer has a valid count)
-	for(Int_t i=0; i<mNumHits; i++)
+	for(UInt_t i=0; i<mNumHits; i++)
 	{
 		// reset all temporary and member variables
-		mPos[i]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
-		mPos[i]->Disable();
-		mXY_uv->Disable();
-		mXY_uw->Disable();
-		mXY_vw->Disable();
+		mPos[i].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
+		mPos[i].Disable();
+		mXY_uv.Disable();
+		mXY_uw.Disable();
+		mXY_vw.Disable();
 		miss_u[i] = 0;
 		miss_v[i] = 0;
 		miss_w[i] = 0;
@@ -506,47 +506,47 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_v[i])	//positions from uv - layer
 			{
-				mXY_uv->SetX( mU[i] - fParaPos->xo[i] );
-				mXY_uv->SetY( 0.57735 * mU[i] - 1.1547 * mV[i] - fParaPos->yo[i] );
-				mXY_uv->Rotate(fParaPos->phi);
-				mXY_uv->Enable();
-				fXY_uv[i]->Fill(mXY_uv->X(), mXY_uv->Y());
+				mXY_uv.SetX( mU[i] - fParaPos->xo[i] );
+				mXY_uv.SetY( 0.57735 * mU[i] - 1.1547 * mV[i] - fParaPos->yo[i] );
+				mXY_uv.Rotate(fParaPos->phi);
+				mXY_uv.Enable();
+				fXY_uv[i]->Fill(mXY_uv.X(), mXY_uv.Y());
 			}
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_w[i])	//positions from uw - layer
 			{
-				mXY_uw->SetX( mU[i]-fParaPos->xo[i] );
-				mXY_uw->SetY( -0.57735 * mU[i] - 1.1547 * mW[i] - fParaPos->yo[i] );
-				mXY_uw->Rotate(fParaPos->phi);
-				mXY_uw->Enable();
-				fXY_uw[i]->Fill(mXY_uw->X(), mXY_uw->Y());
+				mXY_uw.SetX( mU[i]-fParaPos->xo[i] );
+				mXY_uw.SetY( -0.57735 * mU[i] - 1.1547 * mW[i] - fParaPos->yo[i] );
+				mXY_uw.Rotate(fParaPos->phi);
+				mXY_uw.Enable();
+				fXY_uw[i]->Fill(mXY_uw.X(), mXY_uw.Y());
 			}
 
 			if(mFlag_Tsum_v[i] && mFlag_Tsum_w[i])	//positions from vw - layer
 			{
-				mXY_vw->SetX( mV[i] - mW[i]-fParaPos->xo[i] );
-				mXY_vw->SetY( - 0.57735 * mV[i] - 0.57735 * mW[i] - fParaPos->yo[i] );
-				mXY_vw->Rotate(fParaPos->phi);
-				mXY_vw->Enable();
-				fXY_vw[i]->Fill(mXY_vw->X(), mXY_vw->Y());
+				mXY_vw.SetX( mV[i] - mW[i]-fParaPos->xo[i] );
+				mXY_vw.SetY( - 0.57735 * mV[i] - 0.57735 * mW[i] - fParaPos->yo[i] );
+				mXY_vw.Rotate(fParaPos->phi);
+				mXY_vw.Enable();
+				fXY_vw[i]->Fill(mXY_vw.X(), mXY_vw.Y());
 			}
 		}  //END if(mFlagPos[i] || mFlag_uv[i]|| mFlag_uw[i]|| mFlag_vw[i])
 
 		// Fill spectra to check layer overlap
-		if (mXY_uv->Enabled() && mXY_uw->Enabled())
+		if (mXY_uv.Enabled() && mXY_uw.Enabled())
 		{
-			fYuv_yuw->Fill (mXY_uv->Y() - mXY_uw->Y(), mXY_uw->Y());
-			fXuv_xuw->Fill (mXY_uv->X() - mXY_uw->X(), mXY_uw->X());
+			fYuv_yuw->Fill (mXY_uv.Y() - mXY_uw.Y(), mXY_uw.Y());
+			fXuv_xuw->Fill (mXY_uv.X() - mXY_uw.X(), mXY_uw.X());
 		}
-		if (mXY_vw->Enabled() && mXY_uv->Enabled())
+		if (mXY_vw.Enabled() && mXY_uv.Enabled())
 		{
-			fYvw_yuv->Fill (mXY_vw->Y() - mXY_uv->Y(), mXY_uv->Y());
-			fXvw_xuv->Fill (mXY_vw->X() - mXY_uv->X(), mXY_uv->X());
+			fYvw_yuv->Fill (mXY_vw.Y() - mXY_uv.Y(), mXY_uv.Y());
+			fXvw_xuv->Fill (mXY_vw.X() - mXY_uv.X(), mXY_uv.X());
 		}
-		if (mXY_uw->Enabled() && mXY_vw->Enabled())
+		if (mXY_uw.Enabled() && mXY_vw.Enabled())
 		{
-			fYuw_yvw->Fill (mXY_uw->Y() - mXY_vw->Y(), mXY_vw->Y());
-			fXuw_xvw->Fill (mXY_uw->X() - mXY_vw->X(), mXY_vw->X());
+			fYuw_yvw->Fill (mXY_uw.Y() - mXY_vw.Y(), mXY_vw.Y());
+			fXuw_xvw->Fill (mXY_uw.X() - mXY_vw.X(), mXY_vw.X());
 		}
 		
 		// Run scale factor optimisation if requested
@@ -557,20 +557,20 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 			mPos[i] = fHole->GetXYwithHole(mXY_uv, mXY_uw, mXY_vw, i);
 		else
 		{
-			if(mXY_uv->Enabled() && mXY_uw->Enabled() && mXY_vw->Enabled())
+			if(mXY_uv.Enabled() && mXY_uw.Enabled() && mXY_vw.Enabled())
 				GetXYwithUVWlayer(i); // the function tries to locate the electron position from as many layer information as possible, hereby the fParaPos->distancemax parameter defines the maximum tolerance for information from different layers
-			else if(mXY_vw->Enabled())
-				*mPos[i] = *mXY_vw;
-			else if(mXY_uw->Enabled())
-				*mPos[i] = *mXY_uw;
-			else if(mXY_uv->Enabled())
-				*mPos[i] = *mXY_uv;
+			else if(mXY_vw.Enabled())
+				mPos[i] = mXY_vw;
+			else if(mXY_uw.Enabled())
+				mPos[i] = mXY_uw;
+			else if(mXY_uv.Enabled())
+				mPos[i] = mXY_uv;
 		}
 		
 	} // for(Int_t i=0; i<mNumHits; i++)
 	
 	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (Int_t i=0; i<mNumHits-1; i++)
+	for (UInt_t i=0; i<mNumHits-1; i++)
 	{
 		if (mFlag_Tsum_u[i] && mFlag_Tsum_u[i+1])
 			fDuDt[i]->Fill(mTof[i+1]-mTof[i], mU[i+1]-mU[i]);
@@ -592,34 +592,34 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	TRandom3 random(0);
 		
 	// Combine uv and uw layer
-	if(mXY_uv->Distance(*mXY_uw) < fParaPos->distancemax)
+	if(mXY_uv.Distance(mXY_uw) < fParaPos->distancemax)
 	{
-		xy12 = (*mXY_uv + *mXY_uw) * .5;
-		*mPos[Hit] = xy12;
+		xy12 = (mXY_uv + mXY_uw) * .5;
+		mPos[Hit] = xy12;
 	}
 
 	// Combine uv and vw layer
-	if(mXY_uv->Distance(*mXY_vw) < fParaPos->distancemax)
+	if(mXY_uv.Distance(mXY_vw) < fParaPos->distancemax)
 	{
-		xy13 = (*mXY_uv + *mXY_vw) * .5;
+		xy13 = (mXY_uv + mXY_vw) * .5;
 		if(xy12.Enabled()) // If uv and vw have already been combined the two combination have to be combined again
-			*mPos[Hit] = (xy12 + xy13) * .5;
+			mPos[Hit] = (xy12 + xy13) * .5;
 		else 
-			*mPos[Hit] = xy13;
+			mPos[Hit] = xy13;
 	}
 
 	// Combine uw and vw layer
-	if(mXY_uw->Distance(*mXY_vw) < fParaPos->distancemax)
+	if(mXY_uw.Distance(mXY_vw) < fParaPos->distancemax)
 	{
-		xy23 = (*mXY_uw + *mXY_vw) * .5;
+		xy23 = (mXY_uw + mXY_vw) * .5;
 		if(xy12.Enabled() && xy13.Enabled()) // If all three have been combined, use full geometrical average
-			*mPos[Hit] = (*mXY_uv + *mXY_uw + *mXY_vw) / 3;
+			mPos[Hit] = (mXY_uv + mXY_uw + mXY_vw) / 3;
 		else if (xy12.Enabled()) // If uv and uw have been combined but not uv and vw
-			*mPos[Hit] = (xy12 + xy23) * .5;
+			mPos[Hit] = (xy12 + xy23) * .5;
 		else if (xy13.Enabled()) // If uv and vw have been combined but not uv and uw
-			*mPos[Hit] = (xy13 + xy23) * .5;
+			mPos[Hit] = (xy13 + xy23) * .5;
 		else 
-			*mPos[Hit] = xy13;
+			mPos[Hit] = xy13;
 	}
 		
 	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled())
@@ -628,9 +628,9 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		Int_t choice = static_cast<Int_t> (random.Rndm() * 3);
 		switch (choice)
 		{
-			case 0 : *mPos[Hit] = *mXY_uv; break;
-			case 1 : *mPos[Hit] = *mXY_uw; break;
-			case 2 : *mPos[Hit] = *mXY_vw; break;
+			case 0 : mPos[Hit] = mXY_uv; break;
+			case 1 : mPos[Hit] = mXY_uw; break;
+			case 2 : mPos[Hit] = mXY_vw; break;
 			default : break;
 		}
 	}
@@ -647,7 +647,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	// Permute hits of MCP and position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHits)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanU1], fRawData->TDC[mTdcChanU2], fRawData->TDC[mTdcChanMCP][i], fconTsum_u, i);
 			fRecoSwapU[i]->Fill(result);
@@ -661,7 +661,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	// Reconstruct a missing delayline-signal if the other signal and the MCP signal are available
 	if (fParaReconst->useRecoDelayline)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{
@@ -685,7 +685,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	if (fParaReconst->useRecoMCP)
 	{
 		Bool_t reconstructedMCP = kFALSE;
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{

@@ -21,7 +21,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
  */
 TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -92,7 +92,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		fRecoDelayY = std::vector<TH1I*> (mNumHits);
 		fRecoMcp = std::vector<TH1I*> (mNumHits);
 	}
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1) + "/dline";
 
@@ -181,6 +181,20 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hname = "Tsum_" + mYlabel + "1";
 	fconTsum_y = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
+	
+	//-----------------//
+	// Create pictures //
+	//-----------------//
+	folder = basefolder;
+	
+	// picture with Time Sums
+	pname = "TimeSums_" + mShortName;
+	ptitle = "Time sum conditions for " + mLongName;
+	fPicTimeSums = MakePicture(pname, ptitle, folder, 1, 2);
+	AddCondToPicture(fconTsum_x, fPicTimeSums, 0, 0);
+	AddCondToPicture(fconTsum_y, fPicTimeSums, 0, 1);
+	
+	
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
@@ -220,11 +234,11 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		ReconstructRaw();
 
 	// Create pattern (contains information, which layer has a valid count)
-	for(Int_t i=0; i<mNumHits; i++)
+	for(UInt_t i=0; i<mNumHits; i++)
 	{
 		// reset all temporary and member variables
-		mPos[i]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
-		mPos[i]->Disable();
+		mPos[i].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
+		mPos[i].Disable();
 		miss_x[i] = 0;
 		miss_y[i] = 0;
 		pattern[i] = 0;
@@ -257,8 +271,8 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		{
 
 			// calculate wire coordinates
-			mPos[i]->SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) - fParaPos->xo[i]);
-			mPos[i]->SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) - fParaPos->yo[i]);
+			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) - fParaPos->xo[i]);
+			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) - fParaPos->yo[i]);
 
 			// calculate time-sums for each wire
 			tsum_x[i] = fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
@@ -266,18 +280,18 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 
 			fTsum_x[i]->Fill(tsum_x[i]);
 			fTsum_y[i]->Fill(tsum_y[i]);
-			fX_Tsum_x[i]->Fill(mPos[i]->X(), tsum_x[i]);
-			fY_Tsum_y[i]->Fill(mPos[i]->Y(), tsum_y[i]);
+			fX_Tsum_x[i]->Fill(mPos[i].X(), tsum_x[i]);
+			fY_Tsum_y[i]->Fill(mPos[i].Y(), tsum_y[i]);
 
 			// Check if layer has valid contents: Check time sum and position within detector boundaries
 			// NOTE: This is a product of three boolean expressions
-			mFlag_Tsum_x[i] = fconTsum_x->Test(tsum_x[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i]->X()) < fParaPos->size_mm/2);
-			mFlag_Tsum_y[i] = fconTsum_y->Test(tsum_y[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i]->Y()) < fParaPos->size_mm/2);
+			mFlag_Tsum_x[i] = fconTsum_x->Test(tsum_x[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i].X()) < fParaPos->size_mm/2);
+			mFlag_Tsum_y[i] = fconTsum_y->Test(tsum_y[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i].Y()) < fParaPos->size_mm/2);
 
 			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
 			{
-				mPos[i]->Rotate(fParaPos->phi);
-				mPos[i]->Enable();
+				mPos[i].Rotate(fParaPos->phi);
+				mPos[i].Enable();
 			}
 		}
 	}
@@ -295,7 +309,7 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	// Permute hits of MCP and position signals to find events fulfilling time-sum condition
 	if (fParaReconst->useTsumCheckHits)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanX1], fRawData->TDC[mTdcChanX2], fRawData->TDC[mTdcChanMCP][i], fconTsum_x, i);
 			fRecoSwapX[i]->Fill(result);
@@ -307,7 +321,7 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	// Reconstruct a missing delayline-signal if the other signal and the MCP signal are available
 	if (fParaReconst->useRecoDelayline)
 	{
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{
@@ -328,7 +342,7 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	if (fParaReconst->useRecoMCP)
 	{
 		Bool_t reconstructedMCP = kFALSE;
-		for (Int_t i=0; i<mNumHits; i++)
+		for (UInt_t i=0; i<mNumHits; i++)
 		{
 			if (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 			{

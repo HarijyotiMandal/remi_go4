@@ -59,9 +59,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
 
-		std::vector <TRemiPxyz*> mMomIon; ///< Ion momentum vectors
-		std::vector <TRemiPxyz*> mMomElec; ///< Electron momentum vectors
-		TRemiPxyz *mMomProj; ///< Initial momentum vector of the projectile;
+		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
+		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
+		TRemiPxyz mMomProj; ///< Initial momentum vector of the projectile;
 
 		Int_t calc_hist_raw_adc_min;	
 		Int_t calc_hist_raw_adc_max; 	

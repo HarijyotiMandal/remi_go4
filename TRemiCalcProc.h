@@ -58,16 +58,16 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		
 		// Momentum objects
-		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
-		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
+		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons
 
-		TRemiPxyz*	mMomSum; ///< Total momentum sum
-		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
-		TRemiPxyz*	mMomProj;	///< Momentum of projectile
+		TRemiPxyz	mMomSum; ///< Total momentum sum
+		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
+		TRemiPxyz	mMomProj;	///< Momentum of projectile
 
 		// Input objects
-		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
-		std::vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
+		std::vector<TRemiXY>	mPosIon;	///< Positions of the ions
+		std::vector<TRemiXY>	mPosElec;	///< Positions of the electrons
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 
@@ -84,7 +84,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcEvent		*poutevt; ///< Output event
 
 		TGo4WinCond		*fcon_plongsum; ///< Condition on Z momentum sum
-		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
+		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 
 

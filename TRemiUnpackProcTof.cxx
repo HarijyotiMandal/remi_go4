@@ -62,7 +62,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	// Create histograms //
 	//-------------------//
 	fTof = std::vector<TH1I*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
@@ -80,7 +80,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
@@ -118,7 +118,7 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	TRandom3 random(0);
 	
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
 		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
 		{
@@ -136,7 +136,7 @@ void TRemiUnpackProcTof::CalculateTof()
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
 }
 
@@ -145,24 +145,36 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 		fTof[i]->Fill(mTof[i]);
 }
 
 /**
  * \brief returns Tofs of current event
  */
-std::vector<Double_t> TRemiUnpackProcTof::GetTof() const
+void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
-	return mTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<Tof.size())
+			Tof[i]=mTof[i];
+		else
+			Tof.push_back(mTof[i]);
+	}
 }
 
 /**
  * \brief returns the vector of boolean values for the Time-of-flight condition flags
  */
-std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
+void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 {
-	return mFlagTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<CondTof.size())
+			CondTof[i] = mFlagTof[i];
+		else
+			CondTof.push_back(mFlagTof[i]);
+	}
 }
 
 /**

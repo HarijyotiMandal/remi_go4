@@ -64,9 +64,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		
-		TRemiXY*	mXY_uv;	///< Object to save current co-ordinates from UV layer
-		TRemiXY*	mXY_uw;	///< Object to save current co-ordinates from UW layer
-		TRemiXY*	mXY_vw;	///< Object to save current co-ordinates from VW layer
+		TRemiXY	mXY_uv;	///< Object to save current co-ordinates from UV layer
+		TRemiXY	mXY_uw;	///< Object to save current co-ordinates from UW layer
+		TRemiXY	mXY_vw;	///< Object to save current co-ordinates from VW layer
 		
 		std::vector<Bool_t>	mFlag_Tsum_u;	///< Flag if U wire time sum is fulfilled
 		std::vector<Bool_t>	mFlag_Tsum_v;	///< Flag if V wire time sum is fulfilled

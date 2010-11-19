@@ -56,7 +56,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	fXr = std::vector<TH1I*> (mNumHits);
 	fYr = std::vector<TH1I*> (mNumHits);
 	fPattern = std::vector<TH1I*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		
@@ -97,8 +97,8 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	mPos[0]->SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
-	mPos[0]->Disable();
+	mPos[0].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
+	mPos[0].Disable();
 	
 	// Create pattern
 	pattern[0]=
@@ -118,11 +118,11 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
 		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
 		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
-		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);
-		mPos[0]->Rotate(fParaPos->phi);
+		mPos[0].SetX(xr);
+		mPos[0].SetY(yr);
+		mPos[0].Rotate(fParaPos->phi);
 		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) {
-			mPos[0]->Enable();
+			mPos[0].Enable();
 			fXr[0]->Fill(xr);
 			fYr[0]->Fill(yr);
 		}
