@@ -80,14 +80,14 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 }
 
 /**
- * \brief Function to make Window conditions
- * \param name Short (internal) name of condition
- * \param title Long description of conditions
- * \param left Lower border of default condition
- * \param right Upper border of default condition
- * \param histo_name (optional) Name of histogram to link condition with
- * \param folder (optional)  Folder to place the condition in the Go4 browser tree
- */
+* \brief Function to make Window conditions
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param left Lower border of default condition
+* \param right Upper border of default condition
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
@@ -104,6 +104,35 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 	}
 	if (histo_name.Length() != 0)
 		wincond->SetHistogram(histo_name); // link with histogram
+		return wincond;
+}
+
+/**
+* \brief Function to make Window conditions initialised with borders of the linked histogram
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param histo_name Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TString histo_name, TString folder) const
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (wincond) 
+		wincond->ResetCounts();
+	else
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			if (title.Length() == 0) 
+			title = name + " window condition";
+			wincond = new TGo4WinCond(name, title); 
+			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			wincond->Enable();
+			AddCondition(wincond, folder);
+			wincond->SetHistogram(histo_name); // link with histogram
+		}
+	}
 	return wincond;
 }
 
@@ -166,15 +195,15 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 }
 
 /**
- * \brief Function to make standard window condition array with separated low and high values for each condition
- * \param name Short (internal) name of condition
- * \param title Long description of conditions
- * \param elements No. of conditions in this array
- * \param lowvalues Lower borders of default conditions, has to be array of size \c elements
- * \param highvalues Upper borders of default conditions, has to be array of size \c elements
- * \param histo_name (optional) Name of histogram to link condition with
- * \param folder (optional)  Folder to place the condition in the Go4 browser tree
- */
+* \brief Function to make standard window condition array with separated low and high values for each condition
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param elements No. of conditions in this array
+* \param lowvalues Lower borders of default conditions, has to be array of size \c elements
+* \param highvalues Upper borders of default conditions, has to be array of size \c elements
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
 TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder) const
 {
 	TString fullname = MakeName(name, folder);
@@ -192,7 +221,69 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 	}
 	if (histo_name.Length() != 0)
 		condarray->SetHistogram(histo_name); // link with histogram
-  	return condarray;
+		return condarray;
+}
+
+/**
+* \brief Function to make standard window condition array initialised with the same borders for each condition
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param elements No. of conditions in this array
+* \param xlow Lower border of default conditions
+* \param xup Upper border of default conditions
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t xlow, Double_t xup, TString histo_name, TString folder) const
+{
+	TString fullname = MakeName(name, folder);
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (condarray) 
+		condarray->ResetCounts();
+	else
+	{
+		condarray = new TGo4CondArray(name, elements, kWINDOW);
+		condarray->SetValues(xlow, xup);
+		for (Int_t i=0; i<elements; i++) 
+			(condarray->At(i))->SetValues(xlow,xup);
+		condarray->Enable();
+		AddCondition(condarray, folder);
+	}
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
+		return condarray;
+}
+
+/**
+* \brief Function to make standard window condition array initialised with the borders of the linked histogram
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param elements No. of conditions in this array
+* \param histo_name Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, TString histo_name, TString folder) const
+{
+	TString fullname = MakeName(name, folder);
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (condarray) 
+		condarray->ResetCounts();
+	else
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			condarray = new TGo4CondArray(name, elements, kWINDOW);
+			condarray->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			for (Int_t i=0; i<elements; i++) 
+				(condarray->At(i))->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			condarray->Enable();
+			AddCondition(condarray, folder);
+			condarray->SetHistogram(histo_name); // link with histogram
+		}
+	}
+		
+	return condarray;
 }
 
 /**
