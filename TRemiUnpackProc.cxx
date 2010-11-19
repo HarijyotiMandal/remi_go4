@@ -222,6 +222,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
 	Int_t i, j;
 	poutevt = dynamic_cast<TRemiUnpackEvent*> (dest);
+	poutevt->CheckSizes(mNumElec, mNumIon);
 
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();

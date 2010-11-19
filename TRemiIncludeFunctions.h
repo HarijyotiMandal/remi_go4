@@ -9,6 +9,9 @@
 #ifndef __IncludeFunction__
 #define __IncludeFunction__
 
+#define DEFAULT_NUM_ELEC 1
+#define DEFAULT_NUM_ION 1
+
 #define DEFAULT_NBINS 100
 #define DEFAULT_LOWER 0.
 #define DEFAULT_UPPER 1.

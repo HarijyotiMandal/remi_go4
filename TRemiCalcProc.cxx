@@ -181,7 +181,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
-
+	
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	mPosElec = std::vector<TRemiXY> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
@@ -240,6 +240,8 @@ return cl->InheritsFrom(TRemiCalcEvent::Class());
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
+	fInput->CheckSizes(mNumElec, mNumIon);
+	
 	poutevt = dynamic_cast<TRemiCalcEvent*> (dest);
 
 	Bool_t valid = 0; // Have a valid output event?
@@ -267,7 +269,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		for (i=0; i<mNumIon; i++)
 		{
-			if (fInput->fiFlagr)
+			if (fInput->fiFlagr[i])
 			{
 				mPosIon[i].Enable();
 				mPosIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
