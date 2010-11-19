@@ -114,7 +114,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 * \param histo_name Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
-TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, TString histo_name, TString folder) const
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (wincond) 
@@ -125,9 +125,9 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 		if (hist)
 		{
 			if (title.Length() == 0) 
-			title = name + " window condition";
+				title = name + " window condition";
 			wincond = new TGo4WinCond(name, title); 
-			wincond->SetValues(hist->GetXaxis()->GetXmin, GetXaxis()->GetXmin);
+			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			wincond->Enable();
 			AddCondition(wincond, folder);
 			wincond->SetHistogram(histo_name); // link with histogram
