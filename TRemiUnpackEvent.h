@@ -10,12 +10,9 @@
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiEventElement.h"
-#include "TRemiUnpackProc.h"
 
 #include "TArrayC.h"
 #include "TArrayF.h"
-
-class TRemiUnpackProc; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
 
 
 /**
