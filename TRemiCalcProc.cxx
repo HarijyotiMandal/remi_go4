@@ -242,8 +242,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 	fInput->CheckSizes(mNumElec, mNumIon);
 	
-	poutevt = dynamic_cast<TRemiCalcEvent*> (dest);
-	poutevt->CheckSizes(mNumElec, mNumIon);
+	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
+	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	Bool_t valid = 0; // Have a valid output event?
 
@@ -366,17 +366,17 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			
 			for (i=0;i<mNumElec;i++)
 			{
-				poutevt->fiFlage[i] = mMomElec[i].Enabled();
-				poutevt->fiPxe[i] = mMomElec[i].X();
-				poutevt->fiPye[i] = mMomElec[i].Y();
-				poutevt->fiPze[i] = mMomElec[i].Z();
+				fOutput->fiFlage[i] = mMomElec[i].Enabled();
+				fOutput->fiPxe[i] = mMomElec[i].X();
+				fOutput->fiPye[i] = mMomElec[i].Y();
+				fOutput->fiPze[i] = mMomElec[i].Z();
 			}
 			for (i=0; i<mNumIon; i++)
 			{
-				poutevt->fiFlagr[i] = mMomIon[i].Enabled();;
-				poutevt->fiPxr[i] = mMomIon[i].X();
-				poutevt->fiPyr[i] = mMomIon[i].Y();
-				poutevt->fiPzr[i] = mMomIon[i].Z();
+				fOutput->fiFlagr[i] = mMomIon[i].Enabled();;
+				fOutput->fiPxr[i] = mMomIon[i].X();
+				fOutput->fiPyr[i] = mMomIon[i].Y();
+				fOutput->fiPzr[i] = mMomIon[i].Z();
 			}
 
 

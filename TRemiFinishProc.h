@@ -43,7 +43,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 	private:
 		TRemiCalcEvent		*fInput; ///< Input event
-		TRemiFinishEvent	*poutevt; ///< Output event
+		TRemiFinishEvent	*fOutput; ///< Output event
 	
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions

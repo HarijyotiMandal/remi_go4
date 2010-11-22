@@ -89,7 +89,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I          *fOutputValid; ///< Count valid output events
 		
 		TGo4MbsEvent  *fInput;	///< Input event
-		TRemiUnpackEvent* poutevt; ///< Output event
+		TRemiUnpackEvent* fOutput; ///< Output event
 	
 	ClassDef(TRemiUnpackProc,1);
 };

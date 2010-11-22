@@ -105,7 +105,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	Bool_t valid=0; // Have a valid output event?
 	
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
-	poutevt = dynamic_cast<TRemiFinishEvent*> (dest);
+	fOutput = dynamic_cast<TRemiFinishEvent*> (dest);
 	
 	if (fInput->IsValid())
 	{
@@ -135,7 +135,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		
 		
 
-		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		
 	} //  if (fInput->IsValid())
     return valid;

@@ -221,8 +221,8 @@ Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
 Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
 	Int_t i, j;
-	poutevt = dynamic_cast<TRemiUnpackEvent*> (dest);
-	poutevt->CheckSizes(mNumElec, mNumIon);
+	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
+	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
@@ -338,22 +338,22 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 		for(i=0; i<mNumElec; i++)
 		{
-			poutevt->fiFlage[i] = mPos_e[i].Enabled();
-			poutevt->fiXe[i] = mPos_e[i].X();
-			poutevt->fiYe[i] = mPos_e[i].Y();
-			poutevt->fiTe[i] = mTof_e[i];
+			fOutput->fiFlage[i] = mPos_e[i].Enabled();
+			fOutput->fiXe[i] = mPos_e[i].X();
+			fOutput->fiYe[i] = mPos_e[i].Y();
+			fOutput->fiTe[i] = mTof_e[i];
 		}
 		for(j=0; j<mNumIon; j++)
 		{
-			poutevt->fiFlagr[j] = mPos_r[j].Enabled();
-			poutevt->fiXr[j] = mPos_r[j].X();
-			poutevt->fiYr[j] = mPos_r[j].Y();
-			poutevt->fiTr[j] = mTof_r[j];
+			fOutput->fiFlagr[j] = mPos_r[j].Enabled();
+			fOutput->fiXr[j] = mPos_r[j].X();
+			fOutput->fiYr[j] = mPos_r[j].Y();
+			fOutput->fiTr[j] = mTof_r[j];
 		}
 
 	}
 	
-	poutevt->SetValid(valid);
+	fOutput->SetValid(valid);
 	fOutputValid->Fill(valid);
 
   return valid;
