@@ -219,6 +219,29 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
 		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, zoomed_hist_ptrans_bins, 0, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = mLongName + " position after scaling and shifing";
+		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomSinCorrPtransPlong);
+		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.25, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.375, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.5, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.625, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.75, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 0.875, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 1, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 1.125, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 1.25, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 1.375, fMaskZoomSinCorrPtransPlong);
+		AddCircleToPicture(0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
+		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
+
+		//** End of MakePicture environment
+
+
 		hname = "Theta_" + mShortName + (i+1);
 		htitle = "Angular distribution Pr/Plong " + mLongName + " " + (i+1);
 		fTheta[i] = MakeH1<TH1D>(hname, htitle, zoomed_hist_plong_bins,0, 180, folder, "Theta [Deg]", "counts");

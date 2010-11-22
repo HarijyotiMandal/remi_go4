@@ -14,6 +14,8 @@
 
 #include "ConfigFile.h"
 
+#include "TGo4Picture.h"
+
 #include "TString.h"
 
 #include <vector>
@@ -36,6 +38,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		void	GetPosition (std::vector<TRemiXY> &Position);
 		void	GetTime (std::vector<Double_t> &Time);
 
+
+        private:
+		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
 		
 	protected:
 		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle

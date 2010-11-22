@@ -12,7 +12,7 @@ Bool_t conpar_online()
 	// Set Conditions
 
 	SetWindowCondition("c_tstart",0,2.2e+06);
-	SetWindowCondition("c_Tof_e1",27.481,72.5363);
+	SetWindowCondition("c_Tof_e1",27.3372,200.543);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -24,7 +24,7 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Rad_e1",-0.0148124,29.9798);
 	SetWindowCondition("c_Tsum_xe",3030.65,3188.7);
 	SetWindowCondition("c_Tsum_ye",3079.17,3241.45);
-	SetWindowCondition("c_Tof_i1",12273.8,12330.5);
+	SetWindowCondition("c_Tof_i1",12273.6,12366.8);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -59,7 +59,7 @@ Bool_t conpar_online()
 	TRemiUnpackParameter* Par1 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
 	if (Par1)
 	{
-		Par1->to = 12.400000;
+		Par1->to = 12.500000;
 		Par1->delay_shift = 0.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
@@ -100,18 +100,18 @@ Bool_t conpar_online()
 	TRemiMomentumParameter* Par5 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par5)
 	{
-		Par5->scaleT = 0.850000;
-		Par5->shiftX = 0.925000;
+		Par5->scaleT = 0.830000;
+		Par5->shiftX = 0.700000;
 		Par5->shiftY = 1.613000;
 		Par5->shiftT = 0.000000;
 		Par5->scalePx = 1.000000;
-		Par5->scalePy = 0.980000;
+		Par5->scalePy = 1.000000;
 		Par5->scalePz = 1.080000;
 		Par5->shiftV_x = 0.000000;
 		Par5->shiftV_y = -0.000190;
 		Par5->scaleEn = 1.000000;
 		Par5->MagneticField = 7.760000;
-		Par5->u = -126.400002;
+		Par5->u = -144.000000;
 		Par5->accel = 0.134600;
 		Par5->drift = 0.000000;
 		Par5->ACCEL_DIRECTION = 1;
@@ -125,7 +125,7 @@ Bool_t conpar_online()
 	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
 	if (Par6)
 	{
-		Par6->scaleT = 0.853450;
+		Par6->scaleT = 0.829100;
 		Par6->shiftX = -0.350000;
 		Par6->shiftY = 2.250000;
 		Par6->shiftT = 0.000000;
@@ -133,10 +133,10 @@ Bool_t conpar_online()
 		Par6->scalePy = 1.000000;
 		Par6->scalePz = 1.000000;
 		Par6->shiftV_x = 0.000000;
-		Par6->shiftV_y = -0.000190;
+		Par6->shiftV_y = -0.000270;
 		Par6->scaleEn = 1.000000;
 		Par6->MagneticField = 7.760000;
-		Par6->u = 126.400002;
+		Par6->u = 144.000000;
 		Par6->accel = 0.134600;
 		Par6->drift = 0.000000;
 		Par6->ACCEL_DIRECTION = -1;

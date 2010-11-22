@@ -244,14 +244,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//** This adds lines and circles to the above Histogram (eases up alignment)
 	hname = "Mask_" + hname;
 	htitle = electron_long + " position after scaling and shifing";
-	fMaskXY_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-	ClearPicture(fMaskXY_scaled);
-	AddHistToPicture(fXYe_scaled, fMaskXY_scaled, 0, 0);
-	AddCircleToPicture(0, 0, 5, fMaskXY_scaled);
-	AddCircleToPicture(0, 0, 10, fMaskXY_scaled);
-	AddCircleToPicture(0, 0, 15, fMaskXY_scaled);
-	AddTF1LineToPicture(0, -20, 0, 20, fMaskXY_scaled);
-	AddTF1LineToPicture(-20, 0, 20, 0, fMaskXY_scaled);
+	fMaskXYe_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	ClearPicture(fMaskXYe_scaled);
+	AddHistToPicture(fXYe_scaled, fMaskXYe_scaled, 0, 0);
+	AddCircleToPicture(0, 0, 5, fMaskXYe_scaled);
+	AddCircleToPicture(0, 0, 10, fMaskXYe_scaled);
+	AddCircleToPicture(0, 0, 15, fMaskXYe_scaled);
+	AddTF1LineToPicture(0, -20, 0, 20, fMaskXYe_scaled);
+	AddTF1LineToPicture(-20, 0, 20, 0, fMaskXYe_scaled);
 	//** End of MakePicture environment
 
 	folder = basefolder + "/check-i";
@@ -267,6 +267,18 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "XY" + ion_short + "_scaled";
 	htitle = ion_long + " position after scaling and shifing";
 	fXYr_scaled = MakeH2<TH2I> (hname, htitle, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	//** This adds lines and circles to the above Histogram (eases up alignment)
+	hname = "Mask_" + hname;
+	htitle = ion_long + " position after scaling and shifing";
+	fMaskXYr_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	ClearPicture(fMaskXYr_scaled);
+	AddHistToPicture(fXYr_scaled, fMaskXYr_scaled, 0, 0);
+	AddTF1LineToPicture(-40, 0, 40, 0, fMaskXYr_scaled);
+	AddTF1LineToPicture(0, -40, 0, 40, fMaskXYr_scaled);
+	//** End of MakePicture environment
+
+
 
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
