@@ -14,12 +14,12 @@
 
 //***********************************************************
 TRemiFinishEvent::TRemiFinishEvent() 
-  :TRemiEventElement(),fxRemiCP(0)
+  :TRemiEventElement()
 { 
 }
 //***********************************************************
 TRemiFinishEvent::TRemiFinishEvent(const char* name) 
-  :TRemiEventElement(name),fxRemiCP(0)
+  :TRemiEventElement(name)
 { 
 }
 //***********************************************************

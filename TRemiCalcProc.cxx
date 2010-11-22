@@ -243,6 +243,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	fInput->CheckSizes(mNumElec, mNumIon);
 	
 	poutevt = dynamic_cast<TRemiCalcEvent*> (dest);
+	poutevt->CheckSizes(mNumElec, mNumIon);
 
 	Bool_t valid = 0; // Have a valid output event?
 
@@ -362,6 +363,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			//----------------------------//
 			// Write data to output event //
 			//----------------------------//
+			
 			for (i=0;i<mNumElec;i++)
 			{
 				poutevt->fiFlage[i] = mMomElec[i].Enabled();
