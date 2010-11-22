@@ -602,9 +602,10 @@ void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int
 * 
 * No check for existance of the arc is performed
 */
-void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX) const
+void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
 {
 	TArc *arc = new TArc(x1, y1, radius);
+	arc->SetFillStyle(fillStyle);
 	AddArcToPicture(arc, picture, posY, posX);
 }
 
