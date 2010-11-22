@@ -299,6 +299,18 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
 	fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
 
+	//** This adds lines and circles to the above Histogram (eases up alignment)
+	hname = "Mask_" + hname;
+	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	fMaskPlongi_Plonge = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	ClearPicture(fMaskPlongi_Plonge);
+	AddHistToPicture(fPlongi_Plonge, fMaskPlongi_Plonge, 0, 0);
+	AddTF1LineToPicture(-2, 2, 2, -2, fMaskPlongi_Plonge);
+
+	//** End of MakePicture environment
+
+
+
 
 	//------------------------//
 	// Creation of conditions //

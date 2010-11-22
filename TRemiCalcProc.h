@@ -57,6 +57,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TGo4Picture* fMaskXYe_scaled; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYr_scaled; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step

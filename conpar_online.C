@@ -100,7 +100,7 @@ Bool_t conpar_online()
 	TRemiMomentumParameter* Par5 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par5)
 	{
-		Par5->scaleT = 0.830000;
+		Par5->scaleT = 0.829100;
 		Par5->shiftX = 0.700000;
 		Par5->shiftY = 1.613000;
 		Par5->shiftT = 0.000000;
@@ -108,7 +108,7 @@ Bool_t conpar_online()
 		Par5->scalePy = 1.000000;
 		Par5->scalePz = 1.080000;
 		Par5->shiftV_x = 0.000000;
-		Par5->shiftV_y = -0.000190;
+		Par5->shiftV_y = -0.000270;
 		Par5->scaleEn = 1.000000;
 		Par5->MagneticField = 7.760000;
 		Par5->u = -144.000000;
