@@ -60,7 +60,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.400000;
-		Par1->delay_shift = -604.000000;
+		Par1->delay_shift = 0.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)

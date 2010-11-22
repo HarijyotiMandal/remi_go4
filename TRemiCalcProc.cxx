@@ -241,9 +241,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = electron_long + " position after scaling and shifing";
 	fXYe_scaled = MakeH2<TH2I> (hname, htitle, calc_electrons_hist_xy_bins,  calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
+	//** This adds lines and circles to the above Histogram (eases up alignment)
 	hname = "Mask_" + hname;
 	htitle = electron_long + " position after scaling and shifing";
-	fMaskXY_scaled = MakePicture(hname, htitle, folder, 1, 1);
+	fMaskXY_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 	ClearPicture(fMaskXY_scaled);
 	AddHistToPicture(fXYe_scaled, fMaskXY_scaled, 0, 0);
 	AddCircleToPicture(0, 0, 5, fMaskXY_scaled);
@@ -251,6 +252,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	AddCircleToPicture(0, 0, 15, fMaskXY_scaled);
 	AddTF1LineToPicture(0, -20, 0, 20, fMaskXY_scaled);
 	AddTF1LineToPicture(-20, 0, 20, 0, fMaskXY_scaled);
+	//** End of MakePicture environment
 
 	folder = basefolder + "/check-i";
 
@@ -501,9 +503,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 
 			fPlongi_Plonge->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
-			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
-			fPlongi_Plonge->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Plongi_Plonge
-
+			//******** following section has become obsolte ->MakePicture
+			//			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
+			//			fPlongi_Plonge->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Plongi_Plonge
+			//end of obsolete section
 
 			// Calculate energy sum. Change this if necessary
 			energy_sum = 0;
