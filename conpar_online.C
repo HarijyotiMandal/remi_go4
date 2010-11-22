@@ -12,7 +12,7 @@ Bool_t conpar_online()
 	// Set Conditions
 
 	SetWindowCondition("c_tstart",0,2.2e+06);
-	SetWindowCondition("c_Tof_e1",25,75);
+	SetWindowCondition("c_Tof_e1",27.481,72.5363);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -21,9 +21,10 @@ Bool_t conpar_online()
 	x[4] = -50;	y[4] = -50;
 	SetPolyCondition("Poly_e1",5,x,y);
 
+	SetWindowCondition("c_Rad_e1",-0.0148124,29.9798);
 	SetWindowCondition("c_Tsum_xe",3030.65,3188.7);
 	SetWindowCondition("c_Tsum_ye",3079.17,3241.45);
-	SetWindowCondition("c_Tof_i1",17770,17880);
+	SetWindowCondition("c_Tof_i1",12273.8,12330.5);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -35,8 +36,14 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
 	SetWindowCondition("c_plongsum",-0.346821,0.223988);
-	SetWindowCondition("c_psum",-1,1);
+	SetWindowCondition("c_PxSum",-2,2);
+	SetWindowCondition("c_PySum",-2,2);
+	SetWindowCondition("c_PzSum",-5,5);
 	SetWindowCondition("c_ene1",0,35);
+
+	SetWindowConditionInArray("c_Plong_e",0,-10,10);
+	SetWindowConditionInArray("c_Plong_e",1,-10,10);
+
 
 	// Set Parameter
 
@@ -53,7 +60,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.400000;
-		Par1->delay_shift = 0.000000;
+		Par1->delay_shift = -604.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)
@@ -105,8 +112,8 @@ Bool_t conpar_online()
 		Par5->scaleEn = 1.000000;
 		Par5->MagneticField = 7.760000;
 		Par5->u = -126.400002;
-		Par5->accel = 0.124600;
-		Par5->drift = 0.010000;
+		Par5->accel = 0.134600;
+		Par5->drift = 0.000000;
 		Par5->ACCEL_DIRECTION = 1;
 		Par5->MASS = 1;
 		Par5->CHARGE = -1;
@@ -130,10 +137,10 @@ Bool_t conpar_online()
 		Par6->scaleEn = 1.000000;
 		Par6->MagneticField = 7.760000;
 		Par6->u = 126.400002;
-		Par6->accel = 0.124600;
-		Par6->drift = 0.010000;
+		Par6->accel = 0.134600;
+		Par6->drift = 0.000000;
 		Par6->ACCEL_DIRECTION = -1;
-		Par6->MASS = 153132;
+		Par6->MASS = 72920;
 		Par6->CHARGE = 1;
 		Par6->MinRadius = 0.000000;
 		Par6->NewtonPo = -20.000000;

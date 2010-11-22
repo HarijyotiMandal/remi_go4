@@ -137,6 +137,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "zoomed_hist_ptrans" + "_bins";
 	Double_t electron_hist_zoom_ptrans_bins = CalcConf->read(fieldname.Data(), 400);
 
+	fieldname = basename + "helper_circle_radius";
+	Double_t help_circ_rad = CalcConf->read(fieldname.Data(), 30);
+
 	basename = "calc_ions_";
 
 	fieldname = basename + "zoomed_hist_plong" + "_min";
@@ -238,7 +241,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = electron_long + " position after scaling and shifing";
 	fXYe_scaled = MakeH2<TH2I> (hname, htitle, calc_electrons_hist_xy_bins,  calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-
+	hname = "Mask_" + hname;
+	htitle = electron_long + " position after scaling and shifing";
+	fMaskXY_scaled = MakePicture(hname, htitle, folder, 1, 1);
+	ClearPicture(fMaskXY_scaled);
+	AddHistToPicture(fXYe_scaled, fMaskXY_scaled, 0, 0);
+	AddCircleToPicture(0, 0, 5, fMaskXY_scaled);
+	AddCircleToPicture(0, 0, 10, fMaskXY_scaled);
+	AddCircleToPicture(0, 0, 15, fMaskXY_scaled);
+	AddTF1LineToPicture(0, -20, 0, 20, fMaskXY_scaled);
+	AddTF1LineToPicture(-20, 0, 20, 0, fMaskXY_scaled);
 
 	folder = basefolder + "/check-i";
 
@@ -407,6 +419,20 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
 		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
 		fXYe_scaled->Fill( mPosElec[0].X() - fParaMomElec->shiftX, mPosElec[0].Y() - fParaMomElec->shiftY );
+
+		//******** Following seczion became obsolet through lines and circles in Picture environment
+		//		Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2;
+		//       	Double_t x0=0;
+		//		Double_t y0=0;
+		//		fXYe_scaled->Fill(randomhelp,-1*randomhelp);
+		//		fXYe_scaled->Fill(randomhelp,randomhelp);
+		//		fXYe_scaled->Fill(x0,20*randomhelp);
+		//		fXYe_scaled->Fill(20*randomhelp,y0);
+		//		fXYe_scaled->Fill(5*sin(90*randomhelp),5*cos(90*randomhelp));
+		//	       	fXYe_scaled->Fill(10*sin(90*randomhelp),10*cos(90*randomhelp));
+		//		fXYe_scaled->Fill(15*sin(90*randomhelp),15*cos(90*randomhelp));
+		//********* End of obsolete section
+
 
 		//------------------------//
 		// calculation of momenta //

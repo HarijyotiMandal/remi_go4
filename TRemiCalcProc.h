@@ -21,6 +21,8 @@
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
 
+#include "TGo4Picture.h"
+
 #include "TString.h"
 
 #include <vector>
@@ -53,6 +55,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
+		TGo4Picture* fMaskXY_scaled; ///< Mask for Histogram for alignment ease
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
@@ -110,6 +113,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t calc_hist_raw_adc_min;	
 		Int_t calc_hist_raw_adc_max; 	
 		Int_t calc_hist_raw_adc_bins; 	
+
+		Double_t help_circ_rad;
 
 
 
