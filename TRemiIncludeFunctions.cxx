@@ -592,16 +592,36 @@ void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int
 }
 
 /**
-* \brief Adds a simple circle entered by center and radius to a Go4Picture
-* \param picture Pointer to the Picture
-* \param x1 x-value of center
-* \param y1 y-value of center
-* \param radius radius of circle
-* \param posY (Default=0) Row of the slot to add the histogram to
-* \param posX (Default=0) Column of the slot to add the histogram to
-* 
-* No check for existance of the arc is performed
-*/
+ * \brief Adds a simple arc entered by center, radius and angular range to a Go4Picture
+ * \param picture Pointer to the Picture
+ * \param x1 x-value of center
+ * \param y1 y-value of center
+ * \param radius radius of circle
+ * \param phi1 starting angle of the arc
+ * \param phi2 terminating angle of the arc
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
+ * 
+ * No check for existance of the arc is performed
+ */
+void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t radius, Double_t phi1, Double_t phi2, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
+{
+	TArc *arc = new TArc(x1, y1, radius, phi1, phi2);
+	arc->SetFillStyle(fillStyle);
+	AddArcToPicture(arc, picture, posY, posX);
+}
+
+/**
+ * \brief Adds a simple circle entered by center and radius to a Go4Picture
+ * \param picture Pointer to the Picture
+ * \param x1 x-value of center
+ * \param y1 y-value of center
+ * \param radius radius of circle
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
+ * 
+ * No check for existance of the arc is performed
+ */
 void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
 {
 	TArc *arc = new TArc(x1, y1, radius);
