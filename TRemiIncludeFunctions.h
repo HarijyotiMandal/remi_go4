@@ -82,6 +82,7 @@ class TRemiIncludeFunctions
 		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddArcToPicture(Double_t x1, Double_t y1, Double_t radius, Double_t phi1, Double_t phi2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0, Style_t fillStyle=0) const;
 		void AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY=0, Int_t posX=0, Style_t fillStyle=0) const;
 		void ClearPicture(TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		//@}
