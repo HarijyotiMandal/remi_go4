@@ -50,13 +50,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	mUseDissociation = CalcConf->read ("use_dissociation", false);
 	
-	Int_t num_electron_plong_cond = CalcConf->read("calc_num_electron_plong_cond", 1);
+	fieldname = "calc_num_electron_plong_cond";
+	Int_t calc_num_electron_plong_cond = CalcConf->read(fieldname.Data(), 2);  
 
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
 
 	fieldname = basename + "ions_" + "hist_xy_min";
-	Double_t calc_ions_hist_xy_min = CalcConf->read (fieldname.Data() , -50);
+	Double_t calc_ions_hist_xy_min = CalcConf->read (fieldname.Data(), -50);
 	fieldname = basename + "ions_" + "hist_xy_max";
 	Double_t calc_ions_hist_xy_max = CalcConf->read (fieldname.Data(), 50);
 	fieldname = basename + "ions_" + "hist_xy_bins";
@@ -125,6 +126,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_energy_bins";
 	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
 
+	fieldname = basename + "zoomed_hist_plong_bins"; //Alex insertion 23.11.2010, voll krass
+	Int_t zoomed_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+
 	fieldname = basename + "zoomed_hist_plong" + "_min";
 	Double_t electron_hist_zoom_plong_min = CalcConf->read(fieldname.Data(), -2);
 	fieldname = basename + "zoomed_hist_plong" + "_max";
@@ -147,12 +151,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "zoomed_hist_plong" + "_max";
 	Double_t ion_hist_zoom_plong_max = CalcConf->read(fieldname.Data(), 10);
 	fieldname = basename + "zoomed_hist_plong" + "_bins";
-	Double_t ion_hist_zoom_plong_bins = CalcConf->read(fieldname.Data(), 2000);
+	Double_t ion_hist_zoom_plong_bins = CalcConf->read(fieldname.Data(), 1000);
 
 	fieldname = basename + "zoomed_hist_ptrans" + "_max";
 	Double_t ion_hist_zoom_ptrans_max = CalcConf->read(fieldname.Data(), 5);
 	fieldname = basename + "zoomed_hist_ptrans" + "_bins";
-	Double_t ion_hist_zoom_ptrans_bins = CalcConf->read(fieldname.Data(), 800);
+	Double_t ion_hist_zoom_ptrans_bins = CalcConf->read(fieldname.Data(), 400);
 
 	basename = "calc_electrons_";
 
@@ -220,6 +224,36 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "radial transverse " + ion_long + (i+1) + " momentum" + " vs_optical_delay";
 	fPri_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
 	}
+
+
+	fTheta_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "Theta_" + electron_short + (i+1) + "_vs_delay";
+	htitle = "Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	fTheta_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
+
+
+	fThetaSin_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSin_" + electron_short + (i+1) + "_vs_delay";
+	htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	fThetaSin_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
+
+
+	fThetaSinOdial_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSinOdial_" + electron_short + (i+1) + "_vs_delay";
+	htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	fThetaSinOdial_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
+
+
+
 
 
 
@@ -299,6 +333,19 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
 	fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
 
+	hname = "Px_" + ion_short + "_Px_" + electron_short;
+	htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long;
+	fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
+
+	hname = "Py_" + ion_short + "_Py_" + electron_short;
+	htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long;
+	fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
+
+	hname = "Pr_" + ion_short + "_Pr_" + electron_short;
+	htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
+	fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
+
+
 	//** This adds lines and circles to the above Histogram (eases up alignment)
 	hname = "Mask_" + hname;
 	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
@@ -320,6 +367,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
 	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
+	
+//	hname = "Plong1_" + electron_short; //Alex
+//	fcon_Pze = MakeWinCon("c_Pze", "Condition plong 1st. e", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder); //Alex
 
 	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", basefolder);
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", basefolder);
@@ -337,7 +387,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	cname = "c_Plong_" + electron_short;
 	hname = "PrPlong_" + electron_short + (Long_t)1;
-	fconAr_Pelong = MakeWinConArray(cname, num_electron_plong_cond, hname, basefolder);
+	fconAr_Pelong = MakeWinConArray(cname, calc_num_electron_plong_cond, hname, basefolder);
 
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
@@ -497,6 +547,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumIon; i++)
 		fPri_delay[i]->Fill(fInput->Delay, mMomIon[i].Rho());
 
+		for (i=0; i<mNumElec; i++)
+		fTheta_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta());
+		for (i=0; i<mNumElec; i++)
+		fThetaSin_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
+		for (i=0; i<mNumElec; i++)
+		fThetaSinOdial_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta());
+
 
 
 		// Energy spectra
@@ -527,6 +584,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 
 			fPlongi_Plonge->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
+			fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
+			fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
+			fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
 			//******** following section has become obsolte ->MakePicture
 			//			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			//			fPlongi_Plonge->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Plongi_Plonge
@@ -570,7 +630,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
 			Bool_t flag_Plong_e = kFALSE;
-			for (i=0; i<mNumElec; i++)
+			for (i=0; i<2; i++)    // "i<2" has to be replaced by "i<calc_num_electron_plong_cond"
 				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
 			if (fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) && flag_Plong_e)
 				valid = kTRUE;       // events are not stored until kTRUE is set

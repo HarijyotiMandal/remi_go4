@@ -51,8 +51,17 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
+		std::vector<TH2I*>	fTheta_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSin_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSinOdial_delay;	///< Histogram showing electron  angular distribution versus optical delay
+
 
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
+//insertion alex 23.11.2010
+		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
+		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
+		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
+//end of insertion
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TGo4Picture* fMaskXYe_scaled; ///< Mask for Histogram for alignment ease
@@ -90,6 +99,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcEvent		*poutevt; ///< Output event
 
 		TGo4WinCond		*fcon_plongsum; ///< Condition on Z momentum sum
+		TGo4WinCond		*fcon_Pze; ///< Condition on Z momentum sum
 		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
@@ -117,6 +127,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t calc_hist_raw_adc_bins; 	
 
 		Double_t help_circ_rad;
+
+		Int_t calc_num_electron_plong_cond; ///< for the nice Plonge_Pre condition array
 
 
 

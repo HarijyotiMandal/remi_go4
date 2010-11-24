@@ -47,8 +47,21 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
+		std::vector<TH2I*>	fTheta_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSin_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSinOdial_delay;	///< Histogram showing electron angular distribution versus optical delay
 
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+//insertion Alex 23.11.2010
+		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fZoomPyPlong;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fZoomPxPy;	///< zoomed Histograms to show XY momentum
+		std::vector<TH2I*>	fZoomPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2D*>	fZoomSinCorrPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+	        std::vector<TH1D*>      fTheta;         /// Angular distribution
+		std::vector<TH1D*>      fThetaSin;      /// Angular Dist. devided by sin(Theta)
+		std::vector<TH1D*>      fThetaSinOdial;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
+//end of insertion
 
 
 		TRemiCalcEvent		*fInput; ///< Input event

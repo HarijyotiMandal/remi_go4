@@ -128,6 +128,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fieldname = basename + "hist_energy_bins";
 	Int_t electron_hist_energy_bins = FinishConf->read(fieldname.Data(), 100);
 
+	fieldname = basename + "zoomed_hist_plong_bins"; //Alex insertion 23.11.2010, voll krass
+	Int_t zoomed_hist_plong_bins = FinishConf->read(fieldname.Data(), 100);
+
 	fieldname = basename + "zoomed_hist_plong" + "_min";
 	Double_t electron_hist_zoom_plong_min = FinishConf->read(fieldname.Data(), -2);
 	fieldname = basename + "zoomed_hist_plong" + "_max";
@@ -224,15 +227,109 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fPri_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
 		}
 
-	// Energy spectra
-	folder = basefolder + "/energy";
+
+	fTheta_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+		{
+	  	hname = "Theta_" + electron_short + (i+1) + "_vs_delay" + basename;
+		htitle = "Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+		fTheta_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+		}
+
+
+	fThetaSin_delay = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+	  	hname = "ThetaSin_" + electron_short + (i+1) + "_vs_delay" + basename;
+		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+		fThetaSin_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+		}
+
+
+	fThetaSinOdial_delay = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+	  	hname = "ThetaSinOdial_" + electron_short + (i+1) + "_vs_delay" + basename;
+		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+		fThetaSinOdial_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+		}
+
+
+
+
+	// Energy and momentum spectra
+	folder = basefolder + "/energy and momentum";
 
 	fEne = std::vector<TH1I*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
+		for (i=0; i<mNumElec; i++)
 		{
 		hname = "En_" + electron_short + (i+1) + basename;
 		htitle = "Energy " + electron_long + " " + (i+1);
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+		}
+
+	fZoomPxPlong = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ZoomPxPlong_" + electron_short + (i+1) + basename;
+		htitle = "zoomed X momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+		}
+
+	fZoomPyPlong = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ZoomPyPlong_" + electron_short + (i+1) + basename;
+		htitle = "zoomed Y momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+		}
+
+	fZoomPxPy = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ZoomPxPy_" + electron_short + (i+1) + basename;
+		htitle = "zoomed X momentum vs. Y momentum " + electron_long + " " + (i+1);
+		fZoomPxPy[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+		}
+
+	fZoomPtransPlong = std::vector<TH2I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ZoomPtransPlong_" + electron_short + (i+1) + basename;
+		htitle = "zoomed Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+		fZoomPtransPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		}
+
+	fZoomSinCorrPtransPlong = std::vector<TH2D*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ZoomSinCorrPtransPlong_" + electron_short + (i+1) + basename;
+		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		}
+
+	fTheta = std::vector<TH1D*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "Theta_" + electron_short + (i+1) + basename;
+		htitle = "Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+		fTheta[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		}
+
+	fThetaSin = std::vector<TH1D*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ThetaSin_" + electron_short + (i+1) + basename;
+		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		}
+		
+	fThetaSinOdial = std::vector<TH1D*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "ThetaSinOdial_" + electron_short + (i+1) + basename;
+		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 		}
 
 
@@ -330,9 +427,33 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    for (i=0; i<mNumIon; i++)
 		      fPri_delay[i]->Fill(fInput->Delay, mMomIon[i].Rho());
 
-		    // Energy spectra
+		    for (i=0; i<mNumElec; i++)
+		      fTheta_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta());
+		    for (i=0; i<mNumElec; i++)
+		      fThetaSin_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
+		    for (i=0; i<mNumElec; i++)
+		      fThetaSinOdial_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta());
+
+		    // Energy and momentum spectra
 		    for (i=0; i<mNumElec; i++)
 		      fEne[i]->Fill(mMomElec[i].Energy());
+		    for (i=0; i<mNumElec; i++)
+		      fZoomPxPlong[i]->Fill(mMomElec[i].Z(), mMomElec[i].X());
+		    for (i=0; i<mNumElec; i++)
+		      fZoomPyPlong[i]->Fill(mMomElec[i].Z(), mMomElec[i].Y());
+		    for (i=0; i<mNumElec; i++)
+		      fZoomPxPy[i]->Fill(mMomElec[i].X(), mMomElec[i].Y());
+		    for (i=0; i<mNumElec; i++)
+		      fZoomPtransPlong[i]->Fill(mMomElec[i].Z(), mMomElec[i].Rho());
+		    for (i=0; i<mNumElec; i++)
+		      fZoomSinCorrPtransPlong[i]->Fill(mMomElec[i].Z(), mMomElec[i].Rho(), (1/(mMomElec[i].Rho())));
+		    for (i=0; i<mNumElec; i++)
+		      fTheta[i]->Fill(mMomElec[i].Theta());
+		    for (i=0; i<mNumElec; i++)
+		      fThetaSin[i]->Fill(mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
+		    for (i=0; i<mNumElec; i++)
+		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
+
 
 
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
