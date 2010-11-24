@@ -284,7 +284,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = mLongName + " position after scaling and shifing";
+		htitle = mLongName + " zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
 		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 		ClearPicture(fMaskZoomSinCorrPtransPlong);
 		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
