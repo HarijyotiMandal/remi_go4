@@ -215,10 +215,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
 		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
 		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPxPlong);
 		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
 		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
 		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
 		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPxPlong);
 		//** End of MakePicture environment
 
 
@@ -251,10 +255,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
 		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
 		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPyPlong);
 		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
 		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
 		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
 		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPyPlong);
 		//** End of MakePicture environment
 
 
