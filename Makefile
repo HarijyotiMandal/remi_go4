@@ -59,4 +59,3 @@ clean:: clean-bin
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
 include $(GO4SYS)/Makefile.rules
-
