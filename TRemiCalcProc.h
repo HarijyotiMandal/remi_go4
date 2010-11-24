@@ -12,6 +12,7 @@
 #include "TRemiCalcProcSumSpectra.h"
 #include "TRemiCalcEvent.h"
 #include "TRemiCalcParameter.h"
+#include "TRemiCalcParameterElecCal.h"
 #include "TRemiMomentumParameter.h"
 #include "TRemiUnpackEvent.h"
 #include "TRemiIncludeFunctions.h"
@@ -64,6 +65,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 //end of insertion
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
+		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYe_scaled; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYr_scaled; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
@@ -92,6 +94,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
+		TRemiCalcParameterElecCal* fParaCalcElecCal; ///< Global parameter for electron energy calibration in analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
 

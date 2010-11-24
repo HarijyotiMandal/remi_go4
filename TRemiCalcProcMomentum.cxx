@@ -225,18 +225,18 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 		ClearPicture(fMaskZoomSinCorrPtransPlong);
 		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
-		AddCircleToPicture(0, 0, 0.125, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.25, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.375, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.5, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.625, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.75, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 0.875, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 1, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 1.125, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 1.25, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 1.375, fMaskZoomSinCorrPtransPlong);
-		AddCircleToPicture(0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.375, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.5, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.625, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.75, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.875, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.375,  0, 180,fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.5, 0, 180, fMaskZoomSinCorrPtransPlong);
 		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
 
 		//** End of MakePicture environment

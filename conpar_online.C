@@ -12,7 +12,7 @@ Bool_t conpar_online()
 	// Set Conditions
 
 	SetWindowCondition("c_tstart",0,2.2e+06);
-	SetWindowCondition("c_Tof_e1",27.3372,200.543);
+	SetWindowCondition("c_Tof_e1",27.1586,72.5008);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -36,10 +36,14 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Tsum_xi",3097.9,3272.04);
 	SetWindowCondition("c_Tsum_yi",3535.09,3693.28);
 	SetWindowCondition("c_plongsum",-0.0857909,0.104839);
-	SetWindowCondition("c_PxSum",-2,2);
-	SetWindowCondition("c_PySum",-2,2);
+	SetWindowCondition("c_PxSum",-6.04132,5.16486);
+	SetWindowCondition("c_PySum",-1.59641,0.469533);
 	SetWindowCondition("c_PzSum",-5,5);
 	SetWindowCondition("c_ene1",0,35);
+
+	SetWindowConditionInArray("c_Plong_e",0,-10,10);
+	SetWindowConditionInArray("c_Plong_e",1,-10,10);
+
 
 	// Set Parameter
 
@@ -93,59 +97,67 @@ Bool_t conpar_online()
 	{
 		Par4->P_Proj = 0.000000;
 	}
-	TRemiMomentumParameter* Par5 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
+	TRemiCalcParameterElecCal* Par5 = GetParameter<TRemiCalcParameterElecCal> ("Par e Energy calibration","TRemiCalcParameterElecCal");
 	if (Par5)
 	{
-		Par5->scaleT = 0.829100;
-		Par5->shiftX = 0.700000;
-		Par5->shiftY = 1.613000;
-		Par5->shiftT = 0.000000;
-		Par5->scalePx = 1.000000;
-		Par5->scalePy = 1.000000;
-		Par5->scalePz = 1.080000;
-		Par5->shiftV_x = 0.000000;
-		Par5->shiftV_y = -0.000270;
-		Par5->scaleEn = 1.000000;
-		Par5->MagneticField = 7.760000;
-		Par5->u = -144.000000;
-		Par5->accel = 0.134600;
-		Par5->drift = 0.000000;
-		Par5->ACCEL_DIRECTION = 1;
-		Par5->MASS = 1;
-		Par5->CHARGE = -1;
-		Par5->MinRadius = 0.000000;
-		Par5->NewtonPo = -20.000000;
-		Par5->NewtonEpsilon = 0.000100;
-		Par5->NewtonMaxI = 20;
+		Par5->energy_offset = 2.000000;
+		Par5->energy_dist = 3.200000;
+		Par5->height1 = 1000.000000;
+		Par5->height2 = 500.000000;
 	}
-	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
+	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par6)
 	{
 		Par6->scaleT = 0.829100;
-		Par6->shiftX = -0.350000;
-		Par6->shiftY = 2.250000;
+		Par6->shiftX = 0.700000;
+		Par6->shiftY = 1.613000;
 		Par6->shiftT = 0.000000;
 		Par6->scalePx = 1.000000;
 		Par6->scalePy = 1.000000;
-		Par6->scalePz = 1.000000;
+		Par6->scalePz = 1.080000;
 		Par6->shiftV_x = 0.000000;
 		Par6->shiftV_y = -0.000270;
 		Par6->scaleEn = 1.000000;
 		Par6->MagneticField = 7.760000;
-		Par6->u = 144.000000;
+		Par6->u = -144.000000;
 		Par6->accel = 0.134600;
 		Par6->drift = 0.000000;
-		Par6->ACCEL_DIRECTION = -1;
-		Par6->MASS = 72920;
-		Par6->CHARGE = 1;
+		Par6->ACCEL_DIRECTION = 1;
+		Par6->MASS = 1;
+		Par6->CHARGE = -1;
 		Par6->MinRadius = 0.000000;
 		Par6->NewtonPo = -20.000000;
 		Par6->NewtonEpsilon = 0.000100;
 		Par6->NewtonMaxI = 20;
 	}
-	TRemiFinishParameter* Par7 = GetParameter<TRemiFinishParameter> ("Par finish","TRemiFinishParameter");
+	TRemiMomentumParameter* Par7 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
 	if (Par7)
 	{
-		Par7->P_Proj = 0.000000;
+		Par7->scaleT = 0.829100;
+		Par7->shiftX = -0.350000;
+		Par7->shiftY = 2.250000;
+		Par7->shiftT = 0.000000;
+		Par7->scalePx = 1.000000;
+		Par7->scalePy = 1.000000;
+		Par7->scalePz = 1.000000;
+		Par7->shiftV_x = 0.000000;
+		Par7->shiftV_y = -0.000270;
+		Par7->scaleEn = 1.000000;
+		Par7->MagneticField = 7.760000;
+		Par7->u = 144.000000;
+		Par7->accel = 0.134600;
+		Par7->drift = 0.000000;
+		Par7->ACCEL_DIRECTION = -1;
+		Par7->MASS = 72920;
+		Par7->CHARGE = 1;
+		Par7->MinRadius = 0.000000;
+		Par7->NewtonPo = -20.000000;
+		Par7->NewtonEpsilon = 0.000100;
+		Par7->NewtonMaxI = 20;
+	}
+	TRemiFinishParameter* Par8 = GetParameter<TRemiFinishParameter> ("Par finish","TRemiFinishParameter");
+	if (Par8)
+	{
+		Par8->P_Proj = 0.000000;
 	}
 }

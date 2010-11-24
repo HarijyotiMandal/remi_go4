@@ -45,6 +45,7 @@
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class TRemiCalcParameter+;
+#pragma link C++ class TRemiCalcParameterElecCal+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
 #pragma link C++ class TRemiHistExport+;
