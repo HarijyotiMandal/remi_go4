@@ -195,13 +195,68 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "zoomed X momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
 		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min,zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
 
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = mLongName + " zoomed X momentum vs. longitudinal momentum ";
+		fMaskZoomPxPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomPxPlong);
+		AddHistToPicture(fZoomPxPlong[0], fMaskZoomPxPlong, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.25, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.375, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.5, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.625, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.75, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.875, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.125, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.25, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.375, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
+		//** End of MakePicture environment
+
+
 		hname = "PyPlong_" + mShortName + (i+1);
 		htitle = "Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
 		fPyPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
 
+	
 		hname = "ZoomPyPlong_" + mShortName + (i+1);
 		htitle = "zoomed Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
 		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = mLongName + " zoomed Y momentum vs. longitudinal momentum ";
+		fMaskZoomPyPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomPyPlong);
+		AddHistToPicture(fZoomPyPlong[0], fMaskZoomPyPlong, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.25, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.375, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.5, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.625, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.75, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.875, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.125, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.25, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.375, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
+		//** End of MakePicture environment
+
 
 		// end of insertion
 

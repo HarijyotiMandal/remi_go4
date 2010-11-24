@@ -41,6 +41,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 
         private:
 		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskZoomPxPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskZoomPyPlong; ///< Mask for Histogram for alignment ease
 		
 	protected:
 		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
