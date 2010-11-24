@@ -51,7 +51,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mUseDissociation = CalcConf->read ("use_dissociation", false);
 	
 	fieldname = "calc_num_electron_plong_cond";
-	Int_t calc_num_electron_plong_cond = CalcConf->read(fieldname.Data(), 2);  
+	mNumConPeLong = CalcConf->read(fieldname.Data(), 2);  
 
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
@@ -387,7 +387,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	cname = "c_Plong_" + electron_short;
 	hname = "PrPlong_" + electron_short + (Long_t)1;
-	fconAr_Pelong = MakeWinConArray(cname, calc_num_electron_plong_cond, hname, basefolder);
+	fconAr_Pelong = MakeWinConArray(cname, mNumConPeLong, hname, basefolder);
 
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
@@ -630,10 +630,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
 			Bool_t flag_Plong_e = kFALSE;
-			for (i=0; i<2; i++)    // "i<2" has to be replaced by "i<calc_num_electron_plong_cond"
+			for (i=0; i<mNumConPeLong; i++)    
 				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
-			if (fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) && flag_Plong_e)
-				valid = kTRUE;       // events are not stored until kTRUE is set
+			
+			// Here all conditions are combined as Boolean expression
+			// Only if valid is true (eg all conditions are fulfilled), the output event will be filled
+			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy());
+				
 
 			
 			poutevt->Delay = static_cast<Double_t>( fInput->Delay );

@@ -106,7 +106,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
-
+		Int_t mNumConPeLong;	///< Number of conditions in the condition array for the electron's longitudinal momentum
 
 		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
 
