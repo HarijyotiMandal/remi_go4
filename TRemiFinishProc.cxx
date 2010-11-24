@@ -261,11 +261,51 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	folder = basefolder + "/energy and momentum";
 
 	fEne = std::vector<TH1I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
+	for (i=0; i<mNumElec; i++)
+	{
 		hname = "En_" + electron_short + (i+1) + basename;
 		htitle = "Energy " + electron_long + " " + (i+1);
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = "Energy " + electron_long + (i+1);
+		fMaskEneFin = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskEneFin);
+		AddHistToPicture(fEne[0], fMaskEneFin, 0, 0);
+		Double_t offset = 1.8; //fParaCalcElecCal->energy_offset;
+		Double_t dist = 3.2; //fParaCalcElecCal->energy_dist;
+		Double_t h1 = 5000; //fParaCalcElecCal->height1;
+		Double_t h2 = 2500; //fParaCalcElecCal->height2;
+		Double_t line_x = offset;
+		Double_t sb_line_x = line_x;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+		line_x = line_x + dist;
+		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
+
+		sb_line_x = sb_line_x + dist/2;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);		
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
+		//** End of MakePicture environment
+
 		}
 
 	fZoomPxPlong = std::vector<TH2I*> (mNumElec);

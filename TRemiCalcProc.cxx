@@ -271,7 +271,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = "longitudinal momentum of " + electron_long + (i+1);
+		htitle = "Energy " + electron_long + (i+1);
 		fMaskEne = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 		ClearPicture(fMaskEne);
 		AddHistToPicture(fEne[0], fMaskEne, 0, 0);
@@ -281,32 +281,32 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		Double_t h2 = fParaCalcElecCal->height2;
 		Double_t line_x = offset;
 		Double_t sb_line_x = line_x;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
-		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEne);
 		line_x = line_x + dist;
 		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEne);
 
 		sb_line_x = sb_line_x + dist/2;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
 		sb_line_x = sb_line_x + dist;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);		
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);		
 		sb_line_x = sb_line_x + dist;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
 		sb_line_x = sb_line_x + dist;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
 		sb_line_x = sb_line_x + dist;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
 		sb_line_x = sb_line_x + dist;
-		AddTF1LineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEne);
 		//** End of MakePicture environment
 
 	}

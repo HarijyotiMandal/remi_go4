@@ -15,6 +15,7 @@
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
 
+
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
@@ -66,6 +67,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*poutevt; ///< Output event
+		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
 
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions

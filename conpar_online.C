@@ -100,10 +100,10 @@ Bool_t conpar_online()
 	TRemiCalcParameterElecCal* Par5 = GetParameter<TRemiCalcParameterElecCal> ("Par e Energy calibration","TRemiCalcParameterElecCal");
 	if (Par5)
 	{
-		Par5->energy_offset = 2.000000;
+		Par5->energy_offset = 1.800000;
 		Par5->energy_dist = 3.200000;
-		Par5->height1 = 1000.000000;
-		Par5->height2 = 500.000000;
+		Par5->height1 = 5000.000000;
+		Par5->height2 = 2500.000000;
 	}
 	TRemiMomentumParameter* Par6 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par6)
@@ -117,7 +117,7 @@ Bool_t conpar_online()
 		Par6->scalePz = 1.080000;
 		Par6->shiftV_x = 0.000000;
 		Par6->shiftV_y = -0.000270;
-		Par6->scaleEn = 1.000000;
+		Par6->scaleEn = 0.926000;
 		Par6->MagneticField = 7.760000;
 		Par6->u = -144.000000;
 		Par6->accel = 0.134600;
