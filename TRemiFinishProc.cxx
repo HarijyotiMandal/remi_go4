@@ -21,7 +21,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
 {
 	Long_t i;
-	TString hname, htitle, folder, fieldname, basename = "finish_" , basefolder = "Fin";
+	TString hname, htitle, folder, fieldname, basename = "finish_" , basefolder = "Fin", paraname;
 
 	cout << "**** TRemiFinishProc: Create" << endl;
 
@@ -167,9 +167,16 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	//------------------------//
 	// Creation of parameters //
 	//------------------------//
+	folder = basefolder;
 
-	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish");
-	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
+	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", folder);
+	
+	paraname = "Par " + electron_short + " Energy calibration";
+	fParaCalcElecCal = MakeParam<TRemiCalcParameterElecCal> (paraname, folder);
+
+
+	
+	cout << "**** TRemiFinishProc: Created parameter objects" << endl;
 
 	//------------------------//
 	// Creation of Histograms //

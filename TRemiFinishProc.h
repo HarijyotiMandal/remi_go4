@@ -7,6 +7,7 @@
 #ifndef TRemiFDCSPROCESSOR_H
 #define TRemiFDCSPROCESSOR_H
 
+#include "TRemiCalcParameterElecCal.h"
 #include "TRemiFinishParameter.h"
 #include "TRemiFinishEvent.h"
 #include "TRemiCalcEvent.h"
@@ -73,6 +74,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t mNumIon;	///< No. of ions
 
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
+		TRemiCalcParameterElecCal *fParaCalcElecCal;	///< Parameter from Calc step for electron calibration
 
 		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
 		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
