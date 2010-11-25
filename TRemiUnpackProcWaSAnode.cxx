@@ -102,18 +102,18 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	// Create pattern
 	pattern[0]=
-			(fRawData->ADC[0]>0 && fRawData->ADC[0]<3840 ? 0x1 : 0) +
-			(fRawData->ADC[1]>0 && fRawData->ADC[1]<3840 ? 0x2 : 0) +
-			(fRawData->ADC[2]>0 && fRawData->ADC[2]<3840 ? 0x4 : 0);
+			(fRawData->fiADC[0]>0 && fRawData->fiADC[0]<3840 ? 0x1 : 0) +
+			(fRawData->fiADC[1]>0 && fRawData->fiADC[1]<3840 ? 0x2 : 0) +
+			(fRawData->fiADC[2]>0 && fRawData->fiADC[2]<3840 ? 0x4 : 0);
 	if( pattern[0]==7 ) flag_pos[0] = kTRUE;
 	fPattern[0]->Fill(pattern[0]);
 	
 	// Calculate position
 	if ( flag_pos[0] )
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
 		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;

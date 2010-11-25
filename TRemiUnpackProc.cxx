@@ -82,9 +82,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	// Initialise objects and vectors //
 	//--------------------------------//
 	
-	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
-	fExtractedEvent = new TRemiExtracted (UnpackConf);
-	
 	if (mNumElec>0)
 	{
 		// Electron detector object
@@ -225,15 +222,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	// Read input from MBS
-	fInput = (TGo4MbsEvent* ) GetInputEvent();
+	fInput = (TRemiExtractEvent* ) GetInputEvent();
 
 	// Extract MBS data into arrays for TDC and ADC
-	fExtractor->Extract(fInput, fExtractedEvent);
+// 	fExtractor->Extract(fInput, fExtractedEvent);
 
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
-	fElectron->SetInput(fExtractedEvent);
+	fElectron->SetInput(fInput);
 
 	// Time of flight
 	fElectron->CalculateTof();
@@ -253,7 +250,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//--------------------------//
 
 	// Time of flight
-	fRecoil->SetInput(fExtractedEvent);
+	fRecoil->SetInput(fInput);
 	fRecoil->CalculateTof();
 	fRecoil->GetTof(mTof_r);
 

@@ -71,7 +71,7 @@ TRemiUnpackProcTac::~TRemiUnpackProcTac()
 /**
  * \brief Set the pointer to the current input object
  */
-void TRemiUnpackProcTac::SetInput(TRemiExtracted *Input)
+void TRemiUnpackProcTac::SetInput(TRemiExtractEvent *Input)
 {
 	fRawData = Input;
 }
@@ -85,7 +85,7 @@ void TRemiUnpackProcTac::SetInput(TRemiExtracted *Input)
  */
 Double_t TRemiUnpackProcTac::GetTofWithTac(Double_t reference, Double_t compare)
 {
-	Double_t tactr= reference + fRawData->ADC[mAdcChanTac] * fParaTac->scaleTAC + fParaTac->offsetTAC;
+	Double_t tactr= reference + fRawData->fiADC[mAdcChanTac] * fParaTac->scaleTAC + fParaTac->offsetTAC;
 	fTof_TAC->Fill(tactr, compare);
 	TRandom3 random(0);
 	Double_t rnd = ((Float_t)random.Rndm())*(mTacRange);		

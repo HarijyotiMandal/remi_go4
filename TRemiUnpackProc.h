@@ -9,15 +9,14 @@
 #ifndef TRemiUNPACKPROCESSOR_H
 #define TRemiUNPACKPROCESSOR_H
 
-#include "TRemiUnpackEvent.h"
-#include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcTac.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiBasicParameter.h"
-#include "TRemiExtracted.h"
+#include "TRemiExtractEvent.h"
+#include "TRemiUnpackEvent.h"
 #include "TRemiIncludeFunctions.h"
 
 #include "ConfigFile.h"
@@ -26,13 +25,11 @@
 
 #include "TString.h"
 
-class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
-
 
 /**
  * \brief Main object for the Unpack step
  */
-class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
+class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 {
 	public:
 		TRemiUnpackProc() ;
@@ -45,7 +42,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
 		
-		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
 		
@@ -57,7 +53,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		
-		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
 		
 	// electron related objects
@@ -88,7 +83,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
 		TH1I          *fOutputValid; ///< Count valid output events
 		
-		TGo4MbsEvent  *fInput;	///< Input event
+		TRemiExtractEvent*	fInput;	///< Input event
 		TRemiUnpackEvent* fOutput; ///< Output event
 	
 	ClassDef(TRemiUnpackProc,1);

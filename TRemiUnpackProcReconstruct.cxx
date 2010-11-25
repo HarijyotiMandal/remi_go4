@@ -66,7 +66,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param TsumCondition Window condition object that is used to check for a valid time sum
  * \param Hit No. of current hit. The first hit has the No. 0
  */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit)
 {
 	Double_t time_sum = TdcData1[Hit] + TdcData2[Hit] - 2 * McpData;
 	Int_t counter = 0;

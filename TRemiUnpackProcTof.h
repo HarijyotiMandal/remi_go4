@@ -18,7 +18,7 @@
 #include "TGo4WinCond.h"
 
 #include "TRemiIncludeFunctions.h"
-#include "TRemiExtracted.h"
+#include "TRemiExtractEvent.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 
@@ -38,7 +38,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TRemiUnpackProcTof(); 
 		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle); 
 		virtual ~TRemiUnpackProcTof();
-		void SetInput (TRemiExtracted *Input);
+		void SetInput (TRemiExtractEvent *Input);
 		void CalculateTof();
 		void TestTofCond();
 		void FillTofHistograms();
@@ -57,7 +57,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		std::vector<Double_t> mTof; //!< Current time-of-flight
 		std::vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		
-		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
+		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions

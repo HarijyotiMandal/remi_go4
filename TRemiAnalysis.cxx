@@ -9,28 +9,20 @@
 #include "Riostream.h"
 #include <time.h>
 
-#include "TH1.h"
-#include "TFile.h"
-
 #include "s_filhe_swap.h"
 #include "s_bufhe_swap.h"
 #include "TGo4Fitter.h"
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
-#include "Go4EventServer.h"
 #include "TGo4StepFactory.h"
 
-#include "TRemiUnpackEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiFinishEvent.h"
-
-//#include "THStack.h"
 
 //***********************************************************
 TRemiAnalysis::TRemiAnalysis() :
 	TGo4Analysis(),
 	fUserFile(0),
 	fMbsEvent(0),
+	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
 	fFinishEvent(0)
@@ -43,6 +35,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4Analysis(argc, argv),
 		fUserFile(0),
 	fMbsEvent(0),
+	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
 	fFinishEvent(0),
@@ -59,24 +52,41 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
 	
-// ----------------------------------------------------------------------------------------
-// Unpack step
-// ----------------------------------------------------------------------------------------
+	// ----------------------------------------------------------------------------------------
+	// ExtractMbs step
+	// ----------------------------------------------------------------------------------------
+	TGo4StepFactory*	factory0 = new TGo4StepFactory("ExtractMbsFactory");
+	
+	factory0->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
+	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+	
+	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
+	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("ExtractMbs", factory0, source0, 0, 0);
+	
+	step0->SetSourceEnabled(kTRUE);
+	step0->SetStoreEnabled(kFALSE);
+	step0->SetProcessEnabled(kTRUE);
+	step0->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step0);
+	
+	// ----------------------------------------------------------------------------------------
+	// Unpack step
+	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
 	
+	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
 	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
 	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
 	
-	TGo4MbsFileParameter* source1 = new TGo4MbsFileParameter();
-	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,source1,0,0);
+	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,0,0,0);
 	
-	step1->SetSourceEnabled(kTRUE);
+	step1->SetSourceEnabled(kFALSE);
 	step1->SetStoreEnabled(kFALSE);
 	step1->SetProcessEnabled(kTRUE);
 	step1->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step1);
 	
-// ----------------------------------------------------------------------------------------
+	// ----------------------------------------------------------------------------------------
 // Calc step - gets input from Unpack step
 // ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory2 = new TGo4StepFactory("CalcFactory");
@@ -125,7 +135,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 {
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
-	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
+	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("ExtractMbs"));   // of step "ExtractMbs"
+	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetOutputEvent("ExtractMbs"));
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
 	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
@@ -177,6 +188,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 	fExport->AutoExport();
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
+	fExtractEvent = 0;
 	fUnpackEvent = 0;
 	fCalcEvent = 0;
 	fFinishEvent = 0;

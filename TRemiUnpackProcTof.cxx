@@ -106,7 +106,7 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
 /**
  * \brief Set the pointer to the current input object
  */
-void TRemiUnpackProcTof::SetInput(TRemiExtracted *Input)
+void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 {
 	fRawData = Input;
 }
@@ -120,9 +120,9 @@ void TRemiUnpackProcTof::CalculateTof()
 	
 	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
-			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;

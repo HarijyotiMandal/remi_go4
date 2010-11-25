@@ -16,6 +16,11 @@
 #define DEFAULT_LOWER 0.
 #define DEFAULT_UPPER 1.
 
+#define DEFAULT_NUM_ADC_CHAN 2
+#define DEFAULT_NUM_TDC_CHAN 12
+#define DEFAULT_NUM_TDC_HITS 1
+
+
 #include "TRemiBasicParameter.h"
 #include "ConfigFile.h"
 
@@ -152,6 +157,9 @@ class TRemiIncludeFunctions
 		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		//@}
 		
+		ConfigFile* fConfigFile;	///< Config file object for this processor. Can be accessed in the step itself
+		
+		
 	private:
 		TString MakeName(TString name, TString folder = "") const;
 		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup) const;
@@ -180,7 +188,6 @@ class TRemiIncludeFunctions
 		std::vector<TH1*> fHistoStore; ///< Dynamic array to store histograms created with Fill & Go functions
 		std::vector<TRemiBasicParameter*> fBasicParameterStore;	///< Dynamic array to store histograms created with UseBasicParamValue()
 		std::vector<TGo4Condition*>	fConditionStore;	///< Dynamic array to store conditions created with Test & Go functions
-		ConfigFile* fConfigFile;	///< Config file object for this processor
 		
 		
 

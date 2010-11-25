@@ -5,33 +5,40 @@
 //		This is the main header for the ExtractMBS step
 //----------------------------------------------------------------
 
-#ifndef SEXTR_H
-#define SEXTR_H
+#ifndef SEXTRACTMBSPROC_H
+#define SEXTRACTMBSPROC_H
 
-#include <vector>
+#include "TRemiIncludeFunctions.h"
+#include "TRemiExtractEvent.h"
 
 #include "ConfigFile.h"
 
+#include "TGo4Condition.h"
+#include "TGo4MbsEvent.h"
+#include "TGo4EventProcessor.h"
+
 #include "TH1.h"
 
-#include "TGo4Condition.h"
-
-#include "TRemiIncludeFunctions.h"
-#include "TRemiExtracted.h"
+#include <vector>
 
 /**
- * \brief Basic class for event extraction from TDC and ADC raw data
+ * \brief Step processor for event extraction from MBS TDC and ADC raw data
  */
 
-class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
+class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 {
 	public :
-		TRemiUnpackProcExtract();
-		TRemiUnpackProcExtract(ConfigFile* UnpackConf);
-		~TRemiUnpackProcExtract();
-		void Extract(TGo4MbsEvent* Input, TRemiExtracted* Output);
-
+		TRemiExtractMbsProc();
+		TRemiExtractMbsProc(const char* name);
+		~TRemiExtractMbsProc();
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* ul);
+		
 	private :
+		TGo4MbsEvent*	fInput;
+		TRemiExtractEvent*	fOutput;
+		
 		TGo4MbsSubEvent* fSubevt;
 		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms
 		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
@@ -48,7 +55,7 @@ class TRemiUnpackProcExtract : protected TRemiIncludeFunctions
 
 		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
 
-	ClassDef(TRemiUnpackProcExtract, 1);
+	ClassDef(TRemiExtractMbsProc, 1);
 };
 
 #endif

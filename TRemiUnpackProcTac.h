@@ -8,8 +8,8 @@
 #ifndef TREMIUNPACKPROCTAC_H
 #define TREMIUNPACKPROCTAC_H
 
+#include "TRemiExtractEvent.h"
 #include "TRemiTacParameter.h"
-#include "TRemiExtracted.h"
 #include "TRemiIncludeFunctions.h"
 
 #include "ConfigFile.h"
@@ -28,12 +28,12 @@ class TRemiUnpackProcTac : public TRemiIncludeFunctions
 	
 		~TRemiUnpackProcTac();
 		
-		void SetInput (TRemiExtracted *Input);
+		void SetInput (TRemiExtractEvent *Input);
 		
 		Double_t	GetTofWithTac(Double_t reference, Double_t compare=0.);
 				
 	protected:
-		TRemiExtracted*	fRawData;	///< Raw Data object
+		TRemiExtractEvent*	fRawData;	///< Raw Data object
 		
 		TH2I*	fTof_TAC;	///< Showing Time-of-flight versus TAC
 		

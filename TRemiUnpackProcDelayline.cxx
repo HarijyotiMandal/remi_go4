@@ -249,10 +249,10 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		tsum_y[i] = 0;
 
 		pattern[i] =
-				(fcon_tstart->Test(fRawData->TDC[mTdcChanX1][i]) ? 0x1  : 0) +
-				(fcon_tstart->Test(fRawData->TDC[mTdcChanX2][i]) ? 0x2  : 0) +
-				(fcon_tstart->Test(fRawData->TDC[mTdcChanY1][i]) ? 0x4  : 0) +
-				(fcon_tstart->Test(fRawData->TDC[mTdcChanY2][i]) ? 0x8  : 0);
+				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanX1][i]) ? 0x1  : 0) +
+				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanX2][i]) ? 0x2  : 0) +
+				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanY1][i]) ? 0x4  : 0) +
+				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanY2][i]) ? 0x8  : 0);
 		if(pattern[i]==15)
 			flag_pos[i] = kTRUE;
 		else if (pattern[i]==3 || pattern[i]==7 || pattern[i]==11)
@@ -271,12 +271,12 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		{
 
 			// calculate wire coordinates
-			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->TDC[mTdcChanX1][i] - fRawData->TDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) - fParaPos->xo[i]);
-			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->TDC[mTdcChanY1][i] - fRawData->TDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) - fParaPos->yo[i]);
+			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) - fParaPos->xo[i]);
+			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) - fParaPos->yo[i]);
 
 			// calculate time-sums for each wire
-			tsum_x[i] = fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
-			tsum_y[i] = fRawData->TDC[mTdcChanY1][i] + fRawData->TDC[mTdcChanY2][i] - (2*fRawData->TDC[mTdcChanMCP][i]);
+			tsum_x[i] = fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - (2*fRawData->fiTDC[mTdcChanMCP][i]);
+			tsum_y[i] = fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - (2*fRawData->fiTDC[mTdcChanMCP][i]);
 
 			fTsum_x[i]->Fill(tsum_x[i]);
 			fTsum_y[i]->Fill(tsum_y[i]);
@@ -311,9 +311,9 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	{
 		for (UInt_t i=0; i<mNumHits; i++)
 		{
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanX1], fRawData->TDC[mTdcChanX2], fRawData->TDC[mTdcChanMCP][i], fconTsum_x, i);
+			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], fRawData->fiTDC[mTdcChanMCP][i], fconTsum_x, i);
 			fRecoSwapX[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->TDC[mTdcChanY1], fRawData->TDC[mTdcChanY2], fRawData->TDC[mTdcChanMCP][i], fconTsum_y, i);
+			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], fRawData->fiTDC[mTdcChanMCP][i], fconTsum_y, i);
 			fRecoSwapY[i]->Fill(result);
 		}
 	}
@@ -323,11 +323,11 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	{
 		for (UInt_t i=0; i<mNumHits; i++)
 		{
-			if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+			if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 			{
-				result = fReconstruct->RecoDelayline(fRawData->TDC[mTdcChanX1][i], fRawData->TDC[mTdcChanX2][i], fRawData->TDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1);
+				result = fReconstruct->RecoDelayline(fRawData->fiTDC[mTdcChanX1][i], fRawData->fiTDC[mTdcChanX2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1);
 				fRecoDelayX[i]->Fill(result);
-				result = fReconstruct->RecoDelayline(fRawData->TDC[mTdcChanY1][i], fRawData->TDC[mTdcChanY2][i], fRawData->TDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2);
+				result = fReconstruct->RecoDelayline(fRawData->fiTDC[mTdcChanY1][i], fRawData->fiTDC[mTdcChanY2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2);
 				fRecoDelayY[i]->Fill(result);
 			}
 			else
@@ -344,16 +344,16 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 		Bool_t reconstructedMCP = kFALSE;
 		for (UInt_t i=0; i<mNumHits; i++)
 		{
-			if (!fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+			if (!fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 			{
 				// first try to reconstruct from X layer and check Y time-sum
-				if ( fReconstruct->RecoMCP(fRawData->TDC[mTdcChanX1][i], fRawData->TDC[mTdcChanX2][i], fRawData->TDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1) && fconTsum_y->Test(fRawData->TDC[mTdcChanY1][i] + fRawData->TDC[mTdcChanY2][i] - 2 * fRawData->TDC[mTdcChanMCP][i]) )
+				if ( fReconstruct->RecoMCP(fRawData->fiTDC[mTdcChanX1][i], fRawData->fiTDC[mTdcChanX2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1) && fconTsum_y->Test(fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - 2 * fRawData->fiTDC[mTdcChanMCP][i]) )
 				{
 					reconstructedMCP = kTRUE;
 					fRecoMcp[i]->Fill(1);
 				}
 				// then try to reconstruct from Y layer and check X time-sum
-				else if ( fReconstruct->RecoMCP(fRawData->TDC[mTdcChanY1][i], fRawData->TDC[mTdcChanY2][i], fRawData->TDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2) && fconTsum_x->Test(fRawData->TDC[mTdcChanX1][i] + fRawData->TDC[mTdcChanX2][i] - 2 * fRawData->TDC[mTdcChanMCP][i]) )
+				else if ( fReconstruct->RecoMCP(fRawData->fiTDC[mTdcChanY1][i], fRawData->fiTDC[mTdcChanY2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2) && fconTsum_x->Test(fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - 2 * fRawData->fiTDC[mTdcChanMCP][i]) )
 				{
 					reconstructedMCP = kTRUE;
 					fRecoMcp[i]->Fill(2);
@@ -376,7 +376,7 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 				swapped = kFALSE;
 				for (i=0; i<n-1; i++)
 				{
-					if ( (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i])) && (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i+1])) && (fRawData->TDC[mTdcChanMCP][i] > fRawData->TDC[mTdcChanMCP][i+1]) )
+					if ( (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i])) && (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i+1])) && (fRawData->fiTDC[mTdcChanMCP][i] > fRawData->fiTDC[mTdcChanMCP][i+1]) )
 					{
 						SwapEvents (i, i+1);
 						swapped = kTRUE;
@@ -401,11 +401,11 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
  */
 void TRemiUnpackProcDelayline::SwapEvents (Int_t hit1, Int_t hit2)
 {
-	SwapNumbers (fRawData->TDC[mTdcChanMCP][hit1], fRawData->TDC[mTdcChanMCP][hit2]);
-	SwapNumbers (fRawData->TDC[mTdcChanX1][hit1], fRawData->TDC[mTdcChanX1][hit2]);
-	SwapNumbers (fRawData->TDC[mTdcChanX2][hit1], fRawData->TDC[mTdcChanX2][hit2]);
-	SwapNumbers (fRawData->TDC[mTdcChanY1][hit1], fRawData->TDC[mTdcChanY1][hit2]);
-	SwapNumbers (fRawData->TDC[mTdcChanY2][hit1], fRawData->TDC[mTdcChanY2][hit2]);
+	SwapNumbers (fRawData->fiTDC[mTdcChanMCP][hit1], fRawData->fiTDC[mTdcChanMCP][hit2]);
+	SwapNumbers (fRawData->fiTDC[mTdcChanX1][hit1], fRawData->fiTDC[mTdcChanX1][hit2]);
+	SwapNumbers (fRawData->fiTDC[mTdcChanX2][hit1], fRawData->fiTDC[mTdcChanX2][hit2]);
+	SwapNumbers (fRawData->fiTDC[mTdcChanY1][hit1], fRawData->fiTDC[mTdcChanY1][hit2]);
+	SwapNumbers (fRawData->fiTDC[mTdcChanY2][hit1], fRawData->fiTDC[mTdcChanY2][hit2]);
 }
 
 /**
