@@ -24,7 +24,7 @@ class TRemiCalcParameterElecCal : public TGo4Parameter
 		
 		void Init();
 			
-		Double_t energy_offset;	///< [eV] Electron offset energy for picture (Mask)
+		Double_t energy_offset;	///< [eV] Electron offset energy for picture (Mask); put here 1st reliable harmonic band
 		Double_t energy_dist;	///< [eV] Electron energy distance for Picture (Mask)
 		Double_t height1;	///< [cts] line height
 		Double_t height2;	///< [cts] line height
