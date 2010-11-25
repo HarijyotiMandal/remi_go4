@@ -100,7 +100,7 @@ Bool_t conpar_online()
 	TRemiCalcParameterElecCal* Par5 = GetParameter<TRemiCalcParameterElecCal> ("Par e Energy calibration","TRemiCalcParameterElecCal");
 	if (Par5)
 	{
-		Par5->energy_offset = 1.800000;
+		Par5->energy_offset = 5.000000;
 		Par5->energy_dist = 3.200000;
 		Par5->height1 = 5000.000000;
 		Par5->height2 = 2500.000000;

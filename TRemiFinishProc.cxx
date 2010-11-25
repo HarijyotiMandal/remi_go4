@@ -279,12 +279,16 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fMaskEneFin = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 		ClearPicture(fMaskEneFin);
 		AddHistToPicture(fEne[0], fMaskEneFin, 0, 0);
-		Double_t offset = 1.8; //fParaCalcElecCal->energy_offset;
-		Double_t dist = 3.2; //fParaCalcElecCal->energy_dist;
-		Double_t h1 = 5000; //fParaCalcElecCal->height1;
-		Double_t h2 = 2500; //fParaCalcElecCal->height2;
+		Double_t offset = fParaCalcElecCal->energy_offset;
+		Double_t dist = fParaCalcElecCal->energy_dist;
+		Double_t h1 = fParaCalcElecCal->height1;
+		Double_t h2 = fParaCalcElecCal->height2;
 		Double_t line_x = offset;
+		Double_t line_neg_x = offset;
 		Double_t sb_line_x = line_x;
+		Double_t sb_line_neg_x = line_x;
+		line_neg_x = line_neg_x - dist;
+		AddLineToPicture(line_neg_x, 0, line_neg_x, h1, fMaskEneFin);
 		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
 		line_x = line_x + dist;
 		AddLineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
@@ -299,6 +303,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		line_x = line_x + dist;
 		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEneFin);
 
+		sb_line_neg_x = sb_line_neg_x - dist/2;
+		AddLineToPicture(sb_line_neg_x, 0, sb_line_neg_x, h2, fMaskEneFin);
 		sb_line_x = sb_line_x + dist/2;
 		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEneFin);
 		sb_line_x = sb_line_x + dist;
