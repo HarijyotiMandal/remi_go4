@@ -441,12 +441,12 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		cname = "c_Py_" + electron_short + (i+1);
 		ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
 		hname = "Py_" + electron_short + (i+1) + basename;
-		fcon_Px_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
+		fcon_Py_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
 
 		cname = "c_Plong_" + electron_short + (i+1);
 		ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
 		hname = "Plong_" + electron_short + (i+1) + basename;
-		fcon_Px_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
+		fcon_Plong_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
 
 		cname = "c_en_" + electron_short + (i+1);
 		ctitle = "Condition Energy_" + electron_long + " " + (i+1);
@@ -527,8 +527,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 
- //	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
-//		  {
+ 	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
+		  {
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)
 		      fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
@@ -567,7 +567,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSin[i]->Fill(mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
 		    for (i=0; i<mNumElec; i++)
 		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
-//		  } //end if
+		  } //end if
 
 		    for (i=0; i<mNumElec; i++)
 		      fPx_e[i]->Fill(mMomElec[i].X());
