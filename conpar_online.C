@@ -24,7 +24,7 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Rad_e1",-0.0148124,29.9798);
 	SetWindowCondition("c_Tsum_xe",3030.65,3188.7);
 	SetWindowCondition("c_Tsum_ye",3079.17,3241.45);
-	SetWindowCondition("c_Tof_i1",12295,12342.8);
+	SetWindowCondition("c_Tof_i1",12273.6,12366.8);
 
 	x[0] = -50;	y[0] = -50;
 	x[1] = -50;	y[1] = 50;
@@ -64,7 +64,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.500000;
-		Par1->delay_shift = -42.000000;
+		Par1->delay_shift = 0.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)
@@ -77,7 +77,7 @@ Bool_t conpar_online()
 		Par2->yo[0] = -1.000000;
 		Par2->yo[1] = 0.000000;
 		Par2->yo[2] = 0.000000;
-		Par2->phi = -1.500000;
+		Par2->phi = 0.000000;
 		Par2->size_raw = 6600.000000;
 		Par2->size_mm = 80.000000;
 	}
@@ -113,7 +113,7 @@ Bool_t conpar_online()
 	if (Par6)
 	{
 		Par6->scaleT = 0.829100;
-		Par6->shiftX = 0.300000;
+		Par6->shiftX = 0.700000;
 		Par6->shiftY = 1.613000;
 		Par6->shiftT = 0.000000;
 		Par6->scalePx = 1.000000;

@@ -527,6 +527,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 
+ //	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
+//		  {
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)
 		      fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
@@ -548,8 +550,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSinOdial_delay[i]->Fill(fInput->Delay, mMomElec[i].Theta());
 
 		    // Energy and momentum spectra
-		    for (i=0; i<mNumElec; i++)
-		      fEne[i]->Fill(mMomElec[i].Energy());
+
 		    for (i=0; i<mNumElec; i++)
 		      fZoomPxPlong[i]->Fill(mMomElec[i].Z(), mMomElec[i].X());
 		    for (i=0; i<mNumElec; i++)
@@ -566,12 +567,16 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSin[i]->Fill(mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
 		    for (i=0; i<mNumElec; i++)
 		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
+//		  } //end if
+
 		    for (i=0; i<mNumElec; i++)
 		      fPx_e[i]->Fill(mMomElec[i].X());
 		    for (i=0; i<mNumElec; i++)
 		      fPy_e[i]->Fill(mMomElec[i].Y());
 		    for (i=0; i<mNumElec; i++)
 		      fPlong_e[i]->Fill(mMomElec[i].Z());
+		    for (i=0; i<mNumElec; i++)
+		      fEne[i]->Fill(mMomElec[i].Energy());
 
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 
