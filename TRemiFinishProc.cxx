@@ -431,7 +431,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fcon_Py_e = std::vector<TGo4WinCond*> (mNumElec);
 	fcon_Plong_e = std::vector<TGo4WinCond*> (mNumElec);
 	fcon_en_e = std::vector<TGo4WinCond*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
+	for (i=0; i<1; i++)  // mNumElec replaced by 1 in order to avoid having conditions on higher e numbers
 	{
 		cname = "c_Px_" + electron_short + (i+1);
 		ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
