@@ -386,6 +386,30 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		}
 
 
+	fPx_e = std::vector<TH1I*> (mNumElec);	
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "Px_" + electron_short + (i+1) + basename;
+		htitle = "X-Momentum " + electron_long + " " + (i+1);
+		fPx_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Px [a.u.]", "counts");
+		}
+
+	fPy_e = std::vector<TH1I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "Py_" + electron_short + (i+1) + basename;
+		htitle = "Y-Momentum " + electron_long + " " + (i+1);
+		fPy_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Py [a.u.]", "counts");
+		}
+
+	fPlong_e = std::vector<TH1I*> (mNumElec);
+		for (i=0; i<mNumElec; i++)
+		{
+		hname = "Plong_" + electron_short + (i+1) + basename;
+		htitle = "Longitudinal Momentum " + electron_long + " " + (i+1);
+		fPlong_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Pz [a.u.]", "counts");
+		}
+
 
 	cout << "**** TRemiFinishProc: Created Histograms" << endl;
 
@@ -394,6 +418,42 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// ---------------------- //
 
 	// Create any conditions here. Please not that you have to define them in the .h file!
+	folder = basefolder + "/observation_input_filter" ;
+
+	Double_t x_min = -electron_hist_zoom_ptrans_max ;
+	Double_t x_max = electron_hist_zoom_ptrans_max ;
+	Double_t y_min = -electron_hist_zoom_ptrans_max ;
+	Double_t y_max = electron_hist_zoom_ptrans_max ;
+	Double_t z_min = electron_hist_zoom_plong_min ;
+	Double_t z_max = electron_hist_zoom_plong_max ;
+	TString cname, ctitle;
+	fcon_Px_e = std::vector<TGo4WinCond*> (mNumElec);
+	fcon_Py_e = std::vector<TGo4WinCond*> (mNumElec);
+	fcon_Plong_e = std::vector<TGo4WinCond*> (mNumElec);
+	fcon_en_e = std::vector<TGo4WinCond*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+		cname = "c_Px_" + electron_short + (i+1);
+		ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
+		hname = "Px_" + electron_short + (i+1) + basename;
+		fcon_Px_e[i]= MakeWinCon(cname, ctitle, x_min, x_max, hname, folder);
+	
+		cname = "c_Py_" + electron_short + (i+1);
+		ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
+		hname = "Py_" + electron_short + (i+1) + basename;
+		fcon_Px_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
+
+		cname = "c_Plong_" + electron_short + (i+1);
+		ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
+		hname = "Plong_" + electron_short + (i+1) + basename;
+		fcon_Px_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
+
+		cname = "c_en_" + electron_short + (i+1);
+		ctitle = "Condition Energy_" + electron_long + " " + (i+1);
+		hname = "En_" + electron_short + (i+1);
+		fcon_en_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
+	}
+
 
 	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 
@@ -506,8 +566,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSin[i]->Fill(mMomElec[i].Theta(), (1/(sin((mMomElec[i].Theta())*3.141592654/180))));
 		    for (i=0; i<mNumElec; i++)
 		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
-
-
+		    for (i=0; i<mNumElec; i++)
+		      fPx_e[i]->Fill(mMomElec[i].X());
+		    for (i=0; i<mNumElec; i++)
+		      fPy_e[i]->Fill(mMomElec[i].Y());
+		    for (i=0; i<mNumElec; i++)
+		      fPlong_e[i]->Fill(mMomElec[i].Z());
 
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 

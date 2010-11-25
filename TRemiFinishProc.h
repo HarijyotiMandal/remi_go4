@@ -63,6 +63,13 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        std::vector<TH1D*>      fTheta;         /// Angular distribution
 		std::vector<TH1D*>      fThetaSin;      /// Angular Dist. devided by sin(Theta)
 		std::vector<TH1D*>      fThetaSinOdial;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
+	        std::vector<TH1I*>      fPx_e; ///< electron x-momentum
+	        std::vector<TH1I*>      fPy_e; ///< electron y-momentum
+	        std::vector<TH1I*>      fPlong_e; ///< electron longitudinal momentum
+	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
+	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
+	        std::vector<TGo4WinCond*> fcon_Plong_e; ///< electron longitudinal momentum condition
+	        std::vector<TGo4WinCond*> fcon_en_e; ///< electron energy condition
 //end of insertion
 
 
