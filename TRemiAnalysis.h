@@ -13,6 +13,7 @@
 #include "TRemiFinishEvent.h"
 #include "TRemiHistExport.h"
 #include "TRemiIncludeFunctions.h"
+#include "TRemiExtractMbsProc.h"
 
 #include "TGo4Analysis.h"
 #include "TGo4EventElement.h"
@@ -45,6 +46,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t              fEvents;
 		Int_t              fLastEvent;
 		TRemiHistExport    *fExport;
+		TRemiExtractMbsProc	*fExtract;
 	
 	ClassDef(TRemiAnalysis,1);
 };

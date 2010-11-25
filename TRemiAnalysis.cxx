@@ -48,6 +48,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// out2:  output file name of second analysis step (*.root)
 	cout << "**** TRemiAnalysis: Create" << endl;
 	
+	fExtract = new TRemiExtractMbsProc("MbsExtract");
 	
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
