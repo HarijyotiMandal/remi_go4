@@ -416,9 +416,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
 	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
 	
-//	hname = "Plong1_" + electron_short; //Alex
-//	fcon_Pze = MakeWinCon("c_Pze", "Condition plong 1st. e", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder); //Alex
-
 	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", basefolder);
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", basefolder);
 	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", basefolder);
