@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		General base class for Event classes defined in GENERiC
 //----------------------------------------------------------------

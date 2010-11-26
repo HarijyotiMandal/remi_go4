@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Parameter class for the position calculation for Hexanodes with a central hole
 //----------------------------------------------------------------

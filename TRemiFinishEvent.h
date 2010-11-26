@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Describes Output Event of the Finish step which has no real contents
 //		It is, however, required by the Go4 Framework
