@@ -169,9 +169,7 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 * \brief Function to make Polygon condition from a TCutG object				
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
-* \param points (N+1) where N is the no. of points in initial polygon
-* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
-* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param cut TCutG with the initial polygon for all conditions
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
@@ -197,7 +195,6 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 /**
 * \brief Function to make standard window condition array with separated low and high values for each condition
 * \param name Short (internal) name of condition
-* \param title Long description of conditions
 * \param elements No. of conditions in this array
 * \param lowvalues Lower borders of default conditions, has to be array of size \c elements
 * \param highvalues Upper borders of default conditions, has to be array of size \c elements
@@ -227,7 +224,6 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 /**
 * \brief Function to make standard window condition array initialised with the same borders for each condition
 * \param name Short (internal) name of condition
-* \param title Long description of conditions
 * \param elements No. of conditions in this array
 * \param xlow Lower border of default conditions
 * \param xup Upper border of default conditions
@@ -257,7 +253,6 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 /**
 * \brief Function to make standard window condition array initialised with the borders of the linked histogram
 * \param name Short (internal) name of condition
-* \param title Long description of conditions
 * \param elements No. of conditions in this array
 * \param histo_name Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
@@ -289,7 +284,6 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 /**
  * \brief Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
  * \param name Short (internal) name of condition
- * \param title Long description of conditions
  * \param elements No. of conditions in this array
  * \param values Borders of default conditions, has to be array of size (\c elements + 1)
  * \param histo_name (optional) Name of histogram to link condition with
@@ -317,7 +311,6 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 /**
  * \brief Function to make polygon condition array where all conditions are initialized with the same cut
  * \param name Short (internal) name of condition
- * \param title Long description of conditions
  * \param elements No. of conditions in this array
  * \param cut TCutG with the initial polygon for all conditions
  * \param histo_name (optional) Name of histogram to link condition with
@@ -344,9 +337,10 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 /**
 * \brief Function to make polygon condition array where all conditions are initialized with the same list of x and y values
 * \param name Short (internal) name of condition
-* \param title Long description of conditions
 * \param elements No. of conditions in this array
-* \param cut TCutG with the initial polygon for all conditions
+* \param points (N+1) where N is the no. of points in initial polygon
+* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
+* \param yvalues Y values of polygon points, has to be array of size \c points Last value has to match first
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
@@ -525,8 +519,8 @@ void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t 
 
 /**
 * \brief Adds a 1D function to a Go4Picture
+* \param funct Pointer to the TF1 function (Root) object
 * \param picture Pointer to the Picture
-* \param function Pointer to the TF1 function (Root) object
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 * 
@@ -544,8 +538,11 @@ void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, 
 
 /**
 * \brief Adds a line defined by points as a TF1 object to a Go4Picture
+* \param x1 x-value of first point
+* \param y1 y-value of first point
+* \param x2 x-value of second point
+* \param y2 y-value of second point
 * \param picture Pointer to the Picture
-* \param function Pointer to the TF1 function (Root) object
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 * 
@@ -601,6 +598,7 @@ void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int
  * \param phi2 terminating angle of the arc
  * \param posY (Default=0) Row of the slot to add the histogram to
  * \param posX (Default=0) Column of the slot to add the histogram to
+ * \param fiilStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
  * No check for existance of the arc is performed
  */
@@ -619,6 +617,7 @@ void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t r
  * \param radius radius of circle
  * \param posY (Default=0) Row of the slot to add the histogram to
  * \param posX (Default=0) Column of the slot to add the histogram to
+ * \param fiilStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
  * No check for existance of the arc is performed
  */
