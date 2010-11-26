@@ -53,56 +53,6 @@ TRemiHexAnodeParameter::~TRemiHexAnodeParameter()
 { 
 }
 
-/**
-* \brief Print parameters
-*/
-Int_t TRemiHexAnodeParameter::PrintParameter(Text_t * n, Int_t)
-{
-	cout << "Parameter " << GetName()<<":" <<endl; 
-	cout << " scaleU="<<scaleU<<endl;
-	cout << " scaleV="<<scaleV<< endl;
-	cout << " scaleW="<<scaleW<< endl;
-	cout << " shiftW="<<shiftW<<endl;
-	cout << " distancemax="<<distancemax<<endl;
-	cout << " phi="<<phi<<endl;
-	for (Int_t i=0; i<3; i++)
-	{
-		cout << " xo["<<i<<"]="<<xo[i]<<endl;
-		cout << " yo["<<i<<"]="<<yo[i]<<endl;
-	}
-	cout << " SIZE_MM="<<size_mm<<endl;
-	cout << " SIZE_PIXEL="<<size_raw<<endl;
-	return 0;
-}
-
-/**
-* \brief Update parameters from GUI
-*/
-Bool_t TRemiHexAnodeParameter::UpdateFrom(TGo4Parameter *pp)
-{
-if(pp->InheritsFrom("TRemiHexAnodeParameter"))
-{
-	TRemiHexAnodeParameter * from;
-	from = (TRemiHexAnodeParameter *) pp;
-	cout << "**** TRemiHexAnodeParameter " << GetName() << " updated" << endl;
-	scaleU=from->scaleU;
-	scaleV=from->scaleV;
-	scaleW=from->scaleW;
-	shiftW=from->shiftW;
-	distancemax=from->distancemax;
-	phi=from->phi;
-	for (Int_t i=0; i<3; i++)
-	{
-		xo[i]=from->xo[i];
-		yo[i]=from->yo[i];
-	}
-	size_mm=from->size_mm;
-	size_raw=from->size_raw;
-}
-else
-	cout << "Wrong parameter object: " << pp->ClassName() << endl;
-return kTRUE;
-}
 
 ClassImp(TRemiHexAnodeParameter);
 

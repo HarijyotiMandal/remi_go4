@@ -18,8 +18,6 @@ class TRemiBasicParameter : public TGo4Parameter
 		TRemiBasicParameter();  
 		TRemiBasicParameter(const char* name, const char* title); 
 		virtual ~TRemiBasicParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Double_t	Value;	///< Value of this parameter
 		

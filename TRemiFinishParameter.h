@@ -27,8 +27,6 @@ class TRemiFinishParameter : public TGo4Parameter
 		TRemiFinishParameter();
 		TRemiFinishParameter(const char* name);
 		virtual ~TRemiFinishParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *pp);
 		void Init();
 
 		// This is where you can add more parameters. They are just defined in the following manner:
