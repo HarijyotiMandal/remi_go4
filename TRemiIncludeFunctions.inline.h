@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Base class for all event processing classes
 //		Contains many functions useful in handling of histograms, parameters, conditions and more
@@ -647,12 +647,12 @@ HistoType* TRemiIncludeFunctions::CreateH2(TString name, TString title, Int_t nb
 * \tparam HistoType has to be extended class of TH2
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param nbinsx No. of bins along \c x axis
-* \param xlow Lower boundary of first \c x bin (included)
-* \param xup Upper boundary of last \c x bin (excluded)
-* \param nbinsy No. of bins along \c y axis
-* \param ylow Lower boundary of first \c y bin (included)
-* \param yup Upper boundary of last \c y bin (excluded)
+* \param field_nbinsx ConfigFile field that contains no. of polar bins
+* \param field_xlow ConfigFile field that contains Lower boundary of first polar bin in degrees (included) Minimum: 0
+* \param field_xup ConfigFile field that contains Upper boundary of last polar bin in degrees (excluded) Maximum: 180
+* \param field_nbinsy ConfigFile field that contains No. of azimuthal bins
+* \param field_ylow ConfigFile field that contains Lower boundary of first azimuthal bin (included)
+* \param field_yup ConfigFile field that contains Upper boundary of last azimuthal bin (excluded)
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
@@ -755,7 +755,8 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 * \brief Reads a field value from current ConfigFile and checks if this is initialised
 * \tparam Type Datatype of field value
 * \param field Field name
-* \param default Default value
+* \param Default Default value
+* This had to be implemented inline, because it is a template function.
 */
 template <class Type>
 Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default) const

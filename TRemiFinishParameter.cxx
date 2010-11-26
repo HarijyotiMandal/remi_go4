@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Global parameter class for te Finish step
 //----------------------------------------------------------------
@@ -35,27 +35,6 @@ TRemiFinishParameter::~TRemiFinishParameter()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t TRemiFinishParameter::PrintParameter(Text_t * n, Int_t)
-{
-	cout << "Parameter " << GetName()<<":" <<endl;
-	cout << " P_Proj=" << P_Proj << endl;
-	return 0;
-}
-//-----------------------------------------------------------
-Bool_t TRemiFinishParameter::UpdateFrom(TGo4Parameter *pp)
-{
-	if(pp->InheritsFrom("TRemiFinishParameter"))
-	{
-		TRemiFinishParameter * from;
-		from = (TRemiFinishParameter *) pp;
-		cout << "**** TRemiFinishParameter " << GetName() << " updated from auto save file" << endl;
-		P_Proj = from->P_Proj;
-	}
-	else
-		cout << "Wrong parameter object: " << pp->ClassName() << endl;
-	return kTRUE;
-}
 
 ClassImp(TRemiFinishParameter);
 

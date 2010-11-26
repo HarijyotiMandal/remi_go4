@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Parameter class for the position calculation for Hexanodes with a central hole
 //----------------------------------------------------------------
@@ -26,8 +26,6 @@ class TRemiHexAnodeHoleParameter : public TGo4Parameter
 		TRemiHexAnodeHoleParameter();  
 		TRemiHexAnodeHoleParameter(const char* name); 
 		virtual ~TRemiHexAnodeHoleParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
   
 		Float_t U_WIDTH; ///< [mm] width of U layer
 		Float_t U_HOLE_LEFT; ///< [mm] left edge of hole in U layer

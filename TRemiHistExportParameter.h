@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Parameter class for the automatic export of Histograms to Ascii or Images via Gnuplot
 //----------------------------------------------------------------
@@ -27,8 +27,6 @@ class TRemiHistExportParameter : public TGo4Parameter
 		TRemiHistExportParameter();  
 		TRemiHistExportParameter(const char* name); 
 		virtual ~TRemiHistExportParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Bool_t useAutoExport; ///< Export Histograms at the end of analysis run
 		TString SearchString; ///< Search string, * finds all histograms

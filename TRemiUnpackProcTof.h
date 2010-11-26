@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
 //----------------------------------------------------------------

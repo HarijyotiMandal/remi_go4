@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Parameter class for the position calculation for Hexanodes
 //----------------------------------------------------------------
@@ -27,8 +27,6 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		TRemiHexAnodeParameter();  
 		TRemiHexAnodeParameter(const char* name); 
 		virtual ~TRemiHexAnodeParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t scaleU; ///< scaling factor for delayline U layer
 		Float_t scaleV; ///< scaling factor for delayline V layer

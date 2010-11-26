@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Global Parameter class for the Unpack step
 //----------------------------------------------------------------
@@ -22,8 +22,6 @@ class TRemiUnpackParameter : public TGo4Parameter
 		TRemiUnpackParameter();  
 		TRemiUnpackParameter(const char* name); 
 		virtual ~TRemiUnpackParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Double_t	to;	///< [ns] Global time origin. This is substracted from all Time-of-flights
 		

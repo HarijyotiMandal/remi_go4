@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This is the main analysis class header
 //----------------------------------------------------------------
@@ -46,7 +46,6 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t              fEvents;
 		Int_t              fLastEvent;
 		TRemiHistExport    *fExport;
-		TRemiExtractMbsProc	*fExtract;
 	
 	ClassDef(TRemiAnalysis,1);
 };

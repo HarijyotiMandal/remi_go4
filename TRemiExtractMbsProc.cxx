@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This is the main processing file for the ExtractMBS step
 //----------------------------------------------------------------
@@ -21,7 +21,7 @@ TRemiExtractMbsProc::TRemiExtractMbsProc ()
  * \brief Constructor to be used
  */
 TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions("ExtractMBS.conf")
+: TGo4EventProcessor(name), TRemiIncludeFunctions("ExtractMbs.conf")
 {
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -97,7 +97,7 @@ TRemiExtractMbsProc::~TRemiExtractMbsProc ()
 */
 Bool_t TRemiExtractMbsProc::CheckEventClass(TClass* ul)
 {
-	return ul->InheritsFrom(TRemiExtractMbsProc::Class());
+	return ul->InheritsFrom(TRemiExtractEvent::Class());
 }
 
 
@@ -112,6 +112,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	fInput = dynamic_cast<TGo4MbsEvent*> (GetInputEvent());
 	
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
+	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 	
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;

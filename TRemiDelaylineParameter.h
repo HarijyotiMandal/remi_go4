@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This describes the parameters for a two-layer delayline detector
 //----------------------------------------------------------------
@@ -27,8 +27,6 @@ class TRemiDelaylineParameter : public TGo4Parameter
 		TRemiDelaylineParameter();  
 		TRemiDelaylineParameter(const char* name); 
 		virtual ~TRemiDelaylineParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t scaleX; ///< scaling factor for delayline X layer
 		Float_t scaleY; ///< scaling factor for delayline Y layer

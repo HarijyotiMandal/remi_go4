@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This class describes a global parameter class for the Calc step
 //----------------------------------------------------------------
@@ -23,8 +23,6 @@ class TRemiCalcParameter : public TGo4Parameter
 		~TRemiCalcParameter();
 		
 		void Init();
-		Int_t PrintParameter(Text_t * n, Int_t) const;
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile (in z-direction)
 	

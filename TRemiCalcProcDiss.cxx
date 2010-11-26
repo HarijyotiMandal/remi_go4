@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This class moves electron momenta from impact ionization into a molecular frame if this is defined by a fragment ion
 //----------------------------------------------------------------

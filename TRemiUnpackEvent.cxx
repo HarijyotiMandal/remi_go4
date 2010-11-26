@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This class defines the interface object between the Unpack and the Calculate step
 //----------------------------------------------------------------
@@ -33,8 +33,8 @@ TRemiUnpackEvent::~TRemiUnpackEvent()
 
 /**
 * \brief Checks if internal arrays are large enough for communication with step processors
-* \param mNumElec Required electron number
-* \param mNumIon Required ion number
+* \param numElec Required electron number
+* \param numIon Required ion number
 *
 */
 void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )

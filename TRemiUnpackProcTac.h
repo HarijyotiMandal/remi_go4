@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		This enables time-of-flight measurement with an additional time-to-amplitude converter
 //----------------------------------------------------------------
