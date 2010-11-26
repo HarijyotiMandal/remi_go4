@@ -39,31 +39,6 @@ TRemiTacParameter::~TRemiTacParameter()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t TRemiTacParameter::PrintParameter(Text_t * n, Int_t)
-{
-	cout << "Parameter " << GetName() << ":" <<endl; 
-	cout << " replaceTof" << replaceTof << endl;
-	cout << " offsetTAC=" << offsetTAC << endl;
-	cout << " scaleTAC=" << scaleTAC << endl;
-	return 0;
-}
-//-----------------------------------------------------------
-Bool_t TRemiTacParameter::UpdateFrom(TGo4Parameter *pp)
-{
-	if(pp->InheritsFrom("TRemiTacParameter"))
-	{
-		TRemiTacParameter * from;
-		from = (TRemiTacParameter *) pp;
-		cout << "**** TRemiTacParameter " << GetName() << " updated from auto save file" << endl;
-		replaceTof = from->replaceTof;
-		offsetTAC = from->offsetTAC;
-		scaleTAC = from->scaleTAC;
-	}
-	else
-		cout << "Wrong parameter object: " << pp->ClassName() << endl;
-	return kTRUE;
-}
 ClassImp(TRemiTacParameter);
 
 

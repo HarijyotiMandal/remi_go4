@@ -36,35 +36,6 @@ TRemiHistExportParameter::~TRemiHistExportParameter()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t TRemiHistExportParameter::PrintParameter(Text_t * n, Int_t)
-{
-	cout << "Parameter " << GetName()<<":" <<endl; 
-	cout << " useAutoExport="<<useAutoExport<<endl;
-	cout << " SearchString="<<SearchString<<endl;
-	cout << " AsciiFolder="<<AsciiFolder<<endl;
-	cout << " useGnuplot="<<useGnuplot<<endl;
-	cout << " EpsFolder="<<EpsFolder<<endl;
-	return 0;
-}
-//-----------------------------------------------------------
-Bool_t TRemiHistExportParameter::UpdateFrom(TGo4Parameter *pp)
-{
-	if(pp->InheritsFrom("TRemiHistExportParameter"))
-	{
-		TRemiHistExportParameter * from;
-		from = (TRemiHistExportParameter *) pp;
-		cout << "**** TRemiHistExportParameter " << GetName() << " updated from auto save file" << endl;
-		useAutoExport=from->useAutoExport;
-		SearchString=from->SearchString;
-		AsciiFolder=from->AsciiFolder;
-		useGnuplot=from->useGnuplot;
-		EpsFolder=from->EpsFolder;
-	}
-	else
-		cout << "Wrong parameter object: " << pp->ClassName() << endl;
-	return kTRUE;
-}
 ClassImp(TRemiHistExportParameter);
 
 

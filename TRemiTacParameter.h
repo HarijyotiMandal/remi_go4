@@ -28,9 +28,6 @@ class TRemiTacParameter : public TGo4Parameter
 		virtual ~TRemiTacParameter();
 		void Init();
 		
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
-		
 		Bool_t replaceTof; ///< Replace Tof value with that calculated from TAC?
 		Float_t offsetTAC; ///< TAC delay offset
 		Float_t scaleTAC; ///< ADC to time scale factor

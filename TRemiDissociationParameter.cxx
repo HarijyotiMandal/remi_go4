@@ -42,34 +42,5 @@ void TRemiDissociationParameter::Init()
 	SmallDissMom = 0.;
 }
 
-/**
- * \brief Print parameter values
- */
-Int_t TRemiDissociationParameter::PrintParameter(Text_t * n, Int_t) const
-{
-	cout << "Parameter " << GetName()<<":" <<endl; 
-	cout << "MOL_MASS " << MOL_MASS << endl;
-	cout << "SmallDissMom " << SmallDissMom << endl;
-	return 0;
-}
-
-/**
- * \brief Update parameter object from user interface
- */
-Bool_t TRemiDissociationParameter::UpdateFrom(TGo4Parameter *pp)
-{
-	if(pp->InheritsFrom("TRemiDissociationParameter"))
-	{
-		TRemiDissociationParameter * from;
-		from = (TRemiDissociationParameter *) pp;
-		cout << "**** TRemiDissociationParameter " << GetName() << " updated from auto save file" << endl;
-		MOL_MASS = from->MOL_MASS;
-		SmallDissMom = from->SmallDissMom;
-	}
-	else
-		cout << "Wrong parameter object: " << pp->ClassName() << endl;
-	return kTRUE;
-}
-
 
 ClassImp(TRemiDissociationParameter);

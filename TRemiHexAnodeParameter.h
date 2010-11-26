@@ -27,8 +27,6 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		TRemiHexAnodeParameter();  
 		TRemiHexAnodeParameter(const char* name); 
 		virtual ~TRemiHexAnodeParameter();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t scaleU; ///< scaling factor for delayline U layer
 		Float_t scaleV; ///< scaling factor for delayline V layer

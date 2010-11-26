@@ -27,8 +27,6 @@ class TRemiReconstructParameter : public TGo4Parameter
 		TRemiReconstructParameter(const char* name); 
 		virtual ~TRemiReconstructParameter();
 		void Init();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Bool_t	useTsumCheckHits; ///< should later hits be checked for valid time sums?
 		Int_t	TsumCheckLastHit; ///< Last hist to check for valid time sum
