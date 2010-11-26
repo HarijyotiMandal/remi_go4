@@ -33,8 +33,8 @@ TRemiUnpackEvent::~TRemiUnpackEvent()
 
 /**
 * \brief Checks if internal arrays are large enough for communication with step processors
-* \param NumElec Required electron number
-* \param NumIon Required ion number
+* \param numElec Required electron number
+* \param numIon Required ion number
 *
 */
 void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )

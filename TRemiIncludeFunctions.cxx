@@ -142,7 +142,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 * \param title Long description of conditions
 * \param points (N+1) where N is the no. of points in initial polygon
 * \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
-* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param yvalues Y values of polygon points, has to be array of size \c points Last value has to match first
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
@@ -598,7 +598,7 @@ void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int
  * \param phi2 terminating angle of the arc
  * \param posY (Default=0) Row of the slot to add the histogram to
  * \param posX (Default=0) Column of the slot to add the histogram to
- * \param fiilStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
+ * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
  * No check for existance of the arc is performed
  */
@@ -617,7 +617,7 @@ void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t r
  * \param radius radius of circle
  * \param posY (Default=0) Row of the slot to add the histogram to
  * \param posX (Default=0) Column of the slot to add the histogram to
- * \param fiilStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
+ * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
  * No check for existance of the arc is performed
  */
