@@ -15,6 +15,7 @@
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
 #include "TGo4StepFactory.h"
+#include "Go4EventServer.h"
 
 
 //***********************************************************
@@ -47,8 +48,6 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// out1:  output file name of first analysis step  (*.root)
 	// out2:  output file name of second analysis step (*.root)
 	cout << "**** TRemiAnalysis: Create" << endl;
-	
-	fExtract = new TRemiExtractMbsProc("MbsExtract");
 	
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
