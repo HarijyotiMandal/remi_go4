@@ -327,6 +327,40 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "ZoomPxPlong_" + electron_short + (i+1) + basename;
 		htitle = "zoomed X momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
 		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+
+
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = electron_long + " zoomed X momentum vs. longitudinal momentum ";
+		fMaskZoomPxPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomPxPlong);
+		AddHistToPicture(fZoomPxPlong[0], fMaskZoomPxPlong, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.25, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.375, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.5, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.625, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.75, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 0.875, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.125, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.25, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.375, fMaskZoomPxPlong);
+		AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPxPlong);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPxPlong);
+		//** End of MakePicture environment
+
+
+
 		}
 
 	fZoomPyPlong = std::vector<TH2I*> (mNumElec);
@@ -335,6 +369,37 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "ZoomPyPlong_" + electron_short + (i+1) + basename;
 		htitle = "zoomed Y momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
 		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = electron_long + " zoomed Y momentum vs. longitudinal momentum ";
+		fMaskZoomPyPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomPyPlong);
+		AddHistToPicture(fZoomPyPlong[0], fMaskZoomPyPlong, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.25, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.375, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.5, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.625, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.75, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 0.875, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.125, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.25, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.375, fMaskZoomPyPlong);
+		AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPyPlong);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPyPlong);
+		//** End of MakePicture environment
+
 		}
 
 	fZoomPxPy = std::vector<TH2I*> (mNumElec);
@@ -359,6 +424,30 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "ZoomSinCorrPtransPlong_" + electron_short + (i+1) + basename;
 		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
 		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = electron_long + " zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
+		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskZoomSinCorrPtransPlong);
+		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
+		AddArcToPicture(0, 0, 0.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.375, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.5, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.625, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.75, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 0.875, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.375,  0, 180,fMaskZoomSinCorrPtransPlong);
+		AddArcToPicture(0, 0, 1.5, 0, 180, fMaskZoomSinCorrPtransPlong);
+		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
+
+		//** End of MakePicture environment
+
+
 		}
 
 	fTheta = std::vector<TH1D*> (mNumElec);
@@ -527,7 +616,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 
- 	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
+	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
 		  {
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)

@@ -76,6 +76,11 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*poutevt; ///< Output event
 		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
+  
+		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskZoomPxPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskZoomPyPlong; ///< Mask for Histogram for alignment ease
+
 
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions

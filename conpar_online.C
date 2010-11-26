@@ -44,9 +44,9 @@ Bool_t conpar_online()
 	SetWindowConditionInArray("c_Plong_e",0,-10,10);
 	SetWindowConditionInArray("c_Plong_e",1,-10,10);
 
-	SetWindowCondition("c_Px_e1",-1.5,1.5);
+	SetWindowCondition("c_Px_e1",-0.0402145,0.0653485);
 	SetWindowCondition("c_Py_e1",-1.5,1.5);
-	SetWindowCondition("c_Plong_e1",-2,2);
+	SetWindowCondition("c_Plong_e1",-1.99732,1.97721);
 	SetWindowCondition("c_en_e1",0,35);
 
 	// Set Parameter
@@ -64,7 +64,7 @@ Bool_t conpar_online()
 	if (Par1)
 	{
 		Par1->to = 12.500000;
-		Par1->delay_shift = 0.000000;
+		Par1->delay_shift = -42.000000;
 	}
 	TRemiDelaylineParameter* Par2 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par2)
