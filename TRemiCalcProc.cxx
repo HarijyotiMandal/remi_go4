@@ -437,7 +437,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 // insertion Alex 27.11.2010
 	cname = "c_Ener_" + electron_short;
-	hname = "Ener_" + electron_short + (Long_t)1;
+	hname = "En_" + electron_short + (Long_t)1;
 	fconAr_Ener = MakeWinConArray(cname, mNumConEner, hname, basefolder);
 // end of insertion Alex 27.11.2010
 	
@@ -684,17 +684,17 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Set condtions to transfer event to the finish step
 			// Current setting is:
 			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
-			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
-			Bool_t flag_Plong_e = kTRUE;
-// 			Bool_t flag_Plong_e = kFALSE;
-// 			for (i=0; i<mNumConPeLong; i++)    
-// 				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
+// 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
+// 			Bool_t flag_Plong_e = kTRUE;
+			Bool_t flag_Plong_e = kFALSE;
+			for (i=0; i<mNumConPeLong; i++)    
+				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
 
 // insertion Alex 27.11.2010
-			Bool_t flag_Ener_e = kTRUE;
-// 			Bool_t flag_Ener_e = kFALSE;
-// 			for (i=0; i<mNumConEner; i++)    
-// 				flag_Ener_e += fconAr_Ener->At(i)->Test(mMomElec[0].Energy());
+// 			Bool_t flag_Ener_e = kTRUE;
+			Bool_t flag_Ener_e = kFALSE;
+			for (i=0; i<mNumConEner; i++)    
+				flag_Ener_e += fconAr_Ener->At(i)->Test(mMomElec[0].Energy());
 // insertion Alex 27.11.2010
 			
 			// Here all conditions are combined as Boolean expression
