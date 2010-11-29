@@ -58,6 +58,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mNumConEner = CalcConf->read(fieldname.Data(), 5);  
 // end of insertion Alex 27.11.2010
 
+// insertion Alex 29.11.2010
+	fieldname = "calc_num_electron_AdcEner_cond";
+	mNumConAdcEner = CalcConf->read(fieldname.Data(), 6);  
+// end of insertion Alex 29.11.2010
+
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
 
@@ -440,6 +445,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "En_" + electron_short + (Long_t)1;
 	fconAr_Ener = MakeWinConArray(cname, mNumConEner, hname, basefolder);
 // end of insertion Alex 27.11.2010
+
+// insertion Alex 29.11.2010	hname is probably: hname = "En_" + electron_short + (i+1) + "_vs_delay";
+	cname = "c_AdcEner_" + electron_short;
+	hname = "En_" + electron_short + (Long_t)1 + "_vs_delay";
+	fconAr_AdcEner = MakeWinConArray(cname, mNumConAdcEner, hname, basefolder);
+// end of insertion Alex 29.11.2010
 	
 	cname = "c_Plong_" + electron_short;
 	hname = "PrPlong_" + electron_short + (Long_t)1;
@@ -696,11 +707,19 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (i=0; i<mNumConEner; i++)    
 				flag_Ener_e += fconAr_Ener->At(i)->Test(mMomElec[0].Energy());
 // insertion Alex 27.11.2010
+
+// insertion Alex 29.11.2010
+// 			Bool_t flag_AdcEner_e = kTRUE;
+			Bool_t flag_AdcEner_e = kFALSE;
+			for (i=0; i<mNumConAdcEner; i++)    
+				flag_AdcEner_e += fconAr_AdcEner->At(i)->Test(fInput->Delay);
+// insertion Alex 29.11.2010
 			
 			// Here all conditions are combined as Boolean expression
 			// Only if valid is true (eg all conditions are fulfilled), the output event will be filled
-			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e;
+			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e;
 			// insertion Alex 27.11.2010 was // * flag_Ener_e)//
+			// insertion Alex 29.11.2010 was // * flag_AdcEner_e)//   exchanged Fill... with Test(fInput->Delay, mMomElec[i].Energy())
 
 			
 			poutevt->Delay = static_cast<Double_t>( fInput->Delay );

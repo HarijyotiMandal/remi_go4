@@ -116,6 +116,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumConEner;	///< Number of conditions in the condition array for the electron's energy
 // end of insertion Alex 27.11.2010
 
+// insertion Alex 29.11.2010
+		TGo4CondArray*	fconAr_AdcEner;	///< Condition array for the electron's energy vs delay
+		Int_t mNumConAdcEner;	///< Number of conditions in the condition array for the electron's energy vs delay
+// end of insertion Alex 29.11.2010
+
 
 		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
 
