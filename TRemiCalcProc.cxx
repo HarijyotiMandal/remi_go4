@@ -53,6 +53,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = "calc_num_electron_plong_cond";
 	mNumConPeLong = CalcConf->read(fieldname.Data(), 2);  
 
+// insertion Alex 27.11.2010
+	fieldname = "calc_num_electron_Ener_cond";
+	mNumConEner = CalcConf->read(fieldname.Data(), 5);  
+// end of insertion Alex 27.11.2010
+
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
 
@@ -429,6 +434,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		hname = "En_" + electron_short + (i+1);
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
+
+// insertion Alex 27.11.2010
+	cname = "c_Ener_" + electron_short;
+	hname = "Ener_" + electron_short + (Long_t)1;
+	fconAr_Ener = MakeWinConArray(cname, mNumConEner, hname, basefolder);
+// end of insertion Alex 27.11.2010
 	
 	cname = "c_Plong_" + electron_short;
 	hname = "PrPlong_" + electron_short + (Long_t)1;
@@ -674,14 +685,22 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Current setting is:
 			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
-			Bool_t flag_Plong_e = kFALSE;
-			for (i=0; i<mNumConPeLong; i++)    
-				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
+			Bool_t flag_Plong_e = kTRUE;
+// 			Bool_t flag_Plong_e = kFALSE;
+// 			for (i=0; i<mNumConPeLong; i++)    
+// 				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
+
+// insertion Alex 27.11.2010
+			Bool_t flag_Ener_e = kTRUE;
+// 			Bool_t flag_Ener_e = kFALSE;
+// 			for (i=0; i<mNumConEner; i++)    
+// 				flag_Ener_e += fconAr_Ener->At(i)->Test(mMomElec[0].Energy());
+// insertion Alex 27.11.2010
 			
 			// Here all conditions are combined as Boolean expression
 			// Only if valid is true (eg all conditions are fulfilled), the output event will be filled
-			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy());
-				
+			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e;
+			// insertion Alex 27.11.2010 was // * flag_Ener_e)//
 
 			
 			poutevt->Delay = static_cast<Double_t>( fInput->Delay );

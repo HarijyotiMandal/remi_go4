@@ -111,6 +111,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 		Int_t mNumConPeLong;	///< Number of conditions in the condition array for the electron's longitudinal momentum
 
+// insertion Alex 27.11.2010
+		TGo4CondArray*	fconAr_Ener;	///< Condition array for the electron's energy
+		Int_t mNumConEner;	///< Number of conditions in the condition array for the electron's energy
+// end of insertion Alex 27.11.2010
+
+
 		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
 
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
