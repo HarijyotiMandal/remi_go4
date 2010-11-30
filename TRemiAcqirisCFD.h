@@ -1,8 +1,9 @@
 #ifndef __MyCFD_H_
 #define __MyCFD_H_
 
-#include <vector>
+#include "Rtypes.h"
 
+#include <vector>
 
 class TRemiAcqirisCFDValue
 {
@@ -15,11 +16,11 @@ protected:
 	TRemiAcqirisCFDValue(const TRemiAcqirisCFDValue& in)			{}
 	
 public:
-	void   setDelay(long in)		{d = in;}
-	long   getDelay() const			{return d;}
+	void   setDelay(Long_t in)		{d = in;}
+	Long_t   getDelay() const			{return d;}
 
-	void   setZero(long in)			{z = in;}
-	long   getZero() const			{return z;}
+	void   setZero(Long_t in)			{z = in;}
+	Long_t   getZero() const			{return z;}
 
 	void   setThresh(double in)		{t = in;}
 	double getThresh() const		{return t;}
@@ -27,17 +28,17 @@ public:
 	void   setFraction(double in)	{f = in;}
 	double getFraction() const		{return f;}
 
-	void   setTSLow(long in)		{low = in;}
-	long   getTSLow() const			{return low;}
+	void   setTSLow(Long_t in)		{low = in;}
+	Long_t   getTSLow() const			{return low;}
 
-	void   setTSHigh(long in)		{high = in;}
-	long   getTSHigh() const		{return high;}
+	void   setTSHigh(Long_t in)		{high = in;}
+	Long_t   getTSHigh() const		{return high;}
 
 private:
-	long low;		///< the lower timestamp value
-	long high;		///< the higher timestamp value
-	long d;			///< the delay value of the cfd
-	long z;			///< the zero value of the cfd
+	Long_t low;		///< the lower timestamp value
+	Long_t high;		///< the higher timestamp value
+	Long_t d;			///< the delay value of the cfd
+	Long_t z;			///< the zero value of the cfd
 	double f;		///< the fraction value of the cfd
 	double t;		///< the threshold value of the cfd in mV
 };
@@ -54,13 +55,13 @@ protected:
 	TRemiAcqirisCFD(const TRemiAcqirisCFD& in)				{}
 
 public:
-	double getFraction(long TS);
-	long   getDelay(long TS);
-	long   getZero(long TS);
-	double getThreshold(long TS);
-	bool   isInRange(long TS);
+	double getFraction(Long_t TS);
+	Long_t   getDelay(Long_t TS);
+	Long_t   getZero(Long_t TS);
+	double getThreshold(Long_t TS);
+	bool   isInRange(Long_t TS);
 
-	TRemiAcqirisCFDValue * add(long TSLow, long TSHigh, long Delay, double Fraction, long Zero, double Threshold);
+	TRemiAcqirisCFDValue * add(Long_t TSLow, Long_t TSHigh, Long_t Delay, double Fraction, Long_t Zero, double Threshold);
 
 private:
 	std::vector<TRemiAcqirisCFDValue*> cfdsets;	//vector of Pointers to the cfd values
@@ -68,3 +69,4 @@ private:
 
 
 #endif
+

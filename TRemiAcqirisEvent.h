@@ -21,11 +21,11 @@ protected:
 public:
 	void init(Short_t nbrChns);	// must be invoked when standard constructor is used
 	void clear();
-	void serialize(MyArchive & ar);
-	void readFileHeader(MyArchive & ar);
-	void writeEventHeader(MyArchive &ar);
-	void writeEventHeader(MyArchive &ar, Long_t UsedChans_Bitmask);
-	void writeEventData(MyArchive &ar);
+	void serialize(TRemiAcqirisArchive & ar);
+	void readFileHeader(TRemiAcqirisArchive & ar);
+	void writeEventHeader(TRemiAcqirisArchive &ar);
+	void writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask);
+	void writeEventData(TRemiAcqirisArchive &ar);
 	TRemiAcqirisChannel * getChannel(Long_t index)		{return (nbrChannels)?channels[index]:0;}
 	Short_t getNbrOfChannels() const			{return nbrChannels;}
 

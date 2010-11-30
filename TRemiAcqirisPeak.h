@@ -16,8 +16,8 @@ enum EPolarity
 };
 
 
-// 23.01.2008 Version dahingehend geändert, dass MySoftTDC Zeitwerte zwar in samples liefert, die get-Funktionen aber Zeitwerte ausschlieslich in ns zurückgeben!!!
-//	Dadurch sollte es möglich sein Parameter, wie etwa Zeitsummen oder Umskalierungsfaktoren für die Detektoren unabhängig von der Samplingrate ein einziges Mal festzulegen.
+// 23.01.2008 Version dahingehend geï¿½ndert, dass MySoftTDC Zeitwerte zwar in samples liefert, die get-Funktionen aber Zeitwerte ausschlieslich in ns zurï¿½ckgeben!!!
+//	Dadurch sollte es mï¿½glich sein Parameter, wie etwa Zeitsummen oder Umskalierungsfaktoren fï¿½r die Detektoren unabhï¿½ngig von der Samplingrate ein einziges Mal festzulegen.
 
 
 
@@ -26,7 +26,7 @@ enum EPolarity
 class TRemiAcqirisPeak  
 {
 public:
-	TRemiAcqirisPeak(MyPuls * pp)						{parentPuls=pp;clear();sampDist_ns = parentPuls->getParentChannel()->getParentEvent()->getSampleInterval()*1.e9;}
+	TRemiAcqirisPeak(TRemiAcqirisPuls * pp)						{parentPuls=pp;clear();sampDist_ns = parentPuls->getParentChannel()->getParentEvent()->getSampleInterval()*1.e9;}
 	TRemiAcqirisPeak()								{clear();}
 	~TRemiAcqirisPeak()								{}
 
@@ -82,7 +82,7 @@ public:
 	void   setUsed(bool in)				{used = in;}
 	bool   getUsed() const				{return used;}
 
-	MyPuls * getParentPuls()				{return parentPuls;}
+	TRemiAcqirisPuls * getParentPuls()				{return parentPuls;}
 
 private:
 	double sampDist_ns; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
@@ -102,7 +102,7 @@ private:
 	long maximum;
 	long polarity;
 	bool used;
-	MyPuls * parentPuls;
+	TRemiAcqirisPuls * parentPuls;
 };
 
 #endif

@@ -40,7 +40,7 @@ void TRemiAcqirisEvent::init(short nbrChns)
 	}
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::readFileHeader(MyArchive & ar)
+void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 {
 	//--read all the values in the header for the Event--//
 	ar >> nbrBits;
@@ -60,7 +60,7 @@ void TRemiAcqirisEvent::readFileHeader(MyArchive & ar)
 			channels[i]->readFileHeader(ar);
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar)
+void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 {
 	ar	<< (short)nbrBits
 		<< (double)sampInter
@@ -80,7 +80,7 @@ void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar, long UsedChans_Bitmask)
+void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, long UsedChans_Bitmask)
 {
 	ar	<< (short)nbrBits
 		<< (double)sampInter
@@ -100,14 +100,14 @@ void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar, long UsedChans_Bitmask)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventData(MyArchive &ar)
+void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 {
 	ar	<< (long)EventID;
 	ar.writeArray(gmd,sizeof(float)*getGMDarray_length());
 	ar	<< (double) horpos;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::serialize(MyArchive & ar)
+void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 {
 	//--read the event values from the archive--//
 	ar >> (long)   EventID;				//event time stamp

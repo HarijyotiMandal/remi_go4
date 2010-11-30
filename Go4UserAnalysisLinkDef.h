@@ -17,6 +17,13 @@
 #pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiHistExport+;
 #pragma link C++ class TRemiAcqirisEventSource+;
+#pragma link C++ class TRemiAcqirisEvent+;
+#pragma link C++ class TRemiAcqirisPeak+;
+#pragma link C++ class TRemiAcqirisPuls+;
+#pragma link C++ class TRemiAcqirisChannel+;
+#pragma link C++ class TRemiAcqirisArchive+;
+#pragma link C++ class TRemiAcqirisCFD+;
+#pragma link C++ class TRemiAcqirisCFDvalue+;
 #pragma link C++ class TRemiExtractMbsProc+;
 #pragma link C++ class TRemiExtractEvent+;
 #pragma link C++ class TRemiUnpackEvent+;

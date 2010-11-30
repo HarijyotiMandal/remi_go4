@@ -23,12 +23,12 @@ protected:
 
 public:
 	void clear();
-	void serialize(MyArchive & ar);
-	void readFileHeader(MyArchive & ar);
-	void writeChannelHeader(MyArchive &ar);
-	void writeChannelToFile(MyArchive *ar,std::vector<int> &pulsindexvec);
-	MyPuls* addPuls();
-	MyPuls* getPuls(Long_t index)	{return nbrPulses?pulses[index]:0;}
+	void serialize(TRemiAcqirisArchive & ar);
+	void readFileHeader(TRemiAcqirisArchive & ar);
+	void writeChannelHeader(TRemiAcqirisArchive &ar);
+	void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<int> &pulsindexvec);
+	TRemiAcqirisPuls* addPuls();
+	TRemiAcqirisPuls* getPuls(Long_t index)	{return nbrPulses?pulses[index]:0;}
 	Short_t getNbrPulses() const	{return nbrPulses;}
 
 	Long_t getNbrPeaks() const							{return peaks.size();}		
@@ -75,7 +75,7 @@ private:
 	Long_t bs;							///< the backsize for this channel
 	Long_t chNbr;							///< the channel number of this channel
 
-	std::vector<MyPuls*> pulses;		///< vector containing pointers to pulses
+	std::vector<TRemiAcqirisPuls*> pulses;		///< vector containing pointers to pulses
 	std::vector<TRemiAcqirisPeak*> peaks;			///< vector containing pointers to peaks (will be filled from puls)
 
 	size_t nbrPulses;					///< nbr of Pulses this channel currently has

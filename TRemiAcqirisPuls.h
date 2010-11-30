@@ -7,12 +7,13 @@
 
 #include <vector>
 
-
+class TRemiAcquirisPeak;
+class TRemiAcquirisChannel;
 
 class TRemiAcqirisPuls 
 {
 public:
-	TRemiAcqirisPuls(MyChannel * pc)						{parentChannel=pc; dataSize=0; data=0; nbrPeaks=0;}
+	TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{parentChannel=pc; dataSize=0; data=0; nbrPeaks=0;}
 	~TRemiAcqirisPuls();
 
 protected:
@@ -20,7 +21,7 @@ protected:
 	TRemiAcqirisPuls(const TRemiAcqirisPuls& in)					{}
 
 public:
-	void serialize(MyArchive & ar);
+	void serialize(TRemiAcqirisArchive & ar);
 	void clear();
 
 	TRemiAcqirisPeak * addPeak();
@@ -34,10 +35,10 @@ public:
 
 	const void * getData() const				{return data;}
 
-	MyChannel * getParentChannel()				{return parentChannel;}
+	TRemiAcqirisChannel * getParentChannel()				{return parentChannel;}
 	long getNbrPeaks() const					{return nbrPeaks;}
 
-	void writePulsToFile(MyArchive &ar);
+	void writePulsToFile(TRemiAcqirisArchive &ar);
 
 
 private:
@@ -46,7 +47,7 @@ private:
 
 	long timestamp;						///< timestamp describing where in the channel the puls (waveform) starts
 	long length;						///< length of the waveform
-	MyChannel * parentChannel;			///< pointer to the channel that this puls belongs to
+	TRemiAcqirisChannel * parentChannel;			///< pointer to the channel that this puls belongs to
 
 	std::vector<TRemiAcqirisPeak*> peaks;			///< vector containing Pointer to peaks that are in this puls
 	size_t nbrPeaks;					///< nbr of Peaks currently accosiated with this puls
