@@ -158,7 +158,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fieldname = basename + "zoomed_hist_ptrans" + "_bins";
 	Double_t ion_hist_zoom_ptrans_bins = FinishConf->read(fieldname.Data(), 800);
 	
-	
+	fieldname = basename + "_electrons_num_DelayEn_e_cond";
+	mNumConDelayEn_e = FinishConf->read(fieldname.Data(), 6);	
 	
 	
 	cout << "**** TRemiFinishProc: Loaded configuration settings" << endl;
@@ -520,6 +521,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fcon_Py_e = std::vector<TGo4WinCond*> (mNumElec);
 	fcon_Plong_e = std::vector<TGo4WinCond*> (mNumElec);
 	fcon_en_e = std::vector<TGo4WinCond*> (mNumElec);
+	fconAr_DelayEn_e = std::vector<TGo4CondArray*> (mNumElec);
 	for (i=0; i<1; i++)  // mNumElec replaced by 1 in order to avoid having conditions on higher e numbers
 	{
 		cname = "c_Px_" + electron_short + (i+1);
@@ -539,8 +541,13 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 		cname = "c_en_" + electron_short + (i+1);
 		ctitle = "Condition Energy_" + electron_long + " " + (i+1);
-		hname = "En_" + electron_short + (i+1);
+		hname = "En_" + electron_short + (i+1) + basename;
 		fcon_en_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
+
+		cname = "c_DelayEn_" + electron_short + (i+1);
+		//		ctitle = "Condition Delay " + electron_long + (i+1) + " vs_optical_delay";
+		hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
+		fconAr_DelayEn_e[i] = MakeWinConArray(cname, mNumConDelayEn_e, hname, folder);
 	}
 
 
@@ -616,7 +623,14 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 
-	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) )
+
+		    Bool_t flag_DelayEn_e = kFALSE;
+		    Int_t j;
+		    for (i=0; i<mNumElec; i++)
+		        for (j=0; j<mNumConDelayEn_e; j++)    
+				flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
+
+	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) * flag_DelayEn_e )
 		  {
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)
