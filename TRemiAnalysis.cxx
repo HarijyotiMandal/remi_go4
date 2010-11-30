@@ -74,6 +74,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
 	
+	factory1->DefUserEventSource("TRemiAcqirisEventSource");
 	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
 	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
 	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");

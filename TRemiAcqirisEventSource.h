@@ -12,6 +12,7 @@
 #include "TRemiExtractEvent.h"
 
 #include "TGo4EventSource.h"
+#include "TGo4UserSourceParameter.h"
 
 #include "TClass.h"
 #include "Riostream.h"
@@ -31,13 +32,6 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		virtual ~TRemiAcqirisEventSource();
 
 
-		/** Open the file or connection. */
-		virtual Int_t Open();
-
-		/** Close the file or connection. */
-		virtual Int_t Close();
-
-
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* cl);
 
@@ -45,22 +39,28 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		* Uses the latest event which is referenced
 		* by fxEvent or fxBuffer. Does _not_ fetch a new event
 		* from source, therefore one source event may be used
-		* to fill several TRemiExtractEvent classes. To get a new
-		* event call NextEvent() before this method.*/
+		* to fill several TRemiExtractEvent classes. */
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 
 		
 	private:
-		TRemiExtractEvent* fOutput; ///< Output event
+		/** Open the file or connection. */
+		virtual Int_t Open();
+
+		/** Close the file or connection. */
+		virtual Int_t Close();
+
+		void AnalyzeFile (TString FileName);
+		
+		TRemiExtractEvent* fOutput;	///< Output event
 		
 		Int_t mNumAdcChan;	///< number of ADC channels
 		Int_t mNumTdcChan;	///< number of TDC channels
 		Int_t mNumTdcHits;	///< number of TDC hits per channel
 		
-
-		Bool_t fbIsOpen;
-
-		std::ifstream* fxFile; ///< file that contains the list of data files in ascii format.
+		TString mFileName;	///< name of text file containing list of data files
+		Bool_t mFileIsOpen;	///< Flag whether text file is open
+		std::ifstream* fFile;	///< file that contains the list of data files in ascii format.
 		
 		
 		

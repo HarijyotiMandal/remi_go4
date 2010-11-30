@@ -8,22 +8,41 @@
 #include "TRemiAcqirisEventSource.h"
 
 
-
-TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* args, Int_t port) :
-	TGo4EventSource(name),
-	TRemiIncludeFunctions("Acquiris.conf"),
-	fbIsOpen(kFALSE),
-	fxFile(0)
+/**
+* \brief Default constructor. Not to be used
+*/
+TRemiAcqirisEventSource::TRemiAcqirisEventSource() :
+TGo4EventSource("no event source"),
+mFileIsOpen(kFALSE),
+        fFile(0)
 {
-   Open();
 }
 
-
-TRemiAcqirisEventSource::TRemiAcqirisEventSource() :
-	TGo4EventSource("default YYY source"),
-	fbIsOpen(kFALSE),
-	fxFile(0)
+/**
+* \brief Constructor with text arguments
+*/
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* args, Int_t port) :
+TGo4EventSource(name),
+TRemiIncludeFunctions("Acqiris.conf"),
+mFileIsOpen(kFALSE),
+        fFile(0)
 {
+	Open();
+}
+
+/**
+* \brief Constructor invoked with TGo4UserSourceParameter object
+* 
+* This is the principal constructor called by the GUI framework
+*/
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* par) :
+TGo4EventSource(par->GetName()),
+TRemiIncludeFunctions("Acquiris.conf"),
+mFileIsOpen(kFALSE),
+        fFile(0)
+{
+	mFileName=par->GetName();
+	Open();
 }
 
 TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
@@ -38,70 +57,64 @@ Bool_t TRemiAcqirisEventSource::CheckEventClass(TClass* cl)
 
 Bool_t TRemiAcqirisEventSource::BuildEvent(TGo4EventElement* dest)
 {
-   fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
-   if (fOutput==0) return kFALSE;
-   fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
+	if (fOutput==0) return kFALSE;
+	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 
-   char sbuf[1024], buffer[1024];
+	TString buffer;
 
-   // read another event from open file into our buffer
-   do {
-      fxFile->getline(sbuf, sizeof(sbuf), '\n' ); // read whole line
-      if(fxFile->eof() || !fxFile->good()) {
-         // reached last line or read error?
-         SetCreateStatus(1);
-         SetErrMess(Form("End of input file %s", GetName()));
-         SetEventStatus(1);
-      }
-   } while(strstr(sbuf,"#") || strstr(sbuf,"!") ); // skip any comments
-
-   Int_t status=1;
-   // process on event information in our buffer
-   // scan the last input line for values:
-   Int_t scanresult=0;
-   Int_t numval=0;
-   const char* cursor = sbuf;
-   do {
-//       fOutput->ReAllocate(numval+1); // check if realloc necessary
-      scanresult = sscanf(cursor,"%s",buffer);
-      //cout <<"BuildYYYEvent got buffer:"<<buffer<<", scanresult:";
-      //cout << scanresult << endl;
-      if(scanresult!=0 && scanresult!=-1) {
-//          fOutput->fdData[numval] = atof(buffer);
-         status=0; // only ok if at least one value scanned
-      }
-      numval++;
-      cursor+=strlen(buffer)+1;
-      //cout <<"cursor set to:"<<cursor << endl;
-   } while( scanresult!=0 && scanresult!=-1);
-
-   // test here for error in input event
+	// Go through input file and look for a .lma file in each line
+	do 
+	{
+		buffer.ReadLine(*fFile); // read whole line into buffer
+		if( fFile->eof() || !fFile->good()) 
+		{
+			// reached last line or read error?
+			cout << "**** TRemiAcqirisEventSource: End of input file " << mFileName << endl;
+			ThrowEOF( 1, 1, Form("**** TRemiAcqirisEventSource: End of input file %s", mFileName.Data()) );
+		}
+		if (buffer.Contains(".lma"))
+			AnalyzeFile(buffer);
+	} 
+	while ( buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
 
 
-   return kTRUE;
+	return kTRUE;
 }
 
 Int_t TRemiAcqirisEventSource::Open()
 {
-   if(fbIsOpen) return -1;
-   cout << "Open of TRemiAcqirisEventSource"<< endl;
-   // open connection/file
-   fxFile = new std::ifstream("analyze.txt");
-   if((fxFile==0) || !fxFile->good()) {
-      delete fxFile; fxFile = 0;
-      SetCreateStatus(1);
-      SetErrMess(Form("Eror opening user file:%s",GetName()));
-   }
-   fbIsOpen=kTRUE;
-   return 0;
+	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
+	// First of all load configuration
+	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
+	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
+	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
+	
+	if(mFileIsOpen) return -1;
+	cout << "**** TRemiAcqirisEventSource: Open file "<< mFileName << endl;
+	// open connection/file
+	fFile = new std::ifstream(mFileName);
+	if(( fFile==0) || !fFile->good()) {
+		delete fFile; fFile = 0;
+		SetCreateStatus(1);
+		SetErrMess(Form("Eror opening user file: %s", mFileName.Data()));
+	}
+	mFileIsOpen=kTRUE;
+	return 0;
 }
 
 Int_t TRemiAcqirisEventSource::Close()
 {
-   if(!fbIsOpen) return -1;
-   cout << "Close of TRemiAcqirisEventSource"<< endl;
-   Int_t status=0; // closestatus of source
-   delete fxFile;
-   fbIsOpen=kFALSE;
-   return status;
+	if(!mFileIsOpen) return -1;
+	cout << "**** TRemiAcqirisEventSource: Close file"<< endl;
+	Int_t status=0; // closestatus of source
+	delete fFile;
+	mFileIsOpen=kFALSE;
+	return status;
 }
+
+void TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
+{
+	cout << "**** TRemiAcqirisEventSource: Analysing data file " << FileName << endl;
+}
+
