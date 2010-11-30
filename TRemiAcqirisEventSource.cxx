@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.3
 //
-//		This class provides TDC and ADC raw data arrays from Acquiris data file
+//		This class provides TDC and ADC raw data archiverays from Acquiris data file
 //----------------------------------------------------------------
 
 #include "TRemiAcqirisEventSource.h"
@@ -19,9 +19,9 @@ mFileIsOpen(kFALSE),
 }
 
 /**
-* \brief Constructor with text arguments
+* \brief Constructor with text archiveguments
 */
-TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* args, Int_t port) :
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
 TGo4EventSource(name),
 TRemiIncludeFunctions("Acqiris.conf"),
 mFileIsOpen(kFALSE),
@@ -31,17 +31,17 @@ mFileIsOpen(kFALSE),
 }
 
 /**
-* \brief Constructor invoked with TGo4UserSourceParameter object
+* \brief Constructor invoked with TGo4UserSourceParchiveameter object
 * 
 * This is the principal constructor called by the GUI framework
 */
-TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* par) :
-TGo4EventSource(par->GetName()),
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* parchive) :
+TGo4EventSource(parchive->GetName()),
 TRemiIncludeFunctions("Acquiris.conf"),
 mFileIsOpen(kFALSE),
         fFile(0)
 {
-	mFileName=par->GetName();
+	mFileName=parchive->GetName();
 	Open();
 }
 
@@ -113,8 +113,58 @@ Int_t TRemiAcqirisEventSource::Close()
 	return status;
 }
 
-void TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
+Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 {
 	cout << "**** TRemiAcqirisEventSource: Analysing data file " << FileName << endl;
+	
+	//--open an Archive with filename and check wether the file was opened correctly--//
+	TRemiAcqirisArchive archive(FileName, TRemiAcqirisArchive::ArReading);
+	if(!archive.fileIsOpen())
+	{
+		std::cout << "**** TRemiAcqirisEventSource: Error opening file " << FileName << std::endl;
+		return kFALSE;
+	}
+	
+	//--reset the event counter--//
+// 	EventCounter=0;
+	
+	//--do some output--//
+	std::cout <<"working on File: "<<FileName<<std::endl;
+	
+	
+	//--read file Header--//
+	Long_t headersize=0;
+	archive >> headersize;	//size of header
+	Short_t nbrChans=0;
+	archive >> nbrChans;		//nbr of Channels in Instrument
+	
+	//--create an Event with the right amount of Channels--//
+	ev.init(nbrChans);
+	ev.readFileHeader(archive);	//let the event read the rest of the header
+	
+	
+	//###############################  main file processing loop  #############################################		
+	
+	//--go through file an analyze the data--//
+	
+	while (!archive.EndOfFile())
+	{
+		ev.serialize(archive);	// Datei einlesen
+		stdc.searchivech_for_Peaks(ev);
+		ionDet->submit(&ev);	// Signale sortieren
+		elecDet->submit(&ev);
+		an->analyze_IonDetector(ionDet);	// Detektoreigenschaften analysieren
+		an->analyze_ElecDetector(elecDet);
+		se.set_DetHits(ionDet);
+		se.set_DetHits(elecDet);
+		an->analyze_Physics(se); // Physik analysieren
+		++EventCounter;
+		ev.clearchive();
+		se.clearchive();
+	}
+	
+	//###########################################################################################################
+	
+	return kTRUE;
 }
 

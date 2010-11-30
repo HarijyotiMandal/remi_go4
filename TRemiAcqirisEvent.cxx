@@ -1,0 +1,133 @@
+#include "TRemiAcqirisEvent.h"
+
+#include "Riostream.h"
+
+
+//______________________________________________________________________________________________________________________
+TRemiAcqirisEvent::TRemiAcqirisEvent(short nbrCh)
+{
+	//--remember the number of channels--//
+	nbrChannels = nbrCh;
+
+	//--in the vector of pointers to channels create the number of channels--//
+	channels.resize(nbrChannels);
+	for (int i=0;i<channels.size();++i)
+	{
+		channels[i] = new TRemiAcqirisChannel(this);
+		channels[i]->setChannelNbr(i);
+	}
+}
+
+//______________________________________________________________________________________________________________________
+TRemiAcqirisEvent::~TRemiAcqirisEvent()
+{
+	for (int i=0;i<channels.size();++i) 
+		delete channels[i];
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::init(short nbrChns)
+{
+	if(nbrChns!=nbrChannels) // only init if sth has changed
+	{
+		nbrChannels=nbrChns;	
+		//--in the vector of pointers to channels create the number of channels--//
+		channels.resize(nbrChannels);
+		for (int i=0;i<channels.size();++i)
+		{
+			channels[i] = new TRemiAcqirisChannel(this);
+			channels[i]->setChannelNbr(i);
+		}
+	}
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::readFileHeader(MyArchive & ar)
+{
+	//--read all the values in the header for the Event--//
+	ar >> nbrBits;
+	ar >> sampInter;
+	ar >> nbrSamples;
+	ar >> delayTime;
+	ar >> TrigChan;
+	ar >> TrigLevel;
+	ar >> TrigSlope;
+	ar >> usedChans;
+	ar >> ChanCombUsedChans;
+	ar >> nbrConPerCh;
+	//now go through all channels and read the stuff in the header for them
+	//but only if the channel was recorded
+	for (int i=0;i<nbrChannels;++i)
+		if (usedChans & (0x1<<i))
+			channels[i]->readFileHeader(ar);
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar)
+{
+	ar	<< (short)nbrBits
+		<< (double)sampInter
+		<< (long)nbrSamples
+		<< (double)delayTime
+		<< (short)TrigChan
+		<< (double)TrigLevel
+		<< (short)TrigSlope
+		<< (long)usedChans
+		<< (long)ChanCombUsedChans
+		<< (short)nbrConPerCh;
+
+	for (int i=0;i<nbrChannels;++i)
+		if (usedChans & (0x1<<i))
+			channels[i]->writeChannelHeader(ar);
+	
+	return;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::writeEventHeader(MyArchive &ar, long UsedChans_Bitmask)
+{
+	ar	<< (short)nbrBits
+		<< (double)sampInter
+		<< (long)nbrSamples
+		<< (double)delayTime
+		<< (short)TrigChan
+		<< (double)TrigLevel
+		<< (short)TrigSlope
+		<< (long)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
+		<< (long)ChanCombUsedChans
+		<< (short)nbrConPerCh;
+
+	for (int i=0;i<nbrChannels;++i)
+		if (UsedChans_Bitmask & (0x1<<i))
+			channels[i]->writeChannelHeader(ar);
+	
+	return;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::writeEventData(MyArchive &ar)
+{
+	ar	<< (long)EventID;
+	ar.writeArray(gmd,sizeof(float)*getGMDarray_length());
+	ar	<< (double) horpos;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::serialize(MyArchive & ar)
+{
+	//--read the event values from the archive--//
+	ar >> (long)   EventID;				//event time stamp
+	ar.readArray(gmd,400*sizeof(float)); // read in Ethernet GMD-signal
+	//std::cerr<<"EventID:"<<EventID<<std::endl;
+	ar >> (double) horpos;				//horpos from acqiris
+	//std::cerr<<"horpos:"<<horpos<<std::endl;
+
+	//--if the channel was recorded serialize it
+	for (int i=0; i<nbrChannels;++i)
+		if (usedChans & (0x1<<i))
+			channels[i]->serialize(ar);
+}
+
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisEvent::clear()
+{
+	//--go through the whole vector an clear the elements--//
+	//--but only if the channel was recorded before--//
+	for (int i=0; i<channels.size();++i)
+		if (usedChans & (0x1<<i))
+			channels[i]->clear();
+}

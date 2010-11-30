@@ -1,0 +1,124 @@
+#include <iostream>
+
+#include "TRemiAcqirisChannel.h"
+
+
+//______________________________________________________________________________________________________________________
+TRemiAcqirisChannel::TRemiAcqirisChannel(MyEvent * pe)
+{
+	parentEvent = pe;
+	nbrPulses=0; 
+	CFDSet = new TRemiAcqirisCFD();
+}
+//______________________________________________________________________________________________________________________
+TRemiAcqirisChannel::~TRemiAcqirisChannel()
+{
+	for (int i=0;i<pulses.size();++i) 
+		delete pulses[i];
+	delete CFDSet;
+}
+
+//______________________________________________________________________________________________________________________
+MyPuls* TRemiAcqirisChannel::addPuls()
+{
+	//--if we have the same number of pulses than the vector contains we need to increase the vector
+	if ( nbrPulses >= pulses.size() )
+	{
+		//resize the vector//
+		pulses.resize( pulses.size() + 10 );
+		//allocate the pointers in the vector 
+		for (int i=nbrPulses;i<pulses.size();++i)
+			pulses[i] = new MyPuls(this);
+	}
+
+	//increase number of pulses by one
+	++nbrPulses;
+	//return the last element
+	return pulses[nbrPulses -1];
+}
+
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisChannel::clear()
+{
+	//go through the vector and clear all used items in it//
+	for (int i=0;i<nbrPulses;++i)
+		pulses[i]->clear();
+	//set the currently used pulses to 0//
+	nbrPulses = 0;
+
+	//clear the peaks vector//
+	peaks.clear();
+}
+
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisChannel::readFileHeader(MyArchive &ar)
+{
+	//read all the values in the header from the archive
+	ar >> fullscale;
+	ar >> offset;
+	ar >> gain;
+	ar >> baseline;
+	ar >> noise;
+	ar >> stsi;
+	ar >> bs;
+
+	return;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisChannel::writeChannelHeader(MyArchive &ar)
+{
+	ar << (short)fullscale
+		<< (short)offset
+		<< (double)gain
+		<< (short)baseline
+		<< (short)noise
+		<< (long)stsi
+		<< (long)bs;
+	
+	return;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisChannel::writeChannelToFile(MyArchive *ar,std::vector<int> &pulsindexvec)
+{
+	// schreibe Anzahl der zu speichernden Pulse in die Datei
+	*ar << (short)pulsindexvec.size();
+	short nbrPulses = (short)pulsindexvec.size();
+	//std::cout << "nbrPulses: " << nbrPulses << std::endl; 
+	
+	// array enthält die Indizes der zu speichernden Pulse	
+	for(int i=0;i<pulsindexvec.size();i++)
+	{
+		// write puls i to file
+		pulses[pulsindexvec[i]]->writePulsToFile(*ar);
+	}
+	
+	return;
+}
+//______________________________________________________________________________________________________________________
+void TRemiAcqirisChannel::serialize(MyArchive &ar)
+{
+	//read the number of pulses in this channel from the archive
+	short tmpNbrPulses;
+	ar >> (short)  tmpNbrPulses;
+	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
+
+	//--if the number of pulses that we have to read--//
+	//--is bigger than the nbr of pulses the vector contains--//
+	//--increase the vector--//
+	if ( tmpNbrPulses > pulses.size() )
+	{
+		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
+		//first remember the current size of the vector//
+		int remsize = pulses.size();
+		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
+		pulses.resize( tmpNbrPulses + 15 );
+		//allocate the pointers in the vector 
+		for (int i=remsize;i<pulses.size();++i)
+			pulses[i] = new MyPuls(this);
+	}
+
+	for (int i=0; i<tmpNbrPulses; ++i)	
+		pulses[i]->serialize(ar);
+	
+	nbrPulses = tmpNbrPulses;
+}

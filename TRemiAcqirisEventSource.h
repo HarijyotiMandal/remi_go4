@@ -10,6 +10,7 @@
 
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
+#include "TRemiAcqirisArchive.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
@@ -50,7 +51,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		/** Close the file or connection. */
 		virtual Int_t Close();
 
-		void AnalyzeFile (TString FileName);
+		Bool_t AnalyzeFile (TString FileName);
 		
 		TRemiExtractEvent* fOutput;	///< Output event
 		
