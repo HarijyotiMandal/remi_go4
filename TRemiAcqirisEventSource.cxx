@@ -131,7 +131,6 @@ Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 	//--do some output--//
 	std::cout <<"working on File: "<<FileName<<std::endl;
 	
-	
 	//--read file Header--//
 	Long_t headersize=0;
 	archive >> headersize;	//size of header

@@ -65,8 +65,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t 	mFileIsOpen;	///< Flag whether text file is open
 		std::ifstream* 	fFile;	///< file that contains the list of data files in ascii format.
 		
-		TRemiAcqirisEvent*	fAcqirisEvent	///< Containing and processing the full Event for each pulse train
-		TRemiAcqirisSoftTDC*	fSoftTDC	///< Software TDC to determine time of signals
+		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
+		SoftTDC	fSoftTDC;	///< Software TDC to determine time of signals
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

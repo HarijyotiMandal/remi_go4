@@ -375,7 +375,7 @@ double TRemiAcqirisDetector::integrate_over_Puls(TRemiAcqirisPuls *puls, int ste
 		{
 			if(start == false) // suche nach Wert auﬂerhalb des Rauschlevels <-> ansteigende Flanke des ersten GMD-Peaks
 			{
-				if( abs(data[iData]-baseline) > noise )
+				if( fabs(data[iData]-baseline) > noise )
 				{start = true; startpos = iData - step_back_samples; iData = startpos;}
 			}
 			else // start gefunden dann integriere feste Anzahl von samples
@@ -387,7 +387,7 @@ double TRemiAcqirisDetector::integrate_over_Puls(TRemiAcqirisPuls *puls, int ste
 				//	break;
 
 				// ---------- VERSION B -------------
-				integral += (abs(data[iData]-baseline)* puls->getParentChannel()->getVertGain());
+				integral += (fabs(data[iData]-baseline)* puls->getParentChannel()->getVertGain());
 				if((data[iData]-baseline)<0 && iData >= (startpos+integration_length))
 				{
 					stoppos = iData;

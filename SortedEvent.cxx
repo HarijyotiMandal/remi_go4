@@ -50,9 +50,9 @@ void SortedEvent::read(TRemiAcqirisArchive &ar)
 	// Header
 		long nbrMinibunches;	
 		
-		ar	>> (long)idDet
-			>> (double)delay
-			>> (long)nbrMinibunches;
+		ar	>> idDet
+			>> delay
+			>> nbrMinibunches;
 
 	double *tmp = new double[nbrMinibunches];
 	ar.readArray(tmp,nbrMinibunches*sizeof(double));
@@ -70,7 +70,7 @@ void SortedEvent::read(TRemiAcqirisArchive &ar)
 	// Ions
 	if(idDet == kIon || idDet == kIonElec) {
 		long nbrIons;
-		ar >> (long)nbrIons;
+		ar >> nbrIons;
 		ionHits.resize(nbrIons);
 		for(int i=0;i<nbrIons;i++)
 			ionHits[i].read(ar);
@@ -78,7 +78,7 @@ void SortedEvent::read(TRemiAcqirisArchive &ar)
 	// Electrons
 	if(idDet == kElec || idDet == kIonElec) {
 		long nbrElecs;
-		ar >> (long)nbrElecs;
+		ar >> nbrElecs;
 		elecHits.resize(nbrElecs);
 		for(int i=0;i<nbrElecs;i++)
 			elecHits[i].read(ar);
@@ -93,7 +93,7 @@ void SortedEvent::set_DetHits(TRemiAcqirisDetector *det)
 		set_ElecHits(det->SortedValsVector());
 	else {
 		std::cout<<"Something went wrong setting the detector hits!"<<std::endl;
-		exit(1);
+// 		exit(1);
 	}
 	
 	set_Int_analog(det->Int_analog_vec());

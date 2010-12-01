@@ -1,6 +1,5 @@
 #include "TRemiAcqirisChannel.h"
 
-#include "TRemiAcqirisCFD.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisArchive.h"
@@ -14,14 +13,12 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe)
 {
 	parentEvent = pe;
 	nbrPulses=0; 
-	CFDSet = new TRemiAcqirisCFD();
 }
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
 	for (UInt_t i=0;i<pulses.size();++i) 
 		delete pulses[i];
-	delete CFDSet;
 }
 
 //______________________________________________________________________________________________________________________
