@@ -1,5 +1,5 @@
-#ifndef __MyEvent_H_
-#define __MyEvent_H_
+#ifndef __TRemiAcquirisEvent_H_
+#define __TRemiAcquirisEvent_H_
 
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisChannel.h"

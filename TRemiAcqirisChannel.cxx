@@ -4,7 +4,7 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisChannel::TRemiAcqirisChannel(MyEvent * pe)
+TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcquirisEvent * pe)
 {
 	parentEvent = pe;
 	nbrPulses=0; 

@@ -14,7 +14,7 @@
 class TRemiAcqirisChannel 
 {
 public:
-	TRemiAcqirisChannel(MyEvent * pe);
+	TRemiAcqirisChannel(TRemiAcquirisEvent * pe);
 	~TRemiAcqirisChannel();
 
 protected:
@@ -59,7 +59,7 @@ public:
 	void   setChannelNbr(Long_t in)						{chNbr = in;}
 	Long_t   getChannelNbr() const						{return chNbr;}
 
-	const MyEvent * getParentEvent() const				{return parentEvent;}
+	const TRemiAcquirisEvent * getParentEvent() const				{return parentEvent;}
 
 	TRemiAcqirisCFD * getCFDSettings()	 						{return CFDSet;}
 
@@ -82,7 +82,7 @@ private:
 
 	TRemiAcqirisCFD * CFDSet;						///< The CFD Settings
 
-	const MyEvent * parentEvent;		///< pointer to the event that this channel beLong_t to
+	const TRemiAcquirisEvent * parentEvent;		///< pointer to the event that this channel beLong_t to
 };
 
 #endif
