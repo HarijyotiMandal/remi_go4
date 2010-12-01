@@ -47,7 +47,7 @@ void TRemiAcqirisPuls::serialize(MyArchive &ar)
 }
 
 //______________________________________________________________________________________________________________________
-MyPeak* TRemiAcqirisPuls::addPeak()
+TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
 {
 	//--if we have as many peaks as the vector can hold, we need to increase the size of the vector--//
 	if (nbrPeaks == peaks.size())
@@ -56,7 +56,7 @@ MyPeak* TRemiAcqirisPuls::addPeak()
 		peaks.resize(peaks.size() + 10);
 		//--initialize the new pointers--//
 		for (size_t i=nbrPeaks;i<peaks.size();++i)
-			peaks[i] = new MyPeak(this);
+			peaks[i] = new TRemiAcquirisPeak(this);
 	}
 	//--increase the number of peaks by one--//
 	++nbrPeaks;

@@ -1,5 +1,5 @@
-#ifndef __MyPeak_H__
-#define __MyPeak_H__
+#ifndef __TRemiAcquirisPeak_H__
+#define __TRemiAcquirisPeak_H__
 
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisChannel.h"
