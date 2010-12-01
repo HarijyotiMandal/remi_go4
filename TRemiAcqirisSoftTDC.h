@@ -1,5 +1,5 @@
-#ifndef __MySoftTDC_H__
-#define __MySoftTDC_H__
+#ifndef __TRemiAcqirisSoftTDC_H__
+#define __TRemiAcqirisSoftTDC_H__
 
 #include <map>
 
@@ -29,33 +29,33 @@ private:
 
 ////this class is placeholder for two other classes wich will be called 
 ////according to how many bits the instrument has
-//class MySoftTDC
+//class TRemiAcqirisSoftTDC
 //{
 //public:
-//	MySoftTDC()				{}
-//	virtual ~MySoftTDC()	{}
+//	TRemiAcqirisSoftTDC()				{}
+//	virtual ~TRemiAcqirisSoftTDC()	{}
 //
 //	virtual void findPeakOffline(MyEvent * ev) const = 0;
 //	virtual void cfd(MyEvent* ev) const = 0;
 //};
 //
 ////this is called in case it is a 8 Bit Instrument
-//class MySoftTDC8Bit : public MySoftTDC
+//class TRemiAcqirisSoftTDC8Bit : public TRemiAcqirisSoftTDC
 //{
 //public:
-//	MySoftTDC8Bit()		{}
-//	~MySoftTDC8Bit()	{}
+//	TRemiAcqirisSoftTDC8Bit()		{}
+//	~TRemiAcqirisSoftTDC8Bit()	{}
 //
 //	void findPeakOffline(MyEvent *ev) const;
 //	void cfd(MyEvent * ev) const;
 //};
 //
 ////this is called in case it is a 10 Bit Instrument
-//class MySoftTDC16Bit : public MySoftTDC
+//class TRemiAcqirisSoftTDC16Bit : public TRemiAcqirisSoftTDC
 //{
 //public:
-//	MySoftTDC16Bit()	{}
-//	~MySoftTDC16Bit()	{}
+//	TRemiAcqirisSoftTDC16Bit()	{}
+//	~TRemiAcqirisSoftTDC16Bit()	{}
 //
 //	void findPeakOffline(MyEvent *ev) const;
 //	void cfd(MyEvent * ev) const;

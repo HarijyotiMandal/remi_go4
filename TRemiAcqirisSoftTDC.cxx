@@ -1,7 +1,7 @@
 #include <math.h>
 #include <iostream>
 
-#include "MySoftTDC.h"
+#include "TRemiAcqirisSoftTDC.h"
 #include "MyCFD.h"
 #include "MyEvent.h"
 #include "MyPuls.h"
