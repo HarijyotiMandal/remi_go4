@@ -2,16 +2,16 @@
 #include <iostream>
 
 #include "TRemiAcqirisSoftTDC.h"
-#include "MyCFD.h"
-#include "MyEvent.h"
-#include "MyPuls.h"
-#include "MyPeak.h"
-#include "MyChannel.h"
+#include "TRemiAcqirisCFD.h"
+#include "TRemiAcqirisEvent.h"
+#include "TRemiAcqirisPuls.h"
+#include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisChannel.h"
 
 
 //______________________________fwhm________________________________________________________________________________________
 template <typename T>
-void fwhm(MyPeak * p)
+void fwhm(TRemiAcqirisPeak * p)
 {
 	double baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher long
 	double threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher long
@@ -111,7 +111,7 @@ void fwhm(MyPeak * p)
 
 //__________________________________________Center of Mass_______________________________________
 template <typename T>
-void com(MyPeak * p)
+void com(TRemiAcqirisPeak * p)
 {
 	T * Data = (T *) p->getParentPuls()->getData();
 	long baseline = p->getParentPuls()->getParentChannel()->getBaseline();
@@ -140,7 +140,7 @@ void com(MyPeak * p)
 
 //______________________________________find start and stop of pulse___________________________________________
 template <typename T>
-void startstop(MyPeak * p)
+void startstop(TRemiAcqirisPeak * p)
 {
 	//--this function will find the start and the stop of the peak--//
 	T * Data = (T *) p->getParentPuls()->getData();
@@ -177,7 +177,7 @@ void startstop(MyPeak * p)
 
 //___________________________________find Maximum of puls and calcs the height_____________________________________________
 template <typename T>
-void maximum(MyPeak * p)
+void maximum(TRemiAcqirisPeak * p)
 {
 	//--this function will find the maximum of the peak and its position--//
 	T * Data = (T *) p->getParentPuls()->getData();
@@ -231,7 +231,7 @@ SoftTDC::SoftTDC()
 	method = kCoM;
 }
 //______________________________________________________________________________________________________________________
-void SoftTDC::search_for_Peaks(MyEvent &ev)
+void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &ev)
 {
 	short nbrOfBits = ev.getNbrBits();
 	
@@ -253,7 +253,7 @@ void SoftTDC::search_for_Peaks(MyEvent &ev)
 	}
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CoM(MyEvent &ev)
+template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &ev)
 {
 	bool risingEdge=false;
 	bool firsttime=true;
@@ -281,7 +281,7 @@ template<class T> void SoftTDC::findPeaks_CoM(MyEvent &ev)
 					{
 						if (risingEdge)			//if we had a rising edge before we know that it was a real peak
 						{
-							MyPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
+							TRemiAcqirisPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
 							Peak->setStartPos(startpos);
 							Peak->setStopPos(i-1);
 							//--height stuff--//
@@ -322,7 +322,7 @@ template<class T> void SoftTDC::findPeaks_CoM(MyEvent &ev)
 
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CFD(MyEvent &ev)
+template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &ev)
 {
 	for (int chan=0; chan < ev.getNbrOfChannels();chan++)
 		if(ev.getUsedChannels() & (0x1<<chan))
@@ -403,7 +403,7 @@ template<class T> void SoftTDC::findPeaks_CFD(MyEvent &ev)
 						double xPoly = findXForGivenY(x,coeff,walk,xLin);
 						double pos = xPoly + static_cast<double>(ev.getChannel(chan)->getPuls(puls)->getTimestamp()) + ev.getHorpos();
 						// Add Peak
-						MyPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
+						TRemiAcqirisPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
 						Peak->setCFD(pos);
 						Peak->setPolarity(polarity);
 						startstop<T>(Peak);
@@ -457,11 +457,11 @@ double SoftTDC::evalNewtonPolynomial(double * x,double * coeff, double X)
 double SoftTDC::findXForGivenY(double * x, double * coeff, double Y, double Start)
 {
 	//initialisiere die Grenzen//
-	MyPunkt Low(x[1], evalNewtonPolynomial(x,coeff,x[1]));
-	MyPunkt Up (x[2], evalNewtonPolynomial(x,coeff,x[2]));
+	TRemiAcqirisPunkt Low(x[1], evalNewtonPolynomial(x,coeff,x[1]));
+	TRemiAcqirisPunkt Up (x[2], evalNewtonPolynomial(x,coeff,x[2]));
 
 	//initialisiere den iterierenden Punkt mit dem Startwert//
-	MyPunkt p (Start, evalNewtonPolynomial(x,coeff,Start));
+	TRemiAcqirisPunkt p (Start, evalNewtonPolynomial(x,coeff,Start));
 	
 	//ist der Startpunkt schon der richtige Punkt//
 	//liefere den dazugehörigen x-Wert zurück//

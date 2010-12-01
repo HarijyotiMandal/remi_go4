@@ -3,17 +3,17 @@
 
 #include <map>
 
-class MyEvent;
-class MyPuls;
-class MyChannel;
-class MyPeak;
+class TRemiAcqirisEvent;
+class TRemiAcqirisPuls;
+class TRemiAcqirisChannel;
+class TRemiAcqirisPeak;
 class TDCSetting;
 
-class MyPunkt
+class TRemiAcqirisPunkt
 {
 public: 
-	MyPunkt():fX(0),fY(0)				{}
-	MyPunkt(double x,double y):
+	TRemiAcqirisPunkt():fX(0),fY(0)				{}
+	TRemiAcqirisPunkt(double x,double y):
 	  fX(x),fY(y)					{}
 public:
 	double		&x()				{return fX;}
@@ -42,9 +42,9 @@ class SoftTDC
 public:
 	SoftTDC();
 	~SoftTDC()		{}
-	void search_for_Peaks(MyEvent &ev);
-	template<class T> void findPeaks_CoM(MyEvent &ev);
-	template<class T> void findPeaks_CFD(MyEvent &ev);
+	void search_for_Peaks(TRemiAcqirisEvent &ev);
+	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &ev);
+	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &ev);
 
 	void set_Method(long in)													{method=in;}
 	void set_CFD_Delay(long chan,double value)									{delays.setValue(chan,value);}
