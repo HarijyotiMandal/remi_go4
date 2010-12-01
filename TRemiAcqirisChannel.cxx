@@ -67,11 +67,11 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcquirisArchive &ar)
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 {
-	ar << (short)fullscale
-		<< (short)offset
+	ar << (Short_t)fullscale
+		<< (Short_t)offset
 		<< (Double_t)gain
-		<< (short)baseline
-		<< (short)noise
+		<< (Short_t)baseline
+		<< (Short_t)noise
 		<< (Long_t)stsi
 		<< (Long_t)bs;
 	
@@ -81,8 +81,8 @@ void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vector<Int_t> &pulsindexvec)
 {
 	// schreibe Anzahl der zu speichernden Pulse in die Datei
-	*ar << (short)pulsindexvec.size();
-	short nbrPulses = (short)pulsindexvec.size();
+	*ar << (Short_t)pulsindexvec.size();
+	Short_t nbrPulses = (Short_t)pulsindexvec.size();
 	//std::cout << "nbrPulses: " << nbrPulses << std::endl; 
 	
 	// array enthält die Indizes der zu speichernden Pulse	
@@ -98,8 +98,8 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vecto
 void TRemiAcqirisChannel::serialize(TRemiAcquirisArchive &ar)
 {
 	//read the number of pulses in this channel from the archive
-	short tmpNbrPulses;
-	ar >> (short)  tmpNbrPulses;
+	Short_t tmpNbrPulses;
+	ar >> (Short_t)  tmpNbrPulses;
 	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
 
 	//--if the number of pulses that we have to read--//

@@ -4,7 +4,7 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisEvent::TRemiAcqirisEvent(short nbrCh)
+TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh)
 {
 	//--remember the number of channels--//
 	nbrChannels = nbrCh;
@@ -25,7 +25,7 @@ TRemiAcqirisEvent::~TRemiAcqirisEvent()
 		delete channels[i];
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::init(short nbrChns)
+void TRemiAcqirisEvent::init(Short_t nbrChns)
 {
 	if(nbrChns!=nbrChannels) // only init if sth has changed
 	{
@@ -62,16 +62,16 @@ void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 {
-	ar	<< (short)nbrBits
+	ar	<< (Short_t)nbrBits
 		<< (Double_t)sampInter
 		<< (Long_t)nbrSamples
 		<< (Double_t)delayTime
-		<< (short)TrigChan
+		<< (Short_t)TrigChan
 		<< (Double_t)TrigLevel
-		<< (short)TrigSlope
+		<< (Short_t)TrigSlope
 		<< (Long_t)usedChans
 		<< (Long_t)ChanCombUsedChans
-		<< (short)nbrConPerCh;
+		<< (Short_t)nbrConPerCh;
 
 	for (Int_t i=0;i<nbrChannels;++i)
 		if (usedChans & (0x1<<i))
@@ -82,16 +82,16 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask)
 {
-	ar	<< (short)nbrBits
+	ar	<< (Short_t)nbrBits
 		<< (Double_t)sampInter
 		<< (Long_t)nbrSamples
 		<< (Double_t)delayTime
-		<< (short)TrigChan
+		<< (Short_t)TrigChan
 		<< (Double_t)TrigLevel
-		<< (short)TrigSlope
+		<< (Short_t)TrigSlope
 		<< (Long_t)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
 		<< (Long_t)ChanCombUsedChans
-		<< (short)nbrConPerCh;
+		<< (Short_t)nbrConPerCh;
 
 	for (Int_t i=0;i<nbrChannels;++i)
 		if (UsedChans_Bitmask & (0x1<<i))
