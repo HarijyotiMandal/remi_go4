@@ -11,7 +11,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(short nbrCh)
 
 	//--in the vector of pointers to channels create the number of channels--//
 	channels.resize(nbrChannels);
-	for (int i=0;i<channels.size();++i)
+	for (Int_t i=0;i<channels.size();++i)
 	{
 		channels[i] = new TRemiAcqirisChannel(this);
 		channels[i]->setChannelNbr(i);
@@ -21,7 +21,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(short nbrCh)
 //______________________________________________________________________________________________________________________
 TRemiAcqirisEvent::~TRemiAcqirisEvent()
 {
-	for (int i=0;i<channels.size();++i) 
+	for (Int_t i=0;i<channels.size();++i) 
 		delete channels[i];
 }
 //______________________________________________________________________________________________________________________
@@ -32,7 +32,7 @@ void TRemiAcqirisEvent::init(short nbrChns)
 		nbrChannels=nbrChns;	
 		//--in the vector of pointers to channels create the number of channels--//
 		channels.resize(nbrChannels);
-		for (int i=0;i<channels.size();++i)
+		for (Int_t i=0;i<channels.size();++i)
 		{
 			channels[i] = new TRemiAcqirisChannel(this);
 			channels[i]->setChannelNbr(i);
@@ -55,7 +55,7 @@ void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 	ar >> nbrConPerCh;
 	//now go through all channels and read the stuff in the header for them
 	//but only if the channel was recorded
-	for (int i=0;i<nbrChannels;++i)
+	for (Int_t i=0;i<nbrChannels;++i)
 		if (usedChans & (0x1<<i))
 			channels[i]->readFileHeader(ar);
 }
@@ -73,7 +73,7 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 		<< (Long_t)ChanCombUsedChans
 		<< (short)nbrConPerCh;
 
-	for (int i=0;i<nbrChannels;++i)
+	for (Int_t i=0;i<nbrChannels;++i)
 		if (usedChans & (0x1<<i))
 			channels[i]->writeChannelHeader(ar);
 	
@@ -93,7 +93,7 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedCha
 		<< (Long_t)ChanCombUsedChans
 		<< (short)nbrConPerCh;
 
-	for (int i=0;i<nbrChannels;++i)
+	for (Int_t i=0;i<nbrChannels;++i)
 		if (UsedChans_Bitmask & (0x1<<i))
 			channels[i]->writeChannelHeader(ar);
 	
@@ -117,7 +117,7 @@ void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 	//std::cerr<<"horpos:"<<horpos<<std::endl;
 
 	//--if the channel was recorded serialize it
-	for (int i=0; i<nbrChannels;++i)
+	for (Int_t i=0; i<nbrChannels;++i)
 		if (usedChans & (0x1<<i))
 			channels[i]->serialize(ar);
 }
@@ -127,7 +127,7 @@ void TRemiAcqirisEvent::clear()
 {
 	//--go through the whole vector an clear the elements--//
 	//--but only if the channel was recorded before--//
-	for (int i=0; i<channels.size();++i)
+	for (Int_t i=0; i<channels.size();++i)
 		if (usedChans & (0x1<<i))
 			channels[i]->clear();
 }

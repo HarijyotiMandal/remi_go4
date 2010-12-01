@@ -42,9 +42,9 @@ public:
 	Long_t getChanCombUsedChannels() const	{return ChanCombUsedChans;}
 	Short_t getNbrConvPerChans() const		{return nbrConPerCh;}
 
-	float getGMD_ethernet(int index)		{return gmd[index];}
+	float getGMD_ethernet(Int_t index)		{return gmd[index];}
 	const float *const getGMD_pointer()			{return gmd;}
-	int getGMDarray_length()				{return 400;}
+	Int_t getGMDarray_length()				{return 400;}
 
 
 private:

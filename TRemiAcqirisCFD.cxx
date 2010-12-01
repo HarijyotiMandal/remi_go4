@@ -26,7 +26,7 @@ bool TRemiAcqirisCFD::isInRange(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
-	for (int i=0;i<cfdsets.size();++i)
+	for (Int_t i=0;i<cfdsets.size();++i)
 		if((cfdsets[i]->getTSLow() <= TS) && (TS <= cfdsets[i]->getTSHigh()))
 			return true;
 
@@ -40,7 +40,7 @@ Long_t TRemiAcqirisCFD::getDelay(Long_t TS)
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
 
-	for (int i=0;i<cfdsets.size();++i)
+	for (Int_t i=0;i<cfdsets.size();++i)
 		if((cfdsets[i]->getTSLow() <= TS) && (TS <= cfdsets[i]->getTSHigh()))
 			return cfdsets[i]->getDelay();
 
@@ -54,7 +54,7 @@ double TRemiAcqirisCFD::getFraction(Long_t TS)
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
 
-	for (int i=0;i<cfdsets.size();++i)
+	for (Int_t i=0;i<cfdsets.size();++i)
 		if((cfdsets[i]->getTSLow() <= TS) && (TS <= cfdsets[i]->getTSHigh()))
 			return cfdsets[i]->getFraction();
 
@@ -68,7 +68,7 @@ Long_t TRemiAcqirisCFD::getZero(Long_t TS)
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
 
-	for (int i=0;i<cfdsets.size();++i)
+	for (Int_t i=0;i<cfdsets.size();++i)
 		if((cfdsets[i]->getTSLow() <= TS) && (TS <= cfdsets[i]->getTSHigh()))
 			return cfdsets[i]->getZero();
 
@@ -82,7 +82,7 @@ double TRemiAcqirisCFD::getThreshold(Long_t TS)
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
 
-	for (int i=0;i<cfdsets.size();++i)
+	for (Int_t i=0;i<cfdsets.size();++i)
 		if((cfdsets[i]->getTSLow() <= TS) && (TS <= cfdsets[i]->getTSHigh()))
 			return cfdsets[i]->getThresh();
 

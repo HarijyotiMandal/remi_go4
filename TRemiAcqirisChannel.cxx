@@ -13,7 +13,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcquirisEvent * pe)
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
-	for (int i=0;i<pulses.size();++i) 
+	for (Int_t i=0;i<pulses.size();++i) 
 		delete pulses[i];
 	delete CFDSet;
 }
@@ -27,7 +27,7 @@ TRemiAcquirisPuls* TRemiAcqirisChannel::addPuls()
 		//resize the vector//
 		pulses.resize( pulses.size() + 10 );
 		//allocate the pointers in the vector 
-		for (int i=nbrPulses;i<pulses.size();++i)
+		for (Int_t i=nbrPulses;i<pulses.size();++i)
 			pulses[i] = new TRemiAcquirisPuls(this);
 	}
 
@@ -41,7 +41,7 @@ TRemiAcquirisPuls* TRemiAcqirisChannel::addPuls()
 void TRemiAcqirisChannel::clear()
 {
 	//go through the vector and clear all used items in it//
-	for (int i=0;i<nbrPulses;++i)
+	for (Int_t i=0;i<nbrPulses;++i)
 		pulses[i]->clear();
 	//set the currently used pulses to 0//
 	nbrPulses = 0;
@@ -78,7 +78,7 @@ void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vector<int> &pulsindexvec)
+void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vector<Int_t> &pulsindexvec)
 {
 	// schreibe Anzahl der zu speichernden Pulse in die Datei
 	*ar << (short)pulsindexvec.size();
@@ -86,7 +86,7 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vecto
 	//std::cout << "nbrPulses: " << nbrPulses << std::endl; 
 	
 	// array enthält die Indizes der zu speichernden Pulse	
-	for(int i=0;i<pulsindexvec.size();i++)
+	for(Int_t i=0;i<pulsindexvec.size();i++)
 	{
 		// write puls i to file
 		pulses[pulsindexvec[i]]->writePulsToFile(*ar);
@@ -109,15 +109,15 @@ void TRemiAcqirisChannel::serialize(TRemiAcquirisArchive &ar)
 	{
 		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
 		//first remember the current size of the vector//
-		int remsize = pulses.size();
+		Int_t remsize = pulses.size();
 		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
 		pulses.resize( tmpNbrPulses + 15 );
 		//allocate the pointers in the vector 
-		for (int i=remsize;i<pulses.size();++i)
+		for (Int_t i=remsize;i<pulses.size();++i)
 			pulses[i] = new TRemiAcquirisPuls(this);
 	}
 
-	for (int i=0; i<tmpNbrPulses; ++i)	
+	for (Int_t i=0; i<tmpNbrPulses; ++i)	
 		pulses[i]->serialize(ar);
 	
 	nbrPulses = tmpNbrPulses;

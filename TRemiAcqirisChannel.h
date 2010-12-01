@@ -26,7 +26,7 @@ public:
 	void serialize(TRemiAcqirisArchive & ar);
 	void readFileHeader(TRemiAcqirisArchive & ar);
 	void writeChannelHeader(TRemiAcqirisArchive &ar);
-	void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<int> &pulsindexvec);
+	void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);
 	TRemiAcqirisPuls* addPuls();
 	TRemiAcqirisPuls* getPuls(Long_t index)	{return nbrPulses?pulses[index]:0;}
 	Short_t getNbrPulses() const	{return nbrPulses;}
