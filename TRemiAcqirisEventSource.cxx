@@ -139,8 +139,8 @@ Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 	archive >> nbrChans;		//nbr of Channels in Instrument
 	
 	//--create an Event with the right amount of Channels--//
-	ev.init(nbrChans);
-	ev.readFileHeader(archive);	//let the event read the rest of the header
+	fAcqirisEvent.init(nbrChans);
+	fAcqirisEvent.readFileHeader(archive);	//let the event read the rest of the header
 	
 	
 	//###############################  main file processing loop  #############################################		
@@ -149,17 +149,17 @@ Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 	
 	while (!archive.EndOfFile())
 	{
-		ev.serialize(archive);	// Datei einlesen
-		stdc.searchivech_for_Peaks(ev);
-		ionDet->submit(&ev);	// Signale sortieren
-		elecDet->submit(&ev);
+		fAcqirisEvent.serialize(archive);	// Datei einlesen
+		fSoftTDC.search_for_Peaks(fAcqirisEvent);
+		ionDet->submit(&fAcqirisEvent);	// Signale sortieren
+		elecDet->submit(&fAcqirisEvent);
 		an->analyze_IonDetector(ionDet);	// Detektoreigenschaften analysieren
 		an->analyze_ElecDetector(elecDet);
 		se.set_DetHits(ionDet);
 		se.set_DetHits(elecDet);
 		an->analyze_Physics(se); // Physik analysieren
 		++EventCounter;
-		ev.clearchive();
+		fAcqirisEvent.clearchive();
 		se.clearchive();
 	}
 	

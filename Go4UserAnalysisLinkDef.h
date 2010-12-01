@@ -22,8 +22,7 @@
 #pragma link C++ class TRemiAcqirisPuls+;
 #pragma link C++ class TRemiAcqirisChannel+;
 #pragma link C++ class TRemiAcqirisArchive+;
-#pragma link C++ class TRemiAcqirisCFD+;
-#pragma link C++ class TRemiAcqirisCFDValue+;
+#pragma link C++ class TRemiAcqirisSoftTDC+;
 #pragma link C++ class TRemiExtractMbsProc+;
 #pragma link C++ class TRemiExtractEvent+;
 #pragma link C++ class TRemiUnpackEvent+;

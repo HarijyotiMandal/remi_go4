@@ -11,6 +11,8 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisEvent.h"
+#include "TRemiAcqirisSoftTDC.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
@@ -51,19 +53,20 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		/** Close the file or connection. */
 		virtual Int_t Close();
 
-		Bool_t AnalyzeFile (TString FileName);
+		Bool_t 	AnalyzeFile (TString FileName);
 		
-		TRemiExtractEvent* fOutput;	///< Output event
+		TRemiExtractEvent* 	fOutput;	///< Output event
 		
-		Int_t mNumAdcChan;	///< number of ADC channels
-		Int_t mNumTdcChan;	///< number of TDC channels
-		Int_t mNumTdcHits;	///< number of TDC hits per channel
+		Int_t 	mNumAdcChan;	///< number of ADC channels
+		Int_t 	mNumTdcChan;	///< number of TDC channels
+		Int_t 	mNumTdcHits;	///< number of TDC hits per channel
 		
-		TString mFileName;	///< name of text file containing list of data files
-		Bool_t mFileIsOpen;	///< Flag whether text file is open
-		std::ifstream* fFile;	///< file that contains the list of data files in ascii format.
+		TString 	mFileName;	///< name of text file containing list of data files
+		Bool_t 	mFileIsOpen;	///< Flag whether text file is open
+		std::ifstream* 	fFile;	///< file that contains the list of data files in ascii format.
 		
-		
+		TRemiAcqirisEvent*	fAcqirisEvent	///< Containing and processing the full Event for each pulse train
+		TRemiAcqirisSoftTDC*	fSoftTDC	///< Software TDC to determine time of signals
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);
