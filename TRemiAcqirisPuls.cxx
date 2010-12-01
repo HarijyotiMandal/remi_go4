@@ -1,7 +1,11 @@
-#include <iostream>
 
 #include "TRemiAcqirisPuls.h"
 
+#include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisChannel.h"
+#include "TRemiAcqirisArchive.h"
+
+#include "Riostream.h"
 
 
 //______________________________________________________________________________________________________________________

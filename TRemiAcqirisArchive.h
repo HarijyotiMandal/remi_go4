@@ -7,38 +7,38 @@
 
 class TRemiAcqirisArchive
 {
-public:
-	TRemiAcqirisArchive(Bool_t w);
-	TRemiAcqirisArchive(TString FileName, Bool_t w);
-	~TRemiAcqirisArchive()	{if (fFile.is_open()) fFile.close();}
+	public:
+		TRemiAcqirisArchive(Bool_t w);
+		TRemiAcqirisArchive(TString FileName, Bool_t w);
+		~TRemiAcqirisArchive()	{if (fFile.is_open()) fFile.close();}
 
-	Long_t getFileSize()	{return mIsWriting ? static_cast<Long_t>(fFile.tellg()):mFileSize;}
-	Bool_t EndOfFile()	{return (mFileSize <= fFile.tellg());}
-	Bool_t IsWriting()	{return mIsWriting;}
-	Bool_t IsReading()	{return !mIsWriting;}
-	Bool_t fileIsOpen()	{return fFile.is_open();}
-	Bool_t newFile(const char * NewFileName);	
-	void closeFile();
+		Long_t getFileSize()	{return mIsWriting ? static_cast<Long_t>(fFile.tellg()):mFileSize;}
+		Bool_t EndOfFile()	{return (mFileSize <= fFile.tellg());}
+		Bool_t IsWriting()	{return mIsWriting;}
+		Bool_t IsReading()	{return !mIsWriting;}
+		Bool_t fileIsOpen()	{return fFile.is_open();}
+		Bool_t newFile(const char * NewFileName);	
+		void closeFile();
 
-	TRemiAcqirisArchive & operator << (char c)	{ fFile.write( &c,sizeof(char)  ); return *this;}
-	TRemiAcqirisArchive & operator << (Short_t s)	{ fFile.write((char*)&s,sizeof(Short_t) ); return *this;}
-	TRemiAcqirisArchive & operator << (Long_t l)	{ fFile.write((char*)&l,sizeof(Long_t)  ); return *this;}
-	TRemiAcqirisArchive & operator << (Double_t d)	{ fFile.write((char*)&d,sizeof(Double_t)); return *this;}
-	void writeArray(void * data, Long_t sizeOfData)		{        fFile.write((char*)data,sizeOfData);}
-	//void writeArray(const float* const data, Long_t sizeOfData)		{file.write((char*)data,sizeOfData);}
+		TRemiAcqirisArchive & operator << (char c)	{ fFile.write( &c,sizeof(char)  ); return *this;}
+		TRemiAcqirisArchive & operator << (Short_t s)	{ fFile.write((char*)&s,sizeof(Short_t) ); return *this;}
+		TRemiAcqirisArchive & operator << (Long_t l)	{ fFile.write((char*)&l,sizeof(Long_t)  ); return *this;}
+		TRemiAcqirisArchive & operator << (Double_t d)	{ fFile.write((char*)&d,sizeof(Double_t)); return *this;}
+		void writeArray(void * data, Long_t sizeOfData)		{        fFile.write((char*)data,sizeOfData);}
+		//void writeArray(const float* const data, Long_t sizeOfData)		{file.write((char*)data,sizeOfData);}
 
-	TRemiAcqirisArchive & operator>>(char &c)	{ fFile.read( &c,sizeof(char)  ); return *this;}
-	TRemiAcqirisArchive & operator>>(Short_t &s)	{ fFile.read((char*)&s,sizeof(Short_t) ); return *this;}
-	TRemiAcqirisArchive & operator>>(Long_t &l)	{ fFile.read((char*)&l,sizeof(Long_t)  ); return *this;}
-	TRemiAcqirisArchive & operator>>(Double_t &d)	{ fFile.read((char*)&d,sizeof(Double_t)); return *this;}
-	void readArray(void * data, Long_t sizeOfData)	{ fFile.read((char*)data,sizeOfData);}
+		TRemiAcqirisArchive & operator>>(char &c)	{ fFile.read( &c,sizeof(char)  ); return *this;}
+		TRemiAcqirisArchive & operator>>(Short_t &s)	{ fFile.read((char*)&s,sizeof(Short_t) ); return *this;}
+		TRemiAcqirisArchive & operator>>(Long_t &l)	{ fFile.read((char*)&l,sizeof(Long_t)  ); return *this;}
+		TRemiAcqirisArchive & operator>>(Double_t &d)	{ fFile.read((char*)&d,sizeof(Double_t)); return *this;}
+		void readArray(void * data, Long_t sizeOfData)	{ fFile.read((char*)data,sizeOfData);}
 
-	enum EWriting {ArReading=false,ArWriting=true};
+		enum EWriting {ArReading=false,ArWriting=true};
 
-private:
-	std::fstream fFile;	///< the stream to the file
-	Long_t mFileSize;	///< in case of reading then this is the filesize of the file
-	Bool_t mIsWriting;	///< Boolean describing wether this Archive is reading or not
+	private:
+		std::fstream fFile;	///< the stream to the file
+		Long_t mFileSize;	///< in case of reading then this is the filesize of the file
+		Bool_t mIsWriting;	///< Boolean describing wether this Archive is reading or not
 
 };
 

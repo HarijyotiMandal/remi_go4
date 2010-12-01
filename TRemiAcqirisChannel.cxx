@@ -1,6 +1,12 @@
-#include <iostream>
-
 #include "TRemiAcqirisChannel.h"
+
+#include "TRemiAcqirisCFD.h"
+#include "TRemiAcqirisPuls.h"
+#include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisEvent.h"
+
+#include "Riostream.h"
 
 
 //______________________________________________________________________________________________________________________
@@ -13,7 +19,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe)
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
-	for (Int_t i=0;i<pulses.size();++i) 
+	for (UInt_t i=0;i<pulses.size();++i) 
 		delete pulses[i];
 	delete CFDSet;
 }
@@ -27,7 +33,7 @@ TRemiAcqirisPuls* TRemiAcqirisChannel::addPuls()
 		//resize the vector//
 		pulses.resize( pulses.size() + 10 );
 		//allocate the pointers in the vector 
-		for (Int_t i=nbrPulses;i<pulses.size();++i)
+		for (UInt_t i=nbrPulses;i<pulses.size();++i)
 			pulses[i] = new TRemiAcqirisPuls(this);
 	}
 
@@ -41,7 +47,7 @@ TRemiAcqirisPuls* TRemiAcqirisChannel::addPuls()
 void TRemiAcqirisChannel::clear()
 {
 	//go through the vector and clear all used items in it//
-	for (Int_t i=0;i<nbrPulses;++i)
+	for (UInt_t i=0;i<nbrPulses;++i)
 		pulses[i]->clear();
 	//set the currently used pulses to 0//
 	nbrPulses = 0;
@@ -82,11 +88,11 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector
 {
 	// schreibe Anzahl der zu speichernden Pulse in die Datei
 	*ar << (Short_t)pulsindexvec.size();
-	Short_t nbrPulses = (Short_t)pulsindexvec.size();
-	//std::cout << "nbrPulses: " << nbrPulses << std::endl; 
+// 	Short_t nbrPulses = (Short_t)pulsindexvec.size();
+// 	std::cout << "nbrPulses: " << nbrPulses << std::endl; 
 	
 	// array enthält die Indizes der zu speichernden Pulse	
-	for(Int_t i=0;i<pulsindexvec.size();i++)
+	for(UInt_t i=0;i<pulsindexvec.size();i++)
 	{
 		// write puls i to file
 		pulses[pulsindexvec[i]]->writePulsToFile(*ar);
@@ -99,13 +105,13 @@ void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 {
 	//read the number of pulses in this channel from the archive
 	Short_t tmpNbrPulses;
-	ar >> (Short_t)  tmpNbrPulses;
+	ar >> tmpNbrPulses;
 	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
 
 	//--if the number of pulses that we have to read--//
 	//--is bigger than the nbr of pulses the vector contains--//
 	//--increase the vector--//
-	if ( tmpNbrPulses > pulses.size() )
+	if ( static_cast<UShort_t> (pulses.size()) )
 	{
 		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
 		//first remember the current size of the vector//
@@ -113,7 +119,7 @@ void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
 		pulses.resize( tmpNbrPulses + 15 );
 		//allocate the pointers in the vector 
-		for (Int_t i=remsize;i<pulses.size();++i)
+		for (UInt_t i=remsize;i<pulses.size();++i)
 			pulses[i] = new TRemiAcqirisPuls(this);
 	}
 

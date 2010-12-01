@@ -1,5 +1,7 @@
 #include "TRemiAcqirisArchive.h"
 
+#include "TRemiAcqirisEvent.h"
+
 /** \brief Constructor for writing */
 TRemiAcqirisArchive::TRemiAcqirisArchive(Bool_t w):
 mIsWriting(w),
