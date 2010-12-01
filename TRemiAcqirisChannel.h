@@ -1,5 +1,5 @@
-#ifndef __MyChannel_H_
-#define __MyChannel_H_
+#ifndef __TRemiAcquirisChannel_H_
+#define __TRemiAcquirisChannel_H_
 
 #include "TRemiAcqirisCFD.h"
 #include "TRemiAcqirisPuls.h"

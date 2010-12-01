@@ -63,7 +63,7 @@ private:
 	Long_t ChanCombUsedChans;					///< Bitmask discribing how many Converters per Channel were used
 	Short_t nbrConPerCh;
 	
-	std::vector<TRemiAcqirisChannel*> channels;		///< vector of Pointers to MyChannel
+	std::vector<TRemiAcqirisChannel*> channels;		///< vector of Pointers to TRemiAcquirisChannel
 	size_t nbrChannels;						///< nbr of Channels in this event
 
 	float gmd[400];
