@@ -51,7 +51,7 @@ void TRemiAcqirisChannel::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::readFileHeader(MyArchive &ar)
+void TRemiAcqirisChannel::readFileHeader(TRemiAcquirisArchive &ar)
 {
 	//read all the values in the header from the archive
 	ar >> fullscale;
@@ -65,7 +65,7 @@ void TRemiAcqirisChannel::readFileHeader(MyArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelHeader(MyArchive &ar)
+void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 {
 	ar << (short)fullscale
 		<< (short)offset
@@ -78,7 +78,7 @@ void TRemiAcqirisChannel::writeChannelHeader(MyArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelToFile(MyArchive *ar,std::vector<int> &pulsindexvec)
+void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vector<int> &pulsindexvec)
 {
 	// schreibe Anzahl der zu speichernden Pulse in die Datei
 	*ar << (short)pulsindexvec.size();
@@ -95,7 +95,7 @@ void TRemiAcqirisChannel::writeChannelToFile(MyArchive *ar,std::vector<int> &pul
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::serialize(MyArchive &ar)
+void TRemiAcqirisChannel::serialize(TRemiAcquirisArchive &ar)
 {
 	//read the number of pulses in this channel from the archive
 	short tmpNbrPulses;

@@ -24,7 +24,7 @@ void TRemiAcqirisPuls::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::serialize(MyArchive &ar)
+void TRemiAcqirisPuls::serialize(TRemiAcquirisArchive &ar)
 {
 	//--read the puls properties from archive--//
 	ar >> timestamp;
@@ -68,7 +68,7 @@ TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
 	return peaks[nbrPeaks-1];
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::writePulsToFile(MyArchive &ar)
+void TRemiAcqirisPuls::writePulsToFile(TRemiAcquirisArchive &ar)
 {
 	ar << (long)timestamp
 		<< (long)length;
