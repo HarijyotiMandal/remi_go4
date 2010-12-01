@@ -1,5 +1,5 @@
-#ifndef __TRemiAcquirisPuls_H_
-#define __TRemiAcquirisPuls_H_
+#ifndef __TRemiAcqirisPuls_H_
+#define __TRemiAcqirisPuls_H_
 
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisChannel.h"

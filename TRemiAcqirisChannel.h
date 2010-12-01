@@ -1,5 +1,5 @@
-#ifndef __TRemiAcquirisChannel_H_
-#define __TRemiAcquirisChannel_H_
+#ifndef __TRemiAcqirisChannel_H_
+#define __TRemiAcqirisChannel_H_
 
 #include "TRemiAcqirisCFD.h"
 #include "TRemiAcqirisPuls.h"
@@ -14,7 +14,7 @@
 class TRemiAcqirisChannel 
 {
 public:
-	TRemiAcqirisChannel(TRemiAcquirisEvent * pe);
+	TRemiAcqirisChannel(TRemiAcqirisEvent * pe);
 	~TRemiAcqirisChannel();
 
 protected:
@@ -59,7 +59,7 @@ public:
 	void   setChannelNbr(Long_t in)						{chNbr = in;}
 	Long_t   getChannelNbr() const						{return chNbr;}
 
-	const TRemiAcquirisEvent * getParentEvent() const				{return parentEvent;}
+	const TRemiAcqirisEvent * getParentEvent() const				{return parentEvent;}
 
 	TRemiAcqirisCFD * getCFDSettings()	 						{return CFDSet;}
 
@@ -82,7 +82,7 @@ private:
 
 	TRemiAcqirisCFD * CFDSet;						///< The CFD Settings
 
-	const TRemiAcquirisEvent * parentEvent;		///< pointer to the event that this channel beLong_t to
+	const TRemiAcqirisEvent * parentEvent;		///< pointer to the event that this channel beLong_t to
 };
 
 #endif

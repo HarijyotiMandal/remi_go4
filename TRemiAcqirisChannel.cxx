@@ -4,7 +4,7 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcquirisEvent * pe)
+TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe)
 {
 	parentEvent = pe;
 	nbrPulses=0; 
@@ -19,7 +19,7 @@ TRemiAcqirisChannel::~TRemiAcqirisChannel()
 }
 
 //______________________________________________________________________________________________________________________
-TRemiAcquirisPuls* TRemiAcqirisChannel::addPuls()
+TRemiAcqirisPuls* TRemiAcqirisChannel::addPuls()
 {
 	//--if we have the same number of pulses than the vector contains we need to increase the vector
 	if ( nbrPulses >= pulses.size() )
@@ -28,7 +28,7 @@ TRemiAcquirisPuls* TRemiAcqirisChannel::addPuls()
 		pulses.resize( pulses.size() + 10 );
 		//allocate the pointers in the vector 
 		for (Int_t i=nbrPulses;i<pulses.size();++i)
-			pulses[i] = new TRemiAcquirisPuls(this);
+			pulses[i] = new TRemiAcqirisPuls(this);
 	}
 
 	//increase number of pulses by one
@@ -51,7 +51,7 @@ void TRemiAcqirisChannel::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::readFileHeader(TRemiAcquirisArchive &ar)
+void TRemiAcqirisChannel::readFileHeader(TRemiAcqirisArchive &ar)
 {
 	//read all the values in the header from the archive
 	ar >> fullscale;
@@ -65,7 +65,7 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcquirisArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
+void TRemiAcqirisChannel::writeChannelHeader(TRemiAcqirisArchive &ar)
 {
 	ar << (Short_t)fullscale
 		<< (Short_t)offset
@@ -78,7 +78,7 @@ void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vector<Int_t> &pulsindexvec)
+void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec)
 {
 	// schreibe Anzahl der zu speichernden Pulse in die Datei
 	*ar << (Short_t)pulsindexvec.size();
@@ -95,7 +95,7 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcquirisArchive *ar,std::vecto
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::serialize(TRemiAcquirisArchive &ar)
+void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 {
 	//read the number of pulses in this channel from the archive
 	Short_t tmpNbrPulses;
@@ -114,7 +114,7 @@ void TRemiAcqirisChannel::serialize(TRemiAcquirisArchive &ar)
 		pulses.resize( tmpNbrPulses + 15 );
 		//allocate the pointers in the vector 
 		for (Int_t i=remsize;i<pulses.size();++i)
-			pulses[i] = new TRemiAcquirisPuls(this);
+			pulses[i] = new TRemiAcqirisPuls(this);
 	}
 
 	for (Int_t i=0; i<tmpNbrPulses; ++i)	

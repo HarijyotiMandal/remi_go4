@@ -24,7 +24,7 @@ void TRemiAcqirisPuls::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::serialize(TRemiAcquirisArchive &ar)
+void TRemiAcqirisPuls::serialize(TRemiAcqirisArchive &ar)
 {
 	//--read the puls properties from archive--//
 	ar >> timestamp;
@@ -47,7 +47,7 @@ void TRemiAcqirisPuls::serialize(TRemiAcquirisArchive &ar)
 }
 
 //______________________________________________________________________________________________________________________
-TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
+TRemiAcqirisPeak* TRemiAcqirisPuls::addPeak()
 {
 	//--if we have as many peaks as the vector can hold, we need to increase the size of the vector--//
 	if (nbrPeaks == peaks.size())
@@ -56,7 +56,7 @@ TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
 		peaks.resize(peaks.size() + 10);
 		//--initialize the new pointers--//
 		for (size_t i=nbrPeaks;i<peaks.size();++i)
-			peaks[i] = new TRemiAcquirisPeak(this);
+			peaks[i] = new TRemiAcqirisPeak(this);
 	}
 	//--increase the number of peaks by one--//
 	++nbrPeaks;
@@ -68,7 +68,7 @@ TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
 	return peaks[nbrPeaks-1];
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::writePulsToFile(TRemiAcquirisArchive &ar)
+void TRemiAcqirisPuls::writePulsToFile(TRemiAcqirisArchive &ar)
 {
 	ar << (Long_t)timestamp
 		<< (Long_t)length;

@@ -1,5 +1,5 @@
-#ifndef __TRemiAcquirisArchive_H_
-#define __TRemiAcquirisArchive_H_
+#ifndef __TRemiAcqirisArchive_H_
+#define __TRemiAcqirisArchive_H_
 
 #include "TString.h"
 #include "Riostream.h"

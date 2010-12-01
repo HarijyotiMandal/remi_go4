@@ -1,5 +1,5 @@
-#ifndef __TRemiAcquirisEvent_H_
-#define __TRemiAcquirisEvent_H_
+#ifndef __TRemiAcqirisEvent_H_
+#define __TRemiAcqirisEvent_H_
 
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisChannel.h"
@@ -64,7 +64,7 @@ private:
 	Long_t ChanCombUsedChans;					///< Bitmask discribing how many Converters per Channel were used
 	Short_t nbrConPerCh;
 	
-	std::vector<TRemiAcqirisChannel*> channels;		///< vector of Pointers to TRemiAcquirisChannel
+	std::vector<TRemiAcqirisChannel*> channels;		///< vector of Pointers to TRemiAcqirisChannel
 	size_t nbrChannels;						///< nbr of Channels in this event
 
 	float gmd[400];

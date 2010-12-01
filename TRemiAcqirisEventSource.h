@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.3
 //
-//		This class provides TDC and ADC raw data arrays from Acquiris data file
+//		This class provides TDC and ADC raw data arrays from Acqiris data file
 //----------------------------------------------------------------
 
 #ifndef TREMIACQIRISEVENTSOURCE_H
