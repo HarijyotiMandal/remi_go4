@@ -27,40 +27,6 @@ private:
 };
 
 
-////this class is placeholder for two other classes wich will be called 
-////according to how many bits the instrument has
-//class TRemiAcqirisSoftTDC
-//{
-//public:
-//	TRemiAcqirisSoftTDC()				{}
-//	virtual ~TRemiAcqirisSoftTDC()	{}
-//
-//	virtual void findPeakOffline(MyEvent * ev) const = 0;
-//	virtual void cfd(MyEvent* ev) const = 0;
-//};
-//
-////this is called in case it is a 8 Bit Instrument
-//class TRemiAcqirisSoftTDC8Bit : public TRemiAcqirisSoftTDC
-//{
-//public:
-//	TRemiAcqirisSoftTDC8Bit()		{}
-//	~TRemiAcqirisSoftTDC8Bit()	{}
-//
-//	void findPeakOffline(MyEvent *ev) const;
-//	void cfd(MyEvent * ev) const;
-//};
-//
-////this is called in case it is a 10 Bit Instrument
-//class TRemiAcqirisSoftTDC16Bit : public TRemiAcqirisSoftTDC
-//{
-//public:
-//	TRemiAcqirisSoftTDC16Bit()	{}
-//	~TRemiAcqirisSoftTDC16Bit()	{}
-//
-//	void findPeakOffline(MyEvent *ev) const;
-//	void cfd(MyEvent * ev) const;
-//};
-//
 
 class TDCSetting{
 public:
