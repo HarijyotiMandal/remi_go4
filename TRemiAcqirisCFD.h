@@ -1,5 +1,5 @@
-#ifndef __MyCFD_H_
-#define __MyCFD_H_
+#ifndef __TRemiAcquirisCFD_H_
+#define __TRemiAcquirisCFD_H_
 
 #include "Rtypes.h"
 
