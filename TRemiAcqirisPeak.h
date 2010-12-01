@@ -7,6 +7,7 @@
 
 #include "Riostream.h"
 
+class TRemiAcqirisPuls;
 
 enum EPolarity
 {

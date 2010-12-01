@@ -1,14 +1,14 @@
 #ifndef __TRemiAcquirisPuls_H_
 #define __TRemiAcquirisPuls_H_
 
-#include "TRemiAcqirisPeak.h"
-#include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisChannel.h"
+#include "TRemiAcqirisPeak.h"
 
 #include <vector>
 
-class TRemiAcquirisPeak;
-class TRemiAcquirisChannel;
+class TRemiAcqirisPeak;
+class TRemiAcqirisChannel;
 
 class TRemiAcqirisPuls 
 {
