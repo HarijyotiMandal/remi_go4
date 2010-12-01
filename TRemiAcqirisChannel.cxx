@@ -72,8 +72,8 @@ void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 		<< (double)gain
 		<< (short)baseline
 		<< (short)noise
-		<< (long)stsi
-		<< (long)bs;
+		<< (Long_t)stsi
+		<< (Long_t)bs;
 	
 	return;
 }

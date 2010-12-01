@@ -70,8 +70,8 @@ TRemiAcquirisPeak* TRemiAcqirisPuls::addPeak()
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisPuls::writePulsToFile(TRemiAcquirisArchive &ar)
 {
-	ar << (long)timestamp
-		<< (long)length;
+	ar << (Long_t)timestamp
+		<< (Long_t)length;
 	size_t newSize = length*(parentChannel->getParentEvent()->getNbrBits()/8);
 	
 	ar.writeArray(data,newSize);

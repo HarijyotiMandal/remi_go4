@@ -25,18 +25,18 @@ public:
 	void clear();
 
 	TRemiAcqirisPeak * addPeak();
-	TRemiAcqirisPeak * getPeak(long index)				{return nbrPeaks?peaks[index]:0;}
+	TRemiAcqirisPeak * getPeak(Long_t index)				{return nbrPeaks?peaks[index]:0;}
 
-	void setTimestamp(long in)					{timestamp = in;}
-	long getTimestamp()	const					{return timestamp;}
+	void setTimestamp(Long_t in)					{timestamp = in;}
+	Long_t getTimestamp()	const					{return timestamp;}
 
-	void appendLength(long in)					{length += in;}
-	long getLength() const						{return length;}
+	void appendLength(Long_t in)					{length += in;}
+	Long_t getLength() const						{return length;}
 
 	const void * getData() const				{return data;}
 
 	TRemiAcqirisChannel * getParentChannel()				{return parentChannel;}
-	long getNbrPeaks() const					{return nbrPeaks;}
+	Long_t getNbrPeaks() const					{return nbrPeaks;}
 
 	void writePulsToFile(TRemiAcqirisArchive &ar);
 
@@ -45,8 +45,8 @@ private:
 	void * data;						///< pointer to the waveform
 	size_t dataSize;					///< the size of the allocated buffer to hold the waveform
 
-	long timestamp;						///< timestamp describing where in the channel the puls (waveform) starts
-	long length;						///< length of the waveform
+	Long_t timestamp;						///< timestamp describing where in the channel the puls (waveform) starts
+	Long_t length;						///< length of the waveform
 	TRemiAcqirisChannel * parentChannel;			///< pointer to the channel that this puls belongs to
 
 	std::vector<TRemiAcqirisPeak*> peaks;			///< vector containing Pointer to peaks that are in this puls

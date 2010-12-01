@@ -64,20 +64,20 @@ public:
 	void   setPosHalfRight(double in)		{PosHalfRight = in;}
 	double getPosHalfRight() const			{return PosHalfRight;}
 
-	void   setStartPos(long in)				{startpos = in;}
-	long   getStartPos() const				{return startpos;}
+	void   setStartPos(Long_t in)				{startpos = in;}
+	Long_t   getStartPos() const				{return startpos;}
 
-	void   setStopPos(long in)				{stoppos = in;}
-	long   getStopPos() const				{return stoppos;}
+	void   setStopPos(Long_t in)				{stoppos = in;}
+	Long_t   getStopPos() const				{return stoppos;}
 
-	void   setMaxPos(long in)				{maxpos = in;}
-	long   getMaxPos() const				{return maxpos;}
+	void   setMaxPos(Long_t in)				{maxpos = in;}
+	Long_t   getMaxPos() const				{return maxpos;}
 
-	void   setMaximum(long in)				{maximum = in;}
-	long   getMaximum() const				{return maximum;}
+	void   setMaximum(Long_t in)				{maximum = in;}
+	Long_t   getMaximum() const				{return maximum;}
 
-	void   setPolarity(long in)				{polarity = in;}
-	long   getPolarity() const				{return polarity;}
+	void   setPolarity(Long_t in)				{polarity = in;}
+	Long_t   getPolarity() const				{return polarity;}
 
 	void   setUsed(bool in)				{used = in;}
 	bool   getUsed() const				{return used;}
@@ -96,11 +96,11 @@ private:
 	double fwhm;
 	double PosHalfLeft;
 	double PosHalfRight;
-	long startpos;
-	long stoppos;
-	long maxpos;
-	long maximum;
-	long polarity;
+	Long_t startpos;
+	Long_t stoppos;
+	Long_t maxpos;
+	Long_t maximum;
+	Long_t polarity;
 	bool used;
 	TRemiAcqirisPuls * parentPuls;
 };

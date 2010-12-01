@@ -64,13 +64,13 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 {
 	ar	<< (short)nbrBits
 		<< (double)sampInter
-		<< (long)nbrSamples
+		<< (Long_t)nbrSamples
 		<< (double)delayTime
 		<< (short)TrigChan
 		<< (double)TrigLevel
 		<< (short)TrigSlope
-		<< (long)usedChans
-		<< (long)ChanCombUsedChans
+		<< (Long_t)usedChans
+		<< (Long_t)ChanCombUsedChans
 		<< (short)nbrConPerCh;
 
 	for (int i=0;i<nbrChannels;++i)
@@ -80,17 +80,17 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, long UsedChans_Bitmask)
+void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask)
 {
 	ar	<< (short)nbrBits
 		<< (double)sampInter
-		<< (long)nbrSamples
+		<< (Long_t)nbrSamples
 		<< (double)delayTime
 		<< (short)TrigChan
 		<< (double)TrigLevel
 		<< (short)TrigSlope
-		<< (long)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
-		<< (long)ChanCombUsedChans
+		<< (Long_t)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
+		<< (Long_t)ChanCombUsedChans
 		<< (short)nbrConPerCh;
 
 	for (int i=0;i<nbrChannels;++i)
@@ -102,7 +102,7 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, long UsedChans
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 {
-	ar	<< (long)EventID;
+	ar	<< (Long_t)EventID;
 	ar.writeArray(gmd,sizeof(float)*getGMDarray_length());
 	ar	<< (double) horpos;
 }
@@ -110,7 +110,7 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 {
 	//--read the event values from the archive--//
-	ar >> (long)   EventID;				//event time stamp
+	ar >> (Long_t)   EventID;				//event time stamp
 	ar.readArray(gmd,400*sizeof(float)); // read in Ethernet GMD-signal
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	ar >> (double) horpos;				//horpos from acqiris

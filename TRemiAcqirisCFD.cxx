@@ -2,7 +2,7 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisCFDValue* TRemiAcqirisCFD::add(long TSLow, long TSHigh, long Delay, double Fraction, long Zero, double threshold)
+TRemiAcqirisCFDValue* TRemiAcqirisCFD::add(Long_t TSLow, Long_t TSHigh, Long_t Delay, double Fraction, Long_t Zero, double threshold)
 {
 	//--create a new cfdvalue object--//
 	TRemiAcqirisCFDValue * v = new TRemiAcqirisCFDValue();
@@ -22,7 +22,7 @@ TRemiAcqirisCFDValue* TRemiAcqirisCFD::add(long TSLow, long TSHigh, long Delay, 
 }
 
 //______________________________________________________________________________________________________________________
-bool TRemiAcqirisCFD::isInRange(long TS)
+bool TRemiAcqirisCFD::isInRange(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
@@ -35,7 +35,7 @@ bool TRemiAcqirisCFD::isInRange(long TS)
 }
 	
 //______________________________________________________________________________________________________________________
-long TRemiAcqirisCFD::getDelay(long TS)
+Long_t TRemiAcqirisCFD::getDelay(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
@@ -49,7 +49,7 @@ long TRemiAcqirisCFD::getDelay(long TS)
 }
 
 //______________________________________________________________________________________________________________________
-double TRemiAcqirisCFD::getFraction(long TS)
+double TRemiAcqirisCFD::getFraction(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
@@ -63,7 +63,7 @@ double TRemiAcqirisCFD::getFraction(long TS)
 }
 
 //______________________________________________________________________________________________________________________
-long TRemiAcqirisCFD::getZero(long TS)
+Long_t TRemiAcqirisCFD::getZero(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
@@ -77,7 +77,7 @@ long TRemiAcqirisCFD::getZero(long TS)
 }
 
 //______________________________________________________________________________________________________________________
-double TRemiAcqirisCFD::getThreshold(long TS)
+double TRemiAcqirisCFD::getThreshold(Long_t TS)
 {
 	//--go through all cfd values and check wether--//
 	//--the timestamp is between the high and low timestamp of the value--//
