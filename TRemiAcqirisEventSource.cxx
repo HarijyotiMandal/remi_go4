@@ -150,7 +150,7 @@ Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 	{
 		fAcqirisEvent.serialize(archive);	// Datei einlesen
 		fSoftTDC.search_for_Peaks(fAcqirisEvent);
-		ionDet->submit(&fAcqirisEvent);	// Signale sortieren
+		fIonDet->submit(&fAcqirisEvent);	// Signale sortieren
 		elecDet->submit(&fAcqirisEvent);
 		an->analyze_IonDetector(ionDet);	// Detektoreigenschaften analysieren
 		an->analyze_ElecDetector(elecDet);

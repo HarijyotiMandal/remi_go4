@@ -13,6 +13,7 @@
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTDC.h"
+#include "TRemiAcqirisDetector.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
@@ -67,6 +68,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		SoftTDC	fSoftTDC;	///< Software TDC to determine time of signals
+		TRemiAcqirisDetector*	fIonDet;
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);
