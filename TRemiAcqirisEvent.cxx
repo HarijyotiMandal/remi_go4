@@ -63,11 +63,11 @@ void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 {
 	ar	<< (short)nbrBits
-		<< (double)sampInter
+		<< (Double_t)sampInter
 		<< (Long_t)nbrSamples
-		<< (double)delayTime
+		<< (Double_t)delayTime
 		<< (short)TrigChan
-		<< (double)TrigLevel
+		<< (Double_t)TrigLevel
 		<< (short)TrigSlope
 		<< (Long_t)usedChans
 		<< (Long_t)ChanCombUsedChans
@@ -83,11 +83,11 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask)
 {
 	ar	<< (short)nbrBits
-		<< (double)sampInter
+		<< (Double_t)sampInter
 		<< (Long_t)nbrSamples
-		<< (double)delayTime
+		<< (Double_t)delayTime
 		<< (short)TrigChan
-		<< (double)TrigLevel
+		<< (Double_t)TrigLevel
 		<< (short)TrigSlope
 		<< (Long_t)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
 		<< (Long_t)ChanCombUsedChans
@@ -104,7 +104,7 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 {
 	ar	<< (Long_t)EventID;
 	ar.writeArray(gmd,sizeof(float)*getGMDarray_length());
-	ar	<< (double) horpos;
+	ar	<< (Double_t) horpos;
 }
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
@@ -113,7 +113,7 @@ void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 	ar >> (Long_t)   EventID;				//event time stamp
 	ar.readArray(gmd,400*sizeof(float)); // read in Ethernet GMD-signal
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
-	ar >> (double) horpos;				//horpos from acqiris
+	ar >> (Double_t) horpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;
 
 	//--if the channel was recorded serialize it

@@ -37,32 +37,32 @@ protected:
 public:
 	void clear();
 
-	void   setCoM(double in)				{com = in*sampDist_ns;}
-	double getCoM() const					{return com;}
+	void   setCoM(Double_t in)				{com = in*sampDist_ns;}
+	Double_t getCoM() const					{return com;}
 
-	void   setCFD(double in)				{cfd = in*sampDist_ns;}
-	double getCFD() const					{return cfd;}
+	void   setCFD(Double_t in)				{cfd = in*sampDist_ns;}
+	Double_t getCFD() const					{return cfd;}
 	
-	void   setWichtung(double in)			{wichtung = in;}
-	double getWichtung() const				{return wichtung;}
+	void   setWichtung(Double_t in)			{wichtung = in;}
+	Double_t getWichtung() const				{return wichtung;}
 
-	void   setIntegral(double in)			{integral = in;}
-	double getIntegral() const				{return integral;}
+	void   setIntegral(Double_t in)			{integral = in;}
+	Double_t getIntegral() const				{return integral;}
 
-	void   setHeight(double in)				{height = in;}
-	double getHeight() const				{return height;}
+	void   setHeight(Double_t in)				{height = in;}
+	Double_t getHeight() const				{return height;}
 	
-	void   setWidth(double in)				{width = in;}
-	double getWidth() const					{return width;}
+	void   setWidth(Double_t in)				{width = in;}
+	Double_t getWidth() const					{return width;}
 
-	void   setFWHM(double in)				{fwhm = in*sampDist_ns;}
-	double getFWHM() const					{return fwhm;}
+	void   setFWHM(Double_t in)				{fwhm = in*sampDist_ns;}
+	Double_t getFWHM() const					{return fwhm;}
 
-	void   setPosHalfLeft(double in)		{PosHalfLeft = in;}
-	double getPosHalfLeft() const			{return PosHalfLeft;}
+	void   setPosHalfLeft(Double_t in)		{PosHalfLeft = in;}
+	Double_t getPosHalfLeft() const			{return PosHalfLeft;}
 
-	void   setPosHalfRight(double in)		{PosHalfRight = in;}
-	double getPosHalfRight() const			{return PosHalfRight;}
+	void   setPosHalfRight(Double_t in)		{PosHalfRight = in;}
+	Double_t getPosHalfRight() const			{return PosHalfRight;}
 
 	void   setStartPos(Long_t in)				{startpos = in;}
 	Long_t   getStartPos() const				{return startpos;}
@@ -85,17 +85,17 @@ public:
 	TRemiAcqirisPuls * getParentPuls()				{return parentPuls;}
 
 private:
-	double sampDist_ns; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
+	Double_t sampDist_ns; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
 	
-	double cfd;
-	double wichtung;
-	double integral;
-	double height;
-	double com;
-	double width;
-	double fwhm;
-	double PosHalfLeft;
-	double PosHalfRight;
+	Double_t cfd;
+	Double_t wichtung;
+	Double_t integral;
+	Double_t height;
+	Double_t com;
+	Double_t width;
+	Double_t fwhm;
+	Double_t PosHalfLeft;
+	Double_t PosHalfRight;
 	Long_t startpos;
 	Long_t stoppos;
 	Long_t maxpos;

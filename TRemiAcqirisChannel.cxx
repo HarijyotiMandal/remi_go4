@@ -69,7 +69,7 @@ void TRemiAcqirisChannel::writeChannelHeader(TRemiAcquirisArchive &ar)
 {
 	ar << (short)fullscale
 		<< (short)offset
-		<< (double)gain
+		<< (Double_t)gain
 		<< (short)baseline
 		<< (short)noise
 		<< (Long_t)stsi

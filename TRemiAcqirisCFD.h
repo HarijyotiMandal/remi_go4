@@ -22,11 +22,11 @@ public:
 	void   setZero(Long_t in)			{z = in;}
 	Long_t   getZero() const			{return z;}
 
-	void   setThresh(double in)		{t = in;}
-	double getThresh() const		{return t;}
+	void   setThresh(Double_t in)		{t = in;}
+	Double_t getThresh() const		{return t;}
 
-	void   setFraction(double in)	{f = in;}
-	double getFraction() const		{return f;}
+	void   setFraction(Double_t in)	{f = in;}
+	Double_t getFraction() const		{return f;}
 
 	void   setTSLow(Long_t in)		{low = in;}
 	Long_t   getTSLow() const			{return low;}
@@ -39,8 +39,8 @@ private:
 	Long_t high;		///< the higher timestamp value
 	Long_t d;			///< the delay value of the cfd
 	Long_t z;			///< the zero value of the cfd
-	double f;		///< the fraction value of the cfd
-	double t;		///< the threshold value of the cfd in mV
+	Double_t f;		///< the fraction value of the cfd
+	Double_t t;		///< the threshold value of the cfd in mV
 };
 
 
@@ -55,13 +55,13 @@ protected:
 	TRemiAcqirisCFD(const TRemiAcqirisCFD& in)				{}
 
 public:
-	double getFraction(Long_t TS);
+	Double_t getFraction(Long_t TS);
 	Long_t   getDelay(Long_t TS);
 	Long_t   getZero(Long_t TS);
-	double getThreshold(Long_t TS);
+	Double_t getThreshold(Long_t TS);
 	bool   isInRange(Long_t TS);
 
-	TRemiAcqirisCFDValue * add(Long_t TSLow, Long_t TSHigh, Long_t Delay, double Fraction, Long_t Zero, double Threshold);
+	TRemiAcqirisCFDValue * add(Long_t TSLow, Long_t TSHigh, Long_t Delay, Double_t Fraction, Long_t Zero, Double_t Threshold);
 
 private:
 	std::vector<TRemiAcqirisCFDValue*> cfdsets;	//vector of Pointers to the cfd values
