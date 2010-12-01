@@ -19,7 +19,7 @@ TRemiAcqirisChannel::~TRemiAcqirisChannel()
 }
 
 //______________________________________________________________________________________________________________________
-MyPuls* TRemiAcqirisChannel::addPuls()
+TRemiAcquirisPuls* TRemiAcqirisChannel::addPuls()
 {
 	//--if we have the same number of pulses than the vector contains we need to increase the vector
 	if ( nbrPulses >= pulses.size() )
@@ -28,7 +28,7 @@ MyPuls* TRemiAcqirisChannel::addPuls()
 		pulses.resize( pulses.size() + 10 );
 		//allocate the pointers in the vector 
 		for (int i=nbrPulses;i<pulses.size();++i)
-			pulses[i] = new MyPuls(this);
+			pulses[i] = new TRemiAcquirisPuls(this);
 	}
 
 	//increase number of pulses by one
@@ -114,7 +114,7 @@ void TRemiAcqirisChannel::serialize(MyArchive &ar)
 		pulses.resize( tmpNbrPulses + 15 );
 		//allocate the pointers in the vector 
 		for (int i=remsize;i<pulses.size();++i)
-			pulses[i] = new MyPuls(this);
+			pulses[i] = new TRemiAcquirisPuls(this);
 	}
 
 	for (int i=0; i<tmpNbrPulses; ++i)	
