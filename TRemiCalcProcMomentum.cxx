@@ -330,8 +330,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
 		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
-		// insertion Alex 02.12.2010  fThetaSinEne
-		hname = "ThetaSinEne_" + mShortName + (i+1);
+		// insertion Alex 02.12.2010
+		hname = "ThetaEne_" + mShortName + (i+1);
 		htitle = "Energy vs. Theta " + mLongName + " " + (i+1);
 		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
 		// end of insertion

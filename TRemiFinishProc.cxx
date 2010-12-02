@@ -474,11 +474,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 		}
 
-		// insertion Alex 02.12.2010  fThetaSinEne
+		// insertion Alex 02.12.2010
 	fThetaEne = std::vector<TH2D*> (mNumElec);
 		for (i=0; i<mNumElec; i++)
 		{
-		hname = "ThetaSinEne_" + electron_short + (i+1) + basename;
+		hname = "ThetaEne_" + electron_short + (i+1) + basename;
 		htitle = "Energy vs. Theta " + electron_long + " " + (i+1);
 		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
 		}
