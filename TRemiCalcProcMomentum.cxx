@@ -81,6 +81,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_alpha_bins";
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 
+	// insertion by Alex 02.12.2010
+	fieldname = basename + "hist_energy_min";
+	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_energy_max";
+	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
+	fieldname = basename + "hist_energy_bins";
+	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+	// end of insertion 02.12.2010
 
 	//-----------------//
 	// Make Parameters //
@@ -142,6 +150,11 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fThetaSinOdial = std::vector<TH1D*> (mNumHits);
 
 	// end of insertion
+
+	// inserted by Alex 02.12.2010
+	fThetaEne = std::vector<TH2D*> (mNumHits);
+	// end of insertion Alex
+
 
 	fNewtonI = std::vector <TH1I*> (mNumHits);
 	fRad_alpha = std::vector <TH2I*> (mNumHits);
@@ -317,6 +330,11 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
 		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
+		// insertion Alex 02.12.2010  fThetaSinEne
+		hname = "ThetaSinEne_" + mShortName + (i+1);
+		htitle = "Energy vs. Theta " + mLongName + " " + (i+1);
+		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
+		// end of insertion
 
 		// end of insertion
 
@@ -329,7 +347,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		hname = "NewtonI_" + mShortName + (i+1);
 		htitle = "Newton iterations to get " + mLongName + " " + (i+1) + " longitudinal momentum";
 		fNewtonI[i] = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins, folder);
-
 
 	}
 
@@ -503,11 +520,16 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 			fThetaSin[i]->Fill(mMomentum[i].Theta(), (1/(sin((mMomentum[i].Theta())*3.141592654/180))));
 			fThetaSinOdial[i]->Fill(mMomentum[i].Theta());
 
+			// insertion by Alex 02.12.2010  
+			fThetaEne[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Energy());
+			// end of insertion 02.12.2010
+
 			// end of insertion
 
 			fPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 			fZoomPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 			fPlong[i]->Fill(mMomentum[i].Z());
+
 		}
 		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
 	}
