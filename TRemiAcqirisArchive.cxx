@@ -2,14 +2,20 @@
 
 #include "TRemiAcqirisEvent.h"
 
+/** \brief Default constructor. Not to be used */
+TRemiAcqirisArchive::TRemiAcqirisArchive()
+{
+}
+
+
 /** \brief Constructor for writing */
-TRemiAcqirisArchive::TRemiAcqirisArchive(Bool_t w):
+TRemiAcqirisArchive::TRemiAcqirisArchive(EWriting w):
 mIsWriting(w),
 mFileSize(0)
 {}
 
 /** \brief Constructor for reading */
-TRemiAcqirisArchive::TRemiAcqirisArchive(TString FileName, Bool_t w):
+TRemiAcqirisArchive::TRemiAcqirisArchive(TString FileName, EWriting w):
 mIsWriting(w)	
 {
 	newFile(FileName);

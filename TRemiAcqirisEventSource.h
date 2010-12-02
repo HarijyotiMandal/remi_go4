@@ -13,13 +13,13 @@
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTDC.h"
-#include "TRemiAcqirisDetector.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
 
 #include "TClass.h"
 #include "Riostream.h"
+#include "Rtypes.h"
 
 class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 {
@@ -48,13 +48,15 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 
 		
 	private:
-		/** Open the file or connection. */
-		virtual Int_t Open();
+		void Init();
+		Int_t OpenListFile();
+		Int_t CloseListFile();
+		Bool_t ProcessListFile();
 
-		/** Close the file or connection. */
-		virtual Int_t Close();
-
-		Bool_t 	AnalyzeFile (TString FileName);
+		Bool_t 	OpenLMAFile (TString FileName);
+		Bool_t	ProcessLMAFile ();
+		
+		Bool_t ExtractEvent();
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		
@@ -62,13 +64,21 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t 	mNumTdcChan;	///< number of TDC channels
 		Int_t 	mNumTdcHits;	///< number of TDC hits per channel
 		
-		TString 	mFileName;	///< name of text file containing list of data files
-		Bool_t 	mFileIsOpen;	///< Flag whether text file is open
-		std::ifstream* 	fFile;	///< file that contains the list of data files in ascii format.
+		std::ifstream* 	fListFile;	///< file that contains the list of data files in ascii format.
+		TString 	mListFileName;	///< name of text file containing list of data files
+		Bool_t 	mListFileIsOpen;	///< Flag whether text file is open
+		
+		TRemiAcqirisArchive	fLMAfile;	///< Archive object that handles the communication with the LMA data file
+		Long_t mLMAheaderSize;	///< Size of the file header
+		Short_t mLMAnumChan;	///< Number of channels on the instrument
+		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
+		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
+		
 		SoftTDC	fSoftTDC;	///< Software TDC to determine time of signals
-		TRemiAcqirisDetector*	fIonDet;
+		
+		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

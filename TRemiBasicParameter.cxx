@@ -1,7 +1,11 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This describes a generic one-value parameter object
+//----------------------------------------------------------------
 
 #include "TRemiBasicParameter.h"
-
-#include "Riostream.h"
 
 
 /**

@@ -7,9 +7,13 @@
 
 class TRemiAcqirisArchive
 {
+
 	public:
-		TRemiAcqirisArchive(Bool_t w);
-		TRemiAcqirisArchive(TString FileName, Bool_t w);
+		enum EWriting {ArReading=false,ArWriting=true};
+		
+		TRemiAcqirisArchive();
+		TRemiAcqirisArchive(EWriting w);
+		TRemiAcqirisArchive(TString FileName, EWriting w);
 		~TRemiAcqirisArchive()	{if (fFile.is_open()) fFile.close();}
 
 		Long_t getFileSize()	{return mIsWriting ? static_cast<Long_t>(fFile.tellg()):mFileSize;}
@@ -33,7 +37,6 @@ class TRemiAcqirisArchive
 		TRemiAcqirisArchive & operator>>(Double_t &d)	{ fFile.read((char*)&d,sizeof(Double_t)); return *this;}
 		void readArray(void * data, Long_t sizeOfData)	{ fFile.read((char*)data,sizeOfData);}
 
-		enum EWriting {ArReading=false,ArWriting=true};
 
 	private:
 		std::fstream fFile;	///< the stream to the file

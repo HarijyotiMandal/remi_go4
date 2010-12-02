@@ -1,13 +1,12 @@
-#include <math.h>
-#include <iostream>
-
 #include "TRemiAcqirisSoftTDC.h"
-#include "TRemiAcqirisCFD.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisChannel.h"
 
+#include "TMath.h"
+
+#include <iostream>
 
 //______________________________fwhm________________________________________________________________________________________
 template <typename T>
@@ -15,7 +14,7 @@ void fwhm(TRemiAcqirisPeak * p)
 {
 	double baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher long
 	double threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher long
-	long timestamp = p->getParentPuls()->getTimestamp();
+// 	long timestamp = p->getParentPuls()->getTimestamp();
 	threshold = p->getParentPuls()->getParentChannel()->getNoise();
 		//threshold = p->getParentPuls()->getParentChannel()->getCFDSettings()->getThreshold(timestamp);	//this is in mV			// habe die folgenden 3 Zeilen auskommentiert zum einen weils den CFD nicht mehr gibt und zum anderen weil horpos nirgendwo verwendet wird -- Moritz 9.1.09 --
 		//threshold /= p->getParentPuls()->getParentChannel()->getVertGain();								//now it is in ADC Bytes
@@ -30,7 +29,7 @@ void fwhm(TRemiAcqirisPeak * p)
 	//--go from right towards extrapoint until 0.5*height--//
 	for (int i = p->getStartPos(); i <= p->getMaxPos();++i)
 	{
-		if (abs(Data[i]-baseline) > (HalfMax))
+		if (TMath::Abs(Data[i]-baseline) > (HalfMax))
 		{
 			fwhm_l = i;
 			break;
@@ -41,7 +40,7 @@ void fwhm(TRemiAcqirisPeak * p)
 	//--go from right towards extrpoint until 0.5*height--//
 	for (int i = p->getStopPos(); i >= p->getMaxPos();--i)
 	{
-		if (abs(Data[i]-baseline) > (HalfMax))
+		if (TMath::Abs(Data[i]-baseline) > (HalfMax))
 		{
 			fwhm_r = i;
 			break;
@@ -63,12 +62,12 @@ void fwhm(TRemiAcqirisPeak * p)
 	
 
 	double lx1=fwhm_l-1;
-	double ly1=abs(Data[fwhm_l-1]-baseline);
-	double ly2=abs(Data[fwhm_l]-baseline);
+	double ly1=TMath::Abs(Data[fwhm_l-1]-baseline);
+	double ly2=TMath::Abs(Data[fwhm_l]-baseline);
 
 	double rx1=fwhm_r;
-	double ry1=abs(Data[fwhm_r]-baseline);
-	double ry2=abs(Data[fwhm_r+1]-baseline);
+	double ry1=TMath::Abs(Data[fwhm_r]-baseline);
+	double ry2=TMath::Abs(Data[fwhm_r+1]-baseline);
 
 	double fwhm_L = (HalfMax-ly1)/(ly2-ly1) + lx1;
 	double fwhm_R = (HalfMax-ry1)/(ry2-ry1) + rx1;
@@ -80,17 +79,17 @@ void fwhm(TRemiAcqirisPeak * p)
 	//------------------------ ganzen Teil auskommentiert und wieder auf die ursprüngliche Variante zurückgegangen, die nur anhand von zwei Punkten (statt 4) auf jeder Flanke die FWHM extrapoliert -- Moritz 9.1.09 --
 	//double lx[4];
 	//double ly[4];
-	//lx[0] = fwhm_l-2;	ly[0] = abs(Data[fwhm_l-2]-baseline);
-	//lx[1] = fwhm_l-1;	ly[1] = abs(Data[fwhm_l-1]-baseline);
-	//lx[2] = fwhm_l-0;	ly[2] = abs(Data[fwhm_l-0]-baseline);
-	//lx[3] = fwhm_l+1;	ly[3] = abs(Data[fwhm_l+1]-baseline);
+	//lx[0] = fwhm_l-2;	ly[0] = TMath::Abs(Data[fwhm_l-2]-baseline);
+	//lx[1] = fwhm_l-1;	ly[1] = TMath::Abs(Data[fwhm_l-1]-baseline);
+	//lx[2] = fwhm_l-0;	ly[2] = TMath::Abs(Data[fwhm_l-0]-baseline);
+	//lx[3] = fwhm_l+1;	ly[3] = TMath::Abs(Data[fwhm_l+1]-baseline);
 
 	//double rx[4];
 	//double ry[4];
-	//rx[0] = fwhm_r-1;	ry[0] = abs(Data[fwhm_r-1]-baseline);
-	//rx[1] = fwhm_r-0;	ry[1] = abs(Data[fwhm_r-0]-baseline);
-	//rx[2] = fwhm_r+1;	ry[2] = abs(Data[fwhm_r+1]-baseline);
-	//rx[3] = fwhm_r+2;	ry[3] = abs(Data[fwhm_r+2]-baseline);
+	//rx[0] = fwhm_r-1;	ry[0] = TMath::Abs(Data[fwhm_r-1]-baseline);
+	//rx[1] = fwhm_r-0;	ry[1] = TMath::Abs(Data[fwhm_r-0]-baseline);
+	//rx[2] = fwhm_r+1;	ry[2] = TMath::Abs(Data[fwhm_r+1]-baseline);
+	//rx[3] = fwhm_r+2;	ry[3] = TMath::Abs(Data[fwhm_r+2]-baseline);
 
 	//double mLeft,cLeft,mRight,cRight;
 	//linearRegression(4,lx,ly,mLeft,cLeft);
@@ -127,8 +126,8 @@ void com(TRemiAcqirisPeak * p)
 	
 	for (int i = start; i<=stop;++i)
 	{
-		integral +=  (abs( (double)(Data[i]-baseline) )-threshold);			//calc integral
-		wichtung += ((abs( (double)(Data[i]-baseline) )-threshold)*i);		//calc weight
+		integral +=  (TMath::Abs( (double)(Data[i]-baseline) )-threshold);			//calc integral
+		wichtung += ((TMath::Abs( (double)(Data[i]-baseline) )-threshold)*i);		//calc weight
 	}
 	p->setIntegral(integral);
 	p->setWichtung(wichtung);
@@ -157,14 +156,14 @@ void startstop(TRemiAcqirisPeak * p)
 	//or we go from the previous one (i+1) to the actual one (i) through the baseline
 	int i;
 	for (i = center; i>=0; --i)				
-		if ((abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i+1]-baseline)) < 0) )
+		if ((TMath::Abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i+1]-baseline)) < 0) )
 			break;
 	int start = i;
 
 	//go right form center until either i < pulslength, or the datapoint is inside the noise
 	//or we go from the previous one (i-1) to the actual one (i) through the baseline
 	for (i = center; i< pulslength; ++i)				
-		if ((abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i-1]-baseline)) < 0) )
+		if ((TMath::Abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i-1]-baseline)) < 0) )
 			break;
 	int stop = i;
 
@@ -190,9 +189,9 @@ void maximum(TRemiAcqirisPeak * p)
 
 	for (int i = start; i<=stop;++i)
 	{
-		if (abs(Data[i]-baseline) > maximum)
+		if (TMath::Abs(Data[i]-baseline) > maximum)
 		{
-			maximum = abs(Data[i]-baseline);
+			maximum = TMath::Abs(Data[i]-baseline);
 			maxpos = i;
 		}
 	}
@@ -270,12 +269,12 @@ template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &ev)
 			for (int puls=0; puls < ev.getChannel(chan)->getNbrPulses();puls++)
 			{
 				T * Data = (T*) ev.getChannel(chan)->getPuls(puls)->getData();
-				long timestamp = ev.getChannel(chan)->getPuls(puls)->getTimestamp();
+// 				long timestamp = ev.getChannel(chan)->getPuls(puls)->getTimestamp();
 				risingEdge=false;
 				
 				//--go through the puls--//
 				for (int i=3; i<ev.getChannel(chan)->getPuls(puls)->getLength();i++)
-					if (   (abs(Data[i] - baseli) <= threshold)							//checking for inside noise
+					if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
 					|| ( i == ev.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
 					|| ( ( (double)(Data[i]-baseli)*(double)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
 					{
@@ -311,9 +310,9 @@ template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &ev)
 						}
 						//--if we haven't found a risingEdge before check if we have--//
 						if (!risingEdge)
-							if ((abs(Data[i-3]-baseli) < abs(Data[i-2]-baseli) ) && 
-								(abs(Data[i-2]-baseli) < abs(Data[i-1]-baseli) ) && 
-								(abs(Data[i-1]-baseli) < abs(Data[i  ]-baseli) )  )
+							if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) ) && 
+								(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) ) && 
+								(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) )  )
 							
 									risingEdge=true;
 					}

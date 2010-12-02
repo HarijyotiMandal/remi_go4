@@ -13,7 +13,7 @@
 #pragma link C++ nestedclasses;
 
 #pragma link C++ class TRemiAnalysis+;
-#pragma link C++ class TRemiEventElement;
+#pragma link C++ class TRemiEventElement+;
 #pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiHistExport+;
 #pragma link C++ class TRemiAcqirisEventSource+;

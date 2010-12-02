@@ -12,9 +12,7 @@
 * \brief Default constructor. Not to be used
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource() :
-TGo4EventSource("no event source"),
-mFileIsOpen(kFALSE),
-        fFile(0)
+TGo4EventSource("no event source")
 {
 }
 
@@ -24,10 +22,10 @@ mFileIsOpen(kFALSE),
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
 TGo4EventSource(name),
 TRemiIncludeFunctions("Acqiris.conf"),
-mFileIsOpen(kFALSE),
-        fFile(0)
+fLMAfile (TRemiAcqirisArchive::ArReading)
 {
-	Open();
+	
+	Init();
 }
 
 /**
@@ -38,16 +36,37 @@ mFileIsOpen(kFALSE),
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* parchive) :
 TGo4EventSource(parchive->GetName()),
 TRemiIncludeFunctions("Acqiris.conf"),
-mFileIsOpen(kFALSE),
-        fFile(0)
+fLMAfile (TRemiAcqirisArchive::ArReading)
 {
-	mFileName=parchive->GetName();
-	Open();
+	mListFileName=parchive->GetName();
+	Init();
 }
 
+/** \brief Initialise Acqiris Event Source */
+void TRemiAcqirisEventSource::Init()
+{
+	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
+	
+	// First of all load configuration
+	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
+	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
+	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
+	
+	// Intialise other variables
+	mListFileIsOpen = kFALSE;
+	
+	mLMAheaderSize = 0;
+	mLMAnumChan = 0;
+	mLMAfileActive = kFALSE;
+	
+	// Open List file
+	OpenListFile();
+}
+
+/** \brief Destructor */
 TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
 {
-	Close();
+	CloseListFile();
 }
 
 Bool_t TRemiAcqirisEventSource::CheckEventClass(TClass* cl)
@@ -60,66 +79,84 @@ Bool_t TRemiAcqirisEventSource::BuildEvent(TGo4EventElement* dest)
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) return kFALSE;
 	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	
+	mValidOutputEvent = kFALSE;
 
-	TString buffer;
+	// process next line from list file if no active LMA file
+	if (!mLMAfileActive)
+		ProcessListFile();
+	
+	// process Acqiris event from LMA file if no data is left to be used from current
+	if (mLMAfileActive && !mEventHasData)
+		ProcessLMAFile();
+	
+	// Extract data of one minibunch and copy it into the output event
+	if (mLMAfileActive && mEventHasData)
+		ExtractEvent();
 
-	// Go through input file and look for a .lma file in each line
-	do 
-	{
-		buffer.ReadLine(*fFile); // read whole line into buffer
-		if( fFile->eof() || !fFile->good()) 
-		{
-			// reached last line or read error?
-			cout << "**** TRemiAcqirisEventSource: End of input file " << mFileName << endl;
-			ThrowEOF( 1, 1, Form("**** TRemiAcqirisEventSource: End of input file %s", mFileName.Data()) );
-		}
-		if (buffer.Contains(".lma"))
-			AnalyzeFile(buffer);
-	} 
-	while ( buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
-
-
-	return kTRUE;
+	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in ExtractEvent()
 }
 
-Int_t TRemiAcqirisEventSource::Open()
+/** \brief Open the list file */
+Int_t TRemiAcqirisEventSource::OpenListFile()
 {
-	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
-	// First of all load configuration
-	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
-	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
-	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
-	
-	if(mFileIsOpen) return -1;
-	cout << "**** TRemiAcqirisEventSource: Open file "<< mFileName << endl;
+	if(mListFileIsOpen) return -1;
+	cout << "**** TRemiAcqirisEventSource: Open file "<< mListFileName << endl;
 	// open connection/file
-	fFile = new std::ifstream(mFileName);
-	if(( fFile==0) || !fFile->good()) {
-		delete fFile; fFile = 0;
+	fListFile = new std::ifstream(mListFileName);
+	if(( fListFile==0) || !fListFile->good()) {
+		delete fListFile; fListFile = 0;
 		SetCreateStatus(1);
-		SetErrMess(Form("Eror opening user file: %s", mFileName.Data()));
+		SetErrMess(Form("Eror opening user file: %s", mListFileName.Data()));
 	}
-	mFileIsOpen=kTRUE;
+	mListFileIsOpen=kTRUE;
 	return 0;
 }
 
-Int_t TRemiAcqirisEventSource::Close()
+/** \brief Close the list file */
+Int_t TRemiAcqirisEventSource::CloseListFile()
 {
-	if(!mFileIsOpen) return -1;
+	if(!mListFileIsOpen) return -1;
 	cout << "**** TRemiAcqirisEventSource: Close file"<< endl;
 	Int_t status=0; // closestatus of source
-	delete fFile;
-	mFileIsOpen=kFALSE;
+	delete fListFile;
+	mListFileIsOpen=kFALSE;
 	return status;
 }
 
-Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
+/** \brief Read next line from List file */
+Bool_t TRemiAcqirisEventSource::ProcessListFile()
+{
+
+	TString buffer;
+	
+	// Go through input file and look for a .lma file in each line
+	do 
+	{
+		buffer.ReadLine(*fListFile); // read whole line into buffer
+		if( fListFile->eof() || !fListFile->good()) 
+		{
+			// reached last line or read error?
+			cout << "**** TRemiAcqirisEventSource: End of input file " << mListFileName << endl;
+			ThrowEOF( 1, 1, Form("**** TRemiAcqirisEventSource: End of input file %s", mListFileName.Data()) );
+			return 0;
+		}
+		if (buffer.Contains(".lma"))
+			OpenLMAFile(buffer);
+	} 
+	while ( buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+	
+	return 1;
+}
+
+
+Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 {
 	cout << "**** TRemiAcqirisEventSource: Analysing data file " << FileName << endl;
 	
 	//--open an Archive with filename and check wether the file was opened correctly--//
-	TRemiAcqirisArchive archive(FileName, TRemiAcqirisArchive::ArReading);
-	if(!archive.fileIsOpen())
+	fLMAfile.newFile(FileName);
+	if(!fLMAfile.fileIsOpen())
 	{
 		std::cout << "**** TRemiAcqirisEventSource: Error opening file " << FileName << std::endl;
 		return kFALSE;
@@ -128,42 +165,37 @@ Bool_t TRemiAcqirisEventSource::AnalyzeFile ( TString FileName )
 	//--reset the event counter--//
 // 	EventCounter=0;
 	
-	//--do some output--//
-	std::cout <<"working on File: "<<FileName<<std::endl;
 	
 	//--read file Header--//
-	Long_t headersize=0;
-	archive >> headersize;	//size of header
-	Short_t nbrChans=0;
-	archive >> nbrChans;		//nbr of Channels in Instrument
+	fLMAfile >> mLMAheaderSize;	//size of header
+	fLMAfile >> mLMAnumChan;		//nbr of Channels in Instrument
 	
 	//--create an Event with the right amount of Channels--//
-	fAcqirisEvent.init(nbrChans);
-	fAcqirisEvent.readFileHeader(archive);	//let the event read the rest of the header
+	fAcqirisEvent.init(mLMAnumChan);
+	fAcqirisEvent.readFileHeader(fLMAfile);	//let the event read the rest of the header
 	
-	
-	//###############################  main file processing loop  #############################################		
-	
-	//--go through file an analyze the data--//
-	
-	while (!archive.EndOfFile())
-	{
-		fAcqirisEvent.serialize(archive);	// Datei einlesen
-		fSoftTDC.search_for_Peaks(fAcqirisEvent);
-		fIonDet->submit(&fAcqirisEvent);	// Signale sortieren
-		elecDet->submit(&fAcqirisEvent);
-		an->analyze_IonDetector(ionDet);	// Detektoreigenschaften analysieren
-		an->analyze_ElecDetector(elecDet);
-		se.set_DetHits(ionDet);
-		se.set_DetHits(elecDet);
-		an->analyze_Physics(se); // Physik analysieren
-		++EventCounter;
-		fAcqirisEvent.clearchive();
-		se.clearchive();
-	}
-	
-	//###########################################################################################################
-	
+	mLMAfileActive = kTRUE;
 	return kTRUE;
 }
+
+/**
+ * \brief Main file processing step
+ * Reads data from the current LMA file into fAcqirisEvent and runs the Software TDC
+ */
+Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
+{
+	if (fLMAfile.EndOfFile())
+	{
+		mLMAfileActive = kFALSE;
+		return kFALSE;
+	}
+	else
+	{
+		fAcqirisEvent.clear();
+		fAcqirisEvent.serialize(fLMAfile);	// Datei einlesen
+		fSoftTDC.search_for_Peaks(fAcqirisEvent);
+	}
+	return kTRUE;
+}
+
 

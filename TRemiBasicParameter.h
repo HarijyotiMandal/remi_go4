@@ -1,4 +1,9 @@
-
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This describes a generic one-value parameter object
+//----------------------------------------------------------------
 #ifndef SPARBASIC_H
 #define SPARBASIC_H
 
