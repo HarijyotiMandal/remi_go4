@@ -560,8 +560,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
-		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
-		fXYe_scaled->Fill( mPosElec[0].X() - fParaMomElec->shiftX, mPosElec[0].Y() - fParaMomElec->shiftY );
+		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
+		fXYe_scaled->Fill( (mPosElec[0].X() - fParaMomElec->shiftX) * fParaMomElec->scaleX, (mPosElec[0].Y() - fParaMomElec->shiftY) * fParaMomElec->scaleY );
 
 		//******** Following seczion became obsolet through lines and circles in Picture environment
 		//		Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2;

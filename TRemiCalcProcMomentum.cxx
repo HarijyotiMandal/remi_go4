@@ -436,7 +436,7 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 		// Transverse momentum in au
 
-			mPos[i].SetXY (mPos[i].X() - fParaMom->shiftX, mPos[i].Y() - fParaMom->shiftY);
+			mPos[i].SetXY ( (mPos[i].X() - fParaMom->shiftX) * fParaMom->scaleX, (mPos[i].Y() - fParaMom->shiftY) * fParaMom->scaleY ); // First shift, than scale position according to parameters
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
 				pr = mPos[i].R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
