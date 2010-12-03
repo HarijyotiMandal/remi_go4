@@ -10,14 +10,14 @@
 #include "Riostream.h"
 
 /** \brief Default constructor. Not to be used */
-SoftTDC::SoftTDC()
+TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc()
 {
 
 }
 
 
 /** \brief Principal constructor */
-SoftTDC::SoftTDC(ConfigFile *AcqConf)
+TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 {
 	if (!AcqConf)
 	{
@@ -256,29 +256,29 @@ void linearRegression(Int_t nbrPoints, Double_t x[], Double_t y[], Double_t &m, 
 }
 
 //______________________________________________________________________________________________________________________
-void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &Event)
+void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
 	Short_t nbrOfBits = Event.getNbrBits();
 	
 	switch(mMethod)
 	{
-	case SoftTDC::kCoM : 
-		if(nbrOfBits==SoftTDC::k8Bit)
+	case TRemiAcqirisSoftTdc::kCoM : 
+		if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
 			findPeaks_CoM<char>(Event);
-		else if(nbrOfBits==SoftTDC::k16Bit)
+		else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
 			findPeaks_CoM<Short_t>(Event);
 		break;
 
-	case SoftTDC::kCFD : 
-		if(nbrOfBits==SoftTDC::k8Bit)
+	case TRemiAcqirisSoftTdc::kCFD : 
+		if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
 			findPeaks_CFD<char>(Event);
-		else if(nbrOfBits==SoftTDC::k16Bit)
+		else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
 			findPeaks_CFD<Short_t>(Event);
 		break;	
 	}
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Event)
 {
 	Bool_t risingEdge=false;
 	Bool_t firsttime=true;
@@ -347,7 +347,7 @@ template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &Event)
 
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Event)
 {
 	for (Int_t chan=0; chan < Event.getNbrOfChannels();chan++)
 		if(Event.getUsedChannels() & (0x1<<chan))
@@ -390,12 +390,12 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 						if (fsx > fsx_1) {		//neg polarity
 							if (data[i] > baseline)	//but pos Puls .. skip
 								continue;
-							polarity=SoftTDC::kNeg;
+							polarity=TRemiAcqirisSoftTdc::kNeg;
 						}
 						if (fsx < fsx_1) {		//pos polarity
 							if (data[i] < baseline)	//but neg Puls .. skip
 								continue;
-							polarity=SoftTDC::kPos;			
+							polarity=TRemiAcqirisSoftTdc::kPos;			
 						}
 
 						//--later we need two more points, create them here--//
@@ -443,7 +443,7 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 		}
 }
 //_______________________________________________________________________________________________________________________
-void SoftTDC::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff)
+void TRemiAcqirisSoftTdc::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff)
 {
 	//**this function creates the coefficients for Newton interpolating Polynomials	**//
 	//**Newton Polynomial are Created from n Points and have the form				**//
@@ -465,7 +465,7 @@ void SoftTDC::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coef
 	coeff[3] = f_x0_x1_x2_x3;
 }
 //_________________________________evaluate Newton Polynomial____________________________
-Double_t SoftTDC::evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X)
+Double_t TRemiAcqirisSoftTdc::evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X)
 {
 	//**this function evaluates the Newton Polynomial that was created from n Points**//
 	//** (x0,y0),..., (x(n-1),y(n-1)) with coefficients (c0,...,c(n-1))				**//
@@ -479,7 +479,7 @@ Double_t SoftTDC::evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X
 	return returnValue;
 }
 //_________________________________Achims Numerical Approximation______________________
-Double_t SoftTDC::findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start)
+Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start)
 {
 	//initialisiere die Grenzen//
 	TRemiAcqirisPunkt Low(x[1], evalNewtonPolynomial(x,coeff,x[1]));

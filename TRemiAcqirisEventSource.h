@@ -76,7 +76,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
 		
-		SoftTDC	fSoftTDC;	///< Software TDC to determine time of signals
+		TRemiAcqirisSoftTdc	fSoftTDC;	///< Software TDC to determine time of signals
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		

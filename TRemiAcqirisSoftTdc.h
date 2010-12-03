@@ -43,12 +43,12 @@ private:
 	std::map<Int_t,Double_t> set;
 };
 
-class SoftTDC : public TRemiIncludeFunctions
+class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 {
 public:
-	SoftTDC();
-	SoftTDC(ConfigFile *AcqConf);
-	~SoftTDC()		{}
+	TRemiAcqirisSoftTdc();
+	TRemiAcqirisSoftTdc(ConfigFile *AcqConf);
+	~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
