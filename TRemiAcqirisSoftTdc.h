@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisSoftTDC_H__
-#define __TRemiAcqirisSoftTDC_H__
+#ifndef __TRemiAcqirisSoftTdc_H__
+#define __TRemiAcqirisSoftTdc_H__
 
 #include "TRemiAcqirisCfdParameter.h"
 #include "TRemiIncludeFunctions.h"

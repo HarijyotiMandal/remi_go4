@@ -16,7 +16,7 @@ enum EPolarity
 };
 
 
-// 23.01.2008 Version dahingehend ge�ndert, dass TRemiAcqirisSoftTDC Zeitwerte zwar in samples liefert, die get-Funktionen aber Zeitwerte ausschlieslich in ns zur�ckgeben!!!
+// 23.01.2008 Version dahingehend ge�ndert, dass TRemiAcqirisSoftTdc Zeitwerte zwar in samples liefert, die get-Funktionen aber Zeitwerte ausschlieslich in ns zur�ckgeben!!!
 //	Dadurch sollte es m�glich sein Parameter, wie etwa Zeitsummen oder Umskalierungsfaktoren f�r die Detektoren unabh�ngig von der Samplingrate ein einziges Mal festzulegen.
 
 

@@ -12,7 +12,7 @@
 #include "TRemiExtractEvent.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
-#include "TRemiAcqirisSoftTDC.h"
+#include "TRemiAcqirisSoftTdc.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"

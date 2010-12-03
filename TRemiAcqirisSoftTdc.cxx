@@ -1,4 +1,4 @@
-#include "TRemiAcqirisSoftTDC.h"
+#include "TRemiAcqirisSoftTdc.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
@@ -21,7 +21,7 @@ SoftTDC::SoftTDC(ConfigFile *AcqConf)
 {
 	if (!AcqConf)
 	{
-		cout << "**** TRemiAcqirisSoftTDC: No pointer to Config File";
+		cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
 		return;
 	}
 		
