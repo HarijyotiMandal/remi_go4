@@ -53,7 +53,7 @@ public:
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
 
-	void set_Method(Long_t in)													{method=in;}
+	void set_Method(Long_t in)													{mMethod=in;}
 	void set_CFD_Delay(Long_t chan,Double_t value)									{delays.setValue(chan,value);}
 	void set_CFD_Walk(Long_t chan,Double_t value)									{walks.setValue(chan,value);}
 	void set_CFD_Threshold(Long_t chan,Double_t value)								{thresholds.setValue(chan,value);}
@@ -67,11 +67,13 @@ private:
 	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
 	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
 	
-	Long_t method;
+	Int_t mMethod;
 	TDCSetting delays;
 	TDCSetting walks;
 	TDCSetting thresholds;
 	TDCSetting fractions;
+	Int_t mNumAcqChan;
+	
 	
 	std::vector< TRemiAcqirisCfdParameter* >	fParaCfd;
 };

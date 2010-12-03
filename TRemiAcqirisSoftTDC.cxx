@@ -5,8 +5,9 @@
 #include "TRemiAcqirisChannel.h"
 
 #include "TMath.h"
+#include "TString.h"
 
-#include <iostream>
+#include "Riostream.h"
 
 /** \brief Default constructor. Not to be used */
 SoftTDC::SoftTDC()
@@ -16,16 +17,26 @@ SoftTDC::SoftTDC()
 
 
 /** \brief Principal constructor */
-SoftTDC::SoftTDC(TRemiAcqirisEvent &Event)
+SoftTDC::SoftTDC(ConfigFile *AcqConf)
 {
-	// set default settings
-	method = kCoM;
-	
+	if (!AcqConf)
+	{
+		cout << "**** TRemiAcqirisSoftTDC: No pointer to Config File";
+		return;
+	}
+		
 	// Read Information from Config File
+	mNumAcqChan = AcqConf->read("num_acqiris_chan", 10);
+	mMethod = AcqConf->read<Int_t> ("acq_tdc_method", kCoM);
 	
-	
+	TString paraname, folder="Acq/CFD";
 	// create vector of parameters
-	fParaCfd = std::vector<>
+	fParaCfd = std::vector<TRemiAcqirisCfdParameter*> (mNumAcqChan);
+	for (Long_t i=0; i<mNumAcqChan; i++)
+	{
+		paraname = "Par CFD Acq Chan "; paraname += (i+1);
+		fParaCfd[i] = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
+	}
 }
 
 
@@ -249,7 +260,7 @@ void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
 	Short_t nbrOfBits = Event.getNbrBits();
 	
-	switch(method)
+	switch(mMethod)
 	{
 	case SoftTDC::kCoM : 
 		if(nbrOfBits==SoftTDC::k8Bit)

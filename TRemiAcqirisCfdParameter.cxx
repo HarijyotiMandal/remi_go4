@@ -20,8 +20,8 @@ TRemiAcqirisCfdParameter::TRemiAcqirisCfdParameter()
 /**
  * \brief Principal constructor creating parameter object with name and title
  */
-TRemiAcqirisCfdParameter::TRemiAcqirisCfdParameter(const char* name, const char* title) 
-: TGo4Parameter(name, title)
+TRemiAcqirisCfdParameter::TRemiAcqirisCfdParameter(const char* name) 
+: TGo4Parameter(name)
 { 
 	Init();
 }

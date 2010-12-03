@@ -19,7 +19,7 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 	
 	public:
 		TRemiAcqirisCfdParameter();  
-		TRemiAcqirisCfdParameter(const char* name, const char* title); 
+		TRemiAcqirisCfdParameter(const char* name); 
 		virtual ~TRemiAcqirisCfdParameter();
 		
 		Float_t	Threshold;	///< CFD threshold
