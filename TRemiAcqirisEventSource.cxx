@@ -21,8 +21,7 @@ TGo4EventSource("no event source")
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
 TGo4EventSource(name),
-TRemiIncludeFunctions("Acqiris.conf"),
-fLMAfile (TRemiAcqirisArchive::ArReading)
+TRemiIncludeFunctions("Acqiris.conf")
 {
 	
 	Init();
@@ -33,12 +32,11 @@ fLMAfile (TRemiAcqirisArchive::ArReading)
 * 
 * This is the principal constructor called by the GUI framework
 */
-TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* parchive) :
-TGo4EventSource(parchive->GetName()),
-TRemiIncludeFunctions("Acqiris.conf"),
-fLMAfile (TRemiAcqirisArchive::ArReading)
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUserSource) :
+TGo4EventSource(ParUserSource->GetName()),
+TRemiIncludeFunctions("Acqiris.conf")
 {
-	mListFileName=parchive->GetName();
+	mListFileName=ParUserSource->GetName();
 	Init();
 }
 
@@ -51,13 +49,16 @@ void TRemiAcqirisEventSource::Init()
 	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
 	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
 	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
+	mNumAcqChan = fConfigFile->read ("num_acq_chan", 0);
 	
 	// Intialise other variables
 	mListFileIsOpen = kFALSE;
 	
 	mLMAheaderSize = 0;
-	mLMAnumChan = 0;
 	mLMAfileActive = kFALSE;
+	
+	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
+	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
 	// Open List file
 	OpenListFile();
@@ -155,8 +156,8 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 	cout << "**** TRemiAcqirisEventSource: Analysing data file " << FileName << endl;
 	
 	//--open an Archive with filename and check wether the file was opened correctly--//
-	fLMAfile.newFile(FileName);
-	if(!fLMAfile.fileIsOpen())
+	fLMAfile->newFile(FileName);
+	if(!fLMAfile->fileIsOpen())
 	{
 		std::cout << "**** TRemiAcqirisEventSource: Error opening file " << FileName << std::endl;
 		return kFALSE;
@@ -165,14 +166,17 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 	//--reset the event counter--//
 // 	EventCounter=0;
 	
-	
+	Short_t numChan;
 	//--read file Header--//
-	fLMAfile >> mLMAheaderSize;	//size of header
-	fLMAfile >> mLMAnumChan;		//nbr of Channels in Instrument
+	*fLMAfile >> mLMAheaderSize;	//size of header
+	*fLMAfile >> numChan;		//nbr of Channels in Instrument
+	
+	if (numChan > mNumAcqChan)
+		cout << "**** TRemiAcqirisEventSource: Data source has more channels than set in the Config File";
 	
 	//--create an Event with the right amount of Channels--//
-	fAcqirisEvent.init(mLMAnumChan);
-	fAcqirisEvent.readFileHeader(fLMAfile);	//let the event read the rest of the header
+	fAcqirisEvent.init(numChan);
+	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
 	
 	mLMAfileActive = kTRUE;
 	return kTRUE;
@@ -184,7 +188,7 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
  */
 Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 {
-	if (fLMAfile.EndOfFile())
+	if (fLMAfile->EndOfFile())
 	{
 		mLMAfileActive = kFALSE;
 		return kFALSE;
@@ -192,8 +196,9 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 	else
 	{
 		fAcqirisEvent.clear();
-		fAcqirisEvent.serialize(fLMAfile);	// Datei einlesen
-		fSoftTDC.search_for_Peaks(fAcqirisEvent);
+		fAcqirisEvent.serialize(*fLMAfile);	// Datei einlesen
+		fSoftTDC->search_for_Peaks(fAcqirisEvent);
+		mEventHasData = kTRUE;
 	}
 	return kTRUE;
 }

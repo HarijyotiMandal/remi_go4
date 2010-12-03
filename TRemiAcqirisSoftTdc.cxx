@@ -34,7 +34,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	fParaCfd = std::vector<TRemiAcqirisCfdParameter*> (mNumAcqChan);
 	for (Long_t i=0; i<mNumAcqChan; i++)
 	{
-		paraname = "Par CFD Acq Chan "; paraname += (i+1);
+		paraname = "Par Chan "; paraname += (i+1) + " Acq CFD";
 		fParaCfd[i] = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 	}
 }
@@ -277,7 +277,15 @@ void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 		break;	
 	}
 }
-//______________________________________________________________________________________________________________________
+
+/**
+ * \brief Find peak position by its center of mass
+ * \param Event Data object to perform the analysis on
+ * \tparam T Type of the raw data values
+ * 
+ * Peaks are identified by a rising edge
+ * NOTE: Added noise in rising edge consideration 2010-12-03
+ */
 template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Event)
 {
 	Bool_t risingEdge=false;
@@ -336,9 +344,9 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Eve
 						}
 						//--if we haven't found a risingEdge before check if we have--//
 						if (!risingEdge)
-							if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) ) && 
-								(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) ) && 
-								(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) )  )
+							if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
+								(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
+								(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
 							
 									risingEdge=true;
 					}
@@ -354,10 +362,12 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Eve
 		{
 			Double_t baseline = Event.getChannel(chan)->getBaseline();
 			//--get the right cfd settings--//
-			Int_t delay			=	static_cast<Int_t>(delays.exists(chan)?delays.getValue(chan):5.);
-			Double_t walk			=	walks.exists(chan)?walks.getValue(chan):0.; walk/=Event.getChannel(chan)->getVertGain();
-			Double_t threshold	=	thresholds.exists(chan)?thresholds.getValue(chan):25.; threshold/=Event.getChannel(chan)->getVertGain();
-			Double_t fraction		=	fractions.exists(chan)?fractions.getValue(chan):0.4;
+			Int_t delay = fParaCfd[chan]->Delay;
+			Double_t walk = fParaCfd[chan]->Walk;
+			walk/=Event.getChannel(chan)->getVertGain();
+			Double_t threshold = fParaCfd[chan]->Threshold;
+			threshold/=Event.getChannel(chan)->getVertGain();
+			Double_t fraction = fParaCfd[chan]->Fraction;
 
 			//--go through the pulses--//
 			for(Int_t puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)

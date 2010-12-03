@@ -68,15 +68,15 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TString 	mListFileName;	///< name of text file containing list of data files
 		Bool_t 	mListFileIsOpen;	///< Flag whether text file is open
 		
-		TRemiAcqirisArchive	fLMAfile;	///< Archive object that handles the communication with the LMA data file
+		TRemiAcqirisArchive*	fLMAfile;	///< Archive object that handles the communication with the LMA data file
 		Long_t mLMAheaderSize;	///< Size of the file header
-		Short_t mLMAnumChan;	///< Number of channels on the instrument
+		Short_t mNumAcqChan;	///< Number of channels on the Acqiris instrument
 		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
 		
-		TRemiAcqirisSoftTdc	fSoftTDC;	///< Software TDC to determine time of signals
+		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine time of signals
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		

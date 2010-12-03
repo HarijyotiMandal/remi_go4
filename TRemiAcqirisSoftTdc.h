@@ -53,11 +53,11 @@ public:
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
 
-	void set_Method(Long_t in)													{mMethod=in;}
-	void set_CFD_Delay(Long_t chan,Double_t value)									{delays.setValue(chan,value);}
-	void set_CFD_Walk(Long_t chan,Double_t value)									{walks.setValue(chan,value);}
-	void set_CFD_Threshold(Long_t chan,Double_t value)								{thresholds.setValue(chan,value);}
-	void set_CFD_Fraction(Long_t chan,Double_t value)								{fractions.setValue(chan,value);}
+	void set_Method(Long_t in)								{mMethod=in;}
+	void set_CFD_Delay(Long_t chan,Double_t value)			{fParaCfd[chan]->Delay = value;}
+	void set_CFD_Walk(Long_t chan,Double_t value)			{fParaCfd[chan]->Walk = value;}
+	void set_CFD_Threshold(Long_t chan,Double_t value)		{fParaCfd[chan]->Threshold = value;}
+	void set_CFD_Fraction(Long_t chan,Double_t value)		{fParaCfd[chan]->Fraction = value;}
 
 	enum eMethod{kCoM=1,kCFD=2};
 	enum eBits{k8Bit=8,k16Bit=16};
@@ -68,10 +68,10 @@ private:
 	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
 	
 	Int_t mMethod;
-	TDCSetting delays;
+/*	TDCSetting delays;
 	TDCSetting walks;
 	TDCSetting thresholds;
-	TDCSetting fractions;
+	TDCSetting fractions;*/
 	Int_t mNumAcqChan;
 	
 	
