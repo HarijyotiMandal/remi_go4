@@ -8,6 +8,27 @@
 
 #include <iostream>
 
+/** \brief Default constructor. Not to be used */
+SoftTDC::SoftTDC()
+{
+
+}
+
+
+/** \brief Principal constructor */
+SoftTDC::SoftTDC(TRemiAcqirisEvent &Event)
+{
+	// set default settings
+	method = kCoM;
+	
+	// Read Information from Config File
+	
+	
+	// create vector of parameters
+	fParaCfd = std::vector<>
+}
+
+
 //______________________________fwhm________________________________________________________________________________________
 template <typename T>
 void fwhm(TRemiAcqirisPeak * p)
@@ -224,63 +245,57 @@ void linearRegression(int nbrPoints, double x[], double y[], double &m, double &
 }
 
 //______________________________________________________________________________________________________________________
-SoftTDC::SoftTDC()
+void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
-	// set default settings
-	method = kCoM;
-}
-//______________________________________________________________________________________________________________________
-void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &ev)
-{
-	short nbrOfBits = ev.getNbrBits();
+	short nbrOfBits = Event.getNbrBits();
 	
 	switch(method)
 	{
 	case SoftTDC::kCoM : 
 		if(nbrOfBits==SoftTDC::k8Bit)
-			findPeaks_CoM<char>(ev);
+			findPeaks_CoM<char>(Event);
 		else if(nbrOfBits==SoftTDC::k16Bit)
-			findPeaks_CoM<short>(ev);
+			findPeaks_CoM<short>(Event);
 		break;
 
 	case SoftTDC::kCFD : 
 		if(nbrOfBits==SoftTDC::k8Bit)
-			findPeaks_CFD<char>(ev);
+			findPeaks_CFD<char>(Event);
 		else if(nbrOfBits==SoftTDC::k16Bit)
-			findPeaks_CFD<short>(ev);
+			findPeaks_CFD<short>(Event);
 		break;	
 	}
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &ev)
+template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &Event)
 {
 	bool risingEdge=false;
 	bool firsttime=true;
 	long startpos=-1;
 
 	//--go through all channels--//
-	for (int chan=0; chan < ev.getNbrOfChannels();chan++)
-		if(ev.getUsedChannels() & (0x1<<chan))
+	for (int chan=0; chan < Event.getNbrOfChannels();chan++)
+		if(Event.getUsedChannels() & (0x1<<chan))
 		{
-			double threshold = ev.getChannel(chan)->getNoise();			
-			double baseli = ev.getChannel(chan)->getBaseline(); // vorher long
+			double threshold = Event.getChannel(chan)->getNoise();			
+			double baseli = Event.getChannel(chan)->getBaseline(); // vorher long
 
 			//--go through all pulses--//
-			for (int puls=0; puls < ev.getChannel(chan)->getNbrPulses();puls++)
+			for (int puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
 			{
-				T * Data = (T*) ev.getChannel(chan)->getPuls(puls)->getData();
-// 				long timestamp = ev.getChannel(chan)->getPuls(puls)->getTimestamp();
+				T * Data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
+// 				long timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
 				risingEdge=false;
 				
 				//--go through the puls--//
-				for (int i=3; i<ev.getChannel(chan)->getPuls(puls)->getLength();i++)
+				for (int i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
 					if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
-					|| ( i == ev.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
+					|| ( i == Event.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
 					|| ( ( (double)(Data[i]-baseli)*(double)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
 					{
 						if (risingEdge)			//if we had a rising edge before we know that it was a real peak
 						{
-							TRemiAcqirisPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
+							TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
 							Peak->setStartPos(startpos);
 							Peak->setStopPos(i-1);
 							//--height stuff--//
@@ -321,23 +336,23 @@ template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &ev)
 
 }
 //______________________________________________________________________________________________________________________
-template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &ev)
+template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 {
-	for (int chan=0; chan < ev.getNbrOfChannels();chan++)
-		if(ev.getUsedChannels() & (0x1<<chan))
+	for (int chan=0; chan < Event.getNbrOfChannels();chan++)
+		if(Event.getUsedChannels() & (0x1<<chan))
 		{
-			double baseline = ev.getChannel(chan)->getBaseline();
+			double baseline = Event.getChannel(chan)->getBaseline();
 			//--get the right cfd settings--//
 			int delay			=	static_cast<int>(delays.exists(chan)?delays.getValue(chan):5.);
-			double walk			=	walks.exists(chan)?walks.getValue(chan):0.; walk/=ev.getChannel(chan)->getVertGain();
-			double threshold	=	thresholds.exists(chan)?thresholds.getValue(chan):25.; threshold/=ev.getChannel(chan)->getVertGain();
+			double walk			=	walks.exists(chan)?walks.getValue(chan):0.; walk/=Event.getChannel(chan)->getVertGain();
+			double threshold	=	thresholds.exists(chan)?thresholds.getValue(chan):25.; threshold/=Event.getChannel(chan)->getVertGain();
 			double fraction		=	fractions.exists(chan)?fractions.getValue(chan):0.4;
 
 			//--go through the pulses--//
-			for(int puls=0; puls<ev.getChannel(chan)->getNbrPulses();puls++)
-				for(int i=(int)delay+1; i<ev.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
+			for(int puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
+				for(int i=(int)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
 				{
-					T * data = (T*) ev.getChannel(chan)->getPuls(puls)->getData();
+					T * data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
 
 					double fx  = (double)data[i] - baseline;		//the original Point at i
 					double fxd = (double)data[i-delay] - baseline;	//the delayed Point	at i 
@@ -400,9 +415,9 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &ev)
 
 						//--numericaly solve the Newton Polynomial--//
 						double xPoly = findXForGivenY(x,coeff,walk,xLin);
-						double pos = xPoly + static_cast<double>(ev.getChannel(chan)->getPuls(puls)->getTimestamp()) + ev.getHorpos();
+						double pos = xPoly + static_cast<double>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
 						// Add Peak
-						TRemiAcqirisPeak * Peak = ev.getChannel(chan)->getPuls(puls)->addPeak();
+						TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
 						Peak->setCFD(pos);
 						Peak->setPolarity(polarity);
 						startstop<T>(Peak);

@@ -1,7 +1,13 @@
 #ifndef __TRemiAcqirisSoftTDC_H__
 #define __TRemiAcqirisSoftTDC_H__
 
+#include "TRemiAcqirisCfdParameter.h"
+#include "TRemiIncludeFunctions.h"
+
+#include "ConfigFile.h"
+
 #include <map>
+#include <vector>
 
 class TRemiAcqirisEvent;
 class TRemiAcqirisPuls;
@@ -37,14 +43,15 @@ private:
 	std::map<int,double> set;
 };
 
-class SoftTDC
+class SoftTDC : public TRemiIncludeFunctions
 {
 public:
 	SoftTDC();
+	SoftTDC(ConfigFile *AcqConf);
 	~SoftTDC()		{}
-	void search_for_Peaks(TRemiAcqirisEvent &ev);
-	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &ev);
-	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &ev);
+	void search_for_Peaks(TRemiAcqirisEvent &Event);
+	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
+	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
 
 	void set_Method(long in)													{method=in;}
 	void set_CFD_Delay(long chan,double value)									{delays.setValue(chan,value);}
@@ -65,6 +72,8 @@ private:
 	TDCSetting walks;
 	TDCSetting thresholds;
 	TDCSetting fractions;
+	
+	std::vector< TRemiAcqirisCfdParameter* >	fParaCfd;
 };
 
 
