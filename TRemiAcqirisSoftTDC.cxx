@@ -33,22 +33,22 @@ SoftTDC::SoftTDC(TRemiAcqirisEvent &Event)
 template <typename T>
 void fwhm(TRemiAcqirisPeak * p)
 {
-	double baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher long
-	double threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher long
-// 	long timestamp = p->getParentPuls()->getTimestamp();
+	Double_t baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher Long_t
+	Double_t threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher Long_t
+// 	Long_t timestamp = p->getParentPuls()->getTimestamp();
 	threshold = p->getParentPuls()->getParentChannel()->getNoise();
 		//threshold = p->getParentPuls()->getParentChannel()->getCFDSettings()->getThreshold(timestamp);	//this is in mV			// habe die folgenden 3 Zeilen auskommentiert zum einen weils den CFD nicht mehr gibt und zum anderen weil horpos nirgendwo verwendet wird -- Moritz 9.1.09 --
 		//threshold /= p->getParentPuls()->getParentChannel()->getVertGain();								//now it is in ADC Bytes
-		//double horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
+		//Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	T * Data = (T *) p->getParentPuls()->getData();
 
 	//--get peak fwhm--//
-	long fwhm_l = 0;
-	long fwhm_r = 0;
-	double HalfMax = 0.5*p->getMaximum();
+	Long_t fwhm_l = 0;
+	Long_t fwhm_r = 0;
+	Double_t HalfMax = 0.5*p->getMaximum();
 	//--go from right towards extrapoint until 0.5*height--//
-	for (int i = p->getStartPos(); i <= p->getMaxPos();++i)
+	for (Int_t i = p->getStartPos(); i <= p->getMaxPos();++i)
 	{
 		if (TMath::Abs(Data[i]-baseline) > (HalfMax))
 		{
@@ -59,7 +59,7 @@ void fwhm(TRemiAcqirisPeak * p)
 	}
 
 	//--go from right towards extrpoint until 0.5*height--//
-	for (int i = p->getStopPos(); i >= p->getMaxPos();--i)
+	for (Int_t i = p->getStopPos(); i >= p->getMaxPos();--i)
 	{
 		if (TMath::Abs(Data[i]-baseline) > (HalfMax))
 		{
@@ -82,45 +82,45 @@ void fwhm(TRemiAcqirisPeak * p)
 	//--where the fwhm is, else return here--//
 	
 
-	double lx1=fwhm_l-1;
-	double ly1=TMath::Abs(Data[fwhm_l-1]-baseline);
-	double ly2=TMath::Abs(Data[fwhm_l]-baseline);
+	Double_t lx1=fwhm_l-1;
+	Double_t ly1=TMath::Abs(Data[fwhm_l-1]-baseline);
+	Double_t ly2=TMath::Abs(Data[fwhm_l]-baseline);
 
-	double rx1=fwhm_r;
-	double ry1=TMath::Abs(Data[fwhm_r]-baseline);
-	double ry2=TMath::Abs(Data[fwhm_r+1]-baseline);
+	Double_t rx1=fwhm_r;
+	Double_t ry1=TMath::Abs(Data[fwhm_r]-baseline);
+	Double_t ry2=TMath::Abs(Data[fwhm_r+1]-baseline);
 
-	double fwhm_L = (HalfMax-ly1)/(ly2-ly1) + lx1;
-	double fwhm_R = (HalfMax-ry1)/(ry2-ry1) + rx1;
+	Double_t fwhm_L = (HalfMax-ly1)/(ly2-ly1) + lx1;
+	Double_t fwhm_R = (HalfMax-ry1)/(ry2-ry1) + rx1;
 
-	double FWHM = fwhm_R - fwhm_L;
+	Double_t FWHM = fwhm_R - fwhm_L;
 	p->setFWHM(FWHM);
 	
 	
 	//------------------------ ganzen Teil auskommentiert und wieder auf die ursprüngliche Variante zurückgegangen, die nur anhand von zwei Punkten (statt 4) auf jeder Flanke die FWHM extrapoliert -- Moritz 9.1.09 --
-	//double lx[4];
-	//double ly[4];
+	//Double_t lx[4];
+	//Double_t ly[4];
 	//lx[0] = fwhm_l-2;	ly[0] = TMath::Abs(Data[fwhm_l-2]-baseline);
 	//lx[1] = fwhm_l-1;	ly[1] = TMath::Abs(Data[fwhm_l-1]-baseline);
 	//lx[2] = fwhm_l-0;	ly[2] = TMath::Abs(Data[fwhm_l-0]-baseline);
 	//lx[3] = fwhm_l+1;	ly[3] = TMath::Abs(Data[fwhm_l+1]-baseline);
 
-	//double rx[4];
-	//double ry[4];
+	//Double_t rx[4];
+	//Double_t ry[4];
 	//rx[0] = fwhm_r-1;	ry[0] = TMath::Abs(Data[fwhm_r-1]-baseline);
 	//rx[1] = fwhm_r-0;	ry[1] = TMath::Abs(Data[fwhm_r-0]-baseline);
 	//rx[2] = fwhm_r+1;	ry[2] = TMath::Abs(Data[fwhm_r+1]-baseline);
 	//rx[3] = fwhm_r+2;	ry[3] = TMath::Abs(Data[fwhm_r+2]-baseline);
 
-	//double mLeft,cLeft,mRight,cRight;
+	//Double_t mLeft,cLeft,mRight,cRight;
 	//linearRegression(4,lx,ly,mLeft,cLeft);
 	//linearRegression(4,rx,ry,mRight,cRight);
 
 	////y = m*x+c => x = (y-c)/m;
-	//double fwhm_L = (HalfMax-cLeft)/mLeft;
-	//double fwhm_R = (HalfMax-cRight)/mRight;
+	//Double_t fwhm_L = (HalfMax-cLeft)/mLeft;
+	//Double_t fwhm_R = (HalfMax-cRight)/mRight;
 
-	//double fwhm = fwhm_R-fwhm_L;
+	//Double_t fwhm = fwhm_R-fwhm_L;
 	////--set all found parameters--//
 	//p->setFWHM(fwhm);
 	//p->setWidth(p->getStopPos()-p->getStartPos());
@@ -134,21 +134,21 @@ template <typename T>
 void com(TRemiAcqirisPeak * p)
 {
 	T * Data = (T *) p->getParentPuls()->getData();
-	long baseline = p->getParentPuls()->getParentChannel()->getBaseline();
-	long threshold = p->getParentPuls()->getParentChannel()->getNoise();
-	long timestamp = p->getParentPuls()->getTimestamp();
-	double horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
+	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
+	Long_t threshold = p->getParentPuls()->getParentChannel()->getNoise();
+	Long_t timestamp = p->getParentPuls()->getTimestamp();
+	Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	//--this function goes through the puls from start to stop and finds the center of mass--//
-	double integral = 0;
-	double wichtung = 0;
-	int start = p->getStartPos();
-	int stop = p->getStopPos();
+	Double_t integral = 0;
+	Double_t wichtung = 0;
+	Int_t start = p->getStartPos();
+	Int_t stop = p->getStopPos();
 	
-	for (int i = start; i<=stop;++i)
+	for (Int_t i = start; i<=stop;++i)
 	{
-		integral +=  (TMath::Abs( (double)(Data[i]-baseline) )-threshold);			//calc integral
-		wichtung += ((TMath::Abs( (double)(Data[i]-baseline) )-threshold)*i);		//calc weight
+		integral +=  (TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold);			//calc integral
+		wichtung += ((TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold)*i);		//calc weight
 	}
 	p->setIntegral(integral);
 	p->setWichtung(wichtung);
@@ -164,29 +164,29 @@ void startstop(TRemiAcqirisPeak * p)
 {
 	//--this function will find the start and the stop of the peak--//
 	T * Data = (T *) p->getParentPuls()->getData();
-	long baseline = p->getParentPuls()->getParentChannel()->getBaseline();
-	long threshold = p->getParentPuls()->getParentChannel()->getNoise();
-	long timestamp = p->getParentPuls()->getTimestamp();
-	double horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
+	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
+	Long_t threshold = p->getParentPuls()->getParentChannel()->getNoise();
+	Long_t timestamp = p->getParentPuls()->getTimestamp();
+	Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
-	long pulslength = p->getParentPuls()->getLength();
-	double center = (p->getCFD() - timestamp - horpos); // vorher long
+	Long_t pulslength = p->getParentPuls()->getLength();
+	Double_t center = (p->getCFD() - timestamp - horpos); // vorher Long_t
 	
 
 	//go left from center until either i == 0, or the datapoint is inside the noise
 	//or we go from the previous one (i+1) to the actual one (i) through the baseline
-	int i;
+	Int_t i;
 	for (i = center; i>=0; --i)				
 		if ((TMath::Abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i+1]-baseline)) < 0) )
 			break;
-	int start = i;
+	Int_t start = i;
 
 	//go right form center until either i < pulslength, or the datapoint is inside the noise
 	//or we go from the previous one (i-1) to the actual one (i) through the baseline
 	for (i = center; i< pulslength; ++i)				
 		if ((TMath::Abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i-1]-baseline)) < 0) )
 			break;
-	int stop = i;
+	Int_t stop = i;
 
 
 	p->setStartPos(start);
@@ -201,14 +201,14 @@ void maximum(TRemiAcqirisPeak * p)
 {
 	//--this function will find the maximum of the peak and its position--//
 	T * Data = (T *) p->getParentPuls()->getData();
-	long baseline = p->getParentPuls()->getParentChannel()->getBaseline();
-	int start = p->getStartPos();
-	int stop = p->getStopPos();
-	double verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
-	long maximum=0;
-	int maxpos = 0;
+	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
+	Int_t start = p->getStartPos();
+	Int_t stop = p->getStopPos();
+	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
+	Long_t maximum=0;
+	Int_t maxpos = 0;
 
-	for (int i = start; i<=stop;++i)
+	for (Int_t i = start; i<=stop;++i)
 	{
 		if (TMath::Abs(Data[i]-baseline) > maximum)
 		{
@@ -218,19 +218,19 @@ void maximum(TRemiAcqirisPeak * p)
 	}
 	p->setMaxPos(maxpos);
 	p->setMaximum(maximum);
-	p->setHeight((double)maximum * verticalGain);		//this will set the height in mV
+	p->setHeight((Double_t)maximum * verticalGain);		//this will set the height in mV
 }
 
 
 //_______________________________________helper function that does a linear Regression__________________________________________
-void linearRegression(int nbrPoints, double x[], double y[], double &m, double &c)
+void linearRegression(Int_t nbrPoints, Double_t x[], Double_t y[], Double_t &m, Double_t &c)
 {
 	//--this funktion does a linear regression of 4 points--//
 	//--getting a line that follows the form: y(x) = m*x + c--//
 	//--return the x value for a given y(x) (yb)--//
 	//-- => x = (y(x)-c)/m--//
-	double SumXsq=0.,SumX=0.,SumY=0.,SumXY=0.;
-	for (int i=0;i<nbrPoints;++i)
+	Double_t SumXsq=0.,SumX=0.,SumY=0.,SumXY=0.;
+	for (Int_t i=0;i<nbrPoints;++i)
 	{
 		SumX	+=  x[i];
 		SumY	+=  y[i];
@@ -238,7 +238,7 @@ void linearRegression(int nbrPoints, double x[], double y[], double &m, double &
 		SumXsq	+= (x[i]*x[i]);
 	}
 
-	double a1 = ((SumX*SumX) - (nbrPoints*SumXsq));
+	Double_t a1 = ((SumX*SumX) - (nbrPoints*SumXsq));
 
 	m = ((SumX*SumY) - (nbrPoints*SumXY)) / a1;
 	c = ((SumX*SumXY) - (SumY*SumXsq)) / a1;
@@ -247,7 +247,7 @@ void linearRegression(int nbrPoints, double x[], double y[], double &m, double &
 //______________________________________________________________________________________________________________________
 void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
-	short nbrOfBits = Event.getNbrBits();
+	Short_t nbrOfBits = Event.getNbrBits();
 	
 	switch(method)
 	{
@@ -255,43 +255,43 @@ void SoftTDC::search_for_Peaks(TRemiAcqirisEvent &Event)
 		if(nbrOfBits==SoftTDC::k8Bit)
 			findPeaks_CoM<char>(Event);
 		else if(nbrOfBits==SoftTDC::k16Bit)
-			findPeaks_CoM<short>(Event);
+			findPeaks_CoM<Short_t>(Event);
 		break;
 
 	case SoftTDC::kCFD : 
 		if(nbrOfBits==SoftTDC::k8Bit)
 			findPeaks_CFD<char>(Event);
 		else if(nbrOfBits==SoftTDC::k16Bit)
-			findPeaks_CFD<short>(Event);
+			findPeaks_CFD<Short_t>(Event);
 		break;	
 	}
 }
 //______________________________________________________________________________________________________________________
 template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &Event)
 {
-	bool risingEdge=false;
-	bool firsttime=true;
-	long startpos=-1;
+	Bool_t risingEdge=false;
+	Bool_t firsttime=true;
+	Long_t startpos=-1;
 
 	//--go through all channels--//
-	for (int chan=0; chan < Event.getNbrOfChannels();chan++)
+	for (Int_t chan=0; chan < Event.getNbrOfChannels();chan++)
 		if(Event.getUsedChannels() & (0x1<<chan))
 		{
-			double threshold = Event.getChannel(chan)->getNoise();			
-			double baseli = Event.getChannel(chan)->getBaseline(); // vorher long
+			Double_t threshold = Event.getChannel(chan)->getNoise();			
+			Double_t baseli = Event.getChannel(chan)->getBaseline(); // vorher Long_t
 
 			//--go through all pulses--//
-			for (int puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
+			for (Int_t puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
 			{
 				T * Data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
-// 				long timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
+// 				Long_t timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
 				risingEdge=false;
 				
 				//--go through the puls--//
-				for (int i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
+				for (Int_t i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
 					if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
 					|| ( i == Event.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
-					|| ( ( (double)(Data[i]-baseli)*(double)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
+					|| ( ( (Double_t)(Data[i]-baseli)*(Double_t)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
 					{
 						if (risingEdge)			//if we had a rising edge before we know that it was a real peak
 						{
@@ -338,29 +338,29 @@ template<class T> void SoftTDC::findPeaks_CoM(TRemiAcqirisEvent &Event)
 //______________________________________________________________________________________________________________________
 template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 {
-	for (int chan=0; chan < Event.getNbrOfChannels();chan++)
+	for (Int_t chan=0; chan < Event.getNbrOfChannels();chan++)
 		if(Event.getUsedChannels() & (0x1<<chan))
 		{
-			double baseline = Event.getChannel(chan)->getBaseline();
+			Double_t baseline = Event.getChannel(chan)->getBaseline();
 			//--get the right cfd settings--//
-			int delay			=	static_cast<int>(delays.exists(chan)?delays.getValue(chan):5.);
-			double walk			=	walks.exists(chan)?walks.getValue(chan):0.; walk/=Event.getChannel(chan)->getVertGain();
-			double threshold	=	thresholds.exists(chan)?thresholds.getValue(chan):25.; threshold/=Event.getChannel(chan)->getVertGain();
-			double fraction		=	fractions.exists(chan)?fractions.getValue(chan):0.4;
+			Int_t delay			=	static_cast<Int_t>(delays.exists(chan)?delays.getValue(chan):5.);
+			Double_t walk			=	walks.exists(chan)?walks.getValue(chan):0.; walk/=Event.getChannel(chan)->getVertGain();
+			Double_t threshold	=	thresholds.exists(chan)?thresholds.getValue(chan):25.; threshold/=Event.getChannel(chan)->getVertGain();
+			Double_t fraction		=	fractions.exists(chan)?fractions.getValue(chan):0.4;
 
 			//--go through the pulses--//
-			for(int puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
-				for(int i=(int)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
+			for(Int_t puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
+				for(Int_t i=(Int_t)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
 				{
 					T * data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
 
-					double fx  = (double)data[i] - baseline;		//the original Point at i
-					double fxd = (double)data[i-delay] - baseline;	//the delayed Point	at i 
-					double fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
+					Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
+					Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
+					Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
 
-					double fx_1  = (double)data[i+1] - baseline;		//original Point at i+1
-					double fxd_1 = (double)data[i+1-delay] - baseline;	//delayed Point at i+1
-					double fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
+					Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
+					Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
+					Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
 
 					//check whether the criteria for a Peak are fullfilled
 					if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
@@ -375,7 +375,7 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 							continue;
 			
 						// check if polarity of the signal and the value of the original puls fit together
-						long polarity=0;
+						Long_t polarity=0;
 						if (fsx > fsx_1) {		//neg polarity
 							if (data[i] > baseline)	//but pos Puls .. skip
 								continue;
@@ -388,34 +388,34 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 						}
 
 						//--later we need two more points, create them here--//
-						double fx_m1 = data[i-1] - baseline;		//the original Point at i-1
-						double fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
-						double fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
+						Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
+						Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
+						Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
 
-						double fx_2 = data[i+2] - baseline;			//original Point at i+2
-						double fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
-						double fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
+						Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
+						Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
+						Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
 
 						//--find x with a linear interpolation between the two points--//
-						double m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
-						double xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
+						Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
+						Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
 
 						//--make a linear regression to find the slope of the leading edge--//
-						//double mslope,cslope;
-						//const double xslope[3] = {i-delay,i+1-delay,i+2-delay};
-						//const double yslope[3] = {fxd,fxd_1,fxd_2};
+						//Double_t mslope,cslope;
+						//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
+						//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
 						//linearRegression(3,xslope,yslope,mslope,cslope);
 
 						//--find x with a cubic polynomial interpolation between four points--//
 						//--do this with the Newtons interpolation Polynomial--//
-						double x[4] = {i-1,i,i+1,i+2};				//x vector
-						double y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
-						double coeff[4] = {0,0,0,0};				//Newton coeff vector
+						Double_t x[4] = {i-1,i,i+1,i+2};				//x vector
+						Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
+						Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
 						createNewtonPolynomial(x,y,coeff);
 
 						//--numericaly solve the Newton Polynomial--//
-						double xPoly = findXForGivenY(x,coeff,walk,xLin);
-						double pos = xPoly + static_cast<double>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
+						Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
+						Double_t pos = xPoly + static_cast<Double_t>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
 						// Add Peak
 						TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
 						Peak->setCFD(pos);
@@ -432,21 +432,21 @@ template<class T> void SoftTDC::findPeaks_CFD(TRemiAcqirisEvent &Event)
 		}
 }
 //_______________________________________________________________________________________________________________________
-void SoftTDC::createNewtonPolynomial(double * x, double * y, double * coeff)
+void SoftTDC::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff)
 {
 	//**this function creates the coefficients for Newton interpolating Polynomials	**//
 	//**Newton Polynomial are Created from n Points and have the form				**//
 	//**p(x) = c0 + c1(x-x0) + c2(x-x0)(x-x1)+...+c_(n-1)(x-x0)(x-x1)...(x-x_(n-2))	**//
 	//**given that you have n Points (x0,y0), (x1,y1), ..., (x_(n-1),y_(n-1))		**//
 
-	double f_x0_x1 = (y[1]-y[0]) / (x[1]-x[0]);
-	double f_x1_x2 = (y[2]-y[1]) / (x[2]-x[1]);
-	double f_x2_x3 = (y[3]-y[2]) / (x[3]-x[2]);
+	Double_t f_x0_x1 = (y[1]-y[0]) / (x[1]-x[0]);
+	Double_t f_x1_x2 = (y[2]-y[1]) / (x[2]-x[1]);
+	Double_t f_x2_x3 = (y[3]-y[2]) / (x[3]-x[2]);
 
-	double f_x0_x1_x2 = (f_x1_x2 - f_x0_x1) / (x[2]-x[0]);
-	double f_x1_x2_x3 = (f_x2_x3 - f_x1_x2) / (x[3]-x[1]);
+	Double_t f_x0_x1_x2 = (f_x1_x2 - f_x0_x1) / (x[2]-x[0]);
+	Double_t f_x1_x2_x3 = (f_x2_x3 - f_x1_x2) / (x[3]-x[1]);
 
-	double f_x0_x1_x2_x3 = (f_x1_x2_x3 - f_x0_x1_x2) / (x[3]-x[0]);
+	Double_t f_x0_x1_x2_x3 = (f_x1_x2_x3 - f_x0_x1_x2) / (x[3]-x[0]);
 
 	coeff[0] = y[0];
 	coeff[1] = f_x0_x1;
@@ -454,13 +454,13 @@ void SoftTDC::createNewtonPolynomial(double * x, double * y, double * coeff)
 	coeff[3] = f_x0_x1_x2_x3;
 }
 //_________________________________evaluate Newton Polynomial____________________________
-double SoftTDC::evalNewtonPolynomial(double * x,double * coeff, double X)
+Double_t SoftTDC::evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X)
 {
 	//**this function evaluates the Newton Polynomial that was created from n Points**//
 	//** (x0,y0),..., (x(n-1),y(n-1)) with coefficients (c0,...,c(n-1))				**//
 	//**using Horner's Rule															**//
 
-	double returnValue = coeff[3];
+	Double_t returnValue = coeff[3];
 	returnValue = returnValue * (X - x[2]) + coeff[2];
 	returnValue = returnValue * (X - x[1]) + coeff[1];
 	returnValue = returnValue * (X - x[0]) + coeff[0];
@@ -468,7 +468,7 @@ double SoftTDC::evalNewtonPolynomial(double * x,double * coeff, double X)
 	return returnValue;
 }
 //_________________________________Achims Numerical Approximation______________________
-double SoftTDC::findXForGivenY(double * x, double * coeff, double Y, double Start)
+Double_t SoftTDC::findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start)
 {
 	//initialisiere die Grenzen//
 	TRemiAcqirisPunkt Low(x[1], evalNewtonPolynomial(x,coeff,x[1]));
@@ -483,7 +483,7 @@ double SoftTDC::findXForGivenY(double * x, double * coeff, double Y, double Star
 		return p.x();
 
 	//finde heraus ob es ein positiver oder ein negativer Durchgang ist//
-	bool Neg = (Low.y() > Up.y())?true:false;
+	Bool_t Neg = (Low.y() > Up.y())?true:false;
 
 	//der Startpunkt soll die richtige neue Grenze bilden//
 	if (Neg)	//wenn es ein negativer Druchgang ist
@@ -538,9 +538,9 @@ double SoftTDC::findXForGivenY(double * x, double * coeff, double Y, double Star
 	return ((Up.x() + Low.x())*0.5);
 }
 //_________________________________________________________________________________
-bool TDCSetting::exists(int chan)
+Bool_t TDCSetting::exists(Int_t chan)
 {
-	const std::map<int,double>::iterator it = set.find(chan);
+	const std::map<Int_t,Double_t>::iterator it = set.find(chan);
 	if(it==set.end())
 		return false;
 	else

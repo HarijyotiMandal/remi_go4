@@ -19,28 +19,28 @@ class TRemiAcqirisPunkt
 {
 public: 
 	TRemiAcqirisPunkt():fX(0),fY(0)				{}
-	TRemiAcqirisPunkt(double x,double y):
+	TRemiAcqirisPunkt(Double_t x,Double_t y):
 	  fX(x),fY(y)					{}
 public:
-	double		&x()				{return fX;}
-	double		 x()const			{return fX;}
-	double		&y()				{return fY;}
-	double		 y()const			{return fY;}
+	Double_t		&x()				{return fX;}
+	Double_t		 x()const			{return fX;}
+	Double_t		&y()				{return fY;}
+	Double_t		 y()const			{return fY;}
 
 private:
-	double fX; 
-	double fY;
+	Double_t fX; 
+	Double_t fY;
 };
 
 
 
 class TDCSetting{
 public:
-	void setValue(int chan,double value)		{set[chan]=value;}
-	double getValue(int chan)					{return set[chan];}
-	bool exists(int chan);
+	void setValue(Int_t chan,Double_t value)		{set[chan]=value;}
+	Double_t getValue(Int_t chan)					{return set[chan];}
+	Bool_t exists(Int_t chan);
 private:
-	std::map<int,double> set;
+	std::map<Int_t,Double_t> set;
 };
 
 class SoftTDC : public TRemiIncludeFunctions
@@ -53,21 +53,21 @@ public:
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
 
-	void set_Method(long in)													{method=in;}
-	void set_CFD_Delay(long chan,double value)									{delays.setValue(chan,value);}
-	void set_CFD_Walk(long chan,double value)									{walks.setValue(chan,value);}
-	void set_CFD_Threshold(long chan,double value)								{thresholds.setValue(chan,value);}
-	void set_CFD_Fraction(long chan,double value)								{fractions.setValue(chan,value);}
+	void set_Method(Long_t in)													{method=in;}
+	void set_CFD_Delay(Long_t chan,Double_t value)									{delays.setValue(chan,value);}
+	void set_CFD_Walk(Long_t chan,Double_t value)									{walks.setValue(chan,value);}
+	void set_CFD_Threshold(Long_t chan,Double_t value)								{thresholds.setValue(chan,value);}
+	void set_CFD_Fraction(Long_t chan,Double_t value)								{fractions.setValue(chan,value);}
 
 	enum eMethod{kCoM=1,kCFD=2};
 	enum eBits{k8Bit=8,k16Bit=16};
 	enum ePolarity{kPos=1, kNeg=2};
 private:
-	void createNewtonPolynomial(double * x, double * y, double * coeff);
-	double evalNewtonPolynomial(double * x,double * coeff, double X);
-	double findXForGivenY(double * x, double * coeff, double Y, double Start);
+	void createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff);
+	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
+	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
 	
-	long method;
+	Long_t method;
 	TDCSetting delays;
 	TDCSetting walks;
 	TDCSetting thresholds;

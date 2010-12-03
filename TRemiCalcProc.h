@@ -84,7 +84,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
-		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not
+		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
 		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
 	

@@ -79,8 +79,8 @@ class TRemiAcqirisPeak
 		void   setPolarity(Long_t in)				{polarity = in;}
 		Long_t   getPolarity() const				{return polarity;}
 
-		void   setUsed(bool in)				{used = in;}
-		bool   getUsed() const				{return used;}
+		void   setUsed(Bool_t in)				{used = in;}
+		Bool_t   getUsed() const				{return used;}
 
 		TRemiAcqirisPuls * getParentPuls()				{return parentPuls;}
 
@@ -101,7 +101,7 @@ class TRemiAcqirisPeak
 		Long_t maxpos;
 		Long_t maximum;
 		Long_t polarity;
-		bool used;
+		Bool_t used;
 		TRemiAcqirisPuls * parentPuls;
 };
 
