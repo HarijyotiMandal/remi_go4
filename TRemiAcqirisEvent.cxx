@@ -29,8 +29,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		fChannels.resize(mNumChannels);
 		for (UInt_t i=0;i<fChannels.size();++i)
 		{
-			fChannels[i] = new TRemiAcqirisChannel(this);
-			fChannels[i]->setChannelNbr(i);
+			fChannels[i] = new TRemiAcqirisChannel(this, i, AcqConf);
 		}
 	}
 }

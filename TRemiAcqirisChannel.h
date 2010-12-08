@@ -1,6 +1,8 @@
 #ifndef __TRemiAcqirisChannel_H_
 #define __TRemiAcqirisChannel_H_
 
+#include "ConfigFile.h"
+
 #include "Rtypes.h"
 
 #include <vector>
@@ -13,7 +15,7 @@ class TRemiAcqirisEvent;
 class TRemiAcqirisChannel 
 {
 	public:
-		TRemiAcqirisChannel(TRemiAcqirisEvent * pe);
+		TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, ConfigFile* AcqConf);
 		~TRemiAcqirisChannel();
 
 	protected:
@@ -57,7 +59,19 @@ class TRemiAcqirisChannel
 
 		void   setChannelNbr(Long_t in)						{        mChannelNumber = in;}
 		Long_t   getChannelNbr() const						{return mChannelNumber;}
-
+		
+		void setTdcMethod(Int_t in)	{ mTdcMethod = in; }
+		Int_t getTdcMethod() const	{ return mTdcMethod; }
+		
+		void setTdcTargetChannel(Int_t in)	{ mTdcTargetChannel = in; }
+		Int_t getTdcTargetChannel() const	{ return mTdcTargetChannel; }
+		
+		void setAdcMethod(Int_t in)	{ mAdcMethod = in; }
+		Int_t getAdcMethod() const	{ return mAdcMethod; }
+		
+		void setAdcTargetChannel(Int_t in)	{ mAdcTargetChannel = in; }
+		Int_t getAdcTargetChannel() const	{ return mAdcTargetChannel; }
+		
 		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
 
@@ -71,7 +85,13 @@ class TRemiAcqirisChannel
 		Long_t mStepsize;	///< the stepsize for this channel
 		Long_t mBacksize;	///< the backsize for this channel
 		Long_t mChannelNumber;	///< the channel number of this channel
-
+		
+		Int_t mTdcMethod;	///< TDC method for this channel
+		Int_t mTdcTargetChannel;	///< Target Channel No. of converted TDC data (if requested)
+		Int_t mAdcMethod;	///< ADC method for this channel
+		Int_t mAdcTargetChannel;	///< Target Channel No. of converted ADC data (if requested)
+		
+		
 		std::vector<TRemiAcqirisPuls*> fPulses;	///< vector containing pointers to pulses
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
 

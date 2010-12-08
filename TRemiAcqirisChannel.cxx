@@ -8,11 +8,33 @@
 #include "Riostream.h"
 
 
-//______________________________________________________________________________________________________________________
-TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe)
+/**
+ * \brief Principal constructor
+ * \param pe Pointer to event that creates this Channel
+ * \param channel Number of new channel
+ * \param AcqConf ConfigFile object for this context
+ */
+TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, ConfigFile* AcqConf)
 {
+	mChannelNumber = channel;
 	fParentEvent = pe;
-	mNumPulses=0; 
+	mNumPulses = 0; 
+	
+	// read from ConfigFile
+	TString fieldname;
+	TString basename("acq_chan_");
+	basename += (channel + 1);
+	
+	fieldname = basename + "_tdc_method";
+	mTdcMethod = AcqConf->read(fieldname.Data(), 0);
+	fieldname = basename + "_tdc_target";
+	mTdcTargetChannel = AcqConf->read(fieldname.Data(), -1);
+	
+	fieldname = basename + "_adc_method";
+	mAdcMethod = AcqConf->read(fieldname.Data(), 0);
+	fieldname = basename + "_adc_target";
+	mAdcTargetChannel = AcqConf->read(fieldname.Data(), -1);
+	
 }
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
