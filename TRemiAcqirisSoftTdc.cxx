@@ -27,15 +27,44 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 		
 	// Read Information from Config File
 	mNumAcqChan = AcqConf->read("num_acqiris_chan", 10);
-	mMethod = AcqConf->read<Int_t> ("acq_tdc_method", kCoM);
-	
-	TString paraname, folder="Acq/CFD";
-	// create vector of parameters
-	fParaCfd = std::vector<TRemiAcqirisCfdParameter*> (mNumAcqChan);
+	mMethod = vector<Int_t> (mNumAcqChan);
+	TString fieldname;
 	for (Long_t i=0; i<mNumAcqChan; i++)
 	{
-		paraname = "Par Chan "; paraname += (i+1) + " Acq CFD";
-		fParaCfd[i] = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
+		fieldname = "acq_tdc_method_chan_"; fieldname += (i+1);
+		mMethod[i] = AcqConf->read<Int_t> (fieldname.Data(), kNone);
+	}
+	
+	TString paraname, folder="Acq/TDC";
+	// create vector of parameters
+	fParaSoftTdc = std::vector<TGo4Parameter*> (mNumAcqChan);
+	for (Long_t i=0; i<mNumAcqChan; i++)
+	{
+		paraname = "Par Chan "; paraname = paraname + (i+1) + " Acq ";
+		switch (mMethod[i])
+		{
+			case 1 :	// CoM
+				paraname += "CoM";
+				break;
+				
+			case 2 :	// CFD
+				paraname += "CFD";
+				fParaSoftTdc[i] = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
+				break;
+				
+			case 3 :	// Rising Edge
+				paraname += "RisE";
+				break;
+				
+			case 4 :	// SearchHighRes
+				paraname += "HighR";
+				break;
+				
+			case 0 : 
+			default :
+				break;
+			
+		}
 	}
 }
 
@@ -233,48 +262,62 @@ void maximum(TRemiAcqirisPeak * p)
 }
 
 
-//_______________________________________helper function that does a linear Regression__________________________________________
-void linearRegression(Int_t nbrPoints, Double_t x[], Double_t y[], Double_t &m, Double_t &c)
+/** 
+ * \brief Fits a linear model into a range of points	//--this funktion does a linear regression of 4 points--//
+ * \param Slope Output value: Slope of the resulting linear functions
+ * \param Offset Output value: y-axis offset of the resulting linear functions
+ * \param nbrPoints No. of points in the fitting range
+ * \param x List of x values
+ * \param y List of y values
+ * 
+ * getting a line that follows the form: y(x) = Slope * x + Offset--//
+ */
+void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t x[], Double_t y[])
 {
-	//--this funktion does a linear regression of 4 points--//
-	//--getting a line that follows the form: y(x) = m*x + c--//
-	//--return the x value for a given y(x) (yb)--//
-	//-- => x = (y(x)-c)/m--//
-	Double_t SumXsq=0.,SumX=0.,SumY=0.,SumXY=0.;
+	Double_t MeanX = TMath::Mean(nbrPoints, x);
+	Double_t MeanY = TMath::Mean(nbrPoints, y);
+	
+	Double_t VarianceX = 0., CovarianceXY = 0.;
 	for (Int_t i=0;i<nbrPoints;++i)
 	{
-		SumX	+=  x[i];
-		SumY	+=  y[i];
-		SumXY	+= (x[i]*y[i]);
-		SumXsq	+= (x[i]*x[i]);
+		VarianceX += (x[i] - MeanX) * (x[i] - MeanX);
+		CovarianceXY += (x[i] - MeanX) * (y[i] - MeanY);
 	}
-
-	Double_t a1 = ((SumX*SumX) - (nbrPoints*SumXsq));
-
-	m = ((SumX*SumY) - (nbrPoints*SumXY)) / a1;
-	c = ((SumX*SumXY) - (SumY*SumXsq)) / a1;
+	
+	Slope = CovarianceXY / VarianceX;
+	Offset = MeanY - Slope * MeanX;
 }
 
-//______________________________________________________________________________________________________________________
+/** 
+ * \brief General fucntion to call to find all peaks in a given event
+ * 
+ * Goes through all channels of the data and finds the peaks with the specified function
+ */
 void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
 	Short_t nbrOfBits = Event.getNbrBits();
 	
-	switch(mMethod)
+	for (Int_t chan=0; chan<mNumAcqChan; chan++) // Go through all channels
 	{
-	case TRemiAcqirisSoftTdc::kCoM : 
-		if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
-			findPeaks_CoM<char>(Event);
-		else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
-			findPeaks_CoM<Short_t>(Event);
-		break;
+		if(Event.getUsedChannels() & (0x1<<chan)) // Check if channel is used by acqisition
+		{
+			switch(mMethod[chan])
+			{
+			case TRemiAcqirisSoftTdc::kCoM : 
+				if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
+					findPeaks_CoM<char>(Event, chan);
+				else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
+					findPeaks_CoM<Short_t>(Event, chan);
+				break;
 
-	case TRemiAcqirisSoftTdc::kCFD : 
-		if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
-			findPeaks_CFD<char>(Event);
-		else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
-			findPeaks_CFD<Short_t>(Event);
-		break;	
+			case TRemiAcqirisSoftTdc::kCFD : 
+				if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
+					findPeaks_CFD<char>(Event, chan);
+				else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
+					findPeaks_CFD<Short_t>(Event, chan);
+				break;	
+			}
+		}
 	}
 }
 
@@ -286,7 +329,7 @@ void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
  * Peaks are identified by a rising edge
  * NOTE: Added noise in rising edge consideration 2010-12-03
  */
-template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan)
 {
 	Bool_t risingEdge=false;
 	Bool_t firsttime=true;
@@ -355,103 +398,102 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Eve
 
 }
 //______________________________________________________________________________________________________________________
-template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan)
 {
-	for (Int_t chan=0; chan < Event.getNbrOfChannels();chan++)
-		if(Event.getUsedChannels() & (0x1<<chan))
+	Double_t baseline = Event.getChannel(chan)->getBaseline();
+	//--get the right cfd settings--//
+	TRemiAcqirisCfdParameter* CfdParameter = dynamic_cast<TRemiAcqirisCfdParameter*> (fParaSoftTdc[chan]);
+	Int_t delay = CfdParameter->Delay;
+	Double_t walk = CfdParameter->Walk;
+	walk/=Event.getChannel(chan)->getVertGain();
+	Double_t threshold = CfdParameter->Threshold;
+	threshold/=Event.getChannel(chan)->getVertGain();
+	Double_t fraction = CfdParameter->Fraction;
+
+	//--go through the pulses--//
+	for(Int_t puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
+		for(Int_t i=(Int_t)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
 		{
-			Double_t baseline = Event.getChannel(chan)->getBaseline();
-			//--get the right cfd settings--//
-			Int_t delay = fParaCfd[chan]->Delay;
-			Double_t walk = fParaCfd[chan]->Walk;
-			walk/=Event.getChannel(chan)->getVertGain();
-			Double_t threshold = fParaCfd[chan]->Threshold;
-			threshold/=Event.getChannel(chan)->getVertGain();
-			Double_t fraction = fParaCfd[chan]->Fraction;
+			T * data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
 
-			//--go through the pulses--//
-			for(Int_t puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
-				for(Int_t i=(Int_t)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
-				{
-					T * data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
+			Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
+			Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
+			Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
 
-					Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
-					Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
-					Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
+			Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
+			Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
+			Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
 
-					Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
-					Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
-					Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
-
-					//check whether the criteria for a Peak are fullfilled
-					if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
-					if (fabs(fx) > threshold)			//original point above the threshold
-					{
-						// tests for cases where (fsx-walk)*(fsx_1-walk) == 0
-						if (fabs(fsx-fsx_1) < 1e-8)	//both points are on the walk	-> not a Signal
-							continue;
-						else if ((fsx-walk) == 0)	//only first is on walk			-> Signal
-							;
-						else if ((fsx_1-walk) == 0)	//only second is on walk		-> might be a Signal but at a later point in time
-							continue;
-			
-						// check if polarity of the signal and the value of the original puls fit together
-						Long_t polarity=0;
-						if (fsx > fsx_1) {		//neg polarity
-							if (data[i] > baseline)	//but pos Puls .. skip
-								continue;
-							polarity=TRemiAcqirisSoftTdc::kNeg;
-						}
-						if (fsx < fsx_1) {		//pos polarity
-							if (data[i] < baseline)	//but neg Puls .. skip
-								continue;
-							polarity=TRemiAcqirisSoftTdc::kPos;			
-						}
-
-						//--later we need two more points, create them here--//
-						Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
-						Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
-						Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
-
-						Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
-						Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
-						Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
-
-						//--find x with a linear interpolation between the two points--//
-						Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
-						Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
-
-						//--make a linear regression to find the slope of the leading edge--//
-						//Double_t mslope,cslope;
-						//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
-						//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
-						//linearRegression(3,xslope,yslope,mslope,cslope);
-
-						//--find x with a cubic polynomial interpolation between four points--//
-						//--do this with the Newtons interpolation Polynomial--//
-						Double_t x[4] = {i-1,i,i+1,i+2};				//x vector
-						Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
-						Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
-						createNewtonPolynomial(x,y,coeff);
-
-						//--numericaly solve the Newton Polynomial--//
-						Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
-						Double_t pos = xPoly + static_cast<Double_t>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
-						// Add Peak
-						TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
-						Peak->setCFD(pos);
-						Peak->setPolarity(polarity);
-						startstop<T>(Peak);
-						maximum<T>(Peak);
-						fwhm<T>(Peak);
-
-						// to prevent the same Signal to be found twice increase the index i by 10 ns
-						i+=5;
-					}
-		
+			//check whether the criteria for a Peak are fullfilled
+			if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
+			if (fabs(fx) > threshold)			//original point above the threshold
+			{
+				// tests for cases where (fsx-walk)*(fsx_1-walk) == 0
+				if (fabs(fsx-fsx_1) < 1e-8)	//both points are on the walk	-> not a Signal
+					continue;
+				else if ((fsx-walk) == 0)	//only first is on walk			-> Signal
+					;
+				else if ((fsx_1-walk) == 0)	//only second is on walk		-> might be a Signal but at a later point in time
+					continue;
+	
+				// check if polarity of the signal and the value of the original puls fit together
+				Long_t polarity=0;
+				if (fsx > fsx_1) {		//neg polarity
+					if (data[i] > baseline)	//but pos Puls .. skip
+						continue;
+					polarity=TRemiAcqirisSoftTdc::kNeg;
 				}
+				if (fsx < fsx_1) {		//pos polarity
+					if (data[i] < baseline)	//but neg Puls .. skip
+						continue;
+					polarity=TRemiAcqirisSoftTdc::kPos;			
+				}
+
+				//--later we need two more points, create them here--//
+				Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
+				Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
+				Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
+
+				Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
+				Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
+				Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
+
+				//--find x with a linear interpolation between the two points--//
+				Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
+				Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
+
+				//--make a linear regression to find the slope of the leading edge--//
+				//Double_t mslope,cslope;
+				//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
+				//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
+				//linearRegression(3,xslope,yslope,mslope,cslope);
+
+				//--find x with a cubic polynomial interpolation between four points--//
+				//--do this with the Newtons interpolation Polynomial--//
+				Double_t x[4] = {i-1,i,i+1,i+2};				//x vector
+				Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
+				Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
+				createNewtonPolynomial(x,y,coeff);
+
+				//--numericaly solve the Newton Polynomial--//
+				Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
+				Double_t pos = xPoly + static_cast<Double_t>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
+				// Add Peak
+				TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
+				Peak->setCFD(pos);
+				Peak->setPolarity(polarity);
+				startstop<T>(Peak);
+				maximum<T>(Peak);
+				fwhm<T>(Peak);
+
+				// to prevent the same Signal to be found twice increase the index i by the value of delay
+				i+=delay;
+			}
+
 		}
+	
 }
+
 //_______________________________________________________________________________________________________________________
 void TRemiAcqirisSoftTdc::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff)
 {

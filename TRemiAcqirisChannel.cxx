@@ -108,7 +108,7 @@ void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 	//--if the number of pulses that we have to read--//
 	//--is bigger than the nbr of pulses the vector contains--//
 	//--increase the vector--//
-	if ( static_cast<UShort_t> (pulses.size()) )
+	if ( static_cast<UShort_t> (tmpNbrPulses) > pulses.size() )
 	{
 		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
 		//first remember the current size of the vector//

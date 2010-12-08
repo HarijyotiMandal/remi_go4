@@ -93,7 +93,7 @@ Bool_t TRemiAcqirisEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	// Extract data of one minibunch and copy it into the output event
 	if (mLMAfileActive && mEventHasData)
-		ExtractEvent();
+		SingleShotEvent();
 
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in ExtractEvent()
 }
@@ -142,10 +142,19 @@ Bool_t TRemiAcqirisEventSource::ProcessListFile()
 			ThrowEOF( 1, 1, Form("**** TRemiAcqirisEventSource: End of input file %s", mListFileName.Data()) );
 			return 0;
 		}
-		if (buffer.Contains(".lma"))
+		else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
+		{
+			buffer.Remove(0, 1); // Remove leading @
+			gROOT->ProcessLine(buffer.Data());
+		}
+		else if (buffer.Contains(".lma"))
+		{
+			if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
+				buffer.Chop();
 			OpenLMAFile(buffer);
+		}
 	} 
-	while ( buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+	while ( (buffer.Length() == 0) || buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
 	
 	return 1;
 }
@@ -203,4 +212,11 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 	return kTRUE;
 }
 
+/**
+ * \brief Extracts the data for a single shot from the Acqiris raw event
+ */
+Bool_t TRemiAcqirisEventSource::SingleShotEvent()
+{
+	return 1;
+}
 

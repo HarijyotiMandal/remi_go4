@@ -6,6 +6,8 @@
 
 #include "ConfigFile.h"
 
+#include "TGo4Parameter.h"
+
 #include <map>
 #include <vector>
 
@@ -50,16 +52,16 @@ public:
 	TRemiAcqirisSoftTdc(ConfigFile *AcqConf);
 	~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
-	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event);
-	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event);
+	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
 
-	void set_Method(Long_t in)								{mMethod=in;}
-	void set_CFD_Delay(Long_t chan,Double_t value)			{fParaCfd[chan]->Delay = value;}
-	void set_CFD_Walk(Long_t chan,Double_t value)			{fParaCfd[chan]->Walk = value;}
-	void set_CFD_Threshold(Long_t chan,Double_t value)		{fParaCfd[chan]->Threshold = value;}
-	void set_CFD_Fraction(Long_t chan,Double_t value)		{fParaCfd[chan]->Fraction = value;}
+	void set_Method(Int_t chan, Long_t in)								{mMethod[chan]=in;}
+// 	void set_CFD_Delay(Long_t chan,Double_t value)			{dynamic_cast<TRemiAcqirisCfdParameter*>(fParaSoftTdc[chan])->Delay = value;}
+// 	void set_CFD_Walk(Long_t chan,Double_t value)			{dynamic_cast<TRemiAcqirisCfdParameter*>(fParaSoftTdc[chan])->Walk = value;}
+// 	void set_CFD_Threshold(Long_t chan,Double_t value)		{dynamic_cast<TRemiAcqirisCfdParameter*>(fParaSoftTdc[chan])->Threshold = value;}
+// 	void set_CFD_Fraction(Long_t chan,Double_t value)		{dynamic_cast<TRemiAcqirisCfdParameter*>(fParaSoftTdc[chan])->Fraction = value;}
 
-	enum eMethod{kCoM=1,kCFD=2};
+	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
 	enum eBits{k8Bit=8,k16Bit=16};
 	enum ePolarity{kPos=1, kNeg=2};
 private:
@@ -67,7 +69,7 @@ private:
 	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
 	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
 	
-	Int_t mMethod;
+	vector<Int_t> mMethod;	///< Vector with TDC method for each channel
 /*	TDCSetting delays;
 	TDCSetting walks;
 	TDCSetting thresholds;
@@ -75,7 +77,7 @@ private:
 	Int_t mNumAcqChan;
 	
 	
-	std::vector< TRemiAcqirisCfdParameter* >	fParaCfd;
+	std::vector< TGo4Parameter* >	fParaSoftTdc;
 };
 
 

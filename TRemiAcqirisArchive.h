@@ -21,7 +21,7 @@ class TRemiAcqirisArchive
 		Bool_t IsWriting()	{return mIsWriting;}
 		Bool_t IsReading()	{return !mIsWriting;}
 		Bool_t fileIsOpen()	{return fFile.is_open();}
-		Bool_t newFile(const char * NewFileName);	
+		Bool_t newFile(TString NewFileName);	
 		void closeFile();
 
 		TRemiAcqirisArchive & operator << (char c)	{ fFile.write( &c,sizeof(char)  ); return *this;}

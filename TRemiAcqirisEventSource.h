@@ -56,7 +56,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t 	OpenLMAFile (TString FileName);
 		Bool_t	ProcessLMAFile ();
 		
-		Bool_t ExtractEvent();
+		Bool_t SingleShotEvent();
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		
