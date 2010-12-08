@@ -190,10 +190,7 @@ void com(TRemiAcqirisPeak * p)
 		integral +=  (TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold);			//calc integral
 		wichtung += ((TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold)*i);		//calc weight
 	}
-	p->setIntegral(integral);
-	p->setWichtung(wichtung);
-	p->setCoM(wichtung/integral + timestamp + horpos);
-	p->setCFD(wichtung/integral + timestamp + horpos);
+	p->setPosition(wichtung/integral + timestamp + horpos);
 }
 
 
@@ -210,7 +207,7 @@ void startstop(TRemiAcqirisPeak * p)
 	Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	Long_t pulslength = p->getParentPuls()->getLength();
-	Double_t center = (p->getCFD() - timestamp - horpos); // vorher Long_t
+	Double_t center = (p->getPosition() - timestamp - horpos); // vorher Long_t
 	
 
 	//go left from center until either i == 0, or the datapoint is inside the noise
@@ -244,7 +241,7 @@ void maximum(TRemiAcqirisPeak * p)
 	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
 	Int_t start = p->getStartPos();
 	Int_t stop = p->getStopPos();
-	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
+// 	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
 	Long_t maximum=0;
 	Int_t maxpos = 0;
 
@@ -258,12 +255,11 @@ void maximum(TRemiAcqirisPeak * p)
 	}
 	p->setMaxPos(maxpos);
 	p->setMaximum(maximum);
-	p->setHeight((Double_t)maximum * verticalGain);		//this will set the height in mV
 }
 
 
 /** 
- * \brief Fits a linear model into a range of points	//--this funktion does a linear regression of 4 points--//
+ * \brief Fits a linear model into a range of points
  * \param Slope Output value: Slope of the resulting linear functions
  * \param Offset Output value: y-axis offset of the resulting linear functions
  * \param nbrPoints No. of points in the fitting range
@@ -480,7 +476,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Eve
 				Double_t pos = xPoly + static_cast<Double_t>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
 				// Add Peak
 				TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
-				Peak->setCFD(pos);
+				Peak->setPosition(pos);
 				Peak->setPolarity(polarity);
 				startstop<T>(Peak);
 				maximum<T>(Peak);
