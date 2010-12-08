@@ -57,6 +57,8 @@ void TRemiAcqirisEventSource::Init()
 	mLMAheaderSize = 0;
 	mLMAfileActive = kFALSE;
 	
+	mMinibunchIndex = 0;
+	
 	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
@@ -95,7 +97,7 @@ Bool_t TRemiAcqirisEventSource::BuildEvent(TGo4EventElement* dest)
 	if (mLMAfileActive && mEventHasData)
 		SingleShotEvent();
 
-	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in ExtractEvent()
+	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
 
 /** \brief Open the list file */
@@ -184,7 +186,7 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 		cout << "**** TRemiAcqirisEventSource: Data source has more channels than set in the Config File";
 	
 	//--create an Event with the right amount of Channels--//
-	fAcqirisEvent.init(numChan);
+	fAcqirisEvent.init(numChan, fConfigFile);
 	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
 	
 	mLMAfileActive = kTRUE;
@@ -208,6 +210,7 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 		fAcqirisEvent.serialize(*fLMAfile);	// Datei einlesen
 		fSoftTDC->search_for_Peaks(fAcqirisEvent);
 		mEventHasData = kTRUE;
+		mMinibunchIndex = 0;
 	}
 	return kTRUE;
 }
@@ -217,6 +220,12 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
  */
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
-	return 1;
+	
+	
+	// At the end increase current Minibunch index and check if end of puls train is reached
+	mMinibunchIndex++;
+	if (mMinibunchIndex >= fParaSingleShot->NumMinibunches)
+		mEventHasData = kFALSE;
+	return kTRUE;
 }
 

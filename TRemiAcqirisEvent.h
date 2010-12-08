@@ -1,6 +1,9 @@
 #ifndef __TRemiAcqirisEvent_H_
 #define __TRemiAcqirisEvent_H_
 
+#include "TRemiIncludeFunctions.h"
+#include "ConfigFile.h"
+
 #include "Rtypes.h"
 
 #include <vector>
@@ -9,11 +12,11 @@ class TRemiAcqirisChannel;
 class TRemiAcqirisArchive;
 
 
-class TRemiAcqirisEvent 
+class TRemiAcqirisEvent : public TRemiIncludeFunctions
 {
 	public:
 		TRemiAcqirisEvent()								{nbrChannels=0;}
-		TRemiAcqirisEvent(Short_t nbrChannels);
+		TRemiAcqirisEvent(Short_t nbrChannels, ConfigFile* AcqConf);
 		~TRemiAcqirisEvent();
 
 	protected:
@@ -21,7 +24,7 @@ class TRemiAcqirisEvent
 		TRemiAcqirisEvent(const TRemiAcqirisEvent& in)				{}
 
 	public:
-		void init(size_t nbrChns);	// must be invoked when standard constructor is used
+		void init(size_t nbrChns, ConfigFile* AcqConf);	// must be invoked when standard constructor is used
 		void clear();
 		void serialize(TRemiAcqirisArchive & ar);
 		void readFileHeader(TRemiAcqirisArchive & ar);

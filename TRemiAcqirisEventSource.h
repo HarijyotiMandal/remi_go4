@@ -8,6 +8,7 @@
 #ifndef TREMIACQIRISEVENTSOURCE_H
 #define TREMIACQIRISEVENTSOURCE_H
 
+#include "TRemiAcqirisSingleShotParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiAcqirisArchive.h"
@@ -73,10 +74,13 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Short_t mNumAcqChan;	///< Number of channels on the Acqiris instrument
 		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
+		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine timing of signals
+		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
 		
-		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine time of signals
+		TRemiAcqirisSingleShotParameter*	fParaSingleShot;	///< Parameters for the extraction of the single shot events
+		Int_t mMinibunchIndex;	///< Current minibunch index with in a pulse traun
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		

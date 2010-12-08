@@ -7,18 +7,10 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh)
+TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf)
 {
-	//--remember the number of channels--//
 	nbrChannels = nbrCh;
-
-	//--in the vector of pointers to channels create the number of channels--//
-	channels.resize(nbrChannels);
-	for (UInt_t i=0;i<channels.size();++i)
-	{
-		channels[i] = new TRemiAcqirisChannel(this);
-		channels[i]->setChannelNbr(i);
-	}
+	init(nbrCh, AcqConf);
 }
 
 //______________________________________________________________________________________________________________________
@@ -28,7 +20,7 @@ TRemiAcqirisEvent::~TRemiAcqirisEvent()
 		delete channels[i];
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::init(size_t nbrChns)
+void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 {
 	if(nbrChns!=nbrChannels) // only init if sth has changed
 	{
