@@ -5,7 +5,6 @@
 
 #include <vector>
 
-class TRemiAcqirisCFD;
 class TRemiAcqirisPuls;
 class TRemiAcqirisPeak;
 class TRemiAcqirisArchive;
@@ -28,61 +27,57 @@ class TRemiAcqirisChannel
 		void writeChannelHeader(TRemiAcqirisArchive &ar);
 		void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);
 		TRemiAcqirisPuls* addPuls();
-		TRemiAcqirisPuls* getPuls(Long_t index)	{return nbrPulses?pulses[index]:0;}
-		Short_t getNbrPulses() const	{return nbrPulses;}
+		TRemiAcqirisPuls* getPuls(Long_t index)	{return mNumPulses?fPulses[index]:0;}
+		Short_t getNbrPulses() const	{return mNumPulses;}
 
-		Long_t getNbrPeaks() const							{return peaks.size();}		
-		TRemiAcqirisPeak * getPeak(Long_t index)						{return peaks.empty()?0:peaks[index];}
-		void addPeak(TRemiAcqirisPeak * p)							{peaks.push_back(p);}
+		Long_t getNbrPeaks() const							{return fPeaks.size();}		
+		TRemiAcqirisPeak * getPeak(Long_t index)						{return fPeaks.empty()?0:fPeaks[index];}
+		void addPeak(TRemiAcqirisPeak * p)							{        fPeaks.push_back(p);}
 
-		void   setBaseline(Short_t in)						{baseline = in;}
-		Short_t  getBaseline() const							{return baseline;}
+		void   setBaseline(Short_t in)						{        mBaseline = in;}
+		Short_t  getBaseline() const							{return mBaseline;}
 
-		void   setNoise(Short_t in)							{noise = in;}
-		Short_t  getNoise() const								{return noise;}
+		void   setNoise(Short_t in)							{        mNoise = in;}
+		Short_t  getNoise() const								{return mNoise;}
 
-		void   setFullScale(Short_t in)						{fullscale = in;}
-		Short_t  getFullScale()const 							{return fullscale;}
+		void   setFullScale(Short_t in)						{        mFullscale = in;}
+		Short_t  getFullScale()const 							{return mFullscale;}
 
-		void   setOffset(Short_t in)							{offset = in;}
-		Short_t  getOffset() const							{return offset;}
+		void   setOffset(Short_t in)							{        mOffset = in;}
+		Short_t  getOffset() const							{return mOffset;}
 
-		void   setVertGain(Double_t in)						{gain = in;}
-		Double_t getVertGain()const 							{return gain;}
+		void   setVertGain(Double_t in)						{        mGain = in;}
+		Double_t getVertGain()const 							{return mGain;}
 
-		void   setStepSize(Long_t in)							{stsi = in;}
-		Long_t   getStepSize() const							{return stsi;}
+		void   setStepSize(Long_t in)							{        mStepsize = in;}
+		Long_t   getStepSize() const							{return mStepsize;}
 
-		void   setBackSize(Long_t in)							{bs = in;}
-		Long_t   getBackSize() const							{return bs;}
+		void   setBackSize(Long_t in)							{        mBacksize = in;}
+		Long_t   getBackSize() const							{return mBacksize;}
 
-		void   setChannelNbr(Long_t in)						{chNbr = in;}
-		Long_t   getChannelNbr() const						{return chNbr;}
+		void   setChannelNbr(Long_t in)						{        mChannelNumber = in;}
+		Long_t   getChannelNbr() const						{return mChannelNumber;}
 
-		const TRemiAcqirisEvent * getParentEvent() const				{return parentEvent;}
-
-		TRemiAcqirisCFD * getCFDSettings()	 						{return CFDSet;}
+		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
 
 
 	private:
-		Short_t fullscale;	///< the fullscale for this channel (in mV)
-		Short_t offset;	///< the offset for this channel (in adc bytes)
-		Double_t gain;	///< the conversion factor from adc to mV (adc * gain = mV)
-		Short_t baseline;	///< the baseline for this channel (in adc bytes)
-		Short_t noise;	///< the noiselevel for this channel (in adc bytes)
-		Long_t stsi;	///< the stepsize for this channel
-		Long_t bs;	///< the backsize for this channel
-		Long_t chNbr;	///< the channel number of this channel
+		Short_t mFullscale;	///< the fullscale for this channel (in mV)
+		Short_t mOffset;	///< the offset for this channel (in adc bytes)
+		Double_t mGain;	///< the conversion factor from adc to mV (adc * gain = mV)
+		Short_t mBaseline;	///< the baseline for this channel (in adc bytes)
+		Short_t mNoise;	///< the noiselevel for this channel (in adc bytes)
+		Long_t mStepsize;	///< the stepsize for this channel
+		Long_t mBacksize;	///< the backsize for this channel
+		Long_t mChannelNumber;	///< the channel number of this channel
 
-		std::vector<TRemiAcqirisPuls*> pulses;	///< vector containing pointers to pulses
-		std::vector<TRemiAcqirisPeak*> peaks;	///< vector containing pointers to peaks (will be filled from puls)
+		std::vector<TRemiAcqirisPuls*> fPulses;	///< vector containing pointers to pulses
+		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
 
-		size_t nbrPulses;	///< nbr of Pulses this channel currently has
+		size_t mNumPulses;	///< nbr of Pulses this channel currently has
 
-		TRemiAcqirisCFD * CFDSet;	///< The CFD Settings
-
-		const TRemiAcqirisEvent * parentEvent;	///< pointer to the event that this channel belongs to
+		const TRemiAcqirisEvent * fParentEvent;	///< pointer to the event that this channel belongs to
 };
 
 #endif
