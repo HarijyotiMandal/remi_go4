@@ -26,7 +26,7 @@ enum EPolarity
 class TRemiAcqirisPeak  
 {
 	public:
-		TRemiAcqirisPeak(TRemiAcqirisPuls * pp)						{        fParentPuls=pp;clear();sampDist_ns = fParentPuls->getParentChannel()->getParentEvent()->getSampleInterval()*1.e9;}
+		TRemiAcqirisPeak(TRemiAcqirisPuls * pp)						{        fParentPuls=pp;clear();        mSampDistNs = fParentPuls->getParentChannel()->getParentEvent()->getSampleInterval()*1.e9;}
 		TRemiAcqirisPeak()								{clear();}
 		~TRemiAcqirisPeak()								{}
 
@@ -37,10 +37,10 @@ class TRemiAcqirisPeak
 	public:
 		void clear();
 
-		void   setPosition(Double_t in)				{mPosition = in*sampDist_ns;}
+		void   setPosition(Double_t in)				{mPosition = in*mSampDistNs;}
 		Double_t getPosition() const					{return mPosition;}
 
-		void   setFWHM(Double_t in)				{        mFwhm = in*sampDist_ns;}
+		void   setFWHM(Double_t in)				{        mFwhm = in*mSampDistNs;}
 		Double_t getFWHM() const					{return mFwhm;}
 
 		void   setStartPos(Long_t in)				{        mStartPos = in;}
@@ -64,7 +64,7 @@ class TRemiAcqirisPeak
 		TRemiAcqirisPuls * getParentPuls()				{return fParentPuls;}
 
 	private:
-		Double_t sampDist_ns; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
+		Double_t mSampDistNs; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
 		
 		Double_t mPosition;	///< Position of the peak as determined by the TDC
 		Double_t mFwhm;	///< Full width at half maximum of the peak
@@ -74,6 +74,7 @@ class TRemiAcqirisPeak
 		Long_t mMaximum;	///< Maximum value
 		Long_t mPolarity;	///< Polarity
 		Bool_t mUsed;	///< Flag if this peak has been used already
+		
 		TRemiAcqirisPuls * fParentPuls;	///< Pointer to the pulse where this peak is derived from
 };
 
