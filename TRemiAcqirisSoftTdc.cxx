@@ -26,13 +26,13 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	}
 		
 	// Read Information from Config File
-	mNumAcqChan = AcqConf->read("num_acqiris_chan", 10);
-	mMethod = vector<Int_t> (mNumAcqChan);
+	mNumAcqChan = AcqConf->read("num_acq_chan", 10);
+	vector<Int_t> Method = vector<Int_t> (mNumAcqChan);
 	TString fieldname;
 	for (Long_t i=0; i<mNumAcqChan; i++)
 	{
-		fieldname = "acq_tdc_method_chan_"; fieldname += (i+1);
-		mMethod[i] = AcqConf->read<Int_t> (fieldname.Data(), kNone);
+		fieldname = "acq_chan_"; fieldname = fieldname + (i+1) + "_tdc_method";
+		Method[i] = AcqConf->read<Int_t> (fieldname.Data(), kNone);
 	}
 	
 	TString paraname, folder="Acq/TDC";
@@ -41,7 +41,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	for (Long_t i=0; i<mNumAcqChan; i++)
 	{
 		paraname = "Par Chan "; paraname = paraname + (i+1) + " Acq ";
-		switch (mMethod[i])
+		switch (Method[i])
 		{
 			case 1 :	// CoM
 				paraname += "CoM";
@@ -297,7 +297,7 @@ void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 	{
 		if(Event.getUsedChannels() & (0x1<<chan)) // Check if channel is used by acqisition
 		{
-			switch(mMethod[chan])
+			switch(Event.getChannel(chan)->getTdcMethod())
 			{
 			case TRemiAcqirisSoftTdc::kCoM : 
 				if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)

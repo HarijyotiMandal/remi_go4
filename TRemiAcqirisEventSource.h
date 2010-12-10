@@ -11,6 +11,8 @@
 #include "TRemiAcqirisSingleShotParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
+#include "TRemiAcqirisChannel.h"
+#include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTdc.h"
@@ -58,6 +60,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t	ProcessLMAFile ();
 		
 		Bool_t SingleShotEvent();
+		Bool_t FillTdcChannel(TRemiAcqirisChannel* Channel);
+		Bool_t FillAdcChannel(TRemiAcqirisChannel* Channel);
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		

@@ -147,3 +147,20 @@ void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 	
 	mNumPulses = tmpNbrPulses;
 }
+
+/**
+ * \brief Finds first peak after a given time
+ * \param time Required time
+ * \return Index of found peak
+ */
+Int_t TRemiAcqirisChannel::getFirstPeakAfter(Double_t time)
+{
+	Int_t steps = 15;
+	Int_t i = steps;
+	while (fPeaks[i]->getPosition() < time) // first increase index in large steps until value exceeds input time 
+		i+=steps;
+	while (fPeaks[i]->getPosition() > time) // than decrease index in steps of one untile value falls below input time
+		i--;
+	return (i+1);
+}
+

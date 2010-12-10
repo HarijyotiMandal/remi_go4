@@ -62,6 +62,8 @@ void TRemiAcqirisEventSource::Init()
 	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
+	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
+	
 	// Open List file
 	OpenListFile();
 }
@@ -183,7 +185,7 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 	*fLMAfile >> numChan;		//nbr of Channels in Instrument
 	
 	if (numChan > mNumAcqChan)
-		cout << "**** TRemiAcqirisEventSource: Data source has more channels than set in the Config File";
+		cout << "**** TRemiAcqirisEventSource: Data source has more channels (" << numChan << ") than set in the Config File (" << mNumAcqChan << ")" << endl;
 	
 	//--create an Event with the right amount of Channels--//
 	fAcqirisEvent.init(numChan, fConfigFile);
@@ -220,7 +222,18 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
  */
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
-	
+	// go through all input channels
+	for (Int_t chan=0; chan<mNumAcqChan; chan++)
+	{
+		if ( (chan < fAcqirisEvent.getNbrOfChannels()) && (fAcqirisEvent.getUsedChannels() & (0x1<<chan)) ) 
+		{
+			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(chan);
+			if ( (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) && (channel->getTdcTargetChannel() != -1) )
+				FillTdcChannel(channel);
+			if ( (channel->getAdcMethod() != 0) && (channel->getAdcTargetChannel() != -1) )
+				FillAdcChannel(channel);
+		}
+	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
 	mMinibunchIndex++;
@@ -229,3 +242,31 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	return kTRUE;
 }
 
+/**
+ * \brief Fills a Tdc channel of the output event 
+ * \param channel Pointer to the Acqiris channel to work on
+ */
+Bool_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
+{
+	Double_t tstart = fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance;
+	Double_t tend = fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap;
+	
+	Int_t iacq = Channel->getFirstPeakAfter(tstart);
+	Int_t iout = 0;
+	while (Channel->getPeak(iacq)->getPosition() < tend)
+	{
+		fOutput->fiTDC[Channel->getChannelNbr()][iout] = Channel->getPeak(iacq)->getPosition();
+		iacq++;
+		iout++;
+	}
+	return kTRUE;
+}
+
+/**
+* \brief Fills a Adc channel of the output event 
+* \param channel Pointer to the Acqiris channel to work on
+*/
+Bool_t TRemiAcqirisEventSource::FillAdcChannel(TRemiAcqirisChannel* Channel)
+{
+	return kTRUE;
+}
