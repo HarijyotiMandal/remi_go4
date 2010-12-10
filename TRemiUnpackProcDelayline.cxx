@@ -311,9 +311,10 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 	{
 		for (UInt_t i=0; i<mNumHits; i++)
 		{
-			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], fRawData->fiTDC[mTdcChanMCP][i], fconTsum_x, i);
+
+			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], fRawData->fiTDC[mTdcChanMCP], fconTsum_x, i);
 			fRecoSwapX[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], fRawData->fiTDC[mTdcChanMCP][i], fconTsum_y, i);
+			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], fRawData->fiTDC[mTdcChanMCP], fconTsum_y, i);
 			fRecoSwapY[i]->Fill(result);
 		}
 	}
@@ -344,7 +345,8 @@ void TRemiUnpackProcDelayline::ReconstructRaw ()
 		Bool_t reconstructedMCP = kFALSE;
 		for (UInt_t i=0; i<mNumHits; i++)
 		{
-			if (!fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
+			Bool_t notimesum = (!(fconTsum_x->Test(fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - 2*fRawData->fiTDC[mTdcChanMCP][i]))) * (!(fconTsum_y->Test(fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - 2*fRawData->fiTDC[mTdcChanMCP][i])));
+			if ( (!fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i])) || (notimesum) )
 			{
 				// first try to reconstruct from X layer and check Y time-sum
 				if ( fReconstruct->RecoMCP(fRawData->fiTDC[mTdcChanX1][i], fRawData->fiTDC[mTdcChanX2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1) && fconTsum_y->Test(fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - 2 * fRawData->fiTDC[mTdcChanMCP][i]) )

@@ -35,7 +35,9 @@ TRemiReconstructParameter::TRemiReconstructParameter(const char* name)
 void TRemiReconstructParameter::Init()
 {
 	useTsumCheckHits = kFALSE;
+	TsumCheckFirstHit = 1;
 	TsumCheckLastHit = 1;
+	useTsumCheckHitsDoubleMCP = kFALSE;
 	useRecoDelayline = kFALSE;
 	useRecoMCP = kFALSE;
 	TsumCenter1 = 0;
