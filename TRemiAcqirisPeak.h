@@ -78,4 +78,6 @@ class TRemiAcqirisPeak
 		TRemiAcqirisPuls * fParentPuls;	///< Pointer to the pulse where this peak is derived from
 };
 
+// Bool_t operator < (
+
 #endif

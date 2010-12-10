@@ -251,14 +251,14 @@ Bool_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 	Double_t tstart = fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance;
 	Double_t tend = fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap;
 	
-	Int_t iacq = Channel->getFirstPeakAfter(tstart);
-	Int_t iout = 0;
-	while (Channel->getPeak(iacq)->getPosition() < tend)
-	{
-		fOutput->fiTDC[Channel->getChannelNbr()][iout] = Channel->getPeak(iacq)->getPosition();
-		iacq++;
-		iout++;
-	}
+// 	Int_t iacq = Channel->getFirstPeakAfter(tstart);
+// 	Int_t iout = 0;
+// 	while (Channel->getPeak(iacq)->getPosition() < tend)
+// 	{
+// 		fOutput->fiTDC[Channel->getChannelNbr()][iout] = Channel->getPeak(iacq)->getPosition();
+// 		iacq++;
+// 		iout++;
+// 	}
 	return kTRUE;
 }
 
