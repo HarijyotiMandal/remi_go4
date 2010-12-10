@@ -74,8 +74,6 @@ class TRemiAcqirisChannel
 		
 		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
-		Int_t getFirstPeakAfter (Double_t time);
-
 	private:
 		Short_t mFullscale;	///< the fullscale for this channel (in mV)
 		Short_t mOffset;	///< the offset for this channel (in adc bytes)
