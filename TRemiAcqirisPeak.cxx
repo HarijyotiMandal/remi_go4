@@ -14,3 +14,4 @@ void TRemiAcqirisPeak::clear()
 	mUsed = false;
 
 }
+

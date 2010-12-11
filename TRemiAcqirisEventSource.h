@@ -24,6 +24,9 @@
 #include "Riostream.h"
 #include "Rtypes.h"
 
+#include <algorithm>
+#include <vector>
+
 class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 {
 	public:
@@ -60,14 +63,18 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t	ProcessLMAFile ();
 		
 		Bool_t SingleShotEvent();
-		Bool_t FillTdcChannel(TRemiAcqirisChannel* Channel);
-		Bool_t FillAdcChannel(TRemiAcqirisChannel* Channel);
+		Int_t FillTdcChannel(TRemiAcqirisChannel* Channel);
+		Int_t FillAdcChannel(TRemiAcqirisChannel* Channel);
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		
 		Int_t 	mNumAdcChan;	///< number of ADC channels
 		Int_t 	mNumTdcChan;	///< number of TDC channels
 		Int_t 	mNumTdcHits;	///< number of TDC hits per channel
+		
+		Int_t	mAdcChanEventId;	///< ADC channel for event ID
+		Int_t	mAdcChanMbIndex;	///< ADC channel for minibunch index
+		Int_t	mAdcChanOffset;	///< ADC channel for the offset of the current minibunch window
 		
 		std::ifstream* 	fListFile;	///< file that contains the list of data files in ascii format.
 		TString 	mListFileName;	///< name of text file containing list of data files
@@ -85,6 +92,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		TRemiAcqirisSingleShotParameter*	fParaSingleShot;	///< Parameters for the extraction of the single shot events
 		Int_t mMinibunchIndex;	///< Current minibunch index with in a pulse traun
+		TRemiAcqirisPeak*	fPeakStart;	///< Peak that represents the start of the range to extract into final object
+		TRemiAcqirisPeak*	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		

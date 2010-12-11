@@ -16,13 +16,9 @@ enum EPolarity
 };
 
 
-// 23.01.2008 Version dahingehend ge�ndert, dass TRemiAcqirisSoftTdc Zeitwerte zwar in samples liefert, die get-Funktionen aber Zeitwerte ausschlieslich in ns zur�ckgeben!!!
-//	Dadurch sollte es m�glich sein Parameter, wie etwa Zeitsummen oder Umskalierungsfaktoren f�r die Detektoren unabh�ngig von der Samplingrate ein einziges Mal festzulegen.
-
-
-
-
-
+/**
+ * \brief Class for peaks obtained by the Soft TDC
+ */
 class TRemiAcqirisPeak  
 {
 	public:
@@ -60,6 +56,8 @@ class TRemiAcqirisPeak
 
 		void   setUsed(Bool_t in)				{        mUsed = in;}
 		Bool_t   getUsed() const				{return mUsed;}
+		
+		void setSampDistNs (Double_t in)	{ mSampDistNs = in;}
 
 		TRemiAcqirisPuls * getParentPuls()				{return fParentPuls;}
 
@@ -76,8 +74,19 @@ class TRemiAcqirisPeak
 		Bool_t mUsed;	///< Flag if this peak has been used already
 		
 		TRemiAcqirisPuls * fParentPuls;	///< Pointer to the pulse where this peak is derived from
+		
+	ClassDef(TRemiAcqirisPeak, 1);
 };
 
-// Bool_t operator < (
+
+class TRemiAcqirisPeakSorter
+{
+	public :
+		bool operator () (TRemiAcqirisPeak* leftPeak, TRemiAcqirisPeak* rightPeak)
+		{
+			return (leftPeak->getPosition() < rightPeak->getPosition());
+		}
+	ClassDef(TRemiAcqirisPeakSorter, 1);
+};
 
 #endif

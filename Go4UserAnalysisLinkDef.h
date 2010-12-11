@@ -19,6 +19,7 @@
 #pragma link C++ class TRemiAcqirisEventSource+;
 #pragma link C++ class TRemiAcqirisEvent+;
 #pragma link C++ class TRemiAcqirisPeak+;
+#pragma link C++ class TRemiAcqirisPeakSorter+;
 #pragma link C++ class TRemiAcqirisPuls+;
 #pragma link C++ class TRemiAcqirisChannel+;
 #pragma link C++ class TRemiAcqirisArchive+;

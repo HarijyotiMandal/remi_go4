@@ -51,6 +51,10 @@ void TRemiAcqirisEventSource::Init()
 	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
 	mNumAcqChan = fConfigFile->read ("num_acq_chan", 0);
 	
+	mAdcChanEventId = fConfigFile->read ("acq_adc_chan_eventid", 0);
+	mAdcChanMbIndex = fConfigFile->read ("acq_adc_chan_mbindex", 0);
+	mAdcChanOffset = fConfigFile->read ("acq_adc_chan_offset", 0);
+	
 	// Intialise other variables
 	mListFileIsOpen = kFALSE;
 	
@@ -63,6 +67,9 @@ void TRemiAcqirisEventSource::Init()
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
+	
+	fPeakStart = new TRemiAcqirisPeak ();
+	fPeakEnd = new TRemiAcqirisPeak ();
 	
 	// Open List file
 	OpenListFile();
@@ -191,12 +198,14 @@ Bool_t TRemiAcqirisEventSource::OpenLMAFile ( TString FileName )
 	fAcqirisEvent.init(numChan, fConfigFile);
 	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
 	
+	fPeakStart->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
+	fPeakEnd->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
 	mLMAfileActive = kTRUE;
 	return kTRUE;
 }
 
 /**
- * \brief Main file processing step
+ * \brief Main data file processing step
  * Reads data from the current LMA file into fAcqirisEvent and runs the Software TDC
  */
 Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
@@ -222,6 +231,10 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
  */
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
+	Int_t hitstdc, hitsadc;
+	fPeakStart->setPosition(fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance);
+	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+	
 	// go through all input channels
 	for (Int_t chan=0; chan<mNumAcqChan; chan++)
 	{
@@ -229,10 +242,17 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		{
 			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(chan);
 			if ( (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) && (channel->getTdcTargetChannel() != -1) )
-				FillTdcChannel(channel);
+				hitstdc += FillTdcChannel(channel);
 			if ( (channel->getAdcMethod() != 0) && (channel->getAdcTargetChannel() != -1) )
-				FillAdcChannel(channel);
+				hitsadc += FillAdcChannel(channel);
 		}
+	}
+	if ( (hitsadc + hitstdc) > 0 )
+	{
+		fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
+		fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
+		fOutput->fiADC[mAdcChanOffset] = fPeakStart->getPosition();
+		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
@@ -246,27 +266,31 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
  * \brief Fills a Tdc channel of the output event 
  * \param channel Pointer to the Acqiris channel to work on
  */
-Bool_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
+Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 {
-	Double_t tstart = fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance;
-	Double_t tend = fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap;
+	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
+	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
-// 	Int_t iacq = Channel->getFirstPeakAfter(tstart);
-// 	Int_t iout = 0;
-// 	while (Channel->getPeak(iacq)->getPosition() < tend)
-// 	{
-// 		fOutput->fiTDC[Channel->getChannelNbr()][iout] = Channel->getPeak(iacq)->getPosition();
-// 		iacq++;
-// 		iout++;
-// 	}
-	return kTRUE;
+	Int_t outputcounter = 0;
+	while ( TRemiAcqirisPeakSorter()(*peak, fPeakEnd) && (peak != peaks->end()) )
+	{
+		if (outputcounter >= mNumTdcHits)
+		{
+			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent.getEventID() << " has more hits (" << outputcounter << ") than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
+			return outputcounter;
+		}
+		fOutput->fiTDC[Channel->getTdcTargetChannel()][outputcounter] = (*peak)->getPosition() - fPeakStart->getPosition();
+		outputcounter++;
+		++peak; // move to next peak
+	}
+	return outputcounter;
 }
 
 /**
 * \brief Fills a Adc channel of the output event 
 * \param channel Pointer to the Acqiris channel to work on
 */
-Bool_t TRemiAcqirisEventSource::FillAdcChannel(TRemiAcqirisChannel* Channel)
+Int_t TRemiAcqirisEventSource::FillAdcChannel(TRemiAcqirisChannel* Channel)
 {
 	return kTRUE;
 }

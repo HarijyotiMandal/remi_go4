@@ -35,6 +35,9 @@ class TRemiAcqirisChannel
 		Long_t getNbrPeaks() const							{return fPeaks.size();}		
 		TRemiAcqirisPeak * getPeak(Long_t index)						{return fPeaks.empty()?0:fPeaks[index];}
 		void addPeak(TRemiAcqirisPeak * p)							{        fPeaks.push_back(p);}
+		
+		/** \brief Returns pointer to the vector of peaks */
+		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
 
 		void   setBaseline(Short_t in)						{        mBaseline = in;}
 		Short_t  getBaseline() const							{return mBaseline;}
