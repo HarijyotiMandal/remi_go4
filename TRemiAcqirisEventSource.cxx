@@ -231,7 +231,7 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
  */
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
-	Int_t hitstdc, hitsadc;
+	Int_t hitstdc=0, hitsadc=0;
 	fPeakStart->setPosition(fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance);
 	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	

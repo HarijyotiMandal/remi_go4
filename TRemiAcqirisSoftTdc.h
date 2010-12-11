@@ -36,15 +36,6 @@ private:
 
 
 
-class TDCSetting{
-public:
-	void setValue(Int_t chan,Double_t value)		{set[chan]=value;}
-	Double_t getValue(Int_t chan)					{return set[chan];}
-	Bool_t exists(Int_t chan);
-private:
-	std::map<Int_t,Double_t> set;
-};
-
 class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 {
 public:
@@ -54,15 +45,24 @@ public:
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_RisE(TRemiAcqirisEvent &Event, Int_t chan);
 
 
 	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
 	enum eBits{k8Bit=8,k16Bit=16};
 	enum ePolarity{kPos=1, kNeg=2};
+	
 private:
+	template <typename T> void fwhm(TRemiAcqirisPeak * p);
+	template <typename T> void com(TRemiAcqirisPeak * p);
+	template <typename T> void startstop(TRemiAcqirisPeak * p);
+	template <typename T> void maximum(TRemiAcqirisPeak * p);
+	
 	void createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff);
 	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
 	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
+	
+	void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y);
 	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
 	

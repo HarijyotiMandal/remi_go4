@@ -71,7 +71,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 
 //______________________________fwhm________________________________________________________________________________________
 template <typename T>
-void fwhm(TRemiAcqirisPeak * p)
+void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p)
 {
 	Double_t baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher Long_t
 	Double_t threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher Long_t
@@ -112,7 +112,7 @@ void fwhm(TRemiAcqirisPeak * p)
 	//--the same is true for the end of the puls--//
 	if ((fwhm_r == p->getStopPos()) || (fwhm_l == p->getStartPos()))
 	{p->setFWHM(-1.); return;}
-	// falls garnix getan wurde und noch die Ausgangswerte drin stehen setze die Halbwertsbreite auf einen negativen Wert und gehe zurück
+	// falls garnix getan wurde und noch die Ausgangswerte drin stehen setze die Halbwertsbreite auf einen negativen Wert und gehe zurï¿½ck
 	if ( !fwhm_r || !fwhm_l)
 	{p->setFWHM(-2.); return;}
 
@@ -137,7 +137,7 @@ void fwhm(TRemiAcqirisPeak * p)
 	p->setFWHM(FWHM);
 	
 	
-	//------------------------ ganzen Teil auskommentiert und wieder auf die ursprüngliche Variante zurückgegangen, die nur anhand von zwei Punkten (statt 4) auf jeder Flanke die FWHM extrapoliert -- Moritz 9.1.09 --
+	//------------------------ ganzen Teil auskommentiert und wieder auf die ursprï¿½ngliche Variante zurï¿½ckgegangen, die nur anhand von zwei Punkten (statt 4) auf jeder Flanke die FWHM extrapoliert -- Moritz 9.1.09 --
 	//Double_t lx[4];
 	//Double_t ly[4];
 	//lx[0] = fwhm_l-2;	ly[0] = TMath::Abs(Data[fwhm_l-2]-baseline);
@@ -171,7 +171,7 @@ void fwhm(TRemiAcqirisPeak * p)
 
 //__________________________________________Center of Mass_______________________________________
 template <typename T>
-void com(TRemiAcqirisPeak * p)
+		void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p)
 {
 	T * Data = (T *) p->getParentPuls()->getData();
 	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
@@ -197,7 +197,7 @@ void com(TRemiAcqirisPeak * p)
 
 //______________________________________find start and stop of pulse___________________________________________
 template <typename T>
-void startstop(TRemiAcqirisPeak * p)
+		void TRemiAcqirisSoftTdc::startstop(TRemiAcqirisPeak * p)
 {
 	//--this function will find the start and the stop of the peak--//
 	T * Data = (T *) p->getParentPuls()->getData();
@@ -234,7 +234,7 @@ void startstop(TRemiAcqirisPeak * p)
 
 //___________________________________find Maximum of puls and calcs the height_____________________________________________
 template <typename T>
-void maximum(TRemiAcqirisPeak * p)
+		void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p)
 {
 	//--this function will find the maximum of the peak and its position--//
 	T * Data = (T *) p->getParentPuls()->getData();
@@ -268,16 +268,17 @@ void maximum(TRemiAcqirisPeak * p)
  * 
  * getting a line that follows the form: y(x) = Slope * x + Offset--//
  */
-void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t x[], Double_t y[])
+void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y)
 {
 	Double_t MeanX = TMath::Mean(nbrPoints, x);
 	Double_t MeanY = TMath::Mean(nbrPoints, y);
 	
-	Double_t VarianceX = 0., CovarianceXY = 0.;
+	Double_t VarianceX = 0., CovarianceXY = 0., DeltaX=0;
 	for (Int_t i=0;i<nbrPoints;++i)
 	{
-		VarianceX += (x[i] - MeanX) * (x[i] - MeanX);
-		CovarianceXY += (x[i] - MeanX) * (y[i] - MeanY);
+		DeltaX = x[i] - MeanX;
+		VarianceX += DeltaX * DeltaX;
+		CovarianceXY += DeltaX * (y[i] - MeanY);
 	}
 	
 	Slope = CovarianceXY / VarianceX;
@@ -537,7 +538,7 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 	TRemiAcqirisPunkt p (Start, evalNewtonPolynomial(x,coeff,Start));
 	
 	//ist der Startpunkt schon der richtige Punkt//
-	//liefere den dazugehörigen x-Wert zurück//
+	//liefere den dazugehï¿½rigen x-Wert zurï¿½ck//
 	if (p.y() == Y)
 		return p.x();
 
@@ -547,21 +548,21 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 	//der Startpunkt soll die richtige neue Grenze bilden//
 	if (Neg)	//wenn es ein negativer Druchgang ist
 	{
-		if (p.y() > Y)		//ist der y-Wert grösser als der gewollte
+		if (p.y() > Y)		//ist der y-Wert grï¿½sser als der gewollte
 			Low = p;		//bildet der Punkt die neue untere Grenze
 		else if (p.y() < Y)	//ist der y-Wert ist kleiner als der gewollte
 			Up = p;			//bildet der Punkt die neue obere Grenze
 		else				//ist der Punkt genau getroffen
-			return p.x();	//liefer den dazugehörigen x-Wert zurück
+			return p.x();	//liefer den dazugehï¿½rigen x-Wert zurï¿½ck
 	}
 	else		//wenn es ein positiver Druchgang ist
 	{
-		if (p.y() > Y)		//und der y-Wert grösser als der gewollte
+		if (p.y() > Y)		//und der y-Wert grï¿½sser als der gewollte
 			Up = p;			//bildet der Punkt die neue obere Grenze
 		else if (p.y() < Y)	//und y-Wert ist kleiner als der gewollte
 			Low = p;		//bildet der Punkt die neue untere Grenze
 		else				//ist der Punkt genau getroffen
-			return p.x();	//liefer den dazugehörigen x-Wert zurück
+			return p.x();	//liefer den dazugehï¿½rigen x-Wert zurï¿½ck
 	}
 
 
@@ -571,39 +572,30 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 		//bilde das arithmetische Mittel zwischen beiden Grenzen//
 		//das ist der neue x-Wert unseres Punktes//
 		p.x() = 0.5 * (Up.x()+Low.x());
-		//finde den dazugehörigen y-Wert//
+		//finde den dazugehï¿½rigen y-Wert//
 		p.y() = evalNewtonPolynomial(x,coeff,p.x());
 	
 		if (Neg)	//wenn es ein negativer Druchgang ist
 		{
-			if (p.y() > Y)		//und der y-Wert grösser als der gewollte
+			if (p.y() > Y)		//und der y-Wert grï¿½sser als der gewollte
 				Low = p;		//bildet der Punkt die neue untere Grenze
 			else if (p.y() < Y)	//und der y-Wert ist kleiner als der gewollte
 				Up = p;			//bildet der Punkt die neue obere Grenze
 			else				//ist der Punkt genau getroffen
-				return p.x();		//liefer den dazugehörigen x-Wert zurück
+				return p.x();		//liefer den dazugehï¿½rigen x-Wert zurï¿½ck
 		}
 		else		//wenn es ein positiver Druchgang ist
 		{
-			if (p.y() > Y)		//und der y-Wert grösser als der gewollte
+			if (p.y() > Y)		//und der y-Wert grï¿½sser als der gewollte
 				Up = p;			//bildet der Punkt die neue obere Grenze
 			else if (p.y() < Y)	//und y-Wert ist kleiner als der gewollte
 				Low = p;		//bildet der Punkt die neue untere Grenze
 			else				//ist der Punkt genau getroffen
-				return p.x();		//liefer den dazugehörigen x-Wert zurück
+				return p.x();		//liefer den dazugehï¿½rigen x-Wert zurï¿½ck
 		}
 		//std::cout<<"("<<Low.x<<","<<Low.y<<")   ("<<p.x<<","<<p.y<<")   ("<<Up.x<<","<<Up.y<<") "<<Y<<std::endl;
 	}
 	return ((Up.x() + Low.x())*0.5);
-}
-//_________________________________________________________________________________
-Bool_t TDCSetting::exists(Int_t chan)
-{
-	const std::map<Int_t,Double_t>::iterator it = set.find(chan);
-	if(it==set.end())
-		return false;
-	else
-		return true;
 }
 
 
