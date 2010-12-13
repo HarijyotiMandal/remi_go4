@@ -20,6 +20,7 @@
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
 
+#include "TH1.h"
 #include "TClass.h"
 #include "Riostream.h"
 #include "Rtypes.h"
@@ -95,7 +96,12 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TRemiAcqirisPeak*	fPeakStart;	///< Peak that represents the start of the range to extract into final object
 		TRemiAcqirisPeak*	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
 		
+		Float_t	mTdcBinsPerNs;	///< Conversion factor from nanosecond to "TDC-bins" in the Extract Event
+		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
+		
+		std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
+		std::vector<TH1I*>	fHistTdc;	///< Histograms showing all peaks per TDC output channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);
