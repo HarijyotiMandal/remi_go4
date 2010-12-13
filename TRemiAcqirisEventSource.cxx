@@ -44,6 +44,8 @@ TRemiIncludeFunctions("cAcqiris.conf")
 void TRemiAcqirisEventSource::Init()
 {
 	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
+	Long_t i,j;
+	TString fieldname;
 	
 	// First of all load configuration
 	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
@@ -56,6 +58,13 @@ void TRemiAcqirisEventSource::Init()
 	mAdcChanOffset = fConfigFile->read ("acq_adc_chan_offset", 0);
 	
 	mTdcBinsPerNs = fConfigFile->read ("acq_tdc_bins_per_ns", 1.);
+	
+	mUseVeto = vector<Bool_t> (mNumTdcChan);
+	for (i=0; i<mNumTdcChan; i++)
+	{
+		fieldname.Form("acq_tdcchan_%i_use_veto", i);
+		mUseVeto[i] = fConfigFile->read(fieldname.Data(), false);
+	}
 	
 	// Intialise other variables
 	mListFileIsOpen = kFALSE;
@@ -83,7 +92,6 @@ void TRemiAcqirisEventSource::Init()
 	
 	TString basefolder = "Acq";
 	TString folder, hname, htitle;
-	Long_t i,j;
 	
 	Double_t hist_tdc_min = fConfigFile->read("acq_hist_tdc_min", 0.);
 	Double_t hist_tdc_max = fConfigFile->read("acq_hist_tdc_max", 100000.);
@@ -118,6 +126,13 @@ void TRemiAcqirisEventSource::Init()
 		}
 	}
 	
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+	
+	folder = basefolder;
+	hname = fConfigFile->read<TString> ("acq_veto_histogram", "Tdc_0_1");
+	fConVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, folder, hname);
 }
 
 /** \brief Destructor */
@@ -327,14 +342,16 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
-		fOutput->fiTDC[tdctarget][outputcounter] = value;
-		
 		// Fill some histograms
 		fHistTdcAll[tdctarget]->Fill(value);
 		fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 		fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 		
-		outputcounter++; // Increase hit counter
+		if ( !mUseVeto[tdctarget] || !fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * 100) ) ) // Test veto
+		{
+			fOutput->fiTDC[tdctarget][outputcounter] = value;
+			outputcounter++; // Increase hit counter
+		}
 		++peak; // move to next peak
 	}
 	return outputcounter;
