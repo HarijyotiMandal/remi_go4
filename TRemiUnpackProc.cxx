@@ -67,7 +67,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 	Double_t e_hist_xy_min = fConfigFile->read ("unp_electrons_hist_xy_min", -50.);
 	Double_t e_hist_xy_max = fConfigFile->read ("unp_electrons_hist_xy_max", 50.);
 	Int_t e_hist_xy_bins = fConfigFile->read ("unp_electrons_hist_xy_bins", 100);
-
+	
+	Double_t r_hist_xy_min = fConfigFile->read ("unp_ions_hist_xy_min", -50.);
+	Double_t r_hist_xy_max = fConfigFile->read ("unp_ions_hist_xy_max", 50.);
+	Int_t r_hist_xy_bins = fConfigFile->read ("unp_ions_hist_xy_bins", 100);
+	
 	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
 
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
@@ -178,6 +182,18 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 		htitle = e_longname + " radius hit " + (j+1);
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 
+	}
+	
+	// Histograms for the ions
+	fXYr_e = std::vector<TH2I*> (mNumIon);
+	for (j=0; j<mNumIon; j++)
+	{
+		folder = basefolder + "/" + r_shortname + (j+1); // make a folder for each electron
+		
+		hname = "XY"; hname = hname + r_shortname + (j+1) + "_ct" + e_shortname;
+		htitle = r_longname + " position hit " + (j+1) + " with ion Tof condition";
+		fXYr_e[j] = MakeH2<TH2I> (hname, htitle, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, folder, "X [mm]", "Y [mm]");
+		
 	}
 
 
@@ -301,7 +317,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Fill ion position spectra with electron Tof condition
 	for (i=0; i<mNumIon; i++)
 		if (mCondTof_e[0])
-			fXYe_ctr[i]->Fill(mTof_r[i]);
+			fXYr_e[i]->Fill(mTof_r[i]);
 
 
 
