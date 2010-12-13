@@ -271,12 +271,13 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
-	Int_t outputcounter = 0;
+	Int_t outputcounter = 0, overhead=0;
 	while ( TRemiAcqirisPeakSorter()(*peak, fPeakEnd) && (peak != peaks->end()) )
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
-			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent.getEventID() << " has more hits (" << outputcounter << ") than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
+			overhead++;
+			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent.getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
 			return outputcounter;
 		}
 		fOutput->fiTDC[Channel->getTdcTargetChannel()][outputcounter] = (*peak)->getPosition() - fPeakStart->getPosition();
