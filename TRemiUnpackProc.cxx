@@ -25,7 +25,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
+TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 {
 	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
@@ -39,38 +39,36 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	// Read information from config file //
 	//-----------------------------------//
 
-	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
-
 	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
 	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
 	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
 	
-	mNumIon = UnpackConf->read ("num_ions", 1);
-	mNumElec = UnpackConf->read ("num_electrons", 1);
+	mNumIon = fConfigFile->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 1);
 
-	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
-	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
+	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "wedgeandstrip");
+	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 
-	Bool_t use_conpar_online = UnpackConf->read ("read_conpar_online", false);
+	Bool_t use_conpar_online = fConfigFile->read ("read_conpar_online", false);
 	
-	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
-	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
+	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 
-	TString e_shortname = UnpackConf->read<TString> ("unp_electrons_shortname", "e");
-	TString e_longname = UnpackConf->read<std::string> ("unp_electrons_longname", "Electron");
+	TString e_shortname = fConfigFile->read<TString> ("unp_electrons_shortname", "e");
+	TString e_longname = fConfigFile->read<std::string> ("unp_electrons_longname", "Electron");
 
-	TString r_shortname = UnpackConf->read<TString> ("unp_ions_shortname", "r");
-	TString r_longname = UnpackConf->read<std::string> ("unp_ions_longname", "Recoil ion");
+	TString r_shortname = fConfigFile->read<TString> ("unp_ions_shortname", "r");
+	TString r_longname = fConfigFile->read<std::string> ("unp_ions_longname", "Recoil ion");
 
-	Double_t e_hist_tof_min = UnpackConf->read ("unp_electrons_hist_tof_min", 0.);
-	Double_t e_hist_tof_max = UnpackConf->read ("unp_electrons_hist_tof_max", 200.);
-	Int_t e_hist_tof_bins = UnpackConf->read ("unp_electrons_hist_tof_bins", 1000);
+	Double_t e_hist_tof_min = fConfigFile->read ("unp_electrons_hist_tof_min", 0.);
+	Double_t e_hist_tof_max = fConfigFile->read ("unp_electrons_hist_tof_max", 200.);
+	Int_t e_hist_tof_bins = fConfigFile->read ("unp_electrons_hist_tof_bins", 1000);
 
-	Double_t e_hist_xy_min = UnpackConf->read ("unp_electrons_hist_xy_min", -50.);
-	Double_t e_hist_xy_max = UnpackConf->read ("unp_electrons_hist_xy_max", 50.);
-	Int_t e_hist_xy_bins = UnpackConf->read ("unp_electrons_hist_xy_bins", 100);
+	Double_t e_hist_xy_min = fConfigFile->read ("unp_electrons_hist_xy_min", -50.);
+	Double_t e_hist_xy_max = fConfigFile->read ("unp_electrons_hist_xy_max", 50.);
+	Int_t e_hist_xy_bins = fConfigFile->read ("unp_electrons_hist_xy_bins", 100);
 
-	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
+	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
 
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -91,17 +89,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		// Electron detector object
 		if (mDetElec == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
 			fElectron = ElectronHex;
 		}
 		else if (mDetElec == "delayline")
 		{
-			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (UnpackConf, "electrons");
+			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
 			fElectron = ElectronDel;
 		}
 		else if (mDetElec == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
+			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
 			fElectron = ElectronWaS;
 		}
 		
@@ -123,17 +121,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		// Ion detector object
 		if (mDetIon == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
+			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
 			fRecoil = IonHex;
 		}
 		else if (mDetIon == "delayline")
 		{
-			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (UnpackConf, "ions");
+			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
 			fRecoil = IonDel;
 		}
 		else if (mDetIon == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
+			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
 			fRecoil = IonWaS;
 		}
 		

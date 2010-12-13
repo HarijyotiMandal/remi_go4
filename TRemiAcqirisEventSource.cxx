@@ -21,7 +21,7 @@ TGo4EventSource("no event source")
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
 TGo4EventSource(name),
-TRemiIncludeFunctions("Acqiris.conf")
+TRemiIncludeFunctions("cAcqiris.conf")
 {
 	
 	Init();
@@ -34,7 +34,7 @@ TRemiIncludeFunctions("Acqiris.conf")
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUserSource) :
 TGo4EventSource(ParUserSource->GetName()),
-TRemiIncludeFunctions("Acqiris.conf")
+TRemiIncludeFunctions("cAcqiris.conf")
 {
 	mListFileName=ParUserSource->GetName();
 	Init();

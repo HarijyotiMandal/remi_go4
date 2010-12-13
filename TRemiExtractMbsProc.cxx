@@ -21,7 +21,7 @@ TRemiExtractMbsProc::TRemiExtractMbsProc ()
  * \brief Constructor to be used
  */
 TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions("ExtractMbs.conf")
+: TGo4EventProcessor(name), TRemiIncludeFunctions("cExtractMbs.conf")
 {
 	//------------------------------------------//
 	// Read information from configuration file //

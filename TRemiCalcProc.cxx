@@ -19,7 +19,7 @@
 * \brief Principal constructor, used by TRemiCalcFact
 */
 TRemiCalcProc::TRemiCalcProc(const char* name)
-		:TGo4EventProcessor(name), TRemiIncludeFunctions("Calc.conf")
+		:TGo4EventProcessor(name), TRemiIncludeFunctions("cCalc.conf")
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;
@@ -30,24 +30,22 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
 
-	ConfigFile *CalcConf = new ConfigFile("Calc.conf");
+	mNumIon = fConfigFile->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 2);
 
-	mNumIon = CalcConf->read ("num_ions", 1);
-	mNumElec = CalcConf->read ("num_electrons", 2);
+	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
-	TString parname_global = CalcConf->read<std::string> ("calc_parname_global", "Par analysis global");
-
-	mUseDissociation = CalcConf->read ("use_dissociation", false);
+	mUseDissociation = fConfigFile->read ("use_dissociation", false);
 
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = CalcConf->read ("calc_hist_esum_min", 0.);
-	Double_t hist_esum_max = CalcConf->read ("calc_hist_esum_max", 250.);
+	Double_t hist_esum_min = fConfigFile->read ("calc_hist_esum_min", 0.);
+	Double_t hist_esum_max = fConfigFile->read ("calc_hist_esum_max", 250.);
 
 	// Constants for momentum sum spectra
-	Double_t hist_sum_plong_min = CalcConf->read ("calc_hist_sum_plong_min", -1.);
-	Double_t hist_sum_plong_max = CalcConf->read ("calc_hist_sum_plong_max", 1.);
+	Double_t hist_sum_plong_min = fConfigFile->read ("calc_hist_sum_plong_min", -1.);
+	Double_t hist_sum_plong_max = fConfigFile->read ("calc_hist_sum_plong_max", 1.);
 	
-	Double_t hist_sum_ptrans_max = CalcConf->read ("calc_hist_sum_ptrans_max", 1.);
+	Double_t hist_sum_ptrans_max = fConfigFile->read ("calc_hist_sum_ptrans_max", 1.);
 	Double_t hist_sum_ptrans_min = -1 * hist_sum_ptrans_max;
 
 
@@ -55,43 +53,43 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	basename = "calc_ions_";
 
 	fieldname = basename + "shortname";
-	TString ion_short = CalcConf->read<TString> (fieldname.Data(), "r");
+	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
-	TString ion_long = CalcConf->read<std::string> (fieldname.Data(), "recoil ion");
+	TString ion_long = fConfigFile->read<std::string> (fieldname.Data(), "recoil ion");
 
 	fieldname = basename + "hist_plong_min";
-	Double_t ion_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
+	Double_t ion_hist_plong_min = fConfigFile->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t ion_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_plong_max = fConfigFile->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t ion_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_plong_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_ptrans_max";
-	Double_t ion_hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_ptrans_max = fConfigFile->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
-	Int_t ion_hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_ptrans_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_tof_min";
-	Double_t ion_hist_tof_min = CalcConf->read(fieldname.Data(), 0.);
+	Double_t ion_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t ion_hist_tof_max = CalcConf->read(fieldname.Data(), 5000.);
+	Double_t ion_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	Int_t ion_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
 
 	// Constants for electrons
 	basename = "calc_electrons_";
 
 	fieldname = basename + "shortname";
-	TString electron_short = CalcConf->read<TString> (fieldname.Data(), "e");
+	TString electron_short = fConfigFile->read<TString> (fieldname.Data(), "e");
 	fieldname = basename + "longname";
-	TString electron_long = CalcConf->read<std::string> (fieldname.Data(), "electron");
+	TString electron_long = fConfigFile->read<std::string> (fieldname.Data(), "electron");
 
 	fieldname = basename + "hist_energy_min";
-	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	Double_t electron_hist_energy_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
-	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
+	Double_t electron_hist_energy_max = fConfigFile->read(fieldname.Data(), 200.);
 	fieldname = basename + "hist_energy_bins";
-	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t electron_hist_energy_bins = fConfigFile->read(fieldname.Data(), 100);
 
 
 	//-----------------------------------------------------------------//
@@ -204,15 +202,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mMomProj = TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
 	if (mNumElec > 0)
-		fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
+		fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
 	if (mNumIon > 0)
-		fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
+		fMomIon = new TRemiCalcProcMomentum (fConfigFile, "ions");
 
-	fSumSpectra = new TRemiCalcProcSumSpectra(CalcConf, "ions", "electrons");
+	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 
 	// Create Dissociation handler if required
 	if (mUseDissociation)
-		fDissociation = new TRemiCalcProcDiss (CalcConf);
+		fDissociation = new TRemiCalcProcDiss (fConfigFile);
 
 }
 //***********************************************************
