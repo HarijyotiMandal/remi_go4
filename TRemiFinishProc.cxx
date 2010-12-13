@@ -18,7 +18,7 @@
  * \brief Principal constructor, is used in TRemiFinishFact
  */
 TRemiFinishProc::TRemiFinishProc(const char* name)
-		:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
+		:TGo4EventProcessor(name), TRemiIncludeFunctions("cFinish.conf")
 {
 	Long_t i;
 	TString hname, htitle, folder, basefolder = "Fin";
@@ -29,9 +29,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 	
-	ConfigFile *FinishConfig = new ConfigFile ("Finish.conf");
-	mNumElec = FinishConfig->read ("num_electrons", 1);
-	mNumIon = FinishConfig->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 1);
+	mNumIon = fConfigFile->read ("num_ions", 1);
 	
 	// here you can read any other property from the Finish.conf config file
 	
