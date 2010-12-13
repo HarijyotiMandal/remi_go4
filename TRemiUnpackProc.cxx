@@ -41,6 +41,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
 
+	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
+	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
+	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
+	
 	mNumIon = UnpackConf->read ("num_ions", 1);
 	mNumElec = UnpackConf->read ("num_electrons", 1);
 
@@ -223,9 +227,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
-
-	// Extract MBS data into arrays for TDC and ADC
-// 	fExtractor->Extract(fInput, fExtractedEvent);
+	fInput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 
 	//-------------------------------//
 	// Get information for electrons //

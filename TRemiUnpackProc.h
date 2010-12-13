@@ -45,6 +45,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
 		
+		Int_t mNumTdcChan; ///< No. of TDC channels in the Input event
+		Int_t mNumTdcHits; ///< No. of TDC hits in the Input event
+		Int_t mNumAdcChan; ///< No. of ADC channels in the Input event
+		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
 		
