@@ -7,6 +7,9 @@
 #include "ConfigFile.h"
 
 #include "TGo4Parameter.h"
+#include "TGo4Picture.h"
+
+#include "TGraph.h"
 
 #include <map>
 #include <vector>
@@ -66,10 +69,17 @@ private:
 	
 	void fillRawSpectra(TRemiAcqirisEvent &Event);
 	
+	void watchMode(TRemiAcqirisEvent &Event);
+	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
 	
 	std::vector< TGo4Parameter* >	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
 	std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
+	
+	Bool_t mWatchMode;	///< Flag if TDC watching is activated
+	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
+	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
+	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
 
 };
 

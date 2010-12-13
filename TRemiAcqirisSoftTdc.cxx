@@ -25,7 +25,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 		return;
 	}
 		
-	Long_t i;
+	Long_t i,j;
 	
 	// Read Information from Config File
 	mNumAcqChan = AcqConf->read("num_acq_chan", 10);
@@ -85,7 +85,32 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	}
 
 	
+	// Initialise Watchmode if requested
+	mWatchMode = AcqConf->read("acq_use_tdc_watchmode", false);
+	Int_t columns = 3;
+	TString picname, pictitle;
 	
+	if (mWatchMode)
+	{
+		mNumPulseGraphs = AcqConf->read("acq_tdc_watchmode_num_pulses", 5);
+		
+		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
+		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
+		for (i=0; i<mNumAcqChan; i++)
+		{
+			picname.Form("PicTdcChan%i", (i+1));
+			pictitle.Form("Watching Tdc performance for channel %i", (i+1));
+			folder = basefolder + "/TDCwatch";
+			fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/columns)+1, columns);
+			
+			fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
+			for (j=0; j<mNumPulseGraphs; j++)
+			{
+				fPulseGraph[i][j] = new TGraph (); // Create a graph for each pulse and add it to the picture of this channel
+				fPicGraphs[i]->Pic(j/columns, j%columns)->AddGraph(fPulseGraph[i][j]);
+			}
+		}
+	}
 }
 
 
@@ -351,6 +376,12 @@ void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 			}
 		}
 	}
+	// Fill spectra
+	fillRawSpectra(Event);
+	
+	// create graphs to watch TDC performance
+	if (mWatchMode)
+		watchMode(Event);
 }
 
 /**
