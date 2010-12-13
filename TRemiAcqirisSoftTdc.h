@@ -64,10 +64,13 @@ private:
 	
 	void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y);
 	
+	void fillRawSpectra(TRemiAcqirisEvent &Event);
+	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
 	
-	
 	std::vector< TGo4Parameter* >	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
+	std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
+
 };
 
 

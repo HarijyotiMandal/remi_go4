@@ -83,20 +83,41 @@ void TRemiAcqirisEventSource::Init()
 	
 	TString basefolder = "Acq";
 	TString folder, hname, htitle;
-	Long_t i;
+	Long_t i,j;
 	
-	// Raw peaks histograms
-	Double_t hist_raw_min = fConfigFile->read("acq_hist_raw_min", 0.);
-	Double_t hist_raw_max = fConfigFile->read("acq_hist_raw_max", 10000.);
-	Int_t	 hist_raw_bins = fConfigFile->read("acq_hist_raw_bins", 1000);
-	fHistRawPeaks = std::vector<TH1I*> (mNumAcqChan);
-	folder = basefolder + "/raw";
-	for (i=0; i<mNumAcqChan; i++)
+	Double_t hist_tdc_min = fConfigFile->read("acq_hist_tdc_min", 0.);
+	Double_t hist_tdc_max = fConfigFile->read("acq_hist_tdc_max", 100000.);
+	Int_t hist_tdc_bins = fConfigFile->read("acq_hist_tdc_bins", 1000);
+	
+	Int_t hist_minibunch_max = fConfigFile->read("acq_hist_minibunch_max", 20);
+			
+	fHistTdcMinibunch = std::vector<TH1I*> (mNumTdcChan);
+	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
+	fHistTdcHits = std::vector< std::vector<TH1I*> > (mNumTdcChan);
+	
+	for (i=0; i<mNumTdcChan; i++)
 	{
-		hname.Form("Acq_%2i", (i+1));
-		htitle.Form("Peaks in Acqiris channel %i", (i+1));
-		fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
+		folder = basefolder + "/TDC/Channel" + i;
+		
+		hname = "TdcChan"; hname += i;
+		htitle = "All hits of TDC Channel "; htitle += i;
+		fHistTdcAll[i] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
+		
+		hname = "MinibunchChan"; hname += i;
+		htitle = "TDC events per minibunch for channel "; htitle += i;
+		fHistTdcMinibunch[i] = MakeH1<TH1I> (hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, folder);
+		
+		folder += "/Hits";
+		
+		fHistTdcHits[i] = std::vector<TH1I*> (mNumTdcHits);
+		for (j=0; j<mNumTdcHits; j++)
+		{
+			hname.Form("Tdc_%i_%i", i, j+1);
+			htitle.Form("Tdc channel %i hit %i", i, j+1);
+			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
+		}
 	}
+	
 }
 
 /** \brief Destructor */
@@ -295,17 +316,25 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
-	Int_t outputcounter = 0, overhead=0;
+	Int_t outputcounter = 0, value;
+	Int_t tdctarget = Channel->getTdcTargetChannel();
 	while ( TRemiAcqirisPeakSorter()(*peak, fPeakEnd) && (peak != peaks->end()) )
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
-			overhead++;
 			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent.getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
 			return outputcounter;
 		}
-		fOutput->fiTDC[Channel->getTdcTargetChannel()][outputcounter] = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
-		outputcounter++;
+		// retrieve current peak position into "value" to copy it into output and use for histograms
+		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
+		fOutput->fiTDC[tdctarget][outputcounter] = value;
+		
+		// Fill some histograms
+		fHistTdcAll[tdctarget]->Fill(value);
+		fHistTdcHits[tdctarget][outputcounter]->Fill(value);
+		fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
+		
+		outputcounter++; // Increase hit counter
 		++peak; // move to next peak
 	}
 	return outputcounter;

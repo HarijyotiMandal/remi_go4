@@ -19,6 +19,7 @@
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
+#include "TGo4Condition.h"
 
 #include "TH1.h"
 #include "TClass.h"
@@ -100,8 +101,12 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		
-		std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
-		std::vector<TH1I*>	fHistTdc;	///< Histograms showing all peaks per TDC output channel
+		std::vector<TH1I*>	fHistTdcAll;	///< Histograms showing all peaks per TDC output channel
+		std::vector< std::vector<TH1I*> >	fHistTdcHits;	///< Histograms showing all peaks per TDC output channel per hit
+		std::vector<TH1I*>	fHistTdcMinibunch;	///< Histogram showing total number of hits per channel for each minibunch
+		
+		TGo4WinCond*	fConVeto;	///< Condition to veto hits from a certain time range
+		vector<Bool_t>	mUseVeto;	///< List of booleans that define if vetoeing is used for a channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

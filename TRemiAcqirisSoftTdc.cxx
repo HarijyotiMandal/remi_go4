@@ -25,22 +25,26 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 		return;
 	}
 		
+	Long_t i;
+	
 	// Read Information from Config File
 	mNumAcqChan = AcqConf->read("num_acq_chan", 10);
 	vector<Int_t> Method = vector<Int_t> (mNumAcqChan);
 	TString fieldname;
-	for (Long_t i=0; i<mNumAcqChan; i++)
+	for (i=0; i<mNumAcqChan; i++)
 	{
 		fieldname = "acq_chan_"; fieldname = fieldname + (i+1) + "_tdc_method";
 		Method[i] = AcqConf->read<Int_t> (fieldname.Data(), kNone);
 	}
 	
-	TString paraname, folder="Acq/TDC";
+	TString paraname, basefolder="Acq", hname, htitle;
+	
 	// create vector of parameters
+	TString folder = basefolder + "/TDC";
 	fParaSoftTdc = std::vector<TGo4Parameter*> (mNumAcqChan);
-	for (Long_t i=0; i<mNumAcqChan; i++)
+	for (i=0; i<mNumAcqChan; i++)
 	{
-		paraname = "Par Chan "; paraname = paraname + (i+1) + " Acq ";
+		paraname.Form ("Par Chan %i Acq", (i+1));
 		switch (Method[i])
 		{
 			case 1 :	// CoM
@@ -66,6 +70,22 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 			
 		}
 	}
+	
+	// Create histograms to show contents of each channel
+	Double_t hist_raw_min = AcqConf->read("acq_hist_raw_min", 0.);
+	Double_t hist_raw_max = AcqConf->read("acq_hist_raw_max", 10000.);
+	Int_t	 hist_raw_bins = AcqConf->read("acq_hist_raw_bins", 1000);
+	fHistRawPeaks = std::vector<TH1I*> (mNumAcqChan);
+	folder = basefolder + "/raw";
+	for (i=0; i<mNumAcqChan; i++)
+	{
+		hname.Form("Acq_%2i", (i+1));
+		htitle.Form("Peaks in Acqiris channel %i", (i+1));
+		fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
+	}
+
+	
+	
 }
 
 
@@ -285,8 +305,23 @@ void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, In
 	Offset = MeanY - Slope * MeanX;
 }
 
+/**
+ * \brief Plots the raw spectrum for each channel
+ */
+void TRemiAcqirisSoftTdc::fillRawSpectra(TRemiAcqirisEvent &Event)
+{
+	std::vector<TRemiAcqirisPeak*>::iterator thispeak;
+	for (Int_t chan=0; chan<mNumAcqChan; chan++)
+	{
+		thispeak = Event.getChannel(chan)->getPeaks()->begin();
+		while (thispeak != Event.getChannel(chan)->getPeaks()->end())
+			fHistRawPeaks[chan]->Fill((*thispeak)->getPosition());
+	}
+}
+
+
 /** 
- * \brief General fucntion to call to find all peaks in a given event
+ * \brief General function to call to find all peaks in a given event
  * 
  * Goes through all channels of the data and finds the peaks with the specified function
  */
