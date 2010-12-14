@@ -439,6 +439,40 @@ void TRemiIncludeFunctions::AddHistToPicture(TString histname, TGo4Picture* pict
 }
 
 /**
+* \brief Adds a Root graph to a TGo4Picture
+* \param picture Pointer to the Picture
+* \param graph Pointer to the graph
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* If there already exists an histogram in the picture, a superposition of histograms will be created.
+* 
+* A check is performed that the same graph will not be added again
+*/
+void TRemiIncludeFunctions::AddGraphToPicture(TGraph* graph, TGo4Picture* picture, Int_t posY, Int_t posX) const
+{
+	if ( (picture != 0) && (picture->Pic(posY, posX) != 0) && (graph != 0) )
+	{
+		Int_t numobj = picture->Pic(posY, posX)->GetNumObjNames();
+		if (numobj==0)
+			picture->Pic(posY, posX)->AddObject(graph);
+		else
+		{
+			Bool_t existing = kFALSE;
+			for (Int_t i=0; i<numobj; i++)
+				if (*(graph->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+					existing = kTRUE;
+				
+				if ( existing == kFALSE )
+				{
+					picture->SetSuperimpose(true);
+					picture->Pic(posY, posX)->AddObject(graph);
+				}
+		}
+	}
+}
+
+/**
  * \brief Adds a combination of histogram and condition to a Go4Picture
  * \param picture Pointer to the Picture
  * \param cond Pointer to the condition

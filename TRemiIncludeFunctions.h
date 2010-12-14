@@ -35,6 +35,7 @@
 #include "TH1.h"
 #include "TH2.h"
 #include "TF1.h"
+#include "TGraph.h"
 #include "TString.h"
 #include "TObject.h"
 #include "TLine.h"
@@ -83,6 +84,7 @@ class TRemiIncludeFunctions
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1) const;
 		void AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddGraphToPicture(TGraph* graph, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
