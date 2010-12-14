@@ -87,12 +87,17 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	
 	// Initialise Watchmode if requested
 	mWatchMode = AcqConf->read("acq_use_tdc_watchmode", false);
-	Int_t columns = 3;
-	TString picname, pictitle;
 	
 	if (mWatchMode)
 	{
+		Int_t columns = 3;
+		TString picname, pictitle, gname;
+		
 		mNumPulseGraphs = AcqConf->read("acq_tdc_watchmode_num_pulses", 5);
+		
+		mGraphX = TArrayI(0);
+		mGraphY = TArrayI(0);
+		resizeGraphs(1);
 		
 		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
 		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
@@ -107,7 +112,9 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 			for (j=0; j<mNumPulseGraphs; j++)
 			{
 				fPulseGraph[i][j] = new TGraph (); // Create a graph for each pulse and add it to the picture of this channel
-				fPicGraphs[i]->Pic(j/columns, j%columns)->AddGraph(fPulseGraph[i][j]);
+				gname.Form("PulseGraph_%i_%i", i, j);
+				fPulseGraph[i][j]->SetName(gname);
+				AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], j/columns, j%columns);
 			}
 		}
 	}
@@ -340,7 +347,10 @@ void TRemiAcqirisSoftTdc::fillRawSpectra(TRemiAcqirisEvent &Event)
 	{
 		thispeak = Event.getChannel(chan)->getPeaks()->begin();
 		while (thispeak != Event.getChannel(chan)->getPeaks()->end())
+		{
 			fHistRawPeaks[chan]->Fill((*thispeak)->getPosition());
+			++thispeak;
+		}
 	}
 }
 
@@ -399,65 +409,61 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Eve
 	Long_t startpos=-1;
 
 	//--go through all channels--//
-	for (Int_t chan=0; chan < Event.getNbrOfChannels();chan++)
-		if(Event.getUsedChannels() & (0x1<<chan))
-		{
-			Double_t threshold = Event.getChannel(chan)->getNoise();			
-			Double_t baseli = Event.getChannel(chan)->getBaseline(); // vorher Long_t
+	Double_t threshold = Event.getChannel(chan)->getNoise();			
+	Double_t baseli = Event.getChannel(chan)->getBaseline(); // vorher Long_t
 
-			//--go through all pulses--//
-			for (Int_t puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
-			{
-				T * Data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
+	//--go through all pulses--//
+	for (Int_t puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
+	{
+		T * Data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
 // 				Long_t timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
-				risingEdge=false;
-				
-				//--go through the puls--//
-				for (Int_t i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
-					if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
-					|| ( i == Event.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
-					|| ( ( (Double_t)(Data[i]-baseli)*(Double_t)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
-					{
-						if (risingEdge)			//if we had a rising edge before we know that it was a real peak
-						{
-							TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
-							Peak->setStartPos(startpos);
-							Peak->setStopPos(i-1);
-							//--height stuff--//
-							maximum<T>(Peak);
-							//--fwhm stuff--//
-							fwhm<T>(Peak);
-							//--center of mass stuff--//
-							com<T>(Peak);
+		risingEdge=false;
+		
+		//--go through the puls--//
+		for (Int_t i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
+			if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
+			|| ( i == Event.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
+			|| ( ( (Double_t)(Data[i]-baseli)*(Double_t)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
+			{
+				if (risingEdge)			//if we had a rising edge before we know that it was a real peak
+				{
+					TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
+					Peak->setStartPos(startpos);
+					Peak->setStopPos(i-1);
+					//--height stuff--//
+					maximum<T>(Peak);
+					//--fwhm stuff--//
+					fwhm<T>(Peak);
+					//--center of mass stuff--//
+					com<T>(Peak);
 
-							//--check the polarity--//
-							if (Data[Peak->getMaxPos()]-baseli == Peak->getMaximum())		//positive
-								Peak->setPolarity(kPositive);
-							else if (Data[Peak->getMaxPos()]-baseli == -Peak->getMaximum())	//negative
-								Peak->setPolarity(kNegative);
-							else															//error: polarity found
-								Peak->setPolarity(kBad);				
-						}
-						risingEdge = false;
-						firsttime=true;
-					}
-					else		//if the above is not true then we are outside the noise
-					{
-						if(firsttime)	//if it is the firsttime we are outside the noise
-						{
-							firsttime = false;
-							startpos= i;			//remember the position
-						}
-						//--if we haven't found a risingEdge before check if we have--//
-						if (!risingEdge)
-							if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
-								(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
-								(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
-							
-									risingEdge=true;
-					}
+					//--check the polarity--//
+					if (Data[Peak->getMaxPos()]-baseli == Peak->getMaximum())		//positive
+						Peak->setPolarity(kPositive);
+					else if (Data[Peak->getMaxPos()]-baseli == -Peak->getMaximum())	//negative
+						Peak->setPolarity(kNegative);
+					else															//error: polarity found
+						Peak->setPolarity(kBad);				
+				}
+				risingEdge = false;
+				firsttime=true;
 			}
-		}
+			else		//if the above is not true then we are outside the noise
+			{
+				if(firsttime)	//if it is the firsttime we are outside the noise
+				{
+					firsttime = false;
+					startpos= i;			//remember the position
+				}
+				//--if we haven't found a risingEdge before check if we have--//
+				if (!risingEdge)
+					if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
+						(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
+						(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
+					
+							risingEdge=true;
+			}
+	}
 
 }
 //______________________________________________________________________________________________________________________
@@ -664,6 +670,56 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 	return ((Up.x() + Low.x())*0.5);
 }
 
+
+/**
+ * \brief Creates graphs to watch TDC performance
+ */
+void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisEvent& Event)
+{
+	TRemiAcqirisChannel* Channel;
+	TRemiAcqirisPuls* Pulse;
+	Int_t psize;
+	for (Int_t chan=0; chan<mNumAcqChan; chan++)
+		if(Event.getUsedChannels() & (0x1<<chan))
+		{
+			Channel = Event.getChannel(chan);
+			for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
+				if (puls < Channel->getNbrPulses())
+				{
+					Pulse = Channel->getPuls(puls);
+					
+					// Create graph of pulse
+					psize = Pulse->getLength();
+					resizeGraphs(psize);
+					for (Int_t i=0; i<psize; i++)
+						mGraphY.fArray[i] = Pulse->getData()[i];
+					fPulseGraph[chan][puls]->DrawGraph(psize, mGraphX.fArray, mGraphY.fArray);
+				}
+			
+			TGraph* newgraph = new TGraph(psize, mGraphX.fArray, mGraphY.fArray);
+			fPicGraphs[chan]->Pic(0, 1)->AddGraph(newgraph);
+// 			fPicGraphs[chan]->Pic(0, 0)->Clear();
+			fPicGraphs[chan]->Pic(0, 0)->SetSuperimpose(kTRUE);
+			fPicGraphs[chan]->Pic(0, 0)->AddGraph(fPulseGraph[chan][0]);
+			// 			AddGraphToPicture(fPulseGraph[chan][0], fPicGraphs[0], 0, 0);
+		}
+}
+
+/** 
+ * \brief Resizes the array of X values for the pulse graphs
+ */
+void TRemiAcqirisSoftTdc::resizeGraphs(Int_t size)
+{
+	if (size > mGraphX.GetSize())
+	{
+		Int_t oldsize = mGraphX.GetSize();
+		Int_t newsize = size+1000;
+		mGraphX.Set(newsize);
+		for (Int_t i=oldsize; i<newsize; i++)
+			mGraphX.fArray[i]=i;
+		mGraphY.Set(newsize);
+	}
+}
 
 
 

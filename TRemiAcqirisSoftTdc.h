@@ -10,6 +10,7 @@
 #include "TGo4Picture.h"
 
 #include "TGraph.h"
+#include "TArrayI.h"
 
 #include <map>
 #include <vector>
@@ -70,6 +71,7 @@ private:
 	void fillRawSpectra(TRemiAcqirisEvent &Event);
 	
 	void watchMode(TRemiAcqirisEvent &Event);
+	void resizeGraphs (Int_t size);
 	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
 	
@@ -80,7 +82,9 @@ private:
 	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
 	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
 	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
-
+	TArrayI mGraphX;	///< X values for the graphs
+	TArrayI mGraphY;	///< Y values for the graphs
+	
 };
 
 

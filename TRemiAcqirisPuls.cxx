@@ -43,7 +43,7 @@ void TRemiAcqirisPuls::serialize(TRemiAcqirisArchive &ar)
 	{
 		//std::cerr << "RESIZE DataBuffer: " << newSize+5024 <<"> " <<dataSize<<std::endl;
 		delete [] data;
-		data = new char[newSize+5024];
+		data = new Char_t[newSize+5024];
 		dataSize = newSize+5024;
 	}
 	//--read the waveform into the buffer given by data--//

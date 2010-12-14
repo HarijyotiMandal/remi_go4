@@ -32,7 +32,7 @@ class TRemiAcqirisPuls
 		void appendLength(Long_t in)					{length += in;}
 		Long_t getLength() const						{return length;}
 
-		const void * getData() const				{return data;}
+		const Char_t * getData() const				{return data;}
 
 		TRemiAcqirisChannel * getParentChannel()				{return parentChannel;}
 		Long_t getNbrPeaks() const					{return nbrPeaks;}
@@ -41,7 +41,7 @@ class TRemiAcqirisPuls
 
 
 	private:
-		void * data;	///< pointer to the waveform
+		Char_t * data;	///< pointer to the waveform
 		size_t dataSize;	///< the size of the allocated buffer to hold the waveform
 
 		Long_t timestamp;	///< timestamp describing where in the channel the puls (waveform) starts

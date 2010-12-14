@@ -132,7 +132,7 @@ void TRemiAcqirisEventSource::Init()
 	
 	folder = basefolder;
 	hname = fConfigFile->read<TString> ("acq_veto_histogram", "Tdc_0_1");
-	fConVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, folder, hname);
+	fConVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, hname, folder);
 }
 
 /** \brief Destructor */
@@ -333,7 +333,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 	
 	Int_t outputcounter = 0, value;
 	Int_t tdctarget = Channel->getTdcTargetChannel();
-	while ( TRemiAcqirisPeakSorter()(*peak, fPeakEnd) && (peak != peaks->end()) )
+	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
@@ -347,7 +347,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 		fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 		fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 		
-		if ( !mUseVeto[tdctarget] || !fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * 100) ) ) // Test veto
+		if ( (mUseVeto[tdctarget] == kFALSE) || (fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) ) // Test veto
 		{
 			fOutput->fiTDC[tdctarget][outputcounter] = value;
 			outputcounter++; // Increase hit counter
