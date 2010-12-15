@@ -12,7 +12,7 @@ class TRemiAcqirisArchive;
 class TRemiAcqirisPuls 
 {
 	public:
-		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{parentChannel=pc; dataSize=0; data=0; nbrPeaks=0;}
+		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0; mNumPeaks=0;}
 		~TRemiAcqirisPuls();
 
 	protected:
@@ -24,32 +24,32 @@ class TRemiAcqirisPuls
 		void clear();
 
 		TRemiAcqirisPeak * addPeak();
-		TRemiAcqirisPeak * getPeak(Long_t index)				{return nbrPeaks?peaks[index]:0;}
+		TRemiAcqirisPeak * getPeak(Long_t index)				{return mNumPeaks?fPeaks[index]:0;}
 
-		void setTimestamp(Long_t in)					{timestamp = in;}
-		Long_t getTimestamp()	const					{return timestamp;}
+		void setTimestamp(Long_t in)					{        mTimestamp = in;}
+		Long_t getTimestamp()	const					{return mTimestamp;}
 
-		void appendLength(Long_t in)					{length += in;}
-		Long_t getLength() const						{return length;}
+		void appendLength(Long_t in)					{        mLength += in;}
+		Long_t getLength() const						{return mLength;}
 
-		const Char_t * getData() const				{return data;}
+		const Char_t * getData() const				{return mData;}
 
-		TRemiAcqirisChannel * getParentChannel()				{return parentChannel;}
-		Long_t getNbrPeaks() const					{return nbrPeaks;}
+		TRemiAcqirisChannel * getParentChannel()				{return fParentChannel;}
+		Long_t getNbrPeaks() const					{return mNumPeaks;}
 
 		void writePulsToFile(TRemiAcqirisArchive &ar);
 
 
 	private:
-		Char_t * data;	///< pointer to the waveform
-		size_t dataSize;	///< the size of the allocated buffer to hold the waveform
+		Char_t * mData;	///< pointer to the waveform
+		size_t mDataSize;	///< the size of the allocated buffer to hold the waveform
 
-		Long_t timestamp;	///< timestamp describing where in the channel the puls (waveform) starts
-		Long_t length;	///< length of the waveform
-		TRemiAcqirisChannel * parentChannel;	///< pointer to the channel that this puls belongs to
+		Long_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
+		Long_t mLength;	///< length of the waveform
+		TRemiAcqirisChannel * fParentChannel;	///< pointer to the channel that this puls belongs to
 
-		std::vector<TRemiAcqirisPeak*> peaks;	///< vector containing Pointer to peaks that are in this puls
-		size_t nbrPeaks;	///< nbr of Peaks currently accosiated with this puls
+		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls
+		size_t mNumPeaks;	///< nbr of Peaks currently accosiated with this puls
 };
 
 #endif 
