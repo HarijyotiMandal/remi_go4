@@ -26,6 +26,9 @@ class TRemiAcqirisPuls
 		TRemiAcqirisPeak * addPeak();
 		TRemiAcqirisPeak * getPeak(Long_t index)				{return mNumPeaks?fPeaks[index]:0;}
 
+		/** \brief Returns pointer to the vector of peaks */
+		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
+
 		void setTimestamp(Long_t in)					{        mTimestamp = in;}
 		Long_t getTimestamp()	const					{return mTimestamp;}
 

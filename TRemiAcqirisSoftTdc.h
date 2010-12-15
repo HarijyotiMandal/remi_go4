@@ -47,16 +47,18 @@ public:
 	TRemiAcqirisSoftTdc(ConfigFile *AcqConf);
 	~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
-	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
-	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
-	template<class T> void findPeaks_RisE(TRemiAcqirisEvent &Event, Int_t chan);
-
 
 	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
 	enum eBits{k8Bit=8,k16Bit=16};
 	enum ePolarity{kPos=1, kNeg=2};
 	
 private:
+	template<class T> void search_for_Peaks_template(TRemiAcqirisEvent &Event);
+	
+	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_RisE(TRemiAcqirisEvent &Event, Int_t chan);
+	
 	template <typename T> void fwhm(TRemiAcqirisPeak * p);
 	template <typename T> void com(TRemiAcqirisPeak * p);
 	template <typename T> void startstop(TRemiAcqirisPeak * p);
@@ -70,7 +72,7 @@ private:
 	
 	void fillRawSpectra(TRemiAcqirisEvent &Event);
 	
-	void watchMode(TRemiAcqirisEvent &Event);
+	template<class T> void watchMode(TRemiAcqirisEvent &Event);
 	void resizeGraphs (Int_t size);
 	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
@@ -82,8 +84,9 @@ private:
 	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
 	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
 	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
-	TArrayI mGraphX;	///< X values for the graphs
-	TArrayI mGraphY;	///< Y values for the graphs
+	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
+	TArrayF mGraphX;	///< X values for the graphs
+	TArrayF mGraphY;	///< Y values for the graphs
 	
 };
 
