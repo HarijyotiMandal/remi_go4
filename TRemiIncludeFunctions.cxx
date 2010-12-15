@@ -542,12 +542,18 @@ void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, 
 * \param y2 y-value of second point
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
+* \param colour (Default=1) Colour of the line, see http://root.cern.ch/root/html/TAttLine.html#L1
+* \param style (Default=1) Line style, see http://root.cern.ch/root/html/TAttLine.html#L3
+* \param width (Default=1) Line width, see http://root.cern.ch/root/html/TAttLine.html#L2
 *
 * No check for existance of the line is performed
 */
-void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX) const
+void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX, Color_t colour, Style_t style, Width_t width) const
 {
 	TLine *line = new TLine(x1, y1, x2, y2);
+	line->SetLineColor(colour);
+	line->SetLineStyle(style);
+	line->SetLineWidth(width);
 	AddLineToPicture(line, picture, posY, posX);
 }
 

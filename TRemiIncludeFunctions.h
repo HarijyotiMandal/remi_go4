@@ -88,7 +88,7 @@ class TRemiIncludeFunctions
 		void AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
-		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
+		void AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0, Color_t colour=1, Style_t style=1, Width_t width=1) const;
 		void AddTF1ToPicture(TF1* funct, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddTF1LineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
 		void AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY=0, Int_t posX=0) const;
