@@ -107,6 +107,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		TGo4WinCond*	fConVeto;	///< Condition to veto hits from a certain time range
 		vector<Bool_t>	mUseVeto;	///< List of booleans that define if vetoeing is used for a channel
+		vector<Int_t>	mSourceChannel;	///< List of booleans that define if vetoeing is used for a channel
+		vector<Int_t>	msourcePolarity;	///< List of booleans that define if vetoeing is used for a channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

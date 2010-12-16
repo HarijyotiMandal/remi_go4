@@ -1,6 +1,7 @@
 #ifndef __TRemiAcqirisSoftTdc_H__
 #define __TRemiAcqirisSoftTdc_H__
 
+#include "TRemiAcqirisRisEParameter.h"
 #include "TRemiAcqirisCfdParameter.h"
 #include "TRemiIncludeFunctions.h"
 
@@ -50,7 +51,7 @@ public:
 
 	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
 	enum eBits{k8Bit=8,k16Bit=16};
-	enum ePolarity{kPos=1, kNeg=2};
+// 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
 	
 private:
 	template<class T> void search_for_Peaks_template(TRemiAcqirisEvent &Event);

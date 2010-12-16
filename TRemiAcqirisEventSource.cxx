@@ -64,6 +64,10 @@ void TRemiAcqirisEventSource::Init()
 	{
 		fieldname.Form("acq_tdcchan_%i_use_veto", i);
 		mUseVeto[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("acq_tdcchan_%i_acq_channel", i);
+		mSourceChannel[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("acq_tdcchan_%i_acq_polarity", i);
+		msourcePolarity[i] = fConfigFile->read(fieldname.Data(), false);
 	}
 	
 	// Intialise other variables
@@ -295,7 +299,7 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	fPeakStart->setPosition(fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance);
 	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	
-	// go through all input channels
+	// go through all possible output channels
 	for (Int_t chan=0; chan<mNumAcqChan; chan++)
 	{
 		if ( (chan < fAcqirisEvent.getNbrOfChannels()) && (fAcqirisEvent.getUsedChannels() & (0x1<<chan)) ) 
@@ -307,6 +311,8 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 				hitsadc += FillAdcChannel(channel);
 		}
 	}
+// 	for (Int_ chan=0;
+	
 	if ( (hitsadc + hitstdc) > 0 )
 	{
 		fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();

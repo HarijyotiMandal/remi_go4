@@ -45,6 +45,7 @@
 #pragma link C++ class TRemiFinishProc+;
 #pragma link C++ class TRemiBasicParameter+;
 #pragma link C++ class TRemiAcqirisCfdParameter+;
+#pragma link C++ class TRemiAcqirisRisEParameter+;
 #pragma link C++ class TRemiAcqirisSingleShotParameter+;
 #pragma link C++ class TRemiDelaylineParameter;
 #pragma link C++ class TRemiHexAnodeParameter+;

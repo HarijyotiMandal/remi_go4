@@ -79,9 +79,12 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	folder = basefolder + "/raw";
 	for (i=0; i<mNumAcqChan; i++)
 	{
-		hname.Form("Acq_%2i", (i+1));
-		htitle.Form("Peaks in Acqiris channel %i", (i+1));
-		fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
+		if (Method[i] != 0)
+		{
+			hname.Form("Acq_%2i", (i+1));
+			htitle.Form("Peaks in Acqiris channel %i", (i+1));
+			fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
+		}
 	}
 
 	
@@ -102,23 +105,24 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
 		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
 		for (i=0; i<mNumAcqChan; i++)
-		{
-			picname.Form("PicTdcChan%i", (i+1));
-			pictitle.Form("Watching Tdc performance for channel %i", (i+1));
-			folder = basefolder + "/TDCwatch";
-			fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
-			
-			fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
-			for (j=0; j<mNumPulseGraphs; j++)
+			if (Method[i] != 0)
 			{
-				fPulseGraph[i][j] = new TGraph (mGraphX.GetSize(), mGraphX.fArray, mGraphY.fArray); // Create a graph for each pulse and add it to the picture of this channel
-				gname.Form("PulseGraph_%i_%i", i+1, j);
-				fPulseGraph[i][j]->SetName(gname);
-				TGo4Analysis::Instance()->AddObject(fPulseGraph[i][j]);
-				AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], j/mNumPulseGraphColumns, j%mNumPulseGraphColumns);
-				fPicGraphs[i]->Pic(j/mNumPulseGraphColumns, j%mNumPulseGraphColumns)->SetLineAtt(1, 1, 1);
+				picname.Form("PicTdcChan%i", (i+1));
+				pictitle.Form("Watching Tdc performance for channel %i", (i+1));
+				folder = basefolder + "/TDCwatch";
+				fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+				
+				fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
+				for (j=0; j<mNumPulseGraphs; j++)
+				{
+					fPulseGraph[i][j] = new TGraph (mGraphX.GetSize(), mGraphX.fArray, mGraphY.fArray); // Create a graph for each pulse and add it to the picture of this channel
+					gname.Form("PulseGraph_%i_%i", i+1, j);
+					fPulseGraph[i][j]->SetName(gname);
+					TGo4Analysis::Instance()->AddObject(fPulseGraph[i][j]);
+					AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], j/mNumPulseGraphColumns, j%mNumPulseGraphColumns);
+					fPicGraphs[i]->Pic(j/mNumPulseGraphColumns, j%mNumPulseGraphColumns)->SetLineAtt(1, 1, 1);
+				}
 			}
-		}
 	}
 	
 	// Testing
@@ -352,14 +356,15 @@ void TRemiAcqirisSoftTdc::fillRawSpectra(TRemiAcqirisEvent &Event)
 {
 	std::vector<TRemiAcqirisPeak*>::iterator thispeak;
 	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-	{
-		thispeak = Event.getChannel(chan)->getPeaks()->begin();
-		while (thispeak != Event.getChannel(chan)->getPeaks()->end())
+		if (fHistRawPeaks[chan])
 		{
-			fHistRawPeaks[chan]->Fill((*thispeak)->getPosition());
-			++thispeak;
+			thispeak = Event.getChannel(chan)->getPeaks()->begin();
+			while (thispeak != Event.getChannel(chan)->getPeaks()->end())
+			{
+				fHistRawPeaks[chan]->Fill((*thispeak)->getPosition());
+				++thispeak;
+			}
 		}
-	}
 }
 
 
@@ -525,12 +530,12 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Eve
 				if (fsx > fsx_1) {		//neg polarity
 					if (data[i] > baseline)	//but pos Puls .. skip
 						continue;
-					polarity=TRemiAcqirisSoftTdc::kNeg;
+					polarity=kNegative;
 				}
 				if (fsx < fsx_1) {		//pos polarity
 					if (data[i] < baseline)	//but neg Puls .. skip
 						continue;
-					polarity=TRemiAcqirisSoftTdc::kPos;			
+					polarity=kPositive;			
 				}
 
 				//--later we need two more points, create them here--//
@@ -577,6 +582,37 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Eve
 		}
 	
 }
+
+/**
+ * \brief Find peaks using a "numerical" CFD approach that considers only the rising edge of a signal
+ */
+template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisEvent& Event, Int_t chan)
+{
+	TRemiAcqirisRisEParameter* RisEParameter = dynamic_cast<TRemiAcqirisRisEParameter*> (fParaSoftTdc[chan]);
+	T* data;
+	TRemiAcqirisChannel* Channel = Event.getChannel(chan);
+	Short_t polarity = 0;
+	Short_t noise = ( RisEParameter->Noise > 0 ) ? RisEParameter->Noise : Channel->getNoise();
+	Short_t length = 0; // Length of the rising edge
+	
+	for(Int_t puls=0; puls<Channel->getNbrPulses(); puls++)
+	{
+		TRemiAcqirisPuls* Pulse = Channel->getPuls(puls);
+		data = (T*) Pulse->getData();
+		for(Int_t i=1; i<Pulse->getLength()-2; i++)
+		{
+			if (polarity==0) // no previous edge existant
+			{
+				polarity = TMath::Sign(data[i]-data[i-1]);
+			}
+			else if ( ((polarity < 0) && (data[i] < data[i-1] + noise)) || ((polarity > 0) && (data[i] + noise > data[i-1])) ) // continued edge
+			{
+				length++;
+			}
+		}
+	}
+}
+
 
 //_______________________________________________________________________________________________________________________
 void TRemiAcqirisSoftTdc::createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff)
@@ -693,47 +729,50 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisEvent& Event)
 {
 	TRemiAcqirisChannel* Channel;
 	TRemiAcqirisPuls* Pulse;
-	std::vector<TRemiAcqirisPeak*>::iterator ThisPeak;
-	Int_t psize, ymin, row, column;
-	Double_t pos;
+	TRemiAcqirisPeak* ThisPeak;
+	Int_t psize, ymin, ymax, row, column;
+	Double_t pos, begin, end;
 	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-		if(Event.getUsedChannels() & (0x1<<chan))
+		if (Event.getUsedChannels() & (0x1<<chan))
 		{
 			Channel = Event.getChannel(chan);
-			for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
-				if (puls < Channel->getNbrPulses())
-				{
-					Pulse = Channel->getPuls(puls);
-					T * Data = (T*) Pulse->getData();
-					
-					// Create graph of pulse
-					psize = Pulse->getLength();
-					resizeGraphs(psize);
-					for (Int_t i=0; i<psize; i++)
+			if (Channel->getTdcMethod() != kNone)
+				for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
+					if (puls < Channel->getNbrPulses())
 					{
-						mGraphX.fArray[i] = Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i));
-						mGraphY.fArray[i] = Data[i];
+						Pulse = Channel->getPuls(puls);
+						T * Data = (T*) Pulse->getData();
+						
+						// Create graph of pulse
+						psize = Pulse->getLength();
+						resizeGraphs(psize);
+						for (Int_t i=0; i<psize; i++)
+						{
+							mGraphX.fArray[i] = Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i));
+							mGraphY.fArray[i] = Data[i];
+						}
+						TGo4Analysis::Instance()->RemoveObject(fPulseGraph[chan][puls]->GetName());
+						fPulseGraph[chan][puls] = new TGraph(psize, mGraphX.fArray, mGraphY.fArray);
+						fPulseGraph[chan][puls]->SetName(Form("PulseGraph_%i_%i", chan+1, puls));
+						fPulseGraph[chan][puls]->SetMarkerStyle(1);
+						TGo4Analysis::Instance()->AddObject(fPulseGraph[chan][puls]);
+						
+						// Create peak markers
+						ymin = Channel->getBaseline();
+						row = puls / mNumPulseGraphColumns;
+						column = puls % mNumPulseGraphColumns;
+						ClearPicture(fPicGraphs[chan], row, column);
+						begin = mGraphX[0];
+						end = mGraphX[psize-1];
+						
+						for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
+						{
+							ThisPeak = Pulse->getPeak(peak);
+							ymax = ThisPeak->getMaximum();
+							pos = ThisPeak->getPosition();
+							AddLineToPicture(pos, ymin, pos, ymax, fPicGraphs[chan], row , column, 2);
+						}
 					}
-					TGo4Analysis::Instance()->RemoveObject(fPulseGraph[chan][puls]->GetName());
-					fPulseGraph[chan][puls] = new TGraph(psize, mGraphX.fArray, mGraphY.fArray);
-					fPulseGraph[chan][puls]->SetName(Form("PulseGraph_%i_%i", chan+1, puls));
-					fPulseGraph[chan][puls]->SetMarkerStyle(1);
-					TGo4Analysis::Instance()->AddObject(fPulseGraph[chan][puls]);
-					
-					// Create peak markers
-					ymin = Channel->getBaseline();
-					row = puls / mNumPulseGraphColumns;
-					column = puls % mNumPulseGraphColumns;
-					ClearPicture(fPicGraphs[chan], row, column);
-					
-					ThisPeak = Pulse->getPeaks()->begin();
-					while (ThisPeak != Pulse->getPeaks()->end())
-					{
-						pos = (*ThisPeak)->getPosition();
-						AddLineToPicture(pos, ymin, pos, (*ThisPeak)->getMaximum(), fPicGraphs[chan], row , column, 2);
-						++ThisPeak;
-					}
-				}
 			
 		}
 }

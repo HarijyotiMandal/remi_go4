@@ -11,8 +11,8 @@
 enum EPolarity
 {
 	kBad=0,
-	kPositive,
-	kNegative
+	kPositive=1,
+	kNegative=-1
 };
 
 
