@@ -60,14 +60,16 @@ void TRemiAcqirisEventSource::Init()
 	mTdcBinsPerNs = fConfigFile->read ("acq_tdc_bins_per_ns", 1.);
 	
 	mUseVeto = vector<Bool_t> (mNumTdcChan);
+	mSourceChannel = vector<Int_t> (mNumTdcChan);
+	msourcePolarity = vector<Short_t> (mNumTdcChan);
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		fieldname.Form("acq_tdcchan_%i_use_veto", i);
+		fieldname.Form("tdc_chan_%i_use_veto", i);
 		mUseVeto[i] = fConfigFile->read(fieldname.Data(), false);
-		fieldname.Form("acq_tdcchan_%i_acq_channel", i);
-		mSourceChannel[i] = fConfigFile->read(fieldname.Data(), false);
-		fieldname.Form("acq_tdcchan_%i_acq_polarity", i);
-		msourcePolarity[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("tdc_chan_%i_acq_channel", i);
+		mSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0);
+		fieldname.Form("tdc_chan_%i_acq_polarity", i);
+		msourcePolarity[i] = fConfigFile->read(fieldname.Data(), 0);
 	}
 	
 	// Intialise other variables
@@ -300,19 +302,21 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	
 	// go through all possible output channels
-	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-	{
-		if ( (chan < fAcqirisEvent.getNbrOfChannels()) && (fAcqirisEvent.getUsedChannels() & (0x1<<chan)) ) 
+	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
+		if (fAcqirisEvent.getUsedChannels() & (0x1<<mSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(chan);
+			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mSourceChannel[chan]);
 			if ( (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) && (channel->getTdcTargetChannel() != -1) )
-				hitstdc += FillTdcChannel(channel);
-			if ( (channel->getAdcMethod() != 0) && (channel->getAdcTargetChannel() != -1) )
-				hitsadc += FillAdcChannel(channel);
+				hitstdc += FillTdcChannel(chan);
 		}
-	}
-// 	for (Int_ chan=0;
-	
+	for (Int_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
+		if (fAcqirisEvent.getUsedChannels() & (0x1<<mSourceChannel[chan])) 
+		{
+			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mSourceChannel[chan]);
+			if ( (channel->getAdcMethod() != 0) && (channel->getAdcTargetChannel() != -1) )
+				hitsadc += FillAdcChannel(chan);
+		}
+
 	if ( (hitsadc + hitstdc) > 0 )
 	{
 		fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
@@ -330,15 +334,15 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 
 /**
  * \brief Fills a Tdc channel of the output event 
- * \param channel Pointer to the Acqiris channel to work on
+ * \param tdctarget Output TDC channel number
  */
-Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
+Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 {
+	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mSourceChannel[tdctarget]);
 	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
 	Int_t outputcounter = 0, value;
-	Int_t tdctarget = Channel->getTdcTargetChannel();
 	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
 	{
 		if (outputcounter >= mNumTdcHits)
@@ -349,14 +353,18 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
 		// Fill some histograms
-		fHistTdcAll[tdctarget]->Fill(value);
-		fHistTdcHits[tdctarget][outputcounter]->Fill(value);
-		fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 		
-		if ( (mUseVeto[tdctarget] == kFALSE) || (fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) ) // Test veto
+		if ((*peak)->getPolarity() == msourcePolarity[tdctarget]) // test polarity
 		{
-			fOutput->fiTDC[tdctarget][outputcounter] = value;
-			outputcounter++; // Increase hit counter
+			fHistTdcAll[tdctarget]->Fill(value);
+			fHistTdcHits[tdctarget][outputcounter]->Fill(value);
+			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
+			
+			if ( (mUseVeto[tdctarget] == kFALSE) || (fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
+			{
+				fOutput->fiTDC[tdctarget][outputcounter] = value;
+				outputcounter++; // Increase hit counter
+			}
 		}
 		++peak; // move to next peak
 	}
@@ -365,9 +373,9 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(TRemiAcqirisChannel* Channel)
 
 /**
 * \brief Fills a Adc channel of the output event 
-* \param channel Pointer to the Acqiris channel to work on
+* \param adctarget Output ADC channel number
 */
-Int_t TRemiAcqirisEventSource::FillAdcChannel(TRemiAcqirisChannel* Channel)
+Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget)
 {
 	return kTRUE;
 }

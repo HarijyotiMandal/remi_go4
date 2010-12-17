@@ -52,7 +52,7 @@ class TRemiAcqirisPeak
 		Long_t   getMaximum() const				{return mMaximum;}
 
 		void   setPolarity(Long_t in)				{        mPolarity = in;}
-		Long_t   getPolarity() const				{return mPolarity;}
+		Short_t   getPolarity() const				{return mPolarity;}
 
 		void   setUsed(Bool_t in)				{        mUsed = in;}
 		Bool_t   getUsed() const				{return mUsed;}

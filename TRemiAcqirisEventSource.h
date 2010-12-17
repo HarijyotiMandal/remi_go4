@@ -65,8 +65,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t	ProcessLMAFile ();
 		
 		Bool_t SingleShotEvent();
-		Int_t FillTdcChannel(TRemiAcqirisChannel* Channel);
-		Int_t FillAdcChannel(TRemiAcqirisChannel* Channel);
+		Int_t FillTdcChannel(Int_t tdctarget);
+		Int_t FillAdcChannel(Int_t adctarget);
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		
@@ -108,7 +108,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TGo4WinCond*	fConVeto;	///< Condition to veto hits from a certain time range
 		vector<Bool_t>	mUseVeto;	///< List of booleans that define if vetoeing is used for a channel
 		vector<Int_t>	mSourceChannel;	///< List of booleans that define if vetoeing is used for a channel
-		vector<Int_t>	msourcePolarity;	///< List of booleans that define if vetoeing is used for a channel
+		vector<Short_t>	msourcePolarity;	///< List of booleans that define if vetoeing is used for a channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);
