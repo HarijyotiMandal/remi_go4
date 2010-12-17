@@ -42,6 +42,9 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		void CalculateTof();
 		void TestTofCond();
 		void FillTofHistograms();
+// alex 17.12.2010
+		void FillZoomTofHistograms();
+// alex 17.12.2010
 		void GetTof(std::vector<Double_t> &Tof) const;
 		void GetCondTof(std::vector<Bool_t> &CondTof) const;
 		void SetTof(std::vector<Double_t> tof);
@@ -63,7 +66,10 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
 		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
-		
+// alex 17.12.2010		
+		std::vector<TH1I*> 	fZoomTof;	//!< Zoomed Basic histograms for time-of-flight 
+// alex 17.12.2010
+
 	ClassDef(TRemiUnpackProcTof, 1);
 };
 

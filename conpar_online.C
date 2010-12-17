@@ -11,7 +11,7 @@ Bool_t conpar_online()
 
 	// Set Conditions
 
-	SetWindowCondition("c_plongsum",-0.15,0.15);
+	SetWindowCondition("c_plongsum",-0.2,0.2);
 	SetWindowCondition("c_PxSum",-5,5);
 	SetWindowCondition("c_PySum",-5,5);
 	SetWindowCondition("c_PzSum",-2,2);
@@ -22,13 +22,13 @@ Bool_t conpar_online()
 	SetWindowConditionInArray("c_Ener_e",2,0,35);
 	SetWindowConditionInArray("c_Ener_e",3,0,35);
 	SetWindowConditionInArray("c_Ener_e",4,0,35);
-	SetWindowConditionInArray("c_Ener_e",5,0,35);
-	SetWindowConditionInArray("c_Ener_e",6,0,35);
-	SetWindowConditionInArray("c_Ener_e",7,0,35);
-	SetWindowConditionInArray("c_Ener_e",8,0,35);
-	SetWindowConditionInArray("c_Ener_e",9,0,35);
-	SetWindowConditionInArray("c_Ener_e",10,0,35);
-	SetWindowConditionInArray("c_Ener_e",11,0,35);
+	SetWindowConditionInArray("c_Ener_e",5,19.2016,20.0217);
+	SetWindowConditionInArray("c_Ener_e",6,3.98957,5.7937);
+	SetWindowConditionInArray("c_Ener_e",7,7.18779,8.86891);
+	SetWindowConditionInArray("c_Ener_e",8,10.222,12.0671);
+	SetWindowConditionInArray("c_Ener_e",9,13.7892,15.2653);
+	SetWindowConditionInArray("c_Ener_e",10,16.9875,18.5866);
+	SetWindowConditionInArray("c_Ener_e",11,20.3,21.8);
 
 
 	SetWindowConditionInArray("c_AdcEner_e",0,0,4095);
@@ -84,16 +84,16 @@ Bool_t conpar_online()
 	{
 		Par3->scaleX = 1.000000;
 		Par3->scaleY = 1.000000;
-		Par3->scaleT = 0.829100;
-		Par3->shiftX = 0.700000;
-		Par3->shiftY = 1.613000;
+		Par3->scaleT = 0.827600;
+		Par3->shiftX = 0.560000;
+		Par3->shiftY = 0.610000;
 		Par3->shiftT = 0.000000;
-		Par3->scalePx = 1.000000;
-		Par3->scalePy = 1.000000;
-		Par3->scalePz = 1.080000;
+		Par3->scalePx = 1.010000;
+		Par3->scalePy = 0.990000;
+		Par3->scalePz = 1.068000;
 		Par3->shiftV_x = 0.000000;
-		Par3->shiftV_y = -0.000270;
-		Par3->scaleEn = 0.926000;
+		Par3->shiftV_y = -0.001000;
+		Par3->scaleEn = 0.951000;
 		Par3->MagneticField = 7.760000;
 		Par3->u = -144.000000;
 		Par3->accel = 0.134600;
@@ -111,15 +111,15 @@ Bool_t conpar_online()
 	{
 		Par4->scaleX = 1.000000;
 		Par4->scaleY = 1.000000;
-		Par4->scaleT = 0.829100;
-		Par4->shiftX = -0.350000;
-		Par4->shiftY = 2.250000;
+		Par4->scaleT = 0.830170;
+		Par4->shiftX = -0.450000;
+		Par4->shiftY = -5.160000;
 		Par4->shiftT = 0.000000;
 		Par4->scalePx = 1.000000;
 		Par4->scalePy = 1.000000;
 		Par4->scalePz = 1.000000;
 		Par4->shiftV_x = 0.000000;
-		Par4->shiftV_y = -0.000270;
+		Par4->shiftV_y = 0.000000;
 		Par4->scaleEn = 1.000000;
 		Par4->MagneticField = 7.760000;
 		Par4->u = 144.000000;
