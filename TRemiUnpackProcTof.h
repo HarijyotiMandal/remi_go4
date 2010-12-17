@@ -21,6 +21,7 @@
 #include "TRemiExtracted.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
+#include "TRemiTofRelatedParameter.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -65,7 +66,8 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
 		
-		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
+		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight
+		TRemiTofRelatedParameter* fParaTofRel; //!< parameter class for tof related stuff
 // alex 17.12.2010		
 		std::vector<TH1I*> 	fZoomTof;	//!< Zoomed Basic histograms for time-of-flight 
 // alex 17.12.2010

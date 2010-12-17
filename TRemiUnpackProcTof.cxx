@@ -23,7 +23,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof()
  */
 TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
+        TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname;
 
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -50,20 +50,16 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
-
-// alex 17.12.2010
-	fieldname = basename + "hist_zoom_tof_half_range";
-	Double_t hist_zoom_tof_min = -1*UnpackConf->read (fieldname.Data(), 0.);
-	Double_t hist_zoom_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
-	fieldname = basename + "hist_zoom_tof_bins";
-	Int_t hist_zoom_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
-// alex 17.12.2010
+	
 	
 	//-------------------//
 	// Create Parameters //
 	//-------------------//
 	fParaGlobal = MakeParam<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
-	
+
+	folder = basefolder + "/" + mShortName;
+	paraname = "Par "; paraname = paraname + mShortName + " tof related";
+	fParaTofRel = MakeParam<TRemiTofRelatedParameter>(paraname, folder);	
 	
 	//-------------------//
 	// Create histograms //
@@ -74,20 +70,17 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		folder = basefolder + "/" + mShortName + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
 		htitle = mLongName + " time-of-flight " + (i+1);
-		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");	
+		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+		
 	}
 
-// alex 17.12.2010
-	fZoomTof = std::vector<TH1I*> (mNumHits);
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/" + mShortName + (i+1);
-		hname = "ZoomTof_" + mShortName + (i+1);
-		htitle = mLongName + " zoomed time-of-flight " + (i+1);
-		fZoomTof[i] = MakeH1<TH1I> (hname, htitle, hist_zoom_tof_bins, hist_zoom_tof_min, hist_zoom_tof_max, folder, "[ns]");	
-	}
-// alex 17.12.2010
 
+	folder = basefolder + "/" + mShortName;
+	paraname = "Par "; paraname = paraname + mShortName + " delayline";
+	fParaTofRel = MakeParam<TRemiTofRelatedParameter>(paraname, folder);
+
+	
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -162,15 +155,8 @@ void TRemiUnpackProcTof::TestTofCond()
 void TRemiUnpackProcTof::FillTofHistograms()
 {
 	for (UInt_t i=0; i<mNumHits; i++)
-	{
 		fTof[i]->Fill(mTof[i]);
-// alex 17.12.2010
-		fZoomTof[i]->Fill(mTof[i]);
-// alex 17.12.2010
-	}
 }
-
-
 
 /**
  * \brief returns Tofs of current event
