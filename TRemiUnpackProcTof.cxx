@@ -36,8 +36,14 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "longname";
 	mLongName = UnpackConf->read<std::string> (fieldname.Data(), particle.Data());
 	
-	fieldname = "num_"; fieldname += particle;
+	fieldname = "num_" + particle;
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
+	fieldname = "num_" + particle + "_all";
+	mNumHitsAll = UnpackConf->read (fieldname.Data(), 0);
+	mNumHitsMax = (mNumHits > mNumHitsAll) ? mNumHits : mNumHitsAll;
+	
+	fieldname = basename + "use_all";
+	mUseAll = UnpackConf->read (fieldname.Data(), false);
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
 	mTdcBins2ns = UnpackConf->read ("unp_tdc_bin2ns", 1.);
@@ -70,7 +76,15 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 		
 	}
-	
+
+	if (mUseAll)
+	{
+		folder = basefolder + "/" + mShortName + "_all";
+		hname = "Tof_" + mShortName + "_all";
+		htitle = mLongName + " time-of-flight all hits";
+		fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	}
+
 	
 	//-------------------//
 	// Create conditions //
@@ -89,11 +103,22 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		fcon_Tof[i] = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 	}
 	
+	if (mUseAll)
+	{
+		folder = basefolder + "/" + mShortName + "/all";
+		cname = "c_Tof_" + mShortName + "_all";
+		ctitle = mLongName + " Time-of-flight condition for all hits";
+		hname = "Tof_" + mShortName + "_all";
+		fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
+	}
+	
+	
 	//-----------------------//
 	// Create member vectors //
 	//-----------------------//
-	mTof = std::vector<Double_t>(mNumHits);
+	mTof = std::vector<Double_t>(mNumHitsMax);
 	mFlagTof = std::vector<Bool_t>(mNumHits);
+	mFlagTofAll = std::vector<Bool_t>(mNumHitsAll);
 }
 
 /**
@@ -118,7 +143,7 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	TRandom3 random(0);
 	
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i < mNumHitsMax; i++)
 	{
 		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
@@ -138,6 +163,9 @@ void TRemiUnpackProcTof::TestTofCond()
 {
 	for (UInt_t i=0; i<mNumHits; i++)
 		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
+	if (mUseAll)
+		for (UInt_t i=0; i<mNumHitsAll; i++)
+			mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
 }
 
 /**
@@ -147,6 +175,9 @@ void TRemiUnpackProcTof::FillTofHistograms()
 {
 	for (UInt_t i=0; i<mNumHits; i++)
 		fTof[i]->Fill(mTof[i]);
+	if (mUseAll)
+		for (UInt_t i=0; i<mNumHitsAll; i++)
+			fTofAll->Fill(mTof[i]);
 }
 
 /**
@@ -154,7 +185,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
  */
 void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHitsMax; i++)
 	{
 		if (i<Tof.size())
 			Tof[i]=mTof[i];

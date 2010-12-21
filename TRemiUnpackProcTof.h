@@ -51,11 +51,15 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
 		UInt_t	mNumHits;	///< No. of hits to be considered for this detector
+		Bool_t	mUseAll;	///< Generate plots to include all hits on this detector?
+		UInt_t	mNumHitsAll;	///< No. of hits to be considered in "all" plots for this detector
+		UInt_t	mNumHitsMax;	///< Will be set to the maximum of mNumHits and mNumHitsAll
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
-		std::vector<Double_t> mTof; //!< Current time-of-flight
-		std::vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
+		std::vector<Double_t>	mTof;	//!< Current time-of-flight
+		std::vector<Bool_t>	mFlagTof;	//!< Current flags for good time-of-flight
+		std::vector<Bool_t>	mFlagTofAll;	//!< Current flags for good time-of-flight in "all" condition
 		
 		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
@@ -64,7 +68,10 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
 		
-	ClassDef(TRemiUnpackProcTof, 1);
+		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight 
+		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
+		
+		ClassDef(TRemiUnpackProcTof, 1);
 };
 
 #endif
