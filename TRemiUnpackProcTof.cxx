@@ -91,9 +91,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	}
 // alex 17.12.2010
 
-	folder = basefolder + "/" + mShortName;
-	paraname = "Par "; paraname = paraname + mShortName + " delayline";
-	fParaTofRel = MakeParam<TRemiTofRelatedParameter>(paraname, folder);
+// 	folder = basefolder + "/" + mShortName;
+// 	paraname = "Par "; paraname = paraname + mShortName + " delayline";
+// 	fParaTofRel = MakeParam<TRemiTofRelatedParameter>(paraname, folder);
 
 	
 	

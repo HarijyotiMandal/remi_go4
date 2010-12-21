@@ -22,6 +22,7 @@
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiTofRelatedParameter.h"
+#include "TRemiBasicParameter.h"
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
