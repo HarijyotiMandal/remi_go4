@@ -157,6 +157,7 @@ Bool_t TRemiAcqirisEventSource::BuildEvent(TGo4EventElement* dest)
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) return kFALSE;
 	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput->Clear();
 	
 	mValidOutputEvent = kFALSE;
 

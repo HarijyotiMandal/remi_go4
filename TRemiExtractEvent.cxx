@@ -40,9 +40,9 @@ TRemiExtractEvent::~TRemiExtractEvent()
 /** \brief Clear event data */
 void TRemiExtractEvent::Clear()
 {
-	fiADC.Reset();
+	fiADC.Reset(-1);
 	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i].Reset();
+		fiTDC[i].Reset(-1);
 	fiPulserTime = 0;
 }
 

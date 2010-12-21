@@ -50,10 +50,22 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		std::vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
 		std::vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
-
+		
+		// Histograms including all hits
+		TH2I*	fAllXY;	///< Position spectra
+		TH1I*	fAllX;	///< X coordinate spectra
+		TH1I*	fAllY;	///< Y coordinate spectra
+		TH2I*	fAllXY_ct;	///< Position spectra with time-of-flight condition
+		TH2I*	fAllX_Tof;	///< Spectra showing X vs. time-of-flight
+		TH2I*	fAllY_Tof;	///< Spectra showing Y vs. time-of-flight
+		
+		TH2I*	fAllDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
+		TH2I*	fAllDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
+		
 		std::vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
-
-	ClassDef(TRemiUnpackProcPos, 1);
+		TGo4PolyCond*	fAllcon_pos;	///< Polygon conditions for the position
+		
+		ClassDef(TRemiUnpackProcPos, 1);
 };
 
 #endif

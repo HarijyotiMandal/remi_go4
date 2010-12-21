@@ -39,6 +39,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void CalculatePosition();
 		
 	protected :
+		void FillDelaylineSpectra ();
 		
 		void ReconstructRaw ();
 		
@@ -64,6 +65,13 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		std::vector<TH2I*>	fY_Tsum_y;	///< Time sum vs. coordinate Y-wire
 		std::vector<TH1I*>	fPattern;	///< Signal pattern 
 		
+		// Histograms including all hits
+		TH1I*	fAllTsum_x;	///< Time sum spectra x-wire
+		TH1I*	fAllTsum_y;	///< Time sum spectra y-wire
+		TH2I*	fAllX_Tsum_x;	///< Time sum vs. coordinate X-wire
+		TH2I*	fAllY_Tsum_y;	///< Time sum vs. coordinate Y-wire
+		TH1I*	fAllPattern;	///< Signal pattern 
+		
 		// Reconstruction histograms
 		std::vector<TH1I*>	fRecoSwapX;	///< Histograms to count swapped signals for X wire
 		std::vector<TH1I*>	fRecoSwapY;	///< Histograms to count swapped signals for Y wire
@@ -71,6 +79,13 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		std::vector<TH1I*>	fRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
 		std::vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
+		
+		// Reconstruction histograms including all hits
+		TH1I*	fAllRecoSwapX;	///< Histograms to count swapped signals for X wire
+		TH1I*	fAllRecoSwapY;	///< Histograms to count swapped signals for Y wire
+		TH1I*	fAllRecoDelayX;	///< Histograms to count reconstructed delayline signals for X wire
+		TH1I*	fAllRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
+		TH1I*	fAllRecoMcp;	///< Histograms to count reconstructed MCP signals
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_x;	///< Time sum condition x wire
@@ -81,7 +96,11 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
-
+		
+		std::vector<Short_t> mPattern;	///< Binary pattern of valid input signals
+		std::vector<Int_t> mTsumX;	///< Time sum for X coordinate
+		std::vector<Int_t> mTsumY;	///< Time sum for Y coordinate
+		
 };
 
 #endif
