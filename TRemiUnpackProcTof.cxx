@@ -87,7 +87,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		folder = basefolder + "/" + mShortName + (i+1);
 		hname = "ZoomTof_" + mShortName + (i+1);
 		htitle = mLongName + " zoomed time-of-flight " + (i+1);
-		fZoomTof[i] = MakeH1<TH1I> (hname, htitle, hist_zoom_tof_bins, hist_zoom_tof_min + fParaTofRel->tof_center[i], hist_zoom_tof_max + fParaTofRel->tof_center[i], folder, "[ns]");	
+		fZoomTof[i] = MakeH1<TH1I> (hname, htitle, hist_zoom_tof_bins, hist_zoom_tof_min, hist_zoom_tof_max, folder, "[ns]");	
 	}
 // alex 17.12.2010
 
@@ -174,7 +174,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	{
 		fTof[i]->Fill(mTof[i]);
 // alex 17.12.2010
-		fZoomTof[i]->Fill(mTof[i]);
+		fZoomTof[i]->Fill(mTof[i] - fParaTofRel->tof_center[i]);
 // alex 17.12.2010: 
 	}
 }

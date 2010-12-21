@@ -33,7 +33,7 @@ void TRemiTofRelatedParameter::Init()
 {
 	for (Int_t i=0; i<3; i++)
 	{
-		tof_center[i]=3910;
+		tof_center[i]=0;
 	}
 }
 
