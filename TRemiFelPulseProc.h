@@ -8,6 +8,7 @@
 #ifndef SEXTRACTMBSPROC_H
 #define SEXTRACTMBSPROC_H
 
+#include "TRemiGaussParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 
@@ -18,6 +19,9 @@
 #include "TGo4EventProcessor.h"
 
 #include "TH1.h"
+#include "TComplex.h"
+#include "TFFTComplex.h"
+#include "TRandom3.h"
 
 #include <vector>
 
@@ -39,21 +43,20 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		TGo4MbsEvent*	fInput;
 		TRemiExtractEvent*	fOutput;
 		
-		TGo4MbsSubEvent* fSubevt;
-		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms
-		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
-		TH1I*	fCounter; ///< Counts the occurence of the pulser
-
-		TGo4WinCond*	fcon_tpulser;	///< Condition to set valid pulser time window
-
-		Int_t mNumTdcChan; ///< No. of TDC channels
-		Int_t mNumTdcHits; ///< No. of TDC hits
-		Int_t mNumAdcChan; ///< No. of ADC channels
-
-		Int_t mTdcGeoAddress;	///< GEO address of the TDC
-		Int_t mAdcGeoAddress;	///< GEO address of the ADC
-
-		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
+		TRemiGaussParameter*	fParaInput;
+		TRemiGaussParameter*	fParaTimeFilter;
+		TRandom3	fRandom;
+		TFFTComplex	fFourier;
+		
+		Int_t	mNumPoints;
+		
+		std::vector<Double_t>	mFrequencyAxis;	///< Points in frequency domain
+		std::vector<Double_t>	mTimeAxis;	///< Points in time domain
+		std::vector<Double_t>	mSpectralIntensity;	///< Intensity as a function of frequency
+		std::vector<TComplex>	mSpectralEfield;	///< (Complex) El. field as a function of frequency
+		std::vector<TComplex>	mTemporalEfield;	///< (complex) El. field as a function of time
+		std::vector<Double_t>	mTimeFilter;	///< Gaussian time filter
+		
 
 	ClassDef( TRemiFelPulseProc, 1);
 };
