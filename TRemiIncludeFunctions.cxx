@@ -439,6 +439,40 @@ void TRemiIncludeFunctions::AddHistToPicture(TString histname, TGo4Picture* pict
 }
 
 /**
+* \brief Adds a Root graph to a TGo4Picture
+* \param picture Pointer to the Picture
+* \param graph Pointer to the graph
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* If there already exists an histogram in the picture, a superposition of histograms will be created.
+* 
+* A check is performed that the same graph will not be added again
+*/
+void TRemiIncludeFunctions::AddGraphToPicture(TGraph* graph, TGo4Picture* picture, Int_t posY, Int_t posX) const
+{
+	if ( (picture != 0) && (picture->Pic(posY, posX) != 0) && (graph != 0) )
+	{
+		Int_t numobj = picture->Pic(posY, posX)->GetNumObjNames();
+		if (numobj==0)
+			picture->Pic(posY, posX)->AddObject(graph);
+		else
+		{
+			Bool_t existing = kFALSE;
+			for (Int_t i=0; i<numobj; i++)
+				if (*(graph->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+					existing = kTRUE;
+				
+				if ( existing == kFALSE )
+				{
+					picture->SetSuperimpose(true);
+					picture->Pic(posY, posX)->AddObject(graph);
+				}
+		}
+	}
+}
+
+/**
  * \brief Adds a combination of histogram and condition to a Go4Picture
  * \param picture Pointer to the Picture
  * \param cond Pointer to the condition
@@ -508,12 +542,18 @@ void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, 
 * \param y2 y-value of second point
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
+* \param colour (Default=1) Colour of the line, see http://root.cern.ch/root/html/TAttLine.html#L1
+* \param style (Default=1) Line style, see http://root.cern.ch/root/html/TAttLine.html#L3
+* \param width (Default=1) Line width, see http://root.cern.ch/root/html/TAttLine.html#L2
 *
 * No check for existance of the line is performed
 */
-void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX) const
+void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX, Color_t colour, Style_t style, Width_t width) const
 {
 	TLine *line = new TLine(x1, y1, x2, y2);
+	line->SetLineColor(colour);
+	line->SetLineStyle(style);
+	line->SetLineWidth(width);
 	AddLineToPicture(line, picture, posY, posX);
 }
 
