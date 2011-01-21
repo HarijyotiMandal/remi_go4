@@ -25,12 +25,12 @@
  * \brief Step processor for event extraction from MBS TDC and ADC raw data
  */
 
-class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFunctions
+class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 {
 	public :
-		TRemiExtractMbsProc();
-		TRemiExtractMbsProc(const char* name);
-		~TRemiExtractMbsProc();
+		TRemiFelPulseProc();
+		TRemiFelPulseProc(const char* name);
+		~TRemiFelPulseProc();
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* ul);
@@ -55,7 +55,7 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 
 		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
 
-	ClassDef(TRemiExtractMbsProc, 1);
+	ClassDef( TRemiFelPulseProc, 1);
 };
 
 #endif

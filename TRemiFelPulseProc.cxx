@@ -4,7 +4,7 @@
 //
 //		This is the main processing file for the ExtractMBS step
 //----------------------------------------------------------------
-#include "TRemiExtractMbsProc.h"
+#include "TRemiFelPulseProc.h"
 
 #include "TClass.h"
 
@@ -12,7 +12,7 @@
 /**
  * \brief Default constructor. Not usable!
  */
-TRemiExtractMbsProc::TRemiExtractMbsProc ()
+TRemiFelPulseProc::TRemiFelPulseProc ()
 : TGo4EventProcessor()
 {
 }
@@ -20,7 +20,7 @@ TRemiExtractMbsProc::TRemiExtractMbsProc ()
 /**
  * \brief Constructor to be used
  */
-TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
+TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 : TGo4EventProcessor(name), TRemiIncludeFunctions("cExtractMbs.conf")
 {
 	//------------------------------------------//
@@ -88,14 +88,14 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 /**
  * \brief Destructor
  */
-TRemiExtractMbsProc::~TRemiExtractMbsProc ()
+TRemiFelPulseProc::~TRemiFelPulseProc ()
 {
 }
 
 /**
 * \brief Check Event Class
 */
-Bool_t TRemiExtractMbsProc::CheckEventClass(TClass* ul)
+Bool_t TRemiFelPulseProc::CheckEventClass(TClass* ul)
 {
 	return ul->InheritsFrom(TRemiExtractEvent::Class());
 }
@@ -106,7 +106,7 @@ Bool_t TRemiExtractMbsProc::CheckEventClass(TClass* ul)
  *
  * NOTE: This is not universal but the matched counterpart of the f_user.c program running on the MBS stream servers for reaction microscope data acquisition
  */
-Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
+Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 {
 
 	fInput = dynamic_cast<TGo4MbsEvent*> (GetInputEvent());
@@ -134,7 +134,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	if(fInput == 0)
 	{
-		cout << "**** TRemiExtractMbsProc: no input event !"<< endl;
+		cout << "**** TRemiFelPulseProc: no input event !"<< endl;
 		return 0;
 	}
 	

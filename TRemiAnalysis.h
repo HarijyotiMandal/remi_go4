@@ -8,12 +8,9 @@
 #define TRemiANALYSIS_H
 
 #include "TRemiExtractEvent.h"
-#include "TRemiUnpackEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiFinishEvent.h"
 #include "TRemiHistExport.h"
 #include "TRemiIncludeFunctions.h"
-#include "TRemiExtractMbsProc.h"
+#include "TRemiFelPulseProc.h"
 
 #include "TGo4Analysis.h"
 #include "TGo4EventElement.h"
@@ -39,9 +36,6 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		TFile              *fUserFile;
 		TGo4MbsEvent       *fMbsEvent;
 		TRemiExtractEvent  *fExtractEvent;
-		TRemiUnpackEvent   *fUnpackEvent;
-		TRemiCalcEvent     *fCalcEvent;
-		TRemiFinishEvent   *fFinishEvent;
 		TH1D               *fSize;
 		Int_t              fEvents;
 		Int_t              fLastEvent;
