@@ -67,8 +67,8 @@ template <class HistoType>
 		HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
+	if (histo)
+		 TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, xlow, xup);
 	else 
@@ -103,7 +103,7 @@ template <class HistoType>
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
@@ -134,7 +134,7 @@ template <class HistoType>
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, borders);
 	else 
@@ -165,7 +165,7 @@ HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title,
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
@@ -199,7 +199,7 @@ HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title,
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
@@ -240,7 +240,7 @@ template <class HistoType>
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
 	else 
@@ -275,7 +275,7 @@ template <class HistoType>
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
@@ -316,7 +316,7 @@ template <class HistoType>
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
@@ -358,7 +358,7 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, 
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
@@ -407,7 +407,7 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString t
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
@@ -454,7 +454,7 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString t
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if (histo) 
-		return histo;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName());
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
