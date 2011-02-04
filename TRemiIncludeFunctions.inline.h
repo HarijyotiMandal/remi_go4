@@ -67,8 +67,8 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup)) )
+		 return histo;
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, xlow, xup);
 	else 
@@ -102,11 +102,11 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup)) )
+		return histo;
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, xlow, xup);
 	else 
@@ -133,7 +133,7 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeH1 (TString name, TString title, Int_t nbinsx, Double_t* borders, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, borders[0], borders[nbinsx])) )
 		return histo;
 	if (title.Length() != 0) 
 		histo = new HistoType(name, title, nbinsx, borders);
@@ -164,7 +164,7 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, Int_t nbinsx, Float_t xlow, Float_t xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup)) )
 		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
@@ -198,11 +198,11 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSinusoidalH1 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString folder, TString xtitle, TString ytitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup)) )
+		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
@@ -239,7 +239,7 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
 		return histo;
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
@@ -274,14 +274,14 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
 	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
 	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
 	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
+		return histo;
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup);
 	else 
@@ -315,7 +315,7 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
 		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
@@ -357,14 +357,14 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
 	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
 	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
 	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
+		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
@@ -406,7 +406,7 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
 		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
@@ -453,14 +453,14 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
-	if (histo) 
-		return histo;
 	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
 	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
 	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
 	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
 	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
 	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
+		return histo;
 	Double_t borders[nbinsx+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
