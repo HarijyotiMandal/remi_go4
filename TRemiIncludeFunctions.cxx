@@ -1294,7 +1294,7 @@ Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbin
 * 
 * If the values have been changed, histogram is deleted.
 */ 
-Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Double_t xlow, Double_t xup)
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Double_t xlow, Double_t xup) const
 {
 	if ( 
 		( histo->GetNbinsX() != nbins ) ||
@@ -1321,7 +1321,7 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Doubl
 * 
 * If the values have been changed, histogram is deleted.
 */ 
-Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup)
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const
 {
 	if ( 
 		( histo->GetNbinsX() != nbinsx ) ||
