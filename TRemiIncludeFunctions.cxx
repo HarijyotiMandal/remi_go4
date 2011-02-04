@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
+//		v. 1.3
 //
 //		Base class for all event processing classes
 //		Contains many functions useful in handling of histograms, parameters, conditions and more
@@ -80,15 +80,15 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 }
 
 /**
- * \brief Function to make Window conditions
- * \param name Short (internal) name of condition
- * \param title Long description of conditions
- * \param left Lower border of default condition
- * \param right Upper border of default condition
- * \param histo_name (optional) Name of histogram to link condition with
- * \param folder (optional)  Folder to place the condition in the Go4 browser tree
- */
-TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder)
+* \brief Function to make Window conditions
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param left Lower border of default condition
+* \param right Upper border of default condition
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (wincond)
@@ -100,13 +100,39 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 		wincond = new TGo4WinCond(name, title);
 		wincond->SetValues(left, right);
 		wincond->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
+		AddCondition(wincond, folder);
 	}
 	if (histo_name.Length() != 0)
 		wincond->SetHistogram(histo_name); // link with histogram
+		return wincond;
+}
+
+/**
+* \brief Function to make Window conditions initialised with borders of the linked histogram
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param histo_name Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TString histo_name, TString folder) const
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (wincond) 
+		wincond->ResetCounts();
+	else
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			if (title.Length() == 0) 
+				title = name + " window condition";
+			wincond = new TGo4WinCond(name, title); 
+			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			wincond->Enable();
+			AddCondition(wincond, folder);
+			wincond->SetHistogram(histo_name); // link with histogram
+		}
+	}
 	return wincond;
 }
 
@@ -116,11 +142,11 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 * \param title Long description of conditions
 * \param points (N+1) where N is the no. of points in initial polygon
 * \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
-* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param yvalues Y values of polygon points, has to be array of size \c points Last value has to match first
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
-TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder) const
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (polycond)
@@ -132,10 +158,7 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 		polycond = new TGo4PolyCond(name, title);
 		polycond->SetValues(xvalues, yvalues, points);
 		polycond->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(polycond);
+		AddCondition(polycond, folder);
 	}
 	if (histo_name.Length() != 0)
 		polycond->SetHistogram(histo_name); // link with histogram
@@ -146,13 +169,11 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 * \brief Function to make Polygon condition from a TCutG object
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
-* \param points (N+1) where N is the no. of points in initial polygon
-* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
-* \param xvalues Y values of polygon points, has to be array of size \c points Last value has to match first
+* \param cut TCutG with the initial polygon for all conditions
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
-TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name, TString folder)
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name, TString folder) const
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (polycond)
@@ -164,10 +185,7 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 		polycond = new TGo4PolyCond(name, title);
 		polycond->SetValues(cut);
 		polycond->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(polycond, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(polycond);
+		AddCondition(polycond, folder);
 	}
 	if (histo_name.Length() != 0)
 		polycond->SetHistogram(histo_name); // link with histogram
@@ -175,16 +193,15 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 }
 
 /**
- * \brief Function to make standard window condition array with separated low and high values for each condition
- * \param name Short (internal) name of condition
- * \param title Long description of conditions
- * \param elements No. of conditions in this array
- * \param lowvalues Lower borders of default conditions, has to be array of size \c elements
- * \param highvalues Upper borders of default conditions, has to be array of size \c elements
- * \param histo_name (optional) Name of histogram to link condition with
- * \param folder (optional)  Folder to place the condition in the Go4 browser tree
- */
-TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder)
+* \brief Function to make standard window condition array with separated low and high values for each condition
+* \param name Short (internal) name of condition
+* \param elements No. of conditions in this array
+* \param lowvalues Lower borders of default conditions, has to be array of size \c elements
+* \param highvalues Upper borders of default conditions, has to be array of size \c elements
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name, TString folder) const
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
@@ -197,26 +214,82 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
 		condarray->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
+		AddCondition(condarray, folder);
 	}
 	if (histo_name.Length() != 0)
 		condarray->SetHistogram(histo_name); // link with histogram
-  	return condarray;
+		return condarray;
+}
+
+/**
+* \brief Function to make standard window condition array initialised with the same borders for each condition
+* \param name Short (internal) name of condition
+* \param elements No. of conditions in this array
+* \param xlow Lower border of default conditions
+* \param xup Upper border of default conditions
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, Double_t xlow, Double_t xup, TString histo_name, TString folder) const
+{
+	TString fullname = MakeName(name, folder);
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (condarray) 
+		condarray->ResetCounts();
+	else
+	{
+		condarray = new TGo4CondArray(name, elements, kWINDOW);
+		condarray->SetValues(xlow, xup);
+		for (Int_t i=0; i<elements; i++) 
+			(condarray->At(i))->SetValues(xlow,xup);
+		condarray->Enable();
+		AddCondition(condarray, folder);
+	}
+	if (histo_name.Length() != 0)
+		condarray->SetHistogram(histo_name); // link with histogram
+		return condarray;
+}
+
+/**
+* \brief Function to make standard window condition array initialised with the borders of the linked histogram
+* \param name Short (internal) name of condition
+* \param elements No. of conditions in this array
+* \param histo_name Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elements, TString histo_name, TString folder) const
+{
+	TString fullname = MakeName(name, folder);
+	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (condarray) 
+		condarray->ResetCounts();
+	else
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			condarray = new TGo4CondArray(name, elements, kWINDOW);
+			condarray->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			for (Int_t i=0; i<elements; i++) 
+				(condarray->At(i))->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			condarray->Enable();
+			AddCondition(condarray, folder);
+			condarray->SetHistogram(histo_name); // link with histogram
+		}
+	}
+		
+	return condarray;
 }
 
 /**
  * \brief Function to make incremental window condition array where the high value of cond. i is the low value of cond. i+1
  * \param name Short (internal) name of condition
- * \param title Long description of conditions
  * \param elements No. of conditions in this array
  * \param values Borders of default conditions, has to be array of size (\c elements + 1)
  * \param histo_name (optional) Name of histogram to link condition with
  * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
-TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder) const
 {
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
 	if (condarray)
@@ -228,10 +301,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(values[i],values[i+1]);
 		condarray->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
+		AddCondition(condarray, folder);
 	}
 	if (histo_name.Length() != 0)
 		condarray->SetHistogram(histo_name); // link with histogram
@@ -241,13 +311,12 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 /**
  * \brief Function to make polygon condition array where all conditions are initialized with the same cut
  * \param name Short (internal) name of condition
- * \param title Long description of conditions
  * \param elements No. of conditions in this array
  * \param cut TCutG with the initial polygon for all conditions
  * \param histo_name (optional) Name of histogram to link condition with
  * \param folder (optional)  Folder to place the condition in the Go4 browser tree
  */
-TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, TCutG* cut, TString histo_name, TString folder) const
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
@@ -258,10 +327,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray = new TGo4CondArray(name, elements, kPOLYGON);
 		condarray->SetValues(cut);
 		condarray->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
+		AddCondition(condarray, folder);
 	}
 	if (histo_name.Length() != 0)
 		condarray->SetHistogram(histo_name); // link with histogram
@@ -271,13 +337,14 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 /**
 * \brief Function to make polygon condition array where all conditions are initialized with the same list of x and y values
 * \param name Short (internal) name of condition
-* \param title Long description of conditions
 * \param elements No. of conditions in this array
-* \param cut TCutG with the initial polygon for all conditions
+* \param points (N+1) where N is the no. of points in initial polygon
+* \param xvalues X values of polygon points, has to be array of size \c points Last value has to match first
+* \param yvalues Y values of polygon points, has to be array of size \c points Last value has to match first
 * \param histo_name (optional) Name of histogram to link condition with
 * \param folder (optional)  Folder to place the condition in the Go4 browser tree
 */
-TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder)
+TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t elements, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder) const
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
@@ -290,10 +357,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray->SetValues(cut);
 		delete (cut);
 		condarray->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(condarray);
+		AddCondition(condarray, folder);
 	}
 	if (histo_name.Length() != 0)
 		condarray->SetHistogram(histo_name); // link with histogram
@@ -308,7 +372,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
  * \param numY (optional) number of pads in y direction. Preset value is 1
  * \param numX (optional) number of pads in x direction. Preset value is 1
  */
-TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX)
+TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TString folder, Int_t numY, Int_t numX) const
 {
 	TGo4Picture* picture = TGo4Analysis::Instance()->GetPicture( name );
 	if (!picture)
@@ -333,7 +397,7 @@ TGo4Picture* TRemiIncludeFunctions::MakePicture(TString name, TString title, TSt
  *
  * A check is performed that the same histogram will not be added again
  */
-void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	if ( (picture != 0) && (picture->Pic(posY, posX) != 0) && (hist != 0) )
 	{
@@ -367,11 +431,45 @@ void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, In
 *
 * A check is performed that the same histogram will not be added again
 */
-void TRemiIncludeFunctions::AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddHistToPicture(TString histname, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	TH1* hist = TGo4Analysis::Instance()->GetHistogram(histname);
 	if (hist)
 		AddHistToPicture(hist, picture, posY, posX);
+}
+
+/**
+* \brief Adds a Root graph to a TGo4Picture
+* \param picture Pointer to the Picture
+* \param graph Pointer to the graph
+* \param posY (Default=0) Row of the slot to add the histogram to
+* \param posX (Default=0) Column of the slot to add the histogram to
+* 
+* If there already exists an histogram in the picture, a superposition of histograms will be created.
+* 
+* A check is performed that the same graph will not be added again
+*/
+void TRemiIncludeFunctions::AddGraphToPicture(TGraph* graph, TGo4Picture* picture, Int_t posY, Int_t posX) const
+{
+	if ( (picture != 0) && (picture->Pic(posY, posX) != 0) && (graph != 0) )
+	{
+		Int_t numobj = picture->Pic(posY, posX)->GetNumObjNames();
+		if (numobj==0)
+			picture->Pic(posY, posX)->AddObject(graph);
+		else
+		{
+			Bool_t existing = kFALSE;
+			for (Int_t i=0; i<numobj; i++)
+				if (*(graph->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+					existing = kTRUE;
+				
+				if ( existing == kFALSE )
+				{
+					picture->SetSuperimpose(true);
+					picture->Pic(posY, posX)->AddObject(graph);
+				}
+		}
+	}
 }
 
 /**
@@ -385,7 +483,7 @@ void TRemiIncludeFunctions::AddHistToPicture(TString histname, TGo4Picture* pict
  *
  * If there already exists any object in the desired slot, nothing will be added.
  */
-void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	if (picture != 0 && (picture->Pic(posY, posX) != 0))
 		if (picture->Pic(posY, posX)->GetObjName(0)==0)
@@ -412,7 +510,7 @@ void TRemiIncludeFunctions::AddCondToPicture(TGo4Condition* cond, TGo4Picture* p
 *
 * If there already exists any object in the desired slot, nothing will be added.
 */
-void TRemiIncludeFunctions::AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddCondToPicture(TString condname, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	TGo4Condition* cond = TGo4Analysis::Instance()->GetAnalysisCondition(condname);
 	if (cond)
@@ -429,7 +527,7 @@ void TRemiIncludeFunctions::AddCondToPicture(TString condname, TGo4Picture* pict
 *
 * No check for existance of the line is performed
 */
-void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	if (picture != 0 && (picture->Pic(posY, posX) != 0) && line != 0)
 		picture->Pic(posY, posX)->AddSpecialObject(line, "same");
@@ -444,25 +542,31 @@ void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, 
 * \param y2 y-value of second point
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
+* \param colour (Default=1) Colour of the line, see http://root.cern.ch/root/html/TAttLine.html#L1
+* \param style (Default=1) Line style, see http://root.cern.ch/root/html/TAttLine.html#L3
+* \param width (Default=1) Line width, see http://root.cern.ch/root/html/TAttLine.html#L2
 *
 * No check for existance of the line is performed
 */
-void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX, Color_t colour, Style_t style, Width_t width) const
 {
 	TLine *line = new TLine(x1, y1, x2, y2);
+	line->SetLineColor(colour);
+	line->SetLineStyle(style);
+	line->SetLineWidth(width);
 	AddLineToPicture(line, picture, posY, posX);
 }
 
 /**
 * \brief Adds a 1D function to a Go4Picture
+* \param funct Pointer to the TF1 function (Root) object
 * \param picture Pointer to the Picture
-* \param function Pointer to the TF1 function (Root) object
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 * 
 * Only adds function if no function of the same name exists in the picture
 */
-void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, Int_t posY, Int_t posX )
+void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, Int_t posY, Int_t posX ) const
 {
 	if (picture != 0 && (picture->Pic(posY, posX) != 0) && funct != 0)
 	{
@@ -474,19 +578,22 @@ void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, 
 
 /**
 * \brief Adds a line defined by points as a TF1 object to a Go4Picture
+* \param x1 x-value of first point
+* \param y1 y-value of first point
+* \param x2 x-value of second point
+* \param y2 y-value of second point
 * \param picture Pointer to the Picture
-* \param function Pointer to the TF1 function (Root) object
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 * 
 * TF1 lines have a few advantages over conventional lines, therefore this might be useful
 */
-void TRemiIncludeFunctions::AddTF1LineToPicture ( Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX )
+void TRemiIncludeFunctions::AddTF1LineToPicture ( Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX ) const
 {
 	if ( picture != 0) 
 	{
 		if (x1==x2) // avoid zero division
-			x2 = x1 + .001;
+			x2 = x1 + (y2-y1)*1e-5;
 		Double_t sloap = (y2-y1) / (x2-x1);
 		Double_t offset = y1 - sloap*x1;
 		Double_t xlow = (x1<x2) ? x1 : x2;
@@ -515,26 +622,49 @@ void TRemiIncludeFunctions::AddTF1LineToPicture ( Double_t x1, Double_t y1, Doub
 *
 * No check for existance of the arc is performed
 */
-void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	if (picture != 0 && (picture->Pic(posY, posX) != 0) && arc != 0)
 		picture->Pic(posY, posX)->AddSpecialObject(arc, "same");
 }
 
 /**
-* \brief Adds a simple circle entered by center and radius to a Go4Picture
-* \param picture Pointer to the Picture
-* \param x1 x-value of center
-* \param y1 y-value of center
-* \param radius radius of circle
-* \param posY (Default=0) Row of the slot to add the histogram to
-* \param posX (Default=0) Column of the slot to add the histogram to
-*
-* No check for existance of the arc is performed
-*/
-void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX)
+ * \brief Adds a simple arc entered by center, radius and angular range to a Go4Picture
+ * \param picture Pointer to the Picture
+ * \param x1 x-value of center
+ * \param y1 y-value of center
+ * \param radius radius of circle
+ * \param phi1 starting angle of the arc
+ * \param phi2 terminating angle of the arc
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
+ * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
+ * 
+ * No check for existance of the arc is performed
+ */
+void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t radius, Double_t phi1, Double_t phi2, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
+{
+	TArc *arc = new TArc(x1, y1, radius, phi1, phi2);
+	arc->SetFillStyle(fillStyle);
+	AddArcToPicture(arc, picture, posY, posX);
+}
+
+/**
+ * \brief Adds a simple circle entered by center and radius to a Go4Picture
+ * \param picture Pointer to the Picture
+ * \param x1 x-value of center
+ * \param y1 y-value of center
+ * \param radius radius of circle
+ * \param posY (Default=0) Row of the slot to add the histogram to
+ * \param posX (Default=0) Column of the slot to add the histogram to
+ * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
+ * 
+ * No check for existance of the arc is performed
+ */
+void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
 {
 	TArc *arc = new TArc(x1, y1, radius);
+	arc->SetFillStyle(fillStyle);
 	AddArcToPicture(arc, picture, posY, posX);
 }
 
@@ -544,7 +674,7 @@ void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 */
-void TRemiIncludeFunctions::ClearPicture(TGo4Picture* picture, Int_t posY, Int_t posX)
+void TRemiIncludeFunctions::ClearPicture(TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
 	TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
 	if (specialObjects)
@@ -573,10 +703,8 @@ Bool_t TRemiIncludeFunctions::TestWinCond (Double_t value, TString name, TString
 		wincond = new TGo4WinCond(name, title);
 		wincond->SetValues(left, right);
 		wincond->Enable();
-		if (folder.Length() != 0)
-			TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
-		else
-			TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
+		fConditionStore.push_back(wincond);
+		AddCondition(wincond, folder);
 		if (histo_name.Length() != 0)
 			wincond->SetHistogram(histo_name); // link with histogram
 	}
@@ -604,10 +732,8 @@ Bool_t TRemiIncludeFunctions::TestWinCond (Double_t value, TString name, TString
 			wincond = new TGo4WinCond(name, title);
 			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			wincond->Enable();
-			if (folder.Length() != 0)
-				TGo4Analysis::Instance()->AddAnalysisCondition(wincond, folder);
-			else
-				TGo4Analysis::Instance()->AddAnalysisCondition(wincond);
+			fConditionStore.push_back(wincond);
+			AddCondition(wincond, folder);
 			wincond->SetHistogram(histo_name); // link with histogram
 		}
 	}
@@ -1193,7 +1319,7 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 /**
  * \brief Adds a histogram to the object tree and sets axis titles if requested
  */
-void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle)
+void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle) const
 {
 	if (xtitle.Length() != 0)
 		histo->SetXTitle(xtitle);
@@ -1210,7 +1336,7 @@ void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xti
 /**
  * \brief Adds a condition to the object tree
  */
-void TRemiIncludeFunctions::AddCondition(TGo4Condition* cond, TString folder)
+void TRemiIncludeFunctions::AddCondition(TGo4Condition* cond, TString folder) const
 {
 	if (folder.Length() != 0)
 		TGo4Analysis::Instance()->AddAnalysisCondition(cond, folder);
@@ -1240,7 +1366,7 @@ TString TRemiIncludeFunctions::MakeName(TString name, TString folder) const
  * \param xup Upper boundary of last bin in degrees (excluded)
  * \return true if list could be generated
  */
-Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbinsx, Double_t xlow, Double_t xup)
+Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbinsx, Double_t xlow, Double_t xup) const
 {
 	if (xup <= xlow)
 		return kFALSE; // stop if the upper border is not smaller than the lower one
