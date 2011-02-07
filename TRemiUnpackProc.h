@@ -1,22 +1,22 @@
+
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.0
-//		
-//		Defissions for the main processing file in the Unpack step
+//		v. 1.3
+//
+//		This is the main header file for the Unpack step
 //----------------------------------------------------------------
 
 #ifndef TRemiUNPACKPROCESSOR_H
 #define TRemiUNPACKPROCESSOR_H
 
-
-#include "TRemiUnpackEvent.h"
-#include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackProcTac.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiBasicParameter.h"
-#include "TRemiExtracted.h"
+#include "TRemiExtractEvent.h"
+#include "TRemiUnpackEvent.h"
 #include "TRemiIncludeFunctions.h"
 
 #include "ConfigFile.h"
@@ -25,26 +25,29 @@
 
 #include "TString.h"
 
-class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
-
 
 /**
  * \brief Main object for the Unpack step
  */
-class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
+class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 {
 	public:
 		TRemiUnpackProc() ;
 		TRemiUnpackProc(const char* name);
 		virtual ~TRemiUnpackProc() ;
-		void UnpackProcessor(TRemiUnpackEvent* target);
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* ul);
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
 		
-		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
+		
+		Int_t mNumTdcChan; ///< No. of TDC channels in the Input event
+		Int_t mNumTdcHits; ///< No. of TDC hits in the Input event
+		Int_t mNumAdcChan; ///< No. of ADC channels in the Input event
 		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
@@ -54,7 +57,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 		
-		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 	
 		
 	// electron related objects
@@ -64,14 +66,16 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
 		
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY*>	mPos_e;	///< Position of the electrons
+		std::vector<TRemiXY>	mPos_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
+		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
+		
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
-		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
+		std::vector<TRemiXY>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
@@ -83,8 +87,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
 		TH1I          *fOutputValid; ///< Count valid output events
 		
-		TGo4MbsEvent  *fInput;	///< Input event
-		
+		TRemiExtractEvent*	fInput;	///< Input event
+		TRemiUnpackEvent* fOutput; ///< Output event
 	
 	ClassDef(TRemiUnpackProc,1);
 };

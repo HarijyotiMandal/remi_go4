@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Generic point vector class - Inline file that contains declarations
+//----------------------------------------------------------------
 #ifndef SPOINT_INLINE_H
 #define SPOINT_INLINE_H
 

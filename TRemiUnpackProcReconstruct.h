@@ -1,14 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiUnpackProcReconstruct
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This reconstructs missing delayline and hexanode signals. Note that the detector-specific tasks are cared for in the respective position-calculating classes
+//----------------------------------------------------------------
+
 #ifndef TREMIUNPACKPROCRECONSTRUCT_H
 #define TREMIUNPACKPROCRECONSTRUCT_H
 
@@ -18,6 +14,7 @@
 #include "TGo4WinCond.h"
 
 #include "TString.h"
+#include "TArrayI.h"
 
 #include "ConfigFile.h"
 
@@ -33,7 +30,8 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 		TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, TString particle);
 		~TRemiUnpackProcReconstruct();
 		
-		Int_t TsumCheckHits(std::vector<Int_t> &TdcData1, std::vector<Int_t> &TdcData2, Int_t McpData, TGo4WinCond *TsumCondition, Int_t Hit);
+		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit);
+		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit);
 		Int_t RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter);
 		Int_t RecoMCP(Int_t Delayline1, Int_t Delayline2, Int_t &McpData, Double_t TsumCenter);
 	
@@ -68,13 +66,14 @@ class TValidTimeSum
 		{ return mIndex1 + mIndex2; }
 			
 		/** \brief ordering operator, necessary for sorting */
-		bool operator< (TValidTimeSum &righthandside)
+/*		bool operator< (TValidTimeSum righthandside)
 		{
 			if (IndexSum() == righthandside.IndexSum())
 				return (MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
 			else
 				return ( IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
-		}
+		}*/
+
 		
 		Double_t mData1; ///< Tdc contents 1
 		Double_t mData2; ///< Tdc contents 2
@@ -82,7 +81,7 @@ class TValidTimeSum
 		Int_t mIndex2; ///< Index of Tdc contents 2
 };
 
-
+bool operator< (TValidTimeSum lefthandside, TValidTimeSum righthandside);
 
 
 #endif

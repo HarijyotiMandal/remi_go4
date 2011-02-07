@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiEventElement
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		General base class for Event classes defined in GENERiC
+//----------------------------------------------------------------
 #ifndef TE2EEVENTELEMENT_H
 #define TE2EEVENTELEMENT_H
 

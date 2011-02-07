@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Position-calculating class for Wedge-and-strip detectors
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcWaSAnode.h"
 
 #include "TRandom3.h"
@@ -49,7 +56,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	fXr = std::vector<TH1I*> (mNumHits);
 	fYr = std::vector<TH1I*> (mNumHits);
 	fPattern = std::vector<TH1I*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		
@@ -66,7 +73,6 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
 		fPattern[i] = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
 	}
-	
 	
 }
 
@@ -91,31 +97,32 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	mPos[0]->Disable();
+	mPos[0].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
+	mPos[0].Disable();
 	
 	// Create pattern
 	pattern[0]=
-			(fRawData->ADC[0]>0 && fRawData->ADC[0]<3840 ? 0x1 : 0) +
-			(fRawData->ADC[1]>0 && fRawData->ADC[1]<3840 ? 0x2 : 0) +
-			(fRawData->ADC[2]>0 && fRawData->ADC[2]<3840 ? 0x4 : 0);
+			(fRawData->fiADC[0]>0 && fRawData->fiADC[0]<3840 ? 0x1 : 0) +
+			(fRawData->fiADC[1]>0 && fRawData->fiADC[1]<3840 ? 0x2 : 0) +
+			(fRawData->fiADC[2]>0 && fRawData->fiADC[2]<3840 ? 0x4 : 0);
 	if( pattern[0]==7 ) flag_pos[0] = kTRUE;
 	fPattern[0]->Fill(pattern[0]);
 	
 	// Calculate position
 	if ( flag_pos[0] )
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
 		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
 		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
-		mPos[0]->SetX(xr);
-		mPos[0]->SetY(yr);
-		mPos[0]->Rotate(fParaPos->phi);
+		mPos[0].SetX(xr);
+		mPos[0].SetY(yr);
+		mPos[0].Rotate(fParaPos->phi);
 		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) {
-			mPos[0]->Enable();
+			mPos[0].Enable();
 			fXr[0]->Fill(xr);
 			fYr[0]->Fill(yr);
 		}
@@ -128,7 +135,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
  */
 void TRemiUnpackProcWaSAnode::CrossTalkComp(Float_t &wedge, Float_t &strip, Float_t &meander)
 {
-	Float_t a, b, det, msCS, mwCS, wsCS, norm;
+	Float_t a, b, det, msCS, mwCS, wsCS, norm=1.;
 	Float_t nwedge, nstrip, nmeander;
 	// get cross-talk strengths
 	msCS = fParaPos->ms;

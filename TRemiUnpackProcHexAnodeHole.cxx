@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This class calculates the position of a hit on a hexanode with a central hole
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiHexAnodeHoleParameter.h"
 
@@ -88,7 +95,7 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 	}
 	
 	// Make objects
-	mXY = new TRemiXY(0, 0, kFALSE);
+	mXY = TRemiXY(0, 0, kFALSE);
 	
 	// Initialise constants
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
@@ -109,50 +116,50 @@ void TRemiUnpackProcHexAnodeHole::Init ()
  * Checks if hit of a certain layer is considered "good" and then assigns the final XY values by the priorities of each layer set by the user through fParaHole
  * \todo Implement solutions for equal priorities of two or more layers
  */
-TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit = 0)
+TRemiXY TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY uv, TRemiXY uw, TRemiXY vw, Int_t hit = 0)
 {
 	Bool_t which_prio;
-	mXY->Disable();
+	mXY.Disable();
 	
 	// first disable events that are out of "good" regions for each layer
-	if (!fcon_uv[hit]->Test(uv->X(), uv->Y()))
-		uv->Disable();
+	if (!fcon_uv[hit]->Test(uv.X(), uv.Y()))
+		uv.Disable();
 		
-	if (!fcon_uw[hit]->Test(uw->X(), uw->Y()))
-		uw->Disable();
+	if (!fcon_uw[hit]->Test(uw.X(), uw.Y()))
+		uw.Disable();
 	
-	if (!fcon_vw[hit]->Test(vw->X(), vw->Y()))
-		vw->Disable();
+	if (!fcon_vw[hit]->Test(vw.X(), vw.Y()))
+		vw.Disable();
 	
-	if ( (uv->Enabled()) && (uw->Enabled()) && (vw->Enabled()) ) /* valid information from all layers. This is NOT allowed! */
+	if ( (uv.Enabled()) && (uw.Enabled()) && (vw.Enabled()) ) /* valid information from all layers. This is NOT allowed! */
 	{}
 	
-	else if ( (uv->Enabled()) && (uw->Enabled()) )  /* Valid information from uv and uw layer */
+	else if ( (uv.Enabled()) && (uw.Enabled()) )  /* Valid information from uv and uw layer */
 	{
 		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 0 : 1;
 		GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
-	else if ( (uv->Enabled()) && (vw->Enabled()) )  /* Valid information from uv and vw layer */
+	else if ( (uv.Enabled()) && (vw.Enabled()) )  /* Valid information from uv and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 0 : 1;
 		GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
-	else if ( (uw->Enabled()) && (vw->Enabled()) )  /* Valid information from uw and vw layer */
+	else if ( (uw.Enabled()) && (vw.Enabled()) )  /* Valid information from uw and vw layer */
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 0 : 1;
 		GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
-	else if (uv->Enabled()) /* only uv is valid */
-		*mXY = *uv;
+	else if (uv.Enabled()) /* only uv is valid */
+		mXY = uv;
 	
-	else if (uw->Enabled()) /* only uw is valid */
-		*mXY = *uw;
+	else if (uw.Enabled()) /* only uw is valid */
+		mXY = uw;
 	
-	else if (vw->Enabled()) /* only vw is valid */
-		*mXY = *vw;
+	else if (vw.Enabled()) /* only vw is valid */
+		mXY = vw;
 	
 	return mXY;
 }
@@ -162,15 +169,15 @@ TRemiXY* TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY* uv, TRemiXY* uw, T
  * \brief gives X and Y co-ordinated derived from two valid layer information
  */
 
-void TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio)
+void TRemiUnpackProcHexAnodeHole::GetXYfromTwoLayers(TRemiXY xy1, TRemiXY xy2, Bool_t which_prio)
 {
-	if (xy1->Distance(*xy2) < fParaHole->distancemax)
+	if (xy1.Distance(xy2) < fParaHole->distancemax)
 	{
-		*mXY = *xy1 + *xy2; 
-		*mXY /= 2; // Set XY in the center of the two coordinate pairs
+		mXY = xy1 + xy2; 
+		mXY /= 2; // Set XY in the center of the two coordinate pairs
 	}
 	else
-		*mXY = (which_prio == 0) ? *xy1 : *xy2;
+		mXY = (which_prio == 0) ? xy1 : xy2;
 }
 
 /**

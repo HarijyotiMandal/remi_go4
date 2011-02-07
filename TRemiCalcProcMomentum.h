@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiCalcProcMomentum
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2009
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This is the header of the actual momentum calculation class
+//----------------------------------------------------------------
 #ifndef TREMIANLMOMENTUM_H
 #define TREMIANLMOMENTUM_H
 
@@ -33,31 +28,19 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TRemiCalcProcMomentum();
 		~TRemiCalcProcMomentum();
 		
-		void	SetInput (std::vector<Double_t> Tof, std::vector<TRemiXY*> Pos);
+		void	SetInput (std::vector<Double_t> Tof, std::vector<TRemiXY> Pos);
 		
 		void	CalculateMomentum ();
 		void	FillMomentumHistograms ();
-		std::vector<TRemiPxyz*>	GetMomentum ();
-		
-		/**
-		 * \brief Returns the positions currently in use by class
-		 * 
-		 * Can be used to get revised positions after corrections were applied in CalculateMomentum()
-		 */
-		std::vector<TRemiXY*>	GetPosition () { return mPos; } 
-		
-		/**
-		 * \brief Returns the times currently in use by class
-		 * 
-		 * Can be used to get revised times after corrections were applied in CalculateMomentum()
-		 */
-		std::vector<Double_t>	GetTime () { return mTof; } 
+		void	GetMomentum (std::vector<TRemiPxyz> &Momentum);
+		void	GetPosition (std::vector<TRemiXY> &Position);
+		void	GetTime (std::vector<Double_t> &Time);
 
 		
 	protected:
-		std::vector<TRemiXY*>	mPos;	///< XY Positions of current particle
+		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
 		std::vector<Double_t>	mTof;	///< Time of flights of current particle
-		std::vector<TRemiPxyz*>	mMomentum;	///< Momentum std::vectors of current particle
+		std::vector<TRemiPxyz>	mMomentum;	///< Momentum std::vectors of current particle
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
@@ -69,7 +52,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 
 		
-		Int_t	mNumHits;	///< Number of hits to consider
+		UInt_t	mNumHits;	///< Number of hits to consider
 		
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions

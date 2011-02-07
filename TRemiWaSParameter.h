@@ -1,18 +1,10 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                     23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
+//		Parameter class for Wedge and Strip detectors
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
+
 #ifndef SPARWAS_H
 #define SPARWAS_H
 
@@ -35,8 +27,6 @@ class TRemiWaSParameter : public TGo4Parameter
 		TRemiWaSParameter(const char* name); 
 		virtual ~TRemiWaSParameter();
 		void Init();
-		Int_t PrintParameter(Text_t * n, Int_t);
-		Bool_t UpdateFrom(TGo4Parameter *);
 		
 		Float_t ADCscale[3]; ///< Scaling factors for the electrodes Wedge, Strip and Meander
 		Float_t scalex; ///< Scales X coordinate

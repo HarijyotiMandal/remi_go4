@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
+//----------------------------------------------------------------
+
 #include "TRemiUnpackProcTof.h"
 
 #include "TRandom3.h"
@@ -55,7 +62,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	// Create histograms //
 	//-------------------//
 	fTof = std::vector<TH1I*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
@@ -73,17 +80,17 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
-	for (Long_t i=0; i<mNumHits; i++)
+	for (ULong_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
 		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
-		fcon_Tof[i] = MakeWinCon(cname, ctitle, 0, 200, hname, folder);
+		fcon_Tof[i] = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 	}
 	
 	//-----------------------//
-	// Create member std::vectors //
+	// Create member vectors //
 	//-----------------------//
 	mTof = std::vector<Double_t>(mNumHits);
 	mFlagTof = std::vector<Bool_t>(mNumHits);
@@ -99,7 +106,7 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
 /**
  * \brief Set the pointer to the current input object
  */
-void TRemiUnpackProcTof::SetInput(TRemiExtracted *Input)
+void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 {
 	fRawData = Input;
 }
@@ -111,11 +118,11 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	TRandom3 random(0);
 	
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 	{
-		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]))
+		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
-			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;
@@ -129,7 +136,7 @@ void TRemiUnpackProcTof::CalculateTof()
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
 }
 
@@ -138,24 +145,36 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
-	for (Int_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mNumHits; i++)
 		fTof[i]->Fill(mTof[i]);
 }
 
 /**
  * \brief returns Tofs of current event
  */
-std::vector<Double_t> TRemiUnpackProcTof::GetTof() const
+void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
-	return mTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<Tof.size())
+			Tof[i]=mTof[i];
+		else
+			Tof.push_back(mTof[i]);
+	}
 }
 
 /**
  * \brief returns the vector of boolean values for the Time-of-flight condition flags
  */
-std::vector<Bool_t> TRemiUnpackProcTof::GetCondTof() const
+void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 {
-	return mFlagTof;
+	for (UInt_t i=0; i<mNumHits; i++)
+	{
+		if (i<CondTof.size())
+			CondTof[i] = mFlagTof[i];
+		else
+			CondTof.push_back(mFlagTof[i]);
+	}
 }
 
 /**

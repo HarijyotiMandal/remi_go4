@@ -1,20 +1,9 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
+//		Parameter class for Wedge and Strip detectors
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
-
-// Parameter class for Wedge and Strip detectors
 
 #include "TRemiWaSParameter.h"
 
@@ -64,55 +53,6 @@ TRemiWaSParameter::~TRemiWaSParameter()
 }
 //***********************************************************
 
-//-----------------------------------------------------------
-Int_t TRemiWaSParameter::PrintParameter(Text_t * n, Int_t)
-{
-  cout << "Parameter " << GetName()<<":" <<endl; 
-  cout << " scalex="<<scalex<<endl;
-  cout << " scaley="<<scaley<< endl;
-  cout << " phi="<<phi<<endl;
-  cout << " xo="<<xo<<endl;
-  cout << " yo="<<yo<<endl;
-  cout << " SIZE_MM="<<size_mm<<endl;
-  cout << " SIZE_PIXEL="<<size_raw<<endl;
-  cout << " useCR="<<useCR<<endl;
-  cout << " mw="<<mw<<endl;
-  cout << " ms="<<ms<<endl;
-  cout << " ws="<<ws<<endl;
-  for(Int_t i=0;i<3;i++)
-  {
-  	cout << " ADCscale["<<i<<"]="<<ADCscale[i]<<endl;
-  }
-  return 0;
-}
-//-----------------------------------------------------------
-Bool_t TRemiWaSParameter::UpdateFrom(TGo4Parameter *pp)
-{
-  if(pp->InheritsFrom("TRemiWaSParameter"))
-  {
-      TRemiWaSParameter * from;
-      from = (TRemiWaSParameter *) pp;
-      cout << "**** TRemiWaSParameter " << GetName() << " updated from auto save file" << endl;
-      scalex=from->scalex;
-      scaley=from->scaley;
-      phi=from->phi;
-      xo=from->xo;
-      yo=from->yo;
-	  size_mm=from->size_mm;
-	  size_raw=from->size_raw;
-	  useCR=from->useCR;
-	  mw=from->mw;
-	  ms=from->ms;
-	  ws=from->ws;
-      for(Int_t i=0;i<3;i++)
-      {
-	  ADCscale[i]=from->ADCscale[i];
-      }
-  }
-  else
-      cout << "Wrong parameter object: " << pp->ClassName() << endl;
-  return kTRUE;
-}
 
 ClassImp(TRemiWaSParameter);
 

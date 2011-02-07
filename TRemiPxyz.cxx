@@ -1,3 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Three-component momentum vector class
+//----------------------------------------------------------------
 #include "TRemiPxyz.h"
 #include "TRemiPoint.h"
 #include "TMath.h"

@@ -1,170 +1,132 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This is the main analysis class were the individual steps are defined
 //----------------------------------------------------------------
 #include "TRemiAnalysis.h"
 
 #include "Riostream.h"
 #include <time.h>
 
-#include "TH1.h"
-#include "TFile.h"
-
 #include "s_filhe_swap.h"
 #include "s_bufhe_swap.h"
 #include "TGo4Fitter.h"
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
+#include "TGo4StepFactory.h"
 #include "Go4EventServer.h"
 
-#include "TRemiUnpackFact.h"
-#include "TRemiCalcFact.h"
-#include "TRemiFinishFact.h"
-#include "TRemiUnpackEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiFinishEvent.h"
-
-//#include "THStack.h"
 
 //***********************************************************
-TRemiAnalysis::TRemiAnalysis()
-: fUserFile(0),fMbsEvent(0),fUnpackEvent(0),fCalcEvent(0),fFinishEvent(0)
+TRemiAnalysis::TRemiAnalysis() :
+	TGo4Analysis(),
+	fUserFile(0),
+	fMbsEvent(0),
+	fExtractEvent(0),
+	fUnpackEvent(0),
+	fCalcEvent(0),
+	fFinishEvent(0)
 {
-  cout << "Wrong constructor TRemiAnalysis()!" << endl;
+	cout << "Wrong constructor TRemiAnalysis()!" << endl;
 }
 //***********************************************************
 // this constructor is used
-TRemiAnalysis::TRemiAnalysis(Text_t * input, Int_t type, Int_t port, Text_t * out1, Text_t * out2, Text_t * out3, Bool_t enable1, Bool_t enable2, Bool_t enable3)
-  : fUserFile(0),
-    fMbsEvent(0),
-    fUnpackEvent(0),
-    fCalcEvent(0),
-    fFinishEvent(0),
-    fSize(0),
-    fEvents(0),
-    fLastEvent(0)
+TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
+		TGo4Analysis(argc, argv),
+		fUserFile(0),
+	fMbsEvent(0),
+	fExtractEvent(0),
+	fUnpackEvent(0),
+	fCalcEvent(0),
+	fFinishEvent(0),
+	fSize(0),
+	fEvents(0),
+	fLastEvent(0)
 {
 	// input: input file name (*.lmd)
 	// out1:  output file name of first analysis step  (*.root)
 	// out2:  output file name of second analysis step (*.root)
 	cout << "**** TRemiAnalysis: Create" << endl;
 	
-	
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
 	
-	// the step definitions can be changed in the GUI
-	// first step definitions:
-	// the name of the step can be used later to get event objects
-	// all these parameter objects will be used for the different MBS inputs
-	TGo4MbsFileParameter*        mbsfile;
-	TGo4MbsTransportParameter*   mbstrans;
-	TGo4MbsStreamParameter*      mbsstream;
-	TGo4RevServParameter*        mbsrev;
-	TGo4MbsEventServerParameter* mbsevent;
-	TGo4FileStoreParameter*      store1;
-	TRemiUnpackFact*              factory1;
-	TGo4AnalysisStep*            step1;
-	TGo4FileSourceParameter*     source2;
-	TGo4FileStoreParameter*      store2;
-	TRemiCalcFact*                 factory2;
-	TGo4AnalysisStep*            step2;
-	TGo4FileSourceParameter*     source3;
-	TGo4FileStoreParameter*      store3;
-	TRemiFinishFact*                 factory3;
-	TGo4AnalysisStep*            step3;
+	// ----------------------------------------------------------------------------------------
+	// ExtractMbs step
+	// ----------------------------------------------------------------------------------------
+	TGo4StepFactory*	factory0 = new TGo4StepFactory("ExtractMbsFactory");
 	
-	factory1 = new TRemiUnpackFact("UnpackFactory");
-	store1   = new TGo4FileStoreParameter(out1);
-	switch (type)
-	{
-		case GO4EV_MBS_FILE:
-			mbsfile   = new TGo4MbsFileParameter(input);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsfile,store1,0);
-			cout << "**** Unpack: Create file input " << input << endl;
-			break;
-		case GO4EV_MBS_STREAM:
-			mbsstream = new TGo4MbsStreamParameter(input);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsstream,store1,0);
-			cout << "**** Unpack: Create stream input "  << input << endl;
-			break;
-		case GO4EV_MBS_TRANSPORT:
-			mbstrans  = new TGo4MbsTransportParameter(input);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbstrans,store1,0);
-			cout << "**** Unpack: Create transport input " << input  << endl;
-			break;
-		case GO4EV_MBS_REVSERV:
-			mbsrev    = new TGo4RevServParameter(input);
-			mbsrev->SetPort(port);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsrev,store1,0);
-			cout << "**** Unpack: Create remote event server input " << input << " port " << port <<endl;
-			break;
-		case GO4EV_MBS_EVENTSERVER:
-			mbsevent  = new TGo4MbsEventServerParameter(input);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsevent,store1,0);
-			cout << "**** Unpack: Create mbs event server input "  << input << endl;
-			break;
-		default:
-			mbsfile   = new TGo4MbsFileParameter(input);
-			step1     = new TGo4AnalysisStep("Unpack",factory1,mbsfile,store1,0);
-			cout << "**** Unpack: Create file input " << input << endl;
-			break;
-	}
-	AddAnalysisStep(step1);
+	factory0->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
+	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
-	store1->SetOverwriteMode(kTRUE); // overwrite file
-	step1->SetSourceEnabled(kTRUE);
-	step1->SetStoreEnabled(enable1);
+	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
+	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("ExtractMbs", factory0, source0, 0, 0);
+	
+	step0->SetSourceEnabled(kTRUE);
+	step0->SetStoreEnabled(kFALSE);
+	step0->SetProcessEnabled(kTRUE);
+	step0->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step0);
+	
+	// ----------------------------------------------------------------------------------------
+	// Unpack step
+	// ----------------------------------------------------------------------------------------
+	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
+	
+	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
+	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
+	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
+	
+	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,0,0,0);
+	
+	step1->SetSourceEnabled(kFALSE);
+	step1->SetStoreEnabled(kFALSE);
 	step1->SetProcessEnabled(kTRUE);
 	step1->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step1);
 	
-	// second step definitions:
-	// If source is enabled, take output file from step 1 as input.
-	// otherwise we use output event from step 1 (set in factory)
-	factory2 = new TRemiCalcFact("CalculateFactory");
-	source2  = new TGo4FileSourceParameter(out1);
-	store2   = new TGo4FileStoreParameter(out2);
-	step2    = new TGo4AnalysisStep("Calculate",factory2,source2,store2,0);
-	store2->SetOverwriteMode(kTRUE);
-	step2->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-	step2->SetStoreEnabled(enable2);
+	// ----------------------------------------------------------------------------------------
+// Calc step - gets input from Unpack step
+// ----------------------------------------------------------------------------------------
+	TGo4StepFactory* factory2 = new TGo4StepFactory("CalcFactory");
+	
+	factory2->DefInputEvent("UnpackEvent","TRemiUnpackEvent");
+	factory2->DefEventProcessor("CalcProc","TRemiCalcProc");
+	factory2->DefOutputEvent("CalcEvent","TRemiCalcEvent");
+	
+	TGo4AnalysisStep* step2 = new TGo4AnalysisStep("Calc",factory2,0,0,0);
+	
+	step2->SetSourceEnabled(kFALSE);
+	step2->SetStoreEnabled(kFALSE);
 	step2->SetProcessEnabled(kTRUE);
 	step2->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step2);
 	
-	// third step definitions:
-	// If source is enabled, take output file from step 2 as input.
-	// otherwise we use output event from step 2 (set in factory)
-	factory3 = new TRemiFinishFact("FinishFactory");
-	source3  = new TGo4FileSourceParameter(out2);
-	store3   = new TGo4FileStoreParameter(out3);
-	step3    = new TGo4AnalysisStep("Finish",factory3,source3,store3,0);
-	store3->SetOverwriteMode(kTRUE);
-	step3->SetSourceEnabled(kFALSE);  // disable file input (output file of step 1)
-	step3->SetStoreEnabled(enable3);
+	
+// ----------------------------------------------------------------------------------------
+// Finish step - gets input from Calc step
+// ----------------------------------------------------------------------------------------
+	TGo4StepFactory* factory3 = new TGo4StepFactory("FinishFactory");
+	
+	factory3->DefInputEvent("CalcEvent","TRemiCalcEvent");
+	factory3->DefEventProcessor("FinishProc","TRemiFinishProc");
+	factory3->DefOutputEvent("FinishEvent","TRemiFinishEvent");
+	
+	TGo4AnalysisStep* step3 = new TGo4AnalysisStep("Finish",factory3,0,0,0);
+	
+	step3->SetSourceEnabled(kFALSE);
+	step3->SetStoreEnabled(kFALSE);
 	step3->SetProcessEnabled(kTRUE);
 	step3->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step3);
-	
-
 
 }
 
 //***********************************************************
 TRemiAnalysis::~TRemiAnalysis()
 {
-  cout << "**** TRemiAnalysis: Delete" << endl;
+cout << "**** TRemiAnalysis: Delete" << endl;
 }
 //***********************************************************
 
@@ -173,13 +135,13 @@ Int_t TRemiAnalysis::UserPreLoop()
 {
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
-	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
+	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("ExtractMbs"));   // of step "ExtractMbs"
+	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetOutputEvent("ExtractMbs"));
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
 	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
 	fEvents=0;
 	fLastEvent=0;
-	
 	
 	// create histogram for UserEventFunc
 	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
@@ -217,8 +179,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 		{
 			cout <<"Last Buffer:"<<endl;
 			cout <<"\tNumber: "<<bufheader->l_buf << endl;
-// 			cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
-			cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
+			cout << "\t\t\t + "<<bufheader->l_time[1] << " us"<<endl;
 		}
 	
 	}
@@ -226,69 +187,13 @@ Int_t TRemiAnalysis::UserPostLoop()
 	// Export Histograms
 	fExport->AutoExport();
 
-////////////////////////////////////////////////
-// Uncomment this if you want to perform a fit
-// each time analysis stops:
-////////// first fitter:
-//  if(fFitEnvSize)
-//     {
-//         cout <<"Fitting event size..." << endl;
-//         TGo4Fitter* fitter=fFitEnvSize->GetFitter();
-//         if(fitter)
-//         {
-//            //cout <<"Fitter setting histogram and fitting..." << endl;
-//            fitter->SetObject("data1", fSize, kFALSE);
-//            fitter->DoActions();
-//            fitter->PrintLines();
-//         }
-//     }
-////////////////////////////////////////////////
-// second fitter:
-//   if(fFitEnvSpectrum)
-//     {
-//         cout <<"Fitting sum spectrum..." << endl;
-//         TGo4Fitter* fitter=fFitEnvSpectrum->GetFitter();
-//         if(fitter)
-//         {
-//            //cout <<"Fitter setting histogram and fitting..." << endl;
-//            TH1* his=GetHistogram("Sum2");
-//            fitter->SetObject("spectrum", his, kFALSE);
-//            fitter->DoActions();
-//            fitter->PrintLines();
-//         }
-//     }
-//////////////////////////////////////////////
-
-
-//////////////////////////////////////////////////////
-//////// This section is example how to store objects together with events tree:
-//   cout <<"Storing parameter fPar to Unpack:" << endl;
-//   StoreParameter("Unpack",fPar);
-//   cout <<"Storing parameter fPar to Analysis:" << endl;
-//   StoreParameter("Analysis",fPar);
-//   if(fFitEnvSpectrum)
-//     {
-//         cout <<"Storing fitter"<<fFitEnvSpectrum->GetName() <<" to analysis" << endl;
-//         TGo4Fitter* fitter=fFitEnvSpectrum->GetFitter();
-//         StoreFitter("Analysis",fitter);
-//     }
-//
-//   TGo4Condition* winar=GetAnalysisCondition("winconar");
-//   if(winar)
-//      {
-//         cout <<"Storing condition"<< winar->GetName()<<"to analysis" << endl;
-//         StoreCondition("Analysis",winar);
-//      }
-//   cout <<"Storing all conditions to unpack." << endl;
-//   StoreFolder("Unpack","Conditions");
-//////////////////////////////////////////////////////////////////////
-
-   fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
-   fUnpackEvent = 0;
-   fCalcEvent = 0;
-   fFinishEvent = 0;
-   fEvents=0;
-   return 0;
+	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
+	fExtractEvent = 0;
+	fUnpackEvent = 0;
+	fCalcEvent = 0;
+	fFinishEvent = 0;
+	fEvents=0;
+	return 0;
 }
 
 //-----------------------------------------------------------
@@ -312,8 +217,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 			{
 				cout <<"First Buffer:"<<endl;
 				cout <<"\tNumber: "<<bufheader->l_buf << endl;
-// 				cout <<"\tTime: "<<ctime((const time_t*) &(bufheader->l_time[0]));
-				cout << "\t\t\t + "<<bufheader->l_time[1] << " µs"<<endl;
+				cout << "\t\t\t + "<<bufheader->l_time[1] << " us"<<endl;
 			}
 	// Search for Makros to be executed before the reading Datafile
 			s_filhe* fileheader=fMbsEvent->GetMbsSourceHeader();
@@ -349,5 +253,4 @@ Int_t TRemiAnalysis::UserEventFunc()
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
 
-//----------------------------END OF GO4 SOURCE FILE ---------------------
 

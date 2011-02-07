@@ -1,12 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiUnpackProcPos
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-//
+//		This is the base class for all position-calculating classes
+//----------------------------------------------------------------
+
 #ifndef TREMIUNPACKPROCPOS_H
 #define TREMIUNPACKPROCPOS_H
 
@@ -32,15 +30,15 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 	
 		~TRemiUnpackProcPos();
 		
-		virtual void CalculatePosition() = 0; ///< Has to be overwritten by extended classes
+		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
 		
 		void FillPosHistograms() const;
 		
-		std::vector<TRemiXY*> GetPosition() const;
-		std::vector<Bool_t> GetCondPos() const;
+		void GetPosition(std::vector<TRemiXY> &Position) const;
+		void GetCondPos(std::vector<Bool_t> &CondPos) const;
 	
 	protected:
-		std::vector<TRemiXY*> mPos; ///< Object to store X and Y positions 
+		std::vector<TRemiXY> mPos; ///< Object to store X and Y positions 
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
 		std::vector<TH2I*>	fXY;	///< Position spectra

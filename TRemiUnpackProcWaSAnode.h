@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Position-calculating class for Wedge-and-strip detectors
+//----------------------------------------------------------------
+
 #ifndef SDELAY_W
 #define SDELAY_W
 

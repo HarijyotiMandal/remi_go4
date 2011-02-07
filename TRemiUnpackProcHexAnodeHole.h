@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This class calculates the position of a hit on a hexanode with a central hole
+//----------------------------------------------------------------
+
 #ifndef SDELAYH_H
 #define SDELAYH_H
 
@@ -25,7 +32,7 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 		TRemiUnpackProcHexAnodeHole(TString sname, TString lname, Int_t numhit,  TString ulabel='U', TString vlabel='V', TString wlabel='W', TString folder=""); 
 		virtual ~TRemiUnpackProcHexAnodeHole();
 		
-		TRemiXY* GetXYwithHole (TRemiXY* uv, TRemiXY* uw, TRemiXY* vw, Int_t hit);
+		TRemiXY GetXYwithHole (TRemiXY uv, TRemiXY uw, TRemiXY vw, Int_t hit);
 		
 		TRemiHexAnodeHoleParameter* fParaHole; //!< User parameter for the hole 
 	
@@ -35,7 +42,7 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 
 	protected :
 		void Init();
-		void GetXYfromTwoLayers(TRemiXY* xy1, TRemiXY* xy2, Bool_t which_prio = 0); 
+		void GetXYfromTwoLayers(TRemiXY xy1, TRemiXY xy2, Bool_t which_prio = 0); 
 		
 		Float_t U_border; //!< Outer border of the U co-ordinate 
 		Float_t U_center; //!< Center of U-layer in signal frame
@@ -58,7 +65,7 @@ class TRemiUnpackProcHexAnodeHole : protected TRemiIncludeFunctions
 		TString V_label; //!< label for V layer in internal names 
 		TString W_label; //!< label for W layer in internal names 
 		
-		TRemiXY* mXY;	///< current XY coordinates
+		TRemiXY mXY;	///< current XY coordinates
 		
 		Int_t NumHit; //!< Number of hits to be considered
 		

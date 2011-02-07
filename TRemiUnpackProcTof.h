@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
+//----------------------------------------------------------------
+
 #ifndef STOF_H
 #define STOF_H
 
@@ -11,7 +18,7 @@
 #include "TGo4WinCond.h"
 
 #include "TRemiIncludeFunctions.h"
-#include "TRemiExtracted.h"
+#include "TRemiExtractEvent.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 
@@ -31,26 +38,26 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TRemiUnpackProcTof(); 
 		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle); 
 		virtual ~TRemiUnpackProcTof();
-		void SetInput (TRemiExtracted *Input);
+		void SetInput (TRemiExtractEvent *Input);
 		void CalculateTof();
 		void TestTofCond();
 		void FillTofHistograms();
-		std::vector<Double_t> GetTof() const;
-		std::vector<Bool_t> GetCondTof() const;
+		void GetTof(std::vector<Double_t> &Tof) const;
+		void GetCondTof(std::vector<Bool_t> &CondTof) const;
 		void SetTof(std::vector<Double_t> tof);
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
-		Int_t	mNumHits;	///< No. of hits to be considered for this detector
+		UInt_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		std::vector<Double_t> mTof; //!< Current time-of-flight
 		std::vector<Bool_t> mFlagTof; //!< Current flags for good time-of-flight
 		
-		TRemiExtracted	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
+		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions

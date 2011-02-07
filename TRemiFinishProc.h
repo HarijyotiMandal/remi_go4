@@ -1,30 +1,23 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This is the main header file for the Finish step
 //----------------------------------------------------------------
 #ifndef TRemiFDCSPROCESSOR_H
 #define TRemiFDCSPROCESSOR_H
 
-#include "TRemiIncludeFunctions.h"
-#include "TRemiCalcEvent.h"
 #include "TRemiFinishParameter.h"
 #include "TRemiFinishEvent.h"
+#include "TRemiCalcEvent.h"
+#include "TRemiPxyz.h"
+#include "TRemiIncludeFunctions.h"
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
+#include "TGo4CondArray.h"
 #include "TGo4PolyCond.h"
 
 #include "TH1.h"
@@ -42,24 +35,27 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	public:
 		TRemiFinishProc() ;
 		TRemiFinishProc(const char* name);
-		void FinishProcessor (TRemiFinishEvent* target);
 		virtual ~TRemiFinishProc() ;
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* fl);
 	
 	private:
 		TRemiCalcEvent		*fInput; ///< Input event
+		TRemiFinishEvent	*fOutput; ///< Output event
 	
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions
-		
-		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
 	
-		std::vector <TRemiPxyz*> Pr; ///< Ion momentum vectors
-		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors
-		TRemiPxyz *Po; ///< Initial momentum vector of the projectile;
-		
+		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Finish step
+	
+		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
+		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
+		TRemiPxyz mMomProj; ///< Initial momentum vector of the projectile;
 	
 	
-	ClassDef(TRemiFinishProc,1);   
+		ClassDef(TRemiFinishProc,1);
 };
 #endif //TRemiFDCSPROCESSOR_H
 

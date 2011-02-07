@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiCalcProcDiss
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2008
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This class moves electron momenta from impact ionization into a molecular frame if this is defined by a fragment ion
+//----------------------------------------------------------------
 #ifndef TE2EANLDISS_H
 #define TE2EANLDISS_H
 
@@ -38,7 +33,7 @@ class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 	
 		~TRemiCalcProcDiss();
 		
-		void AnalyseDissociation(TRemiPxyz *Pr, std::vector<TRemiPxyz*> Pe);
+		void AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe);
 		
 	protected:
 		TRemiMomentumParameter*	fParaMomIon; 	///< Ion momentum parameter object;

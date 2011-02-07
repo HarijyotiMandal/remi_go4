@@ -1,30 +1,24 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This is the main processing file for the Finish step
 //----------------------------------------------------------------
 #include "TRemiFinishProc.h"
+
+#include "TClass.h"
 
 #include "ConfigFile.h"
 
 #include "Riostream.h"
+
 
 //***********************************************************
 /**
  * \brief Principal constructor, is used in TRemiFinishFact
  */
 TRemiFinishProc::TRemiFinishProc(const char* name)
-:TGo4EventProcessor(name), TRemiIncludeFunctions("Finish.conf")
+		:TGo4EventProcessor(name), TRemiIncludeFunctions("cFinish.conf")
 {
 	Long_t i;
 	TString hname, htitle, folder, basefolder = "Fin";
@@ -35,9 +29,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 	
-	ConfigFile *FinishConfig = new ConfigFile ("Finish.conf");
-	mNumElec = FinishConfig->read ("num_electrons", 1);
-	mNumIon = FinishConfig->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 1);
+	mNumIon = fConfigFile->read ("num_ions", 1);
 	
 	// here you can read any other property from the Finish.conf config file
 	
@@ -48,7 +41,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Creation of parameters //
 	//------------------------//
 	
-	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish Parameter");
+	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish");
 	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
 	
 	//------------------------//
@@ -72,36 +65,46 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Create momentum objects //
 	//-------------------------//
 	
-	Pr = std::vector<TRemiPxyz*> (mNumIon);
+	mMomIon = std::vector<TRemiPxyz> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-	Pr[i] = new TRemiPxyz (kTRUE);
-	Pe = std::vector<TRemiPxyz*> (mNumElec);
+		mMomIon[i] = TRemiPxyz (kTRUE);
+	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		Pe[i] = new TRemiPxyz (kTRUE);
-	Po = new TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
+		mMomElec[i] = TRemiPxyz (kTRUE);
+	mMomProj = TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
 	
 	cout << "**** TRemiFinishProc: Created momentum objects" << endl;
 }
 //***********************************************************
-TRemiFinishProc::TRemiFinishProc() 
-: TGo4EventProcessor("RemiFinishishProc"),fInput(0)
-{ 
+TRemiFinishProc::TRemiFinishProc()
+        : TGo4EventProcessor("RemiFinishishProc"),fInput(0)
+{
 }
 //***********************************************************
-TRemiFinishProc::~TRemiFinishProc() 
-{ 
+TRemiFinishProc::~TRemiFinishProc()
+{
 }
 //***********************************************************
 
 /**
+ * \brief Check Event Class
+ */
+Bool_t TRemiFinishProc::CheckEventClass(TClass* fl)
+{
+   return fl->InheritsFrom(TRemiFinishEvent::Class());
+}
+
+/**
  * \brief Event processor
- * 
+ *
  * This functions is called once for every event
  */
-void TRemiFinishProc::FinishProcessor (TRemiFinishEvent* poutevt) 
+Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 {
+	Bool_t valid=0; // Have a valid output event?
 	
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	fOutput = dynamic_cast<TRemiFinishEvent*> (dest);
 	
 	if (fInput->IsValid())
 	{
@@ -114,36 +117,26 @@ void TRemiFinishProc::FinishProcessor (TRemiFinishEvent* poutevt)
 		// electrons
 		for(i=0; i<mNumElec; i++)
 		{
-			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			Pe[i]->SetEnabled (fInput->fiFlage);
+			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+			mMomElec[i].SetEnabled (fInput->fiFlage[i]);
 		}
 		
 		// ions
 		for(i=0; i<mNumIon; i++)
 		{
-			Pr[i]->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
-			Pr[i]->SetEnabled(fInput->fiFlagr[0]);
+			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]);
+			mMomIon[i].SetEnabled(fInput->fiFlagr[i]);
 		}
 		
-		if ( (Pe[0]->Enabled()) && (Pe[0]->Rho()>.1))
-		{
-		
+
 		// Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
+		
+		
+		
 
-
-
-		}
-
-		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		
 	} //  if (fInput->IsValid())
-	else 
-		poutevt->SetValid(kFALSE);
-
-} // Fin Processor
-
-//----------------------------END OF GO4 SOURCE FILE ---------------------
-
-
-//----------------------------END OF GO4 SOURCE FILE ---------------------
+    return valid;
+} // Finish Processor
 

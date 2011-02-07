@@ -1,14 +1,9 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-// C++ Interface: TRemiCalcProcSumSpectra
-//
-// Description: 
-//
-//
-// Author: Arne Senftleben <arne.senftleben@mpi-hd.mpg.de>, (C) 2009
-//
-// Copyright: See COPYING file that comes with this distribution
-//
-//
+//		This class generates some spectra containing momentum and energy sums
+//----------------------------------------------------------------
 #ifndef TREMICALCSUMSPECTRA_H
 #define TREMICALCSUMSPECTRA_H
 
@@ -18,6 +13,7 @@
 #include "ConfigFile.h"
 
 #include "TGo4WinCond.h"
+#include "TGo4Picture.h"
 
 #include "TH2.h"
 #include "TH1.h"
@@ -36,8 +32,8 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 	
 		~TRemiCalcProcSumSpectra();
 		
-		void FillMomentumSumSpectra(TRemiPxyz *MomSumElec, TRemiPxyz *MomSum, TRemiPxyz *MomIon);
-		void FillEnergySumSpectra(Double_t EnergySum, TRemiPxyz *MomSum, vector <TRemiPxyz*> MomElec);
+		void FillMomentumSumSpectra(TRemiPxyz MomSumElec, TRemiPxyz MomSum, TRemiPxyz MomIon);
+		void FillEnergySumSpectra(Double_t EnergySum, TRemiPxyz MomSum, vector <TRemiPxyz> MomElec);
 		
 	protected:
 		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
@@ -55,12 +51,22 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
 		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
 		
+		/** \name Pictures */
+		//@{
+		TGo4Picture*	fPicPxSums;	///< Picture for X momentum sum histogram
+		TGo4Picture*	fPicPySums;	///< Picture for Y momentum sum histogram
+		TGo4Picture*	fPicPzSums;	///< Picture for Z momentum sum histogram
+		//@}
+			
 		Int_t	mNumIon;	///< Number of ions in the Calculation
 		Int_t	mNumElec;	///< Number of electrons in the Calculation
 		
-		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms
-		
-		TGo4WinCond*	fcon_psum;	///< Momentum sum condition
+		/** \name Conditions */
+		//@{
+		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
+		//@}
 
 	
 	ClassDef(TRemiCalcProcSumSpectra, 1);

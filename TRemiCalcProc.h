@@ -1,17 +1,8 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This is the header for the main processing class of the Calculate step
 //----------------------------------------------------------------
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
@@ -45,8 +36,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProc() ;
 		TRemiCalcProc(const char * name);
 		virtual ~TRemiCalcProc() ;
-	
-		void CalcProcessor(TRemiCalcEvent* target);
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* cl);
 	
 	private:
 		
@@ -61,16 +53,16 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
 		// Momentum objects
-		std::vector<TRemiPxyz*>	mMomIon; ///< Momenta of the ions
-		std::vector<TRemiPxyz*>	mMomElec; ///< Momenta of electrons
+		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
+		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons
 		
-		TRemiPxyz*	mMomSum; ///< Total momentum sum
-		TRemiPxyz*	mMomSumElec;	///< Electron momentum sum
-		TRemiPxyz*	mMomProj;	///< Momentum of projectile
+		TRemiPxyz	mMomSum; ///< Total momentum sum
+		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
+		TRemiPxyz	mMomProj;	///< Momentum of projectile
 		
 		// Input objects
-		std::vector<TRemiXY*>	mPosIon;	///< Positions of the ions
-		std::vector<TRemiXY*>	mPosElec;	///< Positions of the electrons
+		std::vector<TRemiXY>	mPosIon;	///< Positions of the ions
+		std::vector<TRemiXY>	mPosElec;	///< Positions of the electrons
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
@@ -84,8 +76,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
 		TRemiUnpackEvent  *fInput; ///< Input event
+		TRemiCalcEvent		*fOutput; ///< Output event
 		
-		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
+		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	

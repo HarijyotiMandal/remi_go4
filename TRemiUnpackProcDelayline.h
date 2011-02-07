@@ -1,3 +1,10 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This class calculates the position of a hit on a delayline
+//----------------------------------------------------------------
+
 #ifndef SDELAY_H
 #define SDELAY_H
 
@@ -9,6 +16,7 @@
 #include "TH1I.h"
 
 #include "TGo4WinCond.h"
+#include "TGo4Picture.h"
 
 #include "TRemiUnpackProcPos.h"
 #include "TRemiDelaylineParameter.h"
@@ -67,6 +75,8 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_x;	///< Time sum condition x wire
 		TGo4WinCond*	fconTsum_y;	///< Time sum condition y wire
+		
+		TGo4Picture*	fPicTimeSums;	///< Picture showing both time sum conditions
 
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
