@@ -350,7 +350,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Fill ion position spectra with electron Tof condition
 	for (i=0; i<mNumIon; i++)
 		if (mCondTof_e[0])
-			fXYe_ctr[i]->Fill(mTof_r[i]);
+			fXYr_e[i]->Fill(mTof_r[i]);
 
 	// Fill Histograms to relate electron and ion time of flights
 	if (mFlagGood_e[0])
