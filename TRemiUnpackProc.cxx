@@ -298,26 +298,28 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
  		if(mCondTof_e[i] && mCondPos_e[i])
  		{
 			mFlagGood_e[i] = kTRUE;
-
-			// Fill Radius histograms
-			fRadet[i]->Fill(mTof_e[i], mPos_e[i].R());
-			fRade[i]->Fill(mPos_e[i].R());
-
-			// Fill electron position and tof spectrum with Ion ToF consition
-			if (mCondTof_r[0])
-			{
-				fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
-				fTofe_ctr[i]->Fill(mTof_e[i]);
-			}
 		}
 		else
 			mFlagGood_e[i] = kFALSE;
+		
+		
+		// Fill electron Radius histograms
+		fRadet[i]->Fill(mTof_e[i], mPos_e[i].R());
+		fRade[i]->Fill(mPos_e[i].R());
+		
+		// Fill electron position and tof spectrum with Ion ToF consition
+		if (mCondTof_r[0])
+		{
+			fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
+			fTofe_ctr[i]->Fill(mTof_e[i]);
+		}
+		
 	}
 
 	// Fill ion position spectra with electron Tof condition
 	for (i=0; i<mNumIon; i++)
 		if (mCondTof_e[0])
-			fXYr_e[i]->Fill(mTof_r[i]);
+			fXYr_e[i]->Fill(mPos_r[i].X(), mPos_r[i].Y());
 
 
 
