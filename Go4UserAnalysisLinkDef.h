@@ -59,6 +59,7 @@
 #pragma link C++ class TRemiUnpackParameter+;
 #pragma link C++ class TRemiTimesumCorParameter+;
 #pragma link C++ class TRemiAnlParameter+;
+#pragma link C++ class TRemiCoincParameter+;
 #pragma link C++ class TRemiMomentumParameter+;
 #pragma link C++ class TRemiDissociationParameter+;
 #pragma link C++ class TRemiHistExport+;

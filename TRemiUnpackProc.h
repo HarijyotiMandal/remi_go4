@@ -34,6 +34,9 @@
 #include "TRemiTacParameter.h"
 #include "TRemiExtracted.h"
 
+#include "TRemiCoincParameter.h"
+
+
 class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
 
 
@@ -87,6 +90,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	// Ion related objects
 		TH2I          *fTr_TAC; ///< Histogram for TAC calibration
 		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
+		TRemiCoincParameter			 *fParaCoinc; ///< Coincidence Parameter
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
@@ -95,6 +99,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	// other objects
 		TGo4WinCond		*fcon_tofr; /// Ion Tof object
 		TGo4WinCond		*fcon_tdiffr; /// Ion Tof difference
+		TGo4CondArray	*fcon_poly_coinc; /// Ion coinc poly condition
+		TH2I          *fXYr_poly_cond; ///< XY recoil with ion-ion coincidence
 		TH2I          *fXYr_triple; ///< XY recoil with triple coincidence
 		TH1I          *fTr_triple; ///< Recoil ToF with triple coincidence
 		TH2I          *fXr_Tr_triple; 
@@ -105,8 +111,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTr1_Tr2;			///< Ion hit_1/hit_2 coinc
 		TH2I					*fTr1_Tr2_ctd;	///< Ion hit_1/hit_2 coinc w/ TOF diff cond
 		TH1I					*fTr2Tr1;				///< Ion hit_2 - hit_1
-		TH1I					*fTr3Tr1;				///< Ion hit_3 - hit_1
-		TH1I					*fTr3Tr2;				///< Ion hit_3 - hit_2
+		TH1I					*fTr2Tr1poly;				///< Ion hit_2 - hit_1 w/ poly cond
+		TH1I					*fTr1poly;			///< Ion hit_1 with poly cond
+		TH1I					*fTr1polycal;			///< Ion hit_1 with poly cond - calculation
+		TH1I					*fTr2Tr1polycal;			///< Ion diff with poly cond - calculation
 		TH1I          *fOutputValid; ///< Count valid output events
 		TH1I          *fThreeEl_IonTOF;
 		TH2I		  		*fXYr_ThreeEl;

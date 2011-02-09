@@ -62,7 +62,6 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fNTheta;	///< Theta distribution for elastic scattering simulation
 		TH1F*		fNPhi;	///< Phi distribution for elastic scattering simulation
 		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
-		std::vector<TH1F*>		fExEn_e; ///< Energy of electrons
 		std::vector<TH1F*>		fPerpEn_e; ///< Energy of electrons
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane

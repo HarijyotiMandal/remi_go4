@@ -126,7 +126,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 
 	if (mUseTac)
 		fParaTac = MakeParam<TRemiTacParameter> ("Par r TAC", "Unpack/r");
-	
+	if (mUseCoinc)
+		fParaCoinc = MakeParam<TRemiCoincParameter> ("Par r COINC", "Unpack/r");
 	cout << "**** TRemiUnpackProc: Created parameters" << endl;
 
 	
@@ -246,11 +247,14 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
 	// --------
 	if(mNumIon>1 && mUseCoinc){
-		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
 		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
-		fTr3Tr1 = MakeH1<TH1I> ("Tr3Tr1", "Tof ion 3 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
-		fTr3Tr2 = MakeH1<TH1I> ("Tr3Tr2", "Tof ion 3 -  Tof ion 2", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
-		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/8, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");
+		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");
+		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 -  Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fXYr_poly_cond = MakeH2<TH2I> ("XYr_poly", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin/ii", "X [mm]", "Y [mm]");
+		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
 	}
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
@@ -275,8 +279,12 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	}
 	if(mNumIon>1 && mUseCoinc)
 	{
-		fcon_tofr = MakeWinCon("c_Tof_coinc", "recoil ion Time of Flight", 0, 50000, "Tr_triple", "Unpack/r");
+		fcon_tofr = MakeWinCon("c_Tof_coinc", "recoil ion Time of Flight", 0, 50000, "Tof_r1", "Unpack/r");
 		fcon_tdiffr = MakeWinCon("c_Tof_diff", "recoil ion TOF difference", 0, 10000, "Tr2Tr1", "Unpack/r");
+		Double_t xvalues[5] = {0, 55000, 55000, 0, 0};
+		Double_t yvalues[5] = {0, 0, 55000, 55000, 0};
+		TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
+		fcon_poly_coinc = MakePolyConArray("Poly_coinc", 2, cut, "Tr1_Tr2_ctd", "Unpack/r");
 	}
 	
 
@@ -308,7 +316,8 @@ TRemiUnpackProc::~TRemiUnpackProc()
 void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 {
   
-
+	TRandom3 rnd(0),RND(0);
+	Double_t rnd_alpha, rnd_ker;
 	Int_t i, j;
 
 	// Read input from MBS
@@ -380,7 +389,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	//                  Handle Coincidences and other stuff              //
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
+		
 	// Here flag for good electron (time + pos + correct ion) is set !!
 	for(i=0; i<mNumElec; i++)
 	{
@@ -408,16 +417,32 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	
 	// Two ion coincidences
 	if(mNumIon>1 && mUseCoinc)
-	{
+	{	
+		Double_t TOFplusD, TOFminusD, TOFplusS, TOFminusS;
+		Double_t mean = fParaCoinc->KERmean;
+		Double_t sigma = fParaCoinc->KERfwhm/2.3584;
+		Double_t AMU = 1.66E-27, CHARGE = 1.602E-19;
+		rnd_alpha = (((Double_t)rnd.Rndm())-.5)*2; 
+		rnd_ker = ((Double_t)RND.Gaus(mean,sigma));
+		TOFplusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
+		TOFminusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
+		TOFplusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
+		TOFminusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
+		fTr1polycal->Fill(TOFplusD);
+		fTr1polycal->Fill(TOFminusD);
+		fTr2Tr1polycal->Fill(TOFplusS-TOFminusD);
+		fTr2Tr1polycal->Fill(TOFminusS-TOFplusD);
 		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
 		if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
 			fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
 		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1]))
 			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
-		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[2]))
-			fTr3Tr1->Fill(mTof_r[2]-mTof_r[0]);
-		if(fcon_tofr->Test(mTof_r[1]) && fcon_tofr->Test(mTof_r[2]))
-			fTr3Tr2->Fill(mTof_r[2]-mTof_r[1]);
+		if( fcon_poly_coinc->At(0)->Test(mTof_r[0], mTof_r[1]) || fcon_poly_coinc->At(1)->Test(mTof_r[0], mTof_r[1]))
+		{
+			fXYr_poly_cond->Fill(mPos_r[0]->X(), mPos_r[0]->Y());
+			fTr1poly->Fill(mTof_r[0]);
+			fTr2Tr1poly->Fill(mTof_r[1]-mTof_r[0]);
+		}
 	}
 	
 	
@@ -445,8 +470,18 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
-
-	if (mFlagGood_e[0] && mFlagGood_e[1] && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
+	Bool_t valid=kTRUE;
+	
+	for (i=0; i<mNumElec; i++)
+	{
+		valid *= mFlagGood_e[i];
+	}
+	if(mUseCoinc)
+	{
+		valid *= (fcon_poly_coinc->At(0)->Test(mTof_r[0], mTof_r[1]) || fcon_poly_coinc->At(1)->Test(mTof_r[0], mTof_r[1]));
+	}
+	
+	if (valid && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
 	{
 
 		for(i=0; i<mNumElec; i++)
@@ -463,16 +498,14 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			poutevt->fiYr[j] = mPos_r[j]->Y();
 			poutevt->fiTr[j] = mTof_r[j];
 		}
-		
+		// validity of current event
 		poutevt->SetValid(kTRUE);
 		fOutputValid->Fill(1);
-	}
-	else 
-	{
+	}else{
 		poutevt->SetValid(kFALSE);
 		fOutputValid->Fill(0);
 	}
-
+	
 //	delete fFunction;
   return;
 }

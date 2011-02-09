@@ -31,6 +31,12 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	Double_t hist_plong_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
 	Int_t hist_plong_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
 	
+	Double_t hist_ker_min = AnlConf->read ("anl_hist_ker_min", 0.);
+	Double_t hist_ker_max = AnlConf->read ("anl_hist_ker_max", 100.);
+	Int_t hist_ker_bins = AnlConf->read ("anl_hist_ker_bins", 100);
+	
+	Int_t hist_theta_bins = AnlConf->read ("anl_hist_theta_bins", 18);
+	
 	// Constants for energy sum spectra
 	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
 	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
@@ -83,6 +89,14 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	xtitle += " [eV]";
 	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, xtitle, "|p| ion [a.u.]"); 
 	
+	hname = "KER" + mNameAdd;
+	htitle = "Kinetic energy release " + mNameAdd;
+	fKer = MakeH1<TH1I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max, folder, "KER [eV]");
+	
+	hname = "Theta_mol" + mNameAdd;
+	htitle = "Theta angle of molecular axis " + mNameAdd;
+	fMolTheta = MakeH1<TH1I> (hname, htitle, hist_theta_bins, 0, 360, folder, "Theta [deg.]");
+	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
 	Pq = TRemiPxyz (kTRUE);
@@ -113,7 +127,7 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> 
 		Pq -= Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
 		DissEsum += Pe[i].Energy();
 	}
-// 	Pq /= (1/mMASS_RATIO);
+
 	Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
 	// Fill some histograms
@@ -121,6 +135,8 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> 
 	fPxy_i->Fill(Pr.X(), Pr.Y());
 	fPlongPtrans_i->Fill(Pr.Z(), Pr.Rho());
 	fPion_esum->Fill(DissEsum, Pr.Length());
+	fKer->Fill(2*Pr.Energy(fParaMomIon->MASS));
+	fMolTheta->Fill(Pr.Theta2Pi());
 }
 
 ClassImp(TRemiAnlProcDiss);

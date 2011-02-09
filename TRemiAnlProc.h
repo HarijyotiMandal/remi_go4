@@ -59,7 +59,9 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPyr_Pyesum;	///< Histogram for ion calibration y-direction
 		TH2I*	fPzr_Pzesum;	///< Histogram for ion calibration z-direction
 		TH1I*	fE_sum;	///< Histogram showing energy sum
-		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
+		TH1I*	fE_sum_cres;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
+		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with resolution condition fulfilled.
+		TH2I*	fPz_en;	///< Histogram for calibration of electron longitudinal momentum
 		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
 		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
 		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
@@ -110,6 +112,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
+		TGo4CondArray	*fcon_res;	///< Condition array to filter low resolution from energy sum
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
 		bool mUseDissociation;	///< Specifies if Dissociation is analysed or not

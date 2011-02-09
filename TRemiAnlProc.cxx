@@ -174,6 +174,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	fE_sum_cres = MakeH1<TH1I> ("E_sum_cres", "Energy - sum, condition for resolution applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 
 	if(mNumElec==3)
 	{
@@ -206,6 +207,10 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		htitle = "Energy " + electron_long + " " + (i+1);
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
 	}
+	
+	htitle = "Energy sum vs. Longitudinal momentum of " + electron_long + "s";
+	hxtitle = "Pz_" + electron_short + " [a.u.]";
+	fPz_en = MakeH2<TH2I> ("Pz_en", htitle, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, hist_esum_bins, hist_esum_min, hist_esum_max, folder, hxtitle, "E_sum [eV]");
 
 	// Check histograms
 	folder = basefolder + "/check";
@@ -264,6 +269,11 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 
 	fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Anl");
 	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Anl");
+	
+	Double_t pzvalues[11];
+	for (i=0; i<=10; i++)
+		pzvalues[i]=0;
+	fcon_res = MakeWinConArray("c_en_res", 5, pzvalues, pzvalues, "Pz_en", "Anl");
 
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -282,10 +292,6 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	//--------------------------//
 
 	// picture for ion momentum vs energy sum
-	fcon_psum->SetFillStyle(3013);
-	fcon_psum->SetFillColor(2);
-	fcon_esum->SetFillStyle(3013);
-	fcon_esum->SetFillColor(2);
 	fPi_Esum_Pic = MakePicture("Momentum Calib","Spectra for momentum calibration","Analysis",2,3);
 	AddHistToPicture(fPxr_Pxesum, fPi_Esum_Pic, 0, 0);
 	AddHistToPicture(fPyr_Pyesum, fPi_Esum_Pic, 0, 1);
@@ -428,8 +434,21 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		//----------------------------------------//
 		// spectra with valid triple coincidences //
 		//----------------------------------------//
+		
+		// check validity of particle coincindence
+		Bool_t valid=kTRUE;
+		for (i=0; i<mNumElec; i++)
+		{
+			valid *= mMomElec[i].Enabled();
+			if( (fParaAnl->P_Proj) != 0 )
+				valid *= (mMomElec[i].Z() < fParaAnl->P_Proj);
+		}
+		for (i=0; i<mNumIon; i++)
+		{
+			valid *= mMomIon[i].Enabled();
+		}
 
-		if ( mMomIon[0].Enabled() && mMomElec[0].Enabled() && mMomElec[1].Enabled() && (mMomElec[0].Z() < fParaAnl->P_Proj) && (mMomElec[1].Z() < fParaAnl->P_Proj) && fcon_ene[0]->Test(mMomElec[0].Energy()) )
+		if (valid)
 		{
 			*mMomSumElec = mMomElec[0] + mMomElec[1] - *mMomProj; // Sum of electron momenta
 			*mMomSum = *mMomSumElec + mMomIon[0]; // Sum of all momenta
@@ -450,17 +469,26 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			if(fcon_psum->Test(mMomSum->Z()))
 			{
 				fE_sum_cpsum->Fill(energy_sum);
+				if( (fcon_res->At(0)->Test(mMomElec[0].Z()) || fcon_res->At(1)->Test(mMomElec[0].Z()) ||
+					fcon_res->At(2)->Test(mMomElec[0].Z()) || fcon_res->At(3)->Test(mMomElec[0].Z()) ||
+					fcon_res->At(4)->Test(mMomElec[0].Z())) &&
+					(fcon_res->At(0)->Test(mMomElec[1].Z()) || fcon_res->At(1)->Test(mMomElec[1].Z()) ||
+					fcon_res->At(2)->Test(mMomElec[1].Z()) || fcon_res->At(3)->Test(mMomElec[1].Z()) ||
+					fcon_res->At(4)->Test(mMomElec[1].Z())) )
+						fE_sum_cres->Fill(energy_sum);
 				for (i=0; i<mNumElec; i++)
 				{
+					fPz_en->Fill(mMomElec[i].Z(), energy_sum);
 					fEn_pz->Fill(energy_sum, mMomElec[i].Z());
 					fEn_px->Fill(energy_sum, mMomElec[i].X());
 					fEn_py->Fill(energy_sum, mMomElec[i].Y());
 				}
 				fEn1_En2->Fill(mMomElec[0].Energy(), mMomElec[1].Energy());
 			}
-
+		// -------------------------
 			fE_sum->Fill(energy_sum);
-
+		// -------------------------
+		
 			// --------------------------
 			// triple electron energy sum
 			if(mNumElec==3 && mMomElec[2].Enabled())
@@ -481,8 +509,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			}else fPz_con_es_diff->Fill(mMomIon[0].Z());
 
 			// other histograms
-			fRad_e2[0]->Fill(mPosElec[0].R());
-			fRad_e2[1]->Fill(mPosElec[1].R());
+// 			fRad_e2[0]->Fill(mPosElec[0].R());
+// 			fRad_e2[1]->Fill(mPosElec[1].R());
 
 			// Analyse dissociation
 			if (mUseDissociation)

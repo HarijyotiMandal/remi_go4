@@ -142,7 +142,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				gpfilename = folder + histnames[hi] + an + en + ".gp";
 				psfilename = folder + histnames[hi] + an + en + ".ps";
 				pdffilename = folder + histnames[hi] + an + en + ".pdf";
-				condname = "_{" + histnames[hi] + "_{" + an + en + "}}"; 
+				condname = "_{" + histnames[hi] + "{" + an + en + "}}"; 
 				
 				ofstream out_gp (gpfilename);
 				out_gp << "# Gnuplot script to plot Fdcs for aligned molecules" << endl;
@@ -165,9 +165,9 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				// Mark areas of no acceptance
 				if (hist_use_accept[hi])
 				{
-					out_gp << "set object rect from 0, graph 0 to " << accept << ", graph 1 behind" << endl;
-					out_gp << "set object rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1 behind" << endl;
-					out_gp << "set object rect from " << 360.-accept << ", graph 0 to 360, graph 1 behind" << endl;
+					out_gp << "set object 1 rect from 0, graph 0 to " << accept << ", graph 1 behind" << endl;
+					out_gp << "set object 2 rect from " << 180.-accept << ", graph 0 to " << 180.+accept << ", graph 1 behind" << endl;
+					out_gp << "set object 3 rect from " << 360.-accept << ", graph 0 to 360, graph 1 behind" << endl;
 					using_value = "u 1:((abs(90 - int($1)%180 )<"; 
 					using_value = using_value + static_cast<Long_t>(90.-accept-2.) + ")? $2*scaledata : 1/0 )";
 					using_error = using_value + ":($4*scaledata)";
@@ -181,8 +181,8 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				// Insert arrow to indicate momentum transfer
 				if (qtheta && hist_mom_trans[hi])
 				{
-					out_gp << "set arrow from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
-					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+					out_gp << "set arrow 1 from " << qtheta << ", graph 0 to " << qtheta << ", graph .2 arrowstyle 1" << endl;
+					out_gp << "set label 1 \"q\" at " << qtheta+5 << ", graph .1" << endl;
 				}
 				
 				out_gp << "set title \"" << histtitles[hi] << " plane, {/Symbol q}_{e1} = " << anglestring << "{/Symbol \\260}, E_{e2} = " << energystring << " eV  " << condname << "\"" << endl;
@@ -191,10 +191,14 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				AsciiFilename = "";
 				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcsExportAscii((TH1*)obj, AsciiFilename, binary_end, folder, normalise) == kTRUE) )
 				{
+					out_gp << "set clip" << endl;
 					out_gp << endl;
 					out_gp << "scaledata=1.0" << endl;
 					out_gp << endl;
-					out_gp << "plot \"" << AsciiFilename << "\" " << using_error << " title \"" << title << "\" with yerrorbars ls " << linestyle << endl;
+					out_gp << "plot \"" << AsciiFilename << "\" " << using_error << " title \"" << title << "\" with yerrorbars ls " << linestyle << endl << endl;
+					out_gp << endl;
+					out_gp << "# set term wxt enhanced" << endl;
+					out_gp << "# replot" << endl << endl;
 					out_gp << "# create pdf" << endl;
 					// /* Todo  This is only a temporary workaround
 					out_gp << "!ps2pdf " << psfilename << " " << pdffilename << endl;

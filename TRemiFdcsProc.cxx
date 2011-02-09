@@ -309,11 +309,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// special histograms
 	folder = basefolder + "/special";
 	fPerpEn_e = std::vector<TH1F*> (mNumElec);
-	fExEn_e = std::vector<TH1F*> (mNumElec);
 	fPerpEn_e[0] = MakeH1<TH1F> ("PerpEn_e1", "Energy first electron - 90 degree emission", hist_en1_bins, hist_en1_min, hist_en1_max, folder);
 	fPerpEn_e[1] = MakeH1<TH1F> ("PerpEn_e2", "Energy second electron - 90 degree emission", hist_en2_bins, hist_en2_min, hist_en1_max, folder);
-	fExEn_e[0] = MakeH1<TH1F> ("ExEn_e1", "Energy first electron/Esum", 50, hist_en1_min, 1, folder);
-	fExEn_e[1] = MakeH1<TH1F> ("ExEn_e2", "Energy second electron/Esum", 50, hist_en2_min, 1, folder);
 	fNTheta = MakeH1<TH1F> ("NTheta_dist", "Theta distribution for elastic scattering", 360, 0, 180, folder);
 	fNPhi = MakeH1<TH1F> ("NPhi_dist", "Phi distribution for elastic scattering", 720, 0, 360, folder);
 
@@ -483,6 +480,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// displayed as arcs
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
 	AddHistToPicture(fPzr_overl, fPzrTotPic, 0, 0);
+	ClearPicture(fPzrTotPic,0,0);
 	for(i=mNumEnE2-1;i>=0;i--)
 	{
 		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,180);
@@ -681,8 +679,6 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 						fPerpEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
 						fPerpEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					}
-					fExEn_e[0]->Fill(Pe[0]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
-					fExEn_e[1]->Fill(Pe[1]->Energy()/(Pe[0]->Energy()+Pe[1]->Energy()), scale_current);
 					// ----------------------------
 					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
