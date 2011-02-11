@@ -62,6 +62,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
 
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
+		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
+
 //insertion Alex 23.11.2010
 		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum
 		std::vector<TH2I*>	fZoomPyPlong;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
@@ -89,6 +91,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*poutevt; ///< Output event
 		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
+		TGo4Picture* 		fMaskEnrFin; ///< Mask for Histogram for alignment ease
   
 		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskZoomPxPlong; ///< Mask for Histogram for alignment ease

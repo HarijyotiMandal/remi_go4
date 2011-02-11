@@ -321,6 +321,55 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	}
 
+	fEnr = std::vector<TH1I*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+		hname = "En_" + ion_short + (i+1);
+		htitle = "Energy " + ion_long + " " + (i+1);
+		fEnr[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+		//** This adds lines and circles to the above Histogram (eases up alignment)
+		hname = "Mask_" + hname;
+		htitle = "Energy " + electron_long + (i+1);
+		fMaskEnr = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskEnr);
+		AddHistToPicture(fEnr[0], fMaskEnr, 0, 0);
+		Double_t offset = fParaCalcElecCal->energy_offset;
+		Double_t dist = fParaCalcElecCal->energy_dist;
+		Double_t h1 = fParaCalcElecCal->height1;
+		Double_t h2 = fParaCalcElecCal->height2;
+		Double_t line_x = offset;
+		Double_t sb_line_x = line_x;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddLineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+		line_x = line_x + dist;
+		AddTF1LineToPicture(line_x, 0, line_x, h1, fMaskEnr);
+
+		sb_line_x = sb_line_x + dist/2;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);		
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);
+		sb_line_x = sb_line_x + dist;
+		AddLineToPicture(sb_line_x, 0, sb_line_x, h2, fMaskEnr);
+		//** End of MakePicture environment
+
+	}
+
+
 
 
 
@@ -627,6 +676,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumElec; i++)
 			fEne[i]->Fill(mMomElec[i].Energy());
 
+		for (i=0; i<mNumIon; i++)
+			fEnr[i]->Fill(mMomIon[i].Energy());
 
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //

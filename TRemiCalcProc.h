@@ -66,6 +66,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskEnr; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYe_scaled; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYr_scaled; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
@@ -73,7 +74,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
-		
+		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
+
 		// Momentum objects
 		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
 		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons
