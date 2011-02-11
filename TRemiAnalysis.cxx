@@ -23,6 +23,7 @@ TRemiAnalysis::TRemiAnalysis() :
 	TGo4Analysis(),
 	fUserFile(0),
 	fMbsEvent(0),
+	fAcqEvent(0),
 	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
@@ -36,6 +37,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4Analysis(argc, argv),
 		fUserFile(0),
 	fMbsEvent(0),
+	fAcqEvent(0),
 	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
@@ -55,26 +57,44 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// ----------------------------------------------------------------------------------------
 	// ExtractMbs step
 	// ----------------------------------------------------------------------------------------
-	TGo4StepFactory*	factory0 = new TGo4StepFactory("ExtractMbsFactory");
+	TGo4StepFactory*	factory01 = new TGo4StepFactory("ExtractMbsFactory");
 	
-	factory0->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
-	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+	factory01->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
+	factory01->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
-	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
-	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("ExtractMbs", factory0, source0, 0, 0);
+	TGo4MbsFileParameter* source01 = new TGo4MbsFileParameter();
+	TGo4AnalysisStep* step01 = new TGo4AnalysisStep("ExtractMbs", factory01, source01, 0, 0);
 	
-	step0->SetSourceEnabled(kTRUE);
-	step0->SetStoreEnabled(kFALSE);
-	step0->SetProcessEnabled(kTRUE);
-	step0->SetErrorStopEnabled(kTRUE);
-	AddAnalysisStep(step0);
+	step01->SetSourceEnabled(kTRUE);
+	step01->SetStoreEnabled(kFALSE);
+	step01->SetProcessEnabled(kFALSE);
+	step01->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step01);
+	
+	// ----------------------------------------------------------------------------------------
+	// ExtractAcq step
+	// ----------------------------------------------------------------------------------------
+	TGo4StepFactory*	factory02 = new TGo4StepFactory("ExtractAcqFactory");
+	
+	factory02->DefUserEventSource("TRemiAcqirisEventSource");
+	factory02->DefInputEvent("AcqEvent","TRemiExtractEvent");
+	factory02->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
+	factory02->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
+	
+	TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
+	TGo4AnalysisStep* step02 = new TGo4AnalysisStep("ExtractAcq",factory02,source02,0,0);
+	
+	step02->SetSourceEnabled(kTRUE);
+	step02->SetStoreEnabled(kFALSE);
+	step02->SetProcessEnabled(kTRUE);
+	step02->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step02);
 	
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
 	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
 	
-	factory1->DefUserEventSource("TRemiAcqirisEventSource");
 	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
 	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
 	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
@@ -137,7 +157,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("ExtractMbs"));   // of step "ExtractMbs"
-	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetOutputEvent("ExtractMbs"));
+	fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcq"));
+	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
 	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
@@ -189,6 +210,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 	fExport->AutoExport();
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
+	fAcqEvent = 0;
 	fExtractEvent = 0;
 	fUnpackEvent = 0;
 	fCalcEvent = 0;

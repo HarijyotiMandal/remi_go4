@@ -24,6 +24,7 @@
 #pragma link C++ class TRemiAcqirisChannel+;
 #pragma link C++ class TRemiAcqirisArchive+;
 #pragma link C++ class TRemiAcqirisSoftTdc+;
+#pragma link C++ class TRemiExtractAcqProc+;
 #pragma link C++ class TRemiExtractMbsProc+;
 #pragma link C++ class TRemiExtractEvent+;
 #pragma link C++ class TRemiUnpackEvent+;
