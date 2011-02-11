@@ -53,6 +53,14 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fThetaSin_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_delay;	///< Histogram showing electron angular distribution versus optical delay
 
+		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
+//insertion alex 23.11.2010
+		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
+		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
+		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
+
+		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
+
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 //insertion Alex 23.11.2010
 		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum

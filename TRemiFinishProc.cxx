@@ -185,6 +185,38 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	// create any histograms here. Please note that you have to define them in the .h file!
 
+	//coincidence histograms
+
+	folder = basefolder + "/mom/coin";
+	basename = "_fin";
+	cout << "**** TRemiFinishProc: Folder set to /Fin/mom/coin" << endl;
+
+	hname = "Plong_" + ion_short + "_Plong_" + electron_short + basename;
+	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
+
+	hname = "Px_" + ion_short + "_Px_" + electron_short + basename;
+	htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long;
+	fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
+
+	hname = "Py_" + ion_short + "_Py_" + electron_short + basename;
+	htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long;
+	fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
+
+	hname = "Pr_" + ion_short + "_Pr_" + electron_short + basename;
+	htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
+	fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
+
+
+	//** This adds lines and circles to the above Histogram (eases up alignment)
+	hname = "Mask_" + hname;
+	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	fMaskPlongi_Plonge = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	ClearPicture(fMaskPlongi_Plonge);
+	AddHistToPicture(fPlongi_Plonge, fMaskPlongi_Plonge, 0, 0);
+	AddTF1LineToPicture(-2, 2, 2, -2, fMaskPlongi_Plonge);
+
+	//** End of MakePicture environment
 
 	// Diagrams dependent on optical delay
 	folder = basefolder + "/delay";
@@ -680,6 +712,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
 		    for (i=0; i<mNumElec; i++) 
 		      fThetaEne[i]->Fill(mMomElec[i].Theta(), mMomElec[i].Energy());
+
+
 		  } //end if
 
 		    for (i=0; i<mNumElec; i++)
@@ -690,6 +724,14 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fPlong_e[i]->Fill(mMomElec[i].Z());
 		    for (i=0; i<mNumElec; i++)
 		      fEne[i]->Fill(mMomElec[i].Energy());
+
+		    // Coincidence spectra
+
+		      fPlongi_Plonge->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
+		      fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
+		      fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
+		      fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+
 
 		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 
