@@ -474,9 +474,11 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 			// Final scaling of momenta
 			Float_t scalePall = TMath::Sqrt(fParaMom->scaleEn);
-			mMomentum[i].SetXYZ(mMomentum[i].X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
-								 mMomentum[i].Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
-								 mMomentum[i].Z() * fParaMom->scalePz * scalePall);
+			mMomentum[i].SetXYZ(
+			mMomentum[i].X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
+			mMomentum[i].Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
+			mMomentum[i].Z() * fParaMom->scalePz * scalePall
+					    );
 		}
 		else
 		{

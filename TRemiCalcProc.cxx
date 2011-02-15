@@ -121,6 +121,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_tof_bins";
 	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 
+	fieldname = basename + "hist_energy_min";
+	Double_t ion_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_energy_max";
+	Double_t ion_hist_energy_max = CalcConf->read(fieldname.Data(), 0.1);
+	fieldname = basename + "hist_energy_bins";
+	Int_t ion_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+
+
 	// Constants for electrons
 	basename = "calc_electrons_";
 
@@ -326,10 +334,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		hname = "En_" + ion_short + (i+1);
 		htitle = "Energy " + ion_long + " " + (i+1);
-		fEnr[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
+		fEnr[i] = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder);
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = "Energy " + electron_long + (i+1);
+		htitle = "Energy " + ion_long + (i+1);
 		fMaskEnr = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
 		ClearPicture(fMaskEnr);
 		AddHistToPicture(fEnr[0], fMaskEnr, 0, 0);
@@ -677,7 +685,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fEne[i]->Fill(mMomElec[i].Energy());
 
 		for (i=0; i<mNumIon; i++)
-			fEnr[i]->Fill(mMomIon[i].Energy());
+			fEnr[i]->Fill(mMomIon[i].Energy(fParaMomIon->MASS));
 
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
