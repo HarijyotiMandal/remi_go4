@@ -30,11 +30,11 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 	win->SetValues(leftvalue, rightvalue);
 	
 	// switches for condtion behaviour
-	// 	 negate	 return_true
-	// 		0			0			=> Condition works
-	//		0			1			=> Return always ture
-	//		1			0			=> Invert condition
-	//		1			1			=> Return always false
+	// return_true negate
+	// 				0				0			=> Condition works
+	//				1				0			=> Return always ture
+	//				0				1			=> Invert condition
+	//				1				1			=> Return always false
 	win->Invert(negate);
 	if(return_true) win->Disable(!negate);
 		else win->Enable();
@@ -45,7 +45,7 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 /**
  * \brief Extracts a Window condition inside a condition array object from the analysis and assigns new values to it if the object is found and correct
  */
-void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftvalue, Double_t rightvalue)
+void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftvalue, Double_t rightvalue,  Bool_t return_true=kFALSE, Bool_t negate=kFALSE)
 {
 	TGo4Condition *con;
 	TGo4CondArray *conar;
@@ -77,13 +77,18 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 	win=dynamic_cast<TGo4WinCond *> con;
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
+	
+	win->Invert(negate);
+	if(return_true) win->Disable(!negate);
+		else win->Enable();
+	
 	cout << __FILE__ << ": Set window condition " << index << " in array " << name << " to new values\n";
 }
 
 /**
  * \brief Extracts a Polygon condition object from the analysis and assigns new values to it if the object is found and correct
  */
-void SetPolyCondition(const Text_t* name, Int_t points, Double_t* xvalues, Double_t* yvalues)
+void SetPolyCondition(const Text_t* name, Int_t points, Double_t* xvalues, Double_t* yvalues, Bool_t return_true=kFALSE, Bool_t negate=kFALSE)
 {
 	TGo4Condition* con;
 	TGo4PolyCond*   pol;
@@ -102,13 +107,18 @@ void SetPolyCondition(const Text_t* name, Int_t points, Double_t* xvalues, Doubl
 	pol=dynamic_cast<TGo4PolyCond *> con;
 	pol->ResetCounts();
 	pol->SetValues(xvalues, yvalues, points);
+	
+	pol->Invert(negate);
+	if(return_true) pol->Disable(!negate);
+		else pol->Enable();
+		
 	cout << __FILE__ << ": Set polygon condition " << name << " to new values\n";
 }
 
 /**
  * \brief Extracts a Polygon condition inside a condition array object from the analysis and assigns new values to it if the object is found and correct
  */
-void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Double_t* xvalues, Double_t* yvalues)
+void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Double_t* xvalues, Double_t* yvalues, Bool_t return_true=kFALSE, Bool_t negate=kFALSE)
 {
 	TGo4Condition *con;
 	TGo4CondArray *conar;
@@ -140,6 +150,11 @@ void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Dou
 	pol=dynamic_cast<TGo4PolyCond *> con;
 	pol->ResetCounts();
 	pol->SetValues(xvalues, yvalues, points);
+	
+	pol->Invert(negate);
+	if(return_true) pol->Disable(!negate);
+		else pol->Enable();
+		
 	cout << __FILE__ << ": Set polygon condition " << index << " in array " << name << " to new values\n";
 }
 
