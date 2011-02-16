@@ -147,7 +147,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 				}
 		}
 		file_out << "\t}\n";
-		cout << "*** " << pClass << " was appended\n";
+		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 	
 	file_out << "}\n";
