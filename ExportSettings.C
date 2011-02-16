@@ -62,14 +62,14 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 					y[ip] = *ys;
 					xs++; ys++;
 				}
-				file_out << "\tSetPolyConditionInArray(\"" << cName << "\"," << ia << "," << points << ",x,y);\n";
+				file_out << "\tSetPolyConditionInArray(\"" << cName << "\"," << ia << "," << points << ",x,y," << !(pol->IsEnabled()) <<"," << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
 				file_out << endl;
 			}
 			else for(ia=0; ia<ar->GetNumber(); ia++)
 			{
 				win = dynamic_cast<TGo4WinCond*>(ar->At(ia));
 				win->GetValues(dim,xl,xu,yl,yu);
-				file_out << "\tSetWindowConditionInArray(\"" << cName << "\"," << ia << "," << xl << "," << xu << ");\n";
+				file_out << "\tSetWindowConditionInArray(\"" << cName << "\"," << ia << "," << xl << "," << xu << "," << !(win->IsEnabled()) << "," << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
 			}
 			file_out << endl;
 			cout << "*** " << cName << " was appended\n";
@@ -80,7 +80,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 			win = dynamic_cast<TGo4WinCond*>(obj);
 			cName = win->GetName();
 			win->GetValues(dim,xl,xu,yl,yu);
-			file_out << "\tSetWindowCondition(\"" << cName << "\"," << xl << "," << xu << ");\n";
+			file_out << "\tSetWindowCondition(\"" << cName << "\"," << xl << "," << xu << "," << !(win->IsEnabled()) << "," << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
 			cout << "*** " << cName << " was appended\n";
 		}// end window condition
 		
@@ -100,7 +100,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 				y[ip] = *ys;
 				xs++; ys++;
 			}
-			file_out << "\tSetPolyCondition(\"" << cName << "\"," << points << ",x,y);\n";
+			file_out << "\tSetPolyCondition(\"" << cName << "\"," << points << ",x,y," << !(pol->IsEnabled()) << "," << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
 			file_out << endl;
 			cout << "*** " << cName << " was appended\n";
 		}// end poly condition
@@ -147,7 +147,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 				}
 		}
 		file_out << "\t}\n";
-		cout << "*** " << pClass << " was appended\n";
+		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 	
 	file_out << "}\n";
