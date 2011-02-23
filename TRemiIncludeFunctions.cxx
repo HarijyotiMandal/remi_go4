@@ -432,7 +432,7 @@ void TRemiIncludeFunctions::AddHistToPicture(TH1* hist, TGo4Picture* picture, In
 		{
 			Bool_t existing = kFALSE;
 			for (Int_t i=0; i<numobj; i++)
-				if (*(hist->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+				if (TString(hist->GetName()) == TString(picture->Pic(posY, posX)->GetObjName(i)) )
 					existing = kTRUE;
 			
 			if ( existing == kFALSE )
@@ -484,7 +484,7 @@ void TRemiIncludeFunctions::AddGraphToPicture(TGraph* graph, TGo4Picture* pictur
 		{
 			Bool_t existing = kFALSE;
 			for (Int_t i=0; i<numobj; i++)
-				if (*(graph->GetName()) == *(picture->Pic(posY, posX)->GetObjName(i)) )
+				if (TString(graph->GetName()) == TString(picture->Pic(posY, posX)->GetObjName(i)) )
 					existing = kTRUE;
 				
 				if ( existing == kFALSE )
