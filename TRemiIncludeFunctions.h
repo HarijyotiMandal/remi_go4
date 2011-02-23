@@ -79,6 +79,9 @@ class TRemiIncludeFunctions
 		// Parameter make function
 		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "") const;
 		
+		// TGraph make function
+		TGraph* MakeGraph(TString name, TString title, Int_t points=0, Double_t* xvalues=0, Double_t* yvalues=0, TString folder = "") const;
+		
 		/** \name Funtions for Pictures */
 		//@{
 		TGo4Picture* MakePicture(TString name, TString title, TString folder="", Int_t numY=1, Int_t numX=1) const;
