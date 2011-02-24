@@ -4,6 +4,8 @@ endif
 
 include $(GO4SYS)/Makefile.config
 
+DOOPTIMIZATION = false
+
 ## normally should be like this for every module, but can be specific
 
 ifdef GO4PACKAGE

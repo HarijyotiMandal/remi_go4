@@ -17,11 +17,11 @@ TGo4EventSource("no event source")
 }
 
 /**
-* \brief Constructor with text archiveguments
+* \brief Constructor with text arguments
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
 TGo4EventSource(name),
-TRemiIncludeFunctions("cAcqiris.conf")
+TRemiIncludeFunctions(ACQIRISCONFIG)
 {
 	
 	Init();
@@ -59,17 +59,24 @@ void TRemiAcqirisEventSource::Init()
 	
 	mTdcBinsPerNs = fConfigFile->read ("acq_tdc_bins_per_ns", 1.);
 	
-	mUseVeto = vector<Bool_t> (mNumTdcChan);
-	mSourceChannel = vector<Int_t> (mNumTdcChan);
-	msourcePolarity = vector<Short_t> (mNumTdcChan);
+	mUseTdcVeto = vector<Bool_t> (mNumTdcChan);
+	mTdcSourceChannel = vector<Int_t> (mNumTdcChan);
+	mTdcSourcePolarity = vector<Short_t> (mNumTdcChan);
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		fieldname.Form("tdc_chan_%i_use_veto", i);
-		mUseVeto[i] = fConfigFile->read(fieldname.Data(), false);
-		fieldname.Form("tdc_chan_%i_acq_channel", i);
-		mSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0);
-		fieldname.Form("tdc_chan_%i_acq_polarity", i);
-		msourcePolarity[i] = fConfigFile->read(fieldname.Data(), 0);
+		fieldname.Form("tdc_chan_%li_use_veto", i);
+		mUseTdcVeto[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("tdc_chan_%li_acq_channel", i);
+		mTdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
+		fieldname.Form("tdc_chan_%li_acq_polarity", i);
+		mTdcSourcePolarity[i] = fConfigFile->read(fieldname.Data(), 0);
+	}
+	
+	mAdcSourceChannel = vector<Int_t> (mNumAdcChan);
+	for (i=0; i<mNumAdcChan; i++)
+	{
+		fieldname.Form("adc_chan_%li_acq_channel", i);
+		mAdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
 	}
 	
 	// Intialise other variables
@@ -80,7 +87,8 @@ void TRemiAcqirisEventSource::Init()
 	
 	mMinibunchIndex = 0;
 	
-	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
+	fSoftTDC = new TRemiAcqirisSoftTdc(ACQIRISCONFIG);
+	fSoftADC = new TRemiAcqirisSoftAdc(ACQIRISCONFIG);
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
@@ -126,10 +134,19 @@ void TRemiAcqirisEventSource::Init()
 		fHistTdcHits[i] = std::vector<TH1I*> (mNumTdcHits);
 		for (j=0; j<mNumTdcHits; j++)
 		{
-			hname.Form("Tdc_%i_%i", i, j+1);
-			htitle.Form("Tdc channel %i hit %i", i, j+1);
+			hname.Form("Tdc_%li_%li", i, j+1);
+			htitle.Form("Tdc channel %li hit %li", i, j+1);
 			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
 		}
+	}
+	
+	fHistAdc = std::vector<TH1I*>(mNumAdcChan);
+	for (i=0; i<mNumAdcChan; i++)
+	{
+		folder = basefolder + "/ADC";
+		hname.Form("AdcChan%li", i);
+		htitle.Form("Adc channel %li", i);
+		fHistAdc[i] = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_bins", "acq_hist_adc_min", "acq_hist_adc_max", folder);
 	}
 	
 	//-------------------//
@@ -138,7 +155,7 @@ void TRemiAcqirisEventSource::Init()
 	
 	folder = basefolder;
 	hname = fConfigFile->read<TString> ("acq_veto_histogram", "Tdc_0_1");
-	fConVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, hname, folder);
+	fConTdcVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, hname, folder);
 }
 
 /** \brief Destructor */
@@ -287,6 +304,7 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 		fAcqirisEvent.clear();
 		fAcqirisEvent.serialize(*fLMAfile);	// Datei einlesen
 		fSoftTDC->search_for_Peaks(fAcqirisEvent);
+		fSoftADC->runAdc(fAcqirisEvent);
 		mEventHasData = kTRUE;
 		mMinibunchIndex = 0;
 	}
@@ -304,26 +322,34 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	
 	// go through all possible output channels
 	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mSourceChannel[chan])) 
+		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mSourceChannel[chan]);
-			if ( (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) && (channel->getTdcTargetChannel() != -1) )
+			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
+			if  (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
 				hitstdc += FillTdcChannel(chan);
 		}
 	for (Int_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mSourceChannel[chan])) 
+		if (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mSourceChannel[chan]);
-			if ( (channel->getAdcMethod() != 0) && (channel->getAdcTargetChannel() != -1) )
+			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mAdcSourceChannel[chan]);
+			if (channel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) 
 				hitsadc += FillAdcChannel(chan);
 		}
 
 	if ( (hitsadc + hitstdc) > 0 )
 	{
-		fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
-		fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
-		fOutput->fiADC[mAdcChanOffset] = fPeakStart->getPosition();
+		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
+		if (mAdcChanEventId)
+			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
+		if (mAdcChanMbIndex)
+			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
+		if (mAdcChanOffset)
+			fOutput->fiADC[mAdcChanOffset] = fPeakStart->getPosition();
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
+		
+		// Fill ADC Histograms
+		for (Int_t i=0; i<mNumAdcChan; i++)
+			fHistAdc[i]->Fill(fOutput->fiADC[i]);
 	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
@@ -339,7 +365,8 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
  */
 Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 {
-	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mSourceChannel[tdctarget]);
+	// get Pointers 
+	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mTdcSourceChannel[tdctarget]);
 	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
@@ -355,13 +382,13 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
 		// Fill some histograms
 		
-		if ((*peak)->getPolarity() == msourcePolarity[tdctarget]) // test polarity
+		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
 			fHistTdcAll[tdctarget]->Fill(value);
 			fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 			
-			if ( (mUseVeto[tdctarget] == kFALSE) || (fConVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
+			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
 			{
 				fOutput->fiTDC[tdctarget][outputcounter] = value;
 				outputcounter++; // Increase hit counter
@@ -378,5 +405,8 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 */
 Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget)
 {
-	return kTRUE;
+	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mAdcSourceChannel[adctarget]);
+	fOutput->fiADC[adctarget] = Channel->getAdcValue();
+	return 1;
 }
+

@@ -17,24 +17,24 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc()
 
 
 /** \brief Principal constructor */
-TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
+TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(TString ConfName) : TRemiIncludeFunctions(ConfName)
 {
-	if (!AcqConf)
+	if (!fConfigFile)
 	{
 		cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
 		return;
 	}
 		
-	Long_t i,j;
+	Long_t i;
 	
 	// Read Information from Config File
-	mNumAcqChan = AcqConf->read("num_acq_chan", 10);
-	vector<Int_t> Method = vector<Int_t> (mNumAcqChan);
+	mNumAcqChan = fConfigFile->read("num_acq_chan", 10);
+	mMethod = std::vector<Int_t> (mNumAcqChan);
 	TString fieldname;
 	for (i=0; i<mNumAcqChan; i++)
 	{
-		fieldname = "acq_chan_"; fieldname = fieldname + (i+1) + "_tdc_method";
-		Method[i] = AcqConf->read<Int_t> (fieldname.Data(), kNone);
+		fieldname.Form("acq_chan_%li_tdc_method", (i+1));
+		mMethod[i] = fConfigFile->read<Int_t> (fieldname.Data(), kNone);
 	}
 	
 	TString paraname, basefolder="Acq", hname, htitle;
@@ -44,8 +44,8 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	fParaSoftTdc = std::vector<TGo4Parameter*> (mNumAcqChan);
 	for (i=0; i<mNumAcqChan; i++)
 	{
-		paraname.Form ("Par Chan %i Acq", (i+1));
-		switch (Method[i])
+		paraname.Form ("Par Chan %li Acq Tdc", (i+1));
+		switch (mMethod[i])
 		{
 			case 1 :	// CoM
 				paraname += "CoM";
@@ -72,65 +72,25 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile *AcqConf)
 	}
 	
 	// Create histograms to show contents of each channel
-	Double_t hist_raw_min = AcqConf->read("acq_hist_raw_min", 0.);
-	Double_t hist_raw_max = AcqConf->read("acq_hist_raw_max", 10000.);
-	Int_t	 hist_raw_bins = AcqConf->read("acq_hist_raw_bins", 1000);
+	Double_t hist_raw_min = fConfigFile->read("acq_hist_tdc_raw_min", 0.);
+	Double_t hist_raw_max = fConfigFile->read("acq_hist_tdc_raw_max", 10000.);
+	Int_t	 hist_raw_bins = fConfigFile->read("acq_hist_tdc_raw_bins", 1000);
 	fHistRawPeaks = std::vector<TH1I*> (mNumAcqChan);
 	folder = basefolder + "/raw";
 	for (i=0; i<mNumAcqChan; i++)
 	{
-		if (Method[i] != 0)
+		if (mMethod[i] != 0)
 		{
-			hname.Form("Acq_%2i", (i+1));
-			htitle.Form("Peaks in Acqiris channel %i", (i+1));
+			hname.Form("Acq_Tdc_%2li", (i+1));
+			htitle.Form("Peaks in Acqiris channel %li", (i+1));
 			fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
 		}
 	}
 
+	initWatchMode();
 	
-	// Initialise Watchmode if requested
-	mWatchMode = AcqConf->read("acq_use_tdc_watchmode", false);
-	
-	if (mWatchMode)
-	{
-		mNumPulseGraphColumns = AcqConf->read("acq_tdc_watchmode_num_columns", 3);
-		TString picname, pictitle, gname;
-		
-		mNumPulseGraphs = AcqConf->read("acq_tdc_watchmode_num_pulses", 5);
-		
-		mGraphX = TArrayF(0);
-		mGraphY = TArrayF(0);
-		resizeGraphs(1);
-		
-		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
-		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
-		for (i=0; i<mNumAcqChan; i++)
-			if (Method[i] != 0)
-			{
-				picname.Form("PicTdcChan%i", (i+1));
-				pictitle.Form("Watching Tdc performance for channel %i", (i+1));
-				folder = basefolder + "/TDCwatch";
-				fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
-				
-				fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
-				for (j=0; j<mNumPulseGraphs; j++)
-				{
-					fPulseGraph[i][j] = new TGraph (mGraphX.GetSize(), mGraphX.fArray, mGraphY.fArray); // Create a graph for each pulse and add it to the picture of this channel
-					gname.Form("PulseGraph_%i_%i", i+1, j);
-					fPulseGraph[i][j]->SetName(gname);
-					TGo4Analysis::Instance()->AddObject(fPulseGraph[i][j]);
-					AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], j/mNumPulseGraphColumns, j%mNumPulseGraphColumns);
-					fPicGraphs[i]->Pic(j/mNumPulseGraphColumns, j%mNumPulseGraphColumns)->SetLineAtt(1, 1, 1);
-				}
-			}
-	}
-	
-	// Testing
-	TGraph* graphtest = new TGraph (fHistRawPeaks[0]);
-	TGo4Analysis::Instance()->AddObject(graphtest);
-	TGo4Picture* pictest = MakePicture("test", "testing away");
-	AddGraphToPicture(graphtest, pictest);
 }
+
 
 
 //______________________________fwhm________________________________________________________________________________________
@@ -313,7 +273,7 @@ template <typename T>
 	{
 		if (TMath::Abs(Data[i]-baseline) > maximum)
 		{
-			maximum = TMath::Abs(Data[i]-baseline);
+			maximum = Data[i];
 			maxpos = i;
 		}
 	}
@@ -371,7 +331,7 @@ void TRemiAcqirisSoftTdc::fillRawSpectra(TRemiAcqirisEvent &Event)
 /** 
 * \brief General function to call to find all peaks in a given event
 * 
-* Actually passes the call ti search_for_Peaks_template() with the correct template argument
+* Actually passes the call to search_for_Peaks_template() with the correct template argument
 */
 void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
 {
@@ -403,6 +363,9 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 				case TRemiAcqirisSoftTdc::kCFD : 
 					findPeaks_CFD<T>(Event, chan);
 					break;	
+					
+				default :
+					break;
 			}
 		}
 	}
@@ -410,8 +373,7 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 	fillRawSpectra(Event);
 	
 	// create graphs to watch TDC performance
-	if (mWatchMode)
-		watchMode<T> (Event);
+	watchMode<T> (Event);
 }
 
 /**
@@ -723,70 +685,101 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 
 
 /**
+* \brief Initialise watchmode component
+*/
+void TRemiAcqirisSoftTdc::initWatchMode()
+{
+	
+	// Initialise Watchmode if requested
+	mWatchMode = fConfigFile->read("acq_use_tdc_watchmode", false);
+	
+	if (mWatchMode)
+	{
+		TString picname, pictitle, gname, gtitle, folder, basefolder="Acq";
+		mNumPulseGraphColumns = fConfigFile->read("acq_tdc_watchmode_num_columns", 3);
+		mNumPulseGraphs = fConfigFile->read("acq_tdc_watchmode_num_pulses", 5);
+		
+		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
+		fPeakGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
+		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
+		Int_t row, col;
+		for (Int_t i=0; i<mNumAcqChan; i++)
+			if (mMethod[i] != 0)
+			{
+				picname.Form("PicTdcChan%i", (i+1));
+				pictitle.Form("Watching Tdc performance for channel %i", (i+1));
+				folder = basefolder + "/TDCwatch";
+				fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+				
+				fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
+				fPeakGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
+				for (Int_t j=0; j<mNumPulseGraphs; j++)
+				{
+					row = j/mNumPulseGraphColumns; // Current row in picture
+					col = j%mNumPulseGraphColumns; // Current column in picture
+					
+					// First add graph with pulse
+					gname.Form("PulseGraph_%i_%i", i+1, j);
+					gtitle.Form("Pulse No. %i in Channel %i", j, i+1);
+					fPulseGraph[i][j] = MakeGraph(gname, gtitle); 
+					AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], row, col);
+					fPicGraphs[i]->Pic(row, col)->SetDrawOption("AL"); // Draw lines
+					
+					// Than add graph with peak markers
+					gname.Form("PeakGraph_%i_%i", i+1, j);
+					gtitle.Form("Peaks in Pulse No. %i in Channel %i", j, i+1);
+					fPeakGraph[i][j] = MakeGraph(gname, gtitle); 
+					AddGraphToPicture(fPeakGraph[i][j], fPicGraphs[i], row, col);
+					fPicGraphs[i]->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
+					fPicGraphs[i]->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
+				}
+			}
+	}
+}
+
+
+
+/**
  * \brief Creates graphs to watch TDC performance
+ * \param Event Current TRemiAcqirisEvent
  */
 template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisEvent& Event)
 {
-	TRemiAcqirisChannel* Channel;
-	TRemiAcqirisPuls* Pulse;
-	TRemiAcqirisPeak* ThisPeak;
-	Int_t psize, ymin, ymax, row, column;
-	Double_t pos, begin, end;
-	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-		if (Event.getUsedChannels() & (0x1<<chan))
-		{
-			Channel = Event.getChannel(chan);
-			if (Channel->getTdcMethod() != kNone)
-				for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
-					if (puls < Channel->getNbrPulses())
-					{
-						Pulse = Channel->getPuls(puls);
-						T * Data = (T*) Pulse->getData();
-						
-						// Create graph of pulse
-						psize = Pulse->getLength();
-						resizeGraphs(psize);
-						for (Int_t i=0; i<psize; i++)
-						{
-							mGraphX.fArray[i] = Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i));
-							mGraphY.fArray[i] = Data[i];
-						}
-						TGo4Analysis::Instance()->RemoveObject(fPulseGraph[chan][puls]->GetName());
-						fPulseGraph[chan][puls] = new TGraph(psize, mGraphX.fArray, mGraphY.fArray);
-						fPulseGraph[chan][puls]->SetName(Form("PulseGraph_%i_%i", chan+1, puls));
-						fPulseGraph[chan][puls]->SetMarkerStyle(1);
-						TGo4Analysis::Instance()->AddObject(fPulseGraph[chan][puls]);
-						
-						// Create peak markers
-						ymin = Channel->getBaseline();
-						row = puls / mNumPulseGraphColumns;
-						column = puls % mNumPulseGraphColumns;
-						ClearPicture(fPicGraphs[chan], row, column);
-						begin = mGraphX[0];
-						end = mGraphX[psize-1];
-						
-						for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
-						{
-							ThisPeak = Pulse->getPeak(peak);
-							ymax = ThisPeak->getMaximum();
-							pos = ThisPeak->getPosition();
-							AddLineToPicture(pos, ymin, pos, ymax, fPicGraphs[chan], row , column, 2);
-						}
-					}
-			
-		}
-}
-
-/** 
- * \brief Resizes the array of X values for the pulse graphs
- */
-void TRemiAcqirisSoftTdc::resizeGraphs(Int_t size)
-{
-	if (size > mGraphX.GetSize())
+	if (mWatchMode)
 	{
-		Int_t newsize = size+1000;
-		mGraphX.Set(newsize);
-		mGraphY.Set(newsize);
+		TRemiAcqirisChannel* Channel;
+		TRemiAcqirisPuls* Pulse;
+		TRemiAcqirisPeak* ThisPeak;
+		Int_t psize;
+		for (Int_t chan=0; chan<mNumAcqChan; chan++)
+			if (Event.getUsedChannels() & (0x1<<chan))
+			{
+				Channel = Event.getChannel(chan);
+				if (mMethod[chan] != kNone)
+					for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
+						if (puls < Channel->getNbrPulses())
+						{
+							Pulse = Channel->getPuls(puls);
+							T * Data = (T*) Pulse->getData();
+							
+							// Create graph of pulse
+							psize = Pulse->getLength();
+							fPulseGraph[chan][puls]->Set(psize);
+							for (Int_t i=0; i<psize; i++)
+							{
+								fPulseGraph[chan][puls]->SetPoint(i, Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
+							}
+							
+							// Create peak markers
+							fPeakGraph[chan][puls]->Set(Pulse->getNbrPeaks());
+							for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
+							{
+								ThisPeak = Pulse->getPeak(peak);
+								fPeakGraph[chan][puls]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum());
+							}
+						}
+				
+			}
 	}
 }
 

@@ -12,6 +12,7 @@
 
 #include "TGraph.h"
 #include "TArrayI.h"
+#include "TString.h"
 
 #include <map>
 #include <vector>
@@ -45,7 +46,7 @@ class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 {
 public:
 	TRemiAcqirisSoftTdc();
-	TRemiAcqirisSoftTdc(ConfigFile *AcqConf);
+	TRemiAcqirisSoftTdc(TString ConfName);
 	~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
 
@@ -73,21 +74,22 @@ private:
 	
 	void fillRawSpectra(TRemiAcqirisEvent &Event);
 	
+	void initWatchMode();
 	template<class T> void watchMode(TRemiAcqirisEvent &Event);
-	void resizeGraphs (Int_t size);
 	
 	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
+	
+	std::vector<Int_t>	mMethod;	///< TDC method for each channel
 	
 	std::vector< TGo4Parameter* >	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
 	std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
 	
 	Bool_t mWatchMode;	///< Flag if TDC watching is activated
 	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
+	std::vector< std::vector< TGraph* > >	fPeakGraph;	///< Graphs with peak markers
 	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
 	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
 	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
-	TArrayF mGraphX;	///< X values for the graphs
-	TArrayF mGraphY;	///< Y values for the graphs
 	
 };
 

@@ -36,9 +36,12 @@ class TRemiAcqirisChannel
 		TRemiAcqirisPeak * getPeak(Long_t index)						{return fPeaks.empty()?0:fPeaks[index];}
 		void addPeak(TRemiAcqirisPeak * p)							{        fPeaks.push_back(p);}
 		
+		/** \brief Returns pointer to the vector of pulses */
+		std::vector<TRemiAcqirisPuls* > * getPulses()	{ return &fPulses; }
+		
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
-
+		
 		void   setBaseline(Short_t in)						{        mBaseline = in;}
 		Short_t  getBaseline() const							{return mBaseline;}
 
@@ -63,17 +66,14 @@ class TRemiAcqirisChannel
 		void   setChannelNbr(Long_t in)						{        mChannelNumber = in;}
 		Long_t   getChannelNbr() const						{return mChannelNumber;}
 		
+		void setAdcValue (Long_t in)	{ mAdcValue = in; }
+		Long_t getAdcValue() const	{ return mAdcValue; }
+		
 		void setTdcMethod(Int_t in)	{ mTdcMethod = in; }
 		Int_t getTdcMethod() const	{ return mTdcMethod; }
 		
-		void setTdcTargetChannel(Int_t in)	{ mTdcTargetChannel = in; }
-		Int_t getTdcTargetChannel() const	{ return mTdcTargetChannel; }
-		
 		void setAdcMethod(Int_t in)	{ mAdcMethod = in; }
 		Int_t getAdcMethod() const	{ return mAdcMethod; }
-		
-		void setAdcTargetChannel(Int_t in)	{ mAdcTargetChannel = in; }
-		Int_t getAdcTargetChannel() const	{ return mAdcTargetChannel; }
 		
 		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
@@ -88,9 +88,9 @@ class TRemiAcqirisChannel
 		Long_t mChannelNumber;	///< the channel number of this channel
 		
 		Int_t mTdcMethod;	///< TDC method for this channel
-		Int_t mTdcTargetChannel;	///< Target Channel No. of converted TDC data (if requested)
 		Int_t mAdcMethod;	///< ADC method for this channel
-		Int_t mAdcTargetChannel;	///< Target Channel No. of converted ADC data (if requested)
+		
+		Long_t mAdcValue;	///< ADC value for this channel
 		
 		
 		std::vector<TRemiAcqirisPuls*> fPulses;	///< vector containing pointers to pulses

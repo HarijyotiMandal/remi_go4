@@ -8,6 +8,8 @@
 #ifndef TREMIACQIRISEVENTSOURCE_H
 #define TREMIACQIRISEVENTSOURCE_H
 
+#define ACQIRISCONFIG "cAcqiris.conf"
+
 #include "TRemiAcqirisSingleShotParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
@@ -16,6 +18,7 @@
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTdc.h"
+#include "TRemiAcqirisSoftAdc.h"
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
@@ -88,6 +91,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
 		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine timing of signals
+		TRemiAcqirisSoftAdc*	fSoftADC;	///< Software ADC 
 		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
@@ -105,10 +109,14 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		std::vector< std::vector<TH1I*> >	fHistTdcHits;	///< Histograms showing all peaks per TDC output channel per hit
 		std::vector<TH1I*>	fHistTdcMinibunch;	///< Histogram showing total number of hits per channel for each minibunch
 		
-		TGo4WinCond*	fConVeto;	///< Condition to veto hits from a certain time range
-		vector<Bool_t>	mUseVeto;	///< List of booleans that define if vetoeing is used for a channel
-		vector<Int_t>	mSourceChannel;	///< List of booleans that define if vetoeing is used for a channel
-		vector<Short_t>	msourcePolarity;	///< List of booleans that define if vetoeing is used for a channel
+		std::vector<TH1I*>	fHistAdc;	///< Histogram showing ADC results
+		
+		TGo4WinCond*	fConTdcVeto;	///< Condition to veto hits from a certain time range
+		vector<Bool_t>	mUseTdcVeto;	///< List of booleans that define if vetoeing is used for a channel
+		vector<Int_t>	mTdcSourceChannel;	///< List of Source channel for each TDC channel
+		vector<Short_t>	mTdcSourcePolarity;	///< List of source polarity for each TDC channel
+		
+		vector<Int_t>	mAdcSourceChannel;	///< List of Source channel for each ADC channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);
