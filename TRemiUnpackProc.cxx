@@ -284,7 +284,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		Double_t xvalues[5] = {0, 55000, 55000, 0, 0};
 		Double_t yvalues[5] = {0, 0, 55000, 55000, 0};
 		TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
-		fcon_poly_coinc = MakePolyConArray("Poly_coinc", 2, cut, "Tr1_Tr2_ctd", "Unpack/r");
+		fcon_poly_coinc = MakePolyConArray("Poly_coinc", 2, cut, "Tr1_Tr2_coinc", "Unpack/r");
 	}
 	
 
@@ -432,9 +432,12 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 		fTr1polycal->Fill(TOFminusD);
 		fTr2Tr1polycal->Fill(TOFplusS-TOFminusD);
 		fTr2Tr1polycal->Fill(TOFminusS-TOFplusD);
-		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
-		if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
-			fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
+		if(mCondTof_r[0] && mCondTof_r[1])
+		{
+			fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+			if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
+				fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
+		}
 		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1]))
 			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
 		if( fcon_poly_coinc->At(0)->Test(mTof_r[0], mTof_r[1]) || fcon_poly_coinc->At(1)->Test(mTof_r[0], mTof_r[1]))

@@ -93,9 +93,15 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	htitle = "Kinetic energy release " + mNameAdd;
 	fKer = MakeH1<TH1I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max, folder, "KER [eV]");
 	
+	hname = "KER_En1" + mNameAdd;
+	htitle = "Kinetic energy release vs electron 1 energy" + mNameAdd;
+	fKer_En1 = MakeH2<TH2I> (hname, htitle,hist_esum_bins, hist_esum_min, hist_esum_max, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"En e1 [eV]", "KER [eV]");
+	
+	
+	
 	hname = "Theta_mol" + mNameAdd;
 	htitle = "Theta angle of molecular axis " + mNameAdd;
-	fMolTheta = MakeH1<TH1I> (hname, htitle, hist_theta_bins, 0, 360, folder, "Theta [deg.]");
+	fMolTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 360, folder, "Theta [deg.]");
 	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
@@ -130,12 +136,15 @@ void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> 
 
 	Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
+	Double_t KER = 2*Pr.Energy(fParaMomIon->MASS);
+	
 	// Fill some histograms
 	fPz_i->Fill(Pr.Z());
 	fPxy_i->Fill(Pr.X(), Pr.Y());
 	fPlongPtrans_i->Fill(Pr.Z(), Pr.Rho());
 	fPion_esum->Fill(DissEsum, Pr.Length());
-	fKer->Fill(2*Pr.Energy(fParaMomIon->MASS));
+	fKer->Fill(KER);
+	fKer_En1->Fill(Pe[0].Energy(),KER);
 	fMolTheta->Fill(Pr.Theta2Pi());
 }
 

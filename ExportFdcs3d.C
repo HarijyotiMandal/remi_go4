@@ -144,27 +144,25 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				if (qtheta)
 				{
 					out_gp << "# Polar angle of q: " << qtheta << endl;
-					Double_t qx = TMath::Sin(qtheta*TMath::DegToRad());
-					Double_t qz = TMath::Cos(qtheta*TMath::DegToRad());
-					out_gp << "set arrow from 0,0,0 to " << qx << ",0," << qz << " arrowstyle 1" << endl;
+					out_gp << "qlow = .5" << endl;
+					out_gp << "set arrow 2 from qlow*sin(" << qtheta << "),0,qlow*cos(" << qtheta << ") to sin(" << qtheta << "),0,cos(" << qtheta << ") arrowstyle 1" << endl;
 					out_gp << "set label \"q\" at " << (qx+.05) << ",0," << qz << " front" << endl;
-// 					out_gp << "set arrow from 0,0,0 to 0, " << qtheta << ",1 arrowstyle 1" << endl;
-// 					out_gp << "set label \"q\" at " << qtheta+5 << ", graph .1" << endl;
+					out_gp << "# -----------" << endl;
 				}
 				
 				// Insert arrow for scattered projectile
-				Double_t scatx = -.5*TMath::Sin(an_centre*TMath::DegToRad());
-				Double_t scatz = .5*TMath::Cos(an_centre*TMath::DegToRad());
-				out_gp << "set arrow from 0,0,0 to " << scatx << ",0," << scatz << " arrowstyle 1" << endl;
+				out_gp << "scatlow = .2" << endl;
+				out_gp << "set arrow 3 from scatlow*sin(" << 360-an_centre << "),0,scat*cos(" << 360-an_centre << ") to .5*sin(" << 360-an_centre << "),0,.5*cos(" << 360-an_centre << ") arrowstyle 1" << endl;
 				out_gp << "set label \"p_{e1}\" at " << (scatx-.25) << ",0," << (scatz-.02) << " front" << endl;
+				out_gp << "# -----------" << endl;
 				
 				// Set plot title and output file
 				out_gp << "set label 10 \"{/Symbol q}_{e1} = " << anglestring << "{/Symbol \\260}\\nE_{e2} = " << energystring << " eV\"" << endl;
-				out_gp << "set label 20 \"" << title << "\"" << endl;
-				out_gp << "set output \"" << psfilename << "\"" << endl;
+				out_gp << "set label 20 \"" << title << "\"" << endl << endl;
+				out_gp << "set output \"" << psfilename << "\"" << endl << endl;
 				
 				// Set viewpoint
-				out_gp << "set view " << views[hi] << endl;
+				out_gp << "set view " << views[hi] << endl << endl;
 				
 				// Export Ascii
 				search = histnames[hi] + an + en;

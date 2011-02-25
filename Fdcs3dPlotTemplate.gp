@@ -6,7 +6,7 @@ reset
 set terminal postscript landscape enhanced color
 set xrange [-1:1]
 set yrange [-1:1]
-set zrange [-.5:.75]
+set zrange [*:*]
 
 
 set label "x" at 0, graph 0, graph -.05 center
@@ -40,7 +40,7 @@ unset tics
 
 set pm3d depthorder hidden3d 10000
 
-set arrow from 0,0,-.5 to 0,0,0 arrowstyle 1
+set arrow 1 from 0,0,-.5 to 0,0,0 arrowstyle 1
 set label "p_{0}" at .03,0,-.46 front
 
 #
