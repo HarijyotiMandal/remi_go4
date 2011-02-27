@@ -31,6 +31,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		{
 			fChannels[i] = new TRemiAcqirisChannel(this, i, AcqConf);
 		}
+
+		GMD_present = AcqConf->read("GMD_present", true);
 	}
 }
 //______________________________________________________________________________________________________________________
@@ -103,9 +105,18 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 {
-	//--read the event values from the archive--//
+ 	//--read the event values from the archive--//
 	ar >>  mEventID;				//event time stamp
-	ar.readArray(mGmd,400*sizeof(float)); // read in Ethernet GMD-signal
+
+	if (GMD_present)
+	{
+		ar.readArray(mGmd,400*sizeof(float)); // read in Ethernet GMD-signal
+	}
+	else
+	{
+		ar.readArray(mGmd,0); //seems to work, but why?
+	}
+
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	ar >> mHorpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;

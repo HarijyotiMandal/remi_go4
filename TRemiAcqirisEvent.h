@@ -68,6 +68,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Long_t mChanCombUsedChans;	///< Bitmask discribing how many Converters per Channel were used
 		Short_t mNumConPerCh;
 		
+		Bool_t GMD_present;	///< Is there GMD data to be read?
+		
 		std::vector<TRemiAcqirisChannel*> fChannels;	///< vector of Pointers to TRemiAcqirisChannel
 		size_t mNumChannels;	///< nbr of Channels in this event
 
