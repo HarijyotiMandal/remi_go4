@@ -32,7 +32,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 			fChannels[i] = new TRemiAcqirisChannel(this, i, AcqConf);
 		}
 
-		GMD_present = AcqConf->read("GMD_present", true);
+		mGMD_present = AcqConf->read("GMD_present", true);
 	}
 }
 //______________________________________________________________________________________________________________________
@@ -110,7 +110,7 @@ void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 
 	if (GMD_present)
 	{
-		ar.readArray(mGmd,400*sizeof(float)); // read in Ethernet GMD-signal
+		ar.readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
 	}
 	else
 	{

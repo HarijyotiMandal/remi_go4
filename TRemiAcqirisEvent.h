@@ -49,7 +49,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 
 		float getGMD_ethernet(Int_t index)		{return mGmd[index];}
 		const float *const getGMD_pointer()			{return mGmd;}
-		Int_t getGMDarray_length()				{return 400;}
+		Int_t getGMDarray_length()				{return GMDarray_length;}
 
 
 	private:
@@ -73,7 +73,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		std::vector<TRemiAcqirisChannel*> fChannels;	///< vector of Pointers to TRemiAcqirisChannel
 		size_t mNumChannels;	///< nbr of Channels in this event
 
-		float mGmd[400];	///< Contains GMD data provided by FLASH
+		static const Int_t GMDarray_length = 400;
+		float mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
 	
 };
 
