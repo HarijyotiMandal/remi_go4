@@ -4,6 +4,9 @@ endif
 
 include $(GO4SYS)/Makefile.config
 
+# Switching Debug mode on, If you want to have optimized code instead of debug option, comment the following line
+DOOPTIMIZATION = false
+
 ## normally should be like this for every module, but can be specific
 
 ifdef GO4PACKAGE
