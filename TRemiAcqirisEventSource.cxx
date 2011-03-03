@@ -87,8 +87,8 @@ void TRemiAcqirisEventSource::Init()
 	
 	mMinibunchIndex = 0;
 	
-	fSoftTDC = new TRemiAcqirisSoftTdc(ACQIRISCONFIG);
-	fSoftADC = new TRemiAcqirisSoftAdc(ACQIRISCONFIG);
+	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile->getFilename());
+	fSoftADC = new TRemiAcqirisSoftAdc(fConfigFile->getFilename());
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
