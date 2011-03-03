@@ -41,12 +41,17 @@ TRemiHistExport::~TRemiHistExport()
 
 /**
  * \brief Export Single Histogram into ASCII file
+ * \param hist Pointer to histogram that shall be exported
+ * \param filename (Output) Returns filename of generated file
+ * \param folder (optional) Folder to locate exported file. Default is none, i.e. the current working directory
+ * \param separator (otional) String used to separate values in the exported file. Default is a tabulator 
  */
 Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString folder, TString separator) 
 {
 	Int_t i,j;
 	Double_t xcenter, xwidth;
 	Bool_t success=kFALSE;
+	CheckFolderString(folder);
 	filename = folder + hist->GetName() + ".dat";
 	ofstream file_out(filename);
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
@@ -82,13 +87,14 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 
 
 /**
- * \brief Export Single Fdcs Histogram into ASCII mfile
+ * \brief Export Single Fdcs Histogram into ASCII file
  */
 Bool_t TRemiHistExport::SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TString folder, TString separator) 
 {
 	Int_t i;
 	Double_t normalise;
 	Bool_t success=kFALSE;
+	CheckFolderString(folder);
 	filename = folder + hist->GetName() + ".dat";
 	normalise = hist->Integral(1, binary_end);
 	ofstream file_out(filename);
@@ -111,22 +117,31 @@ Bool_t TRemiHistExport::SingleFdcsExportAscii(TH1* hist, TString &filename, Int_
 
 /**
  * \brief Export Single Histogram to EPS via Gnuplot
+ * \param hist Pointer to histogram that shall be exported
+ * \param datafile Path to and name of ASCII file to use for plot
+ * \param filename (Output) Returns filename of generated file
+ * \param targetfolder (optional) Folder to locate exported file. Default is none, i.e. the current working directory
+ * \param labelIntensity (optional) label to use on the Y-axis
+ * \param addText (optional) text to add to the plot's title
  */
 Bool_t TRemiHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString &filename, TString targetfolder, TString labelIntensity, TString addText)
 {
 	TString command;
 	Bool_t success=kFALSE;
+	CheckFolderString(targetfolder);
 	filename = targetfolder + hist->GetName();
 //	datafile = "/home/xuser/go4code/branches/export_histograms/" + datafile;
 	cout << "*** TRemiHistExport: Gnuplot uses file " << datafile << endl;
 	Gnuplot gp = Gnuplot();
 	if (hist->GetDimension()==1)
 	{
-		command="set terminal postscript enhanced";
+		command = "set terminal postscript enhanced";
 		gp << command.Data();
-		command="set output \"" + filename + "\"";
+		command = "set output \"" + filename + "\"";
 		gp << command.Data();
-		command="plot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w xyerrorbars";
+		command = "set ylabel \"" + labelIntensity + "\"";
+		gp << command.Data();
+		command = "plot \"" + datafile + "\" title \"" + hist->GetTitle() + addText + "\" w xyerrorbars";
 		gp << command.Data();
 //		command="";
 //		gp.cmd(command);
@@ -210,7 +225,7 @@ void TRemiHistExport::GnuplotFiltered(TString search, TString AsciiFolder, TStri
 }
 
 /**
- * Automatic Export of histograms in the current scope as configured by a parameter
+ * \brief Automatic Export of histograms in the current scope as configured by a parameter
  */
 void TRemiHistExport::AutoExport()  
 {
@@ -223,5 +238,18 @@ void TRemiHistExport::AutoExport()
 			AsciiFiltered (fParAutoExp->SearchString, fParAutoExp->AsciiFolder);
 	}
 }
+
+/**
+ * \brief Checks if a folder string ends with a slash
+ * 
+ * If there is no slash at the end of the string, it is appended
+ * \param folder String to work on, is used as input and output
+ */
+void TRemiHistExport::CheckFolderString(TString& folder)
+{
+	if ( (folder.Length() > 0) && !(folder.EndsWith("/")) )
+		folder += "/";
+}
+
 
 ClassImp(TRemiHistExport);
