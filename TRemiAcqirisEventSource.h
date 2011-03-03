@@ -8,8 +8,7 @@
 #ifndef TREMIACQIRISEVENTSOURCE_H
 #define TREMIACQIRISEVENTSOURCE_H
 
-#define ACQIRISCONFIG "cAcqiris.conf"
-
+#include "TRemiExtractAcqProc.h"
 #include "TRemiAcqirisSingleShotParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"

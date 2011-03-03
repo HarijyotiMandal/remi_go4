@@ -8,6 +8,8 @@
 #ifndef SEXTRACTACQPROC_H
 #define SEXTRACTACQPROC_H
 
+#define ACQIRISCONFIG "cAcqiris.conf"
+
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 

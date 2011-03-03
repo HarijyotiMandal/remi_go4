@@ -21,7 +21,7 @@ TRemiExtractAcqProc::TRemiExtractAcqProc ()
  * \brief Constructor to be used
  */
 TRemiExtractAcqProc::TRemiExtractAcqProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions("cAcqiris.conf")
+: TGo4EventProcessor(name), TRemiIncludeFunctions(ACQIRISCONFIG)
 {
 	//------------------------------------------//
 	// Read information from configuration file //
