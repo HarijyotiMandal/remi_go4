@@ -13,6 +13,11 @@
 
 #include "TClass.h"
 
+//////////////////////////////////Kirsten
+
+#include "TRemiExtractEvent.h"
+#include "TRemiIncludeFunctions.h"
+
 /**
  * \brief Default constructor, not used
  */
@@ -194,7 +199,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 		htitle = r_longname + " position hit " + (j+1) + " with ion Tof condition";
 		fXYr_e[j] = MakeH2<TH2I> (hname, htitle, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, folder, "X [mm]", "Y [mm]");
 		
-	}
+		}
 
 
 	// other Histograms
@@ -242,6 +247,10 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
 	fInput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	
+	//Kirsten-Input
+	
+	//FillTo1DHist(fInput->fiTDC[2][0],"test","TDCch0",100,0,500000);
 
 	//-------------------------------//
 	// Get information for electrons //

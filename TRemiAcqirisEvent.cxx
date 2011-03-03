@@ -108,7 +108,7 @@ void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
  	//--read the event values from the archive--//
 	ar >>  mEventID;				//event time stamp
 
-	if (GMD_present)
+	if (mGMD_present)
 	{
 		ar.readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
 	}
