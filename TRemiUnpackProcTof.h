@@ -50,6 +50,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
+		Bool_t	mUsePulser;	///< Is a external pulser used as timing reference
 		UInt_t	mNumHits;	///< No. of hits to be considered for this detector
 		Bool_t	mUseAll;	///< Generate plots to include all hits on this detector?
 		UInt_t	mNumHitsAll;	///< No. of hits to be considered in "all" plots for this detector

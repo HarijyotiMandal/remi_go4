@@ -29,6 +29,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle) : TRe
 	// Read information from configuration file //
 	//------------------------------------------//
 	
+	fieldname = basename + "use_pulser";
+	mUsePulser = fConfigFile->read (fieldname.Data(), true);
+	
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "shortname";
@@ -147,7 +150,10 @@ void TRemiUnpackProcTof::CalculateTof()
 	{
 		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
-			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+			if ( mUsePulser )
+				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+			else 
+				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i]) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;
