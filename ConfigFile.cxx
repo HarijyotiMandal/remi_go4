@@ -6,7 +6,7 @@ using std::string;
 
 ConfigFile::ConfigFile( string filename, string delimiter,
                         string comment, string sentry )
-	: myDelimiter(delimiter), myComment(comment), mySentry(sentry)
+	: myDelimiter(delimiter), myComment(comment), mySentry(sentry), myFilename(filename)
 {
 	// Construct a ConfigFile, getting keys and values from given file
 	
