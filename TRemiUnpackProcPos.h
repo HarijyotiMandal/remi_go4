@@ -26,7 +26,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 	public:
 		TRemiUnpackProcPos();
 		
-		TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle);
+		TRemiUnpackProcPos(TString ConfName, TString particle);
 	
 		~TRemiUnpackProcPos();
 		

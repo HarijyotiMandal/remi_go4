@@ -9,6 +9,8 @@
 #ifndef TRemiUNPACKPROCESSOR_H
 #define TRemiUNPACKPROCESSOR_H
 
+#define UNPACKCONFIG "cUnpack.conf"
+
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcTac.h"

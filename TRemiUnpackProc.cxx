@@ -25,7 +25,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
+TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 {
 	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
@@ -93,17 +93,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 		// Electron detector object
 		if (mDetElec == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
+			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile->getFilename(), "electrons");
 			fElectron = ElectronHex;
 		}
 		else if (mDetElec == "delayline")
 		{
-			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
+			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile->getFilename(), "electrons");
 			fElectron = ElectronDel;
 		}
 		else if (mDetElec == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
+			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile->getFilename(), "electrons");
 			fElectron = ElectronWaS;
 		}
 		
@@ -125,17 +125,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("cUnpack.conf")
 		// Ion detector object
 		if (mDetIon == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
+			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile->getFilename(), "ions");
 			fRecoil = IonHex;
 		}
 		else if (mDetIon == "delayline")
 		{
-			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
+			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile->getFilename(), "ions");
 			fRecoil = IonDel;
 		}
 		else if (mDetIon == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
+			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile->getFilename(), "ions");
 			fRecoil = IonWaS;
 		}
 		

@@ -19,7 +19,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 	
@@ -30,62 +30,62 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "ulabel";
-	mUlabel = UnpackConf->read<TString>(fieldname.Data(), "u");
+	mUlabel = fConfigFile->read<TString>(fieldname.Data(), "u");
 	fieldname = basename + "vlabel";
-	mVlabel = UnpackConf->read<TString>(fieldname.Data(), "v");
+	mVlabel = fConfigFile->read<TString>(fieldname.Data(), "v");
 	fieldname = basename + "wlabel";
-	mWlabel = UnpackConf->read<TString>(fieldname.Data(), "w");
+	mWlabel = fConfigFile->read<TString>(fieldname.Data(), "w");
 	
 	fieldname = basename + "tdc_u1";
-	mTdcChanU1 = UnpackConf->read (fieldname.Data(), 1);
+	mTdcChanU1 = fConfigFile->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_u2";
-	mTdcChanU2 = UnpackConf->read (fieldname.Data(), 2);
+	mTdcChanU2 = fConfigFile->read (fieldname.Data(), 2);
 	fieldname = basename + "tdc_v1";
-	mTdcChanV1 = UnpackConf->read (fieldname.Data(), 3);
+	mTdcChanV1 = fConfigFile->read (fieldname.Data(), 3);
 	fieldname = basename + "tdc_v2";
-	mTdcChanV2 = UnpackConf->read (fieldname.Data(), 4);
+	mTdcChanV2 = fConfigFile->read (fieldname.Data(), 4);
 	fieldname = basename + "tdc_w1";
-	mTdcChanW1 = UnpackConf->read (fieldname.Data(), 5);
+	mTdcChanW1 = fConfigFile->read (fieldname.Data(), 5);
 	fieldname = basename + "tdc_w2";
-	mTdcChanW2 = UnpackConf->read (fieldname.Data(), 6);
+	mTdcChanW2 = fConfigFile->read (fieldname.Data(), 6);
 	
-	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = UnpackConf->read (fieldname.Data(), -50);
+	Double_t hist_xy_min = fConfigFile->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";
-	Double_t hist_xy_max = UnpackConf->read (fieldname.Data(), 50);
+	Double_t hist_xy_max = fConfigFile->read (fieldname.Data(), 50);
 	fieldname = basename + "hist_xy_bins";
-	Int_t hist_xy_bins = UnpackConf->read (fieldname.Data(), 200);
+	Int_t hist_xy_bins = fConfigFile->read (fieldname.Data(), 200);
 	
 	fieldname = basename + "hist_tsum_min";
-	Double_t hist_tsum_min = UnpackConf->read (fieldname.Data(), 0.);
+	Double_t hist_tsum_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tsum_max";
-	Double_t hist_tsum_max = UnpackConf->read (fieldname.Data(), 20000.);
+	Double_t hist_tsum_max = fConfigFile->read (fieldname.Data(), 20000.);
 	fieldname = basename + "hist_tsum_bins";
-	Int_t hist_tsum_bins = UnpackConf->read (fieldname.Data(), 5000);
+	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 	
 	fieldname = basename + "hist_tof_max";
-	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	Double_t hist_tof_max = fConfigFile->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
 	fieldname = basename + "use_reconstruct";
-	mUseReconstruct = UnpackConf->read (fieldname.Data(), false);
+	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 	
 	fieldname = basename + "use_scalef";
-	mUseScalef = UnpackConf->read (fieldname.Data(), false);
+	mUseScalef = fConfigFile->read (fieldname.Data(), false);
 	
 	if (mUseScalef)
 	{
 		fieldname = basename + "scalef_min";
-		mScalefMin = UnpackConf->read (fieldname.Data(), .9);
+		mScalefMin = fConfigFile->read (fieldname.Data(), .9);
 		fieldname = basename + "scalef_max";
-		mScalefMax = UnpackConf->read (fieldname.Data(), 1.1);
+		mScalefMax = fConfigFile->read (fieldname.Data(), 1.1);
 		fieldname = basename + "scalef_stepsize";
-		mScalefStepsize = UnpackConf->read (fieldname.Data(), .1);
+		mScalefStepsize = fConfigFile->read (fieldname.Data(), .1);
 		fieldname = basename + "scalef_minerror";
-		mScalefMinerror = UnpackConf->read (fieldname.Data(), 1.);
+		mScalefMinerror = fConfigFile->read (fieldname.Data(), 1.);
 	}
 
 	
@@ -388,7 +388,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	mW = std::vector<Double_t> (mNumHits);
 	
 	if (mUseReconstruct)
-		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
+		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile->getFilename(), particle);
 	
 }
 

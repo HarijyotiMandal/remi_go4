@@ -19,7 +19,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
+TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
@@ -30,37 +30,37 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	basename = basename + particle + "_";
 
 	fieldname = basename + "xlabel";
-	mXlabel = UnpackConf->read<TString>(fieldname.Data(), "x");
+	mXlabel = fConfigFile->read<TString>(fieldname.Data(), "x");
 	fieldname = basename + "ylabel";
-	mYlabel = UnpackConf->read<TString>(fieldname.Data(), "y");
+	mYlabel = fConfigFile->read<TString>(fieldname.Data(), "y");
 
 	fieldname = basename + "tdc_x1";
-	mTdcChanX1 = UnpackConf->read (fieldname.Data(), 1);
+	mTdcChanX1 = fConfigFile->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_x2";
-	mTdcChanX2 = UnpackConf->read (fieldname.Data(), 2);
+	mTdcChanX2 = fConfigFile->read (fieldname.Data(), 2);
 	fieldname = basename + "tdc_y1";
-	mTdcChanY1 = UnpackConf->read (fieldname.Data(), 3);
+	mTdcChanY1 = fConfigFile->read (fieldname.Data(), 3);
 	fieldname = basename + "tdc_y2";
-	mTdcChanY2 = UnpackConf->read (fieldname.Data(), 4);
+	mTdcChanY2 = fConfigFile->read (fieldname.Data(), 4);
 
-	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = UnpackConf->read (fieldname.Data(), -50);
+	Double_t hist_xy_min = fConfigFile->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";
-	Double_t hist_xy_max = UnpackConf->read (fieldname.Data(), 50);
+	Double_t hist_xy_max = fConfigFile->read (fieldname.Data(), 50);
 	fieldname = basename + "hist_xy_bins";
-	Int_t hist_xy_bins = UnpackConf->read (fieldname.Data(), 200);
+	Int_t hist_xy_bins = fConfigFile->read (fieldname.Data(), 200);
 
 	fieldname = basename + "hist_tsum_min";
-	Double_t hist_tsum_min = UnpackConf->read (fieldname.Data(), 0.);
+	Double_t hist_tsum_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tsum_max";
-	Double_t hist_tsum_max = UnpackConf->read (fieldname.Data(), 20000.);
+	Double_t hist_tsum_max = fConfigFile->read (fieldname.Data(), 20000.);
 	fieldname = basename + "hist_tsum_bins";
-	Int_t hist_tsum_bins = UnpackConf->read (fieldname.Data(), 5000);
+	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 
 	fieldname = basename + "use_reconstruct";
-	mUseReconstruct = UnpackConf->read (fieldname.Data(), false);
+	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 
 
 	//-----------------//
@@ -270,7 +270,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	mFlag_Tsum_y = std::vector<Bool_t> (mNumHitsMax);
 
 	if (mUseReconstruct)
-		fReconstruct = new TRemiUnpackProcReconstruct (UnpackConf, particle);
+		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile->getFilename(), particle);
 
 }
 

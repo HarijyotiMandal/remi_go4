@@ -35,7 +35,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 {
 	public :
 		TRemiUnpackProcHexAnode(); 
-		TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle);
+		TRemiUnpackProcHexAnode(TString ConfName, TString particle);
 		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
 		

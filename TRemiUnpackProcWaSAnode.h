@@ -31,7 +31,7 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 {
 	public :
 		TRemiUnpackProcWaSAnode(); 
-		TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle);
+		TRemiUnpackProcWaSAnode(TString ConfName, TString particle);
 		virtual ~TRemiUnpackProcWaSAnode();
 		void CalculatePosition();
 		

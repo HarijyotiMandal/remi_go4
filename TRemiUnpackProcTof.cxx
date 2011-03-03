@@ -21,7 +21,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof()
 /**
  * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
+TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle) : TRemiIncludeFunctions(ConfName)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
 
@@ -32,30 +32,30 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "shortname";
-	mShortName = UnpackConf->read (fieldname.Data(), TString(particle(0, 3)));
+	mShortName = fConfigFile->read (fieldname.Data(), TString(particle(0, 3)));
 	fieldname = basename + "longname";
-	mLongName = UnpackConf->read<std::string> (fieldname.Data(), particle.Data());
+	mLongName = fConfigFile->read<std::string> (fieldname.Data(), particle.Data());
 	
 	fieldname = "num_" + particle;
-	mNumHits = UnpackConf->read (fieldname.Data(), 1);
+	mNumHits = fConfigFile->read (fieldname.Data(), 1);
 	fieldname = "num_" + particle + "_all";
-	mNumHitsAll = UnpackConf->read (fieldname.Data(), 0);
+	mNumHitsAll = fConfigFile->read (fieldname.Data(), 0);
 	mNumHitsMax = (mNumHits > mNumHitsAll) ? mNumHits : mNumHitsAll;
 	
 	fieldname = basename + "use_all";
-	mUseAll = UnpackConf->read (fieldname.Data(), false);
+	mUseAll = fConfigFile->read (fieldname.Data(), false);
 	fieldname = basename + "tdc_mcp";
-	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
-	mTdcBins2ns = UnpackConf->read ("unp_tdc_bin2ns", 1.);
-	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
-	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
+	mTdcBins2ns = fConfigFile->read ("unp_tdc_bin2ns", 1.);
+	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
+	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
 	fieldname = basename + "hist_tof_min";
-	Double_t hist_tof_min = UnpackConf->read (fieldname.Data(), 0.);
+	Double_t hist_tof_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t hist_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	Double_t hist_tof_max = fConfigFile->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
 	
 	//-------------------//

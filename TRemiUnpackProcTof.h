@@ -36,7 +36,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 {
 	public :
 		TRemiUnpackProcTof(); 
-		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle); 
+		TRemiUnpackProcTof(TString ConfName, TString particle); 
 		virtual ~TRemiUnpackProcTof();
 		void SetInput (TRemiExtractEvent *Input);
 		void CalculateTof();

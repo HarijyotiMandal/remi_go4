@@ -19,7 +19,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
+TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
 	
@@ -30,18 +30,18 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	basename = basename + particle + "_";
 	
 	fieldname  = basename + "adc_we";
-	mAdcChanWe = UnpackConf->read (fieldname.Data(), 0);
+	mAdcChanWe = fConfigFile->read (fieldname.Data(), 0);
 	fieldname  = basename + "adc_st";
-	mAdcChanSt = UnpackConf->read (fieldname.Data(), 1);
+	mAdcChanSt = fConfigFile->read (fieldname.Data(), 1);
 	fieldname  = basename + "adc_me";
-	mAdcChanMe = UnpackConf->read (fieldname.Data(), 2);
+	mAdcChanMe = fConfigFile->read (fieldname.Data(), 2);
 		
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = UnpackConf->read (fieldname.Data(), -50);
+	Double_t hist_xy_min = fConfigFile->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";
-	Double_t hist_xy_max = UnpackConf->read (fieldname.Data(), 50);
+	Double_t hist_xy_max = fConfigFile->read (fieldname.Data(), 50);
 	fieldname = basename + "hist_xy_bins";
-	Int_t hist_xy_bins = UnpackConf->read (fieldname.Data(), 200);
+	Int_t hist_xy_bins = fConfigFile->read (fieldname.Data(), 200);
 	
 	//-----------------//
 	// Make Parameters //

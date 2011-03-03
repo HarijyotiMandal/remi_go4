@@ -19,7 +19,8 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct()
 /**
  * \brief Principal constructor using a configuration file object
  */
-TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, TString particle)
+TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(TString ConfName, TString particle) 
+	: TRemiIncludeFunctions(ConfName)
 {
 	TString basefolder = "Unpack";
 	
@@ -29,11 +30,11 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, T
 
 	TString basename = "unp_";
 	TString fieldname = basename + "condname_tdc";
-	TString condname_tstart = UnpackConf->read<std::string> (fieldname.Data(), "c_tstart");
+		TString condname_tstart = fConfigFile->read<std::string> (fieldname.Data(), "c_tstart");
 	
 	basename = basename + particle + "_";
 	fieldname = basename + "shortname";
-	TString shortname = UnpackConf->read<TString> (fieldname.Data(), TString(particle(0,3)));
+	TString shortname = fConfigFile->read<TString> (fieldname.Data(), TString(particle(0,3)));
 	
 	//------------------//
 	// Create Parameter //

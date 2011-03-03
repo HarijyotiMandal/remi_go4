@@ -27,7 +27,7 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 {
 	public:
 		TRemiUnpackProcReconstruct();
-		TRemiUnpackProcReconstruct(ConfigFile *UnpackConf, TString particle);
+		TRemiUnpackProcReconstruct(TString ConfName, TString particle);
 		~TRemiUnpackProcReconstruct();
 		
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit);

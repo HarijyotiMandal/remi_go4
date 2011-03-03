@@ -79,6 +79,7 @@ protected:
 	string myDelimiter;  // separator between key and value
 	string myComment;    // separator between value and comments
 	string mySentry;     // optional string to signal end of file
+	string myFilename;   // filename of opened Config file
 	std::map<string,string> myContents;  // extracted keys and values
 	
 	typedef std::map<string,string>::iterator mapi;
@@ -110,6 +111,7 @@ public:
 	string getDelimiter() const { return myDelimiter; }
 	string getComment() const { return myComment; }
 	string getSentry() const { return mySentry; }
+	string getFilename() const { return myFilename; }
 	string setDelimiter( const string& s )
 		{ string old = myDelimiter;  myDelimiter = s;  return old; }  
 	string setComment( const string& s )
