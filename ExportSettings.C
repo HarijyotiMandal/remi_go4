@@ -24,6 +24,9 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	Double_t		xl,xu,yl,yu,x[200],y[200];
 	Bool_t			reset=kTRUE;
 	
+	// Check, if folder ends with slash. If not, append one!
+	if ( (folder.Length() > 0) && !(folder.EndsWith("/")) )
+		folder += "/";
 	filename = folder + name + ".C";
 	ofstream file_out (filename.Data());
 	if(file_out.is_open()) cout << "Created macro " << filename << ":\n";

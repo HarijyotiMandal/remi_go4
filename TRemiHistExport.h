@@ -37,6 +37,7 @@ class TRemiHistExport : protected TRemiIncludeFunctions
 		void GnuplotFiltered(TString search, TString AsciiFolder, TString EpsFolder);
 		void AutoExport();
 	private:
+		void CheckFolderString(TString &folder);
 		TRemiHistExportParameter *fParAutoExp;
 		
 	ClassDef(TRemiHistExport, 1);
