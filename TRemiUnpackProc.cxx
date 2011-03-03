@@ -13,11 +13,6 @@
 
 #include "TClass.h"
 
-//////////////////////////////////Kirsten
-
-#include "TRemiExtractEvent.h"
-#include "TRemiIncludeFunctions.h"
-
 /**
  * \brief Default constructor, not used
  */
@@ -247,10 +242,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
 	fInput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
-	
-	//Kirsten-Input
-	
-	//FillTo1DHist(fInput->fiTDC[2][0],"test","TDCch0",100,0,500000);
+
 
 	//-------------------------------//
 	// Get information for electrons //
