@@ -8,19 +8,20 @@
 #ifndef STOF_H
 #define STOF_H
 
-#include <vector>
-
-#include "ConfigFile.h"
-
-#include "TString.h"
-#include "TH1I.h"
-
-#include "TGo4WinCond.h"
-
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
+
+#include "ConfigFile.h"
+
+#include "TGo4WinCond.h"
+
+#include "TString.h"
+#include "TH1I.h"
+#include "TRandom3.h"
+
+#include <vector>
 
 /**
  * \brief Basic class for event extraction from raw data of one detector
@@ -71,6 +72,8 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight 
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
+		
+		TRandom3	fRandom;	///< Random number generator
 		
 		ClassDef(TRemiUnpackProcTof, 1);
 };

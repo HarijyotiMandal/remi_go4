@@ -7,8 +7,6 @@
 
 #include "TRemiUnpackProcDelayline.h"
 
-#include "TRandom3.h"
-
 /**
  * \brief Default constructor. Not to be used!
  */
@@ -291,7 +289,6 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 
 	Int_t miss_x[mNumHitsMax], miss_y[mNumHitsMax];
 	Bool_t flag_pos[mNumHitsMax];
-	TRandom3 random(0);
 
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 
@@ -336,8 +333,8 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		{
 
 			// calculate wire coordinates
-			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 ) - fParaPos->xo[i]);
-			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) - fParaPos->yo[i]);
+			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo[i]);
+			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaPos->yo[i]);
 			testd = mPos[i].X();
 			testd = mPos[i].Y();
 			

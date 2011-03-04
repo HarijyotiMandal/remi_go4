@@ -7,21 +7,22 @@
 
 #include "TRemiUnpackProcTof.h"
 
-#include "TRandom3.h"
-
 /**
  * \brief Default constructor. Not to be used!
  * 
  * Is used by objects of derived classes
  */
 TRemiUnpackProcTof::TRemiUnpackProcTof()
+	: fRandom(0)
 {
 }
 
 /**
  * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle) : TRemiIncludeFunctions(ConfName)
+TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle) 
+	: TRemiIncludeFunctions(ConfName),
+	fRandom(0)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
 
@@ -144,16 +145,14 @@ void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
  */
 void TRemiUnpackProcTof::CalculateTof()
 {
-	TRandom3 random(0);
-	
 	for (UInt_t i=0; i < mNumHitsMax; i++)
 	{
 		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
 			if ( mUsePulser )
-				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaGlobal->to;
 			else 
-				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i]) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
+				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i]) +  static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaGlobal->to;
 		}
 		else
 			mTof[i] = -1;

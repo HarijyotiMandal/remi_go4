@@ -7,8 +7,6 @@
 
 #include "TRemiUnpackProcWaSAnode.h"
 
-#include "TRandom3.h"
-
 /**
  * \brief Default constructor. Not to be used!
  */
@@ -93,7 +91,6 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Float_t xr, yr, q[3], qsum;
 	Int_t pattern[mNumHits];
 	Bool_t flag_pos[mNumHits];
-	TRandom3 random(0);
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
@@ -111,9 +108,9 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	// Calculate position
 	if ( flag_pos[0] )
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
 		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;

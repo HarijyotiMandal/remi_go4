@@ -7,8 +7,6 @@
 
 #include "TRemiUnpackProcHexAnode.h"
 
-#include "TRandom3.h"
-
 /**
  * \brief Default constructor. Not to be used!
  */
@@ -411,7 +409,6 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 	Int_t pattern[mNumHits];
 	Bool_t flag_pos[mNumHits];
 	Int_t tsum_u[mNumHits], tsum_v[mNumHits], tsum_w[mNumHits];
-	TRandom3 random(0);
 	Double_t det_raw2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	// Perform reconstruction on Raw-Data
@@ -467,9 +464,9 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 		{
 			
 			// calculate wire coordinates
-			mU[i] = det_raw2mm * fParaPos->scaleU * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanU1][i] - fRawData->fiTDC[mTdcChanU2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5 );
-			mV[i] = det_raw2mm * fParaPos->scaleV * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanV1][i] - fRawData->fiTDC[mTdcChanV2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5);
-			mW[i] = det_raw2mm * fParaPos->scaleW * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanW1][i] - fRawData->fiTDC[mTdcChanW2][i] ) + static_cast<Float_t>(random.Rndm()) - 0.5) + fParaPos->shiftW;
+			mU[i] = det_raw2mm * fParaPos->scaleU * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanU1][i] - fRawData->fiTDC[mTdcChanU2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
+			mV[i] = det_raw2mm * fParaPos->scaleV * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanV1][i] - fRawData->fiTDC[mTdcChanV2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5);
+			mW[i] = det_raw2mm * fParaPos->scaleW * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanW1][i] - fRawData->fiTDC[mTdcChanW2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5) + fParaPos->shiftW;
 			
 			// Insert hole if activated
 			if (mIsHole)
@@ -589,7 +586,6 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 {
 	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
-	TRandom3 random(0);
 		
 	// Combine uv and uw layer
 	if(mXY_uv.Distance(mXY_uw) < fParaPos->distancemax)
@@ -624,8 +620,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		
 	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled())
 	{
-// 		TRandom3 random(0);
-		Int_t choice = static_cast<Int_t> (random.Rndm() * 3);
+		Int_t choice = static_cast<Int_t> (fRandom.Rndm() * 3);
 		switch (choice)
 		{
 			case 0 : mPos[Hit] = mXY_uv; break;
