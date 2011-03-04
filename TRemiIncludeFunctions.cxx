@@ -1436,4 +1436,58 @@ Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbin
 	return kTRUE;
 }
 
+/**
+* \brief Checks if the borders and number of bins of a 1D hist have been changed by input
+* \param histo A 1D histogram
+* \param nbins New No. of bins
+* \param xlow New lower boundary
+* \param xup New upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Double_t xlow, Double_t xup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbins ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) )
+	{	// something has been changed
+	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
+	return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 2D hist have been changed by input
+* \param histo A 2D histogram
+* \param nbinsx New No. X of bins
+* \param xlow New X lower boundary
+* \param xup New X upper boundary
+* \param nbinsy New No. Y of bins
+* \param ylow New Y lower boundary
+* \param yup New Y upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) )
+		{	// something has been changed
+	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
+	return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
 ClassImp(TRemiIncludeFunctions);
