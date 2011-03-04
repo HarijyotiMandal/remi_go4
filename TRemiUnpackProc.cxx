@@ -73,6 +73,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	Int_t r_hist_xy_bins = fConfigFile->read ("unp_ions_hist_xy_bins", 100);
 	
 	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
+	mUseDelay = fConfigFile->read ("unp_use_delay", false);
 
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -149,6 +150,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	}
 	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
 	
+	// Delay stage objects
+	if (mUseDelay)
+		fDelay = new TRemiUnpackProcDelay(fConfigFile->getFilename());
 
 	// ------------------------//
 	// Creation of histograms  //
@@ -287,6 +291,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fRecoil->FillPosHistograms();
 	fRecoil->GetPosition(mPos_r);
 	fRecoil->GetCondPos(mCondPos_r);
+	
+	
+	// Calculate Delay, if used
+	if (mUseDelay)
+	{
+		fDelay->SetInput(fInput);
+		fDelay->CalculateDelay();
+		mDelay = fDelay->GetDelay();
+	}
 
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//

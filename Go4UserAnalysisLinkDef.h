@@ -38,6 +38,7 @@
 #pragma link C++ class TRemiUnpackProcWaSAnode+;
 #pragma link C++ class TRemiUnpackProcReconstruct+;
 #pragma link C++ class TRemiUnpackProcTac+;
+#pragma link C++ class TRemiUnpackProcDelay+;
 #pragma link C++ class TRemiCalcEvent+;
 #pragma link C++ class TRemiCalcProc+;
 #pragma link C++ class TRemiCalcProcMomentum+;
@@ -49,6 +50,7 @@
 #pragma link C++ class TRemiAcqirisCfdParameter+;
 #pragma link C++ class TRemiAcqirisRisEParameter+;
 #pragma link C++ class TRemiAcqirisSingleShotParameter+;
+#pragma link C++ class TRemiDelayParameter+;
 #pragma link C++ class TRemiDelaylineParameter;
 #pragma link C++ class TRemiHexAnodeParameter+;
 #pragma link C++ class TRemiHexAnodeHoleParameter+;

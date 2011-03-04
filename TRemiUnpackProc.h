@@ -14,6 +14,7 @@
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcTac.h"
+#include "TRemiUnpackProcDelay.h"
 #include "TRemiUnpackParameter.h"
 #include "TRemiTacParameter.h"
 #include "TRemiBasicParameter.h"
@@ -82,6 +83,11 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		
 		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
+		
+	// Delay related objects
+		TRemiUnpackProcDelay* fDelay;	///< Handles calibration of Delay stage signal
+		Bool_t	mUseDelay;	///< Is a delay stage employed?
+		Float_t mDelay;	///< Value of the pump-probe delay
 
 	// other objects
 		
