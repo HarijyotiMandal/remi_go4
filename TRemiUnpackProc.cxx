@@ -251,47 +251,53 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
-	fElectron->SetInput(fInput);
+	
+	if (mNumElec>0)
+	{
+		fElectron->SetInput(fInput);
 
-	// Time of flight
-	fElectron->CalculateTof();
-	fElectron->FillTofHistograms();
-	fElectron->TestTofCond();
-	fElectron->GetTof(mTof_e);
-	fElectron->GetCondTof(mCondTof_e);
+		// Time of flight
+		fElectron->CalculateTof();
+		fElectron->FillTofHistograms();
+		fElectron->TestTofCond();
+		fElectron->GetTof(mTof_e);
+		fElectron->GetCondTof(mCondTof_e);
 
-	// Position
-	fElectron->CalculatePosition();
-	fElectron->FillPosHistograms();
-	fElectron->GetPosition(mPos_e);
-	fElectron->GetCondPos(mCondPos_e);
+		// Position
+		fElectron->CalculatePosition();
+		fElectron->FillPosHistograms();
+		fElectron->GetPosition(mPos_e);
+		fElectron->GetCondPos(mCondPos_e);
+	}
 
 	//--------------------------//
 	// Get information for ions //
 	//--------------------------//
 
-	// Time of flight
-	fRecoil->SetInput(fInput);
-	fRecoil->CalculateTof();
-	fRecoil->GetTof(mTof_r);
-
-	// Calculate ToF via TAC if necessary
-	if (mUseTac)
+	if (mNumIon>0)
 	{
-		mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
-		fRecoil->SetTof(mTof_r);
+		// Time of flight
+		fRecoil->SetInput(fInput);
+		fRecoil->CalculateTof();
+		fRecoil->GetTof(mTof_r);
+
+		// Calculate ToF via TAC if necessary
+		if (mUseTac)
+		{
+			mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
+			fRecoil->SetTof(mTof_r);
+		}
+
+		fRecoil->FillTofHistograms();
+		fRecoil->TestTofCond();
+		fRecoil->GetCondTof(mCondTof_r);
+
+		// Position
+		fRecoil->CalculatePosition();
+		fRecoil->FillPosHistograms();
+		fRecoil->GetPosition(mPos_r);
+		fRecoil->GetCondPos(mCondPos_r);
 	}
-
-	fRecoil->FillTofHistograms();
-	fRecoil->TestTofCond();
-	fRecoil->GetCondTof(mCondTof_r);
-
-	// Position
-	fRecoil->CalculatePosition();
-	fRecoil->FillPosHistograms();
-	fRecoil->GetPosition(mPos_r);
-	fRecoil->GetCondPos(mCondPos_r);
-	
 	
 	// Calculate Delay, if used
 	if (mUseDelay)
@@ -322,7 +328,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		fRade[i]->Fill(mPos_e[i].R());
 		
 		// Fill electron position and tof spectrum with Ion ToF consition
-		if (mCondTof_r[0])
+		if ( (mNumIon>0) && mCondTof_r[0])
 		{
 			fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
 			fTofe_ctr[i]->Fill(mTof_e[i]);
@@ -332,7 +338,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	// Fill ion position spectra with electron Tof condition
 	for (i=0; i<mNumIon; i++)
-		if (mCondTof_e[0])
+		if ( (mNumElec>0) && mCondTof_e[0])
 			fXYr_e[i]->Fill(mPos_r[i].X(), mPos_r[i].Y());
 
 
