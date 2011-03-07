@@ -248,6 +248,14 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fInput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 
 
+	// Calculate Delay, if used
+	if (mUseDelay)
+	{
+		fDelay->SetInput(fInput);
+		fDelay->CalculateDelay();
+		mDelay = fDelay->GetDelay();
+	}
+	
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
@@ -255,11 +263,13 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	if (mNumElec>0)
 	{
 		fElectron->SetInput(fInput);
+		if (mUseDelay)
+			fElectron->SetDelay(mDelay);
 
 		// Time of flight
 		fElectron->CalculateTof();
-		fElectron->FillTofHistograms();
 		fElectron->TestTofCond();
+		fElectron->FillTofHistograms();
 		fElectron->GetTof(mTof_e);
 		fElectron->GetCondTof(mCondTof_e);
 
@@ -276,8 +286,11 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	if (mNumIon>0)
 	{
-		// Time of flight
 		fRecoil->SetInput(fInput);
+		if (mUseDelay)
+			fRecoil->SetDelay(mDelay);
+		
+		// Time of flight
 		fRecoil->CalculateTof();
 		fRecoil->GetTof(mTof_r);
 
@@ -299,14 +312,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		fRecoil->GetCondPos(mCondPos_r);
 	}
 	
-	// Calculate Delay, if used
-	if (mUseDelay)
-	{
-		fDelay->SetInput(fInput);
-		fDelay->CalculateDelay();
-		mDelay = fDelay->GetDelay();
-	}
-
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 	//                  Handle Coincidences and other stuff              //

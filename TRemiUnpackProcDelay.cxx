@@ -29,7 +29,7 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay(TString ConfName)
 	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "Unpack");
 	
 	// Create Delay histogram
-	fHistDelay = MakeH1<TH1I>("Delay", "Delay after calibration", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "Unpack/Delay", "Delay [fs]");
+	fHistDelay = MakeH1<TH1I>("DelayValue", "Delay after calibration", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "Unpack/Delay", "Delay [fs]");
 	
 }
 

@@ -33,7 +33,7 @@
  * For particles where position is detected together with time-of-flight extended classes through TRemiUnpackProcPos.
  */
 
-class TRemiUnpackProcTof : protected TRemiIncludeFunctions
+class TRemiUnpackProcTof : public TRemiIncludeFunctions
 {
 	public :
 		TRemiUnpackProcTof(); 
@@ -46,6 +46,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		void GetTof(std::vector<Double_t> &Tof) const;
 		void GetCondTof(std::vector<Bool_t> &CondTof) const;
 		void SetTof(std::vector<Double_t> tof);
+		void SetDelay(Float_t delay); 
 	
 	protected :
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
@@ -72,6 +73,11 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight 
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
+		
+		Bool_t	mUseDelay;	///< Generate spectra with delay stage?
+		Float_t mDelayValue;	///< Delay stage value
+		TH2I*	fDelayTofAll;	///< Delay vs. Tof spectrum for all hits
+		TH1I*	fDelayCTofAll;	///< Delay spectrum with Time-of-flight condition
 		
 		TRandom3	fRandom;	///< Random number generator
 		

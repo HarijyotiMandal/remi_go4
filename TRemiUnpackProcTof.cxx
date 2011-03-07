@@ -33,6 +33,15 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle)
 	fieldname = basename + "use_pulser";
 	mUsePulser = fConfigFile->read (fieldname.Data(), true);
 	
+	fieldname = basename + "use_delay";
+	mUseDelay = fConfigFile->read (fieldname.Data(), false);
+	fieldname = basename + "hist_delay_min";
+	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_max";
+	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_bins";
+	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
+	
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "shortname";
@@ -88,6 +97,22 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle)
 		htitle = mLongName + " time-of-flight all hits";
 		fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	}
+	
+	if (mUseDelay)
+	{
+		if (mUseAll)
+		{
+			folder = basefolder + "/Delay";
+			
+			hname = "DelayTof_" + mShortName + "_all";
+			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
+			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+			
+			hname = "Delay_ct" + mShortName + "_all";
+			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
+			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+		}
+	}
 
 	
 	//-------------------//
@@ -140,6 +165,15 @@ void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 	fRawData = Input;
 }
 
+/** 
+ * \brief Set Delay value
+ */
+void TRemiUnpackProcTof::SetDelay(Float_t delay)
+{
+	mDelayValue = delay;
+}
+
+
 /**
  * \brief calculate Tofs of current event
  */
@@ -182,7 +216,15 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		fTof[i]->Fill(mTof[i]);
 	if (mUseAll)
 		for (UInt_t i=0; i<mNumHitsAll; i++)
+		{
 			fTofAll->Fill(mTof[i]);
+			if (mUseDelay)
+			{
+				fDelayTofAll->Fill(mTof[i], mDelayValue);
+				if (mFlagTofAll[i])
+					fDelayCTofAll->Fill(mDelayValue);
+			}
+		}
 }
 
 /**
