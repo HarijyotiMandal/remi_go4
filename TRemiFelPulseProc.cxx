@@ -6,6 +6,7 @@
 //----------------------------------------------------------------
 #include "TRemiFelPulseProc.h"
 
+#include "TMath.h"
 #include "TClass.h"
 
 
@@ -21,18 +22,26 @@ TRemiFelPulseProc::TRemiFelPulseProc ()
  * \brief Constructor to be used
  */
 TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions("cExtractMbs.conf")
+: TGo4EventProcessor(name), TRemiIncludeFunctions("cFelPulse.conf")
 {
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
 	
 	mNumPoints = fConfigFile->read("num_input_points", 10);
-	Double_t input_points_frequency_diff = fConfigFile->read("input_points_frequency_diff", 1.);
-
+	input_points_frequency_diff = fConfigFile->read("input_points_frequency_diff", 1.) / 4.13567e-15;
+	input_points_frequency_center = fConfigFile->read("input_points_frequency_center", 0.) / 4.13567e-15;
+	input_points_time_center = fConfigFile->read("input_points_time_center", 0.);
+	input_points_time_diff = TMath::TwoPi() / ( mNumPoints * input_points_frequency_diff);
+	
+	mTauMin = fConfigFile->read("tau_min", -1);
+	mTauMax = fConfigFile->read("tau_max", 1);
+	Int_t hist_tau_bins = fConfigFile->read("hist_tau_bins", 100);
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+	
 	
 	//-------------------//
 	// Create parameters //
@@ -44,6 +53,12 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	// Create other objects //
 	//----------------------//
 	
+	fRandom = TRandom3(0);
+	fFourier = new TFFTComplex(mNumPoints, kFALSE);
+	fFourier->Init("ES", 1, 0);
+// 	fFourier = TVirtualFFT::FFT(1, &mNumPoints, "C2CFORWARD");
+	fFourierBack = TVirtualFFT::FFT(1, &mNumPoints, "C2CBACWARD");
+	
 	mFrequencyAxis = std::vector<Double_t>(mNumPoints);
 	mTimeAxis = std::vector<Double_t>(mNumPoints);
 	mSpectralIntensity = std::vector<Double_t>(mNumPoints);
@@ -52,9 +67,53 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	mTimeFilter = std:: vector<Double_t>(mNumPoints);
 	for (Int_t i =0; i<mNumPoints; i++)
 	{
-		mFrequencyAxis[i] = -.5 * mNumPoints * input_points_frequency_diff + i * input_points_frequency_diff;
+		mFrequencyAxis[i] = input_points_frequency_center + static_cast<Double_t>(i - mNumPoints/2) * input_points_frequency_diff;
+		mTimeAxis[i] = input_points_time_center + static_cast<Double_t>(i - mNumPoints/2) * input_points_time_diff;
 	}
 	
+	fPicGraphs = MakePicture("PicGraphs", "Graphs changed during each event", "", 2, 3);
+	
+	fGraphInput = MakeGraph("Input", "Input Spectrum", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	AddGraphToPicture(fGraphInput, fPicGraphs, 0, 0);
+	fPicGraphs->Pic(0, 0)->SetDrawOption("AL");
+	fGraphInputCheck = MakeGraph("InputC", "Input Check", mNumPoints);
+	AddGraphToPicture(fGraphInputCheck, fPicGraphs, 0, 0);
+	fPicGraphs->Pic(0, 0)->SetDrawOption("AL");
+	fPicGraphs->Pic(0, 0)->SetLineAtt(2, 1, 1);
+	fGraphSpectralFieldReal = MakeGraph("SField Real", "Real part of spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	AddGraphToPicture(fGraphSpectralFieldReal, fPicGraphs, 0, 1);
+	fPicGraphs->Pic(0, 1)->SetDrawOption("AL");
+	fGraphSpectralFieldImaginary = MakeGraph("SField Im", "Imaginary part of spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	AddGraphToPicture(fGraphSpectralFieldImaginary, fPicGraphs, 0, 1);
+	fPicGraphs->Pic(0, 1)->SetDrawOption("AL");
+	fPicGraphs->Pic(0, 1)->SetLineAtt(2,1,1);
+	
+	fGraphTemporalFieldReal = MakeGraph("TField Real", "Real part of temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
+	AddGraphToPicture(fGraphTemporalFieldReal, fPicGraphs, 0, 2);
+	fPicGraphs->Pic(0, 2)->SetDrawOption("AL");
+	fGraphTemporalFieldImaginary = MakeGraph("TField Im", "Imaginary part of temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
+	AddGraphToPicture(fGraphTemporalFieldImaginary, fPicGraphs, 0, 2);
+	fPicGraphs->Pic(0, 2)->SetLineAtt(2,1,1);
+	fPicGraphs->Pic(0, 2)->SetDrawOption("AL");
+	
+	fGraphTimeFilter = MakeGraph("Time filter", "Time filter", mNumPoints);
+	AddGraphToPicture(fGraphTimeFilter, fPicGraphs, 1, 0);
+	fPicGraphs->Pic(1, 0)->SetDrawOption("AL");
+	fGraphTemporalIntensity = MakeGraph("Temporal Intensity", "Resulting temporal intensity", mNumPoints);
+	AddGraphToPicture(fGraphTemporalIntensity, fPicGraphs, 1, 1);
+	fPicGraphs->Pic(1, 1)->SetDrawOption("AL");
+	fGraphSpectralIntensity = MakeGraph("Spectral Intensity", "Resulting spectral intensity", mNumPoints);
+	AddGraphToPicture(fGraphSpectralIntensity, fPicGraphs, 1, 2);
+	fPicGraphs->Pic(1, 2)->SetDrawOption("AL");
+	
+	fHistSpectralIntensity = MakeH1<TH1F>("AvSpecIntensity", "Spectral intensity averaged over all shots", mNumPoints, input_points_frequency_center - .5 * mNumPoints * input_points_frequency_diff, input_points_frequency_center + .5 * mNumPoints * input_points_frequency_diff);
+	
+	fHistTemporalIntensity = MakeH1<TH1F>("AvTempIntensity", "Temporal intensity averaged over all shots", mNumPoints, input_points_time_center - .5 * mNumPoints * input_points_time_diff, input_points_time_center + .5 * mNumPoints * input_points_time_diff);
+	
+	fGraphAutocorr = MakeGraph("GAutocorr","Autcorr for one shot", mNumPoints);
+	fHistAutocorr = MakeH1<TH1F>("AvAutocorr", "Averaged autocorrelation signal", hist_tau_bins, input_points_time_center + mTauMin * input_points_time_diff, input_points_time_center + mTauMax * input_points_time_diff);
+	
+	gROOT->ProcessLine(".x conpar_online.C()");
 }
 
 /**
@@ -85,7 +144,64 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 	
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	
+	Double_t phi;
 	
+	for (Int_t i=0; i<mNumPoints; i++)
+	{
+		mSpectralIntensity[i] = fParaInput->Amplitude * TMath::Exp( -1 * TMath::Power( (mFrequencyAxis[i] - fParaInput->Center / 4.13567e-15) / (fParaInput->Sigma / 4.13567e-15), 2)  );
+		fGraphInput->SetPoint(i, mFrequencyAxis[i], mSpectralIntensity[i]);
+		phi = (fRandom.Rndm() - .5) * TMath::Pi() * 2;
+		mSpectralEfield[i] = TComplex::Exp(TComplex::I() * phi) * TMath::Sqrt(mSpectralIntensity[i]);
+		fGraphSpectralFieldReal->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Re());
+		fGraphSpectralFieldImaginary->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Im());
+		fGraphInputCheck->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Rho2());
+		
+		fFourier->SetPointComplex(i, mSpectralEfield[i]);
+	}
+	
+	// Do Fourier Transform
+	fFourier->Transform();
+	
+	// 
+	Double_t re, im;
+	for (Int_t i=0; i<mNumPoints; i++)
+	{
+		fFourier->GetPointComplex(i, re, im);
+		mTemporalEfield[i] = TComplex(re, im);
+		fGraphTemporalFieldReal->SetPoint(i, mTimeAxis[i], re);
+		fGraphTemporalFieldImaginary->SetPoint(i, mTimeAxis[i], im);
+		mTimeFilter[i] = fParaTimeFilter->Amplitude * TMath::Exp( -1 * TMath::Power( (mTimeAxis[i] - fParaTimeFilter->Center * 1e-15) / (fParaTimeFilter->Sigma * 1e-15), 2) );
+		fGraphTimeFilter->SetPoint(i, mTimeAxis[i], mTimeFilter[i]);
+		mTemporalEfield[i] *= mTimeFilter[i]; // Apply time filter on fourier-transformed pulse
+		fGraphTemporalIntensity->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Rho2());
+		fHistTemporalIntensity->Fill(mTimeAxis[i] + (fRandom.Rndm()-.5) * input_points_time_diff, mTemporalEfield[i].Rho2());
+		
+		fFourierBack->SetPointComplex(i, mTemporalEfield[i]);
+	}
+	
+	fFourierBack->Transform();
+	
+	Double_t AutoCorr = 0.;
+	Int_t tau = static_cast<Int_t>( fRandom.Rndm() * (mTauMax-mTauMin)) + mTauMin;
+	TComplex help;
+	
+	for (Int_t i=0; i<mNumPoints; i++)
+	{
+		fFourierBack->GetPointComplex(i, re, im);
+		mSpectralEfield[i] = TComplex(re, im);
+		fGraphSpectralIntensity->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Rho2());
+		fHistSpectralIntensity->Fill(mFrequencyAxis[i] + (fRandom.Rndm()-.5) * input_points_frequency_diff, mSpectralEfield[i].Rho2());
+		
+	}
+	
+	for (Int_t i=mTauMax; i<mNumPoints+mTauMin; i++)
+	{
+/*		help = TComplex::Power(mTemporalEfield[i] + mTemporalEfield[i-tau], 2);
+		AutoCorr += help.Rho2();*/
+		AutoCorr += mTemporalEfield[i].Rho2() * mTemporalEfield[i-tau].Rho2();
+	}
+	
+	fHistAutocorr->Fill( input_points_time_center + (static_cast<Double_t>(tau) + fRandom.Rndm() - .5 ) * input_points_time_diff , AutoCorr);
 	
 	return 1;
 }

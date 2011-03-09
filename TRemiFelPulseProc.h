@@ -17,10 +17,13 @@
 #include "TGo4Condition.h"
 #include "TGo4MbsEvent.h"
 #include "TGo4EventProcessor.h"
+#include "TGo4Picture.h"
 
+#include "TGraph.h"
 #include "TH1.h"
 #include "TComplex.h"
 #include "TFFTComplex.h"
+#include "TVirtualFFT.h"
 #include "TRandom3.h"
 
 #include <vector>
@@ -46,7 +49,8 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		TRemiGaussParameter*	fParaInput;
 		TRemiGaussParameter*	fParaTimeFilter;
 		TRandom3	fRandom;
-		TFFTComplex	fFourier;
+		TFFTComplex*	fFourier;
+		TVirtualFFT*	fFourierBack;
 		
 		Int_t	mNumPoints;
 		
@@ -57,7 +61,32 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		std::vector<TComplex>	mTemporalEfield;	///< (complex) El. field as a function of time
 		std::vector<Double_t>	mTimeFilter;	///< Gaussian time filter
 		
-
+		TGo4Picture*	fPicGraphs;	//< Picture for various graphs renewed for each event
+		TGraph*	fGraphInput;
+		TGraph*	fGraphInputCheck;
+		TGraph* fGraphSpectralFieldReal;
+		TGraph* fGraphSpectralFieldImaginary;
+		TGraph* fGraphTemporalFieldReal;
+		TGraph* fGraphTemporalFieldImaginary;
+		TGraph*	fGraphTimeFilter;
+		TGraph*	fGraphTemporalIntensity;
+		TGraph*	fGraphSpectralIntensity;
+		TH1F*	fHistSpectralIntensity;
+		TH1F*	fHistTemporalIntensity;
+		
+		Int_t mTauMin;
+		Int_t mTauMax;
+		
+		TGraph*	fGraphAutocorr;
+		TH1F*	fHistAutocorr;
+		
+		Double_t input_points_frequency_diff;
+		Double_t input_points_frequency_center;
+		
+		Double_t input_points_time_diff;
+		Double_t input_points_time_center;
+		
+		
 	ClassDef( TRemiFelPulseProc, 1);
 };
 

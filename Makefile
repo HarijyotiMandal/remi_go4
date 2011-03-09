@@ -4,10 +4,13 @@ endif
 
 include $(GO4SYS)/Makefile.config
 
+# Enter additional libraries needed for this project
+USER_LIB_DEP     = $(ROOTLIBPATH)/libFFTW.$(DllSuf)
+
 ## normally should be like this for every module, but can be specific
 
 ifdef GO4PACKAGE
-EXUSERSRC_DIR         = trunk_new
+EXUSERSRC_DIR         = felpulse
 else
 EXUSERSRC_DIR         = .
 endif
@@ -46,7 +49,7 @@ endif
 all::  $(EXUSERSRC_LIB)
 
 $(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO)
-	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP)"
+	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP) $(USER_LIB_DEP)"
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H)  $(EXUSERSRC_LINKDEF)
 	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)

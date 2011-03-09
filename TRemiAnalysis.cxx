@@ -15,6 +15,7 @@
 #include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
 #include "TGo4StepFactory.h"
+#include "TGo4MbsRandomParameter.h"
 #include "Go4EventServer.h"
 
 
@@ -54,7 +55,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	factory0->DefEventProcessor("FelPulseProc", "TRemiFelPulseProc");
 	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
-	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
+	TGo4MbsRandomParameter* source0 = new TGo4MbsRandomParameter();
 	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("FelPulse", factory0, source0, 0, 0);
 	
 	step0->SetSourceEnabled(kTRUE);
