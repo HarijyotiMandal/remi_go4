@@ -108,7 +108,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle)
 			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
 			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 			
-			hname = "Delay_ct" + mShortName + "_all";
+			hname = "Delay_ct_" + mShortName + "_all";
 			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
 			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 		}
