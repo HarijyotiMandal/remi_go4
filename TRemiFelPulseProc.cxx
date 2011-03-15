@@ -148,7 +148,7 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 	
 	for (Int_t i=0; i<mNumPoints; i++)
 	{
-		mSpectralIntensity[i] = fParaInput->Amplitude * TMath::Exp( -1 * TMath::Power( (mFrequencyAxis[i] - fParaInput->Center / 4.13567e-15) / (fParaInput->Sigma / 4.13567e-15), 2)  );
+		mSpectralIntensity[i] = fParaInput->Amplitude * TMath::Exp( -.5 * TMath::Power( (mFrequencyAxis[i] - fParaInput->Center / 4.13567e-15) / (fParaInput->Sigma / 4.13567e-15), 2)  );
 		fGraphInput->SetPoint(i, mFrequencyAxis[i], mSpectralIntensity[i]);
 		phi = (fRandom.Rndm() - .5) * TMath::Pi() * 2;
 		mSpectralEfield[i] = TComplex::Exp(TComplex::I() * phi) * TMath::Sqrt(mSpectralIntensity[i]);
@@ -170,7 +170,7 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 		mTemporalEfield[i] = TComplex(re, im);
 		fGraphTemporalFieldReal->SetPoint(i, mTimeAxis[i], re);
 		fGraphTemporalFieldImaginary->SetPoint(i, mTimeAxis[i], im);
-		mTimeFilter[i] = fParaTimeFilter->Amplitude * TMath::Exp( -1 * TMath::Power( (mTimeAxis[i] - fParaTimeFilter->Center * 1e-15) / (fParaTimeFilter->Sigma * 1e-15), 2) );
+		mTimeFilter[i] = fParaTimeFilter->Amplitude * TMath::Exp( -.5 * TMath::Power( (mTimeAxis[i] - fParaTimeFilter->Center * 1e-15) / (fParaTimeFilter->Sigma * 1e-15), 2) );
 		fGraphTimeFilter->SetPoint(i, mTimeAxis[i], mTimeFilter[i]);
 		mTemporalEfield[i] *= mTimeFilter[i]; // Apply time filter on fourier-transformed pulse
 		fGraphTemporalIntensity->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Rho2());

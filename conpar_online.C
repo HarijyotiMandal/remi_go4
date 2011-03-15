@@ -35,7 +35,7 @@ Bool_t conpar_online()
 	if (Par2)
 	{
 		Par2->Center = 0.000000;
-		Par2->Sigma = 30.000000;
+		Par2->Sigma = 50.000000;
 		Par2->Amplitude = 1.000000;
 		Par2->Offset = 0.000000;
 	}
