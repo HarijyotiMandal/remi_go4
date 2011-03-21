@@ -60,6 +60,7 @@ private:
 	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
 	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
 	template<class T> void findPeaks_RisE(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling, Short_t polarity);
 	
 	template <typename T> void fwhm(TRemiAcqirisPeak * p);
 	template <typename T> void com(TRemiAcqirisPeak * p);

@@ -20,7 +20,9 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 		TRemiAcqirisRisEParameter(const char* name, const char* title): TGo4Parameter(name, title) { Init(); }
 		virtual ~TRemiAcqirisRisEParameter() {}
 		
-		Int_t	MinPoints;	///< Minimum no. of points to define a rising edge
+		Short_t	MinPointsRising;	///< Minimum no. of points to define a rising edge
+		Short_t	MinPointsFalling;	///< Minimum no. of points to define a falling edge
+		Short_t	MaxPointsBetween;	///< Maximum no. of points allowed between a rising and a falling edge
 		Float_t	Fraction;	///< Fraction of peak height at which the trigger should come
 		Short_t Noise;	///< Manually defined noise level if positive
 		
@@ -28,7 +30,9 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 		void Init()
 		{
 			
-			MinPoints = 4;
+			MinPointsRising = 4;
+			MinPointsFalling = 3;
+			MaxPointsBetween = 20;
 			Fraction = .5;
 			Noise = -1;
 		}

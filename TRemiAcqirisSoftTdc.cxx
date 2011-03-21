@@ -551,28 +551,151 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Eve
 template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisEvent& Event, Int_t chan)
 {
 	TRemiAcqirisRisEParameter* RisEParameter = dynamic_cast<TRemiAcqirisRisEParameter*> (fParaSoftTdc[chan]);
-	T* data;
+	T* data; // Pointer to the data in the pulse
+	TArrayI xPoints; // Pointer to the list of correspondent xvalues
+	Int_t lengthXpoints = 0; // Length of current xPoints Lists
+	T* xRising (); // Pointer to the x-values of a rising edge
+	T* yRising (); // Pointer to the y-values of a rising edge
 	TRemiAcqirisChannel* Channel = Event.getChannel(chan);
 	Short_t polarity = 0;
+	Short_t polarityRising = 0; // Polarity of the current rising edge
 	Short_t noise = ( RisEParameter->Noise > 0 ) ? RisEParameter->Noise : Channel->getNoise();
-	Short_t length = 0; // Length of the rising edge
+	Short_t lengthRising = 2; // Length of the current rising edge
+	Short_t lengthFalling = 2; // Length of the current falling edge
+	Short_t lengthBetween = 2; // Current length between rising and falling edge
+	Bool_t	inpeak = kFALSE; // flag set if we are currently in a pulse
+	TRemiAcqirisPuls* Pulse;
+	Int_t lengthPulse;
 	
+	// loop through all pulses
 	for(Int_t puls=0; puls<Channel->getNbrPulses(); puls++)
 	{
-		TRemiAcqirisPuls* Pulse = Channel->getPuls(puls);
-		data = (T*) Pulse->getData();
-		for(Int_t i=1; i<Pulse->getLength()-2; i++)
+		Pulse = Channel->getPuls(puls);
+		lengthPulse = Pulse->getLength();
+		
+		// Check length of list containing x-values
+		if (lengthPulse > lengthXpoints)
 		{
-			if (polarity==0) // no previous edge existant
+			xPoints.Set(lengthPulse);
+			for (Int_t k=lengthXpoints; k<lengthPulse; k++)
+				xPoints[k] = k;
+			lengthXpoints = lengthPulse;
+		}
+		
+		// go through the pulse's data
+		data = (T*) Pulse->getData();
+		for(Int_t i=1; i<lengthPulse; i++)
+		{
+			if (polarity == 0) // no previous edge existant
 			{
 				polarity = TMath::Sign(data[i]-data[i-1]);
+				if (inpeak) // We are in a peak, i.e. between a rising and a falling edge
+				{
+					lengthBetween++;
+				}
 			}
-			else if ( ((polarity < 0) && (data[i] < data[i-1] + noise)) || ((polarity > 0) && (data[i] + noise > data[i-1])) ) // continued edge
+			else if ( ((polarity == -1) && (data[i] < data[i-1] + noise)) || ((polarity == +1) && (data[i] + noise > data[i-1])) ) // continued edge
 			{
-				length++;
+				if (inpeak) // We are in a pulse, i.e. this must be a falling edge
+					lengthFalling++;
+				else // This must be a rising edge
+					lengthRising++;
 			}
+			else // we have reached the end of a continuous edge
+			{
+				if (inpeak) // This must have been a falling edge, because we were in a peak
+				{
+					if (lengthFalling >= RisEParameter->MinPointsFalling)
+					{
+						if (polarityRising * polarity == -1) // Check for opposing signs in the edges: this is a peak!
+						{
+							calculatePeak_RisE<T>(Pulse, data, lengthRising, xRising, yRising, lengthFalling, &xPoints[i-lengthFalling], &data[i-lengthFalling], polarityRising);
+							inpeak = kFALSE;
+							lengthRising = 2;
+						}
+						else // edges have the same polarity 
+						{
+							if (lengthFalling >= RisEParameter->MinPointsRising) // set "falling" edge as new rising edge if it is long enough
+							{
+								lengthRising = lengthFalling;
+								xRising = &xPoints[i-lengthRising];
+								yRising = &data[i-lengthRising];
+								lengthFalling = 2;
+								lengthBetween = 0;
+							}
+							else // reset peak completely
+							{
+								inpeak = kFALSE;
+								lengthRising = 2;
+							}
+						}
+					}
+					else // Falling edge was too short, go on looking for a new one
+					{
+						lengthBetween += lengthFalling;
+						lengthFalling = 2;
+					}
+				}
+				else // This must have been a rising edge
+				{
+					if (lengthRising >= RisEParameter->MinPointsRising) // Edge is long enough to classify it as a rising one
+					{
+						lengthBetween=0;
+						lengthFalling=2;
+						inpeak = kTRUE;
+						xRising = &xPoints[i-lengthRising];
+						yRising = &data[i-lengthRising];
+						polarityRising = polarity;
+					}
+					else // Edge was too short, prepare to start a new one
+						lengthRising = 2; 
+				}
+				polarity = TMath::Sign(data[i]-data[i-1]); // Set new polarity
+			}
+			
+			// check if we are locked in a peak that has no propper falling edge
+			if ( inpeak && (lengthBetween > RisEParameter->MaxPointsBetween) ) 
+			{
+				inpeak = kFALSE;
+				lengthRising = 2;
+			}
+			
 		}
 	}
+}
+
+/**
+ * \brief calculates a peak found with the rising edge method
+ * \param Pulse Pointer to the current Pulse
+ * \param T	Pointer to the data trace
+ * \param lengthRising length of rising edge
+ * \param pointsRising pointer to the rising edge
+ * \param lengthFalling length of falling edge
+ * \param polarity designated polarity of the peak
+ */
+template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling,  Short_t polarity)
+{
+	TRemiAcqirisPeak* Peak = Pulse->addPeak();
+	
+	// set first and last point of the peak
+	Peak->setStartPos(xRising[0]);
+	Peak->setStopPos(xFalling[lengthFalling-1]);
+	
+	// Find linear regression of rising edge
+	Double_t slopeRising = 0, offsetRising = 0, maxRising, minRising, Position;
+	linearRegression(slopeRising, offsetRising, lengthRising, xRising, yRising);
+	maxRising = offsetRising + static_cast<Double_t>(xRising[lengthRising-1]) * slopeRising;
+	minRising = offsetRising + static_cast<Double_t>(xRising[0]) * slopeRising;
+	Peak->setMaximum(maxRising);
+	Position = ( minRising + (maxRising - minRising)/2 - offsetRising) / slopeRising;
+	Peak->setPosition(static_cast<Double_t>(Pulse->getTimestamp()) + Pulse->getParentChannel()->getParentEvent()->getHorpos() + Position);
+	
+	// to determine the FWHM, do a linear regression of the falling edge
+	Double_t slopeFalling = 0, offsetFalling = 0, maxFalling, minFalling, Marker;
+	maxFalling = offsetFalling + static_cast<Double_t>(xFalling[0]) * slopeFalling;
+	minFalling = offsetFalling + static_cast<Double_t>(xFalling[lengthFalling-1]) * slopeFalling;
+	Marker = ( minFalling + (maxFalling - minFalling)/2 - offsetRising) / slopeRising;
+	Peak->setFWHM(Marker - Position);
 }
 
 
