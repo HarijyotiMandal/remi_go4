@@ -18,6 +18,8 @@
 TRemiIncludeFunctions::TRemiIncludeFunctions()
 {
 	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
 	fConfigFile = 0;
 }
 
@@ -27,7 +29,20 @@ TRemiIncludeFunctions::TRemiIncludeFunctions()
 TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
 {
 	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
 	fConfigFile = new ConfigFile(config_name);
+}
+
+/**
+ * \brief Constructor using existing pointer to a Config file
+ */
+TRemiIncludeFunctions::TRemiIncludeFunctions(ConfigFile* ConfPointer)
+{
+	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
+	fConfigFile = ConfPointer;
 }
 
 

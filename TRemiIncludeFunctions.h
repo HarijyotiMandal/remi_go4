@@ -58,6 +58,7 @@ class TRemiIncludeFunctions
 	public:
 		TRemiIncludeFunctions();
 		TRemiIncludeFunctions(const char* config_name);
+		TRemiIncludeFunctions(ConfigFile* ConfPointer);
 		~TRemiIncludeFunctions();
 	
 	protected:
@@ -106,7 +107,7 @@ class TRemiIncludeFunctions
 		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
 		//@}
 		
-		/** Test 'n' Go condition functions */
+		/** \name Test 'n' Go condition functions */
 		//@{
 		Bool_t TestWinCond (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
 		Bool_t TestWinCond (Double_t value, TString name, TString title, TString histo_name, TString folder="");
