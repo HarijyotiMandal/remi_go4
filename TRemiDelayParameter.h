@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.3
 //
-//		Some Parameter classes for the Unpack step
+//		Parameter class for delay stage settings
 //----------------------------------------------------------------
 
 #ifndef SPARSUNPACK_H
@@ -27,7 +27,12 @@ class TRemiDelayParameter : public TGo4Parameter
 		Float_t	Offset;	///< [fs] Zero point offset
 		
 	private:
-		void Init();
+		void Init()
+		{
+			Fullrange_raw = 1000;
+			Fullrange_fs = 1000;
+			Offset = 0;
+		}
 	
 	ClassDef(TRemiDelayParameter,1);
 };
