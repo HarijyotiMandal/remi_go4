@@ -20,8 +20,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof()
 /**
  * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(TString ConfName, TString particle) 
-	: TRemiIncludeFunctions(ConfName),
+TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) : 
+	TRemiIncludeFunctions(UnpackConf),
 	fRandom(0)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;

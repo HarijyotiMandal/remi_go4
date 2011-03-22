@@ -8,18 +8,18 @@
 #ifndef SDELAY_W
 #define SDELAY_W
 
-#include <vector>
+#include "TRemiUnpackProcPos.h"
+#include "TRemiWaSParameter.h"
+#include "TRemiXY.h"
 
 #include "ConfigFile.h"
+
+#include "TGo4WinCond.h"
 
 #include "TString.h"
 #include "TH1I.h"
 
-#include "TGo4WinCond.h"
-
-#include "TRemiUnpackProcPos.h"
-#include "TRemiWaSParameter.h"
-#include "TRemiXY.h"
+#include <vector>
 
 /**
  * \brief Extended class to get event information from single detector
@@ -31,7 +31,7 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 {
 	public :
 		TRemiUnpackProcWaSAnode(); 
-		TRemiUnpackProcWaSAnode(TString ConfName, TString particle);
+		TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle);
 		virtual ~TRemiUnpackProcWaSAnode();
 		void CalculatePosition();
 		

@@ -18,7 +18,8 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra()
 /**
  * \brief Principal constructor with Config File input
  */
-TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString IonString, TString ElectronString)
+TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString IonString, TString ElectronString) :
+	TRemiIncludeFunctions(CalcConf)
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 

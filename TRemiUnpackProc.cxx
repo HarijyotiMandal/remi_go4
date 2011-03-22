@@ -94,17 +94,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		// Electron detector object
 		if (mDetElec == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile->getFilename(), "electrons");
+			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
 			fElectron = ElectronHex;
 		}
 		else if (mDetElec == "delayline")
 		{
-			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile->getFilename(), "electrons");
+			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
 			fElectron = ElectronDel;
 		}
 		else if (mDetElec == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile->getFilename(), "electrons");
+			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
 			fElectron = ElectronWaS;
 		}
 		
@@ -126,17 +126,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		// Ion detector object
 		if (mDetIon == "hexanode")
 		{
-			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile->getFilename(), "ions");
+			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
 			fRecoil = IonHex;
 		}
 		else if (mDetIon == "delayline")
 		{
-			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile->getFilename(), "ions");
+			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
 			fRecoil = IonDel;
 		}
 		else if (mDetIon == "wedgeandstrip")
 		{
-			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile->getFilename(), "ions");
+			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
 			fRecoil = IonWaS;
 		}
 		
@@ -152,7 +152,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	// Delay stage objects
 	if (mUseDelay)
-		fDelay = new TRemiUnpackProcDelay(fConfigFile->getFilename());
+		fDelay = new TRemiUnpackProcDelay(fConfigFile);
 
 	// ------------------------//
 	// Creation of histograms  //

@@ -17,7 +17,8 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
+TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : 
+	TRemiUnpackProcPos(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 	
@@ -386,7 +387,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(TString ConfName, TString parti
 	mW = std::vector<Double_t> (mNumHits);
 	
 	if (mUseReconstruct)
-		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile->getFilename(), particle);
+		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile, particle);
 	
 }
 
@@ -657,7 +658,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	if (fParaReconst->useTsumCheckHitsDoubleMCP)
 	{
 		Int_t timesumsresult;
-		for (Int_t i=1; i<mNumHits; i++) // start from second hit
+		for (UInt_t i=1; i<mNumHits; i++) // start from second hit
 		{
 			timesumsresult = static_cast<Int_t>(mFlag_Tsum_u[i]) + static_cast<Int_t>(mFlag_Tsum_v[i]) + static_cast<Int_t>(mFlag_Tsum_w[i]);
 			

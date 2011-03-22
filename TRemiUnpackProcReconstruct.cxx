@@ -19,8 +19,8 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct()
 /**
  * \brief Principal constructor using a configuration file object
  */
-TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(TString ConfName, TString particle) 
-	: TRemiIncludeFunctions(ConfName)
+TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, TString particle) :
+	TRemiIncludeFunctions(UnpackConf)
 {
 	TString basefolder = "Unpack";
 	

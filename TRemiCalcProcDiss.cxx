@@ -20,7 +20,8 @@ TRemiCalcProcDiss::TRemiCalcProcDiss()
  * \param CalcConf ConfigFile object from TRemiCalcProc
  * \param NameAdd Name addition that is added to histogram and folder names
  */
-TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd)
+TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd) :
+	TRemiIncludeFunctions(CalcConf)
 {
 	mNameAdd = NameAdd;
 	TString basefolder= "Calc", folder, hname, htitle, paraname, fieldname, basename;

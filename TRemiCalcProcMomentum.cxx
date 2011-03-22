@@ -13,7 +13,8 @@
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Particle String to identify particle in configuration file
  */
-TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle)
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle) :
+	TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
 	ULong_t i;

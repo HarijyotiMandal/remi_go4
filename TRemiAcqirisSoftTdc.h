@@ -46,7 +46,7 @@ class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 {
 public:
 	TRemiAcqirisSoftTdc();
-	TRemiAcqirisSoftTdc(TString ConfName);
+	TRemiAcqirisSoftTdc(ConfigFile* AcqConf);
 	~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisEvent &Event);
 

@@ -17,7 +17,8 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
+TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle) : 
+	TRemiUnpackProcPos(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
 	

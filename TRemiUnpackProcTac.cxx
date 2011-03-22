@@ -19,7 +19,8 @@ TRemiUnpackProcTac::TRemiUnpackProcTac()
 /**
  * \brief Principal constructor
  */
-TRemiUnpackProcTac::TRemiUnpackProcTac(ConfigFile *UnpackConf, TString particle, Long_t hit)
+TRemiUnpackProcTac::TRemiUnpackProcTac(ConfigFile *UnpackConf, TString particle, Long_t hit) :
+	TRemiIncludeFunctions(UnpackConf)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", paraname;
 

@@ -12,6 +12,8 @@
 #include "TRemiExtractEvent.h"
 #include "TRemiUnpackParameters.h"
 
+#include "ConfigFile.h"
+
 #include "TH1.h"
 #include "TString.h"
 #include "TRandom3.h"
@@ -22,7 +24,7 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 {
 	public :
 		TRemiUnpackProcDelay();
-		TRemiUnpackProcDelay(TString ConfName);
+		TRemiUnpackProcDelay(ConfigFile* UnpackConf);
 		virtual ~TRemiUnpackProcDelay() {}
 		
 		void	SetInput(TRemiExtractEvent* Input);

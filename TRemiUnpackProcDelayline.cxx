@@ -17,7 +17,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(TString ConfName, TString particle) : TRemiUnpackProcPos(ConfName, particle)
+TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) :
+	TRemiUnpackProcPos(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
@@ -268,7 +269,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(TString ConfName, TString par
 	mFlag_Tsum_y = std::vector<Bool_t> (mNumHitsMax);
 
 	if (mUseReconstruct)
-		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile->getFilename(), particle);
+		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile, particle);
 
 }
 

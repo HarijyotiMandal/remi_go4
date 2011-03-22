@@ -34,7 +34,7 @@ TRemiIncludeFunctions(ACQIRISCONFIG)
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUserSource) :
 TGo4EventSource(ParUserSource->GetName()),
-TRemiIncludeFunctions("cAcqiris.conf")
+TRemiIncludeFunctions(ACQIRISCONFIG)
 {
 	mListFileName=ParUserSource->GetName();
 	Init();
@@ -87,8 +87,8 @@ void TRemiAcqirisEventSource::Init()
 	
 	mMinibunchIndex = 0;
 	
-	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile->getFilename());
-	fSoftADC = new TRemiAcqirisSoftAdc(fConfigFile->getFilename());
+	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
+	fSoftADC = new TRemiAcqirisSoftAdc(fConfigFile);
 	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");

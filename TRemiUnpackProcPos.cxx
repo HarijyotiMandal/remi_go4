@@ -17,7 +17,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos()
 /**
  * \brief Principal constructor. Uses a configuration file
  */
-TRemiUnpackProcPos::TRemiUnpackProcPos(TString ConfName, TString particle): TRemiUnpackProcTof(ConfName, particle)
+TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle) : 
+	TRemiUnpackProcTof(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, hxtitle, hytitle;
 	

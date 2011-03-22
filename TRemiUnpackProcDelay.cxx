@@ -18,8 +18,8 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay()
  * \brief Principal constructor using input from config file
  * \param ConfName filename of Config file
  */
-TRemiUnpackProcDelay::TRemiUnpackProcDelay(TString ConfName)
-	: TRemiIncludeFunctions(ConfName),
+TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf)
+	: TRemiIncludeFunctions(UnpackConf),
 	fRandom(0)
 {
 	// Read information from Config file

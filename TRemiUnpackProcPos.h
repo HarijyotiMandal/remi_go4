@@ -9,8 +9,9 @@
 #define TREMIUNPACKPROCPOS_H
 
 #include "TRemiUnpackProcTof.h"
-
 #include "TRemiXY.h"
+
+#include "ConfigFile.h"
 
 #include "TGo4PolyCond.h"
 
@@ -26,7 +27,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 	public:
 		TRemiUnpackProcPos();
 		
-		TRemiUnpackProcPos(TString ConfName, TString particle);
+		TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle);
 	
 		~TRemiUnpackProcPos();
 		

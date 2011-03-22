@@ -34,7 +34,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 {
 	public :
 		TRemiUnpackProcDelayline(); 
-		TRemiUnpackProcDelayline(TString ConfName, TString particle);
+		TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle);
 		virtual ~TRemiUnpackProcDelayline();
 		void CalculatePosition();
 		

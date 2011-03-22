@@ -11,12 +11,12 @@
 #include "TRemiIncludeFunctions.h"
 #include "TRemiReconstructParameter.h"
 
+#include "ConfigFile.h"
+
 #include "TGo4WinCond.h"
 
 #include "TString.h"
 #include "TArrayI.h"
-
-#include "ConfigFile.h"
 
 #include <vector>
 
@@ -27,7 +27,7 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 {
 	public:
 		TRemiUnpackProcReconstruct();
-		TRemiUnpackProcReconstruct(TString ConfName, TString particle);
+		TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, TString particle);
 		~TRemiUnpackProcReconstruct();
 		
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit);

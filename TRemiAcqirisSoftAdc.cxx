@@ -17,7 +17,8 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc()
 
 
 /** \brief Principal constructor */
-TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(TString ConfName) : TRemiIncludeFunctions(ConfName)
+TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf) : 
+	TRemiIncludeFunctions(AcqConf)
 {
 	if (!fConfigFile)
 	{

@@ -21,7 +21,7 @@ class TRemiAcqirisSoftAdc : public TRemiIncludeFunctions
 {
 public:
 	TRemiAcqirisSoftAdc();
-	TRemiAcqirisSoftAdc(TString ConfName);
+	TRemiAcqirisSoftAdc(ConfigFile* AcqConf);
 	~TRemiAcqirisSoftAdc()		{}
 	void runAdc(TRemiAcqirisEvent &Event);
 
