@@ -12,7 +12,7 @@ class TRemiAcqirisChannel;
 class TRemiAcqirisArchive;
 
 
-class TRemiAcqirisEvent : public TRemiIncludeFunctions
+class TRemiAcqirisEvent
 {
 	public:
 		TRemiAcqirisEvent()								{        mNumChannels=0;}
