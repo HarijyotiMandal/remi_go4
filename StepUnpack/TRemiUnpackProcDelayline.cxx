@@ -334,8 +334,8 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 		{
 
 			// calculate wire coordinates
-			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo[i]);
-			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaPos->yo[i]);
+			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo);
+			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaPos->yo);
 			testd = mPos[i].X();
 			testd = mPos[i].Y();
 			

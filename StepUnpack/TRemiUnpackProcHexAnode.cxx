@@ -504,8 +504,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_v[i])	//positions from uv - layer
 			{
-				mXY_uv.SetX( mU[i] - fParaPos->xo[i] );
-				mXY_uv.SetY( 0.57735 * mU[i] - 1.1547 * mV[i] - fParaPos->yo[i] );
+				mXY_uv.SetX( mU[i] - fParaPos->xo );
+				mXY_uv.SetY( 0.57735 * mU[i] - 1.1547 * mV[i] - fParaPos->yo );
 				mXY_uv.Rotate(fParaPos->phi);
 				mXY_uv.Enable();
 				fXY_uv[i]->Fill(mXY_uv.X(), mXY_uv.Y());
@@ -513,8 +513,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			if(mFlag_Tsum_u[i] && mFlag_Tsum_w[i])	//positions from uw - layer
 			{
-				mXY_uw.SetX( mU[i]-fParaPos->xo[i] );
-				mXY_uw.SetY( -0.57735 * mU[i] - 1.1547 * mW[i] - fParaPos->yo[i] );
+				mXY_uw.SetX( mU[i]-fParaPos->xo );
+				mXY_uw.SetY( -0.57735 * mU[i] - 1.1547 * mW[i] - fParaPos->yo );
 				mXY_uw.Rotate(fParaPos->phi);
 				mXY_uw.Enable();
 				fXY_uw[i]->Fill(mXY_uw.X(), mXY_uw.Y());
@@ -522,8 +522,8 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 			if(mFlag_Tsum_v[i] && mFlag_Tsum_w[i])	//positions from vw - layer
 			{
-				mXY_vw.SetX( mV[i] - mW[i]-fParaPos->xo[i] );
-				mXY_vw.SetY( - 0.57735 * mV[i] - 0.57735 * mW[i] - fParaPos->yo[i] );
+				mXY_vw.SetX( mV[i] - mW[i]-fParaPos->xo );
+				mXY_vw.SetY( - 0.57735 * mV[i] - 0.57735 * mW[i] - fParaPos->yo );
 				mXY_vw.Rotate(fParaPos->phi);
 				mXY_vw.Enable();
 				fXY_vw[i]->Fill(mXY_vw.X(), mXY_vw.Y());

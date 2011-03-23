@@ -30,8 +30,8 @@ class TRemiDelaylineParameter : public TGo4Parameter
 		
 		Float_t scaleX; ///< scaling factor for delayline X layer
 		Float_t scaleY; ///< scaling factor for delayline Y layer
-		Float_t xo[3]; ///< [mm] Defines center of distribution 
-		Float_t yo[3]; ///< [mm] Defines center of distribution
+		Float_t xo; ///< [mm] Defines center of distribution 
+		Float_t yo; ///< [mm] Defines center of distribution
 		Float_t phi; ///< [degrees] Angle to rotate 
 		Float_t size_raw; ///< detector size in elementary pixel
 		Float_t size_mm; ///< [mm] real detector size

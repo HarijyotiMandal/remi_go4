@@ -33,8 +33,8 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		Float_t scaleW; ///< scaling factor for delayline W layer
 		Float_t shiftW; ///< [mm] offset of W layer (is only necessary for one layer, see delayline manual by A. Czasch)
 		Float_t distancemax; ///< [mm] maximum tolerance for distance between good points
-		Float_t xo[3]; ///< [mm] Defines center of distribution 
-		Float_t yo[3]; ///< [mm] Defines center of distribution
+		Float_t xo; ///< [mm] Defines center of distribution 
+		Float_t yo; ///< [mm] Defines center of distribution
 		Float_t phi; ///< [degrees] Angle to rotate 
 		Float_t size_raw; ///< detector size in TDC channels
 		Float_t size_mm; ///< [mm] real detector size

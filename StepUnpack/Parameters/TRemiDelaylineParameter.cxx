@@ -32,14 +32,11 @@ TRemiDelaylineParameter::TRemiDelaylineParameter(const char* name)
 void TRemiDelaylineParameter::Init()
 {
 	scaleX=1;
-	scaleY=0.97;
-	for (Int_t i=0; i<3; i++)
-	{
-		xo[i]=0;
-		yo[i]=0;
-	}
+	scaleY=1;
+	xo=0;
+	yo=0;
 	phi=0;
-	size_raw=9850;
+	size_raw=5600;
 	size_mm=80;
 }
 

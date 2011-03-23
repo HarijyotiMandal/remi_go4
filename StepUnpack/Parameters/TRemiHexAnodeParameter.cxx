@@ -36,11 +36,8 @@ void TRemiHexAnodeParameter::Init()
 	scaleW=0.95;
 	shiftW=-2;
 	distancemax=1;
-	for (Int_t i=0; i<3; i++)
-	{
-		xo[i]=0;
-		yo[i]=0;
-	}
+	xo=0;
+	yo=0;
 	phi=0;
 	size_raw=9850;
 	size_mm=80;
