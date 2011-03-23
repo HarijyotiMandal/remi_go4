@@ -9,12 +9,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for Delay line detectors with hole
  */
@@ -23,9 +17,9 @@ class TRemiHexAnodeHoleParameter : public TGo4Parameter
 {
 
 	public:
-		TRemiHexAnodeHoleParameter();  
-		TRemiHexAnodeHoleParameter(const char* name); 
-		virtual ~TRemiHexAnodeHoleParameter();
+		TRemiHexAnodeHoleParameter() : TGo4Parameter("RemiHexAnodeHoleParmeter")	{ Init(); }  
+		TRemiHexAnodeHoleParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiHexAnodeHoleParameter() {}
   
 		Float_t U_WIDTH; ///< [mm] width of U layer
 		Float_t U_HOLE_LEFT; ///< [mm] left edge of hole in U layer
@@ -44,7 +38,24 @@ class TRemiHexAnodeHoleParameter : public TGo4Parameter
   
 
 	private:
-		void InitHoleParam();
+		/** \brief Setting default values */
+		void Init()
+		{
+			U_WIDTH=79;
+			U_HOLE_LEFT=-2.7;
+			U_HOLE_RIGHT=4.9;
+			V_WIDTH=80.6;
+			V_HOLE_LEFT=-3.95;
+			V_HOLE_RIGHT=3.95;
+			W_WIDTH=80.6;
+			W_HOLE_LEFT=-3;
+			W_HOLE_RIGHT=5;
+			edge_remove=3;
+			distancemax=1;
+			Prio_uv=3;
+			Prio_uw=1;
+			Prio_vw=2;
+		}
 
 ClassDef(TRemiHexAnodeHoleParameter,1);
 };

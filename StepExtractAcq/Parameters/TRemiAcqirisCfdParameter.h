@@ -9,8 +9,6 @@
 
 #include "TGo4Parameter.h"
 
-#include "Rtypes.h"
-
 /**
  * \brief Parameter class for a CFD channel
  */
@@ -18,9 +16,9 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 {
 	
 	public:
-		TRemiAcqirisCfdParameter();  
-		TRemiAcqirisCfdParameter(const char* name); 
-		virtual ~TRemiAcqirisCfdParameter();
+		TRemiAcqirisCfdParameter() : TGo4Parameter("RemiAcqirisCfdParameter")	{ Init(); }
+		TRemiAcqirisCfdParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiAcqirisCfdParameter()	{}
 		
 		Float_t	Threshold;	///< CFD threshold
 		Float_t	Delay;	///< CFD internal delay
@@ -28,7 +26,14 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 		Float_t	Walk;	///< CFD walk
 		
 	private:
-		void Init();
+		/** \brief Setting default values */
+		void Init()
+		{
+			Threshold = 30.;
+			Delay = 4.;
+			Fraction = .5;
+			Walk = 0;
+		}
 	
 	ClassDef(TRemiAcqirisCfdParameter,1);
 };

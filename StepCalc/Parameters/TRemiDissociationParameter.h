@@ -9,25 +9,26 @@
 
 #include "TGo4Parameter.h"
 
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for handling dissociation in the analysis step
 */
 class TRemiDissociationParameter : public TGo4Parameter
 {
 	public:
-		TRemiDissociationParameter();
-		TRemiDissociationParameter(const char* name);
+		TRemiDissociationParameter() : TGo4Parameter("RemiDissociationParameter")	{ Init(); }
+		TRemiDissociationParameter(const char* name): TGo4Parameter(name)	{ Init(); }
 		
-		~TRemiDissociationParameter();
-		
-		void Init();
+		~TRemiDissociationParameter()	{}
 		
 		Int_t MOL_MASS;	///< [au] mass of the total molecule
-		Double_t SmallDissMom;	///< [au] max. value for "small" dissociation momentum
 		
-	
+	private:
+		/** \brief Setting default values */
+		void Init()
+		{
+			MOL_MASS = 2*1823;
+		}
+		
 	ClassDef(TRemiDissociationParameter, 1);
 };
 

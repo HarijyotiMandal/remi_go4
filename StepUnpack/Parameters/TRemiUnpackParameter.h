@@ -10,8 +10,6 @@
 
 #include "TGo4Parameter.h"
 
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for global Unpack step settings
  */
@@ -19,14 +17,18 @@ class TRemiUnpackParameter : public TGo4Parameter
 {
 	
 	public:
-		TRemiUnpackParameter();  
-		TRemiUnpackParameter(const char* name); 
-		virtual ~TRemiUnpackParameter();
+		TRemiUnpackParameter() : TGo4Parameter("RemiUnpackParameter")	{ Init(); }
+		TRemiUnpackParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiUnpackParameter() {}
 		
 		Double_t	to;	///< [ns] Global time origin. This is substracted from all Time-of-flights
 		
 	private:
-		void Init();
+		/** \brief Setting default values */
+		void Init()
+		{
+			to = 0.;
+		}
 	
 	ClassDef(TRemiUnpackParameter,1);
 };

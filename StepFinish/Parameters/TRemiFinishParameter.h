@@ -9,12 +9,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for the Finish step
  *
@@ -24,16 +18,22 @@ class TRemiFinishParameter : public TGo4Parameter
 {
 
 	public:
-		TRemiFinishParameter();
-		TRemiFinishParameter(const char* name);
-		virtual ~TRemiFinishParameter();
-		void Init();
+		TRemiFinishParameter() : TGo4Parameter("RemiFinishParameter")	{ Init(); }
+		TRemiFinishParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiFinishParameter() {}
 
 		// This is where you can add more parameters. They are just defined in the following manner:
 		// Type	name	///< Description
 
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile
-
+		
+	private:
+		/** \brief Setting default values */
+		void Init()
+		{
+			P_Proj = 0.;
+		}
+		
 	ClassDef(TRemiFinishParameter,1);
 };
 

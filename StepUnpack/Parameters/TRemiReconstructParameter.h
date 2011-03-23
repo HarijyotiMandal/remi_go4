@@ -10,12 +10,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for new reconstruction routines working with delayline and hex-anode detectors
  */
@@ -23,10 +17,9 @@ class TRemiReconstructParameter : public TGo4Parameter
 {
 	
 	public:
-		TRemiReconstructParameter();  
-		TRemiReconstructParameter(const char* name); 
-		virtual ~TRemiReconstructParameter();
-		void Init();
+		TRemiReconstructParameter() : TGo4Parameter("RemiReconstructParameter")	{ Init(); }
+		TRemiReconstructParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiReconstructParameter() {}
 		
 		Bool_t	useTsumCheckHits; ///< should later hits be checked for valid time sums?
 		Int_t	TsumCheckFirstHit; ///< First hist to check for valid time sum
@@ -38,6 +31,21 @@ class TRemiReconstructParameter : public TGo4Parameter
 		Double_t	TsumCenter2; ///< Y/V layer deviation of preset Time sum from condition center
 		Double_t	TsumCenter3; ///< W layer deviation of preset Time sum from condition center
 	
+	private:
+		/** \brief Setting default values */
+		void Init()
+		{
+			useTsumCheckHits = kFALSE;
+			TsumCheckFirstHit = 1;
+			TsumCheckLastHit = 1;
+			useTsumCheckHitsDoubleMCP = kFALSE;
+			useRecoDelayline = kFALSE;
+			useRecoMCP = kFALSE;
+			TsumCenter1 = 0;
+			TsumCenter2 = 0;
+			TsumCenter3 = 0;
+		}
+		
 	ClassDef(TRemiReconstructParameter,1);
 };
 

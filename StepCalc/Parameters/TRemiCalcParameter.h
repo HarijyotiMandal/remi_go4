@@ -9,22 +9,25 @@
 
 #include "TGo4Parameter.h"
 
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
- * \brief Global parameter class for the Analysis step
+ * \brief Global parameter class for the Calc step
 */
 class TRemiCalcParameter : public TGo4Parameter
 {
 	public:
-		TRemiCalcParameter();
-		TRemiCalcParameter(const char* name);
+		TRemiCalcParameter() : TGo4Parameter("RemiCalcParameter")	{ Init(); }
+		TRemiCalcParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
 		
-		~TRemiCalcParameter();
-		
-		void Init();
+		~TRemiCalcParameter()	{}
 		
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile (in z-direction)
+	
+	private:
+		/** \brief Setting default values */
+		void Init()
+		{
+			P_Proj = 0.;
+		}
 	
 	ClassDef(TRemiCalcParameter, 1);
 };

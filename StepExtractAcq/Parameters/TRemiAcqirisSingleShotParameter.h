@@ -9,18 +9,16 @@
 
 #include "TGo4Parameter.h"
 
-#include "Rtypes.h"
-
 /**
- * \brief Parameter class for a CFD channel
+ * \brief Parameter class for retrieval of single shot events
  */
 class TRemiAcqirisSingleShotParameter : public TGo4Parameter 
 {
 	
 	public:
-		TRemiAcqirisSingleShotParameter();  
-		TRemiAcqirisSingleShotParameter(const char* name); 
-		virtual ~TRemiAcqirisSingleShotParameter();
+		TRemiAcqirisSingleShotParameter() : TGo4Parameter("RemiAcqirisSingleShotParameter")	{ Init(); }  
+		TRemiAcqirisSingleShotParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiAcqirisSingleShotParameter()	{}
 		
 		Int_t	NumMinibunches;	///< Number of minibunches in the puls train
 		Float_t	MinibunchDistance;	///< [ns] Time between two mininbunches
@@ -28,7 +26,14 @@ class TRemiAcqirisSingleShotParameter : public TGo4Parameter
 		Float_t	Overlap;	///< [ns] Range to include from the following minibunch window
 		
 	private:
-		void Init();
+		/** \brief Setting default values */
+		void Init()
+		{
+			NumMinibunches = 1;
+			MinibunchDistance = 5000.;
+			Offset = 0.;
+			Overlap = 0.;
+		}
 	
 	ClassDef(TRemiAcqirisSingleShotParameter,1);
 };

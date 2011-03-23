@@ -9,12 +9,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for Delay line detectors with two layers
  */
@@ -24,9 +18,9 @@ class TRemiDelaylineParameter : public TGo4Parameter
 
 	public:
 		
-		TRemiDelaylineParameter();  
-		TRemiDelaylineParameter(const char* name); 
-		virtual ~TRemiDelaylineParameter();
+		TRemiDelaylineParameter() : TGo4Parameter("RemiDelaylineParameter")	{ Init(); }
+		TRemiDelaylineParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiDelaylineParameter() {}
 		
 		Float_t scaleX; ///< scaling factor for delayline X layer
 		Float_t scaleY; ///< scaling factor for delayline Y layer
@@ -37,7 +31,17 @@ class TRemiDelaylineParameter : public TGo4Parameter
 		Float_t size_mm; ///< [mm] real detector size
 		
 	private:
-		void Init();
+		/** \brief Setting default values */
+		void Init()
+		{
+			scaleX=1;
+			scaleY=1;
+			xo=0;
+			yo=0;
+			phi=0;
+			size_raw=5600;
+			size_mm=80;
+		}
 
 	ClassDef(TRemiDelaylineParameter,1);
 };

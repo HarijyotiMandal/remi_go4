@@ -9,12 +9,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for hexagonal Delay line detectors (Hex Anodes) with three layers
  */
@@ -24,9 +18,9 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 
 	public:
 		
-		TRemiHexAnodeParameter();  
-		TRemiHexAnodeParameter(const char* name); 
-		virtual ~TRemiHexAnodeParameter();
+		TRemiHexAnodeParameter() : TGo4Parameter("RemiHexAnodeParmeter")	{ Init(); }
+		TRemiHexAnodeParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiHexAnodeParameter() {}
 		
 		Float_t scaleU; ///< scaling factor for delayline U layer
 		Float_t scaleV; ///< scaling factor for delayline V layer
@@ -40,7 +34,20 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 		Float_t size_mm; ///< [mm] real detector size
 		
 	private:
-		void Init();
+		/** \brief Setting default values */
+		void Init()
+		{
+			scaleU=1;
+			scaleV=0.97;
+			scaleW=0.95;
+			shiftW=-2;
+			distancemax=1;
+			xo=0;
+			yo=0;
+			phi=0;
+			size_raw=9850;
+			size_mm=80;
+		}
 
 	ClassDef(TRemiHexAnodeParameter,1);
 };

@@ -10,12 +10,6 @@
 
 #include "TGo4Parameter.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
-
 /**
  * \brief Parameter class for momentum calculation and calibration
  */
@@ -23,10 +17,9 @@ class TRemiMomentumParameter : public TGo4Parameter
 {
 
 	public:
-		TRemiMomentumParameter();  
-		TRemiMomentumParameter(const char* name); 
-		virtual ~TRemiMomentumParameter();
-		void Init();
+		TRemiMomentumParameter() : TGo4Parameter("RemiMomentumParameter")	{ Init(); }
+		TRemiMomentumParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
+		virtual ~TRemiMomentumParameter()	{}
 		
 		Float_t scaleX;	///< scaling factor for X-position
 		Float_t scaleY;	///< scaling factor for Y-position
@@ -52,7 +45,35 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
 		
-	
+	private:
+		/** \brief Setting default values */
+		void Init()
+		{
+			scalePx=1.;
+			scalePy=1.;
+			scalePz=1.;
+			scaleX=1.;
+			scaleY=1.;
+			scaleT = 1.;
+			shiftT = 0.;
+			shiftX = 0.;
+			shiftY = 0.;
+			shiftV_x = 0.;
+			shiftV_y = 0.;
+			scaleEn = 1.;
+			MinRadius = 0.;
+			MagneticField = 0.;
+			NewtonPo = 2.0;
+			NewtonEpsilon = 0.0001;
+			NewtonMaxI= 20;
+			ACCEL_DIRECTION = 1;
+			u=20;
+			accel=.11;
+			drift=.22;
+			MASS=1;
+			CHARGE=-1;
+		}
+		
 	ClassDef(TRemiMomentumParameter,1);
 };
 

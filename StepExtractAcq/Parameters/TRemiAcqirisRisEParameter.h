@@ -27,6 +27,7 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 		Short_t Noise;	///< Manually defined noise level if positive
 		
 	private:
+		/** \brief Setting default values */
 		void Init()
 		{
 			
