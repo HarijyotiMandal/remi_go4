@@ -168,6 +168,11 @@ Int_t TRemiAnalysis::UserPreLoop()
 	// create histogram for UserEventFunc
 	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
 	
+	// Load Root Macros
+	gROOT->ProcessLine(".L Core/Macros/ExportSettings.C");
+	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
+	gROOT->ProcessLine(".L Core/Macros/LutzAchimMoritz_010608.C");
+	
 	return 0;
 }
 //-----------------------------------------------------------
