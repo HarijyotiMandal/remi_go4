@@ -75,12 +75,6 @@ TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd) :
 
 	folder = basefolder + "/Diss" + mNameAdd + "/cal";
 
-	fPcal_Diss_x = MakeH2<TH2I>("Px_CalDiss", "Calibrate x momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Px_e) [a.u.]", "Px ion [a.u.]");
-
-	fPcal_Diss_y = MakeH2<TH2I>("Py_CalDiss", "Calibrate y momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Py_e) [a.u.]", "Py ion [a.u.]");
-
-	fPcal_Diss_z = MakeH2<TH2I>("Pz_CalDiss", "Calibrate z momentum for dissociative events", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Pz_e) [a.u.]", "Pz ion [a.u.]");
-
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaCalc->P_Proj, kTRUE);
 	Pq = TRemiPxyz (kTRUE);
@@ -102,27 +96,12 @@ TRemiCalcProcDiss::~TRemiCalcProcDiss()
 void TRemiCalcProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe)
 {
 	Int_t i;
-	Float_t randomhelp;
 	Pr_original = Pr;
 	Pq = Po;
 	for (i=0; i<mNumElec; i++)
 		Pq -= Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
 // 	Pq /= (1/mMASS_RATIO);
 	Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
-
-	// Fill calibration spectra
-	Pesum = (Pq * -1);
-	if (Pr.Length() < fParaDiss->SmallDissMom)
-	{
-		fPcal_Diss_x->Fill(Pesum.X(), Pr_original.X());
-		fPcal_Diss_y->Fill(Pesum.Y(), Pr_original.Y());
-		fPcal_Diss_z->Fill(Pesum.Z(), Pr_original.Z());
-
-		randomhelp = (static_cast<Float_t>(gRandom->Rndm())-.5)*mHistPsumMax;
-		fPcal_Diss_x->Fill(randomhelp, -randomhelp);
-		fPcal_Diss_y->Fill(randomhelp, -randomhelp);
-		fPcal_Diss_z->Fill(randomhelp, -randomhelp);
-	}
 
 	// Fill some histograms
 	fPz_i->Fill(Pr.Z());
