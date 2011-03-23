@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		This reconstructs missing delayline and hexanode signals. Note that the detector-specific tasks are cared for in the respective position-calculating classes
 //----------------------------------------------------------------

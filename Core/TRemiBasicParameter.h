@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		This describes a generic one-value parameter object
 //----------------------------------------------------------------

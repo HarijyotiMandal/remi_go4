@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		This class describes the interface between the Calc and the finish step
 //----------------------------------------------------------------

@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		This file has to contain a "pragma link" for each defined_in "defined in the program
 //----------------------------------------------------------------
