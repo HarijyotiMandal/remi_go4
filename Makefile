@@ -15,7 +15,7 @@ else
 EXUSERSRC_DIR         = .
 endif
 
-EXUSERSRC_LINKDEF     = $(EXUSERSRC_DIR)/Go4UserAnalysisLinkDef.$(HedSuf)
+EXUSERSRC_LINKDEF     = $(EXUSERSRC_DIR)/Core/Go4UserAnalysisLinkDef.$(HedSuf)
 EXUSERSRC_LIBNAME     = $(GO4_USERLIBNAME)
 
 ## must be similar for every module

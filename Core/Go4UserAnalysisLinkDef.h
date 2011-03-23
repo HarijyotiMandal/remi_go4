@@ -12,7 +12,7 @@
 #pragma link off all functions;
 #pragma link C++ nestedclasses;
 
-#pragma link C++ defined_in "TRemiAnalysis.h";
+#pragma link C++ defined_in "Core/TRemiAnalysis.h";
 #pragma link C++ defined_in "Core/TRemiEventElement.h";
 #pragma link C++ defined_in "Core/TRemiIncludeFunctions.h";
 #pragma link C++ defined_in "Core/HistExport/TRemiHistExport.h";
