@@ -1,0 +1,98 @@
+#ifndef __TRemiAcqirisSoftTdc_H__
+#define __TRemiAcqirisSoftTdc_H__
+
+#include "Parameters/TRemiAcqirisRisEParameter.h"
+#include "Parameters/TRemiAcqirisCfdParameter.h"
+#include "../Core/TRemiIncludeFunctions.h"
+
+#include "../Core/Extern/ConfigFile.h"
+
+#include "TGo4Parameter.h"
+#include "TGo4Picture.h"
+
+#include "TGraph.h"
+#include "TArrayI.h"
+#include "TString.h"
+
+#include <map>
+#include <vector>
+
+class TRemiAcqirisEvent;
+class TRemiAcqirisPuls;
+class TRemiAcqirisChannel;
+class TRemiAcqirisPeak;
+class TDCSetting;
+
+class TRemiAcqirisPunkt
+{
+public: 
+	TRemiAcqirisPunkt():fX(0),fY(0)				{}
+	TRemiAcqirisPunkt(Double_t x,Double_t y):
+	  fX(x),fY(y)					{}
+public:
+	Double_t		&x()				{return fX;}
+	Double_t		 x()const			{return fX;}
+	Double_t		&y()				{return fY;}
+	Double_t		 y()const			{return fY;}
+
+private:
+	Double_t fX; 
+	Double_t fY;
+};
+
+
+
+class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
+{
+public:
+	TRemiAcqirisSoftTdc();
+	TRemiAcqirisSoftTdc(ConfigFile* AcqConf);
+	~TRemiAcqirisSoftTdc()		{}
+	void search_for_Peaks(TRemiAcqirisEvent &Event);
+
+	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
+	enum eBits{k8Bit=8,k16Bit=16};
+// 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
+	
+private:
+	template<class T> void search_for_Peaks_template(TRemiAcqirisEvent &Event);
+	
+	template<class T> void findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void findPeaks_RisE(TRemiAcqirisEvent &Event, Int_t chan);
+	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling, Short_t polarity);
+	
+	template <typename T> void fwhm(TRemiAcqirisPeak * p);
+	template <typename T> void com(TRemiAcqirisPeak * p);
+	template <typename T> void startstop(TRemiAcqirisPeak * p);
+	template <typename T> void maximum(TRemiAcqirisPeak * p);
+	
+	void createNewtonPolynomial(Double_t * x, Double_t * y, Double_t * coeff);
+	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
+	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
+	
+	void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y);
+	
+	void fillRawSpectra(TRemiAcqirisEvent &Event);
+	
+	void initWatchMode();
+	template<class T> void watchMode(TRemiAcqirisEvent &Event);
+	
+	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
+	
+	std::vector<Int_t>	mMethod;	///< TDC method for each channel
+	
+	std::vector< TGo4Parameter* >	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
+	std::vector<TH1I*>	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
+	
+	Bool_t mWatchMode;	///< Flag if TDC watching is activated
+	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
+	std::vector< std::vector< TGraph* > >	fPeakGraph;	///< Graphs with peak markers
+	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
+	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
+	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
+	
+};
+
+
+#endif

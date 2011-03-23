@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 1.3
 //
-//		This file has to contain a "pragma link" for each class defined in the program
+//		This file has to contain a "pragma link" for each defined_in "defined in the program
 //----------------------------------------------------------------
 
 #ifdef __CINT__
@@ -12,66 +12,65 @@
 #pragma link off all functions;
 #pragma link C++ nestedclasses;
 
-#pragma link C++ class TRemiAnalysis+;
-#pragma link C++ class TRemiEventElement+;
-#pragma link C++ class TRemiIncludeFunctions+;
-#pragma link C++ class TRemiHistExport+;
-#pragma link C++ class TRemiAcqirisEventSource+;
-#pragma link C++ class TRemiAcqirisEvent+;
-#pragma link C++ class TRemiAcqirisPeak+;
-#pragma link C++ class TRemiAcqirisPeakSorter+;
-#pragma link C++ class TRemiAcqirisPuls+;
-#pragma link C++ class TRemiAcqirisChannel+;
-#pragma link C++ class TRemiAcqirisArchive+;
-#pragma link C++ class TRemiAcqirisSoftTdc+;
-#pragma link C++ class TRemiAcqirisSoftAdc+;
-#pragma link C++ class TRemiExtractAcqProc+;
-#pragma link C++ class TRemiExtractMbsProc+;
-#pragma link C++ class TRemiExtractEvent+;
-#pragma link C++ class TRemiUnpackEvent+;
-#pragma link C++ class TRemiUnpackProc+;
-#pragma link C++ class TRemiUnpackProcTof+;
-#pragma link C++ class TRemiUnpackProcPos+;
-#pragma link C++ class TRemiUnpackProcHexAnode+;
-#pragma link C++ class TRemiUnpackProcHexAnodeHole+;
-#pragma link C++ class TRemiUnpackProcDelayline+;
-#pragma link C++ class TRemiUnpackProcWaSAnode+;
-#pragma link C++ class TRemiUnpackProcReconstruct+;
-#pragma link C++ class TRemiUnpackProcTac+;
-#pragma link C++ class TRemiUnpackProcDelay+;
-#pragma link C++ class TRemiCalcEvent+;
-#pragma link C++ class TRemiCalcProc+;
-#pragma link C++ class TRemiCalcProcMomentum+;
-#pragma link C++ class TRemiCalcProcDiss+;
-#pragma link C++ class TRemiCalcProcSumSpectra+;
-#pragma link C++ class TRemiFinishEvent+;
-#pragma link C++ class TRemiFinishProc+;
-#pragma link C++ class TRemiBasicParameter+;
-#pragma link C++ class TRemiAcqirisCfdParameter+;
-#pragma link C++ class TRemiAcqirisRisEParameter+;
-#pragma link C++ class TRemiAcqirisSingleShotParameter+;
-#pragma link C++ class TRemiDelayParameter+;
-#pragma link C++ class TRemiDelaylineParameter;
-#pragma link C++ class TRemiHexAnodeParameter+;
-#pragma link C++ class TRemiHexAnodeHoleParameter+;
-#pragma link C++ class TRemiReconstructParameter+;
-#pragma link C++ class TRemiWaSParameter+;
-#pragma link C++ class TRemiTacParameter+;
-#pragma link C++ class TRemiFinishParameter+;
-#pragma link C++ class TRemiHistExportParameter+;
-#pragma link C++ class TRemiUnpackParameter+;
-#pragma link C++ class TRemiCalcParameter+;
-#pragma link C++ class TRemiMomentumParameter+;
-#pragma link C++ class TRemiDissociationParameter+;
-#pragma link C++ class TRemiHistExport+;
-#pragma link C++ class TH2Fsmooth+;
-#pragma link C++ class TRemiPoint<Double_t,3>+;
+#pragma link C++ defined_in "TRemiAnalysis.h";
+#pragma link C++ defined_in "Core/TRemiEventElement.h";
+#pragma link C++ defined_in "Core/TRemiIncludeFunctions.h";
+#pragma link C++ defined_in "Core/HistExport/TRemiHistExport.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisEventSource.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisEvent.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisPeak.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisPuls.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisChannel.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisArchive.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisSoftTdc.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiAcqirisSoftAdc.h";
+#pragma link C++ defined_in "StepExtractAcq/TRemiExtractAcqProc.h";
+#pragma link C++ defined_in "StepExtractMbs/TRemiExtractMbsProc.h";
+#pragma link C++ defined_in "EventElement/TRemiExtractEvent.h";
+#pragma link C++ defined_in "EventElement/TRemiUnpackEvent.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProc.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcTof.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcPos.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcHexAnode.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcHexAnodeHole.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcDelayline.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcWaSAnode.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcReconstruct.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcTac.h";
+#pragma link C++ defined_in "StepUnpack/TRemiUnpackProcDelay.h";
+#pragma link C++ defined_in "EventElement/TRemiCalcEvent.h";
+#pragma link C++ defined_in "StepCalc/TRemiCalcProc.h";
+#pragma link C++ defined_in "StepCalc/TRemiCalcProcMomentum.h";
+#pragma link C++ defined_in "StepCalc/TRemiCalcProcDiss.h";
+#pragma link C++ defined_in "StepCalc/TRemiCalcProcSumSpectra.h";
+#pragma link C++ defined_in "EventElement/TRemiFinishEvent.h";
+#pragma link C++ defined_in "StepFinish/TRemiFinishProc.h";
+#pragma link C++ defined_in "Core/TRemiBasicParameter.h";
+#pragma link C++ defined_in "StepExtractAcq/Parameters/TRemiAcqirisCfdParameter.h";
+#pragma link C++ defined_in "StepExtractAcq/Parameters/TRemiAcqirisRisEParameter.h";
+#pragma link C++ defined_in "StepExtractAcq/Parameters/TRemiAcqirisSingleShotParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiDelayParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiDelaylineParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiHexAnodeParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiHexAnodeHoleParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiReconstructParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiWaSParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiTacParameter.h";
+#pragma link C++ defined_in "StepFinish/Parameters/TRemiFinishParameter.h";
+#pragma link C++ defined_in "Core/HistExport/TRemiHistExportParameter.h";
+#pragma link C++ defined_in "StepUnpack/Parameters/TRemiUnpackParameter.h";
+#pragma link C++ defined_in "StepCalc/Parameters/TRemiCalcParameter.h";
+#pragma link C++ defined_in "StepCalc/Parameters/TRemiMomentumParameter.h";
+#pragma link C++ defined_in "StepCalc/Parameters/TRemiDissociationParameter.h";
+#pragma link C++ defined_in "Core/RootMod/TH2Fsmooth.h";
+#pragma link C++ defined_in "Core/Point/TRemiPoint.h";
+#pragma link C++ defined_in "Core/Point/TRemiXY.h";
+#pragma link C++ defined_in "Core/Point/TRemiPxyz.h";
+#pragma link C++ defined_in "Core/Extern/Gnuplot.h";
+#pragma link C++ defined_in "Core/Extern/ConfigFile.h";
+
 #pragma link C++ class TRemiPoint<Double_t,2>+;
-#pragma link C++ class TRemiXY+;
-#pragma link C++ class TRemiPxyz+;
-#pragma link C++ class ConfigFile+;
-#pragma link C++ class Gnuplot+;
-#pragma link C++ class GnuplotException+;
+#pragma link C++ class TRemiPoint<Double_t,3>+;
 
 #endif
 

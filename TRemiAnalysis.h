@@ -7,13 +7,12 @@
 #ifndef TRemiANALYSIS_H
 #define TRemiANALYSIS_H
 
-#include "TRemiExtractEvent.h"
-#include "TRemiUnpackEvent.h"
-#include "TRemiCalcEvent.h"
-#include "TRemiFinishEvent.h"
-#include "TRemiHistExport.h"
-#include "TRemiIncludeFunctions.h"
-#include "TRemiExtractMbsProc.h"
+#include "EventElement/TRemiExtractEvent.h"
+#include "EventElement/TRemiUnpackEvent.h"
+#include "EventElement/TRemiCalcEvent.h"
+#include "EventElement/TRemiFinishEvent.h"
+#include "Core/HistExport/TRemiHistExport.h"
+#include "Core/TRemiIncludeFunctions.h"
 
 #include "TGo4Analysis.h"
 #include "TGo4EventElement.h"

@@ -25,8 +25,8 @@ EXUSERSRC_DH          = $(EXUSERSRC_DICT).$(HedSuf)
 EXUSERSRC_DS          = $(EXUSERSRC_DICT).$(SrcSuf)
 EXUSERSRC_DO          = $(EXUSERSRC_DICT).$(ObjSuf)
 
-EXUSERSRC_H           = $(filter-out $(EXUSERSRC_DH) $(EXUSERSRC_LINKDEF), $(wildcard $(EXUSERSRC_DIR)/*.$(HedSuf)))
-EXUSERSRC_S           = $(filter-out $(EXUSERSRC_DS), $(wildcard $(EXUSERSRC_DIR)/*.$(SrcSuf)))
+EXUSERSRC_H           = $(filter-out $(EXUSERSRC_DH) $(EXUSERSRC_LINKDEF), $(wildcard $(EXUSERSRC_DIR)/*.$(HedSuf) ) $(wildcard $(EXUSERSRC_DIR)/*/*.$(HedSuf) ) $(wildcard $(EXUSERSRC_DIR)/*/*/*.$(HedSuf) ) $(wildcard $(EXUSERSRC_DIR)/*/*/*/*.$(HedSuf) )  )
+EXUSERSRC_S           = $(filter-out $(EXUSERSRC_DS), $(wildcard $(EXUSERSRC_DIR)/*.$(SrcSuf)) $(wildcard $(EXUSERSRC_DIR)/*/*.$(SrcSuf)) $(wildcard $(EXUSERSRC_DIR)/*/*/*.$(SrcSuf)) $(wildcard $(EXUSERSRC_DIR)/*/*/*/*.$(SrcSuf)) )
 EXUSERSRC_O           = $(EXUSERSRC_S:.$(SrcSuf)=.$(ObjSuf))
 
 EXUSERSRC_DEP         =  $(EXUSERSRC_O:.$(ObjSuf)=.$(DepSuf))
