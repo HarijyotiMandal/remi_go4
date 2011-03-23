@@ -28,6 +28,8 @@ class TRemiMomentumParameter : public TGo4Parameter
 		virtual ~TRemiMomentumParameter();
 		void Init();
 		
+		Float_t scaleX;	///< scaling factor for X-position
+		Float_t scaleY;	///< scaling factor for Y-position
 		Float_t scaleT;	///< scaling factor for time-of-flight
 		Float_t shiftX;	///< [mm] shift in position space in x-direction
 		Float_t shiftY;	///< [mm] shift in position space in y-direction

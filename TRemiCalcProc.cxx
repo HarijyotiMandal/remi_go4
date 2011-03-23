@@ -44,7 +44,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Constants for momentum sum spectra
 	Double_t hist_sum_plong_min = fConfigFile->read ("calc_hist_sum_plong_min", -1.);
 	Double_t hist_sum_plong_max = fConfigFile->read ("calc_hist_sum_plong_max", 1.);
-	
+
 	Double_t hist_sum_ptrans_max = fConfigFile->read ("calc_hist_sum_ptrans_max", 1.);
 	Double_t hist_sum_ptrans_min = -1 * hist_sum_ptrans_max;
 
@@ -179,7 +179,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
-	
+
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	mPosElec = std::vector<TRemiXY> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
@@ -239,7 +239,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 	fInput->CheckSizes(mNumElec, mNumIon);
-	
+
 	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
 	fOutput->CheckSizes(mNumElec, mNumIon);
 
@@ -281,7 +281,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
-		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
+		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
 
 
 		//------------------------//
@@ -361,7 +361,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			//----------------------------//
 			// Write data to output event //
 			//----------------------------//
-			
+
 			for (i=0;i<mNumElec;i++)
 			{
 				fOutput->fiFlage[i] = mMomElec[i].Enabled();
@@ -380,7 +380,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 			if ( fcon_PxSum->Test(mMomSum.X()) && fcon_PySum->Test(mMomSum.Y()) && fcon_PzSum->Test(mMomSum.Z()))
 				valid = kTRUE;       // events are not stored until kTRUE is set
-			
+
 		} // coincidences
 	} //  if (inputevt->IsValid())
 	return valid;
