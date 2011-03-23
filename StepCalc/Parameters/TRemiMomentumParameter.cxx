@@ -27,9 +27,11 @@ TRemiMomentumParameter::TRemiMomentumParameter(const char* name)
  */
 void TRemiMomentumParameter::Init()
 {
-	scalePx=1;
-	scalePy=1;
-	scalePz=1;
+	scalePx=1.;
+	scalePy=1.;
+	scalePz=1.;
+	scaleX=1.;
+	scaleY=1.;
 	scaleT = 1.;
 	shiftT = 0.;
 	shiftX = 0.;

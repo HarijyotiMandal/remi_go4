@@ -282,7 +282,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
-		fXYr_scaled->Fill( mPosIon[0].X() - fParaMomIon->shiftX, mPosIon[0].Y() - fParaMomIon->shiftY );
+		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
 
 
 		//------------------------//
