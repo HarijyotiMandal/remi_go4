@@ -20,8 +20,11 @@ endif
 
 BINARIES_DIR	=Binaries
 
-EXUSERSRC_LINKDEF     = $(EXUSERSRC_DIR)/Core/Go4UserAnalysisLinkDef.$(HedSuf)
-EXUSERSRC_LIBNAME     = $(GO4_USERLIBNAME)
+EXUSERSRC_LINKDEF_DIR     =$(EXUSERSRC_DIR)/Core/LinkDef
+EXUSERSRC_LINKDEF     =$(EXUSERSRC_LINKDEF_DIR)/Go4UserAnalysisLinkDef.$(HedSuf)
+EXUSERSRC_LINKDEF_OPEN =$(EXUSERSRC_LINKDEF_DIR)/LinkDef.Opening
+EXUSERSRC_LINKDEF_CLOSE =$(EXUSERSRC_LINKDEF_DIR)/LinkDef.Closing
+EXUSERSRC_LIBNAME     =$(GO4_USERLIBNAME)
 
 
 ## must be similar for every module
@@ -67,11 +70,17 @@ $(EXUSERSRC_DEP): $(dir $@) $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR
 	@$(MakeDepend) $@ "$(CXXFLAGS)" $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@)) > $@
 
 $(EXUSERSRC_O_DIRS):
-	@echo "Creating directory $@"
-	mkdir $@
+	@echo "Creating directory $@ ..."
+	@mkdir $@
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H)  $(EXUSERSRC_LINKDEF)
 	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
+
+$(EXUSERSRC_LINKDEF):
+	@echo "Generating LinkDef file $@ ..."
+	@cp $(EXUSERSRC_LINKDEF_OPEN) $@
+	@echo "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
+	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
 
 clean-bin::
 	rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO)

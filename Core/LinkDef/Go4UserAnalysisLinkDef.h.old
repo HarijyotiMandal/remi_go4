@@ -12,6 +12,9 @@
 #pragma link off all functions;
 #pragma link C++ nestedclasses;
 
+#pragma link C++ class TRemiPoint<Double_t,2>+;
+#pragma link C++ class TRemiPoint<Double_t,3>+;
+
 #pragma link C++ defined_in "Core/TRemiAnalysis.h";
 #pragma link C++ defined_in "Core/TRemiEventElement.h";
 #pragma link C++ defined_in "Core/TRemiIncludeFunctions.h";
@@ -68,9 +71,6 @@
 #pragma link C++ defined_in "Core/Point/TRemiPxyz.h";
 #pragma link C++ defined_in "Core/Extern/Gnuplot.h";
 #pragma link C++ defined_in "Core/Extern/ConfigFile.h";
-
-#pragma link C++ class TRemiPoint<Double_t,2>+;
-#pragma link C++ class TRemiPoint<Double_t,3>+;
 
 #endif
 
