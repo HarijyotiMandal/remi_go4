@@ -69,19 +69,19 @@ $(EXUSERSRC_DEP):$(dir $@) $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR)
 	@echo "Generate dependency $@ ... "
 	@$(MakeDepend) $@ "$(CXXFLAGS)" $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@)) > $@
 
-$(EXUSERSRC_O_DIRS):
+$(EXUSERSRC_O_DIRS):$(dir $@)
 	@echo "Creating directory $@ ..."
 	@mkdir $@
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H)  $(EXUSERSRC_LINKDEF)
 	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
 
-$(EXUSERSRC_LINKDEF):
+$(EXUSERSRC_LINKDEF): $(EXUSERSRC_H)
 	@echo "Generating LinkDef file $@ ..."
 	@cp $(EXUSERSRC_LINKDEF_OPEN) $@
 	@echo "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
 	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
-
+	
 clean-bin::
 	rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO)
 	rm -f $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP) $(EXUSERSRC_DS) $(EXUSERSRC_DH)
@@ -89,4 +89,4 @@ clean-bin::
 clean:: clean-bin
 	$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
-include $(GO4SYS)/Makefile.rules
+# include $(GO4SYS)/Makefile.rules
