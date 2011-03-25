@@ -40,7 +40,7 @@ EXUSERSRC_O           =$(addsuffix .$(ObjSuf),$(subst $(EXUSERSRC_DIR),$(BINARIE
 EXUSERSRC_O_DIRS      =$(sort $(dir $(EXUSERSRC_O) ) )
 
 
-EXUSERSRC_DEP         =  $(EXUSERSRC_O:.$(ObjSuf)=.$(DepSuf))
+EXUSERSRC_DEP         =$(EXUSERSRC_O:.$(ObjSuf)=.$(DepSuf))
 EXUSERSRC_DDEP        =  $(EXUSERSRC_DO:.$(ObjSuf)=.$(DepSuf))
 
 EXUSERSRC_LIB         =  $(EXUSERSRC_DIR)/$(EXUSERSRC_LIBNAME).$(DllSuf)
@@ -59,13 +59,13 @@ endif
 
 all::   $(EXUSERSRC_LIB)
 
-$(EXUSERSRC_LIB): $(EXUSERSRC_O_DIRS) $(EXUSERSRC_DEP) $(EXUSERSRC_O) $(EXUSERSRC_DO)
+$(EXUSERSRC_LIB):$(EXUSERSRC_O_DIRS) $(EXUSERSRC_DEP) $(EXUSERSRC_O) $(EXUSERSRC_DO)
 	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP) $(USER_LIB_DEP)"
 	
-$(EXUSERSRC_O): $(dir $@) $(subst .$(ObjSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@))
+$(EXUSERSRC_O):$(dir $@) $(subst .$(ObjSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@))
 	$(CXX) -c $(subst .$(ObjSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@)) $(OPTFLAGS) $(CXXFLAGS) -o $@
 
-$(EXUSERSRC_DEP): $(dir $@) $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@))
+$(EXUSERSRC_DEP):$(dir $@) $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@))
 	@echo "Generate dependency $@ ... "
 	@$(MakeDepend) $@ "$(CXXFLAGS)" $(subst .$(DepSuf),.$(SrcSuf),$(subst $(BINARIES_DIR),$(EXUSERSRC_DIR),$@)) > $@
 
