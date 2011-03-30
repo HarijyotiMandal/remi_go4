@@ -56,6 +56,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fThetaSin_delay;	///< Histogram showing electron  angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_delay;	///< Histogram showing electron  angular distribution versus optical delay
 
+		TH2I*	fInterfero1_delay;	///< Histogram showing HeNe-Interferometer Channel1 vs Delay.
+		TH2I*	fInterfero2_delay;	///< Histogram showing HeNe-Interferometer Channel2 vs Delay.
+		TH2I*	fInterfero1_Interfero2;	///< Histogram showing HeNe-Interferometer Channel1 vs Channel2.
 
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 //insertion alex 23.11.2010

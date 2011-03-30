@@ -197,6 +197,21 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create histograms //
 	//-------------------//
 
+	// Time Delay Control
+	folder = basefolder + "/time";
+	
+	hname = "Interf1_vs_delay";
+	htitle = "Interferometer Channel 1 vs Delay"; 
+	fInterfero1_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
+	hname = "Interf2_vs_delay";
+	htitle = "Interferometer Channel 2 vs Delay"; 
+	fInterfero2_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
+	hname = "Interf1_vs_Interf2";
+	htitle = "Interferometer Channel 1 vs Channel 2"; 
+	fInterfero1_Interfero2 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
 	// Energy spectra
 	folder = basefolder + "/energy";
 
@@ -659,6 +674,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 
 		// dependent on optical delay
+
+		fInterfero1_delay->Fill(fInput->Delay, fInput->Delay_ref1);
+		fInterfero2_delay->Fill(fInput->Delay, fInput->Delay_ref2);
+		fInterfero1_Interfero2->Fill(fInput->Delay_ref2, fInput->Delay_ref1);
+
 		for (i=0; i<mNumElec; i++)
 		fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
 		for (i=0; i<mNumElec; i++)
