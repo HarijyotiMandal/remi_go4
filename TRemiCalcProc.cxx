@@ -212,6 +212,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "Interferometer Channel 1 vs Channel 2"; 
 	fInterfero1_Interfero2 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
+	hname = "cpazsensor_vs_delay";
+	htitle = "Capazitive Sensor vs Delay"; 
+	fcapazsensor_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
 	// Energy spectra
 	folder = basefolder + "/energy";
 
@@ -678,6 +682,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fInterfero1_delay->Fill(fInput->Delay, fInput->Delay_ref1);
 		fInterfero2_delay->Fill(fInput->Delay, fInput->Delay_ref2);
 		fInterfero1_Interfero2->Fill(fInput->Delay_ref2, fInput->Delay_ref1);
+		fcapazsensor_delay->Fill(fInput->Delay, fInput->Delay_ref3);
 
 		for (i=0; i<mNumElec; i++)
 		fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());

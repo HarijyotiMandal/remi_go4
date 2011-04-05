@@ -59,6 +59,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fInterfero1_delay;	///< Histogram showing HeNe-Interferometer Channel1 vs Delay.
 		TH2I*	fInterfero2_delay;	///< Histogram showing HeNe-Interferometer Channel2 vs Delay.
 		TH2I*	fInterfero1_Interfero2;	///< Histogram showing HeNe-Interferometer Channel1 vs Channel2.
+		TH2I*	fcapazsensor_delay;	///< Histogram showing cpazitive Sensor vs Delay.
 
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 //insertion alex 23.11.2010
@@ -140,6 +141,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t adc_chan_opticaldelay;    
 		Int_t adc_chan_opticaldelay_ref1;   
 		Int_t adc_chan_opticaldelay_ref2;
+		Int_t adc_chan_opticaldelay_ref3;
 
 		Int_t calc_hist_raw_adc_min;	
 		Int_t calc_hist_raw_adc_max; 	

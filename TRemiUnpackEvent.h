@@ -43,6 +43,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Double_t Delay;
 		Double_t Delay_ref1;
 		Double_t Delay_ref2;
+		Double_t Delay_ref3;
 	private:
 		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
 		TGo4FileSource * fxRemiFS;  //! Don't put this to file

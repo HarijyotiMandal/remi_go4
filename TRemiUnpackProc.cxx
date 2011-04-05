@@ -74,8 +74,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
 
 	adc_chan_opticaldelay = UnpackConf->read("adc_chan_opticaldelay",1);    
-	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",2);   
-	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",3);
+	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",3);   
+	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",5);
+	adc_chan_opticaldelay_ref3 = UnpackConf->read("adc_chan_opticaldelay_ref3",7);
 
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -416,6 +417,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		poutevt->Delay = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay] ) + randomizer.Rndm() - 0.5 - fParaGlobal->delay_shift ;
  		poutevt->Delay_ref1 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref1] ) + randomizer.Rndm() - 0.5 ;
 		poutevt->Delay_ref2 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref2] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref3 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref3] ) + randomizer.Rndm() - 0.5 ;
 		  
 	}
 	
