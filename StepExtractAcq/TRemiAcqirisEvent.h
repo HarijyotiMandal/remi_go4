@@ -25,7 +25,7 @@ class TRemiAcqirisEvent
 	public:
 		void init(size_t nbrChns, ConfigFile* AcqConf);	// must be invoked when standard constructor is used
 		void clear();
-		void serialize(TRemiAcqirisArchive & ar);
+		void readFile(TRemiAcqirisArchive & ar);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 		void writeEventHeader(TRemiAcqirisArchive &ar);
 		void writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask);

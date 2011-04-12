@@ -24,7 +24,7 @@ class TRemiAcqirisChannel
 
 	public:
 		void clear();
-		void serialize(TRemiAcqirisArchive & ar);
+		void readFile(TRemiAcqirisArchive & ar);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 		void writeChannelHeader(TRemiAcqirisArchive &ar);
 		void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);

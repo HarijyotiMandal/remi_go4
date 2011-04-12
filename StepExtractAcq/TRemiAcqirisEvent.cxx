@@ -103,7 +103,7 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 	ar	<< (Double_t) mHorpos;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
+void TRemiAcqirisEvent::readFile(TRemiAcqirisArchive & ar)
 {
  	//--read the event values from the archive--//
 	ar >>  mEventID;				//event time stamp
@@ -124,7 +124,7 @@ void TRemiAcqirisEvent::serialize(TRemiAcqirisArchive & ar)
 	//--if the channel was recorded serialize it
 	for (UInt_t i=0; i<mNumChannels;++i)
 		if (mUsedChans & (0x1<<i))
-			fChannels[i]->serialize(ar);
+			fChannels[i]->readFile(ar);
 }
 
 //______________________________________________________________________________________________________________________

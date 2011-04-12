@@ -28,7 +28,7 @@ void TRemiAcqirisPuls::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::serialize(TRemiAcqirisArchive &ar)
+void TRemiAcqirisPuls::readFile(TRemiAcqirisArchive &ar)
 {
 	//--read the puls properties from archive--//
 	ar >> mTimestamp;

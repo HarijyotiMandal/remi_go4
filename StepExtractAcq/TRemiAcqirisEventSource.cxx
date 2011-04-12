@@ -23,7 +23,7 @@ TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* a
 TGo4EventSource(name),
 TRemiIncludeFunctions(ACQIRISCONFIG)
 {
-	
+	mListFileName = name;
 	Init();
 }
 
@@ -36,7 +36,7 @@ TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUse
 TGo4EventSource(ParUserSource->GetName()),
 TRemiIncludeFunctions(ACQIRISCONFIG)
 {
-	mListFileName=ParUserSource->GetName();
+	mListFileName = ParUserSource->GetName();
 	Init();
 }
 
@@ -302,7 +302,7 @@ Bool_t TRemiAcqirisEventSource::ProcessLMAFile()
 	else
 	{
 		fAcqirisEvent.clear();
-		fAcqirisEvent.serialize(*fLMAfile);	// Datei einlesen
+		fAcqirisEvent.readFile(*fLMAfile);	// Datei einlesen
 		fSoftTDC->search_for_Peaks(fAcqirisEvent);
 		fSoftADC->runAdc(fAcqirisEvent);
 		mEventHasData = kTRUE;

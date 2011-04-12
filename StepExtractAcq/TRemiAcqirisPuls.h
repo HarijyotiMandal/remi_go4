@@ -20,7 +20,7 @@ class TRemiAcqirisPuls
 		TRemiAcqirisPuls(const TRemiAcqirisPuls& in)					{}
 
 	public:
-		void serialize(TRemiAcqirisArchive & ar);
+		void readFile(TRemiAcqirisArchive & ar);
 		void clear();
 
 		TRemiAcqirisPeak * addPeak();

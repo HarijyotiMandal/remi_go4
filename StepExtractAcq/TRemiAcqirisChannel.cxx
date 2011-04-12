@@ -116,7 +116,7 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
+void TRemiAcqirisChannel::readFile(TRemiAcqirisArchive &ar)
 {
 	//read the number of pulses in this channel from the archive
 	Short_t tmpNbrPulses;
@@ -139,7 +139,7 @@ void TRemiAcqirisChannel::serialize(TRemiAcqirisArchive &ar)
 	}
 
 	for (Int_t i=0; i<tmpNbrPulses; ++i)	
-		fPulses[i]->serialize(ar);
+		fPulses[i]->readFile(ar);
 	
 	mNumPulses = tmpNbrPulses;
 }
