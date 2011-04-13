@@ -76,7 +76,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory02 = new TGo4StepFactory("ExtractAcqFactory");
 	
-	factory02->DefUserEventSource("TRemiAcqirisEventSource");
+	factory02->DefUserEventSource("TRemiAcqirisFileEventSource");
 	factory02->DefInputEvent("AcqEvent","TRemiExtractEvent");
 	factory02->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
 	factory02->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
