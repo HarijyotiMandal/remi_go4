@@ -93,3 +93,5 @@ void TRemiAcqirisArchive::closeFile()
 	else
 		std::cout << "tried to close the file but failed!" << std::endl;
 }
+
+ClassImp(TRemiAcqirisArchive);
