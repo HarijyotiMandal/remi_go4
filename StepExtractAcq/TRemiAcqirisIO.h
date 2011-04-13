@@ -20,17 +20,17 @@ class TRemiAcqirisIO
 //		virtual Bool_t New(TString NewName) = 0;	///< Open new I/O object
 //		virtual void Close() = 0;	///< Close I/O object
 
-		virtual TRemiAcqirisIO & operator << (char c) = 0;
+		virtual TRemiAcqirisIO & operator << (Char_t c) = 0;
 		virtual TRemiAcqirisIO & operator << (Short_t s) = 0;
 		virtual TRemiAcqirisIO & operator << (Long_t l) = 0;
 		virtual TRemiAcqirisIO & operator << (Double_t d) = 0;
 		virtual void writeArray(void * data, Long_t sizeOfData) = 0;
 
-		virtual TRemiAcqirisIO & operator>>(char &c) = 0;
+		virtual TRemiAcqirisIO & operator>>(Char_t &c) = 0;
 		virtual TRemiAcqirisIO & operator>>(Short_t &s) = 0;
 		virtual TRemiAcqirisIO & operator>>(Long_t &l) = 0;
 		virtual TRemiAcqirisIO & operator>>(Double_t &d) = 0;
-		virtual void readArray(void * data, Long_t sizeOfData) = 0;
+		virtual Bool_t readArray(void * data, Long_t sizeOfData) = 0;
 
 	ClassDef(TRemiAcqirisIO, 1);
 };
