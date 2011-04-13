@@ -1,6 +1,7 @@
 #ifndef __TRemiAcqirisChannel_H_
 #define __TRemiAcqirisChannel_H_
 
+#include "TRemiAcqirisIO.h"
 #include "../Core/Extern/ConfigFile.h"
 
 #include "Rtypes.h"
@@ -24,7 +25,7 @@ class TRemiAcqirisChannel
 
 	public:
 		void clear();
-		void readFile(TRemiAcqirisArchive & ar);
+		void readChannel(TRemiAcqirisIO* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 		void writeChannelHeader(TRemiAcqirisArchive &ar);
 		void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);

@@ -15,6 +15,7 @@
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisIO.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTdc.h"
 #include "TRemiAcqirisSoftAdc.h"
@@ -34,6 +35,7 @@
 class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 {
 	public:
+		enum EInputType {kFile=0, kSocket=1};
 
 		TRemiAcqirisEventSource();
 
@@ -43,7 +45,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		/** Creat source from setup within usersource parameter object */
 		TRemiAcqirisEventSource(TGo4UserSourceParameter* par);
 
-		virtual ~TRemiAcqirisEventSource();
+		virtual ~TRemiAcqirisEventSource() {}
 
 
 		/** This method checks if event class is suited for the source */
@@ -54,17 +56,11 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		* by fxEvent or fxBuffer. Does _not_ fetch a new event
 		* from source, therefore one source event may be used
 		* to fill several TRemiExtractEvent classes. */
-		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		virtual Bool_t BuildEvent(TGo4EventElement* dest) = 0;
 
 		
-	private:
-		void Init();
-		Int_t OpenListFile();
-		Int_t CloseListFile();
-		Bool_t ProcessListFile();
-
-		Bool_t 	OpenLMAFile (TString FileName);
-		Bool_t	ProcessLMAFile ();
+	protected:
+		void InitGeneral();
 		
 		Bool_t SingleShotEvent();
 		Int_t FillTdcChannel(Int_t tdctarget);
@@ -80,14 +76,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t	mAdcChanMbIndex;	///< ADC channel for minibunch index
 		Int_t	mAdcChanOffset;	///< ADC channel for the offset of the current minibunch window
 		
-		std::ifstream* 	fListFile;	///< file that contains the list of data files in ascii format.
-		TString 	mListFileName;	///< name of text file containing list of data files
-		Bool_t 	mListFileIsOpen;	///< Flag whether text file is open
-		
-		TRemiAcqirisArchive*	fLMAfile;	///< Archive object that handles the communication with the LMA data file
-		Long_t mLMAheaderSize;	///< Size of the file header
-		Short_t mNumAcqChan;	///< Number of channels on the Acqiris instrument
-		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
+		TRemiAcqirisIO*	fDataInput;	///< I/O object that handles the communication with the data input
+		Int_t	mNumAcqChan;	///< Number of Acqiris channels
 		
 		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine timing of signals
 		TRemiAcqirisSoftAdc*	fSoftADC;	///< Software ADC 

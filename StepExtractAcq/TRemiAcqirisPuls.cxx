@@ -28,11 +28,11 @@ void TRemiAcqirisPuls::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::readFile(TRemiAcqirisArchive &ar)
+void TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 {
 	//--read the puls properties from archive--//
-	ar >> mTimestamp;
-	ar >> mLength;
+	*input >> mTimestamp;
+	*input >> mLength;
 	//std::cerr<<"length:"<<length<<std::endl;
 
 	//--calculate the size we need for the given length of the puls--//
@@ -47,7 +47,7 @@ void TRemiAcqirisPuls::readFile(TRemiAcqirisArchive &ar)
 		mDataSize = newSize+5024;
 	}
 	//--read the waveform into the buffer given by data--//
-	ar.readArray(mData, newSize); 
+	input->readArray(mData, newSize); 
 }
 
 //______________________________________________________________________________________________________________________

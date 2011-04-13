@@ -1,6 +1,8 @@
 #ifndef __TRemiAcqirisEvent_H_
 #define __TRemiAcqirisEvent_H_
 
+#include "TRemiAcqirisIO.h"
+
 #include "../Core/Extern/ConfigFile.h"
 
 #include "Rtypes.h"
@@ -25,7 +27,7 @@ class TRemiAcqirisEvent
 	public:
 		void init(size_t nbrChns, ConfigFile* AcqConf);	// must be invoked when standard constructor is used
 		void clear();
-		void readFile(TRemiAcqirisArchive & ar);
+		void readEvent(TRemiAcqirisIO* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 		void writeEventHeader(TRemiAcqirisArchive &ar);
 		void writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask);

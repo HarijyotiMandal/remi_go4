@@ -1,6 +1,8 @@
 #ifndef __TRemiAcqirisPuls_H_
 #define __TRemiAcqirisPuls_H_
 
+#include "TRemiAcqirisIO.h"
+
 #include "Rtypes.h"
 
 #include <vector>
@@ -20,7 +22,7 @@ class TRemiAcqirisPuls
 		TRemiAcqirisPuls(const TRemiAcqirisPuls& in)					{}
 
 	public:
-		void readFile(TRemiAcqirisArchive & ar);
+		void readPuls(TRemiAcqirisIO* input);
 		void clear();
 
 		TRemiAcqirisPeak * addPeak();

@@ -1,0 +1,214 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.5
+//
+//		This class provides TDC and ADC raw data archiverays from Acqiris data file
+//----------------------------------------------------------------
+
+#include "TRemiAcqirisFileEventSource.h"
+
+
+/**
+* \brief Default constructor. Not to be used
+*/
+TRemiAcqirisFileEventSource::TRemiAcqirisFileEventSource() :
+	TRemiAcqirisEventSource()
+{
+}
+
+/**
+* \brief Constructor with text arguments
+*/
+TRemiAcqirisFileEventSource::TRemiAcqirisFileEventSource(const char* name, const char* archivegs, Int_t port) :
+	TRemiAcqirisEventSource(name, archivegs, port)
+{
+	mListFileName = name;
+	Init();
+}
+
+/**
+* \brief Constructor invoked with TGo4UserSourceParchiveameter object
+* 
+* This is the principal constructor called by the GUI framework
+*/
+TRemiAcqirisFileEventSource::TRemiAcqirisFileEventSource(TGo4UserSourceParameter* ParUserSource) :
+	TRemiAcqirisEventSource(ParUserSource)
+{
+	mListFileName = ParUserSource->GetName();
+	Init();
+}
+
+/** \brief Initialise Acqiris File Event Source */
+void TRemiAcqirisFileEventSource::Init()
+{
+	cout << "**** TRemiAcqirisFileEventSource: Initialise" <<endl;
+	
+	
+	// Intialise other variables
+	mListFileIsOpen = kFALSE;
+	
+	mLMAheaderSize = 0;
+	mLMAfileActive = kFALSE;
+	
+	fLMAfile = new TRemiAcqirisArchive(TRemiAcqirisArchive::ArReading);
+	
+	// Open List file
+	OpenListFile();
+	
+	
+}
+
+/** \brief Destructor */
+TRemiAcqirisFileEventSource::~TRemiAcqirisFileEventSource()
+{
+	CloseListFile();
+}
+
+Bool_t TRemiAcqirisFileEventSource::CheckEventClass(TClass* cl)
+{
+   return cl->InheritsFrom(TRemiExtractEvent::Class());
+}
+
+Bool_t TRemiAcqirisFileEventSource::BuildEvent(TGo4EventElement* dest)
+{
+	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
+	if (fOutput==0) return kFALSE;
+	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput->Clear();
+	
+	mValidOutputEvent = kFALSE;
+
+	// process next line from list file if no active LMA file
+	if (!mLMAfileActive)
+		ProcessListFile();
+	
+	// process Acqiris event from LMA file if no data is left to be used from current
+	if (mLMAfileActive && !mEventHasData)
+		ProcessLMAFile();
+	
+	// Extract data of one minibunch and copy it into the output event
+	if (mLMAfileActive && mEventHasData)
+		SingleShotEvent();
+
+	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
+}
+
+/** \brief Open the list file */
+Int_t TRemiAcqirisFileEventSource::OpenListFile()
+{
+	if(mListFileIsOpen) return -1;
+	cout << "**** TRemiAcqirisFileEventSource: Open file "<< mListFileName << endl;
+	// open connection/file
+	fListFile = new std::ifstream(mListFileName);
+	if(( fListFile==0) || !fListFile->good()) {
+		delete fListFile; fListFile = 0;
+		SetCreateStatus(1);
+		SetErrMess(Form("Eror opening user file: %s", mListFileName.Data()));
+	}
+	mListFileIsOpen=kTRUE;
+	return 0;
+}
+
+/** \brief Close the list file */
+Int_t TRemiAcqirisFileEventSource::CloseListFile()
+{
+	if(!mListFileIsOpen) return -1;
+	cout << "**** TRemiAcqirisFileEventSource: Close file"<< endl;
+	Int_t status=0; // closestatus of source
+	delete fListFile;
+	mListFileIsOpen=kFALSE;
+	return status;
+}
+
+/** \brief Read next line from List file */
+Bool_t TRemiAcqirisFileEventSource::ProcessListFile()
+{
+
+	TString buffer;
+	
+	// Go through input file and look for a .lma file in each line
+	do 
+	{
+		buffer.ReadLine(*fListFile); // read whole line into buffer
+		if( fListFile->eof() || !fListFile->good()) 
+		{
+			// reached last line or read error?
+			cout << "**** TRemiAcqirisFileEventSource: End of input file " << mListFileName << endl;
+			ThrowEOF( 1, 1, Form("**** TRemiAcqirisFileEventSource: End of input file %s", mListFileName.Data()) );
+			return 0;
+		}
+		else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
+		{
+			buffer.Remove(0, 1); // Remove leading @
+			gROOT->ProcessLine(buffer.Data());
+		}
+		else if (buffer.Contains(".lma"))
+		{
+			if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
+				buffer.Chop();
+			OpenLMAFile(buffer);
+		}
+	} 
+	while ( (buffer.Length() == 0) || buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+	
+	return 1;
+}
+
+
+Bool_t TRemiAcqirisFileEventSource::OpenLMAFile ( TString FileName )
+{
+	cout << "**** TRemiAcqirisFileEventSource: Analysing data file " << FileName << endl;
+	
+	//--open an Archive with filename and check wether the file was opened correctly--//
+	fLMAfile->newFile(FileName);
+	if(!fLMAfile->fileIsOpen())
+	{
+		std::cout << "**** TRemiAcqirisFileEventSource: Error opening file " << FileName << std::endl;
+		return kFALSE;
+	}
+	
+	//--reset the event counter--//
+// 	EventCounter=0;
+	
+	Short_t numChan;
+	//--read file Header--//
+	*fLMAfile >> mLMAheaderSize;	//size of header
+	*fLMAfile >> numChan;		//nbr of Channels in Instrument
+	
+	if (numChan > mNumAcqChan)
+		cout << "**** TRemiAcqirisFileEventSource: Data source has more channels (" << numChan << ") than set in the Config File (" << mNumAcqChan << ")" << endl;
+	
+	//--create an Event with the right amount of Channels--//
+	fAcqirisEvent.init(numChan, fConfigFile);
+	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
+	
+	fPeakStart->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
+	fPeakEnd->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
+	mLMAfileActive = kTRUE;
+	return kTRUE;
+}
+
+/**
+ * \brief Main data file processing step
+ * Reads data from the current LMA file into fAcqirisEvent and runs the Software TDC
+ */
+Bool_t TRemiAcqirisFileEventSource::ProcessLMAFile()
+{
+	if (fLMAfile->EndOfFile())
+	{
+		mLMAfileActive = kFALSE;
+		return kFALSE;
+	}
+	else
+	{
+		fAcqirisEvent.clear();
+		fAcqirisEvent.readEvent(fLMAfile);	// Datei einlesen
+		fSoftTDC->search_for_Peaks(fAcqirisEvent);
+		fSoftADC->runAdc(fAcqirisEvent);
+		mEventHasData = kTRUE;
+		mMinibunchIndex = 0;
+	}
+	return kTRUE;
+}
+
+ClassImp(TRemiAcqirisFileEventSource);

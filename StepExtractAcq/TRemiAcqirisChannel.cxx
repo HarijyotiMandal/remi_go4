@@ -116,11 +116,11 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::readFile(TRemiAcqirisArchive &ar)
+void TRemiAcqirisChannel::readChannel(TRemiAcqirisIO* input)
 {
 	//read the number of pulses in this channel from the archive
 	Short_t tmpNbrPulses;
-	ar >> tmpNbrPulses;
+	*input >> tmpNbrPulses;
 	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
 
 	//--if the number of pulses that we have to read--//
@@ -139,7 +139,7 @@ void TRemiAcqirisChannel::readFile(TRemiAcqirisArchive &ar)
 	}
 
 	for (Int_t i=0; i<tmpNbrPulses; ++i)	
-		fPulses[i]->readFile(ar);
+		fPulses[i]->readPuls(input);
 	
 	mNumPulses = tmpNbrPulses;
 }

@@ -7,7 +7,7 @@
 #include "Riostream.h"
 #include "Rtypes.h"
 
-class TRemiAcqirisArchive : TRemiAcqirisIO
+class TRemiAcqirisArchive : public TRemiAcqirisIO
 {
 
 	public:

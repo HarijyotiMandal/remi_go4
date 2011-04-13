@@ -103,28 +103,28 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 	ar	<< (Double_t) mHorpos;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::readFile(TRemiAcqirisArchive & ar)
+void TRemiAcqirisEvent::readEvent(TRemiAcqirisIO* input)
 {
  	//--read the event values from the archive--//
-	ar >>  mEventID;				//event time stamp
+	*input >>  mEventID;				//event time stamp
 
 	if (mGMD_present)
 	{
-		ar.readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
+		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
 	}
 	else
 	{
-		ar.readArray(mGmd,0); //seems to work, but why?
+		input->readArray(mGmd,0); //seems to work, but why?
 	}
 
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
-	ar >> mHorpos;				//horpos from acqiris
+	*input >> mHorpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;
 
 	//--if the channel was recorded serialize it
 	for (UInt_t i=0; i<mNumChannels;++i)
 		if (mUsedChans & (0x1<<i))
-			fChannels[i]->readFile(ar);
+			fChannels[i]->readChannel(input);
 }
 
 //______________________________________________________________________________________________________________________
