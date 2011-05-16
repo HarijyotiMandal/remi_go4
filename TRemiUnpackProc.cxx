@@ -192,6 +192,25 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		fRade[j] = MakeH1<TH1I> (hname, htitle, e_hist_xy_bins, 0, e_hist_xy_max, folder);
 
 	}
+// KS 16.05.2011
+        fTof_delay_e = std::vector<TH2I*> (mNumElec);
+        for (j=0; j<mNumElec; j++)
+        {
+                folder = basefolder + "/" + "DelayDep" + "/" + e_shortname + (j+1);
+                hname = "Tof_delay_" + e_shortname + (j+1);
+                htitle = e_longname + " time-of-flight vs optical Delay " + (j+1);
+                fTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, e_hist_tof_bins, e_hist_tof_min, e_hist_tof_max, folder, "delay [bits]", "[ns]");
+        }
+
+        fZoomTof_delay_e = std::vector<TH2I*> (mNumElec);
+        for (j=0; j<mNumElec; j++)
+        {
+                folder = basefolder + "/" + "DelayDep" + "/" + e_shortname + (j+1);
+                hname = "ZoomTof_delay_" + e_shortname + (j+1);
+                htitle = e_longname + " zoomed time-of-flight vs optical Delay " + (j+1);
+                fZoomTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, e_hist_tof_bins, e_hist_tof_min, e_hist_tof_max, folder, "delay [bits]", "[ns]");
+        }
+// end
 
 	//---- Histograms for the recoil ion ----//
 	fXYr_e = std::vector<TH2I*> (mNumIon);
@@ -203,6 +222,25 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		htitle = r_longname + " position with " + e_longname + " time-of-flight condition";
 		fXYr_e[j] = MakeH2<TH2I> (hname, htitle, "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", folder);
 	}
+// KS 16.05.2011
+        fTof_delay_r = std::vector<TH2I*> (mNumIon);
+        for (j=0; j<mNumIon; j++)
+        {
+                folder = basefolder + "/" + "DelayDep" + "/" + r_shortname + (j+1);
+                hname = "Tof_delay_" + r_shortname + (j+1);
+                htitle = r_longname + " time-of-flight vs optical Delay " + (j+1);
+                fTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, folder, "delay [bits]", "[ns]");
+        }
+
+        fZoomTof_delay_r = std::vector<TH2I*> (mNumIon);
+        for (j=0; j<mNumIon; j++)
+        {
+                folder = basefolder + "/" + "DelayDep" + "/" + r_shortname + (j+1);
+                hname = "ZoomTof_delay_" + r_shortname + (j+1);
+                htitle = r_longname + " zoomed time-of-flight vs optical Delay " + (j+1);
+                fZoomTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, folder, "delay [bits]", "[ns]");
+        }
+// end
 
 
 	// Histograms combing electron and recoil ion
@@ -218,6 +256,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
+
+
+
 
 
 	//------------------------//
@@ -420,6 +461,22 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		poutevt->Delay_ref3 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref3] ) + randomizer.Rndm() - 0.5 ;
 		  
 	}
+
+// KS 16.05.2011
+	Double_t Delay_for_Tof = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay] ) + randomizer.Rndm() - 0.5 - fParaGlobal->delay_shift ;
+	for(i=0; i<mNumElec; i++)
+	{
+                fTof_delay_e[i]->Fill(Delay_for_Tof, mTof_e[i]);
+                fZoomTof_delay_e[i]->Fill(Delay_for_Tof, mTof_e[i]);
+	}
+	for(i=0; i<mNumIon; i++)
+	{
+		fTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i]);
+                fZoomTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i]);
+	}
+// end
+
+
 	
 	poutevt->SetValid(valid);
 	fOutputValid->Fill(valid);

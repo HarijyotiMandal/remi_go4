@@ -61,6 +61,19 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
 
 
+// KS 16.05.2011
+                std::vector<TH2I*>      fTof_delay_e;     //!< Basic histograms for time-of-flight vs optical delay
+
+                std::vector<TH2I*>      fZoomTof_delay_e; //!< Zoomed Basic histograms for time-of-flight vs optical delay
+                std::vector<TH2I*>      fTof_delay_r;     //!< Basic histograms for time-of-flight vs optical delay
+
+                std::vector<TH2I*>      fZoomTof_delay_r; //!< Zoomed Basic histograms for time-of-flight vs optical delay
+
+
+// end
+
+
+
 	// electron related objects
 		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
 		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
