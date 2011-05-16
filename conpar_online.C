@@ -31,16 +31,7 @@ Bool_t conpar_online()
 	x[2] = 7;	y[2] = 2;
 	x[3] = 7;	y[3] = -14;
 	x[4] = -9;	y[4] = -14;
-	SetPolyCondition("Poly_i1",5,x,y,0,0);
-
-	SetWindowCondition("c_Tof_i2",0,50000,0,0);
-
-	x[0] = 41;	y[0] = 41;
-	x[1] = 41;	y[1] = 41;
-	x[2] = 41;	y[2] = 41;
-	x[3] = 41;	y[3] = 41;
-	x[4] = 41;	y[4] = 41;
-	SetPolyCondition("Poly_i2",5,x,y,0,0);
+	SetPolyCondition("Poly_i1",5,x,y,1,0);
 
 	SetWindowCondition("c_Tsum_xi",3050,3500,0,0);
 	SetWindowCondition("c_Tsum_yi",3400,3800,0,0);
@@ -70,6 +61,10 @@ Bool_t conpar_online()
 	SetWindowConditionInArray("c_AdcEner_e",3,0,4095,0,0);
 	SetWindowConditionInArray("c_AdcEner_e",4,0,4095,0,0);
 	SetWindowConditionInArray("c_AdcEner_e",5,0,4095,0,0);
+
+
+	SetWindowConditionInArray("c_Plong_e",0,-10,10,0,0);
+	SetWindowConditionInArray("c_Plong_e",1,-10,10,0,0);
 
 	SetWindowCondition("c_Px_e1",-1.5,1.5,0,0);
 	SetWindowCondition("c_Py_e1",-1.5,1.5,0,0);
@@ -126,7 +121,7 @@ Bool_t conpar_online()
 	TRemiTofRelatedParameter* Par4 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
 	if (Par4)
 	{
-		Par4->tof_center[0] = 10445.000000;
+		Par4->tof_center[0] = 7400.000000;
 		Par4->tof_center[1] = 0.000000;
 		Par4->tof_center[2] = 0.000000;
 	}

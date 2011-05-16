@@ -33,7 +33,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	// Definitions
 	Long_t j;
-	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle;
+	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle, fieldname, basename;
 
 
 	//-----------------------------------//
@@ -41,6 +41,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	//-----------------------------------//
 
 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
+	basename = "unp_";
 
 	mNumIon = UnpackConf->read ("num_ions", 1);
 	mNumElec = UnpackConf->read ("num_electrons", 1);
@@ -66,6 +67,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	Double_t e_hist_tof_min = UnpackConf->read ("unp_electrons_hist_tof_min", 0.);
 	Double_t e_hist_tof_max = UnpackConf->read ("unp_electrons_hist_tof_max", 200.);
 	Int_t e_hist_tof_bins = UnpackConf->read ("unp_electrons_hist_tof_bins", 1000);
+
+	fieldname = basename + "electrons_hist_zoom_tof_half_range";
+	Double_t e_hist_zoom_tof_min = -1*UnpackConf->read (fieldname.Data(), 0.);
+	Double_t e_hist_zoom_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	fieldname = basename + "ions_hist_zoom_tof_half_range";
+	Double_t r_hist_zoom_tof_min = -1*UnpackConf->read (fieldname.Data(), 0.);
+	Double_t r_hist_zoom_tof_max = UnpackConf->read (fieldname.Data(), 1000.);
+	fieldname = basename + "electrons_hist_zoom_tof_bins";
+	Int_t e_hist_zoom_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
+	fieldname = basename + "ions_hist_zoom_tof_bins";
+	Int_t r_hist_zoom_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
 	
 	Double_t e_hist_xy_min = UnpackConf->read ("unp_electrons_hist_xy_min", -50.);
 	Double_t e_hist_xy_max = UnpackConf->read ("unp_electrons_hist_xy_max", 50.);
@@ -77,6 +89,14 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",3);   
 	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",5);
 	adc_chan_opticaldelay_ref3 = UnpackConf->read("adc_chan_opticaldelay_ref3",7);
+
+	fieldname = "unp_hist_raw_adc_min";
+	Int_t unp_hist_raw_adc_min = UnpackConf->read(fieldname.Data(), 0);	
+	fieldname = "unp_hist_raw_adc_max";
+	Int_t unp_hist_raw_adc_max = UnpackConf->read(fieldname.Data(), 4095); 	
+	fieldname = "unp_hist_raw_adc_bins";
+	Int_t unp_hist_raw_adc_bins = UnpackConf->read(fieldname.Data(), 4096); 	
+
 
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -199,7 +219,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 folder = basefolder + "/" + "DelayDep" + "/" + e_shortname + (j+1);
                 hname = "Tof_delay_" + e_shortname + (j+1);
                 htitle = e_longname + " time-of-flight vs optical Delay " + (j+1);
-                fTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, e_hist_tof_bins, e_hist_tof_min, e_hist_tof_max, folder, "delay [bits]", "[ns]");
+                fTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, e_hist_tof_bins, e_hist_tof_min, e_hist_tof_max, folder, "delay [bits]", "[ns]");
         }
 
         fZoomTof_delay_e = std::vector<TH2I*> (mNumElec);
@@ -208,7 +228,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 folder = basefolder + "/" + "DelayDep" + "/" + e_shortname + (j+1);
                 hname = "ZoomTof_delay_" + e_shortname + (j+1);
                 htitle = e_longname + " zoomed time-of-flight vs optical Delay " + (j+1);
-                fZoomTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, e_hist_tof_bins, e_hist_tof_min, e_hist_tof_max, folder, "delay [bits]", "[ns]");
+                fZoomTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, e_hist_zoom_tof_bins, e_hist_zoom_tof_min, e_hist_zoom_tof_max, folder, "delay [bits]", "[ns]");
         }
 // end
 
@@ -229,7 +249,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 folder = basefolder + "/" + "DelayDep" + "/" + r_shortname + (j+1);
                 hname = "Tof_delay_" + r_shortname + (j+1);
                 htitle = r_longname + " time-of-flight vs optical Delay " + (j+1);
-                fTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, folder, "delay [bits]", "[ns]");
+                fTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, folder, "delay [bits]", "[ns]");
         }
 
         fZoomTof_delay_r = std::vector<TH2I*> (mNumIon);
@@ -238,7 +258,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 folder = basefolder + "/" + "DelayDep" + "/" + r_shortname + (j+1);
                 hname = "ZoomTof_delay_" + r_shortname + (j+1);
                 htitle = r_longname + " zoomed time-of-flight vs optical Delay " + (j+1);
-                fZoomTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, 4096, 0, 4096, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, folder, "delay [bits]", "[ns]");
+                fZoomTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, r_hist_zoom_tof_bins, r_hist_zoom_tof_min, r_hist_zoom_tof_max, folder, "delay [bits]", "[ns]");
         }
 // end
 
