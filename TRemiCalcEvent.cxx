@@ -54,6 +54,8 @@ void* destfield;
 	memset(destfield,0, sizeof(Delay_ref1));
 	destfield = (void*) &Delay_ref2;
 	memset(destfield,0, sizeof(Delay_ref2));
+	destfield = (void*) &Delay_ref3;
+	memset(destfield,0, sizeof(Delay_ref3));
 
 }
 

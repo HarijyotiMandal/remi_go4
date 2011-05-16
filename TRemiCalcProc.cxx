@@ -809,6 +809,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
 			poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
+			poutevt->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
 
 			poutevt->SetValid(valid);
 		} // coincidences
