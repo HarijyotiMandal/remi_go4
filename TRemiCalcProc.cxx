@@ -175,7 +175,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_tof_max";
 	Double_t electron_hist_tof_max = CalcConf->read(fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
-	electron_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	Int_t electron_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 
 	fieldname = basename + "hist_zoom_tof_half_range";
 	Double_t electron_hist_zoom_tof_min = -1*CalcConf->read (fieldname.Data(), 0.);
@@ -183,7 +183,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_zoom_tof_bins";
 	Int_t electron_hist_zoom_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 	fieldname = basename + "hist_zoom_tof_center";
-	Int_t electron_hist_zoom_tof_center = CalcConf->read(fieldname.Data(), 150);
+	electron_hist_zoom_tof_center = CalcConf->read(fieldname.Data(), 150);
 //end of insertion sperl 11.05.2011
 
 	fieldname = basename + "helper_circle_radius";
