@@ -121,6 +121,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_tof_bins";
 	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 
+//insertion sperl 11.05.2011
+	fieldname = basename + "hist_zoom_tof_half_range";
+	Double_t ion_hist_zoom_tof_min = -1*CalcConf->read (fieldname.Data(), 0.);
+	Double_t ion_hist_zoom_tof_max = CalcConf->read (fieldname.Data(), 25000.);
+	fieldname = basename + "hist_zoom_tof_bins";
+	Int_t ion_hist_zoom_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	fieldname = basename + "hist_zoom_tof_center";
+	ion_hist_zoom_tof_center = CalcConf->read(fieldname.Data(), 12000);
+//end of insertion sperl 11.05.2011
+
 	fieldname = basename + "hist_energy_min";
 	Double_t ion_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
@@ -158,6 +168,23 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t electron_hist_zoom_ptrans_max = CalcConf->read(fieldname.Data(), 1.5);
 	fieldname = basename + "zoomed_hist_ptrans" + "_bins";
 	Double_t electron_hist_zoom_ptrans_bins = CalcConf->read(fieldname.Data(), 400);
+
+//insertion sperl 11.05.2011
+	fieldname = basename + "hist_tof_min";
+	Double_t electron_hist_tof_min = CalcConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t electron_hist_tof_max = CalcConf->read(fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tof_bins";
+	electron_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+
+	fieldname = basename + "hist_zoom_tof_half_range";
+	Double_t electron_hist_zoom_tof_min = -1*CalcConf->read (fieldname.Data(), 0.);
+	Double_t electron_hist_zoom_tof_max = CalcConf->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_zoom_tof_bins";
+	Int_t electron_hist_zoom_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	fieldname = basename + "hist_zoom_tof_center";
+	Int_t electron_hist_zoom_tof_center = CalcConf->read(fieldname.Data(), 150);
+//end of insertion sperl 11.05.2011
 
 	fieldname = basename + "helper_circle_radius";
 	Double_t help_circ_rad = CalcConf->read(fieldname.Data(), 30);
@@ -221,6 +248,40 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	// Diagrams dependent on optical delay
 	folder = basefolder + "/delay";
+
+//insertion sperl 11.05.2011
+	fTofe_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	hname = "Tof_" + electron_short + (i+1) + "_vs_delay";
+	htitle = "Time_of_flight as come from Unpack step " + electron_long + (i+1) + " vs_optical_delay";
+	fTofe_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "delay [bits]", "Tof [ns]");
+	}
+
+	fZoomTofe_delay = std::vector<TH2I*> (mNumElec);
+	for (i=0; i<mNumElec; i++)
+	{
+	hname = "ZoomTof_" + electron_short + (i+1) + "_vs_delay";
+	htitle = "Zoomed Time_of_flight as come from Unpack step " + electron_long + (i+1) + " vs_optical_delay";
+	fZoomTofe_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_zoom_tof_bins, electron_hist_zoom_tof_min, electron_hist_zoom_tof_max, folder, "delay [bits]", "Tof [ns]");
+	}
+
+	fTofi_delay = std::vector<TH2I*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	hname = "Tof_" + ion_short + (i+1) + "_vs_delay";
+	htitle = "Time_of_flight as come from Unpack step " + ion_long + (i+1) + " vs_optical_delay";
+	fTofi_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "delay [bits]", "Tof [ns]");
+	}
+
+	fZoomTofi_delay = std::vector<TH2I*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	hname = "ZoomTof_" + ion_short + (i+1) + "_vs_delay";
+	htitle = "Zoomed Time_of_flight as come from Unpack step " + ion_long + (i+1) + " vs_optical_delay";
+	fZoomTofi_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "delay [bits]", "Tof [ns]");
+	}
+//end of insertion sperl 11.05.2011
 
 	fEne_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -395,6 +456,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		//** End of MakePicture environment
 
 	}
+
 
 
 
@@ -684,6 +746,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fInterfero1_Interfero2->Fill(fInput->Delay_ref2, fInput->Delay_ref1);
 		fcapazsensor_delay->Fill(fInput->Delay, fInput->Delay_ref3);
 
+//insertion sperl 11.05.2011
+		for (i=0; i<mNumElec; i++)
+		fTofe_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);
+		for (i=0; i<mNumElec; i++)
+		fZoomTofe_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]-electron_hist_zoom_tof_center);
+//end of insertion sperl 11.05.2011
 		for (i=0; i<mNumElec; i++)
 		fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
 		for (i=0; i<mNumElec; i++)
@@ -691,6 +759,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumElec; i++)
 		fPre_delay[i]->Fill(fInput->Delay, mMomElec[i].Rho());
 
+//insertion sperl 11.05.2011
+		for (i=0; i<mNumIon; i++)
+		fTofi_delay[i]->Fill(fInput->Delay, fInput->fiTr[i]);
+		for (i=0; i<mNumIon; i++)
+		fZoomTofi_delay[i]->Fill(fInput->Delay, fInput->fiTr[i]-ion_hist_zoom_tof_center);
+//end of insertion sperl 11.05.2011
 		for (i=0; i<mNumIon; i++)
 		fPlongi_delay[i]->Fill(fInput->Delay, mMomIon[i].Z());
 		for (i=0; i<mNumIon; i++)

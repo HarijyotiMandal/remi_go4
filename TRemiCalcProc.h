@@ -47,6 +47,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	private:
 
 
+//insertion sperl 11.05.2011
+		std::vector<TH2I*>	fTofe_delay;	///< Histogram showing electron TOF versus optical delay
+		std::vector<TH2I*>	fTofi_delay;	///< Histogram showing ion TOF versus optical delay
+		std::vector<TH2I*>	fZoomTofe_delay;	///< Histogram showing zoomed electron TOF versus optical delay
+		std::vector<TH2I*>	fZoomTofi_delay;	///< Histogram showing zoomed ion TOF versus optical delay
+//end of insertion sperl 11.05.2011
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
@@ -146,6 +152,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t calc_hist_raw_adc_min;	
 		Int_t calc_hist_raw_adc_max; 	
 		Int_t calc_hist_raw_adc_bins; 	
+
+// insertion sperl 11.05.2011
+		Int_t electron_hist_zoom_tof_center;
+		Int_t ion_hist_zoom_tof_center;
+// end of insertion sperl 11.05.2011
 
 		Double_t help_circ_rad;
 
