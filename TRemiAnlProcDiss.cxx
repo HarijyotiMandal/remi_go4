@@ -14,7 +14,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss()
  * \param AnlConf ConfigFile object from TRemiAnlProc
  * \param NameAdd Name addition that is added to histogram and folder names
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
+TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemiIncludeFunctions("Anl.conf")
 {
 	mNameAdd = NameAdd;
 	TString basefolder= "Anl", folder, hname, htitle, paraname, fieldname, basename;
@@ -23,6 +23,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	// Read constants //
 	//----------------//
 	mNumElec = AnlConf->read("num_electrons", 2);
+	mNumIons = AnlConf->read("num_ions", 1);
 	
 	Double_t hist_ptrans_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
 	Int_t hist_ptrans_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
@@ -30,6 +31,10 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	Double_t hist_plong_min = AnlConf->read ("anl_ions_hist_plong_min", 5.);
 	Double_t hist_plong_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
 	Int_t hist_plong_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
+	
+// 	Double_t hist_eplong_min = AnlConf->read ("anl_electrons_hist_plong_min", 5.);
+// 	Double_t hist_eplong_max = AnlConf->read ("anl_electrons_hist_plong_max", 5.);
+// 	Int_t hist_eplong_bins = AnlConf->read ("anl_electrons_hist_plong_bins", 100);
 	
 	Double_t hist_ker_min = AnlConf->read ("anl_hist_ker_min", 0.);
 	Double_t hist_ker_max = AnlConf->read ("anl_hist_ker_max", 100.);
@@ -44,9 +49,10 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	
 	// Constants for momentum sum spectra
 	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
-	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
+//	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
 	
 	TString ion_short = AnlConf->read<TString> ("anl_ions_shortname", "I");
+	TString electron_short = AnlConf->read<TString> ("anl_electrons_shortname", "e");
 	
 	TString parname_global = AnlConf->read<std::string>("anl_parname_global");
 
@@ -78,6 +84,14 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	htitle = "Transverse vs. Longitudinal ion momentum in molecular frame " + mNameAdd;
 	fPlongPtrans_i = MakeH2<TH2I> (hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 	
+	hname = "PzrPze" + mNameAdd;
+	htitle = "Longitudinal ion momentum vs. electron in molecular frame " + mNameAdd;
+	fPzrPze = MakeH2<TH2I> (hname, htitle, "anl_ions_hist_plong_bins", "anl_ions_hist_plong_min", "anl_ions_hist_plong_max", "anl_electrons_hist_plong_bins", "anl_electrons_hist_plong_min", "anl_electrons_hist_plong_max", folder, "Pr_z [a.u.]", "Pe_z [a.u.]");
+	
+	hname = "Pion" + mNameAdd;
+	htitle = "Ion mom - absolute" + mNameAdd;
+	fPion = MakeH1<TH1I> (hname, htitle, hist_ptrans_bins, 0, hist_ptrans_max, folder, "|p| ion [a.u.]");
+	
 	TString xtitle, xsub;
 	for(Long_t in=1;in<=mNumElec;in++)
 	{
@@ -87,7 +101,11 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	  xtitle += xsub;
 	}
 	xtitle += " [eV]";
-	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, xtitle, "|p| ion [a.u.]"); 
+	fPion_esum = MakeH2<TH2I> ("Pion_esum", "Ion momentum vs. electron energy sum", hist_esum_bins, hist_esum_min, hist_esum_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, xtitle, "|p| ion [a.u.]");
+	
+	hname = "Plong_Isum" + mNameAdd;
+	htitle = "Longituginal Ion momentum sum " + mNameAdd;
+	fPzi_sum = MakeH1<TH1I> (hname, htitle, 60, -20, 40, folder);
 	
 	hname = "KER" + mNameAdd;
 	htitle = "Kinetic energy release " + mNameAdd;
@@ -95,13 +113,41 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile *AnlConf, TString NameAdd)
 	
 	hname = "KER_En1" + mNameAdd;
 	htitle = "Kinetic energy release vs electron 1 energy" + mNameAdd;
-	fKer_En1 = MakeH2<TH2I> (hname, htitle,hist_esum_bins, hist_esum_min, hist_esum_max, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"En e1 [eV]", "KER [eV]");
+	fKer_En1 = MakeH2<TH2I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max,hist_esum_bins, hist_esum_min, hist_esum_max, folder, "KER [eV]","En e1 [eV]");
 	
 	
 	
 	hname = "Theta_mol" + mNameAdd;
 	htitle = "Theta angle of molecular axis " + mNameAdd;
-	fMolTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 360, folder, "Theta [deg.]");
+	fMolTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder, "Theta [deg.]");
+	
+	hname = "Theta_molW" + mNameAdd;
+	htitle = "Theta angle of molecular axis - weighted " + mNameAdd;
+	fMolThetaW = MakeH1<TH1F> (hname, htitle, hist_theta_bins/2, 0, 180, folder, "Theta [deg.]");
+	
+	hname = "KER_Theta" + mNameAdd;
+	htitle = "Kinetic energy release vs ion theta" + mNameAdd;
+	fKerTheta = MakeSphericalH2<TH2I> (hname, htitle, hist_theta_bins, 0, 180, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"Theta [deg.]","KER [eV]");
+	
+	hname = "Theta_e" + mNameAdd;
+	htitle = "Theta angle of electron " + mNameAdd;
+	feTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder, "Theta [deg.]");
+	
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+	
+	fcon_ker = MakeWinCon("c_KER", "KER condition for theta mol", 0, hist_ptrans_max, "KER", "Anl");
+	TString cname, ctitle;
+	
+	fcon_en = std::vector<TGo4WinCond*> (mNumElec);
+	for (Long_t i=0; i<mNumElec; i++)
+	{
+		cname = "c_en" + electron_short + (i+1);
+		ctitle = "";
+		hname = "En_" + electron_short + (i+1);
+		fcon_en[i] = MakeWinCon(cname, ctitle, 0, 0, hname, "Anl");
+	}
 	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
@@ -121,31 +167,49 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlProcDiss::AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe)
+void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vector<TRemiPxyz> Pe)
 {
 	Int_t i;
 
-	Pr_original = Pr;
+	Pr_original = Pr[0];
 	Pq = Po;
 	DissEsum = 0;
+	Pzsum = 0;
 	for (i=0; i<mNumElec; i++)
 	{
 		Pq -= Pe[i]; // Pq becomes the projectile momentum minus all electron momenta, i.e. the momentum transfer to the molecular core
 		DissEsum += Pe[i].Energy();
 	}
+	for (i=0; i<mNumIons; i++)
+	{
+		Pzsum += Pr[i].Z();
+	}
 
-	Pr -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+	Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
-	Double_t KER = 2*Pr.Energy(fParaMomIon->MASS);
-	
+	Double_t KER = 2*Pr[0].Energy(fParaMomIon->MASS);
+	Double_t Theta = Pr[0].Theta();
+	Double_t weight = 1/TMath::Abs(TMath::Sin(Theta*TMath::DegToRad()));
+	if(weight>20) weight=20;
 	// Fill some histograms
-	fPz_i->Fill(Pr.Z());
-	fPxy_i->Fill(Pr.X(), Pr.Y());
-	fPlongPtrans_i->Fill(Pr.Z(), Pr.Rho());
-	fPion_esum->Fill(DissEsum, Pr.Length());
-	fKer->Fill(KER);
-	fKer_En1->Fill(Pe[0].Energy(),KER);
-	fMolTheta->Fill(Pr.Theta2Pi());
+	fPzi_sum->Fill(Pzsum);
+	if(fcon_en[0]->Test(Pe[0].Energy()))
+	{
+		fPz_i->Fill(Pr[0].Z());
+		fPxy_i->Fill(Pr[0].X(), Pr[0].Y());
+		fPlongPtrans_i->Fill(Pr[0].Z(), Pr[0].Rho());
+		fPion_esum->Fill(DissEsum, Pr[0].Length());
+		fPzrPze->Fill(Pr[0].Z(), Pe[0].Z());
+		fKer->Fill(KER);
+		fPion->Fill(Pr[0].Length());
+		fKer_En1->Fill(KER,Pe[0].Energy());
+		fKerTheta->Fill(Pr[0].Theta(),KER);
+		if(fcon_ker->Test(KER)){
+			fMolTheta->Fill(Pr[0].Theta());
+			feTheta->Fill(Pe[0].Theta());
+			fMolThetaW->Fill(Pr[0].Theta(), weight);
+		}
+	}
 }
 
 ClassImp(TRemiAnlProcDiss);

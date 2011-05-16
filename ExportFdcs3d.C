@@ -152,7 +152,7 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				
 				// Insert arrow for scattered projectile
 				out_gp << "scatlow = .2" << endl;
-				out_gp << "set arrow 3 from scatlow*sin(" << 360-an_centre << "),0,scat*cos(" << 360-an_centre << ") to .5*sin(" << 360-an_centre << "),0,.5*cos(" << 360-an_centre << ") arrowstyle 1" << endl;
+				out_gp << "set arrow 3 from scatlow*sin(" << 360-an_centre << "),0,scatlow*cos(" << 360-an_centre << ") to .5*sin(" << 360-an_centre << "),0,.5*cos(" << 360-an_centre << ") arrowstyle 1" << endl;
 				out_gp << "set label \"p_{e1}\" at " << (scatx-.25) << ",0," << (scatz-.02) << " front" << endl;
 				out_gp << "# -----------" << endl;
 				

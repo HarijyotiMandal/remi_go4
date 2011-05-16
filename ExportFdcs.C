@@ -25,7 +25,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 		file_out << "# All values divided (normalised) by " << normalise << endl << "#" << endl;
 		if (hist->GetDimension()==1)
 		{
-			file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error" << "SymmCont\n";
+			file_out << "# BinCenter" << separator << "Content" << separator << "BinHalfWidth" << separator << "Error" << separator << "SymmCont\n";
 			for (i=1; i<=hist->GetNbinsX(); i++)
 				file_out << hist->GetBinCenter(i) << separator << hist->GetBinContent(i)/normalise << separator << hist->GetBinWidth(i)/2 << separator << hist->GetBinError(i)/normalise << separator << (hist->GetBinContent(i)+hist->GetBinContent(hist->GetNbinsX()-i))/2/normalise << endl;
 			if (i>1)

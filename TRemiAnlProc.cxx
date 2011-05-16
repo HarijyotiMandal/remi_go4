@@ -27,7 +27,7 @@
 //***********************************************************
 // this one is used in TRemiAnlFact
 TRemiAnlProc::TRemiAnlProc(const char* name)
-  :TGo4EventProcessor(name)
+  :TGo4EventProcessor(name), TRemiIncludeFunctions("Anl.conf")
 {
 	TString basefolder = "Anl", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;
@@ -515,7 +515,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			// Analyse dissociation
 			if (mUseDissociation)
 			{
-				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
+				fDissociation->AnalyseDissociation(mMomIon, mMomElec);
 			}
 
 		//----------------------------//

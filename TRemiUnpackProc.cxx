@@ -47,7 +47,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-   TGo4EventProcessor(name)
+   TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 {
 	
 	TGo4Log::LogfileEnable(kTRUE);
@@ -247,7 +247,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
 	// --------
 	if(mNumIon>1 && mUseCoinc){
-		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
 		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
 		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");
 		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");

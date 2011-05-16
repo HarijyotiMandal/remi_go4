@@ -38,7 +38,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 	
 		~TRemiAnlProcDiss();
 		
-		void AnalyseDissociation(TRemiPxyz Pr, std::vector<TRemiPxyz> Pe);
+		void AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vector<TRemiPxyz> Pe);
 		
 	protected:
 		TRemiMomentumParameter*	fParaMomIon; 	///< Ion momentum parameter object;
@@ -48,10 +48,16 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TH1I*	fPz_i; ///< longitudinal momentum
 		TH2I*	fPxy_i; ///< transversal momentum
 		TH2I*	fPlongPtrans_i;	///< Transverse vs. longitudinal momentum
+		TH2I* fPzrPze; ///< Electron vs. Ion longitudinal momentum
 		TH2I*	fPion_esum; ///< Momentum of the ion plotted versus energy sum
+		TH1I*	fPion; ///< ion momentum absolute
+		TH1I*	fPzi_sum; ///< ionic longitudinal momentum sum
 		TH1I*	fKer; ///< kinetic energy release
 		TH2I*	fKer_En1; ///< kinetic energy release vs electron 1 energy
 		TH1I*	fMolTheta; ///< molecular orientation
+		TH1I*	feTheta; ///< electron polar angle
+		TH1F*	fMolThetaW; ///< molecular orientation weighted
+		TH2I*	fKerTheta; ///< kinetic energy release vs ion theta
 		
 		TRemiPxyz	Po; ///< Projectile momentum
 		TRemiPxyz	Pq; ///< Momentum object for momentum transfer
@@ -61,9 +67,14 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		Double_t	mHistPsumMax;	///< MAximum value in momentum sum (calibration) plots
 		Double_t mMASS_RATIO; 		///< Ratio of the ion mass to the total molecule
 		Int_t mNumElec; 			///< No. of electrons
+		Int_t mNumIons; 			///< No. of ions
 		Double_t DissEsum;			///< Energy sum for number of electrons
+		Double_t Pzsum;				///< Ion longitudinal momentum sum
 		
 		TString mNameAdd; ///< String to add to histogram names etc
+		
+		TGo4WinCond *fcon_ker; ///< KER condition for molecular orientation
+		std::vector<TGo4WinCond*>	fcon_en;	///< Conditions on electron energies
 	
 	ClassDef(TRemiAnlProcDiss, 1);
 };
