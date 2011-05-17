@@ -33,7 +33,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	// Definitions
 	Long_t j;
-	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle, fieldname, basename;
+	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle, fieldname, basename, paraname;
 
 
 	//-----------------------------------//
@@ -107,8 +107,19 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	fParaGlobal = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 
+//KS 17.04.2011
+	folder = basefolder + "/" + e_shortname + "/" + "DelayDep";
+	paraname = "Par "; paraname = paraname + e_shortname + " tof-delay related";
+	fParaTofRel_delay_e = MakeParam<TRemiTofRelatedParameter>(paraname, folder);
+
+	folder = basefolder + "/" + r_shortname + "/" + "DelayDep";
+	paraname = "Par "; paraname = paraname + r_shortname + " tof-delay related";
+	fParaTofRel_delay_r = MakeParam<TRemiTofRelatedParameter>(paraname, folder);
+//end
+
 	cout << "**** TRemiUnpackProc: Created Parameter" << endl;
 	
+
 	
 	//--------------------------------//
 	// Initialise objects and vectors //
@@ -487,12 +498,12 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	for(i=0; i<mNumElec; i++)
 	{
                 fTof_delay_e[i]->Fill(Delay_for_Tof, mTof_e[i]);
-                fZoomTof_delay_e[i]->Fill(Delay_for_Tof, mTof_e[i]);
+                fZoomTof_delay_e[i]->Fill(Delay_for_Tof, mTof_e[i] - fParaTofRel_delay_e->tof_center[i]);
 	}
 	for(i=0; i<mNumIon; i++)
 	{
 		fTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i]);
-                fZoomTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i]);
+                fZoomTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i] - fParaTofRel_delay_r->tof_center[i]);
 	}
 // end
 

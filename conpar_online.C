@@ -96,120 +96,134 @@ Bool_t conpar_online()
 		Par1->to = 17.700000;
 		Par1->delay_shift = 0.000000;
 	}
-	TRemiTofRelatedParameter* Par2 = GetParameter<TRemiTofRelatedParameter> ("Par e tof related","TRemiTofRelatedParameter");
+	TRemiTofRelatedParameter* Par2 = GetParameter<TRemiTofRelatedParameter> ("Par e tof-delay related","TRemiTofRelatedParameter");
 	if (Par2)
 	{
 		Par2->tof_center[0] = 0.000000;
 		Par2->tof_center[1] = 0.000000;
 		Par2->tof_center[2] = 0.000000;
 	}
-	TRemiDelaylineParameter* Par3 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
+	TRemiTofRelatedParameter* Par3 = GetParameter<TRemiTofRelatedParameter> ("Par e tof related","TRemiTofRelatedParameter");
 	if (Par3)
 	{
-		Par3->scaleX = 1.033030;
-		Par3->scaleY = 1.000000;
-		Par3->xo[0] = 0.838700;
-		Par3->xo[1] = 0.000000;
-		Par3->xo[2] = 0.000000;
-		Par3->yo[0] = -0.953200;
-		Par3->yo[1] = 0.000000;
-		Par3->yo[2] = 0.000000;
-		Par3->phi = 0.000000;
-		Par3->size_raw = 5935.000000;
-		Par3->size_mm = 80.000000;
+		Par3->tof_center[0] = 0.000000;
+		Par3->tof_center[1] = 0.000000;
+		Par3->tof_center[2] = 0.000000;
 	}
-	TRemiTofRelatedParameter* Par4 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
+	TRemiDelaylineParameter* Par4 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par4)
 	{
-		Par4->tof_center[0] = 7400.000000;
-		Par4->tof_center[1] = 0.000000;
-		Par4->tof_center[2] = 0.000000;
+		Par4->scaleX = 1.033030;
+		Par4->scaleY = 1.000000;
+		Par4->xo[0] = 0.838700;
+		Par4->xo[1] = 0.000000;
+		Par4->xo[2] = 0.000000;
+		Par4->yo[0] = -0.953200;
+		Par4->yo[1] = 0.000000;
+		Par4->yo[2] = 0.000000;
+		Par4->phi = 0.000000;
+		Par4->size_raw = 5935.000000;
+		Par4->size_mm = 80.000000;
 	}
-	TRemiDelaylineParameter* Par5 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
+	TRemiTofRelatedParameter* Par5 = GetParameter<TRemiTofRelatedParameter> ("Par i tof-delay related","TRemiTofRelatedParameter");
 	if (Par5)
 	{
-		Par5->scaleX = 1.139360;
-		Par5->scaleY = 1.001000;
-		Par5->xo[0] = 0.250000;
-		Par5->xo[1] = 0.000000;
-		Par5->xo[2] = 0.000000;
-		Par5->yo[0] = -0.850000;
-		Par5->yo[1] = 0.000000;
-		Par5->yo[2] = 0.000000;
-		Par5->phi = 0.370000;
-		Par5->size_raw = 6015.000000;
-		Par5->size_mm = 80.000000;
+		Par5->tof_center[0] = 7400.000000;
+		Par5->tof_center[1] = 0.000000;
+		Par5->tof_center[2] = 0.000000;
 	}
-	TRemiCalcParameter* Par6 = GetParameter<TRemiCalcParameter> ("Par analysis global","TRemiCalcParameter");
+	TRemiTofRelatedParameter* Par6 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
 	if (Par6)
 	{
-		Par6->P_Proj = 0.000000;
+		Par6->tof_center[0] = 7400.000000;
+		Par6->tof_center[1] = 0.000000;
+		Par6->tof_center[2] = 0.000000;
 	}
-	TRemiCalcParameterElecCal* Par7 = GetParameter<TRemiCalcParameterElecCal> ("Par e Energy calibration","TRemiCalcParameterElecCal");
+	TRemiDelaylineParameter* Par7 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
 	if (Par7)
 	{
-		Par7->energy_offset = 2.650000;
-		Par7->energy_dist = 3.200000;
-		Par7->height1 = 5000.000000;
-		Par7->height2 = 2500.000000;
+		Par7->scaleX = 1.139360;
+		Par7->scaleY = 1.001000;
+		Par7->xo[0] = 0.250000;
+		Par7->xo[1] = 0.000000;
+		Par7->xo[2] = 0.000000;
+		Par7->yo[0] = -0.850000;
+		Par7->yo[1] = 0.000000;
+		Par7->yo[2] = 0.000000;
+		Par7->phi = 0.370000;
+		Par7->size_raw = 6015.000000;
+		Par7->size_mm = 80.000000;
 	}
-	TRemiMomentumParameter* Par8 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
+	TRemiCalcParameter* Par8 = GetParameter<TRemiCalcParameter> ("Par analysis global","TRemiCalcParameter");
 	if (Par8)
 	{
-		Par8->scaleX = 1.000000;
-		Par8->scaleY = 1.000000;
-		Par8->scaleT = 0.843700;
-		Par8->shiftX = -0.200000;
-		Par8->shiftY = 2.150000;
-		Par8->shiftT = 0.000000;
-		Par8->scalePx = 1.000000;
-		Par8->scalePy = 1.000000;
-		Par8->scalePz = 1.080000;
-		Par8->shiftV_x = 0.000000;
-		Par8->shiftV_y = 0.000000;
-		Par8->scaleEn = 0.917500;
-		Par8->MagneticField = 7.780000;
-		Par8->u = -136.000000;
-		Par8->accel = 0.134600;
-		Par8->drift = 0.000000;
-		Par8->ACCEL_DIRECTION = 1;
-		Par8->MASS = 1;
-		Par8->CHARGE = -1;
-		Par8->MinRadius = 0.000000;
-		Par8->NewtonPo = -20.000000;
-		Par8->NewtonEpsilon = 0.000100;
-		Par8->NewtonMaxI = 20;
+		Par8->P_Proj = 0.000000;
 	}
-	TRemiMomentumParameter* Par9 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
+	TRemiCalcParameterElecCal* Par9 = GetParameter<TRemiCalcParameterElecCal> ("Par e Energy calibration","TRemiCalcParameterElecCal");
 	if (Par9)
 	{
-		Par9->scaleX = 1.000000;
-		Par9->scaleY = 1.000000;
-		Par9->scaleT = 0.841882;
-		Par9->shiftX = -0.700000;
-		Par9->shiftY = 2.750000;
-		Par9->shiftT = 0.000000;
-		Par9->scalePx = 1.000000;
-		Par9->scalePy = 1.000000;
-		Par9->scalePz = 1.000000;
-		Par9->shiftV_x = 0.000005;
-		Par9->shiftV_y = -0.000391;
-		Par9->scaleEn = 1.000000;
-		Par9->MagneticField = 7.760000;
-		Par9->u = 136.000000;
-		Par9->accel = 0.134600;
-		Par9->drift = 0.000000;
-		Par9->ACCEL_DIRECTION = -1;
-		Par9->MASS = 51065;
-		Par9->CHARGE = 1;
-		Par9->MinRadius = 0.000000;
-		Par9->NewtonPo = -20.000000;
-		Par9->NewtonEpsilon = 0.000100;
-		Par9->NewtonMaxI = 20;
+		Par9->energy_offset = 2.650000;
+		Par9->energy_dist = 3.200000;
+		Par9->height1 = 5000.000000;
+		Par9->height2 = 2500.000000;
 	}
-	TRemiFinishParameter* Par10 = GetParameter<TRemiFinishParameter> ("Par finish","TRemiFinishParameter");
+	TRemiMomentumParameter* Par10 = GetParameter<TRemiMomentumParameter> ("Par e momentum","TRemiMomentumParameter");
 	if (Par10)
 	{
-		Par10->P_Proj = 0.000000;
+		Par10->scaleX = 1.000000;
+		Par10->scaleY = 1.000000;
+		Par10->scaleT = 0.843700;
+		Par10->shiftX = -0.200000;
+		Par10->shiftY = 2.150000;
+		Par10->shiftT = 0.000000;
+		Par10->scalePx = 1.000000;
+		Par10->scalePy = 1.000000;
+		Par10->scalePz = 1.080000;
+		Par10->shiftV_x = 0.000000;
+		Par10->shiftV_y = 0.000000;
+		Par10->scaleEn = 0.917500;
+		Par10->MagneticField = 7.780000;
+		Par10->u = -136.000000;
+		Par10->accel = 0.134600;
+		Par10->drift = 0.000000;
+		Par10->ACCEL_DIRECTION = 1;
+		Par10->MASS = 1;
+		Par10->CHARGE = -1;
+		Par10->MinRadius = 0.000000;
+		Par10->NewtonPo = -20.000000;
+		Par10->NewtonEpsilon = 0.000100;
+		Par10->NewtonMaxI = 20;
+	}
+	TRemiMomentumParameter* Par11 = GetParameter<TRemiMomentumParameter> ("Par i momentum","TRemiMomentumParameter");
+	if (Par11)
+	{
+		Par11->scaleX = 1.000000;
+		Par11->scaleY = 1.000000;
+		Par11->scaleT = 0.841882;
+		Par11->shiftX = -0.700000;
+		Par11->shiftY = 2.750000;
+		Par11->shiftT = 0.000000;
+		Par11->scalePx = 1.000000;
+		Par11->scalePy = 1.000000;
+		Par11->scalePz = 1.000000;
+		Par11->shiftV_x = 0.000005;
+		Par11->shiftV_y = -0.000391;
+		Par11->scaleEn = 1.000000;
+		Par11->MagneticField = 7.760000;
+		Par11->u = 136.000000;
+		Par11->accel = 0.134600;
+		Par11->drift = 0.000000;
+		Par11->ACCEL_DIRECTION = -1;
+		Par11->MASS = 51065;
+		Par11->CHARGE = 1;
+		Par11->MinRadius = 0.000000;
+		Par11->NewtonPo = -20.000000;
+		Par11->NewtonEpsilon = 0.000100;
+		Par11->NewtonMaxI = 20;
+	}
+	TRemiFinishParameter* Par12 = GetParameter<TRemiFinishParameter> ("Par finish","TRemiFinishParameter");
+	if (Par12)
+	{
+		Par12->P_Proj = 0.000000;
 	}
 }

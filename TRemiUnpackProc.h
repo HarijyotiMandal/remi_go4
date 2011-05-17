@@ -20,6 +20,8 @@
 #include "TRemiBasicParameter.h"
 #include "TRemiExtracted.h"
 #include "TRemiIncludeFunctions.h"
+#include "TRemiTofRelatedParameter.h"
+
 
 #include "ConfigFile.h"
 
@@ -69,6 +71,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
                 std::vector<TH2I*>      fZoomTof_delay_r; //!< Zoomed Basic histograms for time-of-flight vs optical delay
 
+		TRemiTofRelatedParameter* fParaTofRel_delay_e; //!< parameter class for tof related stuff
+		TRemiTofRelatedParameter* fParaTofRel_delay_r; //!< parameter class for tof related stuff
 
 // end
 
