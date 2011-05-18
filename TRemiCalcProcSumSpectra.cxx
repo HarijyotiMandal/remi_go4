@@ -165,6 +165,9 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
 	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", "Calc");
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", "Calc");
 	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
+// insertion sperl 18.05.2011
+//	fcon_Pze= MakeWinCon("c_Pze", "Condition Z momentum electron", hist_sum_plong_min, hist_sum_plong_max, "Pze", "Calc");
+// end of insertion sperl 18.05.2011
 
 	//----------------------//
 	// Creation of pictures //

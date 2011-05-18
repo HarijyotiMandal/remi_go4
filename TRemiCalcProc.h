@@ -68,11 +68,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fcapazsensor_delay;	///< Histogram showing cpazitive Sensor vs Delay.
 
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
-//insertion alex 23.11.2010
+//insertion sperl 23.11.2010
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
-//end of insertion
+//end of insertion sperl 23.11.2010
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
@@ -114,7 +114,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcEvent		*poutevt; ///< Output event
 
 		TGo4WinCond		*fcon_plongsum; ///< Condition on Z momentum sum
-		TGo4WinCond		*fcon_Pze; ///< Condition on Z momentum sum
+		TGo4WinCond		*fcon_Pze; ///< Condition Z momentum electron 
 		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
@@ -123,15 +123,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 		Int_t mNumConPeLong;	///< Number of conditions in the condition array for the electron's longitudinal momentum
 
-// insertion Alex 27.11.2010
+// insertion sperl 27.11.2010
 		TGo4CondArray*	fconAr_Ener;	///< Condition array for the electron's energy
 		Int_t mNumConEner;	///< Number of conditions in the condition array for the electron's energy
-// end of insertion Alex 27.11.2010
+// end of insertion sperl 27.11.2010
 
-// insertion Alex 29.11.2010
+// insertion sperl 29.11.2010
 		TGo4CondArray*	fconAr_AdcEner;	///< Condition array for the electron's energy vs delay
 		Int_t mNumConAdcEner;	///< Number of conditions in the condition array for the electron's energy vs delay
-// end of insertion Alex 29.11.2010
+// end of insertion sperl 29.11.2010
 
 
 		Double_t	mHistPsumMax;	///< Maximum value in momentum sum histograms

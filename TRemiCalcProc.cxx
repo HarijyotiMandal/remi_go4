@@ -53,15 +53,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = "calc_num_electron_plong_cond";
 	mNumConPeLong = CalcConf->read(fieldname.Data(), 2);  
 
-// insertion Alex 27.11.2010
+// insertion sperl 27.11.2010
 	fieldname = "calc_num_electron_Ener_cond";
 	mNumConEner = CalcConf->read(fieldname.Data(), 5);  
-// end of insertion Alex 27.11.2010
+// end of insertion sperl 27.11.2010
 
-// insertion Alex 29.11.2010
+// insertion sperl 29.11.2010
 	fieldname = "calc_num_electron_AdcEner_cond";
 	mNumConAdcEner = CalcConf->read(fieldname.Data(), 6);  
-// end of insertion Alex 29.11.2010
+// end of insertion sperl 29.11.2010
 
 	// Constants for ion XY-Histogramm values
 	basename="calc_";
@@ -562,33 +562,36 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	basefolder = "Calc";
 	
 	hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
-	fcon_plongsum = MakeWinCon("c_plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
+	fcon_plongsum = MakeWinCon("c_Plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
 	
 	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", basefolder);
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", basefolder);
 	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", basefolder);
+// insertion sperl 18.05.2011
+//	fcon_Pze= MakeWinCon("c_Pze", "Condition Z momentum electron", hist_sum_plong_min, hist_sum_plong_max, "Plonge", basefolder);
+// end of insertion sperl 18.05.2011
 
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
-		cname = "c_en" + electron_short + (i+1);
+		cname = "c_En" + electron_short + (i+1);
 		ctitle = "Condition " + electron_long + " " + (i+1);
 		hname = "En_" + electron_short + (i+1);
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
 
-// insertion Alex 27.11.2010
+// insertion sperl 27.11.2010
 	cname = "c_Ener_" + electron_short;
 	hname = "En_" + electron_short + (Long_t)1;
 	fconAr_Ener = MakeWinConArray(cname, mNumConEner, hname, basefolder);
-// end of insertion Alex 27.11.2010
+// end of insertion sperl 27.11.2010
 
-// insertion Alex 29.11.2010	hname is probably: hname = "En_" + electron_short + (i+1) + "_vs_delay";
+// insertion sperl 29.11.2010	hname is probably: hname = "En_" + electron_short + (i+1) + "_vs_delay";
 	cname = "c_AdcEner_" + electron_short;
 	hname = "En_" + electron_short + (Long_t)1 + "_vs_delay";
 	fconAr_AdcEner = MakeWinConArray(cname, mNumConAdcEner, hname, basefolder);
-// end of insertion Alex 29.11.2010
+// end of insertion sperl 29.11.2010
 	
 	cname = "c_Plong_" + electron_short;
 	hname = "PrPlong_" + electron_short + (Long_t)1;
@@ -859,26 +862,28 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (i=0; i<mNumConPeLong; i++)    
 				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
 
-// insertion Alex 27.11.2010
+// insertion sperl 27.11.2010
 // 			Bool_t flag_Ener_e = kTRUE;
 			Bool_t flag_Ener_e = kFALSE;
 			for (i=0; i<mNumConEner; i++)    
 				flag_Ener_e += fconAr_Ener->At(i)->Test(mMomElec[0].Energy());
-// insertion Alex 27.11.2010
+// end of insertion sperl 27.11.2010
 
-// insertion Alex 29.11.2010
+// insertion sperl 29.11.2010
 // 			Bool_t flag_AdcEner_e = kTRUE;
 			Bool_t flag_AdcEner_e = kFALSE;
 			for (i=0; i<mNumConAdcEner; i++)    
 				flag_AdcEner_e += fconAr_AdcEner->At(i)->Test(fInput->Delay);
-// insertion Alex 29.11.2010
+// end of insertion sperl 29.11.2010
 			
 			// Here all conditions are combined as Boolean expression
 			// Only if valid is true (eg all conditions are fulfilled), the output event will be filled
-			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e;
-			// insertion Alex 27.11.2010 was // * flag_Ener_e)//
-			// insertion Alex 29.11.2010 was // * flag_AdcEner_e)//   exchanged Fill... with Test(fInput->Delay, mMomElec[i].Energy())
-
+			valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
+			// insertion sperl 27.11.2010 was // * flag_Ener_e)//
+			// insertion sperl 29.11.2010 was // * flag_AdcEner_e)//   exchanged Fill... with Test(fInput->Delay, mMomElec[i].Energy())
+			// insertion sperl 18.05.2011 was // * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()), ging im test)
+			// insertion sperl 18.05.2011 was // * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()), ging im test)
+			// insertion sperl 18.05.2011 was // * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()), ging im test)
 			
 			poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
