@@ -283,6 +283,14 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "2";
 	fTr1_Te2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e2 [ns]");
 
+	// Histograms combining different hits of the same particle
+	hname = "T"; hname = hname + r_shortname + "1_T" + r_shortname + "2";
+	htitle = "ToF "; htitle = htitle + r_longname + "1 vs. ToF " + r_longname + "2";
+	fTr1_Tr2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF i2 [ns]");
+	
+	
+	
+	
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 
@@ -434,7 +442,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	if(mFlagGood_e[1])
 		fTr1_Te2->Fill(mTof_r[0], mTof_e[1]);
 	
-	
+	// Fill Histograms to relate ion2 and ion1 time of flights	
+		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
 
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //

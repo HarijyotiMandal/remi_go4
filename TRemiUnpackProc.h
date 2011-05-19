@@ -106,6 +106,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		TH2I*	fTr1_Te1;	///< Histogram for Ion Tof vs. 1st electron Tof
 		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
+		TH2I*	fTr1_Tr2;	///< Histogram for Ion Tof vs. 2nd Ion Tof		
 		TH1I          *fOutputValid; ///< Count valid output events
 
 		TGo4MbsEvent  *fInput;	///< Input event

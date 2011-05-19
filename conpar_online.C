@@ -22,9 +22,19 @@ Bool_t conpar_online()
 	SetPolyCondition("Poly_e1",5,x,y,1,0);
 
 	SetWindowCondition("c_Rad_e1",0,38.5,0,0);
+	SetWindowCondition("c_Tof_e2",0,1000,0,0);
+
+	x[0] = 41;	y[0] = 41;
+	x[1] = 41;	y[1] = 41;
+	x[2] = 41;	y[2] = 41;
+	x[3] = 41;	y[3] = 41;
+	x[4] = 41;	y[4] = 41;
+	SetPolyCondition("Poly_e2",5,x,y,0,0);
+
+	SetWindowCondition("c_Rad_e2",0,41,0,0);
 	SetWindowCondition("c_Tsum_xe",2900,3300,0,0);
 	SetWindowCondition("c_Tsum_ye",3000,3350,0,0);
-	SetWindowCondition("c_Tof_i1",10400,10500,0,0);
+	SetWindowCondition("c_Tof_i1",6724.87,8046.72,0,0);
 
 	x[0] = -9;	y[0] = -14;
 	x[1] = -9;	y[1] = 2;
@@ -33,6 +43,24 @@ Bool_t conpar_online()
 	x[4] = -9;	y[4] = -14;
 	SetPolyCondition("Poly_i1",5,x,y,1,0);
 
+	SetWindowCondition("c_Tof_i2",6643.92,8165.97,1,0);
+
+	x[0] = 41;	y[0] = 41;
+	x[1] = 41;	y[1] = 41;
+	x[2] = 41;	y[2] = 41;
+	x[3] = 41;	y[3] = 41;
+	x[4] = 41;	y[4] = 41;
+	SetPolyCondition("Poly_i2",5,x,y,1,0);
+
+	SetWindowCondition("c_Tof_i3",0,50000,1,0);
+
+	x[0] = 41;	y[0] = 41;
+	x[1] = 41;	y[1] = 41;
+	x[2] = 41;	y[2] = 41;
+	x[3] = 41;	y[3] = 41;
+	x[4] = 41;	y[4] = 41;
+	SetPolyCondition("Poly_i3",5,x,y,1,0);
+
 	SetWindowCondition("c_Tsum_xi",3050,3500,0,0);
 	SetWindowCondition("c_Tsum_yi",3400,3800,0,0);
 	SetWindowCondition("c_plongsum",-0.2,0.2,0,0);
@@ -40,6 +68,7 @@ Bool_t conpar_online()
 	SetWindowCondition("c_PySum",-5,5,0,0);
 	SetWindowCondition("c_PzSum",-0.2,0.2,0,0);
 	SetWindowCondition("c_ene1",0,35,0,0);
+	SetWindowCondition("c_ene2",0,35,0,0);
 
 	SetWindowConditionInArray("c_Ener_e",0,0,35,0,0);
 	SetWindowConditionInArray("c_Ener_e",1,0,35,0,0);
@@ -129,15 +158,15 @@ Bool_t conpar_online()
 	if (Par5)
 	{
 		Par5->tof_center[0] = 7400.000000;
-		Par5->tof_center[1] = 0.000000;
-		Par5->tof_center[2] = 0.000000;
+		Par5->tof_center[1] = 7400.000000;
+		Par5->tof_center[2] = 7400.000000;
 	}
 	TRemiTofRelatedParameter* Par6 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
 	if (Par6)
 	{
 		Par6->tof_center[0] = 7400.000000;
-		Par6->tof_center[1] = 0.000000;
-		Par6->tof_center[2] = 0.000000;
+		Par6->tof_center[1] = 7400.000000;
+		Par6->tof_center[2] = 7400.000000;
 	}
 	TRemiDelaylineParameter* Par7 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
 	if (Par7)
