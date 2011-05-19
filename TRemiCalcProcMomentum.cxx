@@ -81,14 +81,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_alpha_bins";
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 
-	// insertion by Alex 02.12.2010
+	// insertion by sperl 02.12.2010
 	fieldname = basename + "hist_energy_min";
 	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
 	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
 	fieldname = basename + "hist_energy_bins";
 	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
-	// end of insertion 02.12.2010
+	// end of insertion sperl 02.12.2010
 
 	//-----------------//
 	// Make Parameters //
@@ -151,9 +151,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	// end of insertion
 
-	// inserted by Alex 02.12.2010
+	// inserted by sperl 02.12.2010
 	fThetaEne = std::vector<TH2D*> (mNumHits);
-	// end of insertion Alex
+	// end of insertion sperl 02.12.2010
 
 
 	fNewtonI = std::vector <TH1I*> (mNumHits);
@@ -330,11 +330,11 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
 		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
-		// insertion Alex 02.12.2010
+		// insertion sperl 02.12.2010
 		hname = "ThetaEne_" + mShortName + (i+1);
 		htitle = "Energy vs. Theta " + mLongName + " " + (i+1);
 		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
-		// end of insertion
+		// end of insertion sperl 02.12.2010
 
 		// end of insertion
 
@@ -522,9 +522,9 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 			fThetaSin[i]->Fill(mMomentum[i].Theta(), (1/(sin((mMomentum[i].Theta())*3.141592654/180))));
 			fThetaSinOdial[i]->Fill(mMomentum[i].Theta());
 
-			// insertion by Alex 02.12.2010  
+			// insertion by sperl 02.12.2010  
 			fThetaEne[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Energy());
-			// end of insertion 02.12.2010
+			// end of insertion sperl 02.12.2010
 
 			// end of insertion
 
