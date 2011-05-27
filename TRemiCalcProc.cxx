@@ -541,6 +541,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
 	fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
 
+//KS 27.11.2011	
+	hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
+	
+	hname = "ZoomToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	htitle = "zoomed Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	fZoomTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
+//end
+
+
 
 	//** This adds lines and circles to the above Histogram (eases up alignment)
 	hname = "Mask_" + hname;
@@ -704,6 +715,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
 		fXYe_scaled->Fill( (mPosElec[0].X() - fParaMomElec->shiftX) * fParaMomElec->scaleX, (mPosElec[0].Y() - fParaMomElec->shiftY) * fParaMomElec->scaleY );
 
+//KS 27.05.2011	coincidences as trnsferred from Unpack step		
+		fTofi1_Tofi2->Fill(fInput->fiTofIon[0], fInput->fiTofIon[1]);
+		fZoomTofi1_Tofi2->Fill(fInput->fiTofIon[0]-ion_hist_zoom_tof_center, fInput->fiTofIon[1]-ion_hist_zoom_tof_center);		
+//end
+
 		//******** Following seczion became obsolet through lines and circles in Picture environment
 		//		Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2;
 		//       	Double_t x0=0;
@@ -792,6 +808,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
+
 
 		// Here the condition has to be applied which is counted as a useful coincidence
 		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition

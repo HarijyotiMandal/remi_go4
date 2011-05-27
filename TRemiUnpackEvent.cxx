@@ -56,6 +56,8 @@ void  TRemiUnpackEvent::Clear(Option_t *t)
 	memset(destfield,0, sizeof(fiYr[0])); 
 	destfield = (void*) &fiTr[0];
 	memset(destfield,0, sizeof(fiTr[0]));
+	destfield = (void*) &fiTofIon[0];
+	memset(destfield,0, sizeof(fiTofIon[0]));
 	destfield = (void*) &Delay;
 	memset(destfield,0, sizeof(Delay));
 	destfield = (void*) &Delay_ref1;

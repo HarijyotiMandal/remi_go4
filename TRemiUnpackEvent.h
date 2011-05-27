@@ -40,6 +40,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Float_t fiXr[10];
 		Float_t fiYr[10];
 		Float_t fiTr[10];
+		Float_t fiTofIon[10];
 		Double_t Delay;
 		Double_t Delay_ref1;
 		Double_t Delay_ref2;

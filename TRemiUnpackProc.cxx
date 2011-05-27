@@ -285,8 +285,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 
 	// Histograms combining different hits of the same particle
 	hname = "T"; hname = hname + r_shortname + "1_T" + r_shortname + "2";
-	htitle = "ToF "; htitle = htitle + r_longname + "1 vs. ToF " + r_longname + "2";
-	fTr1_Tr2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF i2 [ns]");
+	htitle = "ToF "; htitle = htitle + r_longname + "2 vs. ToF " + r_longname + "1";
+	fTr1_Tr2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF ion #1 [ns]", "ToF ion #2 [ns]");
 	
 	
 	
@@ -514,6 +514,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	{
 		fTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i]);
                 fZoomTof_delay_r[i]->Fill(Delay_for_Tof, mTof_r[i] - fParaTofRel_delay_r->tof_center[i]);
+		poutevt->fiTofIon[i] = mTof_r[i];
 	}
 // end
 

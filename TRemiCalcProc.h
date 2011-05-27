@@ -68,6 +68,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fcapazsensor_delay;	///< Histogram showing cpazitive Sensor vs Delay.
 
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
+
+//KS 27.05.2011
+		TH2I*	fTofi1_Tofi2;	///< Histogram showing ion1 ToF vs ion2 ToF.
+		TH2I*	fZoomTofi1_Tofi2; ///< Histogram showing zoomed ion1 ToF vs ion2 ToF.	
+//end
+
 //insertion sperl 23.11.2010
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
