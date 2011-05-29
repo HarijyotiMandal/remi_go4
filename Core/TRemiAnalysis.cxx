@@ -105,7 +105,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	
 	step03->SetSourceEnabled(kTRUE);
 	step03->SetStoreEnabled(kFALSE);
-	step03->SetProcessEnabled(kTRUE);
+	step03->SetProcessEnabled(kFALSE); 
 	step03->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step03);
 	
