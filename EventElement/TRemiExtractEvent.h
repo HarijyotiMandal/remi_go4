@@ -13,6 +13,8 @@
 #include "TArrayC.h"
 #include "TArrayF.h"
 
+#include <vector>
+
 /**
  * \brief Object class for TDC/ADC raw data
  */

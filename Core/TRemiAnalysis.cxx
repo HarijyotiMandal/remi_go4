@@ -63,7 +63,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	factory01->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
 	TGo4MbsFileParameter* source01 = new TGo4MbsFileParameter();
-	TGo4AnalysisStep* step01 = new TGo4AnalysisStep("ExtractMbs", factory01, source01, 0, 0);
+	TGo4AnalysisStep* step01 = new TGo4AnalysisStep("ExMbs", factory01, source01, 0, 0);
 	
 	step01->SetSourceEnabled(kTRUE);
 	step01->SetStoreEnabled(kFALSE);
@@ -81,14 +81,33 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	factory02->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
 	factory02->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
 	
-	TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
-	TGo4AnalysisStep* step02 = new TGo4AnalysisStep("ExtractAcq",factory02,source02,0,0);
+	TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter("Data.lml");
+	TGo4AnalysisStep* step02 = new TGo4AnalysisStep("ExAcq",factory02,source02,0,0);
 	
 	step02->SetSourceEnabled(kTRUE);
 	step02->SetStoreEnabled(kFALSE);
 	step02->SetProcessEnabled(kTRUE);
 	step02->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step02);
+	
+	// ----------------------------------------------------------------------------------------
+	// ExtractAcq step used as Receiver
+	// ----------------------------------------------------------------------------------------
+	TGo4StepFactory*	factory03 = new TGo4StepFactory("ExtractAcqFactory");
+	
+	factory03->DefUserEventSource("TRemiAcqirisSocketEventSource");
+	factory03->DefInputEvent("AcqREvent","TRemiExtractEvent");
+	factory03->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
+	factory03->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
+	
+	TGo4UserSourceParameter* source03 = new TGo4UserSourceParameter("Server");
+	TGo4AnalysisStep* step03 = new TGo4AnalysisStep("ExAcqR",factory03,source03,0,0);
+	
+	step03->SetSourceEnabled(kTRUE);
+	step03->SetStoreEnabled(kFALSE);
+	step03->SetProcessEnabled(kTRUE);
+	step03->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step03);
 	
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
