@@ -249,6 +249,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Diagrams dependent on optical delay
 	folder = basefolder + "/delay";
 
+//KS 30.05.2011
+
+	hname = "TotEvts_to_calc_vs_delay";
+	htitle = "Total Events transferred to calc step vs Delay";
+	fTotEvtsCalcDelay = MakeH1<TH1I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [bits]", "counts");
+
 //insertion sperl 11.05.2011
 	fTofe_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -760,6 +766,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		// dependent on optical delay
 
+		fTotEvtsCalcDelay->Fill(fInput->Delay);
 		fInterfero1_delay->Fill(fInput->Delay, fInput->Delay_ref1);
 		fInterfero2_delay->Fill(fInput->Delay, fInput->Delay_ref2);
 		fInterfero1_Interfero2->Fill(fInput->Delay_ref2, fInput->Delay_ref1);

@@ -48,6 +48,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 
 //insertion sperl 11.05.2011
+		TH1I* fTotEvtsCalcDelay; ///< Delay histograms for displaying remaining events vs Delay
 		std::vector<TH2I*>	fTofe_delay;	///< Histogram showing electron TOF versus optical delay
 		std::vector<TH2I*>	fTofi_delay;	///< Histogram showing ion TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofe_delay;	///< Histogram showing zoomed electron TOF versus optical delay
