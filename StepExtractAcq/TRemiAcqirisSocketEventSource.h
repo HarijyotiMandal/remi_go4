@@ -15,6 +15,7 @@
 #include "TGo4UserSourceParameter.h"
 #include "TGo4Condition.h"
 
+#include "TMonitor.h"
 #include "TSocket.h"
 #include "TClass.h"
 #include "Riostream.h"
@@ -46,15 +47,20 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 		* to fill several TRemiExtractEvent classes. */
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 
+		Bool_t ReceiveData(TSocket* Socket);
+
 		
 	private:
 		void Init();
 		Int_t OpenSocket();
 		Int_t CloseSocket();
-		Bool_t ReceiveData();
 
-		Bool_t 	OpenLMAFile (TString FileName);
+		TMonitor*	fMonitor;	///< Monitor to wait for data
+		
 		Bool_t	ProcessEvent ();
+		
+		void	RunWaitingProcesses ();
+		Long_t mThen;	///< Time reference
 		
 		TSocket* 	fSocket;	///< Socket that connects with the data source
 		TString 	mServerUrl;	///< name of text file containing list of data files
@@ -63,8 +69,12 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 		Char_t*	mBuffer;
 		Long_t	mSizeOfBuffer;
 		
+		TRemiAcqirisEvent fTempEvent;
+		
 //		Long_t mLMAheaderSize;	///< Size of the file header
 //		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
+		
+		vector<TRemiAcqirisEvent>	fEventBuffer;	///< Buffer to temporarily save arrays
 		
 
 	ClassDef(TRemiAcqirisSocketEventSource, 1);

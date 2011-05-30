@@ -20,11 +20,9 @@ class TRemiAcqirisEvent
 		TRemiAcqirisEvent(Short_t nbrChannels, ConfigFile* AcqConf);
 		~TRemiAcqirisEvent();
 
-	protected:
 		TRemiAcqirisEvent& operator=(const TRemiAcqirisEvent& in)	{return *this;}
 		TRemiAcqirisEvent(const TRemiAcqirisEvent& in)				{}
 
-	public:
 		void init(size_t nbrChns, ConfigFile* AcqConf);	// must be invoked when standard constructor is used
 		void clear();
 		void readEvent(TRemiAcqirisIO* input);
