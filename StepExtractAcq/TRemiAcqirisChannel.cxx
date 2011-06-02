@@ -32,6 +32,24 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	mAdcMethod = AcqConf->read(fieldname.Data(), 0);
 	
 }
+
+TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
+{
+	mChannelNumber = in.getChannelNbr();
+	fParentEvent = in.getParentEvent();
+	mNumPulses = in.getNbrPulses();
+	
+	TRemiAcqirisPuls* puls;
+	for (UInt_t i=0; i<mNumPulses; i++)
+	{
+		puls = new TRemiAcqirisPuls(*(in.getPuls(i)));
+		fPulses.push_back(puls);
+	}
+	
+	mTdcMethod = in.getTdcMethod();
+	mAdcMethod = in.getAdcMethod();
+}
+
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
@@ -116,13 +134,13 @@ void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::readChannel(TRemiAcqirisIO* input)
+void TRemiAcqirisChannel::readChannel(TRemiAcqirisArchive* input)
 {
 	//read the number of pulses in this channel from the archive
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;
 	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
-
+	
 	//--if the number of pulses that we have to read--//
 	//--is bigger than the nbr of pulses the vector contains--//
 	//--increase the vector--//
@@ -137,10 +155,51 @@ void TRemiAcqirisChannel::readChannel(TRemiAcqirisIO* input)
 		for (UInt_t i=remsize;i<fPulses.size();++i)
 			fPulses[i] = new TRemiAcqirisPuls(this);
 	}
-
+	
 	for (Int_t i=0; i<tmpNbrPulses; ++i)	
 		fPulses[i]->readPuls(input);
 	
 	mNumPulses = tmpNbrPulses;
 }
+
+void TRemiAcqirisChannel::readChannel(TRemiAcqirisBuffer* input)
+{
+/*	Short_t tmpNbrPulses;
+	*input >> tmpNbrPulses;
+	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
+	
+	//--if the number of pulses that we have to read--//
+	//--is bigger than the nbr of pulses the vector contains--//
+	//--increase the vector--//
+	if ( static_cast<UShort_t> (tmpNbrPulses) > fPulses.size() )
+	{
+		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
+		//first remember the current size of the vector//
+		Int_t remsize = fPulses.size();
+		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
+		fPulses.resize( tmpNbrPulses + 15 );
+		//allocate the pointers in the vector 
+		for (UInt_t i=remsize;i<fPulses.size();++i)
+			fPulses[i] = new TRemiAcqirisPuls(this);
+	}
+	
+	for (Int_t i=0; i<tmpNbrPulses; ++i)	
+		fPulses[i]->readPuls(input);*/
+	
+// 	mNumPulses = tmpNbrPulses;
+	
+	*input >> mFullscale;		//the fullscale of the channel in mV
+	*input >> mOffset;			//the offset in mV
+	*input >> mGain;			//the vertical gain to convert ADC bytes to mV
+	*input >> mBaseline;		//the baseline in bits
+	*input >> mNoise;			//the noise in bits
+	*input >> mStepsize;			//the stepsize in values of Sample Interval
+	*input >> mBacksize;				//backsize in values of Sample Interval
+	Short_t tmpNbrPulses;
+	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
+	for (int i=0; i<tmpNbrPulses; ++i)	
+		addPuls()->readPuls(input);
+	
+}
+
 

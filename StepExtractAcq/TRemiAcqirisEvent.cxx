@@ -7,8 +7,10 @@
 
 
 //______________________________________________________________________________________________________________________
-TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf)
+TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf) 
+	: TRemiIncludeFunctions(AcqConf)
 {
+	fChannels = vector<TRemiAcqirisChannel*>();
 	mNumChannels = nbrCh;
 	init(nbrCh, AcqConf);
 }
@@ -27,14 +29,29 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		mNumChannels=nbrChns;	
 		//--in the vector of pointers to channels create the number of channels--//
 		fChannels.resize(mNumChannels);
-		for (UInt_t i=0;i<fChannels.size();++i)
+		for (UInt_t i=0;i<mNumChannels;++i)
 		{
 			fChannels[i] = new TRemiAcqirisChannel(this, i, AcqConf);
 		}
 
-		mGMD_present = AcqConf->read("GMD_present", true);
 	}
+// 	mGMD_present = AcqConf->read("GMD_present", true);
+	mGMD_present = true;
+
 }
+
+TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
+{
+	TRemiAcqirisChannel *channel;
+	mNumChannels = in.getNbrOfChannels();
+	for (UInt_t i=0; i<in.getNbrOfChannels(); i++)
+	{
+		channel = new TRemiAcqirisChannel(*(in.getChannel(i)));
+		fChannels.push_back(channel);
+	}
+	mGMD_present = in.getGmdPresent();
+}
+
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 {
@@ -76,7 +93,7 @@ void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
 	return;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Long_t UsedChans_Bitmask)
+void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Int_t UsedChans_Bitmask)
 {
 	ar	<< (Short_t)mNumBits
 		<< (Double_t)mSampleInterval
@@ -103,7 +120,50 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 	ar	<< (Double_t) mHorpos;
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::readEvent(TRemiAcqirisIO* input)
+
+void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
+{
+	//--read the event values from the archive--//
+	*input >>  mEventID;				//event time stamp
+	
+	if (mGMD_present)
+	{
+		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
+	}
+	else
+	{
+		input->readArray(mGmd,0); //seems to work, but why?
+	}
+	*input >> mHorpos;				//horpos from acqiris
+	*input >> mNumBits;			//number of bits used for readout (either byte(8) or short(16))
+	*input >> mSampleInterval;			//sample Interval (1ns = 1GigaSample abtastrate)
+	*input >> mNumSamples;			//number of samples (timerange in ns is (nbrSamples * sampleIntveral))
+	*input >> mTriggerDelay;			//where the trigger occured
+	*input >> mTrigChan;			//the channel we are triggering on (-1) for external
+	*input >> mTrigLevel;			//the TriggerLevel
+	*input >> mTrigSlope;			//trigger on positive edge or negative edge
+	*input >> mNumConPerCh;		//the number of Converters per channel (for channelcombination)
+	*input >> mChanCombUsedChans;	//a bit pattern describing which channles are used for the channel combination
+	*input >> mUsedChans;			//a bit pattern describing which channles are used
+	*input >> mNumChannels;		//nbrChannels
+	
+	if (mNumChannels > fChannels.size())
+	{
+		Short_t oldnum;
+		fChannels.resize(mNumChannels);
+		for (UInt_t i=oldnum;i<fChannels.size();++i)
+			fChannels[i] = new TRemiAcqirisChannel(this, i, fConfigFile);
+	}
+		
+	//--if the channel was recorded serialize it
+	for (UInt_t i=0; i<mNumChannels;++i)
+		if (mUsedChans & (0x1<<i))
+			fChannels[i]->readChannel(input);
+}
+
+
+
+void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 {
  	//--read the event values from the archive--//
 	*input >>  mEventID;				//event time stamp

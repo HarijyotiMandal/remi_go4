@@ -26,8 +26,9 @@ class TRemiAcqirisPeak
 		TRemiAcqirisPeak()								{clear();}
 		~TRemiAcqirisPeak()								{}
 
+		TRemiAcqirisPeak(const TRemiAcqirisPeak& in);
+
 	protected:
-		TRemiAcqirisPeak(const TRemiAcqirisPeak& d)					{}
 		TRemiAcqirisPeak& operator=(const TRemiAcqirisPeak&)		{return *this;}
 
 	public:

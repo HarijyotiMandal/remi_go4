@@ -57,24 +57,29 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 
 		TMonitor*	fMonitor;	///< Monitor to wait for data
 		
-		Bool_t	ProcessEvent ();
+		Bool_t	GetEventFromBuffer ();
 		
-		void	RunWaitingProcesses ();
-		Long_t mThen;	///< Time reference
+		void		RunWaitingProcesses ();
+		Long_t 	mWaitingProcessesThen;	///< Time reference for waiting processes checker
+		
+		void 	CheckForReconnect ();
+		Int_t	mReconnectInterval;	///< Times between reconnect attempts
+		Long_t	mReconnectThen;	///< Time reference for reconnect checker
 		
 		TSocket* 	fSocket;	///< Socket that connects with the data source
-		TString 	mServerUrl;	///< name of text file containing list of data files
-		Bool_t 	mServerIsOpen;	///< Flag whether text file is open
+		TString 	mServerUrl;	///< name of Stream server
+		Bool_t 	mServerIsOpen;	///< Flag whether server connection is open
 		
 		Char_t*	mBuffer;
 		Long_t	mSizeOfBuffer;
+		Bool_t	mUseGmd;
 		
-		TRemiAcqirisEvent fTempEvent;
+		TRemiAcqirisEvent* fTempEvent;
 		
 //		Long_t mLMAheaderSize;	///< Size of the file header
 //		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
-		vector<TRemiAcqirisEvent>	fEventBuffer;	///< Buffer to temporarily save arrays
+		vector<TRemiAcqirisEvent*>	fEventBuffer;	///< Buffer to temporarily save arrays
 		
 
 	ClassDef(TRemiAcqirisSocketEventSource, 1);

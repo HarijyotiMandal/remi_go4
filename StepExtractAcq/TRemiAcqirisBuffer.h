@@ -35,11 +35,15 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 
 		virtual TRemiAcqirisBuffer& operator<<(Char_t c);
 		virtual TRemiAcqirisBuffer& operator<<(Short_t s);
+		virtual TRemiAcqirisBuffer& operator<<(Int_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Long_t l);
+		virtual TRemiAcqirisBuffer& operator<<(UShort_t l);
 		virtual TRemiAcqirisBuffer& operator<<(Double_t d);
 		virtual TRemiAcqirisBuffer& operator>>(Char_t &c);
 		virtual TRemiAcqirisBuffer& operator>>(Short_t &s);
+		virtual TRemiAcqirisBuffer& operator>>(Int_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Long_t &l);
+		virtual TRemiAcqirisBuffer& operator>>(UShort_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(Double_t &d);
 		virtual void writeArray(void* data, const Long_t lengthInBytes);
 		virtual Bool_t readArray(void* data, const Long_t lengthInBytes);
@@ -78,12 +82,32 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Short_t s)
 }
 
 inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Int_t s)
+{
+	if(bufferCurser + sizeof(Int_t) > posAtEndOfBuffer) 
+		expand(2*bufferSize);
+	memcpy(bufferCurser,&s,sizeof(Int_t));
+	bufferCurser += sizeof(Int_t);
+	return *this;
+}
+
+inline
 TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Long_t l)
 {
 	if(bufferCurser + sizeof(Long_t) > posAtEndOfBuffer) 
 		expand(2*bufferSize);
 	memcpy(bufferCurser,&l,sizeof(Long_t));
 	bufferCurser += sizeof(Long_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(UShort_t l)
+{
+	if(bufferCurser + sizeof(UShort_t) > posAtEndOfBuffer) 
+		expand(2*bufferSize);
+	memcpy(bufferCurser,&l,sizeof(UShort_t));
+	bufferCurser += sizeof(UShort_t);
 	return *this;
 }
 
@@ -131,6 +155,32 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Short_t& s)
 	}
 	memcpy(&s,bufferCurser,sizeof(Short_t));
 	bufferCurser += sizeof(Short_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Int_t& s)
+{
+	if(bufferCurser + sizeof(Int_t) > posAtEndOfBuffer) 
+	{
+		std::cerr<< "Buffer not Long_t enough to read SHORT"<<std::endl;
+		return *this;
+	}
+	memcpy(&s,bufferCurser,sizeof(Int_t));
+	bufferCurser += sizeof(Int_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(UShort_t& l)
+{
+	if(bufferCurser + sizeof(UShort_t) > posAtEndOfBuffer) 
+	{
+		std::cerr<< "Buffer not UShort_t enough to read LONG"<<std::endl;
+		return *this;
+	}
+	memcpy(&l,bufferCurser,sizeof(UShort_t));
+	bufferCurser += sizeof(UShort_t);
 	return *this;
 }
 

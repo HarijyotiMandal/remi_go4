@@ -11,8 +11,10 @@
 * \brief Default constructor. Not to be used
 */
 TRemiAcqirisEventSource::TRemiAcqirisEventSource() :
-	TGo4EventSource("no event source")
+TGo4EventSource("no event source"),
+			 TRemiIncludeFunctions(ACQIRISCONFIG)
 {
+	InitGeneral();
 }
 
 /**

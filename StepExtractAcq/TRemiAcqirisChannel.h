@@ -2,6 +2,7 @@
 #define __TRemiAcqirisChannel_H_
 
 #include "TRemiAcqirisIO.h"
+#include "TRemiAcqirisBuffer.h"
 #include "../Core/Extern/ConfigFile.h"
 
 #include "Rtypes.h"
@@ -21,16 +22,18 @@ class TRemiAcqirisChannel
 
 	protected:
 		TRemiAcqirisChannel& operator=(const TRemiAcqirisChannel& in)			{return *this;}
-		TRemiAcqirisChannel(const TRemiAcqirisChannel& in)						{}
-
+		
 	public:
+		TRemiAcqirisChannel(const TRemiAcqirisChannel& in);
+
 		void clear();
-		void readChannel(TRemiAcqirisIO* input);
+		void readChannel(TRemiAcqirisArchive* input);
+		void readChannel(TRemiAcqirisBuffer* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 		void writeChannelHeader(TRemiAcqirisArchive &ar);
 		void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);
 		TRemiAcqirisPuls* addPuls();
-		TRemiAcqirisPuls* getPuls(Long_t index)	{return mNumPulses?fPulses[index]:0;}
+		TRemiAcqirisPuls* getPuls(Long_t index) const	{return mNumPulses?fPulses[index]:0;}
 		Short_t getNbrPulses() const	{return mNumPulses;}
 
 		Long_t getNbrPeaks() const							{return fPeaks.size();}		
@@ -84,9 +87,9 @@ class TRemiAcqirisChannel
 		Double_t mGain;	///< the conversion factor from adc to mV (adc * gain = mV)
 		Short_t mBaseline;	///< the baseline for this channel (in adc bytes)
 		Short_t mNoise;	///< the noiselevel for this channel (in adc bytes)
-		Long_t mStepsize;	///< the stepsize for this channel
-		Long_t mBacksize;	///< the backsize for this channel
-		Long_t mChannelNumber;	///< the channel number of this channel
+		Int_t mStepsize;	///< the stepsize for this channel
+		Int_t mBacksize;	///< the backsize for this channel
+		Short_t mChannelNumber;	///< the channel number of this channel
 		
 		Int_t mTdcMethod;	///< TDC method for this channel
 		Int_t mAdcMethod;	///< ADC method for this channel

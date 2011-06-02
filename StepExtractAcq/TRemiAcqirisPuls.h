@@ -19,28 +19,29 @@ class TRemiAcqirisPuls
 
 	protected:
 		TRemiAcqirisPuls& operator=(const TRemiAcqirisPuls& in)			{return *this;}
-		TRemiAcqirisPuls(const TRemiAcqirisPuls& in)					{}
-
+		
 	public:
-		void readPuls(TRemiAcqirisIO* input);
+		TRemiAcqirisPuls(const TRemiAcqirisPuls& in);
+
+		Bool_t readPuls(TRemiAcqirisIO* input);
 		void clear();
 
 		TRemiAcqirisPeak * addPeak();
-		TRemiAcqirisPeak * getPeak(Long_t index)				{return mNumPeaks?fPeaks[index]:0;}
+		TRemiAcqirisPeak * getPeak(Int_t index) const		{return mNumPeaks?fPeaks[index]:0;}
 
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
 
-		void setTimestamp(Long_t in)					{        mTimestamp = in;}
-		Long_t getTimestamp()	const					{return mTimestamp;}
+		void setTimestamp(Int_t in)					{        mTimestamp = in;}
+		Int_t getTimestamp()	const					{return mTimestamp;}
 
-		void appendLength(Long_t in)					{        mLength += in;}
-		Long_t getLength() const						{return mLength;}
+		void appendLength(Int_t in)					{        mLength += in;}
+		Int_t getLength() const						{return mLength;}
 
 		const Char_t * getData() const				{return mData;}
 
-		TRemiAcqirisChannel * getParentChannel()				{return fParentChannel;}
-		Long_t getNbrPeaks() const					{return mNumPeaks;}
+		TRemiAcqirisChannel * getParentChannel() const				{return fParentChannel;}
+		Int_t getNbrPeaks() const					{return mNumPeaks;}
 
 		void writePulsToFile(TRemiAcqirisArchive &ar);
 
@@ -49,8 +50,8 @@ class TRemiAcqirisPuls
 		Char_t * mData;	///< pointer to the waveform
 		size_t mDataSize;	///< the size of the allocated buffer to hold the waveform
 
-		Long_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
-		Long_t mLength;	///< length of the waveform
+		Int_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
+		Int_t mLength;	///< length of the waveform
 		TRemiAcqirisChannel * fParentChannel;	///< pointer to the channel that this puls belongs to
 
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls

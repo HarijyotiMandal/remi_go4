@@ -15,6 +15,9 @@
 TRemiAcqirisSocketEventSource::TRemiAcqirisSocketEventSource() :
 	TRemiAcqirisEventSource()
 {
+	mServerUrl = "131.169.215.62";
+	Init();
+	
 }
 
 /**
@@ -51,13 +54,15 @@ void TRemiAcqirisSocketEventSource::Init()
 	mBuffer = 0;
 	mSizeOfBuffer = 0;
 	
-	fEventBuffer = vector<TRemiAcqirisEvent> (0);
-	fTempEvent.init(mNumAcqChan, fConfigFile);
+	fEventBuffer = vector<TRemiAcqirisEvent*> (0);
 
+	mWaitingProcessesThen = (long long) gSystem->Now();
 	
-	mThen = (long long) gSystem->Now();
+	mReconnectThen = (long long) gSystem->Now();
+	mReconnectInterval = fConfigFile->read("acq_reconnect_interval", 1000);
 	
 	// Open Socket
+	mServerIsOpen = kFALSE;
 	if (!fMonitor)
 		fMonitor = new TMonitor ();
 	OpenSocket();
@@ -84,15 +89,20 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	mValidOutputEvent = kFALSE;
 	
-	RunWaitingProcesses();
+	while (!mValidOutputEvent)
+	{
+		if (!mServerIsOpen)
+			CheckForReconnect();
+// 		RunWaitingProcesses();
 
-	// Get Event from Buffer if not empty and no event available
-	if (!mEventHasData && (fEventBuffer.size()) )
-		ProcessEvent();
-	
-	// Extract data of one minibunch and copy it into the output event
-	if (mEventHasData)
-		SingleShotEvent();
+		// Get Event from Buffer if buffer is not empty and no event currently open
+		if (!mEventHasData && (fEventBuffer.size() > 0) )
+			GetEventFromBuffer();
+		
+		// Extract data of one minibunch and copy it into the output event
+		if (mEventHasData)
+			SingleShotEvent();
+	}
 
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
@@ -100,32 +110,38 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 /** \brief Open the connection to server */
 Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 {
-	if (fMonitor->IsActive(fSocket))
-		cout << "Already connected to: "<<fSocket->GetInetAddress().GetHostName()<<endl;
+/*	if ((fSocket) && (fMonitor->IsActive(fSocket)) && (fSocket->IsValid()) )
+		cout << "**** TRemiAcqirisSocketEventSource: Already connected to: "<<fSocket->GetInetAddress().GetHostName()<<endl;
 	else
-	{
+	{*/
 		//make some status output//
-		cout << "Currently trying to connect to:"<<endl;
-		cout << mServerUrl <<endl;
+		cout << "**** TRemiAcqirisSocketEventSource: Currently trying to connect to:" << mServerUrl <<endl;
 		
 		//create a socket and connect it to the adress given above
-		fSocket = new TSocket(mServerUrl, 9090);
-		if (!fSocket->IsValid())
+		TSocket *Socket = new TSocket(mServerUrl, 9090);
+		if (!Socket->IsValid())
 		{
 			SetCreateStatus(1);
-			SetErrMess(Form("could not connect to: %s", mServerUrl.Data()));
+			SetErrMess(Form("**** TRemiAcqirisSocketEventSource: could not connect to: %s", mServerUrl.Data()));
+			cout << "**** TRemiAcqirisSocketEventSource: could not connect to:" << mServerUrl.Data() << endl;
+			mServerIsOpen = kFALSE;
+			return 0;
 		}
 		else
 		{
-			cout << "Connected to: "<<fSocket->GetInetAddress().GetHostName()<<endl;
+			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << Socket->GetInetAddress().GetHostName()<<endl;
 
-			fMonitor->Add(fSocket);
-		
-			// Connect socket with ReceiveData() function
-			fMonitor->Connect("Ready(TSocket*)", "TRemiAcqirisSocketEventSource", this, "ReceiveData(TSocket*)");
+			if (!fMonitor->IsActive(Socket))
+			{
+				fMonitor->Add(Socket);
+			
+				// Connect socket with ReceiveData() function
+				fMonitor->Connect("Ready(TSocket*)", "TRemiAcqirisSocketEventSource", this, "ReceiveData(TSocket*)");
+			}
 		}
 		
-	}
+// 	}
+	mServerIsOpen = kTRUE;
 	return 1;
 }
 
@@ -140,56 +156,59 @@ Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 /** \brief Read data from socket into buffer and fill it into TRemiAcqirisEvent */
 Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 {
-	mEventHasData = kFALSE;
-	
-	//read the first 4 bytes (sizeof(long)), which include the length of the total buffer
-	int  n;
-	long len;
-	if ((n = Socket->RecvRaw(&len, sizeof(long))) <= 0) 
+	if (Socket && Socket->IsValid())
 	{
-		if (n == -5) // Connection reset or broken
+		//read the first 4 bytes (sizeof(long)), which include the length of the total buffer
+		Int_t  n;
+		Int_t len;
+		if ((n = Socket->RecvRaw(&len, sizeof(Int_t))) <= 0) 
 		{
-			cout << "Connection closed after reading length"<<endl;
-			Socket->Close();
+			if (n == -5) // Connection reset or broken
+			{
+				cout << "Connection closed after reading length"<<endl;
+				Socket->Close();
+				mServerIsOpen = kFALSE;
+			}
+			SetCreateStatus(1);
+			SetErrMess("something bad happened getting the length ");
 		}
-		SetCreateStatus(1);
-		SetErrMess("something bad happened getting the length ");
-	}
-	
-	//we do not need to read the complete buffer, because we already read the first 4 bytes
-	len -= sizeof(long); 
-	
-	//read the remaining buffer to buf, resize it if it is too small
-	if (mSizeOfBuffer < len)
-	{
-		//cout <<"resize buffer "<<sizeOfBuffer<<"  "<<len<<endl;
-		delete [] mBuffer;
-		mBuffer = new char[len*2];
-		mSizeOfBuffer = len*2;
-	}
-	
-	if ((n = fSocket->RecvRaw(mBuffer, len)) <= 0)
-	{
-		if (n == -5)// Connection reset or broken
+		
+		//we do not need to read the complete buffer, because we already read the first 4 bytes
+		len -= sizeof(Int_t); 
+		
+		//read the remaining buffer to buf, resize it if it is too small
+		if (mSizeOfBuffer < len)
 		{
-			cout << "Connection closed after reading buffer"<<endl;
-			Socket->Close();
+			//cout <<"resize buffer "<<sizeOfBuffer<<"  "<<len<<endl;
+			delete [] mBuffer;
+			mBuffer = new char[len*2];
+			mSizeOfBuffer = len*2;
 		}
-		SetCreateStatus(1);
-		SetErrMess("something bad happened reading the buffer ");
+		
+		if ((n = Socket->RecvRaw(mBuffer, len)) <= 0)
+		{
+			if (n == -5)// Connection reset or broken
+			{
+				cout << "Connection closed after reading buffer"<<endl;
+				Socket->Close();
+			}
+			SetCreateStatus(1);
+			SetErrMess("something bad happened reading the buffer ");
+		}
+		if (n != len)
+		{
+			cout << "We have not received the right amount of Data: " << len<<" "<<n<<endl;
+			return 0;
+		}
+		
+		
+		//give the buffer to the mybuffer class to help serialize it//
+		TRemiAcqirisBuffer* buffer = new TRemiAcqirisBuffer(mBuffer,len);
+		
+		fTempEvent = new TRemiAcqirisEvent(mNumAcqChan, fConfigFile);
+		fTempEvent->readEvent(buffer);
+		fEventBuffer.push_back(fTempEvent);
 	}
-	if (n != len)
-	{
-		cout << "We have not received the right amount of Data: " << len<<" "<<n<<endl;
-		return 0;
-	}
-	
-	
-	//give the buffer to the mybuffer class to help serialize it//
-	TRemiAcqirisBuffer* buffer = new TRemiAcqirisBuffer(mBuffer,len);
-	
-	fTempEvent.readEvent(buffer);
-	fEventBuffer.push_back(fTempEvent);
 	
 	return kTRUE;
 }
@@ -197,9 +216,9 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 /**
  * \brief Get the last event from the temporary buffer and process it
  */
-Bool_t TRemiAcqirisSocketEventSource::ProcessEvent()
+Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
 {
-	fAcqirisEvent = fEventBuffer.back();
+	fAcqirisEvent = *(fEventBuffer.back());
 	fEventBuffer.pop_back();
 	fSoftTDC->search_for_Peaks(fAcqirisEvent);
 	fSoftADC->runAdc(fAcqirisEvent);
@@ -209,17 +228,29 @@ Bool_t TRemiAcqirisSocketEventSource::ProcessEvent()
 }
 
 /**
- * \brief Executes waiting processes every 20 ms
+ * \brief Executes waiting processes every 5 ms
  */
 void TRemiAcqirisSocketEventSource::RunWaitingProcesses()
 {
-	if ( ((long long) gSystem->Now() - mThen) > 20)
+	if ( ((long long) gSystem->Now() - mWaitingProcessesThen) > 5)
 	{
 		gSystem->ProcessEvents();
-		mThen = (long long) gSystem->Now();
+		mWaitingProcessesThen = (long long) gSystem->Now();
 	}
-
 }
+
+/**
+ * \brief Checks for reconnection in the defined interval
+ */
+void TRemiAcqirisSocketEventSource::CheckForReconnect()
+{
+	if ( ((long long) gSystem->Now() - mReconnectThen) > mReconnectInterval)
+	{
+		OpenSocket();
+		mReconnectThen = (long long) gSystem->Now();
+	}
+}
+
 
 
 ClassImp(TRemiAcqirisSocketEventSource);

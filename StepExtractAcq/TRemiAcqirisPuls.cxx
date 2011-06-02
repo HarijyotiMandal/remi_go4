@@ -7,6 +7,22 @@
 
 #include "Riostream.h"
 
+TRemiAcqirisPuls::TRemiAcqirisPuls(const TRemiAcqirisPuls& in)
+{
+	fParentChannel = in.getParentChannel();
+	mDataSize = in.getLength();
+	mData = new Char_t[mDataSize];
+	for (UInt_t i=0; i<mDataSize; i++)
+		mData[i] = in.getData()[i];
+	mNumPeaks = in.getNbrPeaks();
+	TRemiAcqirisPeak* peak;
+	for (UInt_t i=0; i<mNumPeaks; i++)
+	{
+		peak = new TRemiAcqirisPeak(*(in.getPeak(i)));
+		fPeaks.push_back(peak);
+	}
+}
+
 
 //______________________________________________________________________________________________________________________
 TRemiAcqirisPuls::~TRemiAcqirisPuls()
@@ -28,7 +44,7 @@ void TRemiAcqirisPuls::clear()
 }
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
+Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 {
 	//--read the puls properties from archive--//
 	*input >> mTimestamp;
@@ -48,6 +64,8 @@ void TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 	}
 	//--read the waveform into the buffer given by data--//
 	input->readArray(mData, newSize); 
+	
+	return 1;
 }
 
 //______________________________________________________________________________________________________________________
