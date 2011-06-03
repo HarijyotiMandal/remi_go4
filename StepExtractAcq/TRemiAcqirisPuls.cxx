@@ -55,6 +55,7 @@ Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 	size_t newSize = mLength*(fParentChannel->getParentEvent()->getNbrBits()/8);
 	//std::cerr<<"newsize:"<<newSize<<std::endl;
 	//--if the length of the waveform requires a bigger size we have to increase the size of the buffer
+
 	if(newSize > mDataSize)
 	{
 		//std::cerr << "RESIZE DataBuffer: " << newSize+5024 <<"> " <<dataSize<<std::endl;

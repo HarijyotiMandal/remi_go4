@@ -21,7 +21,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		TRemiAcqirisEvent(Short_t nbrChannels, ConfigFile* AcqConf);
 		~TRemiAcqirisEvent();
 
-		TRemiAcqirisEvent& operator=(const TRemiAcqirisEvent& in)	{return *this;}
+		TRemiAcqirisEvent& operator=(const TRemiAcqirisEvent& in);
 		TRemiAcqirisEvent(const TRemiAcqirisEvent& in);
 
 		void init(size_t nbrChns, ConfigFile* AcqConf);	// must be invoked when standard constructor is used

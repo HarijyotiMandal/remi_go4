@@ -63,8 +63,8 @@ void TRemiAcqirisSocketEventSource::Init()
 	
 	// Open Socket
 	mServerIsOpen = kFALSE;
-	if (!fMonitor)
-		fMonitor = new TMonitor ();
+/*	if (!fMonitor)
+		fMonitor = new TMonitor ();*/
 	OpenSocket();
 	
 }
@@ -93,7 +93,7 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	{
 		if (!mServerIsOpen)
 			CheckForReconnect();
-// 		RunWaitingProcesses();
+		RunWaitingProcesses();
 
 		// Get Event from Buffer if buffer is not empty and no event currently open
 		if (!mEventHasData && (fEventBuffer.size() > 0) )
@@ -131,6 +131,8 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		{
 			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << Socket->GetInetAddress().GetHostName()<<endl;
 
+			if (!fMonitor)
+				fMonitor = new TMonitor();
 			if (!fMonitor->IsActive(Socket))
 			{
 				fMonitor->Add(Socket);
@@ -150,6 +152,7 @@ Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 {
 	cout << "**** TRemiAcqirisSocketEventSource: Close connection"<< endl;
 	delete fSocket;
+	delete fMonitor;
 	return 0;
 }
 
@@ -218,10 +221,12 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
  */
 Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
 {
-	fAcqirisEvent = *(fEventBuffer.back());
+	if (fAcqirisEvent)
+		delete fAcqirisEvent;
+	fAcqirisEvent = fEventBuffer.back();
 	fEventBuffer.pop_back();
-	fSoftTDC->search_for_Peaks(fAcqirisEvent);
-	fSoftADC->runAdc(fAcqirisEvent);
+	fSoftTDC->search_for_Peaks(*fAcqirisEvent);
+	fSoftADC->runAdc(*fAcqirisEvent);
 	mEventHasData = kTRUE;
 	mMinibunchIndex = 0;
 	return kTRUE;

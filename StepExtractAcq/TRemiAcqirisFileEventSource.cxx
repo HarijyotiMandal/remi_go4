@@ -179,11 +179,11 @@ Bool_t TRemiAcqirisFileEventSource::OpenLMAFile ( TString FileName )
 		cout << "**** TRemiAcqirisFileEventSource: Data source has more channels (" << numChan << ") than set in the Config File (" << mNumAcqChan << ")" << endl;
 	
 	//--create an Event with the right amount of Channels--//
-	fAcqirisEvent.init(numChan, fConfigFile);
-	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
+	fAcqirisEvent = new TRemiAcqirisEvent(numChan, fConfigFile);
+	fAcqirisEvent->readFileHeader(*fLMAfile);	//let the event read the rest of the header
 	
-	fPeakStart->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
-	fPeakEnd->setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
+	fPeakStart->setSampDistNs(fAcqirisEvent->getSampleInterval() * 1e9);
+	fPeakEnd->setSampDistNs(fAcqirisEvent->getSampleInterval() * 1e9);
 	mLMAfileActive = kTRUE;
 	return kTRUE;
 }
@@ -197,14 +197,15 @@ Bool_t TRemiAcqirisFileEventSource::ProcessLMAFile()
 	if (fLMAfile->EndOfFile())
 	{
 		mLMAfileActive = kFALSE;
+		delete fAcqirisEvent;
 		return kFALSE;
 	}
 	else
 	{
-		fAcqirisEvent.clear();
-		fAcqirisEvent.readEvent(fLMAfile);	// Datei einlesen
-		fSoftTDC->search_for_Peaks(fAcqirisEvent);
-		fSoftADC->runAdc(fAcqirisEvent);
+		fAcqirisEvent->clear();
+		fAcqirisEvent->readEvent(fLMAfile);	// Datei einlesen
+		fSoftTDC->search_for_Peaks(*fAcqirisEvent);
+		fSoftADC->runAdc(*fAcqirisEvent);
 		mEventHasData = kTRUE;
 		mMinibunchIndex = 0;
 	}

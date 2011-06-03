@@ -166,16 +166,16 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	
 	// go through all possible output channels
 	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
+		if (fAcqirisEvent->getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
+			TRemiAcqirisChannel* channel = fAcqirisEvent->getChannel(mTdcSourceChannel[chan]);
 			if  (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
 				hitstdc += FillTdcChannel(chan);
 		}
 	for (Int_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
+		if (fAcqirisEvent->getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mAdcSourceChannel[chan]);
+			TRemiAcqirisChannel* channel = fAcqirisEvent->getChannel(mAdcSourceChannel[chan]);
 			if (channel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) 
 				hitsadc += FillAdcChannel(chan);
 		}
@@ -184,7 +184,7 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	{
 		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
 		if (mAdcChanEventId)
-			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
+			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent->getEventID();
 		if (mAdcChanMbIndex)
 			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
 		if (mAdcChanOffset)
@@ -210,7 +210,7 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 {
 	// get Pointers 
-	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mTdcSourceChannel[tdctarget]);
+	TRemiAcqirisChannel* Channel = fAcqirisEvent->getChannel(mTdcSourceChannel[tdctarget]);
 	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
@@ -219,7 +219,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
-			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent.getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
+			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent->getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
 			return outputcounter;
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
@@ -249,7 +249,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 */
 Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget)
 {
-	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mAdcSourceChannel[adctarget]);
+	TRemiAcqirisChannel* Channel = fAcqirisEvent->getChannel(mAdcSourceChannel[adctarget]);
 	fOutput->fiADC[adctarget] = Channel->getAdcValue();
 	return 1;
 }

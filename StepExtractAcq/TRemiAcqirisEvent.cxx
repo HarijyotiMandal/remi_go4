@@ -35,8 +35,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		}
 
 	}
-// 	mGMD_present = AcqConf->read("GMD_present", true);
-	mGMD_present = true;
+	mGMD_present = AcqConf->read("GMD_present", true);
+// 	mGMD_present = true;
 
 }
 
@@ -51,6 +51,20 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	}
 	mGMD_present = in.getGmdPresent();
 }
+
+TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
+{
+	TRemiAcqirisChannel *channel;
+	mNumChannels = in.getNbrOfChannels();
+	for (UInt_t i=0; i<in.getNbrOfChannels(); i++)
+	{
+		channel = new TRemiAcqirisChannel(*(in.getChannel(i)));
+		fChannels.push_back(channel);
+	}
+	mGMD_present = in.getGmdPresent();
+	
+}
+
 
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
