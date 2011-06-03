@@ -48,7 +48,6 @@ TRemiIncludeFunctions::TRemiIncludeFunctions(ConfigFile* ConfPointer)
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
 {
-	cout << "deleting TRemiIncludeFunctions Member" << endl;
 }
 
 /**
