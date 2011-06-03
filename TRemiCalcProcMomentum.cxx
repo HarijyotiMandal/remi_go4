@@ -164,7 +164,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 		// inserted by KS 19.10.2010 for coarse view of ion longitudinal momentum (Pz)
 
-		hname = "CoarsePlong_" + mShortName + (i+1);
+		hname = "CoarsePlong_" + mShortName + (i+1); 
 		htitle = "Coarse Longitudinal momentum " + mLongName + " " + (i+1);
 		fCoPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, coarse_hist_plong_min, coarse_hist_plong_max, folder, "P_z [a.u.]");
 
@@ -530,8 +530,6 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 
 			fPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 			fZoomPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
-			fPlong[i]->Fill(mMomentum[i].Z());
-
 		}
 		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
 	}

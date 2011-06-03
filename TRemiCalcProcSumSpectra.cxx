@@ -120,42 +120,48 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
 	fPy_Pysum    = MakeH2<TH2I> (hname, htitle, 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, 2*ion_hist_ptrans_bins, ion_hist_ptrans_min, ion_hist_ptrans_max, folder, "Sum(Py) [a.u.]", hytitle);
 
 	fPy_sum = MakeH1<TH1I> ("Pysum", "Y-direction momentum sum", 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, folder, "Sum(Py) [a.u.]");
-
-	hname = "Px_" + ion_short + "_" + electron_short + "sum";
-	htitle = "X-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
-	hxtitle = "Sum(Px_" + electron_short + ") [a.u.]";
-	hytitle = "Px_" + ion_short + " [a.u.]";
-	fPxr_Pxesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, 2*ion_hist_ptrans_bins, ion_hist_ptrans_min, ion_hist_ptrans_max, folder, hxtitle, hytitle);
-
-	hname = "Py_" + ion_short + "_" + electron_short + "sum";
-	htitle = "Y-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
-	hxtitle = "Sum(Py_" + electron_short + ") [a.u.]";
-	hytitle = "Py_" + ion_short + " [a.u.]";
-	fPyr_Pyesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, 2*ion_hist_ptrans_bins, ion_hist_ptrans_min, ion_hist_ptrans_max, folder, hxtitle, hytitle);
-
-	hname = "Pz_" + ion_short + "_" + electron_short + "sum";
-	htitle = "Z-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
-	hxtitle = "Sum(Pz_" + electron_short + ") [a.u.]";
-	hytitle = "Pz_" + ion_short + " [a.u.]";
-	fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, hxtitle, hytitle);
+	
+	if(mNumElec > 0)		// Added to treat case: mNumElec = 0. A.F. 01.06.11
+	{
+	  hname = "Px_" + ion_short + "_" + electron_short + "sum";
+	  htitle = "X-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
+	  hxtitle = "Sum(Px_" + electron_short + ") [a.u.]";
+	  hytitle = "Px_" + ion_short + " [a.u.]";
+	  fPxr_Pxesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, 2*ion_hist_ptrans_bins, ion_hist_ptrans_min, ion_hist_ptrans_max, folder, hxtitle, hytitle);
+	
+	  hname = "Py_" + ion_short + "_" + electron_short + "sum";
+	  htitle = "Y-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
+	  hxtitle = "Sum(Py_" + electron_short + ") [a.u.]";
+	  hytitle = "Py_" + ion_short + " [a.u.]";
+	  fPyr_Pyesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_ptrans_bins, hist_sum_ptrans_min, hist_sum_ptrans_max, 2*ion_hist_ptrans_bins, ion_hist_ptrans_min, ion_hist_ptrans_max, folder, hxtitle, hytitle);
+	
+	  hname = "Pz_" + ion_short + "_" + electron_short + "sum";
+	  htitle = "Z-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
+	  hxtitle = "Sum(Pz_" + electron_short + ") [a.u.]";
+	  hytitle = "Pz_" + ion_short + " [a.u.]";
+	  fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, hist_sum_plong_bins, hist_sum_plong_min, hist_sum_plong_max, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, hxtitle, hytitle);
+	}
 
 	// Energy sum spectra
 	folder = basefolder + "/energy";
+	
+	if(mNumElec > 0)		// Added to treat case mNumElec = 0. Sperl & A.F. 01.06.11
+	{
+	  fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	  fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+    
+	  htitle = "Longitudinal momentum of " + electron_long + "s vs. Energy sum";
+	  hytitle = "Pz_" + electron_short + " [a.u.]";
+	  fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
 
-	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
-	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	  htitle = "X momentum of " + electron_long + "s vs. Energy sum";
+	  hytitle = "Px_" + electron_short + " [a.u.]";
+	  fEn_px = MakeH2<TH2I> ("En_px", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
 
-	htitle = "Longitudinal momentum of " + electron_long + "s vs. Energy sum";
-	hytitle = "Pz_" + electron_short + " [a.u.]";
-	fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
-
-	htitle = "X momentum of " + electron_long + "s vs. Energy sum";
-	hytitle = "Px_" + electron_short + " [a.u.]";
-	fEn_px = MakeH2<TH2I> ("En_px", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
-
-	htitle = "Y momentum of " + electron_long + "s vs. Energy sum";
-	hytitle = "Py_" + electron_short + " [a.u.]";
-	fEn_py = MakeH2<TH2I> ("En_py", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
+	  htitle = "Y momentum of " + electron_long + "s vs. Energy sum";
+	  hytitle = "Py_" + electron_short + " [a.u.]";
+	  fEn_py = MakeH2<TH2I> ("En_py", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "E_sum [eV]", hytitle);
+	}
 
 
 	//------------------------//
@@ -172,27 +178,30 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
 	//----------------------//
 	// Creation of pictures //
 	//----------------------//
-	
-	fPicPxSums = MakePicture("PicPxSums", "X momentum sums", basefolder, 2, 2);
-	AddHistToPicture(fPx_Pxsum, fPicPxSums, 0, 0);
-	AddTF1LineToPicture(0, ion_hist_ptrans_min, 0, ion_hist_ptrans_max, fPicPxSums, 0, 0);
-	AddHistToPicture(fPxr_Pxesum, fPicPxSums, 0, 1);
-	AddTF1LineToPicture(hist_sum_ptrans_min, -hist_sum_ptrans_min, hist_sum_ptrans_max, hist_sum_ptrans_min, fPicPxSums, 0, 1);
-	AddCondToPicture(fcon_PxSum, fPicPxSums, 1, 0);
-	
-	fPicPySums = MakePicture("PicPySums", "Y momentum sums", basefolder, 2, 2);
-	AddHistToPicture(fPy_Pysum, fPicPySums, 0, 0);
-	AddTF1LineToPicture(0, ion_hist_ptrans_min, 0, ion_hist_ptrans_max, fPicPySums, 0, 0);
-	AddHistToPicture(fPyr_Pyesum, fPicPySums, 0, 1);
-	AddTF1LineToPicture(hist_sum_ptrans_min, -hist_sum_ptrans_min, hist_sum_ptrans_max, hist_sum_ptrans_min, fPicPySums, 0, 1);
-	AddCondToPicture(fcon_PySum, fPicPySums, 1, 0);
-	
-	fPicPzSums = MakePicture("PicPzSums", "Z momentum sums", basefolder, 2, 2);
-	AddHistToPicture(fPz_Pzsum, fPicPzSums, 0, 0);
-	AddTF1LineToPicture(0, ion_hist_plong_min, 0, ion_hist_plong_max, fPicPzSums, 0, 0);
-	AddHistToPicture(fPzr_Pzesum, fPicPzSums, 0, 1);
-	AddTF1LineToPicture(hist_sum_plong_min, -hist_sum_plong_min, hist_sum_plong_max, -hist_sum_plong_max, fPicPzSums, 0, 1);
-	AddCondToPicture(fcon_PzSum, fPicPzSums, 1, 0);
+	if(mNumElec > 0)      // Added to resolve issus if mNumElec = 0. Because fPyr_Pyesum etc. will not be created.
+			      // A.F. 01.06.11
+	{
+	  fPicPxSums = MakePicture("PicPxSums", "X momentum sums", basefolder+"/mom"+"/sum", 2, 2);
+	  AddHistToPicture(fPx_Pxsum, fPicPxSums, 0, 0);
+	  AddTF1LineToPicture(0, ion_hist_ptrans_min, 0, ion_hist_ptrans_max, fPicPxSums, 0, 0);
+	  AddHistToPicture(fPxr_Pxesum, fPicPxSums, 0, 1);
+	  AddTF1LineToPicture(hist_sum_ptrans_min, -hist_sum_ptrans_min, hist_sum_ptrans_max, hist_sum_ptrans_min, fPicPxSums, 0, 1);
+	  AddCondToPicture(fcon_PxSum, fPicPxSums, 1, 0);
+	  
+	  fPicPySums = MakePicture("PicPySums", "Y momentum sums", basefolder+"/mom"+"/sum", 2, 2);
+	  AddHistToPicture(fPy_Pysum, fPicPySums, 0, 0);
+	  AddTF1LineToPicture(0, ion_hist_ptrans_min, 0, ion_hist_ptrans_max, fPicPySums, 0, 0);
+	  AddHistToPicture(fPyr_Pyesum, fPicPySums, 0, 1);
+	  AddTF1LineToPicture(hist_sum_ptrans_min, -hist_sum_ptrans_min, hist_sum_ptrans_max, hist_sum_ptrans_min, fPicPySums, 0, 1);
+	  AddCondToPicture(fcon_PySum, fPicPySums, 1, 0);
+	  
+	  fPicPzSums = MakePicture("PicPzSums", "Z momentum sums", basefolder+"/mom"+"/sum", 2, 2);
+	  AddHistToPicture(fPz_Pzsum, fPicPzSums, 0, 0);
+	  AddTF1LineToPicture(0, ion_hist_plong_min, 0, ion_hist_plong_max, fPicPzSums, 0, 0);
+	  AddHistToPicture(fPzr_Pzesum, fPicPzSums, 0, 1);
+	  AddTF1LineToPicture(hist_sum_plong_min, -hist_sum_plong_min, hist_sum_plong_max, -hist_sum_plong_max, fPicPzSums, 0, 1);
+	  AddCondToPicture(fcon_PzSum, fPicPzSums, 1, 0);
+	}
 }
 
 /**
@@ -216,7 +225,16 @@ void TRemiCalcProcSumSpectra::FillMomentumSumSpectra (TRemiPxyz MomSumElec, TRem
 	fPxr_Pxesum->Fill(MomSumElec.X(), MomIon.X());
 	fPyr_Pyesum->Fill(MomSumElec.Y(), MomIon.Y());
 	fPzr_Pzesum->Fill(MomSumElec.Z(), MomIon.Z());
+}
 
+void TRemiCalcProcSumSpectra::FillMomentumSumSpectraNoElec (TRemiPxyz MomSum, TRemiPxyz MomIon)
+{
+	fPx_Pxsum->Fill(MomSum.X(), MomIon.X());
+	fPy_Pysum->Fill(MomSum.Y(), MomIon.Y());
+	fPx_sum->Fill(MomSum.X());
+	fPy_sum->Fill(MomSum.Y());
+	fPz_Pzsum->Fill(MomSum.Z(), MomIon.Z());
+	fPz_sum->Fill(MomSum.Z());
 }
 
 /**
@@ -231,8 +249,8 @@ void TRemiCalcProcSumSpectra::FillEnergySumSpectra (Double_t EnergySum, TRemiPxy
 		fEn_px->Fill(EnergySum, MomElec[i].X());
 		fEn_py->Fill(EnergySum, MomElec[i].Y());
 	}
-	
-	fE_sum->Fill(EnergySum);
+	if(mNumElec > 0)		// Added to treat case: mNumelec = 0. A.F. 01.06.11
+	  fE_sum->Fill(EnergySum);
 }
 
 ClassImp(TRemiCalcProcSumSpectra);

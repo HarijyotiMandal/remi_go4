@@ -33,6 +33,7 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		~TRemiCalcProcSumSpectra();
 		
 		void FillMomentumSumSpectra(TRemiPxyz MomSumElec, TRemiPxyz MomSum, TRemiPxyz MomIon);
+		void FillMomentumSumSpectraNoElec (TRemiPxyz MomSum, TRemiPxyz MomIon);
 		void FillEnergySumSpectra(Double_t EnergySum, TRemiPxyz MomSum, vector <TRemiPxyz> MomElec);
 		
 	protected:

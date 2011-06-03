@@ -242,16 +242,18 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 fZoomTof_delay_e[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, e_hist_zoom_tof_bins, e_hist_zoom_tof_min, e_hist_zoom_tof_max, folder, "delay [bits]", "[ns]");
         }
 // end
-
-	//---- Histograms for the recoil ion ----//
-	fXYr_e = std::vector<TH2I*> (mNumIon);
-	for (j=0; j<mNumIon; j++) // loop through all ion hits
+	if(mNumElec > 0)				// Added to treat case mNumElec = 0. A.F. 30.05.11
 	{
-		folder = basefolder + "/" + r_shortname + (j+1); // make a folder for each ion
-		
-		hname = "XY"; hname = hname + r_shortname + (j+1) + "_ct" + e_shortname;
-		htitle = r_longname + " position with " + e_longname + " time-of-flight condition";
-		fXYr_e[j] = MakeH2<TH2I> (hname, htitle, "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", folder);
+	  //---- Histograms for the recoil ion ----//
+	  fXYr_e = std::vector<TH2I*> (mNumIon);
+	  for (j=0; j<mNumIon; j++) // loop through all ion hits
+	  {
+		  folder = basefolder + "/" + r_shortname + (j+1); // make a folder for each ion
+		  
+		  hname = "XY"; hname = hname + r_shortname + (j+1) + "_ct" + e_shortname;
+		  htitle = r_longname + " position with " + e_longname + " time-of-flight condition";
+		  fXYr_e[j] = MakeH2<TH2I> (hname, htitle, "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", folder);
+	  }
 	}
 // KS 16.05.2011
         fTof_delay_r = std::vector<TH2I*> (mNumIon);
@@ -273,15 +275,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
         }
 // end
 
+	if(mNumElec > 0)	// If mNumElec = 0, these plots have to be emty anyway. A.F. 31.05.11
+	{
+	  // Histograms combing electron and recoil ion
+	  hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "1";
+	  htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "1";
+	  fTr1_Te1 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e1 [ns]" );
 
-	// Histograms combing electron and recoil ion
-	hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "1";
-	htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "1";
-	fTr1_Te1 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e1 [ns]" );
-
-	hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "2";
-	htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "2";
-	fTr1_Te2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e2 [ns]");
+	  hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "2";
+	  htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "2";
+	  fTr1_Te2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e2 [ns]");
+	}
 
 	// Histograms combining different hits of the same particle
 	hname = "T"; hname = hname + r_shortname + "1_T" + r_shortname + "2";
@@ -360,20 +364,23 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-------------------------------//
 	// Get information for electrons //
 	//-------------------------------//
-	fElectron->SetInput(fExtractedEvent);
+	if(mNumElec > 0)			// Added to resolve issues using mNumElec = 0. Sperl & A.F. 31.05.11
+	{
+	  fElectron->SetInput(fExtractedEvent);
 
-	// Time of flight
-	fElectron->CalculateTof();
-	fElectron->FillTofHistograms();
-	fElectron->TestTofCond();
-	fElectron->GetTof(mTof_e);
-	fElectron->GetCondTof(mCondTof_e);
+	  // Time of flight
+	  fElectron->CalculateTof();
+	  fElectron->FillTofHistograms();
+	  fElectron->TestTofCond();
+	  fElectron->GetTof(mTof_e);
+	  fElectron->GetCondTof(mCondTof_e);
 
-	// Position
-	fElectron->CalculatePosition();
-	fElectron->FillPosHistograms();
-	fElectron->GetPosition(mPos_e);
-	fElectron->GetCondPos(mCondPos_e);
+	  // Position
+	  fElectron->CalculatePosition();
+	  fElectron->FillPosHistograms();
+	  fElectron->GetPosition(mPos_e);
+	  fElectron->GetCondPos(mCondPos_e);
+	}
 
 	//--------------------------//
 	// Get information for ions //
@@ -385,7 +392,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fRecoil->GetTof(mTof_r);
 
 	// Calculate ToF via TAC if necessary
-	if (mUseTac)
+	if (mUseTac && (mNumElec > 0))
 	{
 		mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
 		fRecoil->SetTof(mTof_r);
@@ -431,16 +438,26 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	}
 
 	// Fill ion position spectra with electron Tof condition
-	for (i=0; i<mNumIon; i++)
-		if (mCondTof_e[0])
-			fXYr_e[i]->Fill(mPos_r[i].X(), mPos_r[i].Y());
+	if(mNumElec > 0)                     // Added to prevent segmentation fault if mNumElec = 0. Sperl & A.F. 31.05.11
+	{
+		for (i=0; i<mNumIon; i++)
+			if (mCondTof_e[0])
+				fXYr_e[i]->Fill(mPos_r[i].X(), mPos_r[i].Y());
+	}
 
 	// Fill Histograms to relate electron and ion time of flights
-	if (mFlagGood_e[0])
-		fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
 	
-	if(mFlagGood_e[1])
-		fTr1_Te2->Fill(mTof_r[0], mTof_e[1]);
+	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0; Sperl & A.F. 31.05.11
+	{
+	  if (mFlagGood_e[0])	
+		  fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
+	}
+	
+	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0; Sperl & A.F. 31.05.11
+	{
+	  if(mFlagGood_e[1])	
+		  fTr1_Te2->Fill(mTof_r[0], mTof_e[1]);
+	}
 	
 	// Fill Histograms to relate ion2 and ion1 time of flights	
 		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);

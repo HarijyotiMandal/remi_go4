@@ -190,31 +190,34 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	folder = basefolder + "/mom/coin";
 	basename = "_fin";
 	cout << "**** TRemiFinishProc: Folder set to /Fin/mom/coin" << endl;
+	
+	if(mNumElec > 0)		// Added to treat case: mNumElec = 0. Sperl & A.F. 01.06.11
+	{
+	  hname = "Plong_" + ion_short + "_Plong_" + electron_short + basename;
+	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	  fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
 
-	hname = "Plong_" + ion_short + "_Plong_" + electron_short + basename;
-	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
-	fPlongi_Plonge = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
+	  hname = "Px_" + ion_short + "_Px_" + electron_short + basename;
+	  htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long;
+	  fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
 
-	hname = "Px_" + ion_short + "_Px_" + electron_short + basename;
-	htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long;
-	fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
+	  hname = "Py_" + ion_short + "_Py_" + electron_short + basename;
+	  htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long;
+	  fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
 
-	hname = "Py_" + ion_short + "_Py_" + electron_short + basename;
-	htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long;
-	fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
-
-	hname = "Pr_" + ion_short + "_Pr_" + electron_short + basename;
-	htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
-	fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
+	  hname = "Pr_" + ion_short + "_Pr_" + electron_short + basename;
+	  htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
+	  fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
 
 
-	//** This adds lines and circles to the above Histogram (eases up alignment)
-	hname = "Mask_" + hname;
-	htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
-	fMaskPlongi_Plonge = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-	ClearPicture(fMaskPlongi_Plonge);
-	AddHistToPicture(fPlongi_Plonge, fMaskPlongi_Plonge, 0, 0);
-	AddTF1LineToPicture(-2, 2, 2, -2, fMaskPlongi_Plonge);
+	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	  fMaskPlongi_Plonge = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskPlongi_Plonge);
+	  AddHistToPicture(fPlongi_Plonge, fMaskPlongi_Plonge, 0, 0);
+	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPlongi_Plonge);
+	}
 
 	//** End of MakePicture environment
 
@@ -226,73 +229,73 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	fEne_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		{
-		hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "Energy " + electron_long + (i+1) + " vs_optical_delay";
-		fEne_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
-		}
+	{
+	  hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "Energy " + electron_long + (i+1) + " vs_optical_delay";
+	  fEne_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
+	}
 
 
 	fPlonge_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		{
-		hname = "Plong_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "longitudinal "  + electron_long + (i+1) + " momentum" + " vs_optical_delay";
-		fPlonge_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "delay [bits]", "Pz [a.u.]");
-		}
+	{
+	  hname = "Plong_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "longitudinal "  + electron_long + (i+1) + " momentum" + " vs_optical_delay";
+	  fPlonge_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "delay [bits]", "Pz [a.u.]");
+	}
 
 
 	fPre_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		{
-		hname = "Pr_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "radial transverse "  + electron_long + (i+1) + " momentum" + " vs_optical_delay";
-		fPre_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
-		}
+	{
+	  hname = "Pr_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "radial transverse "  + electron_long + (i+1) + " momentum" + " vs_optical_delay";
+	  fPre_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
+	}
 
 	fPlongi_delay = std::vector<TH2I*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-		{
-		hname = "Plong_" + ion_short + (i+1) + "_vs_delay" + basename;
-		htitle = "longitudinal " + ion_long + (i+1) + " momentum" + " vs_optical_delay";
-		fPlongi_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "delay [bits]", "Pz [a.u.]");
-		}
+	{
+	  hname = "Plong_" + ion_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "longitudinal " + ion_long + (i+1) + " momentum" + " vs_optical_delay";
+	  fPlongi_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "delay [bits]", "Pz [a.u.]");
+	}
 
 
 	fPri_delay = std::vector<TH2I*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-		{
-		hname = "Pr_" + ion_short + (i+1) + "_vs_delay" + basename;
-		htitle = "radial transverse " + ion_long + (i+1) + " momentum" + " vs_optical_delay";
-		fPri_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
-		}
+	{
+	  hname = "Pr_" + ion_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "radial transverse " + ion_long + (i+1) + " momentum" + " vs_optical_delay";
+	  fPri_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "delay [bits]", "Pr [a.u.]");
+	}
 
 
 	fTheta_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
-		{
-	  	hname = "Theta_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
-		fTheta_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
-		}
+	{
+	  hname = "Theta_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	  fTheta_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
 
 
 	fThetaSin_delay = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-	  	hname = "ThetaSin_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
-		fThetaSin_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSin_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	  fThetaSin_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
 
 
 	fThetaSinOdial_delay = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-	  	hname = "ThetaSinOdial_" + electron_short + (i+1) + "_vs_delay" + basename;
-		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
-		fThetaSinOdial_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSinOdial_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + (i+1) + " " + " vs_optical_delay";
+	  fThetaSinOdial_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, zoomed_hist_plong_bins, 0, 180, folder, "delay [bits]", "Theta [Deg]");
+	}
 
 
 
@@ -406,190 +409,188 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 	fZoomPxPlong = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ZoomPxPlong_" + electron_short + (i+1) + basename;
-		htitle = "zoomed X momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
-		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ZoomPxPlong_" + electron_short + (i+1) + basename;
+	  htitle = "zoomed X momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+	  fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
 
 
-		//** This adds lines and circles to the above Histogram (eases up alignment)
-		hname = "Mask_" + hname;
-		htitle = electron_long + " zoomed X momentum vs. longitudinal momentum ";
-		fMaskZoomPxPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomPxPlong);
-		AddHistToPicture(fZoomPxPlong[0], fMaskZoomPxPlong, 0, 0);
-		AddCircleToPicture(0, 0, 0.125, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.25, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.375, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.5, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.625, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.75, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.875, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.125, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.25, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.375, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPxPlong);
-		//** End of MakePicture environment
-
-
-
-		}
+	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = electron_long + " zoomed X momentum vs. longitudinal momentum ";
+	  fMaskZoomPxPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskZoomPxPlong);
+	  AddHistToPicture(fZoomPxPlong[0], fMaskZoomPxPlong, 0, 0);
+	  AddCircleToPicture(0, 0, 0.125, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.25, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.375, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.5, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.625, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.75, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 0.875, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 1, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 1.125, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 1.25, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 1.375, fMaskZoomPxPlong);
+	  AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPxPlong);
+	  AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPxPlong);
+	  //** End of MakePicture environment
+	}
+	
 
 	fZoomPyPlong = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ZoomPyPlong_" + electron_short + (i+1) + basename;
-		htitle = "zoomed Y momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
-		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ZoomPyPlong_" + electron_short + (i+1) + basename;
+	  htitle = "zoomed Y momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+	  fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
 
-		//** This adds lines and circles to the above Histogram (eases up alignment)
-		hname = "Mask_" + hname;
-		htitle = electron_long + " zoomed Y momentum vs. longitudinal momentum ";
-		fMaskZoomPyPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomPyPlong);
-		AddHistToPicture(fZoomPyPlong[0], fMaskZoomPyPlong, 0, 0);
-		AddCircleToPicture(0, 0, 0.125, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.25, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.375, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.5, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.625, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.75, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.875, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.125, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.25, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.375, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPyPlong);
-		//** End of MakePicture environment
+	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = electron_long + " zoomed Y momentum vs. longitudinal momentum ";
+	  fMaskZoomPyPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskZoomPyPlong);
+	  AddHistToPicture(fZoomPyPlong[0], fMaskZoomPyPlong, 0, 0);
+	  AddCircleToPicture(0, 0, 0.125, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.25, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.375, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.5, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.625, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.75, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 0.875, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 1, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 1.125, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 1.25, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 1.375, fMaskZoomPyPlong);
+	  AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPyPlong);
+	  AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPyPlong);
+	  //** End of MakePicture environment
 
-		}
+	}
 
 	fZoomPxPy = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ZoomPxPy_" + electron_short + (i+1) + basename;
-		htitle = "zoomed X momentum vs. Y momentum " + electron_long + " " + (i+1);
-		fZoomPxPy[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ZoomPxPy_" + electron_short + (i+1) + basename;
+	  htitle = "zoomed X momentum vs. Y momentum " + electron_long + " " + (i+1);
+	  fZoomPxPy[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, 2*electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+	}
 
 	fZoomPtransPlong = std::vector<TH2I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ZoomPtransPlong_" + electron_short + (i+1) + basename;
-		htitle = "zoomed Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
-		fZoomPtransPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ZoomPtransPlong_" + electron_short + (i+1) + basename;
+	  htitle = "zoomed Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+	  fZoomPtransPlong[i] = MakeH2<TH2I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	}
 
 	fZoomSinCorrPtransPlong = std::vector<TH2D*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ZoomSinCorrPtransPlong_" + electron_short + (i+1) + basename;
-		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
-		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ZoomSinCorrPtransPlong_" + electron_short + (i+1) + basename;
+	  htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + electron_long + " " + (i+1);
+	  fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, 2*electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
-		//** This adds lines and circles to the above Histogram (eases up alignment)
-		hname = "Mask_" + hname;
-		htitle = electron_long + " zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
-		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomSinCorrPtransPlong);
-		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
-		AddArcToPicture(0, 0, 0.125, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.25, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.375, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.5, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.625, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.75, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.875, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.125, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.25, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.375,  0, 180,fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.5, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
+	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = electron_long + " zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
+	  fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskZoomSinCorrPtransPlong);
+	  AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
+	  AddArcToPicture(0, 0, 0.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.375, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.5, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.625, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.75, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 0.875, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 1, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 1.125, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 1.25, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 1.375,  0, 180,fMaskZoomSinCorrPtransPlong);
+	  AddArcToPicture(0, 0, 1.5, 0, 180, fMaskZoomSinCorrPtransPlong);
+	  AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
 
-		//** End of MakePicture environment
-		}
+	  //** End of MakePicture environment
+	}
 
 
 	fTheta = std::vector<TH1D*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "Theta_" + electron_short + (i+1) + basename;
-		htitle = "Angular distribution Pr/Plong " + electron_long + " " + (i+1);
-		fTheta[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "Theta_" + electron_short + (i+1) + basename;
+	  htitle = "Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+	  fTheta[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+	}
 
 	fThetaSin = std::vector<TH1D*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ThetaSin_" + electron_short + (i+1) + basename;
-		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
-		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSin_" + electron_short + (i+1) + basename;
+	  htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+	  fThetaSin[i] = MakeH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+	}
 		
 	fThetaSinOdial = std::vector<TH1D*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ThetaSinOdial_" + electron_short + (i+1) + basename;
-		htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
-		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaSinOdial_" + electron_short + (i+1) + basename;
+	  htitle = "sin-corrected Angular distribution Pr/Plong " + electron_long + " " + (i+1);
+	  fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+	}
 
 		// insertion Alex 02.12.2010
 	fThetaEne = std::vector<TH2D*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "ThetaEne_" + electron_short + (i+1) + basename;
-		htitle = "Energy vs. Theta " + electron_long + " " + (i+1);
-		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
-		}
-		// end of insertion
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "ThetaEne_" + electron_short + (i+1) + basename;
+	  htitle = "Energy vs. Theta " + electron_long + " " + (i+1);
+	  fThetaEne[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
+	}
+	// end of insertion
 
 	fPx_e = std::vector<TH1I*> (mNumElec);	
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "Px_" + electron_short + (i+1) + basename;
-		htitle = "X-Momentum " + electron_long + " " + (i+1);
-		fPx_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Px [a.u.]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "Px_" + electron_short + (i+1) + basename;
+	  htitle = "X-Momentum " + electron_long + " " + (i+1);
+	  fPx_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Px [a.u.]", "counts");
+	}
 
 	fPy_e = std::vector<TH1I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "Py_" + electron_short + (i+1) + basename;
-		htitle = "Y-Momentum " + electron_long + " " + (i+1);
-		fPy_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Py [a.u.]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "Py_" + electron_short + (i+1) + basename;
+	  htitle = "Y-Momentum " + electron_long + " " + (i+1);
+	  fPy_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_ptrans_bins, -electron_hist_zoom_ptrans_max, electron_hist_zoom_ptrans_max, folder, "Py [a.u.]", "counts");
+	}
 
 	fPlong_e = std::vector<TH1I*> (mNumElec);
-		for (i=0; i<mNumElec; i++)
-		{
-		hname = "Plong_" + electron_short + (i+1) + basename;
-		htitle = "Longitudinal Momentum " + electron_long + " " + (i+1);
-		fPlong_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Pz [a.u.]", "counts");
-		}
+	for (i=0; i<mNumElec; i++)
+	{
+	  hname = "Plong_" + electron_short + (i+1) + basename;
+	  htitle = "Longitudinal Momentum " + electron_long + " " + (i+1);
+	  fPlong_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Pz [a.u.]", "counts");
+	}
 
 
 	cout << "**** TRemiFinishProc: Created Histograms" << endl;
@@ -613,32 +614,32 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fcon_Plong_e = std::vector<TGo4WinCond*> (mNumElec);
 	fcon_en_e = std::vector<TGo4WinCond*> (mNumElec);
 	fconAr_DelayEn_e = std::vector<TGo4CondArray*> (mNumElec);
-	for (i=0; i<1; i++)  // mNumElec replaced by 1 in order to avoid having conditions on higher e numbers
+	for (i=0; i<mNumElec; i++) // changed from: "for (i=0; i<1; i++)" (01.06.11). Sperl 01.06.11
 	{
-		cname = "c_Px_" + electron_short + (i+1);
-		ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
-		hname = "Px_" + electron_short + (i+1) + basename;
-		fcon_Px_e[i]= MakeWinCon(cname, ctitle, x_min, x_max, hname, folder);
-	
-		cname = "c_Py_" + electron_short + (i+1);
-		ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
-		hname = "Py_" + electron_short + (i+1) + basename;
-		fcon_Py_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
+	  cname = "c_Px_" + electron_short + (i+1);
+	  ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
+	  hname = "Px_" + electron_short + (i+1) + basename;
+	  fcon_Px_e[i]= MakeWinCon(cname, ctitle, x_min, x_max, hname, folder);
+  
+	  cname = "c_Py_" + electron_short + (i+1);
+	  ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
+	  hname = "Py_" + electron_short + (i+1) + basename;
+	  fcon_Py_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
 
-		cname = "c_Plong_" + electron_short + (i+1);
-		ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
-		hname = "Plong_" + electron_short + (i+1) + basename;
-		fcon_Plong_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
+	  cname = "c_Plong_" + electron_short + (i+1);
+	  ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
+	  hname = "Plong_" + electron_short + (i+1) + basename;
+	  fcon_Plong_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
 
-		cname = "c_en_" + electron_short + (i+1);
-		ctitle = "Condition Energy_" + electron_long + " " + (i+1);
-		hname = "En_" + electron_short + (i+1) + basename;
-		fcon_en_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
+	  cname = "c_en_" + electron_short + (i+1);
+	  ctitle = "Condition Energy_" + electron_long + " " + (i+1);
+	  hname = "En_" + electron_short + (i+1) + basename;
+	  fcon_en_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
 
-		cname = "c_DelayEn_" + electron_short + (i+1);
-		//		ctitle = "Condition Delay " + electron_long + (i+1) + " vs_optical_delay";
-		hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
-		fconAr_DelayEn_e[i] = MakeWinConArray(cname, mNumConDelayEn_e, hname, folder);
+	  cname = "c_DelayEn_" + electron_short + (i+1);
+	  //		ctitle = "Condition Delay " + electron_long + (i+1) + " vs_optical_delay";
+	  hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
+	  fconAr_DelayEn_e[i] = MakeWinConArray(cname, mNumConDelayEn_e, hname, folder);
 	}
 
 
@@ -650,7 +651,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	mMomIon = std::vector<TRemiPxyz> (mNumIon);
 	for (i=0; i<mNumIon; i++)
-		mMomIon[i] = TRemiPxyz (kTRUE);
+		    mMomIon[i] = TRemiPxyz (kTRUE);
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		mMomElec[i] = TRemiPxyz (kTRUE);
@@ -713,15 +714,15 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 
 		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
+		if(mNumElec > 0)
+		{
+		  Bool_t flag_DelayEn_e = kFALSE;
+		  Int_t j;
+		  for (i=0; i<mNumElec; i++)
+		      for (j=0; j<mNumConDelayEn_e; j++)    
+			      flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
 
-
-		    Bool_t flag_DelayEn_e = kFALSE;
-		    Int_t j;
-		    for (i=0; i<mNumElec; i++)
-		        for (j=0; j<mNumConDelayEn_e; j++)    
-				flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
-
-	        if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) * flag_DelayEn_e )
+		  if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Plong_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) * flag_DelayEn_e )
 		  {
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)
@@ -763,33 +764,46 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fThetaSinOdial[i]->Fill(mMomElec[i].Theta());
 		    for (i=0; i<mNumElec; i++) 
 		      fThetaEne[i]->Fill(mMomElec[i].Theta(), mMomElec[i].Energy());
-
-
 		  } //end if
+		  
+		  
 
-		    for (i=0; i<mNumElec; i++)
-		      fPx_e[i]->Fill(mMomElec[i].X());
-		    for (i=0; i<mNumElec; i++)
-		      fPy_e[i]->Fill(mMomElec[i].Y());
-		    for (i=0; i<mNumElec; i++)
-		      fPlong_e[i]->Fill(mMomElec[i].Z());
-		    for (i=0; i<mNumElec; i++)
-		      fEne[i]->Fill(mMomElec[i].Energy());
-		    for (i=0; i<mNumIon; i++)
-		      fEnr[i]->Fill(mMomIon[i].Energy());
-
-
-		    // Coincidence spectra
-
-		      fPlongi_Plonge->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
-		      fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
-		      fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
-		      fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+		  for (i=0; i<mNumElec; i++)
+		    fPx_e[i]->Fill(mMomElec[i].X());
+		  for (i=0; i<mNumElec; i++)
+		    fPy_e[i]->Fill(mMomElec[i].Y());
+		  for (i=0; i<mNumElec; i++)
+		    fPlong_e[i]->Fill(mMomElec[i].Z());
+		  for (i=0; i<mNumElec; i++)
+		    fEne[i]->Fill(mMomElec[i].Energy());
+		  for (i=0; i<mNumIon; i++)
+		    fEnr[i]->Fill(mMomIon[i].Energy());
 
 
-		poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		      // Coincidence spectra
 
-    } //  if (fInput->IsValid())
+		  fPlongi_Plonge->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
+		  fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
+		  fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
+		  fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+
+
+		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		}
+		else
+		{
+		  for (i=0; i<mNumIon; i++)
+		      fPlongi_delay[i]->Fill(fInput->Delay, mMomIon[i].Z());
+		  for (i=0; i<mNumIon; i++)
+		    fPri_delay[i]->Fill(fInput->Delay, mMomIon[i].Rho());
+		  
+		  for (i=0; i<mNumIon; i++)
+		    fEnr[i]->Fill(mMomIon[i].Energy());
+		  
+		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		}
+
+	} //  if (fInput->IsValid())
     return valid;
 } // Finish Processor
 
