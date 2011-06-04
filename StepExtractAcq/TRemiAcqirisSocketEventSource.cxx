@@ -132,9 +132,10 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << Socket->GetInetAddress().GetHostName()<<endl;
 
 			if (!fMonitor)
-				fMonitor = new TMonitor();
-			if (!fMonitor->IsActive(Socket))
 			{
+				fMonitor = new TMonitor();
+// 			if (!fMonitor->IsActive(Socket))
+// 			{
 				fMonitor->Add(Socket);
 			
 				// Connect socket with ReceiveData() function
@@ -221,7 +222,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
  */
 Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
 {
-	if (fAcqirisEvent)
+	if (fAcqirisEvent && (fAcqirisEvent->getNbrOfChannels()))
 		delete fAcqirisEvent;
 	fAcqirisEvent = fEventBuffer.back();
 	fEventBuffer.pop_back();

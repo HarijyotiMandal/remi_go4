@@ -87,7 +87,9 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
 	
 	fPeakStart = new TRemiAcqirisPeak ();
+	fPeakStart->setSampDistNs(1);
 	fPeakEnd = new TRemiAcqirisPeak ();
+	fPeakEnd->setSampDistNs(1);
 	
 	
 	//-------------------//
@@ -146,6 +148,9 @@ void TRemiAcqirisEventSource::InitGeneral()
 	folder = basefolder;
 	hname = fConfigFile->read<TString> ("acq_veto_histogram", "Tdc_0_1");
 	fConTdcVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, hname, folder);
+	
+	if (fConfigFile->read("use_conpar_online", false))
+		gROOT->ProcessLine(".x conpar_online.C()");
 }
 
 

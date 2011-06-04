@@ -67,7 +67,7 @@ Bool_t conpar_online()
 	TRemiAcqirisSingleShotParameter* Par6 = GetParameter<TRemiAcqirisSingleShotParameter> ("Par SingleShot","TRemiAcqirisSingleShotParameter");
 	if (Par6)
 	{
-		Par6->NumMinibunches = 30;
+		Par6->NumMinibunches = 80;
 		Par6->MinibunchDistance = 5014.000000;
 		Par6->Offset = 0.000000;
 		Par6->Overlap = 0.000000;
