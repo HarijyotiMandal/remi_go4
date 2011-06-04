@@ -13,6 +13,8 @@
 #include "TArrayC.h"
 #include "TArrayF.h"
 
+#include <vector>
+
 /**
  * \brief Object class for TDC/ADC raw data
  */
@@ -28,11 +30,11 @@ class TRemiExtractEvent : public TRemiEventElement
 		void CheckSizes(Int_t numAdcChan, Int_t numTdcChan, Int_t numTdcHits);
 		
 		Int_t fiNumAdcChan;	///< number of ADC channels
-		TArrayI fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
+		std::vector<Int_t> fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
 		Int_t fiNumTdcChan;	///< number of TDC channels
 		Int_t fiNumTdcHits;	///< number of TDC hits per channel
-		/** \brief contents of the TDC channels. Size of the array give by the values num_tdc_chan und num_tdc_hits in the configuration file */
-		TArrayI* fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayI arrays
+		/** \brief contents of the TDC channels. Size of the array give by the values num_tdc_chan  in the configuration file */
+		std::vector< std::vector<Int_t> > fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayI arrays
 		Int_t fiPulserTime;	///< Proper time of the pulser
 		
 	private:

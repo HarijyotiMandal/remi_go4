@@ -37,12 +37,14 @@ TRemiExtractEvent::~TRemiExtractEvent()
 {
 }
 
-/** \brief Clear event data */
+/** \brief Clear event data 
+ * 
+ * Sets all ADC values to -1 and clears the TDC hit arrays*/
 void TRemiExtractEvent::Clear()
 {
-	fiADC.Reset(-1);
-	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i].Reset(-1);
+	fiADC.assign(fiADC.size(), -1);
+	for (UInt_t i=0; i<fiTDC.size(); i++)
+		fiTDC[i].clear();
 	fiPulserTime = 0;
 }
 
@@ -57,32 +59,26 @@ void TRemiExtractEvent::CheckSizes ( Int_t numAdcChan, Int_t numTdcChan, Int_t n
 	if (fiNumAdcChan < numAdcChan)
 	{
 		fiNumAdcChan = numAdcChan;
-		fiADC.Set(fiNumAdcChan);
+		fiADC.resize(numAdcChan, -1);
 	}
 	if (fiNumTdcChan < numTdcChan) 
 	{
-		TArrayI* newarray = new TArrayI[numTdcChan];
-		for (Int_t i=0; i<fiNumTdcChan; i++)
-			newarray[i] = fiTDC[i];
-		delete [] fiTDC;
-		fiTDC = newarray;
+		fiTDC.resize(numTdcChan, std::vector<Int_t>(0));
 		fiNumTdcChan = numTdcChan;
 	}
 	if (fiNumTdcHits < numTdcHits)
 	{
 		fiNumTdcHits = numTdcHits;
-		for (Int_t i=0; i<fiNumTdcChan; i++)
-			fiTDC[i].Set(fiNumTdcHits);
 	}
 }
 
 /** \brief Initialise Arrays */
 void TRemiExtractEvent::InitArrays()
 {
-	fiADC = TArrayI (fiNumAdcChan);
-	fiTDC = new TArrayI[fiNumTdcChan];
-	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i] = TArrayI(fiNumTdcHits);
+	fiADC = std::vector<Int_t> (DEFAULT_NUM_ADC_CHAN);
+	fiTDC = std::vector< std::vector<Int_t> > (DEFAULT_NUM_TDC_CHAN);
+	for (UInt_t i=0; i<fiTDC.size(); i++)
+		fiTDC[i] = std::vector<Int_t> (0);
 }
 
 

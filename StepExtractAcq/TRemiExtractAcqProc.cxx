@@ -63,10 +63,10 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		fOutput->fiADC[i] = fInput->fiADC[i];
 	
+	std::vector<Int_t>::iterator ItHits;
 	for (Int_t i=0; i<mNumTdcChan; i++)
-		for (Int_t j=0; j<mNumTdcHits; j++)
-			fOutput->fiTDC[i][j] = fInput->fiTDC[i][j];
-	
+		for (ItHits = fInput->fiTDC[i].begin(); ItHits != fInput->fiTDC[i].end(); ++ItHits )
+			fOutput->fiTDC[i].push_back (*ItHits);
 	return 1;
 }
 
