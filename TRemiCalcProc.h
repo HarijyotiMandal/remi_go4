@@ -112,19 +112,20 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 
-		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
-		TRemiCalcParameterElecCal* fParaCalcElecCal; ///< Global parameter for electron energy calibration in analysis step
+		TRemiCalcParameter*		fParaCalc;		///< Global parameter for analysis step
+		TRemiCalcParameterElecCal* 	fParaCalcElecCal; 	///< Global parameter for electron energy calibration in analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
 
-		TRemiUnpackEvent  *fInput; ///< Input event
+		TRemiUnpackEvent  	*fInput; ///< Input event
 		TRemiCalcEvent		*poutevt; ///< Output event
 
-		TGo4WinCond		*fcon_plongsum; ///< Condition on Z momentum sum
-		TGo4WinCond		*fcon_Pze; ///< Condition Z momentum electron 
-		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
-		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
-		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
+		std::vector<TGo4PolyCond*>	fcon_ti1_ti2;	///< Poly-Condition on ToF of ion 1 vs ToF of ion 2
+		TGo4WinCond*			fcon_plongsum; 	///< Condition on Z momentum sum
+		TGo4WinCond*			fcon_Pze; 	///< Condition Z momentum electron 
+		TGo4WinCond*			fcon_PxSum;	///< X Momentum sum condition
+		TGo4WinCond*			fcon_PySum;	///< Y Momentum sum condition
+		TGo4WinCond*			fcon_PzSum;	///< Z Momentum sum condition
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution

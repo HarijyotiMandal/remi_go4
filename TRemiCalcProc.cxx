@@ -553,7 +553,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
 	}
 
-//KS 27.11.2011	
+//KS 27.05.2011	
 	hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
 	htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
 	fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
@@ -586,7 +586,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	basefolder = "Calc";
 	
-	if(mNumElec > 0)		// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11 - nicht sicher
+	
+	
+	// Added 03.06.11 Sperl & A.F.
+	if(mNumIon > 1)
+	{
+	  fcon_ti1_ti2 = std::vector<TGo4PolyCond*>(1);
+	  folder = basefolder;
+	  TString cname = "Poly_"; cname = cname + "ToFi1_ToFi2";
+	  TString ctitle = "Polygon condition for "; ctitle = ctitle +  "ToF i1 vs. ToF i2";
+	  Double_t xvalues[5] = {-ion_hist_tof_min, -ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, -ion_hist_tof_min};
+	  Double_t yvalues[5] = {-ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, -ion_hist_tof_min, -ion_hist_tof_min};
+	  TString hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	  fcon_ti1_ti2[0] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	}
+		
+
+
+	
+	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
 	  hname = "PlongSum_" + ion_short + "plus_PlongSum_" + electron_short;
 	  fcon_plongsum = MakeWinCon("c_Plongsum", "Condition 1st. e+i momentum sum", electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, hname, basefolder);
@@ -919,8 +937,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
-			  valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
-			  
+			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);
+			  else
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
@@ -968,8 +988,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
-			 
-			  valid =  kTRUE;	// Since all conditions are for electrons, and this case treats mNumElec = 0, all events must be valid. Sperl & A.F. 31.05.11
+			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
+			    valid =  fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);	// Sperl & A.F. 03.06.11
+			  else			// A.F. 04.06.11
+			    valid = kTRUE;
 			  
 						  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );

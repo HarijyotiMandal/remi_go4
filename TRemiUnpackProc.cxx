@@ -428,7 +428,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		fRadet[i]->Fill(mTof_e[i], mPos_e[i].R());
 		fRade[i]->Fill(mPos_e[i].R());
 		
-		// Fill electron position and tof spectrum with Ion ToF consition
+		// Fill electron position and tof spectrum with Ion ToF condition
 		if (mCondTof_r[0])
 		{
 			fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
