@@ -10,7 +10,7 @@
 #include "TRemiExtractEvent.h"
 #include "TRemiHistExport.h"
 #include "TRemiIncludeFunctions.h"
-#include "TRemiFelPulseProc.h"
+#include "TRemiTofSimProc.h"
 
 #include "TGo4Analysis.h"
 #include "TGo4EventElement.h"

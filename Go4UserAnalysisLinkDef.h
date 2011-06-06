@@ -16,9 +16,9 @@
 #pragma link C++ class TRemiEventElement;
 #pragma link C++ class TRemiIncludeFunctions+;
 #pragma link C++ class TRemiHistExport+;
-#pragma link C++ class TRemiFelPulseProc+;
+#pragma link C++ class TRemiTofSimProc+;
 #pragma link C++ class TRemiExtractEvent+;
-#pragma link C++ class TRemiGaussParameter+;
+#pragma link C++ class TRemiIonParameter+;
 #pragma link C++ class TRemiBasicParameter+;
 #pragma link C++ class TRemiHistExportParameter+;
 #pragma link C++ class TRemiHistExport+;

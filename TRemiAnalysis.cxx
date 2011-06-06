@@ -52,7 +52,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory0 = new TGo4StepFactory("FelPulseFactory");
 	
-	factory0->DefEventProcessor("FelPulseProc", "TRemiFelPulseProc");
+	factory0->DefEventProcessor("TofSimProc", "TRemiTofSimProc");
 	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
 	TGo4MbsRandomParameter* source0 = new TGo4MbsRandomParameter();
