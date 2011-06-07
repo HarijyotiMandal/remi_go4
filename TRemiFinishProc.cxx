@@ -701,14 +701,15 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		for(i=0; i<mNumElec; i++)
 		{
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			mMomElec[i].SetEnabled (fInput->fiFlage);
+			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] din't change anything
 		}
 		
 		// ions
 		for(i=0; i<mNumIon; i++)
 		{
-			mMomIon[i].SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
-			mMomIon[i].SetEnabled(fInput->fiFlagr[0]);
+			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]); // before: mMomIon[i].SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]); changed by sperl and A.F. 07.06.11, otherwise histograms for ion 1 and 2 are the same.
+
+			mMomIon[i].SetEnabled(fInput->fiFlagr[i]);
 		}
 		
 
