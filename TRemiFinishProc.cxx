@@ -226,6 +226,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	basename = "_fin";
 	cout << "**** TRemiFinishProc: Folder set to /Fin/delay" << endl;
 	
+	// insertion sperl 07.06.2011, 
+	hname = "Cts_vs_delay_" + basename;
+	htitle = "Event_Counts_vs_optical_delay";
+	fCts_delay = MakeH1<TH1I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
+	// end of insertion sperl 07.06.2011
 
 	fEne_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -558,7 +563,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
 	}
 
-		// insertion Alex 02.12.2010
+	// insertion sperl 02.12.2010
 	fThetaEne = std::vector<TH2D*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
@@ -566,7 +571,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  htitle = "Energy vs. Theta " + electron_long + " " + (i+1);
 	  fThetaEne[i] = MakeH2<TH2D>(hname, htitle, electron_hist_zoom_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
 	}
-	// end of insertion
+	// end of insertion sperl 02.12.2010
 
 	fPx_e = std::vector<TH1I*> (mNumElec);	
 	for (i=0; i<mNumElec; i++)
@@ -768,6 +773,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  } //end if
 		  
 		  
+		  // insertion sperl 07.06.2011, 
+		  fCts_delay->Fill(fInput->Delay);
+		  // end of insertion sperl 07.06.2011,
 
 		  for (i=0; i<mNumElec; i++)
 		    fPx_e[i]->Fill(mMomElec[i].X());
@@ -793,6 +801,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		}
 		else
 		{
+		  // insertion sperl 07.06.2011, 
+		  fCts_delay->Fill(fInput->Delay);
+		  // end of insertion sperl 07.06.2011,
 		  for (i=0; i<mNumIon; i++)
 		      fPlongi_delay[i]->Fill(fInput->Delay, mMomIon[i].Z());
 		  for (i=0; i<mNumIon; i++)
