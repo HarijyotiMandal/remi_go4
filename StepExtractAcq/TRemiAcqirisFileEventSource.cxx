@@ -105,7 +105,8 @@ Int_t TRemiAcqirisFileEventSource::OpenListFile()
 		SetCreateStatus(1);
 		SetErrMess(Form("Eror opening user file: %s", mListFileName.Data()));
 	}
-	mListFileIsOpen=kTRUE;
+	else 
+		mListFileIsOpen=kTRUE;
 	return 0;
 }
 
@@ -124,32 +125,35 @@ Int_t TRemiAcqirisFileEventSource::CloseListFile()
 Bool_t TRemiAcqirisFileEventSource::ProcessListFile()
 {
 
-	TString buffer;
-	
-	// Go through input file and look for a .lma file in each line
-	do 
+	if (mListFileIsOpen)
 	{
-		buffer.ReadLine(*fListFile); // read whole line into buffer
-		if( fListFile->eof() || !fListFile->good()) 
+		TString buffer;
+		
+		// Go through input file and look for a .lma file in each line
+		do 
 		{
-			// reached last line or read error?
-			cout << "**** TRemiAcqirisFileEventSource: End of input file " << mListFileName << endl;
-			ThrowEOF( 1, 1, Form("**** TRemiAcqirisFileEventSource: End of input file %s", mListFileName.Data()) );
-			return 0;
-		}
-		else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
-		{
-			buffer.Remove(0, 1); // Remove leading @
-			gROOT->ProcessLine(buffer.Data());
-		}
-		else if (buffer.Contains(".lma"))
-		{
-			if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
-				buffer.Chop();
-			OpenLMAFile(buffer);
-		}
-	} 
-	while ( (buffer.Length() == 0) || buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+			buffer.ReadLine(*fListFile); // read whole line into buffer
+			if( fListFile->eof() || !fListFile->good()) 
+			{
+				// reached last line or read error?
+				cout << "**** TRemiAcqirisFileEventSource: End of input file " << mListFileName << endl;
+				ThrowEOF( 1, 1, Form("**** TRemiAcqirisFileEventSource: End of input file %s", mListFileName.Data()) );
+				return 0;
+			}
+			else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
+			{
+				buffer.Remove(0, 1); // Remove leading @
+				gROOT->ProcessLine(buffer.Data());
+			}
+			else if (buffer.Contains(".lma"))
+			{
+				if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
+					buffer.Chop();
+				OpenLMAFile(buffer);
+			}
+		} 
+		while ( (buffer.Length() == 0) || buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+	}
 	
 	return 1;
 }
