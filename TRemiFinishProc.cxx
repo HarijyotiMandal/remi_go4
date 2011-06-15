@@ -706,7 +706,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		for(i=0; i<mNumElec; i++)
 		{
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] din't change anything
+			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] din't change anything TODO: fiFlage oder fiFlage[i]
 		}
 		
 		// ions

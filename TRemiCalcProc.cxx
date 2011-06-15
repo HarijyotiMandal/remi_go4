@@ -627,7 +627,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
 
-	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11 - nicht sicher
+	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
 	  // insertion sperl 27.11.2010
 	  cname = "c_Ener_" + electron_short;
@@ -754,7 +754,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		if(mNumElec > 0)
 		  fXYe_scaled->Fill( (mPosElec[0].X() - fParaMomElec->shiftX) * fParaMomElec->scaleX, (mPosElec[0].Y() - fParaMomElec->shiftY) * fParaMomElec->scaleY );
 
-//KS 27.05.2011	coincidences as trnsferred from Unpack step		
+//KS 27.05.2011	coincidences as transferred from Unpack step		
 		fTofi1_Tofi2->Fill(fInput->fiTofIon[0], fInput->fiTofIon[1]);
 		fZoomTofi1_Tofi2->Fill(fInput->fiTofIon[0]-ion_hist_zoom_tof_center, fInput->fiTofIon[1]-ion_hist_zoom_tof_center);		
 //end
@@ -955,7 +955,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		  if ( mMomIon[0].Enabled())
 		  {
 			  // Calculation of momentum sum. Change this if necessary
-			  mMomSum = mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero) TODO: Check if plausible
+			  mMomSum = mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero) TODO: Check if these operations yield the correct/or wanted histograms
 			 
 			  for (i=0; i<mNumIon; i++)
 				  mMomSum += mMomIon[i]; // Sum of all momenta: Add all ion's momenta to the electron momentum sum
