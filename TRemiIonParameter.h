@@ -5,21 +5,28 @@
 #include "TGo4Parameter.h"
 
 /**
- * \brief Parameters for calculation a gauss function
+ * \brief Parameters for classifying an ion species
  */
 class TRemiIonParameter : public TGo4Parameter 
 {
 	
 	public:
-		TRemiIonParameter();  
-		TRemiIonParameter(const char* name); 
+		TRemiIonParameter() : TGo4Parameter("TRemiIonParameter")	{ Init(); }  
+		TRemiIonParameter(const char* name) : TGo4Parameter(name)	{ Init(); } 
 		virtual ~TRemiIonParameter();
 		
 		Int_t	Mass;
 		Int_t	Charge;
 		
 	private:
-		void Init();
+		/**
+		* \brief Initialise values
+		*/
+		void Init()
+		{
+			Mass = 1;
+			Charge = 1;
+		}
 	
 	ClassDef(TRemiIonParameter,1);
 };
