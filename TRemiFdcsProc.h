@@ -20,6 +20,7 @@
 #include "TRemiFdcsParameter.h"
 #include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
+#include "TRemiFdcsProcCoulomb.h"
 #include "TRemiAnlEvent.h"
 #include "TRemiIncludeFunctions.h"
 #include "TH2Fsmooth.h"
@@ -121,6 +122,9 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// --------------------------------------------------------------------------------------------------------------
 		bool	mUseAligned;	///< Do analysis for aligned molecules
 		TRemiFdcsProcAlign *fAligned; ///< handles all spectra related to aligned molecules
+		// --------------------------------------------------------------------------------------------------------------
+		bool	mUseCoulomb;	///< Do analysis for coulomb explosion
+		TRemiFdcsProcCoulomb *fCoulomb; ///< handles all spectra related to coulomb explosion
 		// --------------------------------------------------------------------------------------------------------------
 		TRemiPxyz *Pr; ///< Ion momentum vector
 		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors

@@ -1,3 +1,2 @@
-3dplot_	60,20	normal_	1
-3dplotS_	60,20	smooth_	1
-3dplotOld_	60,20 old_ 1
+C_Mol_axisK_	60,20	K	0
+C_Mol_axisS_	60,20	S	0

@@ -248,10 +248,11 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// --------
 	if(mNumIon>1 && mUseCoinc){
 		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
-		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1diff", "Tof ion 2 - Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr2Tr1sum = MakeH1<TH1I> ("Tr2Tr1sum", "Tof ion 2 + Tof ion 1", r_hist_tof_bins/2, 0, 100000, "Unpack/coin/ii");
 		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");
 		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ii");
-		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 -  Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
+		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 - Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
 		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ii");
 		fXYr_poly_cond = MakeH2<TH2I> ("XYr_poly", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin/ii", "X [mm]", "Y [mm]");
 		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins, r_hist_tof_min, r_hist_tof_max, "Unpack/coin/ii", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
@@ -280,7 +281,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	if(mNumIon>1 && mUseCoinc)
 	{
 		fcon_tofr = MakeWinCon("c_Tof_coinc", "recoil ion Time of Flight", 0, 50000, "Tof_r1", "Unpack/r");
-		fcon_tdiffr = MakeWinCon("c_Tof_diff", "recoil ion TOF difference", 0, 10000, "Tr2Tr1", "Unpack/r");
+		fcon_tdiffr = MakeWinCon("c_Tof_diff", "recoil ion TOF difference", 0, 10000, "Tr2Tr1diff", "Unpack/r");
 		Double_t xvalues[5] = {0, 55000, 55000, 0, 0};
 		Double_t yvalues[5] = {0, 0, 55000, 55000, 0};
 		TCutG* cut = new TCutG ("initialcut", 5, xvalues, yvalues);
@@ -438,8 +439,10 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
 				fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
 		}
-		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1]))
+		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1])){
 			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
+			fTr2Tr1sum->Fill(mTof_r[1]+mTof_r[0]);
+		}
 		if( fcon_poly_coinc->At(0)->Test(mTof_r[0], mTof_r[1]) || fcon_poly_coinc->At(1)->Test(mTof_r[0], mTof_r[1]))
 		{
 			fXYr_poly_cond->Fill(mPos_r[0]->X(), mPos_r[0]->Y());

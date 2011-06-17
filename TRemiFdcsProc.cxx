@@ -36,6 +36,7 @@
 #include "TRemiFdcsParameter.h"
 #include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
+#include "TRemiFdcsProcCoulomb.h"
 
 #include "TRandom3.h"
 
@@ -45,7 +46,7 @@
  * \brief Principal constructor, is used in TRemiFdcsFact
  */
 TRemiFdcsProc::TRemiFdcsProc(const char* name)
-  :TGo4EventProcessor(name)
+  :TGo4EventProcessor(name), TRemiIncludeFunctions("Fdcs.conf")
 {
 	Long_t i,j,k;
 	TString hname, htitle, folder, basefolder = "Fdcs";
@@ -64,6 +65,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
 	mUseAligned = FdcsConfig->read ("fdcs_use_aligned", false);
+	mUseCoulomb = FdcsConfig->read ("fdcs_use_coulomb", false);
 	mUseScale = FdcsConfig->read ("fdcs_use_scale", false);
 
 	Double_t hist_fdcs_min = FdcsConfig->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
@@ -503,6 +505,10 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// Object for oriented molecules
 	if (mUseAligned)
 		fAligned = new TRemiFdcsProcAlign (FdcsConfig);
+	
+	// Object for oriented molecules
+	if (mUseCoulomb)
+		fCoulomb = new TRemiFdcsProcCoulomb (FdcsConfig);
 
 }
 //***********************************************************
@@ -531,6 +537,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 	{
 		Int_t i,k,l;
 		Int_t theta_ang;
+		Bool_t valid_inp = kTRUE;
 
 		//-----------------//
 		// Get input event //
@@ -542,6 +549,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			Pe[i]->SetEnabled (fInput->fiFlage);
 			mRadiusE[i] = fInput->fiRe[i];
+			valid_inp *= Pe[i]->Enabled();
 		}
 
 		// ion
@@ -552,18 +560,23 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 		//                calculate FDCS                           //
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
-		if(Pe[0]->Enabled() && Pe[1]->Enabled() && Pr->Enabled())   // only take tripple-coincidences
+		if(valid_inp && Pr->Enabled())   // only take tripple-coincidences
 		{
-
-
+			// calculate momentum transfer: q = p_o - p_1
+			*Pq = *Po - *Pe[0];
+			
+			// routine for coulomb explosion with 1 electron and 1 ion
+			if(mUseCoulomb && mNumElec==1)
+				fCoulomb->AnalyseEvent(Pr, Pe[0], Pq, fParafdcs);
+			
 		// Check for the polygon conditions to overlay certain measurements. Setting the parameter fParafdcs->polycon[i] determines the behaviour for the condition i (where i is 0, 1, 2, 3).
 		// 0 will ignore the condition
 		// 1 will test the event for this condition
 		// -1 will test the event for this condition and negate the result
-			if ( ( (fParafdcs->polycon[0]==0) || ( (fParafdcs->polycon[0]>0) && ((fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[0]<0) && (!(fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) )
+			if ( (( (fParafdcs->polycon[0]==0) || ( (fParafdcs->polycon[0]>0) && ((fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[0]<0) && (!(fconar_polycut->At(0))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) )
 				&& ( (fParafdcs->polycon[1]==0) || ( (fParafdcs->polycon[1]>0) && ((fconar_polycut->At(1))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[1]<0) && (!(fconar_polycut->At(1))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) )
 				&& ( (fParafdcs->polycon[2]==0) || ( (fParafdcs->polycon[2]>0) && ((fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[2]<0) && (!(fconar_polycut->At(2))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) )
-				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) ) )
+				&& ( (fParafdcs->polycon[3]==0) || ( (fParafdcs->polycon[3]>0) && ((fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) || ( (fParafdcs->polycon[3]<0) && (!(fconar_polycut->At(3))->Test(Pe[1]->Z(),Pe[1]->Rho())) ) )) && mNumElec>1)
 			{
 
 				// Fill Scale histograms if used
@@ -641,9 +654,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 			}
 			// -----------------------------
 
-			// calculate momentum transfer: q = p_o - p_1
-				*Pq = *Po - *Pe[0];
-				fPhi_k->Fill(Pq->Phi(), scale_current);
+			fPhi_k->Fill(Pq->Phi(), scale_current);
 
 			// Rotate all momentum-vectors in the scattering-plane-system. Now the azimuthal angle Phi of the momentum transfer becomes zero, making it 180 for the first electron
 				Pr->RotateZ( -1*(Pq->Phi()) );
@@ -782,17 +793,17 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 										f3dplotSchulz[k][l]->Fill(Pe[1]->Theta(), phi_polar, scale_current);
 
 									}
-									Pe[1]->RotateZ(10);;
+									Pe[1]->RotateZ(10);
 								}//for(i=0;i<180;i=i+10)
 								//Rotate back to initial position
 								Pe[1]->RotateZ(180);
 
 							// fill FDCS for psi geometries
-								for (i=0; i<mNumPsi; i++) // go through Psi angle conditions
-									if ((fconar_psi->At(i))->Test(psi))
-								{
-									fFdcs_psi[k][l][i]->Fill(Pe[1]->Theta2Pi(), scale_current);
-								}
+// 								for (i=0; i<mNumPsi; i++) // go through Psi angle conditions
+// 									if ((fconar_psi->At(i))->Test(psi))
+// 								{
+// 									fFdcs_psi[k][l][i]->Fill(Pe[1]->Theta2Pi(), scale_current);
+// 								}
 
 							}
 				}

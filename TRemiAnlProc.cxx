@@ -450,7 +450,15 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 
 		if (valid)
 		{
-			*mMomSumElec = mMomElec[0] + mMomElec[1] - *mMomProj; // Sum of electron momenta
+			// Sum of electron momenta and energy
+			mMomSumElec->SetXYZ(0,0,0);
+			energy_sum = 0;
+			for(i=0; i<mNumElec; i++)
+			{
+				*mMomSumElec += mMomElec[i];
+				energy_sum += mMomElec[i].Energy();
+			}
+			*mMomSumElec -= *mMomProj;
 			*mMomSum = *mMomSumElec + mMomIon[0]; // Sum of all momenta
 
 			// Fill Momentum sum spectra
@@ -465,8 +473,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0].Z());
 
 			// Fill energy sum related histograms
-			energy_sum = mMomElec[0].Energy() + mMomElec[1].Energy();
-			if(fcon_psum->Test(mMomSum->Z()))
+			if(fcon_psum->Test(mMomSum->Z()) && mNumElec>1)
 			{
 				fE_sum_cpsum->Fill(energy_sum);
 				if( (fcon_res->At(0)->Test(mMomElec[0].Z()) || fcon_res->At(1)->Test(mMomElec[0].Z()) ||
