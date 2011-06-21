@@ -62,6 +62,7 @@ void TRemiAcqirisFileEventSource::Init()
 TRemiAcqirisFileEventSource::~TRemiAcqirisFileEventSource()
 {
 	CloseListFile();
+	delete fLMAfile;
 }
 
 Bool_t TRemiAcqirisFileEventSource::CheckEventClass(TClass* cl)

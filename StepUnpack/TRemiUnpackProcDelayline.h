@@ -10,8 +10,10 @@
 
 #include "TRemiUnpackProcPos.h"
 #include "Parameters/TRemiDelaylineParameter.h"
+#include "Parameters/TRemiDelaylineSortParameter.h"
 #include "Parameters/TRemiReconstructParameter.h"
 #include "TRemiUnpackProcReconstruct.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/Point/TRemiXY.h"
 
 #include "../Core/Extern/ConfigFile.h"
@@ -38,9 +40,9 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		virtual ~TRemiUnpackProcDelayline();
 		void CalculatePosition();
 		
-	protected :
-		void FillDelaylineSpectra ();
+		void SortDetecor();
 		
+	protected :
 		void ReconstructRaw ();
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
@@ -56,21 +58,13 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		
 		TRemiDelaylineParameter* fParaPos; /**< User parameter for the position calculation */
 		
-		std::vector<Bool_t>	mFlag_Tsum_x;	///< Flag if x wire time sum is fulfilled
-		std::vector<Bool_t>	mFlag_Tsum_y;	///< Flag if y wire time sum is fulfilled
-		
-		std::vector<TH1I*>	fTsum_x;	///< Time sum spectra x-wire
-		std::vector<TH1I*>	fTsum_y;	///< Time sum spectra y-wire
-		std::vector<TH2I*>	fX_Tsum_x;	///< Time sum vs. coordinate X-wire
-		std::vector<TH2I*>	fY_Tsum_y;	///< Time sum vs. coordinate Y-wire
-		std::vector<TH1I*>	fPattern;	///< Signal pattern 
-		
 		// Histograms including all hits
 		TH1I*	fAllTsum_x;	///< Time sum spectra x-wire
 		TH1I*	fAllTsum_y;	///< Time sum spectra y-wire
-		TH2I*	fAllX_Tsum_x;	///< Time sum vs. coordinate X-wire
-		TH2I*	fAllY_Tsum_y;	///< Time sum vs. coordinate Y-wire
-		TH1I*	fAllPattern;	///< Signal pattern 
+		TH1I*	fSortTsum_x;	///< Time sum spectra x-wire
+		TH1I*	fSortTsum_y;	///< Time sum spectra y-wire
+		TH2I*	fSortX_Tsum_x;	///< Time sum vs. coordinate X-wire
+		TH2I*	fSortY_Tsum_y;	///< Time sum vs. coordinate Y-wire
 		
 		// Reconstruction histograms
 		std::vector<TH1I*>	fRecoSwapX;	///< Histograms to count swapped signals for X wire
@@ -97,9 +91,8 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
 		
-		std::vector<Short_t> mPattern;	///< Binary pattern of valid input signals
-		std::vector<Int_t> mTsumX;	///< Time sum for X coordinate
-		std::vector<Int_t> mTsumY;	///< Time sum for Y coordinate
+		TRemiDelaylineSortParameter*	fParaSortX;	///< Sorting parameter for X layer
+		TRemiDelaylineSortParameter*	fParaSortY;	///< Sorting parameter for Y layer
 		
 };
 

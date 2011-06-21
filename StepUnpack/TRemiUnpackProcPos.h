@@ -8,12 +8,16 @@
 #ifndef TREMIUNPACKPROCPOS_H
 #define TREMIUNPACKPROCPOS_H
 
+#include "Parameters/TRemiDelaylineSortParameter.h"
 #include "TRemiUnpackProcTof.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/Point/TRemiXY.h"
 
 #include "../Core/Extern/ConfigFile.h"
 
 #include "TGo4PolyCond.h"
+
+#include "TH1.h"
 
 #include <vector>
 
@@ -32,6 +36,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		~TRemiUnpackProcPos();
 		
 		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
+		
+		Bool_t FindSingleLayerEvent(Int_t &value1, Int_t &value2, Int_t &timesum, std::vector<Int_t> &list1, std::vector<Int_t> &list2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist);
 		
 		void FillPosHistograms() const;
 		
@@ -63,8 +69,23 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fAllDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
 		TH2I*	fAllDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
 		
+		// Histograms for sorted hits
+		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 
+		TGo4WinCond* 	fcon_SortTof;	//!< Time-of-flight condition for "sorted" histogram
+		
+		TH2I*	fSortXY;	///< Position spectra
+		TH1I*	fSortX;	///< X coordinate spectra
+		TH1I*	fSortY;	///< Y coordinate spectra
+		TH2I*	fSortXY_ct;	///< Position spectra with time-of-flight condition
+		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
+		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
+		
+		
 		std::vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 		TGo4PolyCond*	fAllcon_pos;	///< Polygon conditions for the position
+		
+		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
+		
 		
 		ClassDef(TRemiUnpackProcPos, 1);
 };

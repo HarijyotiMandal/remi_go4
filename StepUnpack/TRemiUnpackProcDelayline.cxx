@@ -66,8 +66,14 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	// Make Parameters //
 	//-----------------//
 	folder = basefolder + "/" + mShortName;
-	paraname = "Par "; paraname = paraname + mShortName + " delayline";
+	paraname = "Par " + mShortName + " delayline";
 	fParaPos = MakeParam<TRemiDelaylineParameter>(paraname, folder);
+	
+	paraname = "Par " + mShortName + " sort " + mXlabel;
+	fParaSortX = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
+	
+	paraname = "Par" + mShortName + " sort " + mYlabel;
+	fParaSortY = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
 
 	if (mUseReconstruct)
 	{
@@ -78,11 +84,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fTsum_x = std::vector<TH1I*> (mNumHits);
-	fTsum_y = std::vector<TH1I*> (mNumHits);
-	fX_Tsum_x = std::vector<TH2I*> (mNumHits);
-	fY_Tsum_y = std::vector<TH2I*> (mNumHits);
-	fPattern = std::vector<TH1I*> (mNumHits);
 	if (mUseReconstruct)
 	{
 		fRecoSwapX = std::vector<TH1I*> (mNumHits);
@@ -93,34 +94,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	}
 	for (ULong_t i=0; i<mNumHits; i++)
 	{
-		folder = basefolder + "/" + mShortName + (i+1) + "/dline";
-
-		hname = "Pat_"; hname = hname + mShortName + (i+1);
-		htitle = "Pattern "; htitle = htitle + mLongName + " hit " + (i+1);
-		fPattern[i] = MakeH1<TH1I> (hname, htitle, 16, 0, 16, folder);
-
-		// Time-sum spectra
-		folder = basefolder + "/" + mShortName + (i+1) + "/dline/sum";
-
-		hname = "Tsum_" + mXlabel + (i+1);
-		htitle = "Time sum " + mXlabel + " wire hit " + (i+1);
-		fTsum_x[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
-
-		hname = "Tsum_" + mYlabel + (i+1);
-		htitle = "Time sum " + mYlabel + " wire hit " + (i+1);
-		fTsum_y[i] = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
-
-		hname = "TsumCo_" + mXlabel + (i+1);
-		htitle = "Time sum vs. coordinate " + mXlabel + " wire hit " + (i+1);
-		hytitle = "Time sum " + mXlabel + " [TDC bins]";
-		hxtitle = mXlabel + " [mm]";
-		fX_Tsum_x[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-
-		hname = "TsumCo_" + mYlabel + (i+1);
-		htitle = "Time sum vs. coordinate " + mYlabel + " wire hit " + (i+1);
-		hytitle = "Time sum " + mYlabel + " [TDC bins]";
-		hxtitle = mYlabel + " [mm]";
-		fY_Tsum_y[i] = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 
 		if (mUseReconstruct)
 		{
@@ -160,65 +133,67 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
 	}
 	
-	if (mUseAll)
+	folder = basefolder + "/" + mShortName + "_all/dline";
+	
+	// Time-sum spectra
+	
+	hname = "Tsum_" + mXlabel + "_all";
+	htitle = "Time sum " + mXlabel + " wire all hits";
+	fAllTsum_x = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+	
+	hname = "Tsum_" + mYlabel + "_all";
+	htitle = "Time sum " + mYlabel + " wire all hits";
+	fAllTsum_y = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+	
+	folder = basefolder + "/" + mShortName + "_sort/dline";
+	
+	hname = "Tsum_" + mXlabel + "_sort";
+	htitle = "Time sum " + mXlabel + " wire sorted hits";
+	fSortTsum_x = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+	
+	hname = "Tsum_" + mYlabel + "_sort";
+	htitle = "Time sum " + mYlabel + " wire sorted hits";
+	fSortTsum_y = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+	
+	hname = "TsumCo_" + mXlabel + "_sort";
+	htitle = "Time sum vs. coordinate " + mXlabel + " wire sorted hits";
+	hytitle = "Time sum " + mXlabel + " [TDC bins]";
+	hxtitle = mXlabel + " [mm]";
+	fSortX_Tsum_x = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
+	
+	hname = "TsumCo_" + mYlabel + "_sort";
+	htitle = "Time sum vs. coordinate " + mYlabel + " wire sorted hits";
+	hytitle = "Time sum " + mYlabel + " [TDC bins]";
+	hxtitle = mYlabel + " [mm]";
+	fSortY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
+	
+	if (mUseReconstruct)
 	{
-		folder = basefolder + "/" + mShortName + "_all/dline";
+		// Reconstruction spectra
+		folder = basefolder + "/" + mShortName + "_all/dline/reco";
 		
-		hname = "Pat_" + mShortName + "_all";
-		htitle = "Pattern " + mLongName + " all hits";
-		fAllPattern = MakeH1<TH1I> (hname, htitle, 16, 0, 16, folder);
+		hname = "RecoSwap_" + mXlabel + "_all";
+		htitle = "No. of swapped delayline signals " + mXlabel + " layer, all hit ";
+		fAllRecoSwapX = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
 		
-		// Time-sum spectra
-		folder = basefolder + "/" + mShortName + "_all/dline/sum";
+		hname = "RecoSwap_" + mYlabel + "_all";
+		htitle = "No. of swapped delayline signals " + mYlabel + " layer, all hits";
+		fAllRecoSwapY = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
 		
-		hname = "Tsum_" + mXlabel + "_all";
-		htitle = "Time sum " + mXlabel + " wire all hits";
-		fAllTsum_x = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+		hname = "RecoDel_" + mXlabel + "_all";
+		htitle = "Reconstructed delayline signals " + mXlabel + " layer, all hits";
+		fAllRecoDelayX = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
 		
-		hname = "Tsum_" + mYlabel + "_all";
-		htitle = "Time sum " + mYlabel + " wire all hits";
-		fAllTsum_y = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
+		hname = "RecoDel_" + mYlabel + "_all";
+		htitle = "Reconstructed delayline signals " + mYlabel + " layer, all hits";
+		fAllRecoDelayY = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
 		
-		hname = "TsumCo_" + mXlabel + "_all";
-		htitle = "Time sum vs. coordinate " + mXlabel + " wire all hits";
-		hytitle = "Time sum " + mXlabel + " [TDC bins]";
-		hxtitle = mXlabel + " [mm]";
-		fAllX_Tsum_x = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-		
-		hname = "TsumCo_" + mYlabel + "_all";
-		htitle = "Time sum vs. coordinate " + mYlabel + " wire all hits";
-		hytitle = "Time sum " + mYlabel + " [TDC bins]";
-		hxtitle = mYlabel + " [mm]";
-		fAllY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
-		
-		if (mUseReconstruct)
-		{
-			// Reconstruction spectra
-			folder = basefolder + "/" + mShortName + "_all/dline/reco";
-			
-			hname = "RecoSwap_" + mXlabel + "_all";
-			htitle = "No. of swapped delayline signals " + mXlabel + " layer, all hit ";
-			fAllRecoSwapX = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-			
-			hname = "RecoSwap_" + mYlabel + "_all";
-			htitle = "No. of swapped delayline signals " + mYlabel + " layer, all hits";
-			fAllRecoSwapY = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-			
-			hname = "RecoDel_" + mXlabel + "_all";
-			htitle = "Reconstructed delayline signals " + mXlabel + " layer, all hits";
-			fAllRecoDelayX = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-			
-			hname = "RecoDel_" + mYlabel + "_all";
-			htitle = "Reconstructed delayline signals " + mYlabel + " layer, all hits";
-			fAllRecoDelayY = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-			
-			hname = "RecoMcp_" + mShortName + "_all";
-			htitle = "Reconstructed MCP signals " + mLongName + " all hits";
-			hxtitle = "0: none, 1: from " + mXlabel + ", 2: from " + mYlabel;
-			fAllRecoMcp = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder, hxtitle);
-		}
-		
+		hname = "RecoMcp_" + mShortName + "_all";
+		htitle = "Reconstructed MCP signals " + mLongName + " all hits";
+		hxtitle = "0: none, 1: from " + mXlabel + ", 2: from " + mYlabel;
+		fAllRecoMcp = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder, hxtitle);
 	}
+		
 
 
 	//-------------------//
@@ -262,14 +237,11 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
-	mPattern = std::vector<Short_t> (mNumHitsMax);
-	mTsumX = std::vector<Int_t> (mNumHitsMax);
-	mTsumY = std::vector<Int_t> (mNumHitsMax);
-	mFlag_Tsum_x = std::vector<Bool_t> (mNumHitsMax);
-	mFlag_Tsum_y = std::vector<Bool_t> (mNumHitsMax);
 
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile, particle);
+	
+	mDetectorHits = std::vector<TRemiDetectorHit> ();
 
 }
 
@@ -286,105 +258,36 @@ TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
  */
 void TRemiUnpackProcDelayline::CalculatePosition()
 {
-	// Definitions
-
-	Int_t miss_x[mNumHitsMax], miss_y[mNumHitsMax];
-	Bool_t flag_pos[mNumHitsMax];
-
-	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
-
-	// Perform reconstruction on Raw-Data
-	if (mUseReconstruct)
-		ReconstructRaw();
-
-	// Create pattern (contains information, which layer has a valid count)
-	for(UInt_t i=0; i<mNumHitsMax; i++)
-	{
-		// reset all temporary and member variables
-		mPos[i].SetXY(-fParaPos->size_mm/2.,-fParaPos->size_mm/2.);
-		mPos[i].Disable();
-		miss_x[i] = 0;
-		miss_y[i] = 0;
-		mPattern[i] = 0;
-		flag_pos[i] = kFALSE;
-		mFlag_Tsum_x[i] = kFALSE;
-		mFlag_Tsum_y[i] = kFALSE;
-		mTsumX[i] = 0;
-		mTsumY[i] = 0;
-
-		mPattern[i] =
-				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanX1][i]) ? 0x1  : 0) +
-				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanX2][i]) ? 0x2  : 0) +
-				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanY1][i]) ? 0x4  : 0) +
-				(fcon_tstart->Test(fRawData->fiTDC[mTdcChanY2][i]) ? 0x8  : 0);
-		if(mPattern[i]==15)
-			flag_pos[i] = kTRUE;
-		else if (mPattern[i]==3 || mPattern[i]==7 || mPattern[i]==11)
-			miss_y[i] = 1;
-		else if (mPattern[i]==12 || mPattern[i]==13 || mPattern[i]==14)
-			miss_x[i] = 1;
-		else
-		{
-			miss_y[i] = 1;
-			miss_x[i] = 1;
-		}
-
-		Int_t test; Double_t testd;
-		if(flag_pos[i] || (!miss_x[i]) || (!miss_y[i]) )
-		{
-
-			// calculate wire coordinates
-			mPos[i].SetX( det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanX1][i] - fRawData->fiTDC[mTdcChanX2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo);
-			mPos[i].SetY( det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( fRawData->fiTDC[mTdcChanY1][i] - fRawData->fiTDC[mTdcChanY2][i] ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaPos->yo);
-			testd = mPos[i].X();
-			testd = mPos[i].Y();
-			
-			// calculate time-sums for each wire
-			mTsumX[i] = fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - (2*fRawData->fiTDC[mTdcChanMCP][i]);
-			test = mTsumX[i];
-			mTsumY[i] = fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - (2*fRawData->fiTDC[mTdcChanMCP][i]);
-			test = mTsumY[i];
-			
-			// Check if layer has valid contents: Check time sum and position within detector boundaries
-			// NOTE: This is a product of three boolean expressions
-			mFlag_Tsum_x[i] = fconTsum_x->Test(mTsumX[i]) * (!miss_x[i]) * (TMath::Abs(mPos[i].X()) < fParaPos->size_mm/2);
-			mFlag_Tsum_y[i] = fconTsum_y->Test(mTsumY[i]) * (!miss_y[i]) * (TMath::Abs(mPos[i].Y()) < fParaPos->size_mm/2);
-
-			if(mFlag_Tsum_x[i] && mFlag_Tsum_y[i])	// both time sums are valid -> correct position
-			{
-				mPos[i].Rotate(fParaPos->phi);
-				mPos[i].Enable();
-			}
-		}
-	}
-	
-	FillDelaylineSpectra();
+	SortDetecor();
 }
 
-
-/** 
- * \brief Fill spectra belonging to the delayline position calculation 
+/**
+ * \brief Sort detector and calculate positions
  */
-void TRemiUnpackProcDelayline::FillDelaylineSpectra()
+void TRemiUnpackProcDelayline::SortDetecor()
 {
-	for (UInt_t i=0; i<mNumHits; i++)
+	mDetectorHits.clear();
+	Int_t x1, x2, xsum, y1, y2, ysum;
+	Double_t xvalue, yvalue;
+	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
+	
+	for (std::vector<Int_t>::iterator McpIt = fRawData->fiTDC[mTdcChanMCP].begin(); McpIt != fRawData->fiTDC[mTdcChanMCP].end(); ++McpIt)
 	{
-		fPattern[i]->Fill(mPattern[i]);
-		fTsum_x[i]->Fill(mTsumX[i]);
-		fTsum_y[i]->Fill(mTsumY[i]);
-		fX_Tsum_x[i]->Fill(mPos[i].X(), mTsumX[i]);
-		fY_Tsum_y[i]->Fill(mPos[i].Y(), mTsumY[i]);
-	}
-	if (mUseAll)
-		for (UInt_t i=0; i<mNumHitsAll; i++)
+		if ( FindSingleLayerEvent(x1, x2, xsum, fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1, y2, ysum, fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
-			fAllPattern->Fill(mPattern[i]);
-			fAllTsum_x->Fill(mTsumX[i]);
-			fAllTsum_y->Fill(mTsumY[i]);
-			fAllX_Tsum_x->Fill(mPos[i].X(), mTsumX[i]);
-			fAllY_Tsum_y->Fill(mPos[i].Y(), mTsumY[i]);
+			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( x1 - x2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo;
+			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( y1 - y2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->yo;
+			
+			TRemiDetectorHit newhit = TRemiDetectorHit(*McpIt, xvalue, yvalue);
+			mDetectorHits.push_back(newhit);
+			
+			// Fill spectra
+			fSortTsum_x->Fill(xsum);
+			fSortTsum_y->Fill(ysum);
+			fSortX_Tsum_x->Fill(xvalue, xsum);
+			fSortY_Tsum_y->Fill(yvalue, ysum);
 		}
-		
+	}
 }
 
 

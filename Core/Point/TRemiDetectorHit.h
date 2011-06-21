@@ -19,14 +19,14 @@ class TRemiDetectorHit : public TRemiXY
 		TRemiDetectorHit(Double_t tofValue, Double_t xValue, Double_t yValue, Bool_t flag=kTRUE);
 		virtual ~TRemiDetectorHit() {}
 		
-		const Double_t	GetTof()	{ return mTof; }	///< Returns value of Tof
+		const Double_t	GetTof() const	{ return mTof; }	///< Returns value of Tof
+		const Double_t	Tof() const	{ return mTof; }	///< Returns value of Tof
 		void	SetTof(Double_t tofValue)	{ mTof = tofValue; } ///< Set value of Tof
 		
 		bool operator< (TRemiDetectorHit rhs);
 		
 	protected:
 		Double_t mTof;	///< Saves the time-of-flight
-		Int_t test;
 		
 	ClassDef(TRemiDetectorHit, 1);
 };

@@ -7,6 +7,8 @@
 
 #include "TRemiUnpackProcPos.h"
 
+#include <algorithm>
+
 /**
  * \brief Default constructor. Not to be used!
  */
@@ -149,7 +151,37 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 			fAllDyDt = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
 		}
 	}
-
+	
+	// Histograms for sorted hits
+	folder = basefolder + "/" + mShortName + "_sort";
+	hname = "Tof_" + mShortName + "_sort";
+	htitle = mLongName + " time-of-flight sorted hits";
+	fSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+	hname = "XY_" + mShortName + "_sort";
+	htitle = mLongName + " position sorted hits";
+	fSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+	
+	hname = "X_" + mShortName + "_sort";
+	htitle = mLongName + " X coordinate sorted hits ";
+	fSortX = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
+	
+	hname = "Y_" + mShortName + "_sort";
+	htitle = mLongName + " Y coordinate sorted hits ";
+	fSortY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
+	
+	hname = "SortXY_ct_" + mShortName + "_sort";
+	htitle = mLongName + " position sorted hits with time-of-flight condition ";
+	fSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+	
+	hname = "X_Tof_" + mShortName + "_sort";
+	htitle = mLongName + " X vs. time-of-flight sorted hits";
+	fSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
+	
+	hname = "Y_Tof_" + mShortName + "_sort";
+	htitle = mLongName + " Y vs. time-of-flight sorted hits";
+	fSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	
 	
 	//-------------------//
 	// Create Conditions //
@@ -240,8 +272,70 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		}
 	}
 		
+	// Sorted hits histograms 
+	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt)
+	{
+		fSortTof->Fill(HitsIt->Tof());
+		fSortX->Fill(HitsIt->X());
+		fSortY->Fill(HitsIt->Y());
+		fSortXY->Fill(HitsIt->X(), HitsIt->Y());
+		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
+		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
+	}
 
 }
+
+
+/**
+ * \brief Returns a valid (good time sum) hit on a single layer for a given MCP value
+ */
+Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(Int_t& Value1, Int_t& Value2, Int_t& TimeSum, std::vector< Int_t >& List1, std::vector< Int_t >& List2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
+{
+	if (List1.empty() || List2.empty())
+		return kFALSE;
+	
+	std::vector<Int_t>::iterator List1It, List2It, List2Start;
+	
+	// Find iterator for first list
+	List1It = upper_bound(List1.begin(), List1.end(), McpValue - ParaSort->Time1BeforeMcp);
+	if (List1It == List1.end())
+		return kFALSE;
+	
+	// Find iterator for second list
+	List2Start = upper_bound(List2.begin(), List2.end(), McpValue - ParaSort->Time2BeforeMcp);
+	if (List2Start == List2.end())
+		return kFALSE;
+	
+	Int_t sum;
+	Int_t EndValue1 = McpValue + ParaSort->Time1AfterMcp;
+	Int_t EndValue2 = McpValue + ParaSort->Time2AfterMcp;
+	do
+	{
+		List2It = List2Start;
+		do 
+		{
+			sum = *List1It + *List2It - 2*McpValue;
+			SumHist->Fill(sum);
+			if (ConTimeSum->Test(sum)) // We have found an event
+			{
+				TimeSum = sum;
+				Value1 = *List1It;
+				Value2 = *List2It;
+				List1.erase(List1It);
+				List2.erase(List2It);
+				return kTRUE;
+			}
+			++ List2It;
+		}
+		while ( (List2It != List2.end()) && (*List2It < EndValue2));
+		++ List1It;
+	}
+	while ( (List1It != List1.end()) && (*List1It < EndValue1));
+	
+	// If we have reached this point, no event was found
+	return kFALSE;
+}
+
 
 /**
  * \brief Returns positions of current event

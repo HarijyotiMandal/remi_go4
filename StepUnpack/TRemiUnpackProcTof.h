@@ -60,6 +60,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
+		UInt_t	mNumTofHits;	///< No. of Tof hits in the current event
+		
 		std::vector<Double_t>	mTof;	//!< Current time-of-flight
 		std::vector<Bool_t>	mFlagTof;	//!< Current flags for good time-of-flight
 		std::vector<Bool_t>	mFlagTofAll;	//!< Current flags for good time-of-flight in "all" condition

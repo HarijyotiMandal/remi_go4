@@ -36,7 +36,7 @@ TRemiAcqirisPuls::~TRemiAcqirisPuls()
 void TRemiAcqirisPuls::clear()
 {
 	//--first clear the peaks in the vector, that we have used before--//
-	for (size_t i=0; i<mNumPeaks; ++i)
+	for (size_t i=0; i<fPeaks.size(); ++i)
 		fPeaks[i]->clear();
 
 	//--now reset the counter of peaks that we used--//

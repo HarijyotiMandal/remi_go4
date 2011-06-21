@@ -163,6 +163,7 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
 void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 {
 	fRawData = Input;
+	mNumTofHits = fRawData->fiTDC[mTdcChanMCP].size();
 }
 
 /** 
@@ -179,7 +180,7 @@ void TRemiUnpackProcTof::SetDelay(Float_t delay)
  */
 void TRemiUnpackProcTof::CalculateTof()
 {
-	for (UInt_t i=0; i < mNumHitsMax; i++)
+	for (UInt_t i=0; i < mNumTofHits; i++)
 	{
 		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
 		{
@@ -200,10 +201,10 @@ void TRemiUnpackProcTof::CalculateTof()
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; (i<mNumHits) && (i<mNumTofHits); i++)
 		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
 	if (mUseAll)
-		for (UInt_t i=0; i<mNumHitsAll; i++)
+		for (UInt_t i=0; i<mNumTofHits; i++)
 			mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
 }
 
@@ -212,10 +213,10 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; (i<mNumHits) && (i<mNumTofHits); i++)
 		fTof[i]->Fill(mTof[i]);
 	if (mUseAll)
-		for (UInt_t i=0; i<mNumHitsAll; i++)
+		for (UInt_t i=0; i<mNumTofHits; i++)
 		{
 			fTofAll->Fill(mTof[i]);
 			if (mUseDelay)
@@ -232,7 +233,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
  */
 void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
-	for (UInt_t i=0; i<mNumHitsMax; i++)
+	for (UInt_t i=0; i<mNumTofHits; i++)
 	{
 		if (i<Tof.size())
 			Tof[i]=mTof[i];
