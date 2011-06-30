@@ -24,6 +24,7 @@ class TRemiAcqirisIO
 		virtual TRemiAcqirisIO & operator << (Short_t s) = 0;
 		virtual TRemiAcqirisIO & operator << (Int_t s) = 0;
 		virtual TRemiAcqirisIO & operator << (Long_t l) = 0;
+		virtual TRemiAcqirisIO & operator << (Float_t d) = 0;
 		virtual TRemiAcqirisIO & operator << (Double_t d) = 0;
 		virtual void writeArray(void * data, Long_t sizeOfData) = 0;
 
@@ -31,6 +32,7 @@ class TRemiAcqirisIO
 		virtual TRemiAcqirisIO & operator>>(Short_t &s) = 0;
 		virtual TRemiAcqirisIO & operator>>(Int_t &s) = 0;
 		virtual TRemiAcqirisIO & operator>>(Long_t &l) = 0;
+		virtual TRemiAcqirisIO & operator>>(Float_t &d) = 0;
 		virtual TRemiAcqirisIO & operator>>(Double_t &d) = 0;
 		virtual Bool_t readArray(void * data, Long_t sizeOfData) = 0;
 

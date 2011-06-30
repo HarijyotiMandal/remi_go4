@@ -52,9 +52,11 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
 	mNumAcqChan = fConfigFile->read ("num_acq_chan", 0);
 	
-	mAdcChanEventId = fConfigFile->read ("acq_adc_chan_eventid", 0);
-	mAdcChanMbIndex = fConfigFile->read ("acq_adc_chan_mbindex", 0);
-	mAdcChanOffset = fConfigFile->read ("acq_adc_chan_offset", 0);
+	mAdcChanEventId = fConfigFile->read ("acq_adc_chan_eventid", -1);
+	mAdcChanMbIndex = fConfigFile->read ("acq_adc_chan_mbindex", -1);
+	mAdcChanOffset = fConfigFile->read ("acq_adc_chan_offset", -1);
+	mAdcChanBunchId = fConfigFile->read ("acq_adc_chan_bunchid", -1);
+	mAdcChanPpDelay = fConfigFile->read ("acq_adc_chan_ppdelay", -1);
 	
 	mTdcBinsPerNs = fConfigFile->read ("acq_tdc_bins_per_ns", 1.);
 	
@@ -188,12 +190,16 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	if ( (hitsadc + hitstdc) > 0 )
 	{
 		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
-		if (mAdcChanEventId)
+		if (mAdcChanEventId != -1)
 			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent->getEventID();
-		if (mAdcChanMbIndex)
+		if (mAdcChanMbIndex != -1)
 			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
-		if (mAdcChanOffset)
+		if (mAdcChanOffset != -1)
 			fOutput->fiADC[mAdcChanOffset] = fPeakStart->getPosition();
+		if (mAdcChanBunchId != -1)
+			fOutput->fiADC[mAdcChanBunchId] = (fAcqirisEvent->getBunchIdPresent()) ? fAcqirisEvent->getBunchID() : 0;
+		if (mAdcChanPpDelay != -1)
+			fOutput->fiADC[mAdcChanPpDelay] = (fAcqirisEvent->getPpDelayPresent()) ? fAcqirisEvent->getPPdelay() : 0;
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
 		// Fill ADC Histograms

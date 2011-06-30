@@ -38,12 +38,14 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator<<(Int_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Long_t l);
 		virtual TRemiAcqirisBuffer& operator<<(UShort_t l);
+		virtual TRemiAcqirisBuffer& operator<<(Float_t f);
 		virtual TRemiAcqirisBuffer& operator<<(Double_t d);
 		virtual TRemiAcqirisBuffer& operator>>(Char_t &c);
 		virtual TRemiAcqirisBuffer& operator>>(Short_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Int_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Long_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(UShort_t &l);
+		virtual TRemiAcqirisBuffer& operator>>(Float_t &f);
 		virtual TRemiAcqirisBuffer& operator>>(Double_t &d);
 		virtual void writeArray(void* data, const Long_t lengthInBytes);
 		virtual Bool_t readArray(void* data, const Long_t lengthInBytes);
@@ -108,6 +110,16 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(UShort_t l)
 		expand(2*bufferSize);
 	memcpy(bufferCurser,&l,sizeof(UShort_t));
 	bufferCurser += sizeof(UShort_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Float_t f)
+{
+	if(bufferCurser + sizeof(Float_t) > posAtEndOfBuffer) 
+		expand(2*bufferSize);
+	memcpy(bufferCurser,&f,sizeof(Float_t));
+	bufferCurser += sizeof(Float_t);
 	return *this;
 }
 
@@ -198,6 +210,19 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Long_t& l)
 }
 
 inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Float_t& f)
+{
+	if(bufferCurser + sizeof(Float_t) > posAtEndOfBuffer) 
+	{
+		std::cerr<< "Buffer not Long_t enough to read DOUBLE"<<std::endl;
+		return *this;
+	}
+	memcpy(&f,bufferCurser,sizeof(Float_t));
+	bufferCurser += sizeof(Float_t);
+	return *this;
+}
+
+inline
 TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Double_t& d)
 {
 	if(bufferCurser + sizeof(Double_t) > posAtEndOfBuffer) 
@@ -209,7 +234,6 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Double_t& d)
 	bufferCurser += sizeof(Double_t);
 	return *this;
 }
-
 
 inline
 Bool_t TRemiAcqirisBuffer::readArray(void* data, const Long_t len)

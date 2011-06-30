@@ -49,6 +49,8 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 		fChannels.push_back(channel);
 	}
 	mGMD_present = in.getGmdPresent();
+	mBunchID_present = in.getBunchIdPresent();
+	mPPdelay_present = in.getPpDelayPresent();
 }
 
 TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
@@ -61,7 +63,8 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 		fChannels.push_back(channel);
 	}
 	mGMD_present = in.getGmdPresent();
-	
+	mBunchID_present = in.getBunchIdPresent();
+	mPPdelay_present = in.getPpDelayPresent();
 }
 
 
@@ -147,6 +150,10 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	{
 		input->readArray(mGmd,0); //seems to work, but why?
 	}
+	if (mBunchID_present)
+		*input >> mBunchId;
+	if (mPPdelay_present)
+		*input >> mPpDelay;
 	*input >> mHorpos;				//horpos from acqiris
 	*input >> mNumBits;			//number of bits used for readout (either byte(8) or short(16))
 	*input >> mSampleInterval;			//sample Interval (1ns = 1GigaSample abtastrate)
@@ -189,7 +196,11 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 	{
 		input->readArray(mGmd,0); //seems to work, but why?
 	}
-
+	if (mBunchID_present)
+		*input >> mBunchId;
+	if (mPPdelay_present)
+		*input >> mPpDelay;
+	
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	*input >> mHorpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;

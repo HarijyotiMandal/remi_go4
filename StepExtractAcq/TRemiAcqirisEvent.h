@@ -48,11 +48,15 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Int_t getChanCombUsedChannels() const	{return mChanCombUsedChans;}
 		Short_t getNbrConvPerChans() const		{return mNumConPerCh;}
 		Bool_t	getGmdPresent() const		{ return mGMD_present; }
-
+		Bool_t	getBunchIdPresent() const		{ return mBunchID_present; }
+		Bool_t	getPpDelayPresent() const		{ return mPPdelay_present; }
+		
 		float getGMD_ethernet(Int_t index)		{return mGmd[index];}
 		const float *const getGMD_pointer()			{return mGmd;}
 		Int_t getGMDarray_length()				{return GMDarray_length;}
-
+		Int_t getBunchID() const        { return mBunchId; }
+		float getPPdelay() const        { return mPpDelay;}
+		
 
 	private:
 		Int_t mEventID;	///< an id for this event. It is just the time for the time the event was recorded
@@ -71,13 +75,17 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Short_t mNumConPerCh;
 		
 		Bool_t mGMD_present;	///< Is there GMD data to be read?
+		Bool_t mBunchID_present;	///< Is there a bunchID to be read?
+		Bool_t mPPdelay_present;		///< Is there a Pump-prope delay to be read?
 		
 		std::vector<TRemiAcqirisChannel*> fChannels;	///< vector of Pointers to TRemiAcqirisChannel
 		UShort_t mNumChannels;	///< nbr of Channels in this event
 
 		static const Int_t GMDarray_length = 400;
-		float mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
-	
+		Float_t mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
+		Int_t mBunchId;         ///< BunchID from FLASH
+		Float_t mPpDelay;          ///< Pump probe laser delay
+		
 };
 
 #endif
