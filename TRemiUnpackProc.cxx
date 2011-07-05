@@ -397,7 +397,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
 		fRecoil->SetTof(mTof_r);
 	}
-
 	fRecoil->FillTofHistograms();
 	fRecoil->TestTofCond();
 	fRecoil->GetCondTof(mCondTof_r);
@@ -484,14 +483,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		valid *= mCondTof_e[i];
 		valid *= mCondPos_e[i];
 		valid *= fcon_rade[i]->Test(mPos_e[i].R());
-		valid *= mPos_e[i].Enabled(); 	// insertion by sperl / fischer 19.11.2011
+		valid *= mPos_e[i].Enabled(); 	// insertion by sperl / fischer 19.6.2011
 	}
 	for (j=0; j<mNumIon; j++)
 	{
 		valid *= mCondTof_r[j];
 		valid *= mCondPos_r[j];
-		valid *= mPos_r[j].Enabled(); 	// insertion by sperl / fischer 19.11.2011
+		valid *= mPos_r[j].Enabled(); 	// insertion by sperl / fischer 19.6.2011
 	}
+	
 
 
 	
