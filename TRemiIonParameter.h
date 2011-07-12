@@ -1,6 +1,6 @@
 
-#ifndef SPARGAUSS_H
-#define SPARGAUSS_H
+#ifndef SPARION_H
+#define SPARION_H
 
 #include "TGo4Parameter.h"
 
@@ -13,7 +13,7 @@ class TRemiIonParameter : public TGo4Parameter
 	public:
 		TRemiIonParameter() : TGo4Parameter("TRemiIonParameter")	{ Init(); }  
 		TRemiIonParameter(const char* name) : TGo4Parameter(name)	{ Init(); } 
-		virtual ~TRemiIonParameter();
+		virtual ~TRemiIonParameter() {}
 		
 		Int_t	Mass;
 		Int_t	Charge;

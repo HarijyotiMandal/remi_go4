@@ -9,8 +9,12 @@
 #define SEXTRACTMBSPROC_H
 
 #include "TRemiIonParameter.h"
+#include "TRemiSingleParameter.h"
+#include "TRemiSpectrometerParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
+#include "TRemiPxyz.h"
+#include "TRemiDetectorHit.h"
 
 #include "ConfigFile.h"
 
@@ -21,9 +25,6 @@
 
 #include "TGraph.h"
 #include "TH1.h"
-#include "TComplex.h"
-#include "TFFTComplex.h"
-#include "TVirtualFFT.h"
 #include "TRandom3.h"
 
 #include <vector>
@@ -46,11 +47,32 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TGo4MbsEvent*	fInput;
 		TRemiExtractEvent*	fOutput;
 		
+		void SimulateParticle(TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
+		void FillSpectra(TRemiDetectorHit Hit);
+		
+		void SimulateSingle();
+		
 		TRandom3	fRandom;
 		
-		Int_t	mNumPoints;
+		TRemiDetectorHit	mTempHit;
+		TRemiPxyz	mTempMomentum;
 		
+		/** \name Single Ion objects */
+		//@{
+		Int_t mNumSingle;
+		std::vector<TRemiIonParameter*>	fSingleParaIon;
+		std::vector<TRemiSingleParameter*>	fSinglePara;
+		//@}
 		
+		TRemiSpectParameter*	fParaSpect;
+		
+		/** \name Histograms */
+		//@{
+		TH1I* fHistTof;
+		TH2I* fHistXtof;
+		TH2I* fHistYtof;
+		TH2I* fHistXY;
+		//@}
 		
 	ClassDef( TRemiTofSimProc, 1);
 };

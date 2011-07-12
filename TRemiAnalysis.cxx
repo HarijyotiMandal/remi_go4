@@ -56,7 +56,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 	
 	TGo4MbsRandomParameter* source0 = new TGo4MbsRandomParameter();
-	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("FelPulse", factory0, source0, 0, 0);
+	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("TofSim", factory0, source0, 0, 0);
 	
 	step0->SetSourceEnabled(kTRUE);
 	step0->SetStoreEnabled(kFALSE);
