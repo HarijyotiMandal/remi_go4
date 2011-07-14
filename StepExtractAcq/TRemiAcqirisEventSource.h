@@ -84,7 +84,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine timing of signals
 		TRemiAcqirisSoftAdc*	fSoftADC;	///< Software ADC 
 		
-		TRemiAcqirisEvent*	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
+		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
 		
 		TRemiAcqirisSingleShotParameter*	fParaSingleShot;	///< Parameters for the extraction of the single shot events

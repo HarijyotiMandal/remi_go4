@@ -222,12 +222,11 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
  */
 Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
 {
-	if (fAcqirisEvent && (fAcqirisEvent->getNbrOfChannels()))
-		delete fAcqirisEvent;
-	fAcqirisEvent = fEventBuffer.back();
+	fAcqirisEvent = *fEventBuffer.back();
+	delete fEventBuffer.back();
 	fEventBuffer.pop_back();
-	fSoftTDC->search_for_Peaks(*fAcqirisEvent);
-	fSoftADC->runAdc(*fAcqirisEvent);
+	fSoftTDC->search_for_Peaks(fAcqirisEvent);
+	fSoftADC->runAdc(fAcqirisEvent);
 	mEventHasData = kTRUE;
 	mMinibunchIndex = 0;
 	return kTRUE;
