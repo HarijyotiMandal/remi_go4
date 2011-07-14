@@ -39,6 +39,15 @@ TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUse
 	InitGeneral();
 }
 
+/**
+* \brief Destructor
+*/
+TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
+{
+	delete fSoftADC;
+	delete fSoftTDC;
+}
+
 /** \brief Initialise Acqiris Event Source */
 void TRemiAcqirisEventSource::InitGeneral()
 {

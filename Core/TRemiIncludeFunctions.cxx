@@ -48,6 +48,10 @@ TRemiIncludeFunctions::TRemiIncludeFunctions(ConfigFile* ConfPointer)
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
 {
+	delete fConfigFile;
+	fConditionStore.clear();
+	fBasicParameterStore.clear();
+	fHistoStore.clear();
 }
 
 /**

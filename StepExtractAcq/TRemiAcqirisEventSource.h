@@ -45,7 +45,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		/** Creat source from setup within usersource parameter object */
 		TRemiAcqirisEventSource(TGo4UserSourceParameter* par);
 
-		virtual ~TRemiAcqirisEventSource() {}
+		virtual ~TRemiAcqirisEventSource();
 
 
 		/** This method checks if event class is suited for the source */
