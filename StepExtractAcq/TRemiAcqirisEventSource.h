@@ -63,8 +63,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		void InitGeneral();
 		
 		Bool_t SingleShotEvent();
-		Int_t FillTdcChannel(Int_t tdctarget);
-		Int_t FillAdcChannel(Int_t adctarget);
+		Int_t FillTdcChannel(Int_t tdctarget, TRemiAcqirisChannel* SourceChannel);
+		Int_t FillAdcChannel(Int_t adctarget, TRemiAcqirisChannel* SourceChannel);
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		

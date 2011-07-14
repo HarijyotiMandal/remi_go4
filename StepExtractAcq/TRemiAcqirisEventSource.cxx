@@ -218,11 +218,10 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
  * \brief Fills a Tdc channel of the output event 
  * \param tdctarget Output TDC channel number
  */
-Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
+Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChannel* SourceChannel)
 {
 	// get Pointers 
-	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mTdcSourceChannel[tdctarget]);
-	std::vector<TRemiAcqirisPeak*> *peaks = Channel->getPeaks();
+	std::vector<TRemiAcqirisPeak*> *peaks = SourceChannel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
 	Int_t outputcounter = 0, value;
@@ -230,7 +229,6 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
-// 			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent->getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
  			cout << "**** TRemiAcqirisEventSource: Increasing number of hits by 10 at Event " << fAcqirisEvent.getEventID() << ", minibunch " << mMinibunchIndex <<  endl;
 			mNumTdcHits+=10;
 			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
@@ -261,10 +259,9 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 * \brief Fills a Adc channel of the output event 
 * \param adctarget Output ADC channel number
 */
-Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget)
+Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget, TRemiAcqirisChannel* SourceChannel)
 {
-	TRemiAcqirisChannel* Channel = fAcqirisEvent.getChannel(mAdcSourceChannel[adctarget]);
-	fOutput->fiADC[adctarget] = Channel->getAdcValue();
+	fOutput->fiADC[adctarget] = SourceChannel->getAdcValue();
 	return 1;
 }
 
