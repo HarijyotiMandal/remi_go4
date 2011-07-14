@@ -170,22 +170,27 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	Int_t hitstdc=0, hitsadc=0;
 	fPeakStart->setPosition(fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance);
 	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+	TRemiAcqirisChannel* SourceChannel;
+	
+	Int_t test;
 	
 	// go through all possible output channels
 	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
 		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
-			if  (channel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
-				hitstdc += FillTdcChannel(chan);
+			SourceChannel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
+			if  (SourceChannel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
+				hitstdc += FillTdcChannel(chan, SourceChannel);
 		}
 	for (Int_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
+	{
 		if (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
 		{
-			TRemiAcqirisChannel* channel = fAcqirisEvent.getChannel(mAdcSourceChannel[chan]);
-			if (channel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) 
-				hitsadc += FillAdcChannel(chan);
+			SourceChannel = fAcqirisEvent.getChannel(mAdcSourceChannel[chan]);
+			if (SourceChannel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) 
+				hitsadc += FillAdcChannel(chan, SourceChannel);
 		}
+	}
 
 	if ( (hitsadc + hitstdc) > 0 )
 	{
