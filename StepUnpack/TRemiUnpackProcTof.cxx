@@ -163,7 +163,8 @@ TRemiUnpackProcTof::~TRemiUnpackProcTof()
 void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 {
 	fRawData = Input;
-	mNumTofHits = fRawData->fiTDC[mTdcChanMCP].size();
+	FillSingleVector(mVectorMcp, mTdcChanMCP);
+	mNumTofHits = mVectorMcp.size();
 }
 
 /** 
@@ -262,6 +263,18 @@ void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 {
 	mTof = tof;
+}
+
+/**
+* \brief Helper function to fill a single vector with TDC data
+* \param Vector Reference to the vector to fill
+* \param Chan Number of the respective TDC channel
+*/
+void TRemiUnpackProcTof::FillSingleVector(vector< Int_t >& Vector, Int_t Chan)
+{
+	Vector.resize(fRawData->fiTdcHits[Chan]);
+	for (Int_t i=0; i<fRawData->fiTdcHits[Chan]; i++)
+		Vector[i] = fRawData->fiTDC[Chan][i];
 }
 
 

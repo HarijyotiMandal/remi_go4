@@ -228,6 +228,13 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 	Int_t outputcounter = 0, value;
 	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
 	{
+		if (outputcounter >= mNumTdcHits)
+		{
+// 			cout << "**** TRemiAcqirisEventSource: Event " << fAcqirisEvent->getEventID() << ", minibunch " << mMinibunchIndex << ", channel " << Channel->getChannelNbr() << " has at least one hit more than reserved in the Extract Event (" << mNumTdcHits << ")" << endl;
+ 			cout << "**** TRemiAcqirisEventSource: Increasing number of hits by 10 at Event " << fAcqirisEvent->getEventID() << ", minibunch " << mMinibunchIndex <<  endl;
+			mNumTdcHits+=10;
+			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
 		// Fill some histograms
@@ -235,18 +242,18 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget)
 		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
 			fHistTdcAll[tdctarget]->Fill(value);
-			if (outputcounter < mNumTdcHits)
-				fHistTdcHits[tdctarget][outputcounter]->Fill(value);
+			fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 			
 			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
 			{
-				fOutput->fiTDC[tdctarget].push_back(value);
+				fOutput->fiTDC[tdctarget][outputcounter] = value;
 				outputcounter++; // Increase hit counter
 			}
 		}
 		++peak; // move to next peak
 	}
+	fOutput->fiTdcHits[tdctarget]=outputcounter;
 	return outputcounter;
 }
 

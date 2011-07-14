@@ -242,6 +242,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile, particle);
 	
 	mDetectorHits = std::vector<TRemiDetectorHit> ();
+	
+	InitVectors();
 
 }
 
@@ -250,6 +252,28 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
  */
 TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
 {
+}
+
+/** 
+ * \brief Initialise vectors necessary for detector sorting
+ */
+void TRemiUnpackProcDelayline::InitVectors()
+{
+	mVectorX1 = std::vector<Int_t> ();
+	mVectorX2 = std::vector<Int_t> ();
+	mVectorY1 = std::vector<Int_t> ();
+	mVectorY2 = std::vector<Int_t> ();
+}
+
+/**
+ * \brief Fill vectors necessary for detector sorting with event data
+ */
+void TRemiUnpackProcDelayline::FillVectors()
+{
+	FillSingleVector(mVectorX1, mTdcChanX1);
+	FillSingleVector(mVectorX2, mTdcChanX2);
+	FillSingleVector(mVectorY1, mTdcChanY1);
+	FillSingleVector(mVectorY2, mTdcChanY2);
 }
 
 /**
@@ -266,14 +290,16 @@ void TRemiUnpackProcDelayline::CalculatePosition()
  */
 void TRemiUnpackProcDelayline::SortDetecor()
 {
+	FillVectors();
+	
 	mDetectorHits.clear();
 	Int_t x1, x2, xsum, y1, y2, ysum;
 	Double_t xvalue, yvalue;
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	for (std::vector<Int_t>::iterator McpIt = fRawData->fiTDC[mTdcChanMCP].begin(); McpIt != fRawData->fiTDC[mTdcChanMCP].end(); ++McpIt)
+	for (std::vector<Int_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
 	{
-		if ( FindSingleLayerEvent(x1, x2, xsum, fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1, y2, ysum, fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
+		if ( FindSingleLayerEvent(x1, x2, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1, y2, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
 			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( x1 - x2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo;
 			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( y1 - y2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->yo;

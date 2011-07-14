@@ -43,6 +43,9 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void SortDetecor();
 		
 	protected :
+		void InitVectors();
+		void FillVectors();
+		
 		void ReconstructRaw ();
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
@@ -93,6 +96,11 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		
 		TRemiDelaylineSortParameter*	fParaSortX;	///< Sorting parameter for X layer
 		TRemiDelaylineSortParameter*	fParaSortY;	///< Sorting parameter for Y layer
+		
+		std::vector<Int_t> mVectorX1;	///< List of X1 times
+		std::vector<Int_t> mVectorX2;	///< List of X2 times
+		std::vector<Int_t> mVectorY1;	///< List of Y1 times
+		std::vector<Int_t> mVectorY2;	///< List of Y2 times
 		
 };
 

@@ -49,6 +49,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		void SetDelay(Float_t delay); 
 	
 	protected :
+		void FillSingleVector(std::vector<Int_t> &Vector, Int_t Chan);
+		
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
@@ -82,6 +84,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH1I*	fDelayCTofAll;	///< Delay spectrum with Time-of-flight condition
 		
 		TRandom3	fRandom;	///< Random number generator
+		
+		std::vector<Int_t>	mVectorMcp;	///< Vector with Mcp signals
 		
 		ClassDef(TRemiUnpackProcTof, 1);
 };

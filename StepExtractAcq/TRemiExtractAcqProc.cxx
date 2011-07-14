@@ -63,10 +63,18 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	for (Int_t i=0; i<mNumAdcChan; i++)
 		fOutput->fiADC[i] = fInput->fiADC[i];
 	
-	std::vector<Int_t>::iterator ItHits;
 	for (Int_t i=0; i<mNumTdcChan; i++)
-		for (ItHits = fInput->fiTDC[i].begin(); ItHits != fInput->fiTDC[i].end(); ++ItHits )
-			fOutput->fiTDC[i].push_back (*ItHits);
+	{
+		fOutput->fiTdcHits[i] = fInput->fiTdcHits[i];
+		if (fOutput->fiTdcHits[i] > mNumTdcHits)
+		{
+			mNumTdcHits += 10;
+			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+		}
+		for (Int_t j=0; j<fOutput->fiTdcHits[i]; j++)
+			fOutput->fiTDC[i][j] = fInput->fiTDC[i][j];
+	}
+	
 	return 1;
 }
 

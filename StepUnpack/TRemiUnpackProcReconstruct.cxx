@@ -67,7 +67,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
 * \param TsumCondition Window condition object that is used to check for a valid time sum
 * \param Hit No. of current hit. The first hit has the No. 0
 */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(vector<Int_t> &TdcData1, vector<Int_t> &TdcData2, vector<Int_t> &McpData, TGo4WinCond *TsumCondition, Int_t Hit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit)
 {
 	return TsumCheckHits(TdcData1, TdcData2, McpData, TsumCondition, Hit, Hit);
 }
@@ -85,7 +85,7 @@ Int_t TRemiUnpackProcReconstruct::TsumCheckHits(vector<Int_t> &TdcData1, vector<
  * \param McpHit No. of current hit for the MCP signal. The first hit has the No. 0
  * \param DelaylineHit No. of current hit for the delayline signales. The first hit has the No. 0
  */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(vector<Int_t> &TdcData1, vector<Int_t> &TdcData2, vector<Int_t> &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit)
+Int_t TRemiUnpackProcReconstruct::TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit)
 {
 	
 	
