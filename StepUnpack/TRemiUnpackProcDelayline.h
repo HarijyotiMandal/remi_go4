@@ -70,11 +70,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH2I*	fSortY_Tsum_y;	///< Time sum vs. coordinate Y-wire
 		
 		// Reconstruction histograms
-		std::vector<TH1I*>	fRecoSwapX;	///< Histograms to count swapped signals for X wire
-		std::vector<TH1I*>	fRecoSwapY;	///< Histograms to count swapped signals for Y wire
-		std::vector<TH1I*>	fRecoDelayX;	///< Histograms to count reconstructed delayline signals for X wire
-		std::vector<TH1I*>	fRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
-		std::vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		
 		// Reconstruction histograms including all hits

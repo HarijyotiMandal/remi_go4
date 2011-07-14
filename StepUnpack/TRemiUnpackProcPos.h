@@ -48,16 +48,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		std::vector<TRemiXY> mPos; ///< Object to store X and Y positions 
 		Bool_t mIsHole; ///< Detector has hole or not 
 		
-		std::vector<TH2I*>	fXY;	///< Position spectra
-		std::vector<TH1I*>	fX;	///< X coordinate spectra
-		std::vector<TH1I*>	fY;	///< Y coordinate spectra
-		std::vector<TH2I*>	fXY_ct;	///< Position spectra with time-of-flight condition
-		std::vector<TH2I*>	fX_Tof;	///< Spectra showing X vs. time-of-flight
-		std::vector<TH2I*>	fY_Tof;	///< Spectra showing Y vs. time-of-flight
-		
-		std::vector<TH2I*>	fDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
-		std::vector<TH2I*>	fDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
-		
 		// Histograms including all hits
 		TH2I*	fAllXY;	///< Position spectra
 		TH1I*	fAllX;	///< X coordinate spectra
@@ -80,8 +70,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
 		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
 		
-		
-		std::vector<TGo4PolyCond*>	fcon_pos;	///< Polygon conditions for the position
 		TGo4PolyCond*	fAllcon_pos;	///< Polygon conditions for the position
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits

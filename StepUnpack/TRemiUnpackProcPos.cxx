@@ -50,62 +50,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fXY = std::vector<TH2I*> (mNumHits);
-	fX = std::vector<TH1I*> (mNumHits);
-	fY = std::vector<TH1I*> (mNumHits);
-	fXY_ct = std::vector<TH2I*> (mNumHits);
-	fX_Tof = std::vector<TH2I*> (mNumHits);
-	fY_Tof = std::vector<TH2I*> (mNumHits);
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/" + mShortName + (i+1);
-		hname = "XY_" + mShortName + (i+1);
-		htitle = mLongName + " position " + (i+1);
-		fXY[i] = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
-		
-		hname = "X_" + mShortName + (i+1);
-		htitle = mLongName + " X coordinate hit " + (i+1);
-		fX[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
-		
-		hname = "Y_" + mShortName + (i+1);
-		htitle = mLongName + " Y coordinate hit " + (i+1);
-		fY[i] = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
-		
-		hname = "XY_ct_" + mShortName + (i+1);
-		htitle = mLongName + " position with time-of-flight condition " + (i+1);
-		fXY_ct[i] = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
-
-		hname = "X_Tof_" + mShortName + (i+1);
-		htitle = mLongName + " X vs. time-of-flight " + (i+1);
-		fX_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
-	
-		hname = "Y_Tof_" + mShortName + (i+1);
-		htitle = mLongName + " Y vs. time-of-flight " + (i+1);
-		fY_Tof[i] = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
-	}
-	
-	// Histograms to check for lost events
-	if (mNumHits>1)
-	{
-		folder = basefolder + "/" + mShortName + "_check/lost";
-		fDxDt = std::vector<TH2I*> (mNumHits-1);
-		fDyDt = std::vector<TH2I*> (mNumHits-1);
-		for (ULong_t i=0; i<mNumHits-1; i++)
-		{
-			hname = "DxDt_" + mShortName + (i+1) + (i+2);
-			htitle = "X coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
-			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
-			hytitle = "X " + mShortName + (i+2) + " - X " + mShortName + (i+1) + " [mm]";
-			fDxDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-			
-			hname = "DyDt_" + mShortName + (i+1) + (i+2);
-			htitle = "Y coordinate difference vs. ToF difference " + mLongName + " " + (i+1) + " and " + (i+2);
-			hxtitle = "ToF " + mShortName + (i+2) + " - ToF " + mShortName + (i+1) + " [ns]";
-			hytitle = "Y " + mShortName + (i+2) + " - Y " + mShortName + (i+1) + " [mm]";
-			fDyDt[i] = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-			
-		}
-	}
 	
 	if (mUseAll)
 	{
@@ -186,26 +130,10 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	//-------------------//
 	// Create Conditions //
 	//-------------------//
-	fcon_pos = std::vector<TGo4PolyCond*> (mNumHits);
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/" + mShortName + "/" + (i+1);
-		cname = "Poly_"; cname = cname + mShortName + (i+1);
-		ctitle = "Polygon condition for "; ctitle = ctitle + mLongName + " " + (i+1);
-		Double_t xvalues[5] = {-hist_xy_min, -hist_xy_min, hist_xy_max, hist_xy_max, -hist_xy_min};
-		Double_t yvalues[5] = {-hist_xy_min, hist_xy_max, hist_xy_max, -hist_xy_min, -hist_xy_min};
-		hname = "XY_ct_"; hname = hname + mShortName + (i+1);
-		fcon_pos[i] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
-	}
 	
 	//----------------------------------//
-	// Create other objects and std::vectors //
+	// Create other objects and vectors //
 	//----------------------------------//
-	mPos = std::vector<TRemiXY> (mNumHitsMax);
-	for (UInt_t i=0; i<mNumHitsMax; i++)
-	{
-		mPos[i] = TRemiXY (kFALSE);
-	}
 }
 
 TRemiUnpackProcPos::~TRemiUnpackProcPos()
@@ -217,32 +145,6 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (mPos[i].Enabled())
-		{
-			fXY[i]->Fill(mPos[i].X(), mPos[i].Y());
-			fX[i]->Fill(mPos[i].X());
-			fY[i]->Fill(mPos[i].Y());
-			fX_Tof[i]->Fill(mTof[i], mPos[i].X());
-			fY_Tof[i]->Fill(mTof[i], mPos[i].Y());
-			if (mFlagTof[i]) // If time-of-flight condition is fulfilled
-			{
-				fXY_ct[i]->Fill(mPos[i].X(), mPos[i].Y());
-			}
-		}
-	}
-	
-	// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-	for (UInt_t i=0; i<mNumHits-1; i++)
-	{
-		if (mPos[i].Enabled() && mPos[i+1].Enabled())
-		{
-			fDxDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1].X()-mPos[i].X());
-			fDyDt[i]->Fill(mTof[i+1]-mTof[i], mPos[i+1].Y()-mPos[i].Y());
-		}
-	}
-	
 	if (mUseAll)
 	{
 		for (UInt_t i=0; i<mNumHitsAll; i++)
@@ -343,12 +245,15 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(Int_t& Value1, Int_t& Value2, In
  */
 void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
 { 
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (UInt_t i=0; i<mDetectorHits.size(); i++)
 	{
 		if (i < Position.size())
-			Position[i]=mPos[i];
+			Position[i].SetXY(mDetectorHits[i].X(), mDetectorHits[i].Y());
 		else
-			Position.push_back(mPos[i]);
+		{
+			TRemiXY newpos (mDetectorHits[i].X(), mDetectorHits[i].Y());
+			Position.push_back(newpos);
+		}
 	}
 }
 
@@ -359,13 +264,6 @@ void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
  */
 void TRemiUnpackProcPos::GetCondPos(std::vector<Bool_t> &CondPos) const
 { 
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (i < CondPos.size())
-			CondPos[i]= fcon_pos[i]->Test(mPos[i].X(), mPos[i].Y());
-		else
-			CondPos.push_back(fcon_pos[i]->Test(mPos[i].X(), mPos[i].Y()));
-	}
 }
 
 

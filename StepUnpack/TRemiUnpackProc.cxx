@@ -8,7 +8,6 @@
 #include "TRemiUnpackProc.h"
 
 #include "TRemiUnpackProcHexAnode.h"
-#include "TRemiUnpackProcWaSAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 
 #include "TClass.h"
@@ -102,11 +101,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
 			fElectron = ElectronDel;
 		}
-		else if (mDetElec == "wedgeandstrip")
-		{
-			TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
-			fElectron = ElectronWaS;
-		}
 		
 		// Electron vectors
 		mPos_e = std::vector<TRemiXY> (mNumElec);
@@ -133,11 +127,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		{
 			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
 			fRecoil = IonDel;
-		}
-		else if (mDetIon == "wedgeandstrip")
-		{
-			TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
-			fRecoil = IonWaS;
 		}
 		
 		// Recoil ion vectors
@@ -224,6 +213,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
  */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
+	delete fElectron;
+	delete fRecoil;
+	delete fTac;
+	delete fDelay;
 }
 
 /**

@@ -49,11 +49,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "longname";
 	mLongName = fConfigFile->read<std::string> (fieldname.Data(), particle.Data());
 	
-	fieldname = "num_" + particle;
-	mNumHits = fConfigFile->read (fieldname.Data(), 1);
 	fieldname = "num_" + particle + "_all";
 	mNumHitsAll = fConfigFile->read (fieldname.Data(), 0);
-	mNumHitsMax = (mNumHits > mNumHitsAll) ? mNumHits : mNumHitsAll;
 	
 	fieldname = basename + "use_all";
 	mUseAll = fConfigFile->read (fieldname.Data(), false);
@@ -80,16 +77,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	fTof = std::vector<TH1I*> (mNumHits);
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/" + mShortName + (i+1);
-		hname = "Tof_" + mShortName + (i+1);
-		htitle = mLongName + " time-of-flight " + (i+1);
-		fTof[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-		
-	}
-
 	if (mUseAll)
 	{
 		folder = basefolder + "/" + mShortName + "_all";
@@ -122,15 +109,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fcon_tstart= MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 	
 	// Conditions for the particles' times-of-flight
-	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/" + mShortName + "/" + (i+1);
-		cname = "c_Tof_"; cname = cname + mShortName + (i+1);
-		ctitle = mLongName + " Time-of-flight condition " + (i+1);
-		hname = "Tof_" + mShortName + (i+1);
-		fcon_Tof[i] = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
-	}
 	
 	if (mUseAll)
 	{
@@ -145,8 +123,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-----------------------//
 	// Create member vectors //
 	//-----------------------//
-	mTof = std::vector<Double_t>(mNumHitsMax);
-	mFlagTof = std::vector<Bool_t>(mNumHits);
+	mTof = std::vector<Double_t>(mNumHitsAll);
 	mFlagTofAll = std::vector<Bool_t>(mNumHitsAll);
 }
 
@@ -215,8 +192,6 @@ Double_t TRemiUnpackProcTof::CalculateSingleTof(Int_t McpTime)
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	for (UInt_t i=0; (i<mNumHits) && (i<mNumTofHits); i++)
-		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
 	if (mUseAll)
 		for (UInt_t i=0; i<mNumTofHits; i++)
 			mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
@@ -227,8 +202,6 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
-	for (UInt_t i=0; (i<mNumHits) && (i<mNumTofHits); i++)
-		fTof[i]->Fill(mTof[i]);
 	if (mUseAll)
 		for (UInt_t i=0; i<mNumTofHits; i++)
 		{
@@ -261,13 +234,6 @@ void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
  */
 void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 {
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (i<CondTof.size())
-			CondTof[i] = mFlagTof[i];
-		else
-			CondTof.push_back(mFlagTof[i]);
-	}
 }
 
 /**

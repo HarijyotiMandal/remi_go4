@@ -68,48 +68,17 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiXY	mXY_uw;	///< Object to save current co-ordinates from UW layer
 		TRemiXY	mXY_vw;	///< Object to save current co-ordinates from VW layer
 		
-		std::vector<Bool_t>	mFlag_Tsum_u;	///< Flag if U wire time sum is fulfilled
-		std::vector<Bool_t>	mFlag_Tsum_v;	///< Flag if V wire time sum is fulfilled
-		std::vector<Bool_t>	mFlag_Tsum_w;	///< Flag if W wire time sum is fulfilled
-		
-		std::vector<Double_t> mU;	///< U coordinate values
-		std::vector<Double_t> mV;	///< V coordinate values
-		std::vector<Double_t> mW;	///< W coordinate values
-		
 		TGo4Picture*	fPicOverlap;	///< Picture for HexAnode layer overlap check
 		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 	
-		std::vector<TH1I*>	fTsum_u;	///< Time sum spectra U-wire
-		std::vector<TH1I*>	fTsum_v;	///< Time sum spectra V-wire
-		std::vector<TH1I*>	fTsum_w;	///< Time sum spectra W-wire
-		std::vector<TH2I*>	fU_Tsum_u;	///< Time sum vs. coordinate U-wire
-		std::vector<TH2I*>	fV_Tsum_v;	///< Time sum vs. coordinate V-wire
-		std::vector<TH2I*>	fW_Tsum_w;	///< Time sum vs. coordinate W-wire
-		std::vector<TH1I*>	fUwire;	///< U wire spectra
-		std::vector<TH1I*>	fVwire;	///< V wire spectra
-		std::vector<TH1I*>	fWwire; ///< W wire spectra
-		std::vector<TH1I*>	fPattern;	///< Signal pattern 
-		std::vector<TH2I*>	fXY_uv;	///< Two dimensional spectra from UV layer
-		std::vector<TH2I*>	fXY_uw;	///< Two dimensional spectra from UW layer
-		std::vector<TH2I*>	fXY_vw;	///< Two dimensional spectra from VW layer
 		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fYvw_yuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fYuw_yvw;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuv_xuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
-		std::vector<TH2I*>	fDuDt;	///< Histogram to show time difference of adjacent hits vs. their U-coordinate difference
-		std::vector<TH2I*>	fDvDt;	///< Histogram to show time difference of adjacent hits vs. their V-coordinate difference
-		std::vector<TH2I*>	fDwDt;	///< Histogram to show time difference of adjacent hits vs. their W-coordinate difference
 		
 		// Reconstruction histograms
-		std::vector<TH1I*>	fRecoSwapU;	///< Histograms to count swapped signals for U wire
-		std::vector<TH1I*>	fRecoSwapV;	///< Histograms to count swapped signals for V wire
-		std::vector<TH1I*>	fRecoSwapW;	///< Histograms to count swapped signals for W wire
-		std::vector<TH1I*>	fRecoDelayU;	///< Histograms to count reconstructed delayline signals for U wire
-		std::vector<TH1I*>	fRecoDelayV;	///< Histograms to count reconstructed delayline signals for V wire
-		std::vector<TH1I*>	fRecoDelayW;	///< Histograms to count reconstructed delayline signals for W wire
-		std::vector<TH1I*>	fRecoMcp;	///< Histograms to count reconstructed MCP signals
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		
 		// Hex anode scale factor optimisation

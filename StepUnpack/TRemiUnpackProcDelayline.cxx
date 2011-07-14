@@ -84,53 +84,13 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	if (mUseReconstruct)
-	{
-		fRecoSwapX = std::vector<TH1I*> (mNumHits);
-		fRecoSwapY = std::vector<TH1I*> (mNumHits);
-		fRecoDelayX = std::vector<TH1I*> (mNumHits);
-		fRecoDelayY = std::vector<TH1I*> (mNumHits);
-		fRecoMcp = std::vector<TH1I*> (mNumHits);
-	}
-	for (ULong_t i=0; i<mNumHits; i++)
-	{
-
-		if (mUseReconstruct)
-		{
-			// Reconstruction spectra
-			folder = basefolder + "/" + mShortName + (i+1) + "/dline/reco";
-
-			hname = "RecoSwap_" + mXlabel + (i+1);
-			htitle = "No. of swapped delayline signals " + mXlabel + " layer, hit " + (i+1);
-			fRecoSwapX[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-			hname = "RecoSwap_" + mYlabel + (i+1);
-			htitle = "No. of swapped delayline signals " + mYlabel + " layer, hit " + (i+1);
-			fRecoSwapY[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
-
-			hname = "RecoDel_" + mXlabel + (i+1);
-			htitle = "Reconstructed delayline signals " + mXlabel + " layer, hit " + (i+1);
-			fRecoDelayX[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-			hname = "RecoDel_" + mYlabel + (i+1);
-			htitle = "Reconstructed delayline signals " + mYlabel + " layer, hit " + (i+1);
-			fRecoDelayY[i] = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
-
-			hname = "RecoMcp_" + mShortName + (i+1);
-			htitle = "Reconstructed MCP signals " + mLongName + " hit " + (i+1);
-			hxtitle = "0: none, 1: from " + mXlabel + ", 2: from " + mYlabel;
-			fRecoMcp[i] = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder, hxtitle);
-		}
-		
-
-	}
 
 	if (mUseReconstruct)
 	{
 		folder = basefolder + "/" + mShortName + "1/dline/reco";
 		hname = "RecoSort_" + mShortName;
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHits*(mNumHits-1)/2+1), 0, (mNumHits*(mNumHits-1)/2+1), folder);
+		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHitsAll*(mNumHitsAll-1)/2+1), 0, (mNumHitsAll*(mNumHitsAll-1)/2+1), folder);
 	}
 	
 	folder = basefolder + "/" + mShortName + "_all/dline";
@@ -252,6 +212,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
  */
 TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
 {
+	delete fReconstruct;
 }
 
 /** 
@@ -323,93 +284,6 @@ void TRemiUnpackProcDelayline::SortDetecor()
 void TRemiUnpackProcDelayline::ReconstructRaw ()
 {
 	Int_t result;
-
-	// Permute hits of MCP and position signals to find events fulfilling time-sum condition
-	if (fParaReconst->useTsumCheckHits)
-	{
-		for (UInt_t i=0; i<mNumHits; i++)
-		{
-
-			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanX1], fRawData->fiTDC[mTdcChanX2], fRawData->fiTDC[mTdcChanMCP], fconTsum_x, i);
-			fRecoSwapX[i]->Fill(result);
-			result = fReconstruct->TsumCheckHits(fRawData->fiTDC[mTdcChanY1], fRawData->fiTDC[mTdcChanY2], fRawData->fiTDC[mTdcChanMCP], fconTsum_y, i);
-			fRecoSwapY[i]->Fill(result);
-		}
-	}
-
-	// Reconstruct a missing delayline-signal if the other signal and the MCP signal are available
-	if (fParaReconst->useRecoDelayline)
-	{
-		for (UInt_t i=0; i<mNumHits; i++)
-		{
-			if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
-			{
-				result = fReconstruct->RecoDelayline(fRawData->fiTDC[mTdcChanX1][i], fRawData->fiTDC[mTdcChanX2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1);
-				fRecoDelayX[i]->Fill(result);
-				result = fReconstruct->RecoDelayline(fRawData->fiTDC[mTdcChanY1][i], fRawData->fiTDC[mTdcChanY2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2);
-				fRecoDelayY[i]->Fill(result);
-			}
-			else
-			{
-				fRecoDelayX[i]->Fill(0);
-				fRecoDelayY[i]->Fill(0);
-			}
-		}
-	}
-
-	// Reconstruct a missing MCP signals
-	if (fParaReconst->useRecoMCP)
-	{
-		Bool_t reconstructedMCP = kFALSE;
-		for (UInt_t i=0; i<mNumHits; i++)
-		{
-			Bool_t notimesum = (!(fconTsum_x->Test(fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - 2*fRawData->fiTDC[mTdcChanMCP][i]))) * (!(fconTsum_y->Test(fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - 2*fRawData->fiTDC[mTdcChanMCP][i])));
-			if ( (!fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i])) || (notimesum) )
-			{
-				// first try to reconstruct from X layer and check Y time-sum
-				if ( fReconstruct->RecoMCP(fRawData->fiTDC[mTdcChanX1][i], fRawData->fiTDC[mTdcChanX2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_x->GetXLow() + fconTsum_x->GetXUp())/2 + fParaReconst->TsumCenter1) && fconTsum_y->Test(fRawData->fiTDC[mTdcChanY1][i] + fRawData->fiTDC[mTdcChanY2][i] - 2 * fRawData->fiTDC[mTdcChanMCP][i]) )
-				{
-					reconstructedMCP = kTRUE;
-					fRecoMcp[i]->Fill(1);
-				}
-				// then try to reconstruct from Y layer and check X time-sum
-				else if ( fReconstruct->RecoMCP(fRawData->fiTDC[mTdcChanY1][i], fRawData->fiTDC[mTdcChanY2][i], fRawData->fiTDC[mTdcChanMCP][i], (fconTsum_y->GetXLow() + fconTsum_y->GetXUp())/2 + fParaReconst->TsumCenter2) && fconTsum_x->Test(fRawData->fiTDC[mTdcChanX1][i] + fRawData->fiTDC[mTdcChanX2][i] - 2 * fRawData->fiTDC[mTdcChanMCP][i]) )
-				{
-					reconstructedMCP = kTRUE;
-					fRecoMcp[i]->Fill(2);
-				}
-				else
-					fRecoMcp[i]->Fill(0);
-			}
-		}
-
-		// Now the hits might be in wrong order, so we have to sort them again. We use a simple, in-place implemented bubble sort algorithm to do so
-
-		if (reconstructedMCP)
-		{
-			Bool_t swapped = kFALSE;
-			Int_t i = 0;
-			Int_t n = mNumHits;
-			Int_t num_swaps = 0;
-			do
-			{
-				swapped = kFALSE;
-				for (i=0; i<n-1; i++)
-				{
-					if ( (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i])) && (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i+1])) && (fRawData->fiTDC[mTdcChanMCP][i] > fRawData->fiTDC[mTdcChanMCP][i+1]) )
-					{
-						SwapEvents (i, i+1);
-						swapped = kTRUE;
-						num_swaps++;
-					}
-				}
-				n--;
-			}
-			while ((swapped == kTRUE) && (n>=1) );
-			fRecoSortEvents->Fill(num_swaps);
-		}
-
-	}
 
 
 }
