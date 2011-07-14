@@ -50,6 +50,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 	
 	protected :
 		void FillSingleVector(std::vector<Int_t> &Vector, Int_t Chan);
+		Double_t CalculateSingleTof(Int_t McpTime);
 		
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 

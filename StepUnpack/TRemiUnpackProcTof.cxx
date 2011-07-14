@@ -183,19 +183,32 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	for (UInt_t i=0; i < mNumTofHits; i++)
 	{
-		if (fcon_tstart->Test(fRawData->fiTDC[mTdcChanMCP][i]))
-		{
-			if ( mUsePulser )
-				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i] - fRawData->fiPulserTime) +  static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaGlobal->to;
-			else 
-				mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->fiTDC[mTdcChanMCP][i]) +  static_cast<Float_t>(fRandom.Rndm()) - 0.5) - fParaGlobal->to;
-		}
-		else
-			mTof[i] = -1;
-		
+		mTof[i] = CalculateSingleTof (fRawData->fiTDC[mTdcChanMCP][i]);
 	}
 
 }
+
+/**
+* \brief calculates single Tof in current event
+*/
+Double_t TRemiUnpackProcTof::CalculateSingleTof(Int_t McpTime)
+{
+	if (fcon_tstart->Test(McpTime))
+	{
+		if ( mUsePulser )
+			if (fcon_tstart->Test(fRawData->fiPulserTime))
+				return ( mTdcBins2ns * (static_cast<Double_t>(McpTime - fRawData->fiPulserTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+			else
+				return -1.;
+		else 
+			return ( mTdcBins2ns * (static_cast<Float_t>(McpTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+	}
+	else
+		return -1.;
+	
+	
+}
+
 
 /**
  * \brief Test time-of-flight window conditions

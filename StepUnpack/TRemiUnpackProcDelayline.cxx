@@ -304,7 +304,7 @@ void TRemiUnpackProcDelayline::SortDetecor()
 			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( x1 - x2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo;
 			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( y1 - y2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->yo;
 			
-			TRemiDetectorHit newhit = TRemiDetectorHit(*McpIt, xvalue, yvalue);
+			TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(*McpIt), xvalue, yvalue);
 			mDetectorHits.push_back(newhit);
 			
 			// Fill spectra
