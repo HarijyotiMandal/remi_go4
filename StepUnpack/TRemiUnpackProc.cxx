@@ -213,10 +213,14 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
  */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
-	delete fElectron;
-	delete fRecoil;
-	delete fTac;
-	delete fDelay;
+	if (mNumElec > 0)
+		delete fElectron;
+	if (mNumIon > 0)
+		delete fRecoil;
+	if (mUseTac)
+		delete fTac;
+	if (mUseDelay)
+		delete fDelay;
 }
 
 /**

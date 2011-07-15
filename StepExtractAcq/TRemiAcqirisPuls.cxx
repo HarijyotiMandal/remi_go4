@@ -60,11 +60,7 @@ Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 	{
 		//std::cerr << "RESIZE DataBuffer: " << newSize+5024 <<"> " <<dataSize<<std::endl;
 		delete [] mData;
-		mData = new (nothrow) Char_t[newSize+1000];
-		while (mData==0)
-		{
-			mData = new (nothrow) Char_t[newSize+1000];
-		}
+		mData = new Char_t[newSize+1000];
 		mDataSize = newSize+1000;
 	}
 	//--read the waveform into the buffer given by data--//

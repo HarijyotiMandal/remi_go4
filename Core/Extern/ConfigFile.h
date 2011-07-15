@@ -92,6 +92,7 @@ public:
 	            string comment = "#",
 				string sentry = "EndConfigFile" );
 	ConfigFile();
+	virtual ~ConfigFile() {}
 	
 	// Search for key and read value or optional default value
 	template<class T> T read( const string& key ) const;  // call as read<T>

@@ -26,6 +26,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 {
 	if(nbrChns!=mNumChannels) // only init if sth has changed
 	{
+		for (UInt_t i=0;i<fChannels.size();++i) 
+			delete fChannels[i];
 		mNumChannels=nbrChns;	
 		//--in the vector of pointers to channels create the number of channels--//
 		fChannels.resize(mNumChannels);
