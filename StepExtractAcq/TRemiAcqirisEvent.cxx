@@ -10,7 +10,7 @@
 TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf) 
 	: TRemiIncludeFunctions(AcqConf)
 {
-	mNumChannels=0;
+// 	mNumChannels=0;
 	fChannels = vector<TRemiAcqirisChannel*>();
 	init(nbrCh, AcqConf);
 }
@@ -26,8 +26,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 {
 	if(nbrChns!=mNumChannels) // only init if sth has changed
 	{
-		for (UInt_t i=0;i<fChannels.size();++i) 
-			delete fChannels[i];
+/*		for (UInt_t i=0;i<fChannels.size();++i) 
+			delete fChannels[i];*/
 		mNumChannels=nbrChns;	
 		//--in the vector of pointers to channels create the number of channels--//
 		fChannels.resize(mNumChannels);
@@ -68,6 +68,7 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
 	mPPdelay_present = in.getPpDelayPresent();
+	return *this;
 }
 
 

@@ -254,7 +254,8 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
 			fHistTdcAll[tdctarget]->Fill(value);
-			fHistTdcHits[tdctarget][outputcounter]->Fill(value);
+			if (outputcounter < fHistTdcHits[tdctarget].size())
+				fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 			
 			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
