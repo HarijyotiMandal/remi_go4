@@ -69,6 +69,9 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH2I*	fSortX_Tsum_x;	///< Time sum vs. coordinate X-wire
 		TH2I*	fSortY_Tsum_y;	///< Time sum vs. coordinate Y-wire
 		
+		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
+		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
+		
 		// Reconstruction histograms
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		

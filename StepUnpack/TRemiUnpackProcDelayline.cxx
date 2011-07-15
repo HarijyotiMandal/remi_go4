@@ -20,7 +20,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
 TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) :
 	TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
+	TString fieldname, binsname, minname, maxname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -72,7 +72,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	paraname = "Par " + mShortName + " sort " + mXlabel;
 	fParaSortX = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
 	
-	paraname = "Par" + mShortName + " sort " + mYlabel;
+	paraname = "Par " + mShortName + " sort " + mYlabel;
 	fParaSortY = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
 
 	if (mUseReconstruct)
@@ -126,6 +126,20 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hytitle = "Time sum " + mYlabel + " [TDC bins]";
 	hxtitle = mYlabel + " [mm]";
 	fSortY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
+	
+	hname = "SortVsMcp_" + mShortName;
+	htitle = "No. sorted events vs No. MCP hits " + mLongName;
+	binsname = basename + "hist_hits_bins";
+	minname = basename + "hist_hits_min";
+	maxname = basename + "hist_hits_max";
+	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+	
+	hname = "SortedYield_" + mShortName;
+	htitle = "No. of sorted events / No. MCP events " + mLongName;
+	binsname = basename + "hist_sortedyield_bins";
+	minname = basename + "hist_sortedyield_min";
+	maxname = basename + "hist_sortedyield_max";
+	fSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	if (mUseReconstruct)
 	{
@@ -253,19 +267,27 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	FillVectors();
 	
 	mDetectorHits.clear();
-	Int_t x1, x2, xsum, y1, y2, ysum;
+	Int_t xsum, ysum;
+	std::vector<Int_t>::iterator x1It, x2It, y1It, y2It;
 	Double_t xvalue, yvalue;
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	for (std::vector<Int_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
 	{
-		if ( FindSingleLayerEvent(x1, x2, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1, y2, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
+		if ( FindSingleLayerEvent(x1It, x2It, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
-			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( x1 - x2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo;
-			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( y1 - y2 ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->yo;
+			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
+			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( *x1It - *x2It ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->xo;
+			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( *y1It - *y2It ) + static_cast<Float_t>(fRandom.Rndm()) - 0.5 ) - fParaPos->yo;
 			
 			TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(*McpIt), xvalue, yvalue);
 			mDetectorHits.push_back(newhit);
+			
+			// Erase used times from delay line hit vectors
+			mVectorX1.erase(x1It);
+			mVectorX2.erase(x2It);
+			mVectorY1.erase(y1It);
+			mVectorY2.erase(y2It);
 			
 			// Fill spectra
 			fSortTsum_x->Fill(xsum);
@@ -274,6 +296,11 @@ void TRemiUnpackProcDelayline::SortDetecor()
 			fSortY_Tsum_y->Fill(yvalue, ysum);
 		}
 	}
+	
+	// Fill spectra showing sorting efficiency
+	if (mNumTofHits)
+		fSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
 }
 
 

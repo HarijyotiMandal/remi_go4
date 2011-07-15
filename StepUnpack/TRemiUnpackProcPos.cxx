@@ -116,20 +116,29 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 /**
  * \brief Returns a valid (good time sum) hit on a single layer for a given MCP value
+ * \param Value1 (output) Iterator pointing to the retrieved value from first list
+ * \param Value2 (output) Iterator pointing to the retrieved value from second list
+ * \param TimeSum (output) calculated timesum
+ * \param List1 List of time values from one end of the delay-line
+ * \param List2 List of time values from the other end of the delay-line
+ * \param McpValue Time of the MCP hit to test
+ * \param ConTimeSum Current time sum condition
+ * \param ParaSort Current sorting parameter
+ * \param SumHist Current histogram to fill with time sum values
  */
-Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(Int_t& Value1, Int_t& Value2, Int_t& TimeSum, std::vector< Int_t >& List1, std::vector< Int_t >& List2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
+Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Int_t>::iterator &List1It, std::vector<Int_t>::iterator &List2It, Int_t& TimeSum, std::vector< Int_t >& List1, std::vector< Int_t >& List2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
 {
 	if (List1.empty() || List2.empty())
 		return kFALSE;
 	
-	std::vector<Int_t>::iterator List1It, List2It, List2Start;
+	std::vector<Int_t>::iterator List2Start;
 	
-	// Find iterator for first list
+	// Find iterator start point for first list
 	List1It = upper_bound(List1.begin(), List1.end(), McpValue - ParaSort->Time1BeforeMcp);
 	if (List1It == List1.end())
 		return kFALSE;
 	
-	// Find iterator for second list
+	// Find iterator start point for second list
 	List2Start = upper_bound(List2.begin(), List2.end(), McpValue - ParaSort->Time2BeforeMcp);
 	if (List2Start == List2.end())
 		return kFALSE;
@@ -147,10 +156,6 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(Int_t& Value1, Int_t& Value2, In
 			if (ConTimeSum->Test(sum)) // We have found an event
 			{
 				TimeSum = sum;
-				Value1 = *List1It;
-				Value2 = *List2It;
-				List1.erase(List1It);
-				List2.erase(List2It);
 				return kTRUE;
 			}
 			++ List2It;

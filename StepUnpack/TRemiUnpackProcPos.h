@@ -37,7 +37,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
 		
-		Bool_t FindSingleLayerEvent(Int_t &value1, Int_t &value2, Int_t &timesum, std::vector<Int_t> &list1, std::vector<Int_t> &list2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist);
+		Bool_t FindSingleLayerEvent(std::vector<Int_t>::iterator &value1, std::vector<Int_t>::iterator &value2, Int_t &timesum, std::vector<Int_t> &list1, std::vector<Int_t> &list2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist);
 		
 		void FillPosHistograms() const;
 		
