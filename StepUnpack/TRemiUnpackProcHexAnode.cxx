@@ -254,8 +254,9 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 
 /**
  * \brief Determines X and Y from three-layer position information
+ * \param result Resulting position
  */
-void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
+void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(TRemiXY &result)
 {
 	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
 		
@@ -263,7 +264,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	if(mXY_uv.Distance(mXY_uw) < fParaPos->distancemax)
 	{
 		xy12 = (mXY_uv + mXY_uw) * .5;
-		mPos[Hit] = xy12;
+		result = xy12;
 	}
 
 	// Combine uv and vw layer
@@ -271,9 +272,9 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	{
 		xy13 = (mXY_uv + mXY_vw) * .5;
 		if(xy12.Enabled()) // If uv and vw have already been combined the two combination have to be combined again
-			mPos[Hit] = (xy12 + xy13) * .5;
+			result = (xy12 + xy13) * .5;
 		else 
-			mPos[Hit] = xy13;
+			result = xy13;
 	}
 
 	// Combine uw and vw layer
@@ -281,13 +282,13 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 	{
 		xy23 = (mXY_uw + mXY_vw) * .5;
 		if(xy12.Enabled() && xy13.Enabled()) // If all three have been combined, use full geometrical average
-			mPos[Hit] = (mXY_uv + mXY_uw + mXY_vw) / 3;
+			result = (mXY_uv + mXY_uw + mXY_vw) / 3;
 		else if (xy12.Enabled()) // If uv and uw have been combined but not uv and vw
-			mPos[Hit] = (xy12 + xy23) * .5;
+			result = (xy12 + xy23) * .5;
 		else if (xy13.Enabled()) // If uv and vw have been combined but not uv and uw
-			mPos[Hit] = (xy13 + xy23) * .5;
+			result = (xy13 + xy23) * .5;
 		else 
-			mPos[Hit] = xy13;
+			result = xy13;
 	}
 		
 	if(!xy12.Enabled() && !xy13.Enabled() && !xy23.Enabled())
@@ -295,9 +296,9 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(Int_t Hit)
 		Int_t choice = static_cast<Int_t> (fRandom.Rndm() * 3);
 		switch (choice)
 		{
-			case 0 : mPos[Hit] = mXY_uv; break;
-			case 1 : mPos[Hit] = mXY_uw; break;
-			case 2 : mPos[Hit] = mXY_vw; break;
+			case 0 : result = mXY_uv; break;
+			case 1 : result = mXY_uw; break;
+			case 2 : result = mXY_vw; break;
 			default : break;
 		}
 	}

@@ -40,7 +40,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void CalculatePosition();
 		
 	protected :
-		void GetXYwithUVWlayer (Int_t Hit);
+		void GetXYwithUVWlayer (TRemiXY &result);
 		
 		void ReconstructRaw ();
 		

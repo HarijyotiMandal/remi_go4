@@ -45,19 +45,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		void GetCondPos(std::vector<Bool_t> &CondPos) const;
 	
 	protected:
-		std::vector<TRemiXY> mPos; ///< Object to store X and Y positions 
 		Bool_t mIsHole; ///< Detector has hole or not 
-		
-		// Histograms including all hits
-		TH2I*	fAllXY;	///< Position spectra
-		TH1I*	fAllX;	///< X coordinate spectra
-		TH1I*	fAllY;	///< Y coordinate spectra
-		TH2I*	fAllXY_ct;	///< Position spectra with time-of-flight condition
-		TH2I*	fAllX_Tof;	///< Spectra showing X vs. time-of-flight
-		TH2I*	fAllY_Tof;	///< Spectra showing Y vs. time-of-flight
-		
-		TH2I*	fAllDxDt;	///< Histogram to show time difference of adjacent hits vs. their X-coordinate difference
-		TH2I*	fAllDyDt;	///< Histogram to show time difference of adjacent hits vs. their Y-coordinate difference
 		
 		// Histograms for sorted hits
 		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 

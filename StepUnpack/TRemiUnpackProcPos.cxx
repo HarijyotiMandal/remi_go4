@@ -51,51 +51,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create histograms //
 	//-------------------//
 	
-	if (mUseAll)
-	{
-		folder = basefolder + "/" + mShortName + "_all";
-		
-		hname = "XY_" + mShortName + "_all";
-		htitle = mLongName + " position all hits";
-		fAllXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
-		
-		hname = "X_" + mShortName + "_all";
-		htitle = mLongName + " X coordinate all hits ";
-		fAllX = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
-		
-		hname = "Y_" + mShortName + "_all";
-		htitle = mLongName + " Y coordinate all hits ";
-		fAllY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
-		
-		hname = "AllXY_ct_" + mShortName + "_all";
-		htitle = mLongName + " position all hits with time-of-flight condition ";
-		fAllXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
-		
-		hname = "X_Tof_" + mShortName + "_all";
-		htitle = mLongName + " X vs. time-of-flight all hits";
-		fAllX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
-		
-		hname = "Y_Tof_" + mShortName + "_all";
-		htitle = mLongName + " Y vs. time-of-flight all hits";
-		fAllY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
-		
-		// Histograms to check for lost events
-		if (mNumHitsAll>1)
-		{
-			hname = "DxDt_" + mShortName + "_all";
-			htitle = "X coordinate difference vs. ToF difference " + mLongName + " all hits";
-			hxtitle = "ToF " + mShortName + "(i) - ToF " + mShortName + "(i-1) [ns]";
-			hytitle = "X " + mShortName + "(i) - X " + mShortName + "(i-1) [mm]";
-			fAllDxDt = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-			
-			hname = "DyDt_" + mShortName + "_all";
-			htitle = "Y coordinate difference vs. ToF difference " + mLongName + " all hits";
-			hxtitle = "ToF " + mShortName + "(i) - ToF " + mShortName + "(i-1) [ns]";
-			hytitle = "Y " + mShortName + "(i) - Y " + mShortName + "(i-1) [mm]";
-			fAllDyDt = MakeH2<TH2I> (hname, htitle, hist_tof_bins/2, 0, hist_tof_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, hxtitle, hytitle);
-		}
-	}
-	
 	// Histograms for sorted hits
 	folder = basefolder + "/" + mShortName + "_sort";
 	hname = "Tof_" + mShortName + "_sort";
@@ -145,35 +100,6 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
-	if (mUseAll)
-	{
-		for (UInt_t i=0; i<mNumHitsAll; i++)
-		{
-			if (mPos[i].Enabled())
-			{
-				fAllXY->Fill(mPos[i].X(), mPos[i].Y());
-				fAllX->Fill(mPos[i].X());
-				fAllY->Fill(mPos[i].Y());
-				fAllX_Tof->Fill(mTof[i], mPos[i].X());
-				fAllY_Tof->Fill(mTof[i], mPos[i].Y());
-				if (mFlagTofAll[i]) // If time-of-flight condition is fulfilled
-				{
-					fAllXY_ct->Fill(mPos[i].X(), mPos[i].Y());
-				}
-			}
-		}
-		
-		// Fill histograms with coordinate difference to see how many events are lost due to dead-time
-		for (UInt_t i=0; i<mNumHitsAll-1; i++)
-		{
-			if (mPos[i].Enabled() && mPos[i+1].Enabled())
-			{
-				fAllDxDt->Fill(mTof[i+1]-mTof[i], mPos[i+1].X()-mPos[i].X());
-				fAllDyDt->Fill(mTof[i+1]-mTof[i], mPos[i+1].Y()-mPos[i].Y());
-			}
-		}
-	}
-		
 	// Sorted hits histograms 
 	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt)
 	{
