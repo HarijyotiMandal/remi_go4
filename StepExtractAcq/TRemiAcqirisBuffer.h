@@ -37,6 +37,7 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator<<(Short_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Int_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Long_t l);
+		virtual TRemiAcqirisBuffer& operator<<(Long64_t l);
 		virtual TRemiAcqirisBuffer& operator<<(UShort_t l);
 		virtual TRemiAcqirisBuffer& operator<<(Float_t f);
 		virtual TRemiAcqirisBuffer& operator<<(Double_t d);
@@ -44,6 +45,7 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator>>(Short_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Int_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Long_t &l);
+		virtual TRemiAcqirisBuffer& operator>>(Long64_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(UShort_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(Float_t &f);
 		virtual TRemiAcqirisBuffer& operator>>(Double_t &d);
@@ -100,6 +102,16 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Long_t l)
 		expand(2*bufferSize);
 	memcpy(bufferCurser,&l,sizeof(Long_t));
 	bufferCurser += sizeof(Long_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Long64_t l)
+{
+	if(bufferCurser + sizeof(Long64_t) > posAtEndOfBuffer) 
+		expand(2*bufferSize);
+	memcpy(bufferCurser,&l,sizeof(Long64_t));
+	bufferCurser += sizeof(Long64_t);
 	return *this;
 }
 
@@ -206,6 +218,19 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Long_t& l)
 	}
 	memcpy(&l,bufferCurser,sizeof(Long_t));
 	bufferCurser += sizeof(Long_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Long64_t& l)
+{
+	if(bufferCurser + sizeof(Long64_t) > posAtEndOfBuffer) 
+	{
+		std::cerr<< "Buffer not Long64_t enough to read LONG"<<std::endl;
+		return *this;
+	}
+	memcpy(&l,bufferCurser,sizeof(Long64_t));
+	bufferCurser += sizeof(Long64_t);
 	return *this;
 }
 

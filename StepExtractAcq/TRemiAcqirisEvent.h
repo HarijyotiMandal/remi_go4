@@ -49,7 +49,13 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Short_t getNbrConvPerChans() const		{return mNumConPerCh;}
 		Bool_t	getGmdPresent() const		{ return mGMD_present; }
 		Bool_t	getBunchIdPresent() const		{ return mBunchID_present; }
-		Bool_t	getPpDelayPresent() const		{ return mPPdelay_present; }
+		Bool_t	getPpDelayPresent() const		{ return mPpDelay_present; }
+		Bool_t	getTimeStampPresent() const		{ return mTimeStamp_present; }
+		Bool_t	getStreakCamPresent() const		{ return mStreakCam_present; }
+		Bool_t	getStreakCamFastPresent() const	{ return mStreakCamFast_present; }
+		Bool_t	getCrossCorrPresent() const		{ return mCrossCorr_present; }
+		Bool_t	getBamPresent() const			{ return mBam_present; }
+		Bool_t	getDelayEncPresent() const		{ return mPpDelayEnc_present; }
 		
 		float getGMD_ethernet(Int_t index)		{return mGmd[index];}
 		const float *const getGMD_pointer()			{return mGmd;}
@@ -76,16 +82,27 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		
 		Bool_t mGMD_present;	///< Is there GMD data to be read?
 		Bool_t mBunchID_present;	///< Is there a bunchID to be read?
-		Bool_t mPPdelay_present;		///< Is there a Pump-prope delay to be read?
+		Bool_t mTimeStamp_present;	///< is there a time stamp to be read?
+		Bool_t mPpDelay_present;	///< Is there a Pump-prope delay to be read?
+		Bool_t mStreakCam_present;	///< Is there a streak cam signal to be read?
+		Bool_t mStreakCamFast_present;	///< Is there a fast streak cam signal to be read?
+		Bool_t mCrossCorr_present;	///< Is there a cross correlator signal to be read?
+		Bool_t mBam_present;	///< Is there a Bam signal to be read?
+		Bool_t mPpDelayEnc_present;	///< Is there a delay encoder signal to be read?
 		
 		std::vector<TRemiAcqirisChannel*> fChannels;	///< vector of Pointers to TRemiAcqirisChannel
 		UShort_t mNumChannels;	///< nbr of Channels in this event
 
 		static const Int_t GMDarray_length = 400;
-		Float_t mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
-		Int_t mBunchId;         ///< BunchID from FLASH
-		Float_t mPpDelay;          ///< Pump probe laser delay
-		
+		Float_t	mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
+		Int_t	mBunchId;         ///< BunchID from FLASH
+		Long64_t	mTimeStamp;	///< Time Stamp from the measurement computer; locked to Desy time
+		Float_t	mPpDelay;          ///< Pump probe laser delay
+		Float_t	mStreakCam;	///< StreakCam signal from DOOCS
+		Float_t mStreakCamFast;	///< Fast StreakCam signal from DOOCS
+		Float_t mCrossCorr;	///< Crosscorrelator signal from DOOCS
+		Float_t mBam;	///< BAM signal from DOOCS
+		Float_t mPpDelayEnc;	///< Delay encoder signal from DOOCS
 };
 
 #endif

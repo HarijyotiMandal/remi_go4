@@ -70,7 +70,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		Int_t 	mNumAdcChan;	///< number of ADC channels
 		Int_t 	mNumTdcChan;	///< number of TDC channels
-		Int_t 	mNumTdcHits;	///< number of TDC hits per channel
+		UInt_t 	mNumTdcHits;	///< number of TDC hits per channel
 		
 		Int_t	mAdcChanEventId;	///< ADC channel for event ID
 		Int_t	mAdcChanMbIndex;	///< ADC channel for minibunch index

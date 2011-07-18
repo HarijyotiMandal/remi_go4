@@ -37,7 +37,15 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		}
 
 	}
-	mGMD_present = AcqConf->read("GMD_present", true);
+	mGMD_present = AcqConf->read("acq_gmd_present", true);
+	mBunchID_present = AcqConf->read("acq_bunchid_present", true);
+	mTimeStamp_present = AcqConf->read("acq_timestamp_present", true);
+	mPpDelay_present = AcqConf->read("acq_ppdelay_present", true);
+	mStreakCam_present = AcqConf->read("acq_streakcam_present", true);
+	mStreakCam_present = AcqConf->read("acq_streakcam_fast_present", true);
+	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", true);
+	mBam_present = AcqConf->read("acq_bam_present", true);
+	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", true);
 // 	mGMD_present = true;
 
 }
@@ -53,7 +61,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	}
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
-	mPPdelay_present = in.getPpDelayPresent();
+	mPpDelay_present = in.getPpDelayPresent();
 }
 
 TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
@@ -67,7 +75,7 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	}
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
-	mPPdelay_present = in.getPpDelayPresent();
+	mPpDelay_present = in.getPpDelayPresent();
 	return *this;
 }
 
@@ -156,8 +164,20 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	}
 	if (mBunchID_present)
 		*input >> mBunchId;
-	if (mPPdelay_present)
+	if (mPpDelay_present)
 		*input >> mPpDelay;
+	if (mTimeStamp_present)
+		*input >> mTimeStamp;
+	if (mStreakCam_present)
+		*input >> mStreakCam;
+	if (mStreakCamFast_present)
+		*input >> mStreakCamFast;
+	if (mCrossCorr_present)
+		*input >> mCrossCorr;
+	if (mBam_present)
+		*input >> mBam;
+	if (mPpDelayEnc_present)
+		*input >> mPpDelayEnc;
 	*input >> mHorpos;				//horpos from acqiris
 	*input >> mNumBits;			//number of bits used for readout (either byte(8) or short(16))
 	*input >> mSampleInterval;			//sample Interval (1ns = 1GigaSample abtastrate)
@@ -202,8 +222,20 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 	}
 	if (mBunchID_present)
 		*input >> mBunchId;
-	if (mPPdelay_present)
+	if (mPpDelay_present)
 		*input >> mPpDelay;
+	if (mTimeStamp_present)
+		*input >> mTimeStamp;
+	if (mStreakCam_present)
+		*input >> mStreakCam;
+	if (mStreakCamFast_present)
+		*input >> mStreakCamFast;
+	if (mCrossCorr_present)
+		*input >> mCrossCorr;
+	if (mBam_present)
+		*input >> mBam;
+	if (mPpDelayEnc_present)
+		*input >> mPpDelayEnc;
 	
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	*input >> mHorpos;				//horpos from acqiris

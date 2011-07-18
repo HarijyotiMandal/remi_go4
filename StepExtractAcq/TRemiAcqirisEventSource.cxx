@@ -181,8 +181,6 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	TRemiAcqirisChannel* SourceChannel;
 	
-	Int_t test;
-	
 	// go through all possible output channels
 	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
 		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
@@ -238,7 +236,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 	std::vector<TRemiAcqirisPeak*> *peaks = SourceChannel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
-	Int_t outputcounter = 0, value;
+	UInt_t outputcounter = 0, value;
 	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
 	{
 		if (outputcounter >= mNumTdcHits)
