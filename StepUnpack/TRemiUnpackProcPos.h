@@ -51,8 +51,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 
 		TGo4WinCond* 	fcon_SortTof;	//!< Time-of-flight condition for "sorted" histogram
 		
-		TH2I*	fSortDelayVsTof;	///< Histogram for Delay vs. sorted time of flight
-		
 		TH2I*	fSortXY;	///< Position spectra
 		TH1I*	fSortX;	///< X coordinate spectra
 		TH1I*	fSortY;	///< Y coordinate spectra

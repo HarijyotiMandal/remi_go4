@@ -79,10 +79,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH2I*	fDelayTofAll;	///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;	///< Delay spectrum with Time-of-flight condition
 		
-		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
-		TH1I*	fDelayCoin;	///< Delay with Pipico condition
-		
 		TRandom3	fRandom;	///< Random number generator
 		
 		std::vector<Int_t>	mVectorMcp;	///< Vector with Mcp signals

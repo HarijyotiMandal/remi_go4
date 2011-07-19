@@ -79,15 +79,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-------------------//
 	if (mUseAll)
 	{
-		folder = basefolder + "/" + mShortName;
+		folder = basefolder + "/" + mShortName + "_all";
 		hname = "Tof_" + mShortName + "_all";
 		htitle = mLongName + " time-of-flight all hits";
 		fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-		
-		hname = "PiPiCo_" + mShortName + "_all";
-		htitle = mLongName + "Coincidences";
-		fPiPiCo = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_tof_bins/4, hist_tof_min, hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-		
 	}
 	
 	if (mUseDelay)
@@ -98,15 +93,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 			
 			hname = "DelayTof_" + mShortName + "_all";
 			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
-			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 			
 			hname = "Delay_ct_" + mShortName + "_all";
 			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
 			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
-			
-			hname = "DelayCoin_"  + mShortName + "_all";
-			htitle = "Delay with " + mLongName + " coincidence condition";
-			fDelayCoin = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 		}
 	}
 
@@ -126,13 +117,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 		ctitle = mLongName + " Time-of-flight condition for all hits";
 		hname = "Tof_" + mShortName + "_all";
 		fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
-		
-		cname = "c_Pipico_" + mShortName + "_all";
-		ctitle = mLongName + " Coincidence condition";
-		hname = "PiPiCo_" + mShortName + "_all";
-		Double_t xvalues[5] = {hist_tof_min, hist_tof_min, hist_tof_max, hist_tof_max, hist_tof_min};
-		Double_t yvalues[5] = {hist_tof_min, hist_tof_max, hist_tof_max, hist_tof_min, hist_tof_min};
-		fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	}
 	
 	
@@ -227,18 +211,6 @@ void TRemiUnpackProcTof::FillTofHistograms()
 				fDelayTofAll->Fill(mTof[i], mDelayValue);
 				if (mFlagTofAll[i])
 					fDelayCTofAll->Fill(mDelayValue);
-			}
-			
-			for (UInt_t j=i+1; j<mNumTofHits; j++)
-			{
-				fPiPiCo->Fill(mTof[i], mTof[j]);
-				if (fconPiPiCo->Test(mTof[i], mTof[j]))
-				{
-					if (mUseDelay)
-					{
-						fDelayCoin->Fill(mDelayValue);
-					}
-				}
 			}
 		}
 }

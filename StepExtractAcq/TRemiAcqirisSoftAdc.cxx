@@ -184,19 +184,6 @@ template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisEvent &Event, T
 		}
 }
 
-/**
-* \brief Calculates ADC value by taking the arrival time of the first peak in the channel
-* \param Event Current Event object
-* \param Channel Pointer to channel
-* \tparam T Data type
-*/
-template<class T> void TRemiAcqirisSoftAdc::FirstTime(TRemiAcqirisEvent& Event, TRemiAcqirisChannel* Channel)
-{
-	if (Channel->getNbrPeaks())
-		Channel->setAdcValue(Channel->getPeak(0)->getPosition());
-}
-
-
 
 /**
 * \brief Initialise watchmode component
