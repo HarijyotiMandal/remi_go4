@@ -11,7 +11,7 @@ Bool_t conpar_online()
 
 	// Set Conditions
 
-	SetWindowCondition("Tdc_veto",5815.38,20899,0,0);
+	SetWindowCondition("Tdc_veto",145.667,1026.92,0,0);
 	SetWindowCondition("c_tstart",0,2.2e+06,0,0);
 	SetWindowCondition("c_Tof_i_all",0,5000,0,0);
 	SetWindowCondition("c_Tsum_xi",13193.2,14958.3,0,0);
@@ -68,39 +68,39 @@ Bool_t conpar_online()
 		Par5->Fraction = 0.500000;
 		Par5->Walk = 4.000000;
 	}
-	TRemiAcqirisSingleShotParameter* Par6 = GetParameter<TRemiAcqirisSingleShotParameter> ("Par SingleShot","TRemiAcqirisSingleShotParameter");
+	TRemiAcqirisCfdParameter* Par6 = GetParameter<TRemiAcqirisCfdParameter> ("Par Chan 15 Acq TdcCFD","TRemiAcqirisCfdParameter");
 	if (Par6)
 	{
-		Par6->NumMinibunches = 30;
-		Par6->MinibunchDistance = 4984.600098;
-		Par6->Offset = 16000.000000;
-		Par6->Overlap = 0.000000;
+		Par6->Threshold = 30.000000;
+		Par6->Delay = 4.000000;
+		Par6->Fraction = 0.500000;
+		Par6->Walk = 0.000000;
 	}
-	TRemiUnpackParameter* Par7 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
+	TRemiAcqirisSingleShotParameter* Par7 = GetParameter<TRemiAcqirisSingleShotParameter> ("Par SingleShot","TRemiAcqirisSingleShotParameter");
 	if (Par7)
 	{
-		Par7->to = 0.000000;
+		Par7->NumMinibunches = 30;
+		Par7->MinibunchDistance = 9969.200195;
+		Par7->Offset = 380.000000;
+		Par7->Overlap = 0.000000;
 	}
-	TRemiDelaylineParameter* Par8 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
+	TRemiUnpackParameter* Par8 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
 	if (Par8)
 	{
-		Par8->scaleX = 1.000000;
-		Par8->scaleY = 1.000000;
-		Par8->xo = 0.000000;
-		Par8->yo = 0.000000;
-		Par8->phi = 0.000000;
-		Par8->size_raw = 5600.000000;
-		Par8->size_mm = 80.000000;
+		Par8->to = 0.000000;
 	}
-	TRemiDelaylineSortParameter* Par9 = GetParameter<TRemiDelaylineSortParameter> ("Par i sort xi","TRemiDelaylineSortParameter");
+	TRemiDelaylineParameter* Par9 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
 	if (Par9)
 	{
-		Par9->Time1BeforeMcp = 0;
-		Par9->Time1AfterMcp = 9000;
-		Par9->Time2BeforeMcp = 0;
-		Par9->Time2AfterMcp = 9000;
+		Par9->scaleX = 1.000000;
+		Par9->scaleY = 1.000000;
+		Par9->xo = 0.000000;
+		Par9->yo = 0.000000;
+		Par9->phi = 0.000000;
+		Par9->size_raw = 30000.000000;
+		Par9->size_mm = 120.000000;
 	}
-	TRemiDelaylineSortParameter* Par10 = GetParameter<TRemiDelaylineSortParameter> ("Pari sort yi","TRemiDelaylineSortParameter");
+	TRemiDelaylineSortParameter* Par10 = GetParameter<TRemiDelaylineSortParameter> ("Par i sort xi","TRemiDelaylineSortParameter");
 	if (Par10)
 	{
 		Par10->Time1BeforeMcp = 0;
@@ -108,11 +108,19 @@ Bool_t conpar_online()
 		Par10->Time2BeforeMcp = 0;
 		Par10->Time2AfterMcp = 9000;
 	}
-	TRemiDelayParameter* Par11 = GetParameter<TRemiDelayParameter> ("Par Delay","TRemiDelayParameter");
+	TRemiDelaylineSortParameter* Par11 = GetParameter<TRemiDelaylineSortParameter> ("Par i sort yi","TRemiDelaylineSortParameter");
 	if (Par11)
 	{
-		Par11->Fullrange_raw = 1000.000000;
-		Par11->Fullrange_fs = 1000.000000;
-		Par11->Offset = 0.000000;
+		Par11->Time1BeforeMcp = 0;
+		Par11->Time1AfterMcp = 9000;
+		Par11->Time2BeforeMcp = 0;
+		Par11->Time2AfterMcp = 9000;
+	}
+	TRemiDelayParameter* Par12 = GetParameter<TRemiDelayParameter> ("Par Delay","TRemiDelayParameter");
+	if (Par12)
+	{
+		Par12->Fullrange_raw = 8500.000000;
+		Par12->Fullrange_fs = 4000.000000;
+		Par12->Offset = 7000.000000;
 	}
 }
