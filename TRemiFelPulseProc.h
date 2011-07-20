@@ -9,6 +9,7 @@
 #define SEXTRACTMBSPROC_H
 
 #include "TRemiGaussParameter.h"
+#include "TRemiDelayParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 
@@ -48,18 +49,23 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		
 		TRemiGaussParameter*	fParaInput;
 		TRemiGaussParameter*	fParaTimeFilter;
+		TRemiDelayParameter*	fDelayParameter;
 		TRandom3	fRandom;
 		TFFTComplex*	fFourier;
 		TVirtualFFT*	fFourierBack;
 		
 		Int_t	mNumPoints;
 		
+		Int_t	mAcOrder; ///< Autocorrelation order
+		
 		std::vector<Double_t>	mFrequencyAxis;	///< Points in frequency domain
 		std::vector<Double_t>	mTimeAxis;	///< Points in time domain
 		std::vector<Double_t>	mSpectralIntensity;	///< Intensity as a function of frequency
 		std::vector<TComplex>	mSpectralEfield;	///< (Complex) El. field as a function of frequency
 		std::vector<TComplex>	mTemporalEfield;	///< (complex) El. field as a function of time
+		std::vector<TComplex>	mDelayedTemporalEfield;	///< (complex) El. field as a function of time
 		std::vector<Double_t>	mTimeFilter;	///< Gaussian time filter
+		std::vector<Double_t>	mDelayedTimeFilter;	///< Gaussian time filter
 		
 		TGo4Picture*	fPicGraphs;	//< Picture for various graphs renewed for each event
 		TGraph*	fGraphInput;
@@ -76,9 +82,13 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		
 		Int_t mTauMin;
 		Int_t mTauMax;
+		Double_t mTauHistMin;
+		Double_t mTauHistMax;
+		Double_t mTauSteps;
 		
 		TGraph*	fGraphAutocorr;
 		TH1F*	fHistAutocorr;
+		TH1F*	fHistAutocorrCalc;
 		
 		Double_t input_points_frequency_diff;
 		Double_t input_points_frequency_center;
