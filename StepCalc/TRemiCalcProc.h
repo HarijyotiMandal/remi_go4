@@ -99,6 +99,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t 	mNumElec; ///< No. of electrons to analyse
 		Int_t	mNumIon; ///< No. of ions to analyse
 		
+		Float_t	mDelay;	///< Value of Pump-probe delay
 		
 
 	ClassDef(TRemiCalcProc,1);

@@ -272,7 +272,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mHitsIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
 			mHitsIon[i].SetTof(fInput->fiTr[i]);
 		}
-
+		mDelay = fInput->fiDelay;
+		
 		// Input histograms
 		for (i=0; i<mNumIonHits; i++)
 		{
