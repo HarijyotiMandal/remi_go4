@@ -20,6 +20,7 @@
 #include "Parameters/TRemiTacParameter.h"
 #include "../EventElement/TRemiExtractEvent.h"
 #include "../EventElement/TRemiUnpackEvent.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
 #include "../Core/Extern/ConfigFile.h"
@@ -69,7 +70,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
 		
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY>	mPos_e;	///< Position of the electrons
+		std::vector<TRemiDetectorHit>	mHit_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
 		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
@@ -78,7 +79,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
 		
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
-		std::vector<TRemiXY>	mPos_r;	///< Position of the ions
+		std::vector<TRemiDetectorHit>	mHit_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
 		

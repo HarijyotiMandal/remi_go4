@@ -19,6 +19,7 @@
 #include "../EventElement/TRemiUnpackEvent.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiPxyz.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
@@ -64,6 +65,10 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiPxyz	mMomProj;	///< Momentum of projectile
 		
 		// Input objects
+		Int_t	mNumIonHits;	///< Actual number of ion hits
+		Int_t	mNumElecHits;	///< Actual number of electron hits
+		std::vector<TRemiDetectorHit>	mHitsIon;	///< Complete hits of the ions
+		std::vector<TRemiDetectorHit>	mHitsElec;	///< Complete hits of the electrons
 		std::vector<TRemiXY>	mPosIon;	///< Positions of the ions
 		std::vector<TRemiXY>	mPosElec;	///< Positions of the electrons
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions

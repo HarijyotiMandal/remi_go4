@@ -32,16 +32,17 @@ class TRemiUnpackEvent : public TRemiEventElement
 		
 		void CheckSizes(Int_t numElec, Int_t numIon);
 	
-		Int_t finum_elec;
+		Int_t finumElecHits;	///< actual number of hits
 		TArrayC fiFlage;
 		TArrayF fiXe;
 		TArrayF fiYe;
 		TArrayF fiTe;
-		Int_t finum_ion;
+		Int_t finumIonHits;	///< actual number of hits
 		TArrayC fiFlagr;
 		TArrayF fiXr;
 		TArrayF fiYr;
 		TArrayF fiTr;
+		Float_t	fiDelay;	///< Delay value
 	private:
 		void InitArrays ();
 	

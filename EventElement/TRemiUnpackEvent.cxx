@@ -12,8 +12,8 @@
 TRemiUnpackEvent::TRemiUnpackEvent() 
   :TRemiEventElement()
 { 
-	finum_elec = DEFAULT_NUM_ION;
-	finum_ion = DEFAULT_NUM_ION;
+	finumElecHits = 0;
+	finumIonHits = 0;
 	InitArrays();
 }
 
@@ -21,8 +21,8 @@ TRemiUnpackEvent::TRemiUnpackEvent()
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
   :TRemiEventElement(name)
 { 
-	finum_elec = DEFAULT_NUM_ELEC;
-	finum_ion = DEFAULT_NUM_ION;
+	finumElecHits = 0;
+	finumIonHits = 0;
 	InitArrays();
 }
 //***********************************************************
@@ -39,21 +39,21 @@ TRemiUnpackEvent::~TRemiUnpackEvent()
 */
 void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
 {
-	if (finum_elec < numElec)
+	if (finumElecHits != numElec)
 	{
-		finum_elec = numElec;
-		fiFlage.Set(finum_elec);
-		fiTe.Set(finum_elec);
-		fiXe.Set(finum_elec);
-		fiYe.Set(finum_elec);
+		finumElecHits = numElec;
+		fiFlage.Set(finumElecHits);
+		fiTe.Set(finumElecHits);
+		fiXe.Set(finumElecHits);
+		fiYe.Set(finumElecHits);
 	}
-	if (finum_ion < numIon)
+	if (finumIonHits != numIon)
 	{
-		finum_ion = numIon;
-		fiFlagr.Set(finum_ion);
-		fiTr.Set(finum_ion);
-		fiXr.Set(finum_ion);
-		fiYr.Set(finum_ion);
+		finumIonHits = numIon;
+		fiFlagr.Set(finumIonHits);
+		fiTr.Set(finumIonHits);
+		fiXr.Set(finumIonHits);
+		fiYr.Set(finumIonHits);
 	}
 }
 
@@ -62,14 +62,14 @@ void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
 */
 void TRemiUnpackEvent::InitArrays()
 {
-	fiFlage = TArrayC(finum_elec);
-	fiTe = TArrayF(finum_elec);
-	fiXe = TArrayF(finum_elec);
-	fiYe = TArrayF(finum_elec);
-	fiFlagr = TArrayC(finum_ion);
-	fiTr = TArrayF(finum_ion);
-	fiXr = TArrayF(finum_ion);
-	fiYr = TArrayF(finum_ion);
+	fiFlage = TArrayC(finumElecHits);
+	fiTe = TArrayF(finumElecHits);
+	fiXe = TArrayF(finumElecHits);
+	fiYe = TArrayF(finumElecHits);
+	fiFlagr = TArrayC(finumIonHits);
+	fiTr = TArrayF(finumIonHits);
+	fiXr = TArrayF(finumIonHits);
+	fiYr = TArrayF(finumIonHits);
 }
 
 
@@ -79,20 +79,22 @@ void TRemiUnpackEvent::InitArrays()
 void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
 	Int_t i;
-	for (i=0; i<finum_elec; i++)
+	for (i=0; i<finumElecHits; i++)
 	{
 		fiFlage[i] = 0;
 		fiTe[i] = 0;
 		fiXe[i] = 0;
 		fiYe[i] = 0;
 	}
-	for (i=0; i<finum_ion; i++)
+	finumElecHits= 0;
+	for (i=0; i<finumIonHits; i++)
 	{
 		fiFlagr[i] = 0;
 		fiTr[i] = 0;
 		fiXr[i] = 0;
 		fiYr[i] = 0;
 	}
+	finumIonHits=0;
 }
 
 

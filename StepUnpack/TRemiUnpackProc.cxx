@@ -88,6 +88,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Initialise objects and vectors //
 	//--------------------------------//
 	
+	mHit_e = std::vector<TRemiDetectorHit> ();
 	if (mNumElec>0)
 	{
 		// Electron detector object
@@ -103,9 +104,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		}
 		
 		// Electron vectors
-		mPos_e = std::vector<TRemiXY> (mNumElec);
-		for (j=0; j<mNumElec; j++)
-			mPos_e[j] = TRemiXY (kFALSE);
 		mTof_e = std::vector<Double_t> (mNumElec);
 		mCondPos_e = std::vector<Bool_t> (mNumElec);
 		mCondTof_e = std::vector<Bool_t> (mNumElec);
@@ -115,6 +113,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
 	
 	
+	mHit_r = std::vector<TRemiDetectorHit> ();
 	if (mNumIon>0)
 	{
 		// Ion detector object
@@ -130,9 +129,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		}
 		
 		// Recoil ion vectors
-		mPos_r = std::vector<TRemiXY> (mNumIon);
-		for (j=0; j<mNumIon; j++)
-			mPos_r[j] = TRemiXY (kFALSE);
 		mTof_r = std::vector<Double_t> (mNumIon);
 		mCondPos_r = std::vector<Bool_t> (mNumIon);
 		mCondTof_r = std::vector<Bool_t> (mNumIon);
@@ -238,7 +234,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
 	Int_t i, j;
 	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
-	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
@@ -273,7 +268,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		// Position
 		fElectron->CalculatePosition();
 		fElectron->FillPosHistograms();
-		fElectron->GetPosition(mPos_e);
+		fElectron->GetHits(mHit_e);
 		fElectron->GetCondPos(mCondPos_e);
 	}
 
@@ -305,7 +300,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		// Position
 		fRecoil->CalculatePosition();
 		fRecoil->FillPosHistograms();
-		fRecoil->GetPosition(mPos_r);
+		fRecoil->GetHits(mHit_r);
 		fRecoil->GetCondPos(mCondPos_r);
 	}
 	
@@ -326,22 +321,21 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		
 		
 		// Fill electron Radius histograms
-		fRadet[i]->Fill(mTof_e[i], mPos_e[i].R());
-		fRade[i]->Fill(mPos_e[i].R());
+		fRadet[i]->Fill(mHit_e[i].Tof(), mHit_e[i].R());
+		fRade[i]->Fill(mHit_e[i].R());
 		
 		// Fill electron position and tof spectrum with Ion ToF consition
 		if ( (mNumIon>0) && mCondTof_r[0])
 		{
-			fXYe_ctr[i]->Fill(mPos_e[i].X(), mPos_e[i].Y());
-			fTofe_ctr[i]->Fill(mTof_e[i]);
+			fXYe_ctr[i]->Fill(mHit_e[i].X(), mHit_e[i].Y());
+			fTofe_ctr[i]->Fill(mHit_e[i].Tof());
 		}
 		
 	}
 
 	// Fill ion position spectra with electron Tof condition
-	for (i=0; i<mNumIon; i++)
-		if ( (mNumElec>0) && mCondTof_e[0])
-			fXYr_e[i]->Fill(mPos_r[i].X(), mPos_r[i].Y());
+	for (i=0; i<mHit_r.size(); i++)
+		fXYr_e[0]->Fill(mHit_r[i].X(), mHit_r[i].Y());
 
 
 
@@ -359,34 +353,28 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	// Here set condition for event to be transferred to next step
 	// Current setting is: Time of flight and position conditions for all electron and ion hits have to fulfilled. 
-	for (i=0; i<mNumElec; i++)
-	{
-		valid *= mCondTof_e[i];
-		valid *= mCondPos_e[i];
-	}
-	for (j=0; j<mNumIon; j++)
-	{
-		valid *= mCondTof_r[j];
-		valid *= mCondPos_r[j];
-	}
+
+	if (mHit_r.size())
+		valid = kTRUE;
 	
 	if (valid)
 	{
-
-		for(i=0; i<mNumElec; i++)
+		fOutput->CheckSizes(mHit_e.size(), mHit_r.size());
+		for(i=0; i<mHit_e.size(); i++)
 		{
-			fOutput->fiFlage[i] = mPos_e[i].Enabled();
-			fOutput->fiXe[i] = mPos_e[i].X();
-			fOutput->fiYe[i] = mPos_e[i].Y();
-			fOutput->fiTe[i] = mTof_e[i];
+			fOutput->fiFlage[i] = mHit_e[i].Enabled();
+			fOutput->fiXe[i] = mHit_e[i].X();
+			fOutput->fiYe[i] = mHit_e[i].Y();
+			fOutput->fiTe[i] = mHit_e[i].Tof();
 		}
-		for(j=0; j<mNumIon; j++)
+		for(j=0; j<mHit_r.size(); j++)
 		{
-			fOutput->fiFlagr[j] = mPos_r[j].Enabled();
-			fOutput->fiXr[j] = mPos_r[j].X();
-			fOutput->fiYr[j] = mPos_r[j].Y();
-			fOutput->fiTr[j] = mTof_r[j];
+			fOutput->fiFlagr[j] = mHit_r[j].Enabled();
+			fOutput->fiXr[j] = mHit_r[j].X();
+			fOutput->fiYr[j] = mHit_r[j].Y();
+			fOutput->fiTr[j] = mHit_r[j].Tof();
 		}
+		fOutput->fiDelay = mDelay;
 
 	}
 	

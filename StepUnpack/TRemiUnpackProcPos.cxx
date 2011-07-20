@@ -172,21 +172,32 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Int_t>::iterator &Li
 
 /**
  * \brief Returns positions of current event
- * \param Position Output vector for the conditions
+ * \param Position Output vector for the positions
  */
 void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
 { 
+	Position.resize(mDetectorHits.size());
 	for (UInt_t i=0; i<mDetectorHits.size(); i++)
 	{
-		if (i < Position.size())
-			Position[i].SetXY(mDetectorHits[i].X(), mDetectorHits[i].Y());
-		else
-		{
-			TRemiXY newpos (mDetectorHits[i].X(), mDetectorHits[i].Y());
-			Position.push_back(newpos);
-		}
+		Position[i].SetXY(mDetectorHits[i].X(), mDetectorHits[i].Y());
 	}
 }
+
+/**
+* \brief Returns Hits of current event
+* \param Position Output vector for the hitss
+*/
+void TRemiUnpackProcPos::GetHits(vector< TRemiDetectorHit >& Hits) const
+{
+	Hits.resize(mDetectorHits.size());
+	for (UInt_t i=0; i<mDetectorHits.size(); i++)
+	{
+		Hits[i].SetXY(mDetectorHits[i].X(), mDetectorHits[i].Y());
+		Hits[i].SetTof(mDetectorHits[i].Tof());
+	}
+	
+}
+
 
 /**
  * \brief Returns position flags (depending on polygon conditions) of current event

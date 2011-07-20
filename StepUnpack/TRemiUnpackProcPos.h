@@ -43,6 +43,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		void GetPosition(std::vector<TRemiXY> &Position) const;
 		void GetCondPos(std::vector<Bool_t> &CondPos) const;
+		
+		void GetHits(std::vector<TRemiDetectorHit> &Hits) const;
 	
 	protected:
 		Bool_t mIsHole; ///< Detector has hole or not 
