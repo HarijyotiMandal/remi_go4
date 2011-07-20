@@ -37,15 +37,15 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		}
 
 	}
-	mGMD_present = AcqConf->read("acq_gmd_present", true);
-	mBunchID_present = AcqConf->read("acq_bunchid_present", true);
-	mTimeStamp_present = AcqConf->read("acq_timestamp_present", true);
-	mPpDelay_present = AcqConf->read("acq_ppdelay_present", true);
-	mStreakCam_present = AcqConf->read("acq_streakcam_present", true);
-	mStreakCam_present = AcqConf->read("acq_streakcam_fast_present", true);
-	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", true);
-	mBam_present = AcqConf->read("acq_bam_present", true);
-	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", true);
+	mGMD_present = AcqConf->read("acq_gmd_present", false);
+	mBunchID_present = AcqConf->read("acq_bunchid_present", false);
+	mTimeStamp_present = AcqConf->read("acq_timestamp_present", false);
+	mPpDelay_present = AcqConf->read("acq_ppdelay_present", false);
+	mStreakCam_present = AcqConf->read("acq_streakcam_present", false);
+	mStreakCam_present = AcqConf->read("acq_streakcam_fast_present", false);
+	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
+	mBam_present = AcqConf->read("acq_bam_present", false);
+	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
 // 	mGMD_present = true;
 
 }
