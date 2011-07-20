@@ -56,6 +56,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
 		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
 		
+		// Pipico related objects
+		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
+		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
+		TH1I*	fDelayCoin;	///< Delay with Pipico condition
+		
 		// Momentum objects
 		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
 		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons

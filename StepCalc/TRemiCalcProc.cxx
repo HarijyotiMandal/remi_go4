@@ -125,6 +125,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		htitle = "Energy " + electron_long + " " + (i+1);
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
 	}
+	
+	// Ion-Ion Coincidence histograms
+	folder = basefolder + "/Coin_" + ion_short;
+	hname = "TofCoin_" + ion_short;
+	htitle = ion_long + " Coincidences";
+	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+	
+	hname = "DelayCoin_"  + ion_short;
+	htitle = "Delay with " + ion_long + " coincidence condition";
+	fDelayCoin = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+	
 
 	// Check histograms
 	folder = basefolder + "/check";
@@ -174,6 +185,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		hname = "En_" + electron_short + (i+1);
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Calc");
 	}
+	
+	cname = "c_TofCoin_" + ion_short;
+	ctitle = ion_long + " Coincidence condition";
+	hname = "TofCoin_" + ion_short;
+	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
+	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
+	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
 
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
@@ -281,7 +300,18 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fXYr_input->Fill(mHitsIon[i].X(), mHitsIon[i].Y());
 			fXYr_scaled->Fill( (mHitsIon[i].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mHitsIon[i].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
 		}
-
+		
+		// Coincidence histograms
+		for (i=0; i<mNumIonHits; i++)
+			for (Int_t j=i+1; j<mNumIonHits; j++)
+		{
+			fPiPiCo->Fill(mHitsIon[i].Tof(), mHitsIon[j].Tof());
+			if (fconPiPiCo->Test(mHitsIon[i].Tof(), mHitsIon[j].Tof()))
+			{
+				fDelayCoin->Fill(mDelay);
+			}
+		}
+		
 
 		//------------------------//
 		// calculation of momenta //
