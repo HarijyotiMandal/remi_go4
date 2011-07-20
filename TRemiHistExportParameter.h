@@ -11,11 +11,6 @@
 #include "TGo4Parameter.h"
 #include "TString.h"
 
-#define __ARRAYSIZE__ 100
-#define __MEVX__ 5
-#define __MEVY__ 10
-
-#include "Go4StatusBase/TGo4Parameter.h"
 
 /**
  * \brief Parameter class controlling the automatic export of histograms

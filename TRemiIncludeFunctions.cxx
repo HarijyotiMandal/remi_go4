@@ -1401,7 +1401,7 @@ Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbin
 	Int_t j=0, past_bins=0, this_nbinsx, halfperiods;
 	fullrange = xup - xlow;
 	halfperiods = static_cast<Int_t>(fullrange/180.)+1;
-	Double_t tempborders[nbinsx+halfperiods+1]; // create tempborders array to avoid segfault on original array if initial partioning is larger than intended
+	std::vector<Double_t> tempborders (nbinsx+halfperiods+1); // create tempborders array to avoid segfault on original array if initial partioning is larger than intended
 	while (j != nbinsx+1)
 	{
 		squeeze = random.Rndm();

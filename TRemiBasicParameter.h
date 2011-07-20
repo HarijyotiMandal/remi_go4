@@ -4,7 +4,6 @@
 
 #include "TGo4Parameter.h"
 
-#include "Go4StatusBase/TGo4Parameter.h"
 
 /**
  * \brief Basic parameter class for a generic parameter object

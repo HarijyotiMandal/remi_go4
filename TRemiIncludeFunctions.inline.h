@@ -566,7 +566,8 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::CreateSinusoidalH1(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, TString folder, TString xtitle, TString ytitle)
 {
 	HistoType* histo;
-	Double_t borders[nbinsx+1];
+	Double_t* borders;
+	borders = (Double_t *)malloc( (nbinsx+1) * sizeof(Double_t) );
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
 	if (title.Length() != 0) 
@@ -575,6 +576,7 @@ HistoType* TRemiIncludeFunctions::CreateSinusoidalH1(TString name, TString title
 		histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders);
 	AddHistogram (histo, folder, xtitle, ytitle);
 	fHistoStore.push_back(histo);
+	delete (borders);
 	return histo;
 }
 
@@ -704,7 +706,8 @@ template <class HistoType>
 HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, TString folder, TString xtitle, TString ytitle, TString ztitle)
 {
 	HistoType* histo;
-	Double_t borders[nbinsx+1];
+	Double_t* borders;
+	borders = (Double_t *)malloc( (nbinsx+1) * sizeof(Double_t) );
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
 	if (title.Length() != 0) 
@@ -713,6 +716,7 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 		histo = new HistoType(name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup);
 	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
 	fHistoStore.push_back(histo);
+	delete (borders);
 	return histo;
 }
 
