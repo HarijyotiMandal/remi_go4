@@ -82,6 +82,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        std::vector<TH1I*>      fPx_e; ///< electron x-momentum
 	        std::vector<TH1I*>      fPy_e; ///< electron y-momentum
 	        std::vector<TH1I*>      fPlong_e; ///< electron longitudinal momentum
+		std::vector<TH1I*>      fPx_i; ///< ion x-momentum
+	        std::vector<TH1I*>      fPy_i; ///< ion y-momentum
+	        std::vector<TH1I*>      fPlong_i; ///< ion longitudinal momentum
 	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
 	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
 	        std::vector<TGo4WinCond*> fcon_Plong_e; ///< electron longitudinal momentum condition

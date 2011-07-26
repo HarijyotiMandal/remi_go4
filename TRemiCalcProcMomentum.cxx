@@ -52,8 +52,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
         //inserted by KS for additional coarse view of ion longitudinal momentum
 
-	Double_t coarse_hist_plong_min = hist_plong_min * 50;
-        Double_t coarse_hist_plong_max = hist_plong_max * 50;
+	Double_t coarse_hist_plong_min = hist_plong_min * 50;		// TODO: * 50 ist unschön, da config Datei ignoriert wird	
+        Double_t coarse_hist_plong_max = hist_plong_max * 50;		// TODO: * 50 ist unschön, da config Datei ignoriert wird
 
 	// end of insertion
 

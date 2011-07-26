@@ -596,7 +596,25 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  htitle = "Longitudinal Momentum " + electron_long + " " + (i+1);
 	  fPlong_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_zoom_plong_bins, electron_hist_zoom_plong_min, electron_hist_zoom_plong_max, folder, "Pz [a.u.]", "counts");
 	}
-
+	
+	fPx_i = std::vector<TH1I*> (mNumIon);
+	fPy_i = std::vector<TH1I*> (mNumIon);
+	fPlong_i = std::vector<TH1I*> (mNumIon);
+	for(i=0; i<mNumIon; i++)
+	{
+	  hname = "Px_" + ion_short + (i+1) + basename;
+	  htitle = "X-Momentum " + ion_long + " " + (i+1);
+	  fPx_i[i] = MakeH1<TH1I>(hname, htitle, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Px [a.u.]", "counts");
+	
+	  hname = "Py_" + ion_short + (i+1) + basename;
+	  htitle = "Y-Momentum " + ion_long + " " + (i+1);
+	  fPy_i[i] = MakeH1<TH1I>(hname, htitle, ion_hist_zoom_ptrans_bins, -ion_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_max, folder, "Py [a.u.]", "counts");
+	
+	  hname = "Plong_" + ion_short + (i+1) + basename;
+	  htitle = "Longitudinal Momentum " + ion_long + " " + (i+1);
+	  fPlong_i[i] = MakeH1<TH1I>(hname, htitle, ion_hist_zoom_plong_bins, ion_hist_zoom_plong_min, ion_hist_zoom_plong_max, folder, "Pz [a.u.]", "counts");
+	
+	}
 
 	cout << "**** TRemiFinishProc: Created Histograms" << endl;
 
@@ -788,6 +806,14 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  for (i=0; i<mNumIon; i++)
 		    fEnr[i]->Fill(mMomIon[i].Energy());
 
+		  
+		  for (i=0; i<mNumIon; i++)
+		    fPx_i[i]->Fill(mMomIon[i].X());
+		  for (i=0; i<mNumIon; i++)
+		    fPy_i[i]->Fill(mMomIon[i].Y());
+		  for (i=0; i<mNumIon; i++)
+		    fPlong_i[i]->Fill(mMomIon[i].Z());
+		  
 
 		      // Coincidence spectra
 
@@ -795,6 +821,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
 		  fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 		  fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+		  
+		  
 
 
 		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
