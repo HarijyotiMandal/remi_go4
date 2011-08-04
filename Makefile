@@ -63,7 +63,7 @@ $(EXUSERSRC_DS): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
 $(EXUSERSRC_LINKDEF): $(EXUSERSRC_H)
 	@echo "Generating LinkDef file $@ ..."
 	@cp $(EXUSERSRC_LINKDEF_OPEN) $@
-	@echo -e "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
+	@/bin/echo -e "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
 	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
 
 clean-bin::
