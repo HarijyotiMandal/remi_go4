@@ -67,8 +67,6 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanBunchId = fConfigFile->read ("acq_adc_chan_bunchid", -1);
 	mAdcChanPpDelay = fConfigFile->read ("acq_adc_chan_ppdelay", -1);
 	
-	mTdcBinsPerNs = fConfigFile->read ("acq_tdc_bins_per_ns", 1.);
-	
 	mUseTdcVeto = vector<Bool_t> (mNumTdcChan);
 	mTdcSourceChannel = vector<Int_t> (mNumTdcChan);
 	mTdcSourcePolarity = vector<Short_t> (mNumTdcChan);
@@ -236,7 +234,8 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 	std::vector<TRemiAcqirisPeak*> *peaks = SourceChannel->getPeaks();
 	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
-	UInt_t outputcounter = 0, value;
+	UInt_t outputcounter = 0;
+	Float_t value;
 	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
 	{
 		if (outputcounter >= mNumTdcHits)
@@ -246,7 +245,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
-		value = static_cast<Int_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) * mTdcBinsPerNs );
+		value = static_cast<Float_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) );
 		// Fill some histograms
 		
 		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
@@ -256,7 +255,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 				fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 			
-			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value % static_cast<Int_t>(fParaSingleShot->MinibunchDistance * mTdcBinsPerNs) ) == kFALSE) )// Test veto
+			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( fmod(value, fParaSingleShot->MinibunchDistance) ) == kFALSE) )// Test veto
 			{
 				fOutput->fiTDC[tdctarget][outputcounter] = value;
 				outputcounter++; // Increase hit counter

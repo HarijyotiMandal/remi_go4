@@ -126,12 +126,12 @@ void TRemiUnpackProcPos::FillPosHistograms() const
  * \param ParaSort Current sorting parameter
  * \param SumHist Current histogram to fill with time sum values
  */
-Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Int_t>::iterator &List1It, std::vector<Int_t>::iterator &List2It, Int_t& TimeSum, std::vector< Int_t >& List1, std::vector< Int_t >& List2, Int_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
+Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& TimeSum, std::vector< Float_t >& List1, std::vector< Float_t >& List2, Float_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
 {
 	if (List1.empty() || List2.empty())
 		return kFALSE;
 	
-	std::vector<Int_t>::iterator List2Start;
+	std::vector<Float_t>::iterator List2Start;
 	
 	// Find iterator start point for first list
 	List1It = upper_bound(List1.begin(), List1.end(), McpValue - ParaSort->Time1BeforeMcp);
@@ -156,7 +156,7 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Int_t>::iterator &Li
 			if (ConTimeSum->Test(sum)) // We have found an event
 			{
 				TimeSum = sum;
-				return kTRUE;
+				return kTRUE; // we leave this function because an event was found.
 			}
 			++ List2It;
 		}

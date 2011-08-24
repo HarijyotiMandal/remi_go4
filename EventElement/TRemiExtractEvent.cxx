@@ -61,7 +61,7 @@ void TRemiExtractEvent::CheckSizes ( Int_t numAdcChan, Int_t numTdcChan, Int_t n
 	}
 	if (fiNumTdcChan < numTdcChan) 
 	{
-		TArrayI* newarray = new TArrayI[numTdcChan];
+		TArrayF* newarray = new TArrayF[numTdcChan];
 		for (Int_t i=0; i<fiNumTdcChan; i++)
 			newarray[i] = fiTDC[i];
 /*		for (Int_t i=fiNumTdcChan; i<numTdcChan; i++)
@@ -83,11 +83,11 @@ void TRemiExtractEvent::CheckSizes ( Int_t numAdcChan, Int_t numTdcChan, Int_t n
 /** \brief Initialise Arrays */
 void TRemiExtractEvent::InitArrays()
 {
-	fiADC = TArrayI (fiNumAdcChan);
-	fiTDC = new TArrayI[fiNumTdcChan];
+	fiADC = TArrayF (fiNumAdcChan);
+	fiTDC = new TArrayF[fiNumTdcChan];
 	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i] = TArrayI(fiNumTdcHits);
-	fiTdcHits = TArrayI (fiNumTdcChan);
+		fiTDC[i] = TArrayF(fiNumTdcHits);
+	fiTdcHits = TArrayS (fiNumTdcChan);
 }
 
 

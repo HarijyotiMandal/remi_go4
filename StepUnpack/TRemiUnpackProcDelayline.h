@@ -49,7 +49,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void ReconstructRaw ();
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
-		void SwapNumbers (Int_t &one, Int_t &two);
+		void SwapNumbers (Float_t &one, Float_t &two);
 		
 		TString mXlabel; /**< label for U layer in internal names */
 		TString mYlabel; /**< label for V layer in internal names */
@@ -95,10 +95,10 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TRemiDelaylineSortParameter*	fParaSortX;	///< Sorting parameter for X layer
 		TRemiDelaylineSortParameter*	fParaSortY;	///< Sorting parameter for Y layer
 		
-		std::vector<Int_t> mVectorX1;	///< List of X1 times
-		std::vector<Int_t> mVectorX2;	///< List of X2 times
-		std::vector<Int_t> mVectorY1;	///< List of Y1 times
-		std::vector<Int_t> mVectorY2;	///< List of Y2 times
+		std::vector<Float_t> mVectorX1;	///< List of X1 times
+		std::vector<Float_t> mVectorX2;	///< List of X2 times
+		std::vector<Float_t> mVectorY1;	///< List of Y1 times
+		std::vector<Float_t> mVectorY2;	///< List of Y2 times
 		
 };
 

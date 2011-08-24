@@ -45,7 +45,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void ReconstructRaw ();
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
-		void SwapNumbers (Int_t &one, Int_t &two);
+		void SwapNumbers (Float_t &one, Float_t &two);
 		
 		void FindBestScalefactors(Int_t hit);
 		

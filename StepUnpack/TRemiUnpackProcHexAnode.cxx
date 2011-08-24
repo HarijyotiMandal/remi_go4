@@ -360,7 +360,7 @@ void TRemiUnpackProcHexAnode::SwapEvents (Int_t hit1, Int_t hit2)
 /**
 * \brief Swaps two numbers
 */
-void TRemiUnpackProcHexAnode::SwapNumbers (Int_t &one, Int_t &two)
+void TRemiUnpackProcHexAnode::SwapNumbers (Float_t &one, Float_t &two)
 {
 	Int_t temp;
 	temp = one;

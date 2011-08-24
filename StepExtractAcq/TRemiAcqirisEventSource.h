@@ -92,8 +92,6 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TRemiAcqirisPeak*	fPeakStart;	///< Peak that represents the start of the range to extract into final object
 		TRemiAcqirisPeak*	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
 		
-		Float_t	mTdcBinsPerNs;	///< Conversion factor from nanosecond to "TDC-bins" in the Extract Event
-		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		
 		std::vector<TH1I*>	fHistTdcAll;	///< Histograms showing all peaks per TDC output channel

@@ -56,7 +56,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	mUseAll = fConfigFile->read (fieldname.Data(), false);
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
-	mTdcBins2ns = fConfigFile->read ("unp_tdc_bin2ns", 1.);
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
@@ -169,17 +168,17 @@ void TRemiUnpackProcTof::CalculateTof()
 /**
 * \brief calculates single Tof in current event
 */
-Double_t TRemiUnpackProcTof::CalculateSingleTof(Int_t McpTime)
+Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
 	if (fcon_tstart->Test(McpTime))
 	{
 		if ( mUsePulser )
 			if (fcon_tstart->Test(fRawData->fiPulserTime))
-				return ( mTdcBins2ns * (static_cast<Double_t>(McpTime - fRawData->fiPulserTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+				return ( (static_cast<Double_t>(McpTime - fRawData->fiPulserTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
 			else
 				return -1.;
 		else 
-			return ( mTdcBins2ns * (static_cast<Float_t>(McpTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+			return ( (static_cast<Float_t>(McpTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
 	}
 	else
 		return -1.;
@@ -251,7 +250,7 @@ void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 * \param Vector Reference to the vector to fill
 * \param Chan Number of the respective TDC channel
 */
-void TRemiUnpackProcTof::FillSingleVector(vector< Int_t >& Vector, Int_t Chan)
+void TRemiUnpackProcTof::FillSingleVector(vector< Float_t >& Vector, Int_t Chan)
 {
 	Vector.resize(fRawData->fiTdcHits[Chan]);
 	for (Int_t i=0; i<fRawData->fiTdcHits[Chan]; i++)

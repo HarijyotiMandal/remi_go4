@@ -10,7 +10,7 @@
 #include "../Core/TRemiEventElement.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
-#include "TArrayC.h"
+#include "TArrayS.h"
 #include "TArrayF.h"
 
 /**
@@ -28,12 +28,12 @@ class TRemiExtractEvent : public TRemiEventElement
 		void CheckSizes(Int_t numAdcChan, Int_t numTdcChan, Int_t numTdcHits);
 		
 		Int_t fiNumAdcChan;	///< number of ADC channels
-		TArrayI fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
+		TArrayF fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
 		Int_t fiNumTdcChan;	///< number of TDC channels
 		Int_t fiNumTdcHits;	///< number of maximum TDC hits per channel
 		/** \brief contents of the TDC channels. Size of the array give by the values num_tdc_chan und num_tdc_hits in the configuration file */
-		TArrayI* fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayI arrays
-		TArrayI	fiTdcHits;	///< actual number of hits in each channel
+		TArrayF* fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
+		TArrayS	fiTdcHits;	///< actual number of hits in each channel
 		Int_t fiPulserTime;	///< Proper time of the pulser
 		
 	private:

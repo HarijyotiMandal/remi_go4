@@ -233,10 +233,10 @@ TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
  */
 void TRemiUnpackProcDelayline::InitVectors()
 {
-	mVectorX1 = std::vector<Int_t> ();
-	mVectorX2 = std::vector<Int_t> ();
-	mVectorY1 = std::vector<Int_t> ();
-	mVectorY2 = std::vector<Int_t> ();
+	mVectorX1 = std::vector<Float_t> ();
+	mVectorX2 = std::vector<Float_t> ();
+	mVectorY1 = std::vector<Float_t> ();
+	mVectorY2 = std::vector<Float_t> ();
 }
 
 /**
@@ -267,12 +267,12 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	FillVectors();
 	
 	mDetectorHits.clear();
-	Int_t xsum, ysum;
-	std::vector<Int_t>::iterator x1It, x2It, y1It, y2It;
+	Float_t xsum, ysum;
+	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
 	Double_t xvalue, yvalue;
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	for (std::vector<Int_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
+	for (std::vector<Float_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
 	{
 		if ( FindSingleLayerEvent(x1It, x2It, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
@@ -331,9 +331,9 @@ void TRemiUnpackProcDelayline::SwapEvents (Int_t hit1, Int_t hit2)
 /**
 * \brief Swaps two numbers
 */
-void TRemiUnpackProcDelayline::SwapNumbers (Int_t &one, Int_t &two)
+void TRemiUnpackProcDelayline::SwapNumbers (Float_t &one, Float_t &two)
 {
-	Int_t temp;
+	Float_t temp;
 	temp = one;
 	one = two;
 	two = temp;

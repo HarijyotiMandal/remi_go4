@@ -49,8 +49,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		void SetDelay(Float_t delay); 
 	
 	protected :
-		void FillSingleVector(std::vector<Int_t> &Vector, Int_t Chan);
-		Double_t CalculateSingleTof(Int_t McpTime);
+		void FillSingleVector(std::vector<Float_t> &Vector, Int_t Chan);
+		Double_t CalculateSingleTof(Float_t McpTime);
 		
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
@@ -59,7 +59,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		Bool_t	mUseAll;	///< Generate plots to include all hits on this detector?
 		UInt_t	mNumHitsAll;	///< No. of hits to be considered in "all" plots for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
-		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		UInt_t	mNumTofHits;	///< No. of Tof hits in the current event
 		
@@ -81,7 +80,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		
 		TRandom3	fRandom;	///< Random number generator
 		
-		std::vector<Int_t>	mVectorMcp;	///< Vector with Mcp signals
+		std::vector<Float_t>	mVectorMcp;	///< Vector with Mcp signals
 		
 		ClassDef(TRemiUnpackProcTof, 1);
 };
