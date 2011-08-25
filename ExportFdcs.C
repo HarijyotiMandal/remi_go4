@@ -12,7 +12,7 @@ Bool_t SingleFdcsExportAscii(TH1* hist, TString &filename, Int_t binary_end, TSt
 	Bool_t success=kFALSE;
 	filename = folder + filename + hist->GetName() + ".dat";
 	Double_t integral = hist->Integral(1, binary_end);
-	Double_t binary_recoil = 0;//hist->Integral(1, binary_end)/binary_end/(hist->Integral(binary_end+1, hist->GetNbinsX())/(hist->GetNbinsX()-binary_end));
+	Double_t binary_recoil = 0;
 	if (normalise==0.)
 		normalise = hist->Integral(1, binary_end);
 	if (normalise!=0.)

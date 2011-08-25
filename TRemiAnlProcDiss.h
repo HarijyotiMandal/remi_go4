@@ -57,7 +57,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TH1I*	fMolTheta; ///< molecular orientation
 		TH1I*	feTheta; ///< electron polar angle
 		TH1F*	fMolThetaW; ///< molecular orientation weighted
-		TH2I*	fKerTheta; ///< kinetic energy release vs ion theta
+		TH2F*	fKerTheta; ///< kinetic energy release vs ion theta
 		
 		TRemiPxyz	Po; ///< Projectile momentum
 		TRemiPxyz	Pq; ///< Momentum object for momentum transfer

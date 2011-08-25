@@ -126,8 +126,8 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 	fMolThetaW = MakeH1<TH1F> (hname, htitle, hist_theta_bins/2, 0, 180, folder, "Theta [deg.]");
 	
 	hname = "KER_Theta" + mNameAdd;
-	htitle = "Kinetic energy release vs ion theta" + mNameAdd;
-	fKerTheta = MakeSphericalH2<TH2I> (hname, htitle, hist_theta_bins, 0, 180, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"Theta [deg.]","KER [eV]");
+	htitle = "Kinetic energy release vs cos(ion theta)" + mNameAdd;
+	fKerTheta = MakeH2<TH2F> (hname, htitle, 200, -1, 1, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"Cos(Theta)","KER [eV]");
 	
 	hname = "Theta_e" + mNameAdd;
 	htitle = "Theta angle of electron " + mNameAdd;
@@ -185,7 +185,7 @@ void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vecto
 		Pzsum += Pr[i].Z();
 	}
 
-	Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+// 	Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
 	Double_t KER = 2*Pr[0].Energy(fParaMomIon->MASS);
 	Double_t Theta = Pr[0].Theta();
@@ -203,11 +203,11 @@ void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vecto
 		fKer->Fill(KER);
 		fPion->Fill(Pr[0].Length());
 		fKer_En1->Fill(KER,Pe[0].Energy());
-		fKerTheta->Fill(Pr[0].Theta(),KER);
+		fKerTheta->Fill(TMath::Cos(TMath::DegToRad()*Theta),KER);
 		if(fcon_ker->Test(KER)){
-			fMolTheta->Fill(Pr[0].Theta());
+			fMolTheta->Fill(Theta);
+			fMolThetaW->Fill(Theta, weight);
 			feTheta->Fill(Pe[0].Theta());
-			fMolThetaW->Fill(Pr[0].Theta(), weight);
 		}
 	}
 }

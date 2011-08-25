@@ -738,7 +738,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								Pe[1]->RotateZ(-90);
 								if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 									fPerp[k][l]->Fill(Pe[1]->Theta2Pi(), scale_current);
-								for(theta_ang=0;theta_ang<180;theta_ang+=theta_inc)
+								for(theta_ang=0;theta_ang<=180;theta_ang+=theta_inc)
 								{
 									if (Pe[1]->OutOfScatPlane() < theta_inc)
 									{
@@ -753,7 +753,7 @@ void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
 								Pe[1]->RotateZ(90);
 
 							// normal plane cross section (plot phi angle if theta is close to 90 deg)
-								if (Pe[1]->ThetaSym() > (90 - fParafdcs->OutOfPlane) )
+								if ( TMath::Abs(Pe[1]->ThetaSym() - 90) < fParafdcs->OutOfPlane )
 								{
 									fNorm[k][l]->Fill(Pe[1]->Phi(), scale_current);
 									if (Pe[1]->Phi() > 180)
