@@ -14,7 +14,7 @@ class TRemiAcqirisArchive;
 class TRemiAcqirisPuls 
 {
 	public:
-		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0; mNumPeaks=0;}
+		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0;}
 		~TRemiAcqirisPuls();
 
 	protected:
@@ -27,7 +27,7 @@ class TRemiAcqirisPuls
 		void clear();
 
 		TRemiAcqirisPeak * addPeak();
-		TRemiAcqirisPeak * getPeak(Int_t index) const		{return mNumPeaks?fPeaks[index]:0;}
+		TRemiAcqirisPeak * getPeak(Int_t index) const		{return fPeaks.size()?fPeaks[index]:0;}
 
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
@@ -41,9 +41,12 @@ class TRemiAcqirisPuls
 		const Char_t * getData() const				{return mData;}
 
 		TRemiAcqirisChannel * getParentChannel() const				{return fParentChannel;}
-		Int_t getNbrPeaks() const					{return mNumPeaks;}
+		Int_t getNbrPeaks() const					{return fPeaks.size();}
 
 		void writePulsToFile(TRemiAcqirisArchive &ar);
+		
+		void setIndex (Int_t in)		{ mIndex = in; }
+		Int_t getIndex () const		{ return mIndex; }
 
 
 	private:
@@ -53,9 +56,10 @@ class TRemiAcqirisPuls
 		Int_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
 		Int_t mLength;	///< length of the waveform
 		TRemiAcqirisChannel * fParentChannel;	///< pointer to the channel that this puls belongs to
+		
+		Int_t	mIndex;	///< Running number of this pulse in the current channel
 
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls
-		size_t mNumPeaks;	///< nbr of Peaks currently accosiated with this puls
 };
 
 #endif 

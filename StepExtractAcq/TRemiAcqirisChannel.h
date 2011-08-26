@@ -1,6 +1,8 @@
 #ifndef __TRemiAcqirisChannel_H_
 #define __TRemiAcqirisChannel_H_
 
+#include "TRemiAcqirisSoftAdc.h"
+#include "TRemiAcqirisSoftTdc.h"
 #include "TRemiAcqirisIO.h"
 #include "TRemiAcqirisBuffer.h"
 #include "../Core/Extern/ConfigFile.h"
@@ -30,18 +32,11 @@ class TRemiAcqirisChannel
 		void readChannel(TRemiAcqirisArchive* input);
 		void readChannel(TRemiAcqirisBuffer* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
-		void writeChannelHeader(TRemiAcqirisArchive &ar);
-		void writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec);
-		TRemiAcqirisPuls* addPuls();
-		TRemiAcqirisPuls* getPuls(Long_t index) const	{return mNumPulses?fPulses[index]:0;}
-		Short_t getNbrPulses() const	{return mNumPulses;}
 
-		Long_t getNbrPeaks() const							{return fPeaks.size();}		
+		Long_t getNbrPeaks() const							{return mNumPeaks;}		
 		TRemiAcqirisPeak * getPeak(Long_t index)						{return fPeaks.empty()?0:fPeaks[index];}
-		void addPeak(TRemiAcqirisPeak * p)							{        fPeaks.push_back(p);}
-		
-		/** \brief Returns pointer to the vector of pulses */
-		std::vector<TRemiAcqirisPuls* > * getPulses()	{ return &fPulses; }
+		TRemiAcqirisPeak * addPeak();
+		Int_t	mNumPeaks;	///< Actual number of peaks in this channel
 		
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
@@ -82,6 +77,8 @@ class TRemiAcqirisChannel
 		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
 	private:
+		void processChannel (TRemiAcqirisIO* input);
+		
 		Short_t mFullscale;	///< the fullscale for this channel (in mV)
 		Short_t mOffset;	///< the offset for this channel (in adc bytes)
 		Double_t mGain;	///< the conversion factor from adc to mV (adc * gain = mV)
@@ -91,16 +88,17 @@ class TRemiAcqirisChannel
 		Int_t mBacksize;	///< the backsize for this channel
 		Short_t mChannelNumber;	///< the channel number of this channel
 		
+		TRemiAcqirisSoftAdc*	fSoftAdc;	///< Soft ADC for this channel
+		TRemiAcqirisSoftTdc*	fSoftTdc;	///< Soft TDC for this channel
+		
 		Int_t mTdcMethod;	///< TDC method for this channel
 		Int_t mAdcMethod;	///< ADC method for this channel
 		
 		Long_t mAdcValue;	///< ADC value for this channel
 		
+		TRemiAcqirisPuls* fTempPulse;	///< temporary Pulse object during reading of events
 		
-		std::vector<TRemiAcqirisPuls*> fPulses;	///< vector containing pointers to pulses
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
-
-		size_t mNumPulses;	///< nbr of Pulses this channel currently has
 
 		const TRemiAcqirisEvent * fParentEvent;	///< pointer to the event that this channel belongs to
 };

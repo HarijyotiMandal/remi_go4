@@ -17,7 +17,7 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc()
 
 
 /** \brief Principal constructor */
-TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf) : 
+TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel) : 
 	TRemiIncludeFunctions(AcqConf)
 {
 	if (!fConfigFile)
@@ -25,36 +25,19 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf) :
 		cout << "**** TRemiAcqirisSoftAdc: No pointer to Config File";
 		return;
 	}
+	fParentChannel = ParentChannel;
 		
-	Long_t i;
-	
-	// Read Information from Config File
-	mNumAcqChan = fConfigFile->read("num_acq_chan", 10);
-	TString fieldname;
-	mMethod = std::vector<Int_t>(mNumAcqChan);
-	for (i=0; i<mNumAcqChan; i++)
-	{
-		fieldname.Form("acq_chan_%li_adc_method", i+1);
-		mMethod[i] = fConfigFile->read<Int_t> (fieldname.Data(), kNone);
-	}
-	
+	mMethod = fParentChannel->getAdcMethod();
 	
 	TString  basefolder="Acq", hname, htitle, folder;
 	
-	// Create histograms to show contents of each channel
-	Double_t hist_raw_min = fConfigFile->read("acq_hist_adc_raw_min", 0.);
-	Double_t hist_raw_max = fConfigFile->read("acq_hist_adc_raw_max", 10000.);
-	Int_t	 hist_raw_bins = fConfigFile->read("acq_hist_adc_raw_bins", 1000);
-	fHistRawAdc = std::vector<TH1I*> (mNumAcqChan);
+	// Create histograms to show contents of this channel
 	folder = basefolder + "/raw";
-	for (i=0; i<mNumAcqChan; i++)
+	if (mMethod != 0)
 	{
-		if (mMethod[i] != 0)
-		{
-			hname.Form("Acq_Adc_%2li", (i+1));
-			htitle.Form("Adc values in Acqiris channel %li", (i+1));
-			fHistRawAdc[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
-		}
+		hname.Form("Acq_Adc_%2li", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Adc values in Acqiris channel %li", fParentChannel->getChannelNbr()+1);
+		fHistRawAdc = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_raw_bins", "acq_hist_adc_raw_min", "acq_hist_adc_raw_max", folder);
 	}
 
 	// Intialise Watchmode
@@ -66,134 +49,119 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf) :
 /**
  * \brief Plots the raw spectrum for each channel
  */
-void TRemiAcqirisSoftAdc::fillRawSpectra(TRemiAcqirisEvent &Event)
+void TRemiAcqirisSoftAdc::fillRawSpectra()
 {
-	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-		if (fHistRawAdc[chan])
-			fHistRawAdc[chan]->Fill(Event.getChannel(chan)->getAdcValue());
+	fHistRawAdc->Fill(fParentChannel->getAdcValue());
 }
 
 
 /** 
 * \brief General function to call to calculate ADC value
+* \param Pulse Pointer to current pulse trace
+* \param NumPulses Number of Pulses in the current channel
 * 
 * Actually passes the call to runAdcTemplate() with the correct template argument
 */
-void TRemiAcqirisSoftAdc::runAdc(TRemiAcqirisEvent &Event)
+void TRemiAcqirisSoftAdc::runAdc(TRemiAcqirisPuls *Pulse, Int_t NumPulses)
 {
-	Short_t nbrOfBits = Event.getNbrBits();
+	Short_t nbrOfBits = fParentChannel->getParentEvent()->getNbrBits();
 	if(nbrOfBits==TRemiAcqirisSoftAdc::k8Bit)
-		runAdcTemplate<Char_t>(Event);
+		runAdcTemplate<Char_t>(Pulse, NumPulses);
 	else if(nbrOfBits==TRemiAcqirisSoftAdc::k16Bit)
-		runAdcTemplate<Short_t>(Event);
+		runAdcTemplate<Short_t>(Pulse, NumPulses);
 }
 
 
 /** 
 * \brief Internally used function to caclulate ADC value for a given event
+* \param Pulse Pointer to current pulse trace
+* \param NumPulses Number of Pulses in the current channel
 * \tparam T Data type
 * Goes through all channels of the data and calculates value with the specified function
 */
-template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pulse, Int_t NumPulses)
 {
-	for (Int_t chan=0; chan<mNumAcqChan; chan++) // Go through all channels
+	switch(mMethod)
 	{
-		if(Event.getUsedChannels() & (0x1<<chan)) // Check if channel is used by acqisition
-		{
-			TRemiAcqirisChannel* Channel = Event.getChannel(chan);
-			switch(Channel->getAdcMethod())
-			{
-				case TRemiAcqirisSoftAdc::kLastInt : 
-					LastInt<T>(Event, Channel);
-					break;
-					
-				case TRemiAcqirisSoftAdc::kFirstInt : 
-					FirstInt<T>(Event, Channel);
-					break;
-					
-				case TRemiAcqirisSoftAdc::kFirstTime :
-					FirstTime<T>(Event, Channel);
-					break;
-					
-				default :
-					break;	
-			}
-		}
+		case TRemiAcqirisSoftAdc::kLastInt : 
+			LastInt<T>(Pulse, NumPulses);
+			break;
+			
+		case TRemiAcqirisSoftAdc::kFirstInt : 
+			FirstInt<T>(Pulse);
+			break;
+			
+		case TRemiAcqirisSoftAdc::kFirstTime :
+			FirstTime<T>(Pulse);
+			break;
+			
+		default :
+			break;	
 	}
-	// Fill spectra
-	fillRawSpectra(Event);
 	
 	// Run watchmode, if activated
-		watchMode<T>(Event);
+	watchMode<T>(Pulse);
 }
 
 /**
 * \brief Calculates ADC value by integrating the last pulse in the channel
-* \param Event Current Event object
-* \param Channel Pointer to channel
+* \param Pulse Pointer to current pulse trace
+* \param NumPulses Number of Pulses in the current channel
 * \tparam T Data type
 */
-template<class T> void TRemiAcqirisSoftAdc::LastInt(TRemiAcqirisEvent &Event, TRemiAcqirisChannel* Channel)
+template<class T> void TRemiAcqirisSoftAdc::LastInt(TRemiAcqirisPuls *Pulse, Int_t NumPulses)
 {
-	Double_t gain = Channel->getVertGain();
-	Double_t offset = Channel->getOffset();
-	std::vector<TRemiAcqirisPuls*>::reverse_iterator PulseIt = Channel->getPulses()->rbegin(); 
-	while ( (PulseIt != Channel->getPulses()->rend()) && ((*PulseIt)->getData() == 0) )
-		++PulseIt; // Set Iterator on last Pulse with contents
+	if (Pulse->getIndex() == NumPulses-1) // Only take last pulse in channel
+	{
+		Double_t gain = fParentChannel->getVertGain();
+		Double_t offset = fParentChannel->getOffset();
 		
-		if (PulseIt != Channel->getPulses()->rend())
-		{
-			T * Data = (T*) (*PulseIt)->getData();
-			Long_t length = (*PulseIt)->getLength();
-			Double_t value=0;
-			// Loop through pulse and sum up all values
-			for (Long_t j=0; j<length; ++j)
-				value += ((Data[j] * gain) - offset) / length;
-			
-			// Write to internal variable
-			Channel->setAdcValue(value);
-		}
+		T * Data = (T*) Pulse->getData();
+		Long_t length = Pulse->getLength();
+		Double_t value=0;
+		// Loop through pulse and sum up all values
+		for (Long_t j=0; j<length; ++j)
+			value += ((Data[j] * gain) - offset) / length;
+		
+		// Write to internal variable
+		fParentChannel->setAdcValue(value);
+	}
 }
 
 
 /**
 * \brief Calculates ADC value by integrating the first pulse in the channel
-* \param Event Current Event object
-* \param Channel Pointer to channel
+* \param Pulse Pointer to current pulse trace
 * \tparam T Data type
 */
-template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisEvent &Event, TRemiAcqirisChannel* Channel)
+template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisPuls *Pulse)
 {
-	Double_t gain = Channel->getVertGain();
-	Double_t offset = Channel->getOffset();
-	std::vector<TRemiAcqirisPuls*>::iterator PulseIt = Channel->getPulses()->begin(); 
-	while ( (PulseIt != Channel->getPulses()->end()) && ((*PulseIt)->getData() == 0) )
-		++PulseIt; // Set Iterator on first Pulse with contents
+	if (Pulse->getIndex() == 0) // Only take
+	{
+		Double_t gain = fParentChannel->getVertGain();
+		Double_t offset = fParentChannel->getOffset();
 		
-		if (PulseIt != Channel->getPulses()->end())
-		{
-			T * Data = (T*) (*PulseIt)->getData();
-			Long_t length = (*PulseIt)->getLength();
-			Double_t value=0;
-			// Loop through pulse and sum up all values
-			for (Long_t j=0; j<length; ++j)
-				value += ((Data[j] * gain) - offset) / length;
-			
-			// Write to internal variable
-			Channel->setAdcValue(value);
-		}
+		T * Data = (T*) Pulse->getData();
+		Long_t length = Pulse->getLength();
+		Double_t value=0;
+		// Loop through pulse and sum up all values
+		for (Long_t j=0; j<length; ++j)
+			value += ((Data[j] * gain) - offset) / length;
+		
+		// Write to internal variable
+		fParentChannel->setAdcValue(value);
+	}
 }
 
 /**
 * \brief Calculates ADC value by taking the arrival time of the first peak in the channel
-* \param Event Current Event object
-* \param Channel Pointer to channel
+* \param Pulse Pointer to current pulse trace
 * \tparam T Data type
 */
-template<class T> void TRemiAcqirisSoftAdc::FirstTime(TRemiAcqirisEvent& Event, TRemiAcqirisChannel* Channel)
+template<class T> void TRemiAcqirisSoftAdc::FirstTime(TRemiAcqirisPuls *Pulse)
 {
-	if (Channel->getNbrPeaks())
-		Channel->setAdcValue(Channel->getPeak(0)->getPosition());
+	if (fParentChannel->getNbrPeaks())
+		fParentChannel->setAdcValue(fParentChannel->getPeak(0)->getPosition());
 }
 
 
@@ -213,31 +181,28 @@ void TRemiAcqirisSoftAdc::initWatchMode()
 		mNumPulseGraphColumns = fConfigFile->read("acq_adc_watchmode_num_columns", 3);
 		mNumPulseGraphs = fConfigFile->read("acq_adc_watchmode_num_pulses", 5);
 		
-		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
-		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
 		Int_t row, col;
-		for (Int_t i=0; i<mNumAcqChan; i++)
-			if (mMethod[i] != 0)
+		if (mMethod != 0)
+		{
+			picname.Form("PicAdcChan%li", fParentChannel->getChannelNbr()+1);
+			pictitle.Form("Watching ADC contents for channel %li", fParentChannel->getChannelNbr()+1);
+			folder = basefolder + "/ADCwatch";
+			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+			
+			fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
+			for (Int_t j=0; j<mNumPulseGraphs; j++)
 			{
-				picname.Form("PicAdcChan%i", (i+1));
-				pictitle.Form("Watching ADC contents for channel %i", (i+1));
-				folder = basefolder + "/ADCwatch";
-				fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+				row = j/mNumPulseGraphColumns; // Current row in picture
+				col = j%mNumPulseGraphColumns; // Current column in picture
 				
-				fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
-				for (Int_t j=0; j<mNumPulseGraphs; j++)
-				{
-					row = j/mNumPulseGraphColumns; // Current row in picture
-					col = j%mNumPulseGraphColumns; // Current column in picture
-					
-					// Add graph with pulse
-					gname.Form("AdcGraph_%i_%i", i+1, j);
-					gtitle.Form("Pulse No. %i in Channel %i", j, i+1);
-					fPulseGraph[i][j] = MakeGraph(gname, gtitle); 
-					AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], row, col);
-					fPicGraphs[i]->Pic(row, col)->SetDrawOption("AL"); // Draw lines
-				}
+				// Add graph with pulse
+				gname.Form("AdcGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				fPulseGraph[j] = MakeGraph(gname, gtitle); 
+				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
+				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
 			}
+		}
 	}
 }
 
@@ -245,36 +210,29 @@ void TRemiAcqirisSoftAdc::initWatchMode()
 
 /**
 * \brief Creates graphs to watch ADC contents
-* \param Event Current TRemiAcqirisEvent
+* \param Pulse Pointer to current pulse trace
+* \param IndexPulse Running index of this pulse trace within current channel
+* \param NumPulses Number of Pulses in the current channel
+* \tparam T data type
 */
-template<class T> void TRemiAcqirisSoftAdc::watchMode(TRemiAcqirisEvent& Event)
+template<class T> void TRemiAcqirisSoftAdc::watchMode(TRemiAcqirisPuls* Pulse)
 {
 	if (mWatchMode)
 	{
-		TRemiAcqirisChannel* Channel;
-		TRemiAcqirisPuls* Pulse;
-		Int_t psize;
-		for (Int_t chan=0; chan<mNumAcqChan; chan++)
-			if (Event.getUsedChannels() & (0x1<<chan))
+		if (mMethod != kNone)
+		{
+			T * Data = (T*) Pulse->getData();
+			
+			// Create graph of pulse
+			Int_t psize = Pulse->getLength();
+			Int_t pindex = Pulse->getIndex();
+			fPulseGraph[pindex]->Set(psize);
+			for (Int_t i=0; i<psize; i++)
 			{
-				Channel = Event.getChannel(chan);
-				if (mMethod[chan] != kNone)
-					for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
-						if (puls < Channel->getNbrPulses())
-						{
-							Pulse = Channel->getPuls(puls);
-							T * Data = (T*) Pulse->getData();
-							
-							// Create graph of pulse
-							psize = Pulse->getLength();
-							fPulseGraph[chan][puls]->Set(psize);
-							for (Int_t i=0; i<psize; i++)
-							{
-								fPulseGraph[chan][puls]->SetPoint(i, Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
-							}
-						}
-						
+				fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
 			}
+		}
+						
 	}
 }
 

@@ -44,8 +44,6 @@ TRemiAcqirisEventSource::TRemiAcqirisEventSource(TGo4UserSourceParameter* ParUse
 */
 TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
 {
-	delete fSoftADC;
-	delete fSoftTDC;
 }
 
 /** \brief Initialise Acqiris Event Source */
@@ -89,9 +87,6 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	// Intialise other variables
 	mMinibunchIndex = 0;
-	
-	fSoftTDC = new TRemiAcqirisSoftTdc(fConfigFile);
-	fSoftADC = new TRemiAcqirisSoftAdc(fConfigFile);
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
 	

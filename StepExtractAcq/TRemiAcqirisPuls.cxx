@@ -14,13 +14,8 @@ TRemiAcqirisPuls::TRemiAcqirisPuls(const TRemiAcqirisPuls& in)
 	mData = new Char_t[mDataSize];
 	for (UInt_t i=0; i<mDataSize; i++)
 		mData[i] = in.getData()[i];
-	mNumPeaks = in.getNbrPeaks();
-	TRemiAcqirisPeak* peak;
-	for (UInt_t i=0; i<mNumPeaks; i++)
-	{
-		peak = new TRemiAcqirisPeak(*(in.getPeak(i)));
-		fPeaks.push_back(peak);
-	}
+	for (UInt_t i=0; i<in.getNbrPeaks(); i++)
+		fPeaks.push_back(in.getPeak(i));
 }
 
 
@@ -28,20 +23,20 @@ TRemiAcqirisPuls::TRemiAcqirisPuls(const TRemiAcqirisPuls& in)
 TRemiAcqirisPuls::~TRemiAcqirisPuls()
 {
 	delete [] mData; 
-	for (size_t i=0;i<fPeaks.size();++i) 
-		delete fPeaks[i];
 }
 
 //______________________________________________________________________________________________________________________
+/** 
+* \brief Clears vector of peaks 
+* 
+* Contents of peaks are not deleted, as they are to be kept by the owning channel
+*/
 void TRemiAcqirisPuls::clear()
 {
-	//--first clear the peaks in the vector, that we have used before--//
-	for (size_t i=0; i<fPeaks.size(); ++i)
-		fPeaks[i]->clear();
-
-	//--now reset the counter of peaks that we used--//
-	mNumPeaks = 0;
+	//clear the peaks vector//
+	fPeaks.clear();
 }
+
 
 //______________________________________________________________________________________________________________________
 Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
@@ -69,26 +64,17 @@ Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 	return 1;
 }
 
-//______________________________________________________________________________________________________________________
+/**
+* \brief Adds a Peak to this Pulse
+*
+* Peak is actually added and allocated by the channel and not by the Puls istseld
+*/
 TRemiAcqirisPeak* TRemiAcqirisPuls::addPeak()
 {
-	//--if we have as many peaks as the vector can hold, we need to increase the size of the vector--//
-	if (mNumPeaks == fPeaks.size())
-	{
-//		cerr << "RESIZE Peaks: " << peaks.size() + 10 << endl;
-		fPeaks.resize(fPeaks.size() + 10);
-		//--initialize the new pointers--//
-		for (size_t i=mNumPeaks;i<fPeaks.size();++i)
-			fPeaks[i] = new TRemiAcqirisPeak(this);
-	}
-	//--increase the number of peaks by one--//
-	++mNumPeaks;
-
-	//--add this peak also to the vector of the parent Channel for easier access--//
-	fParentChannel->addPeak(fPeaks[mNumPeaks-1]);
+	fPeaks.push_back(fParentChannel->addPeak());
 
 	//--return the added Peak--//
-	return fPeaks[mNumPeaks-1];
+	return fPeaks.back();
 }
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisPuls::writePulsToFile(TRemiAcqirisArchive &ar)

@@ -22,7 +22,7 @@ enum EPolarity
 class TRemiAcqirisPeak  
 {
 	public:
-		TRemiAcqirisPeak(TRemiAcqirisPuls * pp)						{        fParentPuls=pp;clear();        mSampDistNs = fParentPuls->getParentChannel()->getParentEvent()->getSampleInterval()*1.e9;}
+		TRemiAcqirisPeak(TRemiAcqirisChannel * Channel)						{        fParentChannel=Channel;clear();        mSampDistNs = fParentChannel->getParentEvent()->getSampleInterval()*1.e9;}
 		TRemiAcqirisPeak()								{clear();}
 		~TRemiAcqirisPeak()								{}
 
@@ -60,7 +60,7 @@ class TRemiAcqirisPeak
 		
 		void setSampDistNs (Double_t in)	{ mSampDistNs = in;}
 
-		TRemiAcqirisPuls * getParentPuls()				{return fParentPuls;}
+		TRemiAcqirisChannel * getParentChannel()				{return fParentChannel;}
 
 	private:
 		Double_t mSampDistNs; ///< Distance between 2 samples -- is used to convert timerelated Output directly into ns independent of samplingrate
@@ -74,7 +74,7 @@ class TRemiAcqirisPeak
 		Long_t mPolarity;	///< Polarity
 		Bool_t mUsed;	///< Flag if this peak has been used already
 		
-		TRemiAcqirisPuls * fParentPuls;	///< Pointer to the pulse where this peak is derived from
+		TRemiAcqirisChannel * fParentChannel;	///< Pointer to the Channel where this peak is derived from
 		
 	ClassDef(TRemiAcqirisPeak, 1);
 };

@@ -12,7 +12,6 @@
 class TRemiAcqirisEvent;
 class TRemiAcqirisPuls;
 class TRemiAcqirisChannel;
-class TRemiAcqirisPeak;
 
 
 
@@ -21,37 +20,37 @@ class TRemiAcqirisSoftAdc : public TRemiIncludeFunctions
 {
 public:
 	TRemiAcqirisSoftAdc();
-	TRemiAcqirisSoftAdc(ConfigFile* AcqConf);
+	TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel);
 	~TRemiAcqirisSoftAdc()		{}
-	void runAdc(TRemiAcqirisEvent &Event);
+	void runAdc(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
 
 	enum eMethod {kNone=0, kLastInt=1, kFirstInt=2, kFirstTime=3};
 	enum eBits {k8Bit=8, k16Bit=16};
 // 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
 	
-private:
-	template<class T> void runAdcTemplate(TRemiAcqirisEvent &Event);
+	void fillRawSpectra();
 	
-	template<class T> void LastInt(TRemiAcqirisEvent &Event, TRemiAcqirisChannel* Channel);
-	template<class T> void FirstInt(TRemiAcqirisEvent &Event, TRemiAcqirisChannel* Channel);
-	template<class T> void FirstTime(TRemiAcqirisEvent &Event, TRemiAcqirisChannel* Channel);
+	private:
+	template<class T> void runAdcTemplate(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
 	
-	void fillRawSpectra(TRemiAcqirisEvent &Event);
+	template<class T> void LastInt(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
+	template<class T> void FirstInt(TRemiAcqirisPuls *Pulse);
+	template<class T> void FirstTime(TRemiAcqirisPuls *Pulse);
 	
 	void initWatchMode();
-	template<class T> void watchMode(TRemiAcqirisEvent &Event);
+	template<class T> void watchMode(TRemiAcqirisPuls* Pulse);
 	
-	Int_t mNumAcqChan;	///< No. of Channels defined in the config file
+	Int_t mMethod;	///< ADC method for each channel
 	
-	std::vector<Int_t>	mMethod;	///< ADC method for each channel
-	
-	std::vector<TH1I*>	fHistRawAdc;	///< Histograms showing all peaks per Acqiris channel
+	TH1I*	fHistRawAdc;	///< ADC raw Histogram
 
 	Bool_t mWatchMode;	///< Flag if TDC watching is activated
-	std::vector< std::vector< TGraph* > >	fPulseGraph;	///< Graphs of Pulse traces
-	std::vector< TGo4Picture* >	fPicGraphs;	///< Pictures with graphs for each channel
+	std::vector< TGraph* > 	fPulseGraph;	///< Graphs of Pulse traces
+	TGo4Picture*	fPicGraphs;	///< Pictures with graphs for each channel
 	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
 	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
+	
+	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
 
 };
 

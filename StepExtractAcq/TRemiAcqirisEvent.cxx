@@ -42,11 +42,11 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mTimeStamp_present = AcqConf->read("acq_timestamp_present", false);
 	mPpDelay_present = AcqConf->read("acq_ppdelay_present", false);
 	mStreakCam_present = AcqConf->read("acq_streakcam_present", false);
-	mStreakCam_present = AcqConf->read("acq_streakcam_fast_present", false);
+	mStreakCamFast_present = AcqConf->read("acq_streakcam_fast_present", false);
 	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
 	mBam_present = AcqConf->read("acq_bam_present", false);
 	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
-// 	mGMD_present = true;
+	// 	mGMD_present = true;S
 
 }
 
@@ -101,46 +101,7 @@ void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 			fChannels[i]->readFileHeader(ar);
 }
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar)
-{
-	ar	<< (Short_t)mNumBits
-		<< (Double_t)mSampleInterval
-		<< (Long_t)mNumSamples
-		<< (Double_t)mTriggerDelay
-		<< (Short_t)mTrigChan
-		<< (Double_t)mTrigLevel
-		<< (Short_t)mTrigSlope
-		<< (Long_t)mUsedChans
-		<< (Long_t)mChanCombUsedChans
-		<< (Short_t)mNumConPerCh;
 
-	for (UInt_t i=0;i<mNumChannels;++i)
-		if (mUsedChans & (0x1<<i))
-			fChannels[i]->writeChannelHeader(ar);
-	
-	return;
-}
-//______________________________________________________________________________________________________________________
-void TRemiAcqirisEvent::writeEventHeader(TRemiAcqirisArchive &ar, Int_t UsedChans_Bitmask)
-{
-	ar	<< (Short_t)mNumBits
-		<< (Double_t)mSampleInterval
-		<< (Long_t)mNumSamples
-		<< (Double_t)mTriggerDelay
-		<< (Short_t)mTrigChan
-		<< (Double_t)mTrigLevel
-		<< (Short_t)mTrigSlope
-		<< (Long_t)UsedChans_Bitmask	// here the new UsedChans_Bitmask is stored so that Channels can be deleted in total
-		<< (Long_t)mChanCombUsedChans
-		<< (Short_t)mNumConPerCh;
-
-	for (UInt_t i=0;i<mNumChannels;++i)
-		if (UsedChans_Bitmask & (0x1<<i))
-			fChannels[i]->writeChannelHeader(ar);
-	
-	return;
-}
-//______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 {
 	ar	<< (Long_t)mEventID;
@@ -157,10 +118,6 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	if (mGMD_present)
 	{
 		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
-	}
-	else
-	{
-		input->readArray(mGmd,0); //seems to work, but why?
 	}
 	if (mBunchID_present)
 		*input >> mBunchId;
@@ -193,9 +150,9 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	
 	if (mNumChannels > fChannels.size())
 	{
-		Short_t oldnum;
+		UShort_t oldnum = fChannels.size();
 		fChannels.resize(mNumChannels);
-		for (UInt_t i=oldnum;i<fChannels.size();++i)
+		for (UShort_t i=oldnum;i<fChannels.size();++i)
 			fChannels[i] = new TRemiAcqirisChannel(this, i, fConfigFile);
 	}
 		
@@ -215,10 +172,6 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 	if (mGMD_present)
 	{
 		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
-	}
-	else
-	{
-		input->readArray(mGmd,0); //seems to work, but why?
 	}
 	if (mBunchID_present)
 		*input >> mBunchId;

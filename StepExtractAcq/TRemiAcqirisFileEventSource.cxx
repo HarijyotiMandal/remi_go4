@@ -208,8 +208,6 @@ Bool_t TRemiAcqirisFileEventSource::ProcessLMAFile()
 	{
 		fAcqirisEvent.clear();
 		fAcqirisEvent.readEvent(fLMAfile);	// Datei einlesen
-		fSoftTDC->search_for_Peaks(fAcqirisEvent);
-		fSoftADC->runAdc(fAcqirisEvent);
 		mEventHasData = kTRUE;
 		mMinibunchIndex = 0;
 	}

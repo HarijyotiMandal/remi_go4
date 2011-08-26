@@ -81,9 +81,6 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TRemiAcqirisIO*	fDataInput;	///< I/O object that handles the communication with the data input
 		Int_t	mNumAcqChan;	///< Number of Acqiris channels
 		
-		TRemiAcqirisSoftTdc*	fSoftTDC;	///< Software TDC to determine timing of signals
-		TRemiAcqirisSoftAdc*	fSoftADC;	///< Software ADC 
-		
 		TRemiAcqirisEvent	fAcqirisEvent;	///< Containing and processing the full Event for each pulse train
 		Bool_t	mEventHasData; ///< Is there still data in fAcqirisEvent that has not been converted into an Output event?
 		

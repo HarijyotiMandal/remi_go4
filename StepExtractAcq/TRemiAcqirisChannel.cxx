@@ -18,7 +18,6 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 {
 	mChannelNumber = channel;
 	fParentEvent = pe;
-	mNumPulses = 0; 
 	
 	// read from ConfigFile
 	TString fieldname;
@@ -31,62 +30,48 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	fieldname = basename + "_adc_method";
 	mAdcMethod = AcqConf->read(fieldname.Data(), 0);
 	
+	fTempPulse = new TRemiAcqirisPuls(this);
+	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
+	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
+	
+	mNumPeaks=0;
 }
 
+/** \brief Copy constructor
+* \todo Not up-to-date!
+*/
 TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 {
 	mChannelNumber = in.getChannelNbr();
 	fParentEvent = in.getParentEvent();
-	mNumPulses = in.getNbrPulses();
-	
-	TRemiAcqirisPuls* puls;
-	for (UInt_t i=0; i<mNumPulses; i++)
-	{
-		puls = new TRemiAcqirisPuls(*(in.getPuls(i)));
-		fPulses.push_back(puls);
-	}
 	
 	mTdcMethod = in.getTdcMethod();
 	mAdcMethod = in.getAdcMethod();
+	
+	fTempPulse = new TRemiAcqirisPuls(this);
+// 	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
+// 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
 }
 
 //______________________________________________________________________________________________________________________
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
-	for (UInt_t i=0;i<fPulses.size();++i) 
-		delete fPulses[i];
-}
-
-//______________________________________________________________________________________________________________________
-TRemiAcqirisPuls* TRemiAcqirisChannel::addPuls()
-{
-	//--if we have the same number of pulses than the vector contains we need to increase the vector
-	if ( mNumPulses >= fPulses.size() )
-	{
-		//resize the vector//
-		fPulses.resize( fPulses.size() + 10 );
-		//allocate the pointers in the vector 
-		for (UInt_t i=mNumPulses;i<fPulses.size();++i)
-			fPulses[i] = new TRemiAcqirisPuls(this);
-	}
-
-	//increase number of pulses by one
-	++mNumPulses;
-	//return the last element
-	return fPulses[mNumPulses -1];
+	delete fTempPulse;
+	for (size_t i=0;i<fPeaks.size();++i) 
+		delete fPeaks[i];
 }
 
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisChannel::clear()
 {
-	//go through the vector and clear all used items in it//
-	for (UInt_t i=0;i<mNumPulses;++i)
-		fPulses[i]->clear();
-	//set the currently used pulses to 0//
-	mNumPulses = 0;
+	fTempPulse->clear();
 
-	//clear the peaks vector//
-	fPeaks.clear();
+	//--first clear the peaks in the vector, that we have used before--//
+	for (size_t i=0; i<fPeaks.size(); ++i)
+		fPeaks[i]->clear();
+	
+	//--now reset the counter of peaks that we used--//
+	mNumPeaks = 0;
 }
 
 //______________________________________________________________________________________________________________________
@@ -103,90 +88,46 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcqirisArchive &ar)
 
 	return;
 }
-//______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelHeader(TRemiAcqirisArchive &ar)
+
+/** \brief Add a peak to this channel
+*
+* This function is usually called by the corresponding function in the TRemiAcqirisPuls class
+*/
+TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 {
-	ar << (Short_t)mFullscale
-		<< (Short_t)mOffset
-		<< (Double_t)mGain
-		<< (Short_t)mBaseline
-		<< (Short_t)mNoise
-		<< (Long_t)mStepsize
-		<< (Long_t)mBacksize;
-	
-	return;
-}
-//______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::writeChannelToFile(TRemiAcqirisArchive *ar,std::vector<Int_t> &pulsindexvec)
-{
-	// schreibe Anzahl der zu speichernden Pulse in die Datei
-	*ar << (Short_t)pulsindexvec.size();
-// 	Short_t nbrPulses = (Short_t)pulsindexvec.size();
-// 	std::cout << "nbrPulses: " << nbrPulses << std::endl; 
-	
-	// array enthält die Indizes der zu speichernden Pulse	
-	for(UInt_t i=0;i<pulsindexvec.size();i++)
+	//--if we have as many peaks as the vector can hold, we need to increase the size of the vector--//
+	if (mNumPeaks == fPeaks.size())
 	{
-		// write puls i to file
-		fPulses[pulsindexvec[i]]->writePulsToFile(*ar);
+		//		cerr << "RESIZE Peaks: " << peaks.size() + 10 << endl;
+		fPeaks.resize(fPeaks.size() + 10);
+		//--initialize the new pointers--//
+		for (size_t i=mNumPeaks;i<fPeaks.size();++i)
+			fPeaks[i] = new TRemiAcqirisPeak(this);
 	}
+	//--increase the number of peaks by one--//
+	++mNumPeaks;
 	
-	return;
-}
-//______________________________________________________________________________________________________________________
-void TRemiAcqirisChannel::readChannel(TRemiAcqirisArchive* input)
-{
-	//read the number of pulses in this channel from the archive
-	Short_t tmpNbrPulses;
-	*input >> tmpNbrPulses;
-	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
-	
-	//--if the number of pulses that we have to read--//
-	//--is bigger than the nbr of pulses the vector contains--//
-	//--increase the vector--//
-	if ( static_cast<UShort_t> (tmpNbrPulses) > fPulses.size() )
-	{
-		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
-		//first remember the current size of the vector//
-		Int_t remsize = fPulses.size();
-		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
-		fPulses.resize( tmpNbrPulses + 15 );
-		//allocate the pointers in the vector 
-		for (UInt_t i=remsize;i<fPulses.size();++i)
-			fPulses[i] = new TRemiAcqirisPuls(this);
-	}
-	
-	for (Int_t i=0; i<tmpNbrPulses; ++i)	
-		fPulses[i]->readPuls(input);
-	
-	mNumPulses = tmpNbrPulses;
+	//--return the added Peak--//
+	return fPeaks[mNumPeaks-1];
 }
 
+
+/**
+* \brief Read Channel data from file input
+* \param input File archive opened for reading
+*/
+void TRemiAcqirisChannel::readChannel(TRemiAcqirisArchive* input)
+{
+	processChannel(input);
+}
+
+/**
+* \brief Read Channel data from file input
+* \param input Buffer opened for reading
+*/
 void TRemiAcqirisChannel::readChannel(TRemiAcqirisBuffer* input)
 {
-/*	Short_t tmpNbrPulses;
-	*input >> tmpNbrPulses;
-	//std::cerr<<"nbrPulses:"<<tmpNbrPulses<<std::endl;
 	
-	//--if the number of pulses that we have to read--//
-	//--is bigger than the nbr of pulses the vector contains--//
-	//--increase the vector--//
-	if ( static_cast<UShort_t> (tmpNbrPulses) > fPulses.size() )
-	{
-		//std::cout << "RESIZE Pulses in Channel "<<chNbr+1<<":  "<<tmpNbrPulses<<"  "<<tmpNbrPulses+15<<std::endl;  
-		//first remember the current size of the vector//
-		Int_t remsize = fPulses.size();
-		//resize the vector and add 10 more elements, hopefully we then don't have to resize again soon//
-		fPulses.resize( tmpNbrPulses + 15 );
-		//allocate the pointers in the vector 
-		for (UInt_t i=remsize;i<fPulses.size();++i)
-			fPulses[i] = new TRemiAcqirisPuls(this);
-	}
-	
-	for (Int_t i=0; i<tmpNbrPulses; ++i)	
-		fPulses[i]->readPuls(input);*/
-	
-// 	mNumPulses = tmpNbrPulses;
 	
 	*input >> mFullscale;		//the fullscale of the channel in mV
 	*input >> mOffset;			//the offset in mV
@@ -195,11 +136,34 @@ void TRemiAcqirisChannel::readChannel(TRemiAcqirisBuffer* input)
 	*input >> mNoise;			//the noise in bits
 	*input >> mStepsize;			//the stepsize in values of Sample Interval
 	*input >> mBacksize;				//backsize in values of Sample Interval
+	
+	processChannel(input);
+}
+
+/**
+* \brief Internal function to process a channel that is being readChannel
+* \param input File archive or buffer opened for reading
+*/
+void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
+{
+
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
 	for (int i=0; i<tmpNbrPulses; ++i)	
-		addPuls()->readPuls(input);
+	{
+		fTempPulse->clear();
+		fTempPulse->setIndex(i);
+		fTempPulse->readPuls(input);
+		if (mTdcMethod != TRemiAcqirisSoftTdc::kNone)
+			fSoftTdc->search_for_Peaks(fTempPulse);
+		if (mAdcMethod != TRemiAcqirisSoftAdc::kNone)
+			fSoftAdc->runAdc(fTempPulse, tmpNbrPulses);
+	}
 	
+	// Fill ADC and TDC raw data spectra
+	if (mTdcMethod != TRemiAcqirisSoftTdc::kNone)
+		fSoftTdc->fillRawSpectra();
+	if (mAdcMethod != TRemiAcqirisSoftAdc::kNone)
+		fSoftAdc->fillRawSpectra();
 }
-
 

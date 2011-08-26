@@ -225,8 +225,6 @@ Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
 	fAcqirisEvent = *fEventBuffer.back();
 	delete fEventBuffer.back();
 	fEventBuffer.pop_back();
-	fSoftTDC->search_for_Peaks(fAcqirisEvent);
-	fSoftADC->runAdc(fAcqirisEvent);
 	mEventHasData = kTRUE;
 	mMinibunchIndex = 0;
 	return kTRUE;

@@ -17,7 +17,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc()
 
 
 /** \brief Principal constructor */
-TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf) : 
+TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel) : 
 	TRemiIncludeFunctions(AcqConf)
 {
 	if (!fConfigFile)
@@ -25,67 +25,49 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf) :
 		cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
 		return;
 	}
-		
-	Long_t i;
+	
+	fParentChannel = ParentChannel;
 	
 	// Read Information from Config File
-	mNumAcqChan = fConfigFile->read("num_acq_chan", 10);
-	mMethod = std::vector<Int_t> (mNumAcqChan);
+	mMethod = ParentChannel->getTdcMethod();
 	TString fieldname;
-	for (i=0; i<mNumAcqChan; i++)
-	{
-		fieldname.Form("acq_chan_%li_tdc_method", (i+1));
-		mMethod[i] = fConfigFile->read<Int_t> (fieldname.Data(), kNone);
-	}
 	
 	TString paraname, basefolder="Acq", hname, htitle;
 	
-	// create vector of parameters
+	// create parameter
 	TString folder = basefolder + "/TDC";
-	fParaSoftTdc = std::vector<TGo4Parameter*> (mNumAcqChan);
-	for (i=0; i<mNumAcqChan; i++)
+	paraname.Form ("Par Chan %li Acq Tdc", fParentChannel->getChannelNbr());
+	switch (mMethod)
 	{
-		paraname.Form ("Par Chan %li Acq Tdc", (i+1));
-		switch (mMethod[i])
-		{
-			case 1 :	// CoM
-				paraname += "CoM";
-				break;
-				
-			case 2 :	// CFD
-				paraname += "CFD";
-				fParaSoftTdc[i] = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
-				break;
-				
-			case 3 :	// Rising Edge
-				paraname += "RisE";
-				break;
-				
-			case 4 :	// SearchHighRes
-				paraname += "HighR";
-				break;
-				
-			case 0 : 
-			default :
-				break;
+		case 1 :	// CoM
+			paraname += "CoM";
+			break;
 			
-		}
+		case 2 :	// CFD
+			paraname += "CFD";
+			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
+			break;
+			
+		case 3 :	// Rising Edge
+			paraname += "RisE";
+			break;
+			
+		case 4 :	// SearchHighRes
+			paraname += "HighR";
+			break;
+			
+		case 0 : 
+		default :
+			break;
+		
 	}
 	
 	// Create histograms to show contents of each channel
-	Double_t hist_raw_min = fConfigFile->read("acq_hist_tdc_raw_min", 0.);
-	Double_t hist_raw_max = fConfigFile->read("acq_hist_tdc_raw_max", 10000.);
-	Int_t	 hist_raw_bins = fConfigFile->read("acq_hist_tdc_raw_bins", 1000);
-	fHistRawPeaks = std::vector<TH1I*> (mNumAcqChan);
-	folder = basefolder + "/raw";
-	for (i=0; i<mNumAcqChan; i++)
+	if (mMethod != 0)
 	{
-		if (mMethod[i] != 0)
-		{
-			hname.Form("Acq_Tdc_%2li", (i+1));
-			htitle.Form("Peaks in Acqiris channel %li", (i+1));
-			fHistRawPeaks[i] = MakeH1<TH1I>(hname, htitle, hist_raw_bins, hist_raw_min, hist_raw_max, folder);
-		}
+		hname.Form("Acq_Tdc_%2li", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Peaks in Acqiris channel %li", fParentChannel->getChannelNbr()+1);
+		fHistRawPeaks = MakeH1<TH1I>(hname, htitle, "acq_hist_tdc_raw_bins", "acq_hist_tdc_raw_min", "acq_hist_tdc_raw_max", folder);
 	}
 
 	initWatchMode();
@@ -96,17 +78,17 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf) :
 
 //______________________________fwhm________________________________________________________________________________________
 template <typename T>
-void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p)
+void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
-	Double_t baseline = p->getParentPuls()->getParentChannel()->getBaseline(); // vorher Long_t
-	Double_t threshold = p->getParentPuls()->getParentChannel()->getNoise(); // vorher Long_t
+	Double_t baseline = p->getParentChannel()->getBaseline(); // vorher Long_t
+	Double_t threshold = p->getParentChannel()->getNoise(); // vorher Long_t
 // 	Long_t timestamp = p->getParentPuls()->getTimestamp();
-	threshold = p->getParentPuls()->getParentChannel()->getNoise();
+	threshold = p->getParentChannel()->getNoise();
 		//threshold = p->getParentPuls()->getParentChannel()->getCFDSettings()->getThreshold(timestamp);	//this is in mV			// habe die folgenden 3 Zeilen auskommentiert zum einen weils den CFD nicht mehr gibt und zum anderen weil horpos nirgendwo verwendet wird -- Moritz 9.1.09 --
 		//threshold /= p->getParentPuls()->getParentChannel()->getVertGain();								//now it is in ADC Bytes
 		//Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
-	T * Data = (T *) p->getParentPuls()->getData();
+	T * Data = (T *) Pulse->getData();
 
 	//--get peak fwhm--//
 	Long_t fwhm_l = 0;
@@ -196,13 +178,13 @@ void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p)
 
 //__________________________________________Center of Mass_______________________________________
 template <typename T>
-		void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p)
+void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
-	T * Data = (T *) p->getParentPuls()->getData();
-	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
-	Long_t threshold = p->getParentPuls()->getParentChannel()->getNoise();
-	Long_t timestamp = p->getParentPuls()->getTimestamp();
-	Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
+	T * Data = (T *) Pulse->getData();
+	Long_t baseline = p->getParentChannel()->getBaseline();
+	Long_t threshold = p->getParentChannel()->getNoise();
+	Long_t timestamp = Pulse->getTimestamp();
+	Double_t horpos = p->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	//--this function goes through the puls from start to stop and finds the center of mass--//
 	Double_t integral = 0;
@@ -222,16 +204,16 @@ template <typename T>
 
 //______________________________________find start and stop of pulse___________________________________________
 template <typename T>
-		void TRemiAcqirisSoftTdc::startstop(TRemiAcqirisPeak * p)
+void TRemiAcqirisSoftTdc::startstop(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	//--this function will find the start and the stop of the peak--//
-	T * Data = (T *) p->getParentPuls()->getData();
-	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
-	Long_t threshold = p->getParentPuls()->getParentChannel()->getNoise();
-	Long_t timestamp = p->getParentPuls()->getTimestamp();
-	Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
+	T * Data = (T *) Pulse->getData();
+	Long_t baseline = p->getParentChannel()->getBaseline();
+	Long_t threshold = p->getParentChannel()->getNoise();
+	Long_t timestamp = Pulse->getTimestamp();
+	Double_t horpos = p->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
-	Long_t pulslength = p->getParentPuls()->getLength();
+	Long_t pulslength = Pulse->getLength();
 	Double_t center = (p->getPosition() - timestamp - horpos); // vorher Long_t
 	
 
@@ -259,11 +241,11 @@ template <typename T>
 
 //___________________________________find Maximum of puls and calcs the height_____________________________________________
 template <typename T>
-		void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p)
+void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	//--this function will find the maximum of the peak and its position--//
-	T * Data = (T *) p->getParentPuls()->getData();
-	Long_t baseline = p->getParentPuls()->getParentChannel()->getBaseline();
+	T * Data = (T *) Pulse->getData();
+	Long_t baseline = p->getParentChannel()->getBaseline();
 	Int_t start = p->getStartPos();
 	Int_t stop = p->getStopPos();
 // 	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
@@ -311,357 +293,333 @@ void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, In
 }
 
 /**
- * \brief Plots the raw spectrum for each channel
+ * \brief Plots the raw spectrum for this channel
  */
-void TRemiAcqirisSoftTdc::fillRawSpectra(TRemiAcqirisEvent &Event)
+void TRemiAcqirisSoftTdc::fillRawSpectra()
 {
 	std::vector<TRemiAcqirisPeak*>::iterator thispeak;
-	for (Int_t chan=0; chan<mNumAcqChan; chan++)
-		if (fHistRawPeaks[chan])
+	if (fHistRawPeaks)
+	{
+		thispeak = fParentChannel->getPeaks()->begin();
+		while (thispeak != fParentChannel->getPeaks()->end())
 		{
-			thispeak = Event.getChannel(chan)->getPeaks()->begin();
-			while (thispeak != Event.getChannel(chan)->getPeaks()->end())
-			{
-				fHistRawPeaks[chan]->Fill((*thispeak)->getPosition());
-				++thispeak;
-			}
+			fHistRawPeaks->Fill((*thispeak)->getPosition());
+			++thispeak;
 		}
+	}
 }
 
 
 /** 
-* \brief General function to call to find all peaks in a given event
+* \brief General function to call to find all peaks in a given pulse
 * 
 * Actually passes the call to search_for_Peaks_template() with the correct template argument
 */
-void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisEvent &Event)
+void TRemiAcqirisSoftTdc::search_for_Peaks(TRemiAcqirisPuls *Pulse)
 {
-	Short_t nbrOfBits = Event.getNbrBits();
+	Short_t nbrOfBits = fParentChannel->getParentEvent()->getNbrBits();
 	if(nbrOfBits==TRemiAcqirisSoftTdc::k8Bit)
-		search_for_Peaks_template<Char_t>(Event);
+		search_for_Peaks_template<Char_t>(Pulse);
 	else if(nbrOfBits==TRemiAcqirisSoftTdc::k16Bit)
-		search_for_Peaks_template<Short_t>(Event);
+		search_for_Peaks_template<Short_t>(Pulse);
 }
 
 
 /** 
-* \brief Internally used function to find all peaks in a given event
+* \brief Internally used function to find all peaks in a given pulse
 * \tparam T Data type
-* Goes through all channels of the data and finds the peaks with the specified function
 */
-template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqirisEvent &Event)
+template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqirisPuls *Pulse)
 {
-	for (Int_t chan=0; chan<mNumAcqChan; chan++) // Go through all channels
+	switch(mMethod)
 	{
-		if(Event.getUsedChannels() & (0x1<<chan)) // Check if channel is used by acqisition
-		{
-			switch(Event.getChannel(chan)->getTdcMethod())
-			{
-				case TRemiAcqirisSoftTdc::kCoM : 
-					findPeaks_CoM<T>(Event, chan);
-					break;
-					
-				case TRemiAcqirisSoftTdc::kCFD : 
-					findPeaks_CFD<T>(Event, chan);
-					break;	
-					
-				default :
-					break;
-			}
-		}
+		case TRemiAcqirisSoftTdc::kCoM : 
+			findPeaks_CoM<T>(Pulse);
+			break;
+			
+		case TRemiAcqirisSoftTdc::kCFD : 
+			findPeaks_CFD<T>(Pulse);
+			break;	
+			
+		default :
+			break;
 	}
-	// Fill spectra
-	fillRawSpectra(Event);
 	
 	// create graphs to watch TDC performance
-	watchMode<T> (Event);
+	watchMode<T> (Pulse);
 }
 
 /**
  * \brief Find peak position by its center of mass
- * \param Event Data object to perform the analysis on
+ * \param Pulse Data object to perform the analysis on
  * \tparam T Type of the raw data values
  * 
  * Peaks are identified by a rising edge
  * NOTE: Added noise in rising edge consideration 2010-12-03
  */
-template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisEvent &Event, Int_t chan)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Pulse)
 {
 	Bool_t risingEdge=false;
 	Bool_t firsttime=true;
 	Long_t startpos=-1;
 
-	//--go through all channels--//
-	Double_t threshold = Event.getChannel(chan)->getNoise();			
-	Double_t baseli = Event.getChannel(chan)->getBaseline(); // vorher Long_t
+	Double_t threshold = fParentChannel->getNoise();			
+	Double_t baseli = fParentChannel->getBaseline(); // vorher Long_t
 
-	//--go through all pulses--//
-	for (Int_t puls=0; puls < Event.getChannel(chan)->getNbrPulses();puls++)
-	{
-		T * Data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
+	T * Data = (T*) Pulse->getData();
 // 				Long_t timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
-		risingEdge=false;
-		
-		//--go through the puls--//
-		for (Int_t i=3; i<Event.getChannel(chan)->getPuls(puls)->getLength();i++)
-			if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
-			|| ( i == Event.getChannel(chan)->getPuls(puls)->getLength()-1)	//check if we are at the second to last index
-			|| ( ( (Double_t)(Data[i]-baseli)*(Double_t)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
+	risingEdge=false;
+	
+	//--go through the puls--//
+	for (Int_t i=3; i<Pulse->getLength();i++)
+		if (   (TMath::Abs(Data[i] - baseli) <= threshold)							//checking for inside noise
+		|| ( i == Pulse->getLength()-1)	//check if we are at the second to last index
+		|| ( ( (Double_t)(Data[i]-baseli)*(Double_t)(Data[i-1]-baseli) ) < 0.))				//check wether we go through the zero
+		{
+			if (risingEdge)			//if we had a rising edge before we know that it was a real peak
 			{
-				if (risingEdge)			//if we had a rising edge before we know that it was a real peak
-				{
-					TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
-					Peak->setStartPos(startpos);
-					Peak->setStopPos(i-1);
-					//--height stuff--//
-					maximum<T>(Peak);
-					//--fwhm stuff--//
-					fwhm<T>(Peak);
-					//--center of mass stuff--//
-					com<T>(Peak);
+				TRemiAcqirisPeak * Peak = Pulse->addPeak();
+				Peak->setStartPos(startpos);
+				Peak->setStopPos(i-1);
+				//--height stuff--//
+				maximum<T>(Peak, Pulse);
+				//--fwhm stuff--//
+				fwhm<T>(Peak, Pulse);
+				//--center of mass stuff--//
+				com<T>(Peak, Pulse);
 
-					//--check the polarity--//
-					if (Data[Peak->getMaxPos()]-baseli == Peak->getMaximum())		//positive
-						Peak->setPolarity(kPositive);
-					else if (Data[Peak->getMaxPos()]-baseli == -Peak->getMaximum())	//negative
-						Peak->setPolarity(kNegative);
-					else															//error: polarity found
-						Peak->setPolarity(kBad);				
-				}
-				risingEdge = false;
-				firsttime=true;
+				//--check the polarity--//
+				if (Data[Peak->getMaxPos()]-baseli == Peak->getMaximum())		//positive
+					Peak->setPolarity(kPositive);
+				else if (Data[Peak->getMaxPos()]-baseli == -Peak->getMaximum())	//negative
+					Peak->setPolarity(kNegative);
+				else															//error: polarity found
+					Peak->setPolarity(kBad);				
 			}
-			else		//if the above is not true then we are outside the noise
+			risingEdge = false;
+			firsttime=true;
+		}
+		else		//if the above is not true then we are outside the noise
+		{
+			if(firsttime)	//if it is the firsttime we are outside the noise
 			{
-				if(firsttime)	//if it is the firsttime we are outside the noise
-				{
-					firsttime = false;
-					startpos= i;			//remember the position
-				}
-				//--if we haven't found a risingEdge before check if we have--//
-				if (!risingEdge)
-					if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
-						(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
-						(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
-					
-							risingEdge=true;
+				firsttime = false;
+				startpos= i;			//remember the position
 			}
-	}
+			//--if we haven't found a risingEdge before check if we have--//
+			if (!risingEdge)
+				if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
+					(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
+					(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
+				
+						risingEdge=true;
+		}
 
 }
 //______________________________________________________________________________________________________________________
-template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisEvent &Event, Int_t chan)
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Pulse)
 {
-	Double_t baseline = Event.getChannel(chan)->getBaseline();
+	Double_t baseline = fParentChannel->getBaseline();
 	//--get the right cfd settings--//
-	TRemiAcqirisCfdParameter* CfdParameter = dynamic_cast<TRemiAcqirisCfdParameter*> (fParaSoftTdc[chan]);
+	TRemiAcqirisCfdParameter* CfdParameter = dynamic_cast<TRemiAcqirisCfdParameter*> (fParaSoftTdc);
 	Int_t delay = CfdParameter->Delay;
 	Double_t walk = CfdParameter->Walk;
-	walk/=Event.getChannel(chan)->getVertGain();
+	walk /= fParentChannel->getVertGain();
 	Double_t threshold = CfdParameter->Threshold;
-	threshold/=Event.getChannel(chan)->getVertGain();
+	threshold /= fParentChannel->getVertGain();
 	Double_t fraction = CfdParameter->Fraction;
 
-	//--go through the pulses--//
-	for(Int_t puls=0; puls<Event.getChannel(chan)->getNbrPulses();puls++)
-		for(Int_t i=(Int_t)delay+1; i<Event.getChannel(chan)->getPuls(puls)->getLength()-2;i++)
+	for(Int_t i=(Int_t)delay+1; i<Pulse->getLength()-2;i++)
+	{
+		T * data = (T*) Pulse->getData();
+
+		Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
+		Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
+		Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
+
+		Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
+		Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
+		Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
+
+		//check whether the criteria for a Peak are fullfilled
+		if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
+		if (fabs(fx) > threshold)			//original point above the threshold
 		{
-			T * data = (T*) Event.getChannel(chan)->getPuls(puls)->getData();
+			// tests for cases where (fsx-walk)*(fsx_1-walk) == 0
+			if (fabs(fsx-fsx_1) < 1e-8)	//both points are on the walk	-> not a Signal
+				continue;
+			else if ((fsx-walk) == 0)	//only first is on walk			-> Signal
+				;
+			else if ((fsx_1-walk) == 0)	//only second is on walk		-> might be a Signal but at a later point in time
+				continue;
 
-			Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
-			Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
-			Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
-
-			Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
-			Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
-			Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
-
-			//check whether the criteria for a Peak are fullfilled
-			if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
-			if (fabs(fx) > threshold)			//original point above the threshold
-			{
-				// tests for cases where (fsx-walk)*(fsx_1-walk) == 0
-				if (fabs(fsx-fsx_1) < 1e-8)	//both points are on the walk	-> not a Signal
+			// check if polarity of the signal and the value of the original puls fit together
+			Long_t polarity=0;
+			if (fsx > fsx_1) {		//neg polarity
+				if (data[i] > baseline)	//but pos Puls .. skip
 					continue;
-				else if ((fsx-walk) == 0)	//only first is on walk			-> Signal
-					;
-				else if ((fsx_1-walk) == 0)	//only second is on walk		-> might be a Signal but at a later point in time
+				polarity=kNegative;
+			}
+			if (fsx < fsx_1) {		//pos polarity
+				if (data[i] < baseline)	//but neg Puls .. skip
 					continue;
-	
-				// check if polarity of the signal and the value of the original puls fit together
-				Long_t polarity=0;
-				if (fsx > fsx_1) {		//neg polarity
-					if (data[i] > baseline)	//but pos Puls .. skip
-						continue;
-					polarity=kNegative;
-				}
-				if (fsx < fsx_1) {		//pos polarity
-					if (data[i] < baseline)	//but neg Puls .. skip
-						continue;
-					polarity=kPositive;			
-				}
-
-				//--later we need two more points, create them here--//
-				Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
-				Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
-				Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
-
-				Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
-				Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
-				Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
-
-				//--find x with a linear interpolation between the two points--//
-				Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
-				Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
-
-				//--make a linear regression to find the slope of the leading edge--//
-				//Double_t mslope,cslope;
-				//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
-				//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
-				//linearRegression(3,xslope,yslope,mslope,cslope);
-
-				//--find x with a cubic polynomial interpolation between four points--//
-				//--do this with the Newtons interpolation Polynomial--//
-				Double_t x[4] = {i-1,i,i+1,i+2};				//x vector
-				Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
-				Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
-				createNewtonPolynomial(x,y,coeff);
-
-				//--numericaly solve the Newton Polynomial--//
-				Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
-				Double_t pos = xPoly + static_cast<Double_t>(Event.getChannel(chan)->getPuls(puls)->getTimestamp()) + Event.getHorpos();
-				// Add Peak
-				TRemiAcqirisPeak * Peak = Event.getChannel(chan)->getPuls(puls)->addPeak();
-				Peak->setPosition(pos);
-				Peak->setPolarity(polarity);
-				startstop<T>(Peak);
-				maximum<T>(Peak);
-				fwhm<T>(Peak);
-
-				// to prevent the same Signal to be found twice increase the index i by the value of delay
-				i+=delay;
+				polarity=kPositive;			
 			}
 
+			//--later we need two more points, create them here--//
+			Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
+			Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
+			Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
+
+			Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
+			Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
+			Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
+
+			//--find x with a linear interpolation between the two points--//
+			Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
+			Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
+
+			//--make a linear regression to find the slope of the leading edge--//
+			//Double_t mslope,cslope;
+			//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
+			//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
+			//linearRegression(3,xslope,yslope,mslope,cslope);
+
+			//--find x with a cubic polynomial interpolation between four points--//
+			//--do this with the Newtons interpolation Polynomial--//
+			Double_t x[4] = {i-1,i,i+1,i+2};				//x vector
+			Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
+			Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
+			createNewtonPolynomial(x,y,coeff);
+
+			//--numericaly solve the Newton Polynomial--//
+			Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
+			Double_t pos = xPoly + static_cast<Double_t>(Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getHorpos();
+			// Add Peak
+			TRemiAcqirisPeak * Peak = Pulse->addPeak();
+			Peak->setPosition(pos);
+			Peak->setPolarity(polarity);
+			startstop<T>(Peak, Pulse);
+			maximum<T>(Peak, Pulse);
+			fwhm<T>(Peak, Pulse);
+
+			// to prevent the same Signal to be found twice increase the index i by the value of delay
+			i+=delay;
 		}
+
+	}
 	
 }
 
 /**
  * \brief Find peaks using a "numerical" CFD approach that considers only the rising edge of a signal
  */
-template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisEvent& Event, Int_t chan)
+template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pulse)
 {
-	TRemiAcqirisRisEParameter* RisEParameter = dynamic_cast<TRemiAcqirisRisEParameter*> (fParaSoftTdc[chan]);
+	TRemiAcqirisRisEParameter* RisEParameter = dynamic_cast<TRemiAcqirisRisEParameter*> (fParaSoftTdc);
 	T* data; // Pointer to the data in the pulse
 	TArrayI xPoints; // Pointer to the list of correspondent xvalues
 	Int_t lengthXpoints = 0; // Length of current xPoints Lists
 	T* xRising (); // Pointer to the x-values of a rising edge
 	T* yRising (); // Pointer to the y-values of a rising edge
-	TRemiAcqirisChannel* Channel = Event.getChannel(chan);
 	Short_t polarity = 0;
 	Short_t polarityRising = 0; // Polarity of the current rising edge
-	Short_t noise = ( RisEParameter->Noise > 0 ) ? RisEParameter->Noise : Channel->getNoise();
+	Short_t noise = ( RisEParameter->Noise > 0 ) ? RisEParameter->Noise : fParentChannel->getNoise();
 	Short_t lengthRising = 2; // Length of the current rising edge
 	Short_t lengthFalling = 2; // Length of the current falling edge
 	Short_t lengthBetween = 2; // Current length between rising and falling edge
 	Bool_t	inpeak = kFALSE; // flag set if we are currently in a pulse
-	TRemiAcqirisPuls* Pulse;
 	Int_t lengthPulse;
 	
-	// loop through all pulses
-	for(Int_t puls=0; puls<Channel->getNbrPulses(); puls++)
+	lengthPulse = Pulse->getLength();
+	
+	// Check length of list containing x-values
+	if (lengthPulse > lengthXpoints)
 	{
-		Pulse = Channel->getPuls(puls);
-		lengthPulse = Pulse->getLength();
-		
-		// Check length of list containing x-values
-		if (lengthPulse > lengthXpoints)
+		xPoints.Set(lengthPulse);
+		for (Int_t k=lengthXpoints; k<lengthPulse; k++)
+			xPoints[k] = k;
+		lengthXpoints = lengthPulse;
+	}
+	
+	// go through the pulse's data
+	data = (T*) Pulse->getData();
+	for(Int_t i=1; i<lengthPulse; i++)
+	{
+		if (polarity == 0) // no previous edge existant
 		{
-			xPoints.Set(lengthPulse);
-			for (Int_t k=lengthXpoints; k<lengthPulse; k++)
-				xPoints[k] = k;
-			lengthXpoints = lengthPulse;
+			polarity = TMath::Sign(data[i]-data[i-1]);
+			if (inpeak) // We are in a peak, i.e. between a rising and a falling edge
+			{
+				lengthBetween++;
+			}
 		}
-		
-		// go through the pulse's data
-		data = (T*) Pulse->getData();
-		for(Int_t i=1; i<lengthPulse; i++)
+		else if ( ((polarity == -1) && (data[i] < data[i-1] + noise)) || ((polarity == +1) && (data[i] + noise > data[i-1])) ) // continued edge
 		{
-			if (polarity == 0) // no previous edge existant
+			if (inpeak) // We are in a pulse, i.e. this must be a falling edge
+				lengthFalling++;
+			else // This must be a rising edge
+				lengthRising++;
+		}
+		else // we have reached the end of a continuous edge
+		{
+			if (inpeak) // This must have been a falling edge, because we were in a peak
 			{
-				polarity = TMath::Sign(data[i]-data[i-1]);
-				if (inpeak) // We are in a peak, i.e. between a rising and a falling edge
+				if (lengthFalling >= RisEParameter->MinPointsFalling)
 				{
-					lengthBetween++;
-				}
-			}
-			else if ( ((polarity == -1) && (data[i] < data[i-1] + noise)) || ((polarity == +1) && (data[i] + noise > data[i-1])) ) // continued edge
-			{
-				if (inpeak) // We are in a pulse, i.e. this must be a falling edge
-					lengthFalling++;
-				else // This must be a rising edge
-					lengthRising++;
-			}
-			else // we have reached the end of a continuous edge
-			{
-				if (inpeak) // This must have been a falling edge, because we were in a peak
-				{
-					if (lengthFalling >= RisEParameter->MinPointsFalling)
+					if (polarityRising * polarity == -1) // Check for opposing signs in the edges: this is a peak!
 					{
-						if (polarityRising * polarity == -1) // Check for opposing signs in the edges: this is a peak!
+						calculatePeak_RisE<T>(Pulse, data, lengthRising, xRising, yRising, lengthFalling, &xPoints[i-lengthFalling], &data[i-lengthFalling], polarityRising);
+						inpeak = kFALSE;
+						lengthRising = 2;
+					}
+					else // edges have the same polarity 
+					{
+						if (lengthFalling >= RisEParameter->MinPointsRising) // set "falling" edge as new rising edge if it is long enough
 						{
-							calculatePeak_RisE<T>(Pulse, data, lengthRising, xRising, yRising, lengthFalling, &xPoints[i-lengthFalling], &data[i-lengthFalling], polarityRising);
+							lengthRising = lengthFalling;
+							xRising = &xPoints[i-lengthRising];
+							yRising = &data[i-lengthRising];
+							lengthFalling = 2;
+							lengthBetween = 0;
+						}
+						else // reset peak completely
+						{
 							inpeak = kFALSE;
 							lengthRising = 2;
 						}
-						else // edges have the same polarity 
-						{
-							if (lengthFalling >= RisEParameter->MinPointsRising) // set "falling" edge as new rising edge if it is long enough
-							{
-								lengthRising = lengthFalling;
-								xRising = &xPoints[i-lengthRising];
-								yRising = &data[i-lengthRising];
-								lengthFalling = 2;
-								lengthBetween = 0;
-							}
-							else // reset peak completely
-							{
-								inpeak = kFALSE;
-								lengthRising = 2;
-							}
-						}
-					}
-					else // Falling edge was too short, go on looking for a new one
-					{
-						lengthBetween += lengthFalling;
-						lengthFalling = 2;
 					}
 				}
-				else // This must have been a rising edge
+				else // Falling edge was too short, go on looking for a new one
 				{
-					if (lengthRising >= RisEParameter->MinPointsRising) // Edge is long enough to classify it as a rising one
-					{
-						lengthBetween=0;
-						lengthFalling=2;
-						inpeak = kTRUE;
-						xRising = &xPoints[i-lengthRising];
-						yRising = &data[i-lengthRising];
-						polarityRising = polarity;
-					}
-					else // Edge was too short, prepare to start a new one
-						lengthRising = 2; 
+					lengthBetween += lengthFalling;
+					lengthFalling = 2;
 				}
-				polarity = TMath::Sign(data[i]-data[i-1]); // Set new polarity
 			}
-			
-			// check if we are locked in a peak that has no propper falling edge
-			if ( inpeak && (lengthBetween > RisEParameter->MaxPointsBetween) ) 
+			else // This must have been a rising edge
 			{
-				inpeak = kFALSE;
-				lengthRising = 2;
+				if (lengthRising >= RisEParameter->MinPointsRising) // Edge is long enough to classify it as a rising one
+				{
+					lengthBetween=0;
+					lengthFalling=2;
+					inpeak = kTRUE;
+					xRising = &xPoints[i-lengthRising];
+					yRising = &data[i-lengthRising];
+					polarityRising = polarity;
+				}
+				else // Edge was too short, prepare to start a new one
+					lengthRising = 2; 
 			}
-			
+			polarity = TMath::Sign(data[i]-data[i-1]); // Set new polarity
 		}
+		
+		// check if we are locked in a peak that has no propper falling edge
+		if ( inpeak && (lengthBetween > RisEParameter->MaxPointsBetween) ) 
+		{
+			inpeak = kFALSE;
+			lengthRising = 2;
+		}
+		
 	}
 }
 
@@ -689,7 +647,7 @@ template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPul
 	minRising = offsetRising + static_cast<Double_t>(xRising[0]) * slopeRising;
 	Peak->setMaximum(maxRising);
 	Position = ( minRising + (maxRising - minRising)/2 - offsetRising) / slopeRising;
-	Peak->setPosition(static_cast<Double_t>(Pulse->getTimestamp()) + Pulse->getParentChannel()->getParentEvent()->getHorpos() + Position);
+	Peak->setPosition(static_cast<Double_t>(Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getHorpos() + Position);
 	
 	// to determine the FWHM, do a linear regression of the falling edge
 	Double_t slopeFalling = 0, offsetFalling = 0, maxFalling, minFalling, Marker;
@@ -823,41 +781,37 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		mNumPulseGraphColumns = fConfigFile->read("acq_tdc_watchmode_num_columns", 3);
 		mNumPulseGraphs = fConfigFile->read("acq_tdc_watchmode_num_pulses", 5);
 		
-		fPulseGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
-		fPeakGraph = std::vector< std::vector<TGraph*> > (mNumAcqChan);
-		fPicGraphs = std::vector<TGo4Picture*> (mNumAcqChan);
 		Int_t row, col;
-		for (Int_t i=0; i<mNumAcqChan; i++)
-			if (mMethod[i] != 0)
+		if (mMethod != 0)
+		{
+			picname.Form("PicTdcChan%li", fParentChannel->getChannelNbr());
+			pictitle.Form("Watching Tdc performance for channel %li", fParentChannel->getChannelNbr()+1);
+			folder = basefolder + "/TDCwatch";
+			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+			
+			fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
+			fPeakGraph = std::vector<TGraph*> (mNumPulseGraphs);
+			for (Int_t j=0; j<mNumPulseGraphs; j++)
 			{
-				picname.Form("PicTdcChan%i", (i+1));
-				pictitle.Form("Watching Tdc performance for channel %i", (i+1));
-				folder = basefolder + "/TDCwatch";
-				fPicGraphs[i] = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+				row = j/mNumPulseGraphColumns; // Current row in picture
+				col = j%mNumPulseGraphColumns; // Current column in picture
 				
-				fPulseGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
-				fPeakGraph[i] = std::vector<TGraph*> (mNumPulseGraphs);
-				for (Int_t j=0; j<mNumPulseGraphs; j++)
-				{
-					row = j/mNumPulseGraphColumns; // Current row in picture
-					col = j%mNumPulseGraphColumns; // Current column in picture
-					
-					// First add graph with pulse
-					gname.Form("PulseGraph_%i_%i", i+1, j);
-					gtitle.Form("Pulse No. %i in Channel %i", j, i+1);
-					fPulseGraph[i][j] = MakeGraph(gname, gtitle); 
-					AddGraphToPicture(fPulseGraph[i][j], fPicGraphs[i], row, col);
-					fPicGraphs[i]->Pic(row, col)->SetDrawOption("AL"); // Draw lines
-					
-					// Than add graph with peak markers
-					gname.Form("PeakGraph_%i_%i", i+1, j);
-					gtitle.Form("Peaks in Pulse No. %i in Channel %i", j, i+1);
-					fPeakGraph[i][j] = MakeGraph(gname, gtitle); 
-					AddGraphToPicture(fPeakGraph[i][j], fPicGraphs[i], row, col);
-					fPicGraphs[i]->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
-					fPicGraphs[i]->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
-				}
+				// First add graph with pulse
+				gname.Form("PulseGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				fPulseGraph[j] = MakeGraph(gname, gtitle); 
+				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
+				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
+				
+				// Than add graph with peak markers
+				gname.Form("PeakGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Peaks in Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				fPeakGraph[j] = MakeGraph(gname, gtitle); 
+				AddGraphToPicture(fPeakGraph[j], fPicGraphs, row, col);
+				fPicGraphs->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
+				fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
 			}
+		}
 	}
 }
 
@@ -867,43 +821,32 @@ void TRemiAcqirisSoftTdc::initWatchMode()
  * \brief Creates graphs to watch TDC performance
  * \param Event Current TRemiAcqirisEvent
  */
-template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisEvent& Event)
+template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 {
 	if (mWatchMode)
 	{
-		TRemiAcqirisChannel* Channel;
-		TRemiAcqirisPuls* Pulse;
 		TRemiAcqirisPeak* ThisPeak;
-		Int_t psize;
-		for (Int_t chan=0; chan<mNumAcqChan; chan++)
-			if (Event.getUsedChannels() & (0x1<<chan))
+		if (Pulse->getIndex() < mNumPulseGraphs)
+		{
+			T * Data = (T*) Pulse->getData();
+			
+			// Create graph of pulse
+			Int_t psize = Pulse->getLength();
+			Int_t pindex = Pulse->getIndex();
+			fPulseGraph[pindex]->Set(psize);
+			for (Int_t i=0; i<psize; i++)
 			{
-				Channel = Event.getChannel(chan);
-				if (mMethod[chan] != kNone)
-					for (Int_t puls=0; puls<mNumPulseGraphs; puls++)
-						if (puls < Channel->getNbrPulses())
-						{
-							Pulse = Channel->getPuls(puls);
-							T * Data = (T*) Pulse->getData();
-							
-							// Create graph of pulse
-							psize = Pulse->getLength();
-							fPulseGraph[chan][puls]->Set(psize);
-							for (Int_t i=0; i<psize; i++)
-							{
-								fPulseGraph[chan][puls]->SetPoint(i, Event.getSampleInterval() * 1e9 * (Event.getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
-							}
-							
-							// Create peak markers
-							fPeakGraph[chan][puls]->Set(Pulse->getNbrPeaks());
-							for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
-							{
-								ThisPeak = Pulse->getPeak(peak);
-								fPeakGraph[chan][puls]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum());
-							}
-						}
-				
+				fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
 			}
+			
+			// Create peak markers
+			fPeakGraph[pindex]->Set(Pulse->getNbrPeaks());
+			for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
+			{
+				ThisPeak = Pulse->getPeak(peak);
+				fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum());
+			}
+		}
 	}
 }
 
