@@ -40,6 +40,7 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 		TH1I*	fHistDelay;	///< Histogram of the delay without any conditions
 		
 		TRandom3	fRandom;	///< Randomizer
+		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
 	
 	ClassDef (TRemiUnpackProcDelay, 1);
 };

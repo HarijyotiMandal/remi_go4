@@ -24,6 +24,7 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf)
 {
 	// Read information from Config file
 	mAdcChanDelay = fConfigFile->read("unp_adc_chan_delay", 0);
+	mUseRandomizer = fConfigFile->read("unp_use_randomizer", false);
 	
 	// Create parameter
 	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "Unpack");
@@ -46,7 +47,7 @@ void TRemiUnpackProcDelay::SetInput(TRemiExtractEvent* Input)
  */
 void TRemiUnpackProcDelay::CalculateDelay()
 {
-	mDelayValue = ( fInput->fiADC[mAdcChanDelay] - .5 + fRandom.Rndm() ) * fParaDelay->Fullrange_fs / fParaDelay->Fullrange_raw - fParaDelay->Offset;
+	mDelayValue = ( fInput->fiADC[mAdcChanDelay] + (mUseRandomizer ? fRandom.Rndm()-.5 : 0) ) * fParaDelay->Fullrange_fs / fParaDelay->Fullrange_raw - fParaDelay->Offset;
 	fHistDelay->Fill(mDelayValue);
 }
 

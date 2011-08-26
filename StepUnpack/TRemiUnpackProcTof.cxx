@@ -32,6 +32,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	
 	fieldname = basename + "use_pulser";
 	mUsePulser = fConfigFile->read (fieldname.Data(), true);
+	fieldname = basename + "use_randomizer";
+	mUseRandomizer = fConfigFile->read (fieldname.Data(), false);
 	
 	fieldname = basename + "use_delay";
 	mUseDelay = fConfigFile->read (fieldname.Data(), false);
@@ -174,11 +176,11 @@ Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 	{
 		if ( mUsePulser )
 			if (fcon_tstart->Test(fRawData->fiPulserTime))
-				return ( (static_cast<Double_t>(McpTime - fRawData->fiPulserTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+				return ( ( static_cast<Double_t>(McpTime - fRawData->fiPulserTime) + ( mUseRandomizer ? fRandom.Rndm() - 0.5 : 0 ) ) - fParaGlobal->to );
 			else
 				return -1.;
 		else 
-			return ( (static_cast<Float_t>(McpTime) +  fRandom.Rndm()) - 0.5 - fParaGlobal->to );
+			return ( ( static_cast<Float_t>(McpTime) + ( mUseRandomizer ? fRandom.Rndm() - 0.5 : 0 ) ) - fParaGlobal->to );
 	}
 	else
 		return -1.;

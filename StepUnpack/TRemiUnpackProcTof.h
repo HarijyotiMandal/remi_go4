@@ -79,6 +79,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH1I*	fDelayCTofAll;	///< Delay spectrum with Time-of-flight condition
 		
 		TRandom3	fRandom;	///< Random number generator
+		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
 		
 		std::vector<Float_t>	mVectorMcp;	///< Vector with Mcp signals
 		
