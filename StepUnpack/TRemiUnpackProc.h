@@ -64,16 +64,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	
 		
 	// electron related objects
-		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH1I*>	fTofe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
-		
 		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
 		std::vector<TRemiDetectorHit>	mHit_e;	///< Position of the electrons
 		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
-		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
 	
 	// Ion related objects
 		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
@@ -82,8 +76,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<TRemiDetectorHit>	mHit_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
-		
-		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
 		
 	// Delay related objects
 		TRemiUnpackProcDelay* fDelay;	///< Handles calibration of Delay stage signal
