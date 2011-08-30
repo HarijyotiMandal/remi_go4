@@ -63,6 +63,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	}
 	
 	// Create histograms to show contents of each channel
+	folder = basefolder + "/raw";
 	if (mMethod != 0)
 	{
 		hname.Form("Acq_Tdc_%2li", fParentChannel->getChannelNbr()+1);
@@ -297,16 +298,9 @@ void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, In
  */
 void TRemiAcqirisSoftTdc::fillRawSpectra()
 {
-	std::vector<TRemiAcqirisPeak*>::iterator thispeak;
 	if (fHistRawPeaks)
-	{
-		thispeak = fParentChannel->getPeaks()->begin();
-		while (thispeak != fParentChannel->getPeaks()->end())
-		{
-			fHistRawPeaks->Fill((*thispeak)->getPosition());
-			++thispeak;
-		}
-	}
+		for (Int_t i=0; i<fParentChannel->getNbrPeaks(); i++)
+			fHistRawPeaks->Fill(fParentChannel->getPeak(i)->getPosition());
 }
 
 
