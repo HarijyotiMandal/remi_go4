@@ -12,7 +12,7 @@
  * \brief Default constructor
  */
 TRemiXY::TRemiXY ()
-	: TRemiPoint<Double_t, 2> ()
+	: TRemiPoint<Float_t, 2> ()
 {
 } 
 
@@ -20,15 +20,15 @@ TRemiXY::TRemiXY ()
  * \brief Creates new 2d object with flag
  */
 TRemiXY::TRemiXY (Bool_t flag)
-	: TRemiPoint<Double_t, 2> (flag)
+	: TRemiPoint<Float_t, 2> (flag)
 {
 }
 
 /**
  * \brief Create new 2D object with coordinates xvalue and yvalue 
  */
-TRemiXY::TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag) 
-	: TRemiPoint<Double_t, 2> (flag, xvalue, yvalue)
+TRemiXY::TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag) 
+	: TRemiPoint<Float_t, 2> (flag, xvalue, yvalue)
 {
 }
 
@@ -43,7 +43,7 @@ TRemiXY::~TRemiXY()
 /**
  * \brief Assigment operator for downwards compability
  */
-TRemiXY& TRemiXY::operator= (const TRemiPoint<Double_t, 2> &point2)
+TRemiXY& TRemiXY::operator= (const TRemiPoint<Float_t, 2> &point2)
 {
 	mData[0] = point2[0];
 	mData[1] = point2[1];
@@ -54,7 +54,7 @@ TRemiXY& TRemiXY::operator= (const TRemiPoint<Double_t, 2> &point2)
 /**
  * \brief Returns X position 
  */
-Double_t TRemiXY::X () const
+Float_t TRemiXY::X () const
 { 
 	return mData[0]; 
 } 
@@ -62,7 +62,7 @@ Double_t TRemiXY::X () const
 /**
  * \brief Returns Y position 
  */
-Double_t TRemiXY::Y () const
+Float_t TRemiXY::Y () const
 { 
 	return mData[1]; 
 } 
@@ -71,10 +71,10 @@ Double_t TRemiXY::Y () const
  * \brief Rotate in XY plane
  * \param angle in degrees!
  */
-void TRemiXY::Rotate(Double_t angle)
+void TRemiXY::Rotate(Float_t angle)
 {
 	angle *= TMath::DegToRad();
-	Double_t tempx = mData[0];
+	Float_t tempx = mData[0];
 	mData[0] = tempx * TMath::Cos(angle) - mData[1] * TMath::Sin(angle); // x'= x*cos(a) - y*sin(a)
 	mData[1] = tempx * TMath::Sin(angle) + mData[1] * TMath::Cos(angle); // y'= x*sin(a) + y*cos(a)
 }
@@ -82,7 +82,7 @@ void TRemiXY::Rotate(Double_t angle)
 /**
  * \brief Sets X position
  */
-void TRemiXY::SetX (Double_t xvalue) 
+void TRemiXY::SetX (Float_t xvalue) 
 { 
 	mData[0] = xvalue; 
 } 
@@ -90,7 +90,7 @@ void TRemiXY::SetX (Double_t xvalue)
 /**
  * \brief Sets Y position
  */
-void TRemiXY::SetY (Double_t yvalue)
+void TRemiXY::SetY (Float_t yvalue)
 { 
 	mData[1] = yvalue; 
 }  
@@ -98,7 +98,7 @@ void TRemiXY::SetY (Double_t yvalue)
 /**
  * \brief Sets both X and y position
  */
-void TRemiXY::SetXY (Double_t xvalue, Double_t yvalue)
+void TRemiXY::SetXY (Float_t xvalue, Float_t yvalue)
 {
 	mData[0] = xvalue;
 	mData[1] = yvalue;
@@ -108,9 +108,9 @@ void TRemiXY::SetXY (Double_t xvalue, Double_t yvalue)
  * \brief Returns azimuthal angle
  * \return Phi in degrees
  */
-Double_t TRemiXY::Phi () const
+Float_t TRemiXY::Phi () const
 { 
-	Double_t phi = TMath::RadToDeg() * TMath::ACos (mData[0]/Length()); // Phi = acos (x/Rho), now reaches from 0 to 180
+	Float_t phi = TMath::RadToDeg() * TMath::ACos (mData[0]/Length()); // Phi = acos (x/Rho), now reaches from 0 to 180
 	if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
 		phi = 360 - phi;
 	return phi; 
@@ -119,7 +119,7 @@ Double_t TRemiXY::Phi () const
 /**
  * \brief Returns radius
  */
-Double_t TRemiXY::R () const
+Float_t TRemiXY::R () const
 { 
 	return Length(); 
 } 

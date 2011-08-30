@@ -19,7 +19,7 @@ TRemiDetectorHit::TRemiDetectorHit() :
 /**
  * \brief Constructor with position and time initialisation
  */
-TRemiDetectorHit::TRemiDetectorHit(Double_t tofValue, Double_t xValue, Double_t yValue, Bool_t flag) : 
+TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag) : 
 	TRemiXY(xValue, yValue, flag),
 	mTof(tofValue)
 {

@@ -16,17 +16,17 @@ class TRemiDetectorHit : public TRemiXY
 {
 	public:
 		TRemiDetectorHit();
-		TRemiDetectorHit(Double_t tofValue, Double_t xValue, Double_t yValue, Bool_t flag=kTRUE);
+		TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
 		virtual ~TRemiDetectorHit() {}
 		
-		const Double_t	GetTof() const	{ return mTof; }	///< Returns value of Tof
-		const Double_t	Tof() const	{ return mTof; }	///< Returns value of Tof
-		void	SetTof(Double_t tofValue)	{ mTof = tofValue; } ///< Set value of Tof
+		const Float_t	GetTof() const	{ return mTof; }	///< Returns value of Tof
+		const Float_t	Tof() const	{ return mTof; }	///< Returns value of Tof
+		void	SetTof(Float_t tofValue)	{ mTof = tofValue; } ///< Set value of Tof
 		
 		bool operator< (TRemiDetectorHit rhs);
 		
 	protected:
-		Double_t mTof;	///< Saves the time-of-flight
+		Float_t mTof;	///< Saves the time-of-flight
 		
 	ClassDef(TRemiDetectorHit, 1);
 };

@@ -15,5 +15,5 @@
 #pragma link off all functions;
 #pragma link C++ nestedclasses;
 
-#pragma link C++ class TRemiPoint<Double_t,2>+;
-#pragma link C++ class TRemiPoint<Double_t,3>+;
+#pragma link C++ class TRemiPoint<Float_t,2>+;
+#pragma link C++ class TRemiPoint<Float_t,3>+;
