@@ -80,7 +80,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-------------------//
 	if (mUseAll)
 	{
-		folder = basefolder + "/" + mShortName;
+		folder = basefolder + "/" + mShortName + "_all";
 		hname = "Tof_" + mShortName + "_all";
 		htitle = mLongName + " time-of-flight all hits";
 		fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
