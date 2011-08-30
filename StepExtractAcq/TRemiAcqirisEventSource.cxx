@@ -250,7 +250,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 				fHistTdcHits[tdctarget][outputcounter]->Fill(value);
 			fHistTdcMinibunch[tdctarget]->Fill(mMinibunchIndex);
 			
-			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( fmod(value, fParaSingleShot->MinibunchDistance) ) == kFALSE) )// Test veto
+			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value )  == kFALSE) )// Test veto
 			{
 				fOutput->fiTDC[tdctarget][outputcounter] = value;
 				outputcounter++; // Increase hit counter
