@@ -269,16 +269,16 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	mDetectorHits.clear();
 	Float_t xsum, ysum;
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
-	Double_t xvalue, yvalue;
-	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
+	Float_t xvalue, yvalue;
+	Float_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
 	for (std::vector<Float_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
 	{
 		if ( FindSingleLayerEvent(x1It, x2It, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
-			xvalue = det_px2mm * fParaPos->scaleX * ( static_cast<Float_t>( *x1It - *x2It ) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->xo;
-			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( *y1It - *y2It ) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
+			xvalue = det_px2mm * fParaPos->scaleX * ( *x1It - *x2It + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->xo;
+			yvalue = det_px2mm * fParaPos->scaleY * ( *y1It - *y2It + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
 			
 			TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(*McpIt), xvalue, yvalue);
 			newhit.Rotate(fParaPos->phi);
