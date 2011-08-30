@@ -22,7 +22,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		:TGo4EventProcessor(name), 
 		TRemiIncludeFunctions(CALCCONFIG)
 {
-	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
+	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle;
 	Long_t i;
 
 	cout << "**** TRemiCalcProc: Create" << endl;
@@ -31,16 +31,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
 
-	mNumIon = fConfigFile->read ("num_ions", 1);
-	mNumElec = fConfigFile->read ("num_electrons", 2);
-
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
 	mUseDissociation = fConfigFile->read ("use_dissociation", false);
-
-	// Constants for energy sum spectra
-	Double_t hist_esum_min = fConfigFile->read ("calc_hist_esum_min", 0.);
-	Double_t hist_esum_max = fConfigFile->read ("calc_hist_esum_max", 250.);
 
 	// Constants for momentum sum spectra
 	Double_t hist_sum_plong_min = fConfigFile->read ("calc_hist_sum_plong_min", -1.);
@@ -109,23 +102,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create histograms //
 	//-------------------//
 
-	// Energy spectra
-	folder = basefolder + "/energy";
-
-	hname = "En_" + electron_short + "1_" + electron_short + "2";
-	htitle = "Energy " + electron_long + " 2 vs. " + electron_long + " 1";
-	hxtitle = "En_" + electron_short + "1 [eV]";
-	hytitle = "En_" + electron_short + "2 [eV]";
-	fEn1_En2 = MakeH2<TH2I>  (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, hxtitle, hytitle);
-
-	fEne = std::vector<TH1I*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
-	{
-		hname = "En_" + electron_short + (i+1);
-		htitle = "Energy " + electron_long + " " + (i+1);
-		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
-	}
-	
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/Coin_" + ion_short;
 	hname = "TofCoin_" + ion_short;
@@ -152,17 +128,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = ion_long + " position after scaling and shifing";
 	fXYr_scaled = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
 
-	// Histograms with energy sum condition
-	folder = basefolder + "/con_es";
-
-	hname = "Pxy_" + ion_short + "_con_es";
-	htitle = ion_long + " - transversal momentum with energy sum condition";
-	fPxy_con_es = MakeH2<TH2I> (hname, htitle, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
-
-	hname = "Pz_" + ion_short + "_con_es";
-	htitle = ion_long + " - longitudinal momentum with energy sum condition";
-	fPz_con_es = MakeH1<TH1I> (hname, htitle, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, "P_z [a.u.]");
-
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
 
@@ -175,18 +140,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", folder);
 	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", folder);
 
-	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", folder);
-
-	TString cname, ctitle;
-	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
-	for (i=0; i<mNumElec; i++)
-	{
-		cname = "c_en" + electron_short + (i+1);
-		ctitle = "Condition " + electron_long + " " + (i+1);
-		hname = "En_" + electron_short + (i+1);
-		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
-	}
-	
 	cname = "c_TofCoin_" + ion_short;
 	ctitle = ion_long + " Coincidence condition";
 	hname = "TofCoin_" + ion_short;
@@ -202,32 +155,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 	
 	mHitsElec = std::vector<TRemiDetectorHit> ();
-	mMomElec = std::vector<TRemiPxyz> (mNumElec);
-	mPosElec = std::vector<TRemiXY> (mNumElec);
-	mTofElec = std::vector<Double_t> (mNumElec);
-	for (i=0; i<mNumElec; i++)
-	{
-		mMomElec[i] = TRemiPxyz (kTRUE);
-		mPosElec[i] = TRemiXY (kFALSE);
-	}
+	mMomElec = std::vector<TRemiPxyz> ();
 	mHitsIon = std::vector<TRemiDetectorHit> ();
-	mMomIon = std::vector<TRemiPxyz> (mNumIon);
-	mPosIon = std::vector<TRemiXY> (mNumIon);
-	mTofIon = std::vector<Double_t> (mNumIon);
-	for (i=0; i<mNumIon; i++)
-	{
-		mMomIon[i] = TRemiPxyz (kTRUE);
-		mPosIon[i] = TRemiXY (kFALSE);
-	}
+	mMomIon = std::vector<TRemiPxyz> ();
 
 	mMomSum = TRemiPxyz (kTRUE);
 	mMomSumElec = TRemiPxyz (kTRUE);
 	mMomProj = TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
-	if (mNumElec > 0)
-		fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
-	if (mNumIon > 0)
-		fMomIon = new TRemiCalcProcMomentum (fConfigFile, "ions");
+	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomIon = new TRemiCalcProcMomentum (fConfigFile, "ions");
 
 	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 
@@ -263,15 +200,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 	
 	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
-	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	Bool_t valid = 0; // Have a valid output event?
 
 	if (fInput->IsValid())
 	{
 		Int_t i;
-		Float_t energy_sum;
-
 
 		//-----------------//
 		// Read input data //
@@ -318,29 +252,25 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		if (mNumElec>0)
-		{
-			fMomElec->SetInput(mTofElec, mPosElec);
-			fMomElec->CalculateMomentum();
-			fMomElec->FillMomentumHistograms();
-			fMomElec->GetMomentum(mMomElec);
-			fMomElec->GetPosition(mPosElec);
-			fMomElec->GetTime(mTofElec);
-		}
-
-		if (mNumIon>0)
-		{
-			fMomIon->SetInput(mTofIon, mPosIon);
-			fMomIon->CalculateMomentum();
-			fMomIon->FillMomentumHistograms();
-			fMomIon->GetMomentum(mMomIon);
-			fMomIon->GetPosition(mPosIon);
-			fMomIon->GetTime(mTofIon);
-		}
-
-		// Energy spectra
-		for (i=0; i<mNumElec; i++)
-			fEne[i]->Fill(mMomElec[i].Energy());
+// 		if (mNumElec>0)
+// 		{
+// 			fMomElec->SetInput(mTofElec, mPosElec);
+// 			fMomElec->CalculateMomentum();
+// 			fMomElec->FillMomentumHistograms();
+// 			fMomElec->GetMomentum(mMomElec);
+// 			fMomElec->GetPosition(mPosElec);
+// 			fMomElec->GetTime(mTofElec);
+// 		}
+// 
+// 		if (mNumIon>0)
+// 		{
+// 			fMomIon->SetInput(mTofIon, mPosIon);
+// 			fMomIon->CalculateMomentum();
+// 			fMomIon->FillMomentumHistograms();
+// 			fMomIon->GetMomentum(mMomIon);
+// 			fMomIon->GetPosition(mPosIon);
+// 			fMomIon->GetTime(mTofIon);
+// 		}
 
 
 		//-------------------------------------------//
@@ -392,14 +322,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Write data to output event //
 			//----------------------------//
 			
-			for (i=0;i<mNumElec;i++)
+			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
+			for (i=0;i<mNumElecMomenta;i++)
 			{
 				fOutput->fiFlage[i] = mMomElec[i].Enabled();
 				fOutput->fiPxe[i] = mMomElec[i].X();
 				fOutput->fiPye[i] = mMomElec[i].Y();
 				fOutput->fiPze[i] = mMomElec[i].Z();
 			}
-			for (i=0; i<mNumIon; i++)
+			for (i=0; i<mNumIonMomenta; i++)
 			{
 				fOutput->fiFlagr[i] = mMomIon[i].Enabled();;
 				fOutput->fiPxr[i] = mMomIon[i].X();

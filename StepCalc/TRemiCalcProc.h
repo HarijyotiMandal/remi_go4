@@ -46,16 +46,10 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	
 	private:
 		
-		TH2I*	fEn1_En2;		///< Histogram showing energy of first electron vs. energy of second electron
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
-		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 	  
-	  // Histograms after energy sum condition
-		TH2I*	fPxy_con_es; ///< Ion transversal momentum with energy sum condition
-		TH1I*	fPz_con_es; ///< Ion longitudinal momentum with energy sum condition
-		
 		// Pipico related objects
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
@@ -74,36 +68,29 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t	mNumElecHits;	///< Actual number of electron hits
 		std::vector<TRemiDetectorHit>	mHitsIon;	///< Complete hits of the ions
 		std::vector<TRemiDetectorHit>	mHitsElec;	///< Complete hits of the electrons
-		std::vector<TRemiXY>	mPosIon;	///< Positions of the ions
-		std::vector<TRemiXY>	mPosElec;	///< Positions of the electrons
-		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
-		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
+		// Output objects
+		Int_t	mNumIonMomenta;	///< Actual number of ion momenta
+		Int_t	mNumElecMomenta;	///< Actual number of electron momenta
 		TRemiCalcProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
 		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
+		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
-		TRemiUnpackEvent  *fInput; ///< Input event
+		TRemiUnpackEvent 	*fInput; ///< Input event
 		TRemiCalcEvent		*fOutput; ///< Output event
 		
 		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
-		TGo4WinCond		*fcon_esum; ///< Condition on energy sum
-		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 	
-		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
-		
 		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
 	
-		Int_t 	mNumElec; ///< No. of electrons to analyse
-		Int_t	mNumIon; ///< No. of ions to analyse
-		
 		Float_t	mDelay;	///< Value of Pump-probe delay
 		
 
