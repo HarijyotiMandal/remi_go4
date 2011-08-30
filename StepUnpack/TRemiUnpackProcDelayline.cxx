@@ -281,6 +281,7 @@ void TRemiUnpackProcDelayline::SortDetecor()
 			yvalue = det_px2mm * fParaPos->scaleY * ( static_cast<Float_t>( *y1It - *y2It ) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
 			
 			TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(*McpIt), xvalue, yvalue);
+			newhit.Rotate(fParaPos->phi);
 			mDetectorHits.push_back(newhit);
 			
 			// Erase used times from delay line hit vectors
