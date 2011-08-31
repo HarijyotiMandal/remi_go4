@@ -40,7 +40,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 	protected:
 		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
 		std::vector<Double_t>	mTof;	///< Time of flights of current particle
-		std::vector<TRemiPxyz>	mMomentum;	///< Momentum std::vectors of current particle
+		std::vector<TRemiPxyz>	mMomentum;	///< Momentum vectors of current particle
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
@@ -59,17 +59,18 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
-		Double_t	mEMASS;	///< Electron rest mass
-		Double_t	mECHARGE;	///< Elementary charge
-		Double_t	mAUP;	///< Momentum conversion a.u. into SI
-		Double_t	mNANO;	///< Alias for 1e-9
-		Double_t	mMILLI;	///< Alias for 1e-3
-		Double_t	mGS2T;	///< Alias for conversion Gauss to Tesla (1e-4)
-		
 		Double_t	mMASS;	///< Mass of current particle in SI
 		Double_t	mCHARGE;	///< Charge of current particle in SI
 		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
 		Double_t	mACCEL_DIRECTION;	///< Direction of acceleration
+		
+	// Constants for all momentum calculators
+		static const Double_t	mEMASS = 9.10938215e-31;	///< Electron rest mass
+		static const Double_t	mECHARGE;	///< Elementary charge
+		static const Double_t	mAUP;	///< Momentum conversion a.u. into SI
+		static const Double_t	mNANO;	///< Alias for 1e-9
+		static const Double_t	mMILLI;	///< Alias for 1e-3
+		static const Double_t	mGS2T;	///< Alias for conversion Gauss to Tesla (1e-4)
 	
 	ClassDef(TRemiCalcProcMomentum, 1);
 };

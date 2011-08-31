@@ -67,14 +67,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Initialize other constants //
 	//----------------------------//
 
-  	// Physical constants
-	mEMASS = 9.10938215e-31;
-	mECHARGE = 1.602176487e-19;
-	mAUP = 1.99285179e-24; // momentum conversion au to SI
-	mNANO = 1e-9;
-	mMILLI = 1e-3;
-	mGS2T = 1e-4;
-
 	// Constants of current particle
 	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
 	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
