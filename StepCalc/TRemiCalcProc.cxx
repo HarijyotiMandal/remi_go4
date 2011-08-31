@@ -23,7 +23,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		TRemiIncludeFunctions(CALCCONFIG)
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle;
-	Long_t i;
 
 	cout << "**** TRemiCalcProc: Create" << endl;
 

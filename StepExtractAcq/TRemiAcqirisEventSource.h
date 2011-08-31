@@ -68,8 +68,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		TRemiExtractEvent* 	fOutput;	///< Output event
 		
-		Int_t 	mNumAdcChan;	///< number of ADC channels
-		Int_t 	mNumTdcChan;	///< number of TDC channels
+		UInt_t 	mNumAdcChan;	///< number of ADC channels
+		UInt_t 	mNumTdcChan;	///< number of TDC channels
 		UInt_t 	mNumTdcHits;	///< number of TDC hits per channel
 		
 		Int_t	mAdcChanEventId;	///< ADC channel for event ID

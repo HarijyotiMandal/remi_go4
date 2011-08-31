@@ -35,8 +35,8 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	folder = basefolder + "/raw";
 	if (mMethod != 0)
 	{
-		hname.Form("Acq_Adc_%2li", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Adc values in Acqiris channel %li", fParentChannel->getChannelNbr()+1);
+		hname.Form("Acq_Adc_%2i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Adc values in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistRawAdc = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_raw_bins", "acq_hist_adc_raw_min", "acq_hist_adc_raw_max", folder);
 	}
 
@@ -184,8 +184,8 @@ void TRemiAcqirisSoftAdc::initWatchMode()
 		Int_t row, col;
 		if (mMethod != 0)
 		{
-			picname.Form("PicAdcChan%li", fParentChannel->getChannelNbr()+1);
-			pictitle.Form("Watching ADC contents for channel %li", fParentChannel->getChannelNbr()+1);
+			picname.Form("PicAdcChan%i", fParentChannel->getChannelNbr()+1);
+			pictitle.Form("Watching ADC contents for channel %i", fParentChannel->getChannelNbr()+1);
 			folder = basefolder + "/ADCwatch";
 			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
 			
@@ -196,8 +196,8 @@ void TRemiAcqirisSoftAdc::initWatchMode()
 				col = j%mNumPulseGraphColumns; // Current column in picture
 				
 				// Add graph with pulse
-				gname.Form("AdcGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
-				gtitle.Form("Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				gname.Form("AdcGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
 				fPulseGraph[j] = MakeGraph(gname, gtitle); 
 				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
 				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines

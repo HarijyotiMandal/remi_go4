@@ -33,10 +33,10 @@ class TRemiAcqirisChannel
 		void readChannel(TRemiAcqirisBuffer* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 
-		Int_t getNbrPeaks() const							{return mNumPeaks;}		
+		UInt_t getNbrPeaks() const							{return mNumPeaks;}		
 		TRemiAcqirisPeak * getPeak(Int_t index)						{return fPeaks.empty()?0:fPeaks[index];}
 		TRemiAcqirisPeak * addPeak();
-		Int_t	mNumPeaks;	///< Actual number of peaks in this channel
+		UInt_t	mNumPeaks;	///< Actual number of peaks in this channel
 		
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }

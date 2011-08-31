@@ -178,7 +178,7 @@ Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
  */
 Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
-	Int_t i, j;
+	UInt_t i, j;
 	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
 
 	// Read input from MBS

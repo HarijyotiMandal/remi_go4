@@ -50,7 +50,7 @@ TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
 void TRemiAcqirisEventSource::InitGeneral()
 {
 	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
-	Long_t i,j;
+	UInt_t i,j;
 	TString fieldname;
 	
 	// First of all load configuration
@@ -70,18 +70,18 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mTdcSourcePolarity = vector<Short_t> (mNumTdcChan);
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		fieldname.Form("tdc_chan_%li_use_veto", i);
+		fieldname.Form("tdc_chan_%i_use_veto", i);
 		mUseTdcVeto[i] = fConfigFile->read(fieldname.Data(), false);
-		fieldname.Form("tdc_chan_%li_acq_channel", i);
+		fieldname.Form("tdc_chan_%i_acq_channel", i);
 		mTdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
-		fieldname.Form("tdc_chan_%li_acq_polarity", i);
+		fieldname.Form("tdc_chan_%i_acq_polarity", i);
 		mTdcSourcePolarity[i] = fConfigFile->read(fieldname.Data(), 0);
 	}
 	
 	mAdcSourceChannel = vector<Int_t> (mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
-		fieldname.Form("adc_chan_%li_acq_channel", i);
+		fieldname.Form("adc_chan_%i_acq_channel", i);
 		mAdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
 	}
 	
@@ -115,7 +115,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		folder = basefolder + "/TDC/Channel" + i;
+		folder.Form(basefolder + "/TDC/Channel%i", i);
 		
 		hname = "TdcChan"; hname += i;
 		htitle = "All hits of TDC Channel "; htitle += i;
@@ -130,8 +130,8 @@ void TRemiAcqirisEventSource::InitGeneral()
 		fHistTdcHits[i] = std::vector<TH1I*> (mNumTdcHits);
 		for (j=0; j<mNumTdcHits; j++)
 		{
-			hname.Form("Tdc_%li_%li", i, j+1);
-			htitle.Form("Tdc channel %li hit %li", i, j+1);
+			hname.Form("Tdc_%i_%i", i, j+1);
+			htitle.Form("Tdc channel %i hit %i", i, j+1);
 			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
 		}
 	}
@@ -140,8 +140,8 @@ void TRemiAcqirisEventSource::InitGeneral()
 	for (i=0; i<mNumAdcChan; i++)
 	{
 		folder = basefolder + "/ADC";
-		hname.Form("AdcChan%li", i);
-		htitle.Form("Adc channel %li", i);
+		hname.Form("AdcChan%i", i);
+		htitle.Form("Adc channel %i", i);
 		fHistAdc[i] = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_bins", "acq_hist_adc_min", "acq_hist_adc_max", folder);
 	}
 	
@@ -175,14 +175,14 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	TRemiAcqirisChannel* SourceChannel;
 	
 	// go through all possible output channels
-	for (Int_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
+	for (UInt_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
 		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
 		{
 			SourceChannel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
 			if  (SourceChannel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
 				hitstdc += FillTdcChannel(chan, SourceChannel);
 		}
-	for (Int_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
+	for (UInt_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
 	{
 		if (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
 		{
@@ -208,7 +208,7 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
 		// Fill ADC Histograms
-		for (Int_t i=0; i<mNumAdcChan; i++)
+		for (UInt_t i=0; i<mNumAdcChan; i++)
 			fHistAdc[i]->Fill(fOutput->fiADC[i]);
 	}
 	

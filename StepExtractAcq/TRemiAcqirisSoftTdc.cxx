@@ -36,7 +36,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	
 	// create parameter
 	TString folder = basefolder + "/TDC";
-	paraname.Form ("Par Chan %li Acq Tdc", fParentChannel->getChannelNbr());
+	paraname.Form ("Par Chan %i Acq Tdc", fParentChannel->getChannelNbr());
 	switch (mMethod)
 	{
 		case 1 :	// CoM
@@ -66,8 +66,8 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	folder = basefolder + "/raw";
 	if (mMethod != 0)
 	{
-		hname.Form("Acq_Tdc_%2li", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Peaks in Acqiris channel %li", fParentChannel->getChannelNbr()+1);
+		hname.Form("Acq_Tdc_%2i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Peaks in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistRawPeaks = MakeH1<TH1I>(hname, htitle, "acq_hist_tdc_raw_bins", "acq_hist_tdc_raw_min", "acq_hist_tdc_raw_max", folder);
 	}
 
@@ -299,7 +299,7 @@ void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, In
 void TRemiAcqirisSoftTdc::fillRawSpectra()
 {
 	if (fHistRawPeaks)
-		for (Int_t i=0; i<fParentChannel->getNbrPeaks(); i++)
+		for (UInt_t i=0; i<fParentChannel->getNbrPeaks(); i++)
 			fHistRawPeaks->Fill(fParentChannel->getPeak(i)->getPosition());
 }
 
@@ -778,8 +778,8 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		Int_t row, col;
 		if (mMethod != 0)
 		{
-			picname.Form("PicTdcChan%li", fParentChannel->getChannelNbr());
-			pictitle.Form("Watching Tdc performance for channel %li", fParentChannel->getChannelNbr()+1);
+			picname.Form("PicTdcChan%i", fParentChannel->getChannelNbr());
+			pictitle.Form("Watching Tdc performance for channel %i", fParentChannel->getChannelNbr()+1);
 			folder = basefolder + "/TDCwatch";
 			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
 			
@@ -791,15 +791,15 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 				col = j%mNumPulseGraphColumns; // Current column in picture
 				
 				// First add graph with pulse
-				gname.Form("PulseGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
-				gtitle.Form("Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				gname.Form("PulseGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
 				fPulseGraph[j] = MakeGraph(gname, gtitle); 
 				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
 				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
 				
 				// Than add graph with peak markers
-				gname.Form("PeakGraph_%li_%i", fParentChannel->getChannelNbr()+1, j);
-				gtitle.Form("Peaks in Pulse No. %i in Channel %li", j, fParentChannel->getChannelNbr()+1);
+				gname.Form("PeakGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Peaks in Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
 				fPeakGraph[j] = MakeGraph(gname, gtitle); 
 				AddGraphToPicture(fPeakGraph[j], fPicGraphs, row, col);
 				fPicGraphs->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
@@ -835,7 +835,7 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 			
 			// Create peak markers
 			fPeakGraph[pindex]->Set(Pulse->getNbrPeaks());
-			for (Int_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
+			for (UInt_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
 			{
 				ThisPeak = Pulse->getPeak(peak);
 				fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum());

@@ -41,7 +41,7 @@ class TRemiAcqirisPuls
 		const Char_t * getData() const				{return mData;}
 
 		TRemiAcqirisChannel * getParentChannel() const				{return fParentChannel;}
-		Int_t getNbrPeaks() const					{return fPeaks.size();}
+		UInt_t getNbrPeaks() const					{return fPeaks.size();}
 
 		void writePulsToFile(TRemiAcqirisArchive &ar);
 		
