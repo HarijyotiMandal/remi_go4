@@ -92,8 +92,8 @@ void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 	T * Data = (T *) Pulse->getData();
 
 	//--get peak fwhm--//
-	Long_t fwhm_l = 0;
-	Long_t fwhm_r = 0;
+	Int_t fwhm_l = 0;
+	Int_t fwhm_r = 0;
 	Double_t HalfMax = 0.5*p->getMaximum();
 	//--go from right towards extrapoint until 0.5*height--//
 	for (Int_t i = p->getStartPos(); i <= p->getMaxPos();++i)
@@ -182,9 +182,9 @@ template <typename T>
 void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	T * Data = (T *) Pulse->getData();
-	Long_t baseline = p->getParentChannel()->getBaseline();
-	Long_t threshold = p->getParentChannel()->getNoise();
-	Long_t timestamp = Pulse->getTimestamp();
+	Int_t baseline = p->getParentChannel()->getBaseline();
+	Int_t threshold = p->getParentChannel()->getNoise();
+	Int_t timestamp = Pulse->getTimestamp();
 	Double_t horpos = p->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	//--this function goes through the puls from start to stop and finds the center of mass--//
@@ -209,13 +209,13 @@ void TRemiAcqirisSoftTdc::startstop(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Puls
 {
 	//--this function will find the start and the stop of the peak--//
 	T * Data = (T *) Pulse->getData();
-	Long_t baseline = p->getParentChannel()->getBaseline();
-	Long_t threshold = p->getParentChannel()->getNoise();
-	Long_t timestamp = Pulse->getTimestamp();
+	Int_t baseline = p->getParentChannel()->getBaseline();
+	Int_t threshold = p->getParentChannel()->getNoise();
+	Int_t timestamp = Pulse->getTimestamp();
 	Double_t horpos = p->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
-	Long_t pulslength = Pulse->getLength();
-	Double_t center = (p->getPosition() - timestamp - horpos); // vorher Long_t
+	Int_t pulslength = Pulse->getLength();
+	Double_t center = (p->getPosition() - timestamp - horpos); // vorher Int_t
 	
 
 	//go left from center until either i == 0, or the datapoint is inside the noise
@@ -246,11 +246,11 @@ void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	//--this function will find the maximum of the peak and its position--//
 	T * Data = (T *) Pulse->getData();
-	Long_t baseline = p->getParentChannel()->getBaseline();
+	Int_t baseline = p->getParentChannel()->getBaseline();
 	Int_t start = p->getStartPos();
 	Int_t stop = p->getStopPos();
 // 	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
-	Long_t maximum=0;
+	Int_t maximum=0;
 	Int_t maxpos = 0;
 
 	for (Int_t i = start; i<=stop;++i)
@@ -355,10 +355,10 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Puls
 {
 	Bool_t risingEdge=false;
 	Bool_t firsttime=true;
-	Long_t startpos=-1;
+	Int_t startpos=-1;
 
 	Double_t threshold = fParentChannel->getNoise();			
-	Double_t baseli = fParentChannel->getBaseline(); // vorher Long_t
+	Double_t baseli = fParentChannel->getBaseline(); // vorher Int_t
 
 	T * Data = (T*) Pulse->getData();
 // 				Long_t timestamp = Event.getChannel(chan)->getPuls(puls)->getTimestamp();
@@ -448,7 +448,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 				continue;
 
 			// check if polarity of the signal and the value of the original puls fit together
-			Long_t polarity=0;
+			Int_t polarity=0;
 			if (fsx > fsx_1) {		//neg polarity
 				if (data[i] > baseline)	//but pos Puls .. skip
 					continue;

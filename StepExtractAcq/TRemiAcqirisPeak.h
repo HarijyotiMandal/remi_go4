@@ -40,19 +40,19 @@ class TRemiAcqirisPeak
 		void   setFWHM(Double_t in)				{        mFwhm = in*mSampDistNs;}
 		Double_t getFWHM() const					{return mFwhm;}
 
-		void   setStartPos(Long_t in)				{        mStartPos = in;}
-		Long_t   getStartPos() const				{return mStartPos;}
+		void   setStartPos(Int_t in)				{        mStartPos = in;}
+		Int_t   getStartPos() const				{return mStartPos;}
 
-		void   setStopPos(Long_t in)				{        mStopPos = in;}
-		Long_t   getStopPos() const				{return mStopPos;}
+		void   setStopPos(Int_t in)				{        mStopPos = in;}
+		Int_t   getStopPos() const				{return mStopPos;}
 
-		void   setMaxPos(Long_t in)				{        mMaxPos = in;}
-		Long_t   getMaxPos() const				{return mMaxPos;}
+		void   setMaxPos(Int_t in)				{        mMaxPos = in;}
+		Int_t   getMaxPos() const				{return mMaxPos;}
 
-		void   setMaximum(Long_t in)				{        mMaximum = in;}
-		Long_t   getMaximum() const				{return mMaximum;}
+		void   setMaximum(Int_t in)				{        mMaximum = in;}
+		Int_t   getMaximum() const				{return mMaximum;}
 
-		void   setPolarity(Long_t in)				{        mPolarity = in;}
+		void   setPolarity(Int_t in)				{        mPolarity = in;}
 		Short_t   getPolarity() const				{return mPolarity;}
 
 		void   setUsed(Bool_t in)				{        mUsed = in;}
@@ -67,11 +67,11 @@ class TRemiAcqirisPeak
 		
 		Double_t mPosition;	///< Position of the peak as determined by the TDC
 		Double_t mFwhm;	///< Full width at half maximum of the peak
-		Long_t mStartPos;	///< Starting position of the peak
-		Long_t mStopPos;	///< Terminating position of the peak
-		Long_t mMaxPos;	///< Position of the maximum
-		Long_t mMaximum;	///< Maximum value
-		Long_t mPolarity;	///< Polarity
+		Int_t mStartPos;	///< Starting position of the peak
+		Int_t mStopPos;	///< Terminating position of the peak
+		Int_t mMaxPos;	///< Position of the maximum
+		Int_t mMaximum;	///< Maximum value
+		Int_t mPolarity;	///< Polarity
 		Bool_t mUsed;	///< Flag if this peak has been used already
 		
 		TRemiAcqirisChannel * fParentChannel;	///< Pointer to the Channel where this peak is derived from

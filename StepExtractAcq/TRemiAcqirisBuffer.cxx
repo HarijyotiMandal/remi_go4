@@ -1,10 +1,10 @@
 #include "TRemiAcqirisBuffer.h"
 
 //______________________________________________________________________________________________________________________
-void TRemiAcqirisBuffer::expand(const Long_t newsize)
+void TRemiAcqirisBuffer::expand(const Int_t newsize)
 {
 	//--get old length--//
-	Long_t oldLength = length();
+	Int_t oldLength = length();
 
 	//--create array with increased size--//
 	Char_t* tmp = new Char_t[newsize];

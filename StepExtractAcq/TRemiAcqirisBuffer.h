@@ -15,7 +15,7 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 			posAtEndOfBuffer(0),
 			isWriting(true),bufferSize(0)		{expand(4*1024);}
 		
-		TRemiAcqirisBuffer(Char_t* buf, Long_t length):
+		TRemiAcqirisBuffer(Char_t* buf, Int_t length):
 			buffer(buf),bufferCurser(buf),
 			posAtEndOfBuffer(buffer+length),
 			isWriting(false),bufferSize(length)		{}
@@ -27,11 +27,11 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		TRemiAcqirisBuffer(const TRemiAcqirisBuffer& in)			{}
 
 	public:
-		Long_t length()		{return static_cast<Long_t>(bufferCurser - buffer);}
+		Int_t length()		{return static_cast<Int_t>(bufferCurser - buffer);}
 		Bool_t eob()			{return bufferCurser == posAtEndOfBuffer;}
 		Char_t* getBuffer()	{writeSize();return buffer;}
-		void writeSize()	{Long_t l=length(); memcpy(buffer,&l,sizeof(Long_t));}
-		void clear()		{bufferCurser = buffer + sizeof(Long_t);}
+		void writeSize()	{Int_t l=length(); memcpy(buffer,&l,sizeof(Int_t));}
+		void clear()		{bufferCurser = buffer + sizeof(Int_t);}
 
 		virtual TRemiAcqirisBuffer& operator<<(Char_t c);
 		virtual TRemiAcqirisBuffer& operator<<(Short_t s);
@@ -49,17 +49,17 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator>>(UShort_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(Float_t &f);
 		virtual TRemiAcqirisBuffer& operator>>(Double_t &d);
-		virtual void writeArray(void* data, const Long_t lengthInBytes);
-		virtual Bool_t readArray(void* data, const Long_t lengthInBytes);
+		virtual void writeArray(void* data, const Int_t lengthInBytes);
+		virtual Bool_t readArray(void* data, const Int_t lengthInBytes);
 
 	private:
-		void expand(const Long_t newsize);
+		void expand(const Int_t newsize);
 
 		Char_t* buffer;
 		Char_t* bufferCurser;
 		Char_t* posAtEndOfBuffer;
 		Bool_t isWriting;
-		Long_t bufferSize;
+		Int_t bufferSize;
 		
 	ClassDef(TRemiAcqirisBuffer, 1);
 };
@@ -146,7 +146,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Double_t d)
 }
 
 inline
-void TRemiAcqirisBuffer::writeArray(void* data, const Long_t len)
+void TRemiAcqirisBuffer::writeArray(void* data, const Int_t len)
 {
 	if (bufferCurser+len > posAtEndOfBuffer)
 		expand(TMath::Max(bufferSize+len,2*bufferSize));
@@ -261,7 +261,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Double_t& d)
 }
 
 inline
-Bool_t TRemiAcqirisBuffer::readArray(void* data, const Long_t len)
+Bool_t TRemiAcqirisBuffer::readArray(void* data, const Int_t len)
 {
 	if (bufferCurser+len > posAtEndOfBuffer)
 	{

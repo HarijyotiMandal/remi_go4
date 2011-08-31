@@ -104,7 +104,7 @@ void TRemiAcqirisEvent::readFileHeader(TRemiAcqirisArchive & ar)
 
 void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 {
-	ar	<< (Long_t)mEventID;
+	ar	<< (Int_t)mEventID;
 	ar.writeArray(mGmd,sizeof(float)*getGMDarray_length());
 	ar	<< (Double_t) mHorpos;
 }

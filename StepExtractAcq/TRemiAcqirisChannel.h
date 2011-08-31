@@ -33,8 +33,8 @@ class TRemiAcqirisChannel
 		void readChannel(TRemiAcqirisBuffer* input);
 		void readFileHeader(TRemiAcqirisArchive & ar);
 
-		Long_t getNbrPeaks() const							{return mNumPeaks;}		
-		TRemiAcqirisPeak * getPeak(Long_t index)						{return fPeaks.empty()?0:fPeaks[index];}
+		Int_t getNbrPeaks() const							{return mNumPeaks;}		
+		TRemiAcqirisPeak * getPeak(Int_t index)						{return fPeaks.empty()?0:fPeaks[index];}
 		TRemiAcqirisPeak * addPeak();
 		Int_t	mNumPeaks;	///< Actual number of peaks in this channel
 		
@@ -56,17 +56,17 @@ class TRemiAcqirisChannel
 		void   setVertGain(Double_t in)						{        mGain = in;}
 		Double_t getVertGain()const 							{return mGain;}
 
-		void   setStepSize(Long_t in)							{        mStepsize = in;}
-		Long_t   getStepSize() const							{return mStepsize;}
+		void   setStepSize(Int_t in)							{        mStepsize = in;}
+		Int_t   getStepSize() const							{return mStepsize;}
 
-		void   setBackSize(Long_t in)							{        mBacksize = in;}
-		Long_t   getBackSize() const							{return mBacksize;}
+		void   setBackSize(Int_t in)							{        mBacksize = in;}
+		Int_t   getBackSize() const							{return mBacksize;}
 
-		void   setChannelNbr(Long_t in)						{        mChannelNumber = in;}
-		Long_t   getChannelNbr() const						{return mChannelNumber;}
+		void   setChannelNbr(Int_t in)						{        mChannelNumber = in;}
+		Int_t   getChannelNbr() const						{return mChannelNumber;}
 		
-		void setAdcValue (Long_t in)	{ mAdcValue = in; }
-		Long_t getAdcValue() const	{ return mAdcValue; }
+		void setAdcValue (Int_t in)	{ mAdcValue = in; }
+		Int_t getAdcValue() const	{ return mAdcValue; }
 		
 		void setTdcMethod(Int_t in)	{ mTdcMethod = in; }
 		Int_t getTdcMethod() const	{ return mTdcMethod; }
@@ -94,7 +94,7 @@ class TRemiAcqirisChannel
 		Int_t mTdcMethod;	///< TDC method for this channel
 		Int_t mAdcMethod;	///< ADC method for this channel
 		
-		Long_t mAdcValue;	///< ADC value for this channel
+		Int_t mAdcValue;	///< ADC value for this channel
 		
 		TRemiAcqirisPuls* fTempPulse;	///< temporary Pulse object during reading of events
 		

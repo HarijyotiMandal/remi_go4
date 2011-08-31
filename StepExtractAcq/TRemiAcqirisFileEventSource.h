@@ -60,7 +60,7 @@ class TRemiAcqirisFileEventSource : public TRemiAcqirisEventSource
 		Bool_t 	mListFileIsOpen;	///< Flag whether text file is open
 		
 		TRemiAcqirisArchive*	fLMAfile;	///< Archive object that handles the communication with the LMA data file
-		Long_t mLMAheaderSize;	///< Size of the file header
+		Int_t mLMAheaderSize;	///< Size of the file header
 		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
 

@@ -117,10 +117,10 @@ template<class T> void TRemiAcqirisSoftAdc::LastInt(TRemiAcqirisPuls *Pulse, Int
 		Double_t offset = fParentChannel->getOffset();
 		
 		T * Data = (T*) Pulse->getData();
-		Long_t length = Pulse->getLength();
+		Int_t length = Pulse->getLength();
 		Double_t value=0;
 		// Loop through pulse and sum up all values
-		for (Long_t j=0; j<length; ++j)
+		for (Int_t j=0; j<length; ++j)
 			value += ((Data[j] * gain) - offset) / length;
 		
 		// Write to internal variable
@@ -142,10 +142,10 @@ template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisPuls *Pulse)
 		Double_t offset = fParentChannel->getOffset();
 		
 		T * Data = (T*) Pulse->getData();
-		Long_t length = Pulse->getLength();
+		Int_t length = Pulse->getLength();
 		Double_t value=0;
 		// Loop through pulse and sum up all values
-		for (Long_t j=0; j<length; ++j)
+		for (Int_t j=0; j<length; ++j)
 			value += ((Data[j] * gain) - offset) / length;
 		
 		// Write to internal variable
