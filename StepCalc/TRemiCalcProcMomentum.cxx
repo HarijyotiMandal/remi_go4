@@ -174,9 +174,9 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	Float_t omega, alpha, pr, phi, b_field;
 
 	// Constants for Newton algorithm
-	Double_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	Double_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
+	Float_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Float_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
+	Float_t n_twomq = 2 * TMath::Abs(fParaMom->u) * static_cast<Float_t> (mMASS * mCHARGE_ABS / (mAUP*mAUP) );
 
 
 	for(UInt_t i=0; i<mNumHits; i++)
@@ -193,7 +193,7 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 			n_tof_input = mTof[i] * fParaMom->scaleT;
 			if (fParaMom->drift == 0.)
 			{ // if drift length is 0, calculate momentum analytically
-			n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO*fParaMom->u*mCHARGE - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
+				n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(fParaMom->u*mCHARGE) - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
 			}
 			else
 			{ // use Newton iteration

@@ -34,7 +34,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
 		Float_t scaleEn; ///< scaling factor for the particle energy
 		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
-		Float_t u; ///< [V] acceleration voltage. Use correct sign! 
+		Float_t u; ///< [V] acceleration voltage.
 		Float_t accel; ///< [m] acceleration length
 		Float_t drift; ///< [m] drift length
 		Int_t ACCEL_DIRECTION; ///< direction of acceleration: positive for +z, negative for -z

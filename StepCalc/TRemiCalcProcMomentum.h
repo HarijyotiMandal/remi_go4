@@ -62,7 +62,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		Double_t	mMASS;	///< Mass of current particle in SI
 		Double_t	mCHARGE;	///< Charge of current particle in SI
 		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
-		Double_t	mACCEL_DIRECTION;	///< Direction of acceleration
+		Float_t	mACCEL_DIRECTION;	///< Direction of acceleration
 		
 	// Constants for all momentum calculators
 		static const Double_t	mEMASS = 9.10938215e-31;	///< Electron rest mass
