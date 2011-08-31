@@ -1,0 +1,26 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.5
+//
+//		Class for a complete physical particle including the detector hit and the calculated momentum
+//----------------------------------------------------------------
+
+#ifndef TREMIPARTICLE_H
+#define TREMIPARTICLE_H
+
+#include "TRemiDetectorHit.h"
+#include "TRemiPxyz.h"
+
+class TRemiParticle : public TRemiDetectorHit
+{
+	TRemiParticle();
+	TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
+	virtual ~TRemiParticle() {}
+	
+	TRemiPxyz*	Mom()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
+	
+	protected :
+		TRemiPxyz	mMomentum;	///< Three-vector of the particle's momentum
+};
+
+#endif // TREMIPARTICLE_H
