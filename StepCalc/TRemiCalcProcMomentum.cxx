@@ -8,31 +8,34 @@
 
 #include "TMath.h"
 
+
 /**
  * \brief Principal constructor using configuration file
  * \param CalcConf ConfigFile object of the Analysis step
- * \param Particle String to identify particle in configuration file
+ * \param Particle String to identify particle group (electron or ion) in configuration file
+ * \param Index (Optional) No. to identify a species within a group of particles
+ * \param HistTof (Optional) Pointer to a input histogram with the particles' time-of-flight
+ * \param HistPost (Optional) Pointer to a input histogram with the particles' position
  */
-TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle) :
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof, TH2I* HistPos) :
 	TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
-	ULong_t i;
-
+	
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
 
-	fieldname = "num_" + Particle;
-	mNumHits = CalcConf->read (fieldname.Data(), 1);
-
 	basename = basename + Particle + "_";
 
-	fieldname = basename + "shortname";
+	fieldname.Form( basename + "%i_shortname", Index);
 	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
-	fieldname = basename + "longname";
+	fieldname.Form( basename + "%i_longname", Index);
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 
+	// Set identifier for this momentum calculator
+	mIdentifier = mShortName.Hash();
+	
 	fieldname = basename + "hist_plong_min";
 	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
@@ -54,8 +57,20 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_alpha_bins";
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
-
-
+	
+	fieldname = basename + "hist_xy_min";
+	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_xy_max";
+	Double_t hist_xy_max = CalcConf->read (fieldname.Data(), 1.);
+	fieldname = basename + "hist_xy_bins";
+	Int_t hist_xy_bins = CalcConf->read (fieldname.Data(), 100);
+	
+	fieldname = basename + "hist_tof_min";
+	Double_t hist_tof_min = CalcConf->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
+	
+	
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
@@ -80,52 +95,58 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Create histograms //
 	//-------------------//
 
-	fPlong = std::vector<TH1I*> (mNumHits);
-	fPlongPtrans = std::vector<TH2I*> (mNumHits);
-	fPxy = std::vector <TH2I*> (mNumHits);
-	fNewtonI = std::vector <TH1I*> (mNumHits);
-	fRad_alpha = std::vector <TH2I*> (mNumHits);
-	for (i=0; i<mNumHits; i++)
-	{
-		folder = basefolder + "/mom/" + mShortName + (i+1);
+	folder = basefolder + "/mom/" + mShortName ;
 
-		hname = "Plong_" + mShortName + (i+1);
-		htitle = "Longitudinal momentum " + mLongName + " " + (i+1);
-		fPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "P_z [a.u.]");
+	hname = "Plong_" + mShortName;
+	htitle = "Longitudinal momentum " + mLongName;
+	fPlong = MakeH1<TH1I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "P_z [a.u.]");
 
-		hname = "Ptrans_" + mShortName + (i+1);
-		htitle = "Transverse momentum " + mLongName + " " + (i+1);
-		fPxy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+	hname = "Ptrans_" + mShortName;
+	htitle = "Transverse momentum " + mLongName ;
+	fPxy = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
 
-		hname = "PlongPtrans_" + mShortName + (i+1);
-		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPlongPtrans[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	hname = "PlongPtrans_" + mShortName;
+	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
+	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
-		hname = "Rad_alpha_" + mShortName + (i+1);
-		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
-		hxtitle = "Tof_" + mShortName + (i+1) + " / T_c = alpha / (2 Pi)";
-		hytitle = "Rad_" + mShortName + (i+1) + " [mm]";
-		fRad_alpha[i] = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, 250, 0, 50, folder, hxtitle, hytitle);
+	folder = basefolder + "/mom/" + mShortName + "/check";
+	
+	hname = "Rad_alpha_" + mShortName;
+	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
+	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
+	hytitle = "Rad_" + mShortName + " [mm]";
+	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
+	
+	hname = "XY_shifted_" + mShortName;
+	htitle = "Position after shifting and scaling for " + mLongName + " input";
+	fXY_shifted = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-		hname = "NewtonI_" + mShortName + (i+1);
-		htitle = "Newton iterations to get " + mLongName + " " + (i+1) + " longitudinal momentum";
-		fNewtonI[i] = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins, folder);
+	hname = "NewtonI_" + mShortName;
+	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
+	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
 
-
-	}
-
-	//-----------------------//
-	// Create member objects //
-	//-----------------------//
-	mPos = std::vector<TRemiXY> (mNumHits);
-	mTof = std::vector<Double_t> (mNumHits);
-	mMomentum = std::vector<TRemiPxyz> (mNumHits);
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		mPos[i] = TRemiXY (kFALSE);
-		mMomentum[i] = TRemiPxyz (kFALSE);
-	}
-
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+	
+	folder = basefolder + "/" + mShortName;
+	cname = "conTof_" + mShortName;
+	ctitle = "Time-of-flight condition to select " + mLongName;
+	if (HistTof)
+		fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
+	else 
+		fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
+	
+	cname = "conPos_" + mShortName;
+	ctitle = "Position condition to select " + mLongName;
+	if (HistPos)
+		hname = HistPos->GetName();
+	else
+		hname = "";
+	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
+	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
+	fConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
 }
 
 /**
@@ -141,22 +162,6 @@ TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 }
 
 /**
- * \brief Set input values
- * \param Tof Vector with time-of-flight values of particles
- * \param Pos Vector with position information of particles
- *
- * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
- */
-void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY> Pos)
-{
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		mPos[i] = Pos[i];
-		mTof[i] = Tof[i];
-	}
-}
-
-/**
  * \brief Calculates momentum
  *
  * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. If the drift length of the spectrometer is set to zero, the longitudinal momentum is calculated analytically. In this case the Newton parameter elements have no effect.
@@ -164,10 +169,10 @@ void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRem
  *
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used.
  */
-void TRemiCalcProcMomentum::CalculateMomentum()
+void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Particles)
 {
 	// Variables used in Newton algorithm
-	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg;
+	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg, scalePall;
 	Int_t n_i;
 
 	// Variables for transverse momentum
@@ -179,18 +184,27 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	Float_t n_twomq = 2 * TMath::Abs(fParaMom->u) * static_cast<Float_t> (mMASS * mCHARGE_ABS / (mAUP*mAUP) );
 
 
-	for(UInt_t i=0; i<mNumHits; i++)
+	for(std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
 	{
 
 
-		if((mPos[i].Enabled()) && (mPos[i].R() >= fParaMom->MinRadius) )
+		if((PartIt->Enabled()) && (fConTof->Test(PartIt->Tof())) && (fConPos->Test(PartIt->X(), PartIt->Y())) )
 		{
-			mMomentum[i].Enable();
+			PartIt->Mom()->Enable();
+			PartIt->SetIdentifier(mIdentifier);
+			
+			// First check if position and time correction have already been applied and do so if negative
+			if (!PartIt->GetIsScaled())
+			{
+				PartIt->SetTof( PartIt->Tof() - fParaMom->shiftT );
+				PartIt->SetX( (PartIt->X() - fParaMom->shiftX) * fParaMom->scaleX );
+				PartIt->SetY( (PartIt->Y() - fParaMom->shiftY) * fParaMom->scaleY );
+				PartIt->SetIsScaled(kTRUE);
+			}
 
 		// Longitudinal momentum in au
 
-			mTof[i] = (mTof[i] - fParaMom->shiftT);
-			n_tof_input = mTof[i] * fParaMom->scaleT;
+			n_tof_input = PartIt->Tof() * fParaMom->scaleT;
 			if (fParaMom->drift == 0.)
 			{ // if drift length is 0, calculate momentum analytically
 				n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(fParaMom->u*mCHARGE) - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
@@ -212,40 +226,39 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 					n_sqrtarg = sqrt(n_arg);
 					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mACCEL_DIRECTION * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
 				}
-				fNewtonI[i]->Fill(n_i); // iterations spectrum
+				fNewtonI->Fill(n_i); // iterations spectrum
 			}
 
 		// Transverse momentum in au
 
-			mPos[i].SetXY ( (mPos[i].X() - fParaMom->shiftX) * fParaMom->scaleX, (mPos[i].Y() - fParaMom->shiftY) * fParaMom->scaleY ); // First shift, than scale position according to parameters
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
-				pr = mPos[i].R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
-				phi = mPos[i].Phi(); // phi is in degrees
+				pr = PartIt->R() / PartIt->Tof() * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
+				phi = PartIt->Phi(); // phi is in degrees
 			}
 			else // full calculation using magnetic field
 			{
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
-				alpha = mTof[i] * mNANO * omega;	// moved angular portion of cyclotron trajectory
+				alpha = PartIt->Tof() * mNANO * omega;	// moved angular portion of cyclotron trajectory
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
-				pr = mPtrans_const * b_field * mPos[i].R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
-				phi = fmod(mPos[i].Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				pr = mPtrans_const * b_field * PartIt->R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
+				phi = fmod(PartIt->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 
 			}
-			mMomentum[i].SetRhoPhiZ(pr, phi, n_pz);
+			PartIt->Mom()->SetRhoPhiZ(pr, phi, n_pz);
 
 			// Final scaling of momenta
-			Float_t scalePall = TMath::Sqrt(fParaMom->scaleEn);
-			mMomentum[i].SetXYZ(mMomentum[i].X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
-								 mMomentum[i].Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
-								 mMomentum[i].Z() * fParaMom->scalePz * scalePall);
+			scalePall = TMath::Sqrt(fParaMom->scaleEn);
+			PartIt->Mom()->SetXYZ(PartIt->Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
+								 PartIt->Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
+								  PartIt->Mom()->Z() * fParaMom->scalePz * scalePall);
 		}
 		else
 		{
-			mMomentum[i].Disable();
-			mMomentum[i].SetXYZ(0, 0, 0);
+			PartIt->Mom()->Disable();
+			PartIt->Mom()->SetXYZ(0, 0, 0);
 		}
 	}
 
@@ -254,66 +267,20 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 /**
  * \brief Fills momentum related histograms
  */
-void TRemiCalcProcMomentum::FillMomentumHistograms()
+void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &Particles)
 {
-	for (UInt_t i=0; i<mNumHits; i++)
+	for (std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
 	{
-		if (mMomentum[i].Enabled())
+		if ( PartIt->Mom()->Enabled() && (PartIt->GetIdentifier() == mIdentifier) )
 		{
-			fPlong[i]->Fill(mMomentum[i].Z());
-			fPlongPtrans[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
-			fPxy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
+			fPlong->Fill(PartIt->Mom()->Z());
+			fPlongPtrans->Fill(PartIt->Mom()->Z(), PartIt->Mom()->Rho());
+			fPxy->Fill(PartIt->Mom()->X(), PartIt->Mom()->Y());
+			
+			// Also fill some check histograms with the scaled and shifted position values
+			fRad_alpha->Fill( (PartIt->Tof()  * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, PartIt->R() );
+			fXY_shifted->Fill( PartIt->X(), PartIt->Y() );
 		}
-		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
-	}
-}
-
-/**
- * \brief Returns a vector of the 3-D momenta for this kind of particle
- * \param Momentum Output vector for the momenta
- */
-void TRemiCalcProcMomentum::GetMomentum(std::vector< TRemiPxyz >& Momentum)
-{
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (i < Momentum.size())
-			Momentum[i] = mMomentum[i];
-		else
-			Momentum.push_back(mMomentum[i]);
-	}
-}
-
-/**
-* \brief Returns the positions currently in use by class
-* \param Position Output vector for the shifted positions
-*
-* Can be used to get revised positions after corrections were applied in CalculateMomentum()
-*/
-void TRemiCalcProcMomentum::GetPosition(std::vector< TRemiXY >& Position)
-{
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (i < Position.size())
-			Position[i] = mPos[i];
-		else
-			Position.push_back(mPos[i]);
-	}
-}
-
-/**
-* \brief Returns the times currently in use by class
-* \param 
-* 
-* Can be used to get revised times after corrections were applied in CalculateMomentum()
-*/
-void TRemiCalcProcMomentum::GetTime(std::vector< Double_t >& Time)
-{
-	for (UInt_t i=0; i<mNumHits; i++)
-	{
-		if (i < Time.size())
-			Time[i] = mTof[i];
-		else
-			Time.push_back(mTof[i]);
 	}
 }
 

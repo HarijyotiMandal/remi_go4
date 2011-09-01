@@ -40,7 +40,6 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Int_t ACCEL_DIRECTION; ///< direction of acceleration: positive for +z, negative for -z
 		Int_t MASS; ///< [a.u.] mass of particle
 		Int_t CHARGE; ///< [e] charge of particle. Use correct sign! 
-		Float_t MinRadius; ///< [mm] minimum radius to be processed
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
@@ -61,7 +60,6 @@ class TRemiMomentumParameter : public TGo4Parameter
 			shiftV_x = 0.;
 			shiftV_y = 0.;
 			scaleEn = 1.;
-			MinRadius = 0.;
 			MagneticField = 0.;
 			NewtonPo = 2.0;
 			NewtonEpsilon = 0.0001;

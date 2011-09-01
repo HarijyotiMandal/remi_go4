@@ -9,8 +9,10 @@
 
 #include "Parameters/TRemiMomentumParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../Core/Point/TRemiPxyz.h"
-#include "../Core/Point/TRemiXY.h"
+#include "../Core/Point/TRemiParticle.h"
+
+#include "TGo4WinCond.h"
+#include "TGo4PolyCond.h"
 
 #include "../Core/Extern/ConfigFile.h"
 
@@ -24,38 +26,33 @@
 class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle);
+		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0, TH2I* HistPos=0);
 		TRemiCalcProcMomentum();
 		~TRemiCalcProcMomentum();
 		
-		void	SetInput (std::vector<Double_t> Tof, std::vector<TRemiXY> Pos);
+		void	CalculateMomentum (std::vector<TRemiParticle> &Particles);
+		void	FillMomentumHistograms (std::vector<TRemiParticle> &Particles);
 		
-		void	CalculateMomentum ();
-		void	FillMomentumHistograms ();
-		void	GetMomentum (std::vector<TRemiPxyz> &Momentum);
-		void	GetPosition (std::vector<TRemiXY> &Position);
-		void	GetTime (std::vector<Double_t> &Time);
+		TRemiMomentumParameter*	GetParameter ()	{ return fParaMom; }	///< Returns Parameter object of momentum calculator
 
 		
 	protected:
-		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
-		std::vector<Double_t>	mTof;	///< Time of flights of current particle
-		std::vector<TRemiPxyz>	mMomentum;	///< Momentum vectors of current particle
-		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
-		std::vector<TH2I*>	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2I*>	fPxy;	///< Histograms to show XY momentum
+		TH1I*	fPlong;	///< Histograms for longitudinal momentum
+		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
+		TH2I*	fPxy;	///< Histograms to show XY momentum
 		
-		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
-		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
+		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
+		
+		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
+		TGo4PolyCond*	fConPos;	///< Position selection for this species
 
-		
-		UInt_t	mNumHits;	///< Number of hits to consider
-		
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
+		UInt_t	mIdentifier;	///< Identifier for current species. Identical to the Hash-code of mShortName
 		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
