@@ -49,6 +49,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
 	TString ion_long = fConfigFile->read<std::string> (fieldname.Data(), "recoil ion");
+	
+	fieldname = basename + "num_species";
+	mNumIonSpecies = fConfigFile->read (fieldname.Data(), 1);
 
 	fieldname = basename + "hist_plong_min";
 	Double_t ion_hist_plong_min = fConfigFile->read(fieldname.Data(), -1.);
@@ -68,7 +71,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t ion_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t ion_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
-
+	
+	fieldname = basename + "hist_xy_min";
+	Double_t ion_hist_xy_min = fConfigFile->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_xy_max";
+	Double_t ion_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_xy_bins";
+	Int_t ion_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
+	
 	// Constants for electrons
 	basename = "calc_electrons_";
 
@@ -91,15 +101,20 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder;
 	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, folder);
 
-	paraname = "Par " + electron_short + " momentum";
-	fParaMomElec = MakeParam<TRemiMomentumParameter> (paraname, folder);
-
-	paraname = "Par " + ion_short + " momentum";
-	fParaMomIon = MakeParam<TRemiMomentumParameter> (paraname, folder);
-
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+
+	// Input histograms
+	folder = basefolder + "/Input";
+
+	hname = "Tof" + ion_short + "_input";
+	htitle = ion_long + " time-of-flight as come from Unpack step";
+	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+
+	hname = "XY" + ion_short + "_input";
+	htitle = ion_long + " position as come from Unpack step";
+	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/Coin_" + ion_short;
@@ -111,22 +126,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "Delay with " + ion_long + " coincidence condition";
 	fDelayCoin = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
 	
-
-	// Check histograms
-	folder = basefolder + "/check";
-
-	hname = "Tof" + ion_short + "_input";
-	htitle = ion_long + " time-of-flight as come from Unpack step";
-	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
-
-	hname = "XY" + ion_short + "_input";
-	htitle = ion_long + " position as come from Unpack step";
-	fXYr_input = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
-
-	hname = "XY" + ion_short + "_scaled";
-	htitle = ion_long + " position after scaling and shifing";
-	fXYr_scaled = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
-
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
 
@@ -146,7 +145,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	
-
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
 	//-------------------------//
@@ -154,16 +152,19 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 	
 	mHitsElec = std::vector<TRemiDetectorHit> ();
-	mMomElec = std::vector<TRemiPxyz> ();
 	mHitsIon = std::vector<TRemiDetectorHit> ();
-	mMomIon = std::vector<TRemiPxyz> ();
+	
+	mElectrons = std::vector<TRemiParticle> ();
+	mIons = std::vector<TRemiParticle> ();
 
 	mMomSum = TRemiPxyz (kTRUE);
 	mMomSumElec = TRemiPxyz (kTRUE);
 	mMomProj = TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
 	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
-	fMomIon = new TRemiCalcProcMomentum (fConfigFile, "ions");
+	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
+	for (UShort_t i=0; i<mNumIonSpecies; i++)
+		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", i, fTr_input, fXYr_input);
 
 	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 
@@ -204,7 +205,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 	if (fInput->IsValid())
 	{
-		Int_t i;
+		UShort_t i;
+		mElectrons.clear();
+		mIons.clear();
 
 		//-----------------//
 		// Read input data //
@@ -232,12 +235,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fTr_input->Fill(mHitsIon[i].Tof());
 			fXYr_input->Fill(mHitsIon[i].X(), mHitsIon[i].Y());
-			fXYr_scaled->Fill( (mHitsIon[i].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mHitsIon[i].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
 		}
 		
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)
-			for (Int_t j=i+1; j<mNumIonHits; j++)
+			for (UShort_t j=i+1; j<mNumIonHits; j++)
 		{
 			fPiPiCo->Fill(mHitsIon[i].Tof(), mHitsIon[j].Tof());
 			if (fconPiPiCo->Test(mHitsIon[i].Tof(), mHitsIon[j].Tof()))
@@ -251,25 +253,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-// 		if (mNumElec>0)
-// 		{
-// 			fMomElec->SetInput(mTofElec, mPosElec);
-// 			fMomElec->CalculateMomentum();
-// 			fMomElec->FillMomentumHistograms();
-// 			fMomElec->GetMomentum(mMomElec);
-// 			fMomElec->GetPosition(mPosElec);
-// 			fMomElec->GetTime(mTofElec);
-// 		}
-// 
-// 		if (mNumIon>0)
-// 		{
-// 			fMomIon->SetInput(mTofIon, mPosIon);
-// 			fMomIon->CalculateMomentum();
-// 			fMomIon->FillMomentumHistograms();
-// 			fMomIon->GetMomentum(mMomIon);
-// 			fMomIon->GetPosition(mPosIon);
-// 			fMomIon->GetTime(mTofIon);
-// 		}
+		fMomElec->CalculateMomentum(mElectrons, mHitsElec);
+		fMomElec->FillMomentumHistograms(mElectrons);
+
+		for (i=0; i<mNumIonSpecies; i++)
+		{
+			fMomIon[i]->CalculateMomentum(mIons, mHitsIon);
+			fMomIon[i]->FillMomentumHistograms(mIons);
+		}
 
 
 		//-------------------------------------------//
@@ -278,63 +269,65 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		// Here the condition has to be applied which is counted as a useful coincidence
 		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition
-// 		if ( mMomIon[0].Enabled() && mMomElec[0].Enabled() && fcon_ene[0]->Test(mMomElec[0].Energy()) )
+// 		if ( mIons->Mom()[0].Enabled() && mElectrons->Mom()[0].Enabled() && fcon_ene[0]->Test(mElectrons->Mom()[0].Energy()) )
 // 		{
 // 			Calculation of momentum sum. Change this if necessary
 // 			mMomSumElec = mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero)
 // 			for (i=0; i<mNumElec; i++)
-// 				mMomSumElec += mMomElec[i]; // Add all electron's momenta to it
+// 				mMomSumElec += mElectrons[i]->Mom(); // Add all electron's momenta to it
 // 
 // 			mMomSum = mMomSumElec;
 // 			for (i=0; i<mNumIon; i++)
-// 				mMomSum += mMomIon[i]; // Sum of all momenta: Add all ion's momenta to the electron momentum sum
+// 				mMomSum += mIons[i]->Mom(); // Sum of all momenta: Add all ion's momenta to the electron momentum sum
 // 
 // 			Fill Momentum sum spectra
-// 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mMomIon[0]);
+// 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mIons->Mom()[0]);
 // 
 // 			Calculate energy sum. Change this if necessary
 // 			energy_sum = 0;
 // 			for (i=0; i<mNumElec; i++)
-// 				energy_sum += mMomElec[i].Energy();
+// 				energy_sum += mElectrons[i]->Mom().Energy();
 // 
 // 			Fill Energy sum spectra
-// 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mMomElec);
+// 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mElectrons->Mom());
 // 
 // 			Fill spectrum comparing the first to the second electrons' energies
-// 			if ( (mNumElec>1) && mMomElec[0].Enabled() && mMomElec[1].Enabled() )
-// 				fEn1_En2->Fill(mMomElec[0].Energy(), mMomElec[1].Energy());
+// 			if ( (mNumElec>1) && mElectrons->Mom()[0].Enabled() && mElectrons->Mom()[1].Enabled() )
+// 				fEn1_En2->Fill(mElectrons->Mom()[0].Energy(), mElectrons->Mom()[1].Energy());
 // 
 // 			Fill spectra with energy sum condition
 // 			if (fcon_esum->Test(energy_sum))
 // 			{
-// 				fPxy_con_es->Fill(mMomIon[0].X(), mMomIon[0].Y());
-// 				fPz_con_es->Fill(mMomIon[0].Z());
+// 				fPxy_con_es->Fill(mIons->Mom()[0].X(), mIons->Mom()[0].Y());
+// 				fPz_con_es->Fill(mIons->Mom()[0].Z());
 // 			}
 // 
 // 			Analyse dissociation if necessary
 // 			if (mUseDissociation)
 // 			{
-// 				fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
+// 				fDissociation->AnalyseDissociation(mIons->Mom()[0], mElectrons->Mom());
 // 			}
 
 			//----------------------------//
 			// Write data to output event //
 			//----------------------------//
 			
+			mNumElecMomenta = mElectrons.size();
+			mNumIonMomenta = mIons.size();
 			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
 			for (i=0;i<mNumElecMomenta;i++)
 			{
-				fOutput->fiFlage[i] = mMomElec[i].Enabled();
-				fOutput->fiPxe[i] = mMomElec[i].X();
-				fOutput->fiPye[i] = mMomElec[i].Y();
-				fOutput->fiPze[i] = mMomElec[i].Z();
+				fOutput->fiFlage[i] = mElectrons[i].Mom()->Enabled();
+				fOutput->fiPxe[i] = mElectrons[i].Mom()->X();
+				fOutput->fiPye[i] = mElectrons[i].Mom()->Y();
+				fOutput->fiPze[i] = mElectrons[i].Mom()->Z();
 			}
 			for (i=0; i<mNumIonMomenta; i++)
 			{
-				fOutput->fiFlagr[i] = mMomIon[i].Enabled();;
-				fOutput->fiPxr[i] = mMomIon[i].X();
-				fOutput->fiPyr[i] = mMomIon[i].Y();
-				fOutput->fiPzr[i] = mMomIon[i].Z();
+				fOutput->fiFlagr[i] = mIons[i].Mom()->Enabled();;
+				fOutput->fiPxr[i] = mIons[i].Mom()->X();
+				fOutput->fiPyr[i] = mIons[i].Mom()->Y();
+				fOutput->fiPzr[i] = mIons[i].Mom()->Z();
 			}
 
 

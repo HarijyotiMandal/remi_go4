@@ -28,9 +28,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	basename = basename + Particle + "_";
 
-	fieldname.Form( basename + "%i_shortname", Index);
+	fieldname.Form( basename + "species_%i_shortname", Index);
 	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
-	fieldname.Form( basename + "%i_longname", Index);
+	fieldname.Form( basename + "species_%i_longname", Index);
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 
 	// Set identifier for this momentum calculator
@@ -163,13 +163,15 @@ TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 
 /**
  * \brief Calculates momentum
+ * \param Particles (Output) list of calculated particles
+ * \param Hits list of detector hits to start calculation with
  *
  * For the longitudinal momentum the iterative Newton method is used. Its performance can be controlled by the three parameter elements NewtonPo, NewtonEpsilon and NewtonMaxI in the fParaMom parameter element for this kind of particle. If the drift length of the spectrometer is set to zero, the longitudinal momentum is calculated analytically. In this case the Newton parameter elements have no effect.
  * Both the Newton method and the analytic calculation requires a absolute time-of-flight. If this has not been set properly during the unpack step, the additional parameter element shiftT in fParaMom can be used. For further calibration, scaleT and scalePz scale the time-of-flight and the longitudinal momentum, respectively.
  *
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used.
  */
-void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Particles)
+void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits)
 {
 	// Variables used in Newton algorithm
 	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg, scalePall;
@@ -182,29 +184,27 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 	Float_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
 	Float_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
 	Float_t n_twomq = 2 * TMath::Abs(fParaMom->u) * static_cast<Float_t> (mMASS * mCHARGE_ABS / (mAUP*mAUP) );
+	
 
 
-	for(std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
+	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
 	{
 
-
-		if((PartIt->Enabled()) && (fConTof->Test(PartIt->Tof())) && (fConPos->Test(PartIt->X(), PartIt->Y())) )
+		if((HitsIt->Enabled()) && (fConTof->Test(HitsIt->Tof())) && (fConPos->Test(HitsIt->X(), HitsIt->Y())) )
 		{
-			PartIt->Mom()->Enable();
-			PartIt->SetIdentifier(mIdentifier);
+			mNewParticle = *HitsIt;
+			mNewParticle.Mom()->Enable();
+			mNewParticle.SetIdentifier(mIdentifier);
 			
-			// First check if position and time correction have already been applied and do so if negative
-			if (!PartIt->GetIsScaled())
-			{
-				PartIt->SetTof( PartIt->Tof() - fParaMom->shiftT );
-				PartIt->SetX( (PartIt->X() - fParaMom->shiftX) * fParaMom->scaleX );
-				PartIt->SetY( (PartIt->Y() - fParaMom->shiftY) * fParaMom->scaleY );
-				PartIt->SetIsScaled(kTRUE);
-			}
+			// Scaling and shifting of input values
+			mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
+			mNewParticle.SetX( (mNewParticle.X() - fParaMom->shiftX) * fParaMom->scaleX );
+			mNewParticle.SetY( (mNewParticle.Y() - fParaMom->shiftY) * fParaMom->scaleY );
+			mNewParticle.SetIsScaled(kTRUE);
 
 		// Longitudinal momentum in au
 
-			n_tof_input = PartIt->Tof() * fParaMom->scaleT;
+			n_tof_input = mNewParticle.Tof() * fParaMom->scaleT;
 			if (fParaMom->drift == 0.)
 			{ // if drift length is 0, calculate momentum analytically
 				n_pz = -mACCEL_DIRECTION * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(fParaMom->u*mCHARGE) - 2*mMASS*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
@@ -233,32 +233,28 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
-				pr = PartIt->R() / PartIt->Tof() * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
-				phi = PartIt->Phi(); // phi is in degrees
+				pr = mNewParticle.R() / mNewParticle.Tof() * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
+				phi = mNewParticle.Phi(); // phi is in degrees
 			}
 			else // full calculation using magnetic field
 			{
 				b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 				omega = mCHARGE_ABS * b_field / mMASS;	// Cyclotron angular frequency
-				alpha = PartIt->Tof() * mNANO * omega;	// moved angular portion of cyclotron trajectory
+				alpha = mNewParticle.Tof() * mNANO * omega;	// moved angular portion of cyclotron trajectory
 				alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 				if (alpha == 0.) alpha = 0.001;
-				pr = mPtrans_const * b_field * PartIt->R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
-				phi = fmod(PartIt->Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+				pr = mPtrans_const * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
+				phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->CHARGE) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 
 			}
-			PartIt->Mom()->SetRhoPhiZ(pr, phi, n_pz);
+			mNewParticle.Mom()->SetRhoPhiZ(pr, phi, n_pz);
 
 			// Final scaling of momenta
 			scalePall = TMath::Sqrt(fParaMom->scaleEn);
-			PartIt->Mom()->SetXYZ(PartIt->Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS,
-								 PartIt->Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS,
-								  PartIt->Mom()->Z() * fParaMom->scalePz * scalePall);
-		}
-		else
-		{
-			PartIt->Mom()->Disable();
-			PartIt->Mom()->SetXYZ(0, 0, 0);
+			mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->MASS, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->MASS, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
+			
+			// Add new particle to list
+			Particles.push_back(mNewParticle);
 		}
 	}
 

@@ -10,6 +10,7 @@
 #include "Parameters/TRemiMomentumParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiParticle.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
@@ -28,13 +29,16 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 	public:
 		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0, TH2I* HistPos=0);
 		TRemiCalcProcMomentum();
-		~TRemiCalcProcMomentum();
+		virtual ~TRemiCalcProcMomentum();
 		
-		void	CalculateMomentum (std::vector<TRemiParticle> &Particles);
+		void	CalculateMomentum (std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits);
 		void	FillMomentumHistograms (std::vector<TRemiParticle> &Particles);
 		
 		TRemiMomentumParameter*	GetParameter ()	{ return fParaMom; }	///< Returns Parameter object of momentum calculator
-
+		
+		TString	GetShortName() const	{ return mShortName; }	///< Returns short name of this particle used for object names
+		TString	GetLongName() const	{ return mLongName; }	///< Returns long name of this particle used for object description
+		UInt_t	GetIdentifier() const	{ return mIdentifier; }	///< Returns numerical identifier of this particle
 		
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
@@ -54,6 +58,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TString	mLongName;	///< Long name to identify particle in object descriptions
 		UInt_t	mIdentifier;	///< Identifier for current species. Identical to the Hash-code of mShortName
 		
+		TRemiParticle	mNewParticle;	///< Temporary particle object used for new calculation
+		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
 		Double_t	mMASS;	///< Mass of current particle in SI
@@ -63,13 +69,14 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 	// Constants for all momentum calculators
 		static const Double_t	mEMASS = 9.10938215e-31;	///< Electron rest mass
-		static const Double_t	mECHARGE;	///< Elementary charge
-		static const Double_t	mAUP;	///< Momentum conversion a.u. into SI
-		static const Double_t	mNANO;	///< Alias for 1e-9
-		static const Double_t	mMILLI;	///< Alias for 1e-3
-		static const Double_t	mGS2T;	///< Alias for conversion Gauss to Tesla (1e-4)
+		static const Double_t	mECHARGE = 1.602176487e-19;	///< Elementary charge
+		static const Double_t	mAUP = 1.99285179e-24;	///< Momentum conversion a.u. into SI
+		static const Double_t	mNANO = 1e-9;	///< Alias for 1e-9
+		static const Double_t	mMILLI = 1e-3;	///< Alias for 1e-3
+		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
 	
 	ClassDef(TRemiCalcProcMomentum, 1);
 };
+
 
 #endif

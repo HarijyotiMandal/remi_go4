@@ -23,3 +23,16 @@ mIdentifier(0)
 	
 }
 
+/**
+* \brief Assignment operator using a TRemiDetectorHit as input
+*/
+TRemiParticle& TRemiParticle::operator=(TRemiDetectorHit& Hit)
+{
+	mTof = Hit.Tof();
+	SetXY( Hit.X(), Hit.Y() );
+	
+	// reset all momentum related things
+	mIdentifier = 0;
+	mMomentum.Disable();
+	mMomentum.SetXYZ(0,0,0);
+}

@@ -19,6 +19,7 @@
 #include "../EventElement/TRemiUnpackEvent.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiPxyz.h"
+#include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 
 #include "TGo4EventProcessor.h"
@@ -47,49 +48,58 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	private:
 		
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
-		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 	  
-		// Pipico related objects
+		/** \name Pipico related objects */
+		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayCoin;	///< Delay with Pipico condition
+		//@}
 		
-		// Momentum objects
-		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
-		std::vector<TRemiPxyz>	mMomElec; ///< Momenta of electrons
+		/** \name Input */
+		//@{
+		TRemiUnpackEvent 	*fInput; ///< Input event
+		std::vector<TRemiDetectorHit>	mHitsIon; ///< Input Tof, Position of the ions
+		std::vector<TRemiDetectorHit>	mHitsElec; ///< Input Tof, Position of electrons
+		UShort_t	mNumIonHits;	///< Actual number of ion hits
+		UShort_t	mNumElecHits;	///< Actual number of electron hits
+		//@}
 		
-		TRemiPxyz	mMomSum; ///< Total momentum sum
-		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
-		TRemiPxyz	mMomProj;	///< Momentum of projectile
-		
-		// Input objects
-		Int_t	mNumIonHits;	///< Actual number of ion hits
-		Int_t	mNumElecHits;	///< Actual number of electron hits
-		std::vector<TRemiDetectorHit>	mHitsIon;	///< Complete hits of the ions
-		std::vector<TRemiDetectorHit>	mHitsElec;	///< Complete hits of the electrons
-	  
-		// Output objects
-		Int_t	mNumIonMomenta;	///< Actual number of ion momenta
-		Int_t	mNumElecMomenta;	///< Actual number of electron momenta
-		TRemiCalcProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
+		/** \name Output*/
+		//@{
+		TRemiCalcEvent		*fOutput; ///< Output event
+		std::vector<TRemiParticle>	mIons; ///< Tof, Position and Momenta of the ions
+		std::vector<TRemiParticle>	mElectrons; ///< Tof, Position and Momenta of electrons
+		UShort_t	mNumIonMomenta;	///< Actual number of ion momenta
+		UShort_t	mNumElecMomenta;	///< Actual number of electron momenta
+		//@}
+
+		/** \name Momentum calculators */
+		//@{
+		std::vector<TRemiCalcProcMomentum*>	fMomIon;	///< Object handling ion momentum calculation
+		UShort_t mNumIonSpecies;	///< No. of different ion species for momentum calculation
 		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
+		//@}
 		
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
-		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
-		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
-		TRemiUnpackEvent 	*fInput; ///< Input event
-		TRemiCalcEvent		*fOutput; ///< Output event
+		
+		/** \name Objects related to momentum sums */
+		//@} 
+		TRemiPxyz	mMomSum; ///< Total momentum sum
+		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
+		TRemiPxyz	mMomProj;	///< Momentum of projectile
 		
 		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 	
 		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
+		//@}
 	
 		Float_t	mDelay;	///< Value of Pump-probe delay
 		
