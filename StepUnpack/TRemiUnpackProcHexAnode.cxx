@@ -109,8 +109,11 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	{
 		folder = basefolder + "/" + mShortName + "1/" + mUlabel + mVlabel + mWlabel + "/reco";
 		hname = "RecoSort_" + mShortName;
+		TString binsname = basename + "hist_hits_bins";
+		TString minname = basename + "hist_hits_min";
+		TString maxname = basename + "hist_hits_max";
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHitsAll*(mNumHitsAll-1)/2+1), 0, (mNumHitsAll*(mNumHitsAll-1)/2+1), folder);
+		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 	
 	
@@ -218,7 +221,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	if (mIsHole)
 	{
 		folder = basefolder + "/" + mShortName;
-		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHitsAll, mUlabel, mVlabel, mWlabel, folder);
+// 		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHitsAll, mUlabel, mVlabel, mWlabel, folder);
 	}
 	
 	//---------------------------------//

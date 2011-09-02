@@ -90,15 +90,14 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		folder = basefolder + "/" + mShortName + "1/dline/reco";
 		hname = "RecoSort_" + mShortName;
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHitsAll*(mNumHitsAll-1)/2+1), 0, (mNumHitsAll*(mNumHitsAll-1)/2+1), folder);
+		binsname = basename + "hist_hits_bins";
+		minname = basename + "hist_hits_min";
+		maxname = basename + "hist_hits_max";
+		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 	
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
-	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
 	
 	hname = "X1Hits_" + mShortName;
 	htitle = "No. of X1 Hits " + mLongName + " detector";
@@ -205,18 +204,12 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	folder = basefolder + "/" + mShortName + "/Tsum";
 	cname = "c_Tsum_" + mXlabel;
 	ctitle = "Time sum condition " + mXlabel + " wire";
-	if (mUseAll)
-		hname = "Tsum_" + mXlabel + "_all";
-	else
-		hname = "Tsum_" + mXlabel + "1";
+	hname = "Tsum_" + mXlabel + "_all";
 	fconTsum_x = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
 	cname = "c_Tsum_" + mYlabel;
 	ctitle = "Time sum condition " + mYlabel + " wire";
-	if (mUseAll)
-		hname = "Tsum_" + mYlabel + "_all";
-	else
-		hname = "Tsum_" + mYlabel + "1";
+	hname = "Tsum_" + mYlabel + "_all";
 	fconTsum_y = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
 	

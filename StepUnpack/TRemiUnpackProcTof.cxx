@@ -51,11 +51,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "longname";
 	mLongName = fConfigFile->read<std::string> (fieldname.Data(), particle.Data());
 	
-	fieldname = "num_" + particle + "_all";
-	mNumHitsAll = fConfigFile->read (fieldname.Data(), 0);
-	
-	fieldname = basename + "use_all";
-	mUseAll = fConfigFile->read (fieldname.Data(), false);
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
@@ -78,29 +73,22 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	if (mUseAll)
-	{
-		folder = basefolder + "/" + mShortName + "_all";
-		hname = "Tof_" + mShortName + "_all";
-		htitle = mLongName + " time-of-flight all hits";
-		fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-		
-	}
+	folder = basefolder + "/" + mShortName + "_all";
+	hname = "Tof_" + mShortName + "_all";
+	htitle = mLongName + " time-of-flight all hits";
+	fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	
 	if (mUseDelay)
 	{
-		if (mUseAll)
-		{
-			folder = basefolder + "/Delay";
-			
-			hname = "DelayTof_" + mShortName + "_all";
-			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
-			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
-			
-			hname = "Delay_ct_" + mShortName + "_all";
-			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
-			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
-					}
+		folder = basefolder + "/Delay";
+		
+		hname = "DelayTof_" + mShortName + "_all";
+		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
+		fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+		
+		hname = "Delay_ct_" + mShortName + "_all";
+		htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
+		fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 	}
 	
 	// Total counts spectra
@@ -121,21 +109,18 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	
 	// Conditions for the particles' times-of-flight
 	
-	if (mUseAll)
-	{
-		folder = basefolder + "/" + mShortName + "/all";
-		cname = "c_Tof_" + mShortName + "_all";
-		ctitle = mLongName + " Time-of-flight condition for all hits";
-		hname = "Tof_" + mShortName + "_all";
-		fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
-	}
+	folder = basefolder + "/" + mShortName + "/all";
+	cname = "c_Tof_" + mShortName + "_all";
+	ctitle = mLongName + " Time-of-flight condition for all hits";
+	hname = "Tof_" + mShortName + "_all";
+	fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 	
 	
 	//-----------------------//
 	// Create member vectors //
 	//-----------------------//
-	mTof = std::vector<Double_t>(mNumHitsAll);
-	mFlagTofAll = std::vector<Bool_t>(mNumHitsAll);
+	mTof = std::vector<Double_t>();
+	mFlagTofAll = std::vector<Bool_t>();
 }
 
 /**
@@ -153,6 +138,8 @@ void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 	fRawData = Input;
 	FillSingleVector(mVectorMcp, mTdcChanMCP);
 	mNumTofHits = mVectorMcp.size();
+	mFlagTofAll.resize(mNumTofHits);
+	mTof.resize(mNumTofHits);
 }
 
 /** 
@@ -203,9 +190,8 @@ Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
  */
 void TRemiUnpackProcTof::TestTofCond()
 {
-	if (mUseAll)
-		for (UInt_t i=0; i<mNumTofHits; i++)
-			mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
+	for (UInt_t i=0; i<mNumTofHits; i++)
+		mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
 }
 
 /**
@@ -214,18 +200,17 @@ void TRemiUnpackProcTof::TestTofCond()
 void TRemiUnpackProcTof::FillTofHistograms()
 {
 	fMcpHits->Fill(mNumTofHits);
-	if (mUseAll)
-		for (UInt_t i=0; i<mNumTofHits; i++)
+	for (UInt_t i=0; i<mNumTofHits; i++)
+	{
+		fTofAll->Fill(mTof[i]);
+		if (mUseDelay)
 		{
-			fTofAll->Fill(mTof[i]);
-			if (mUseDelay)
-			{
-				fDelayTofAll->Fill(mTof[i], mDelayValue);
-				if (mFlagTofAll[i])
-					fDelayCTofAll->Fill(mDelayValue);
-			}
-			
+			fDelayTofAll->Fill(mTof[i], mDelayValue);
+			if (mFlagTofAll[i])
+				fDelayCTofAll->Fill(mDelayValue);
 		}
+		
+	}
 }
 
 /**
@@ -233,13 +218,9 @@ void TRemiUnpackProcTof::FillTofHistograms()
  */
 void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
 {
+	Tof.resize(mNumTofHits);
 	for (UInt_t i=0; i<mNumTofHits; i++)
-	{
-		if (i<Tof.size())
-			Tof[i]=mTof[i];
-		else
-			Tof.push_back(mTof[i]);
-	}
+		Tof[i]=mTof[i];
 }
 
 /**
@@ -247,6 +228,9 @@ void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
  */
 void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
 {
+	CondTof.resize(mNumTofHits);
+	for (UInt_t i=0; i<mNumTofHits; i++)
+		CondTof[i]=mFlagTofAll[i];
 }
 
 /**
