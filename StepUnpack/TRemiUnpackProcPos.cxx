@@ -143,9 +143,9 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 	if (List2Start == List2.end())
 		return kFALSE;
 	
-	Int_t sum;
-	Int_t EndValue1 = McpValue + ParaSort->Time1AfterMcp;
-	Int_t EndValue2 = McpValue + ParaSort->Time2AfterMcp;
+	Float_t sum;
+	Float_t EndValue1 = McpValue + ParaSort->Time1AfterMcp;
+	Float_t EndValue2 = McpValue + ParaSort->Time2AfterMcp;
 	do
 	{
 		List2It = List2Start;
@@ -156,7 +156,7 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 			if (ConTimeSum->Test(sum)) // We have found an event
 			{
 				TimeSum = sum;
-				return kTRUE; // we leave this function because an event was found.
+				return kTRUE; // we leave this function because an event was found. The iterators List1It and List2it point to the found delay line values
 			}
 			++ List2It;
 		}
