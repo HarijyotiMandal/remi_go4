@@ -102,7 +102,16 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 					}
 	}
-
+	
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+	
+	hname = "McpHits_" + mShortName;
+	htitle = "No. of MCP Hits " + mLongName + " detector";
+	TString binsname = basename + "hist_hits_bins";
+	TString minname = basename + "hist_hits_min";
+	TString maxname = basename + "hist_hits_max";
+	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	//-------------------//
 	// Create conditions //
@@ -204,6 +213,7 @@ void TRemiUnpackProcTof::TestTofCond()
  */
 void TRemiUnpackProcTof::FillTofHistograms()
 {
+	fMcpHits->Fill(mNumTofHits);
 	if (mUseAll)
 		for (UInt_t i=0; i<mNumTofHits; i++)
 		{

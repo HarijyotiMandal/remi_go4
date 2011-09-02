@@ -69,7 +69,9 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
-		
+
+		TH1I*	fMcpHits;	///< No. of MCP hits per shot
+
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight 
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
 		

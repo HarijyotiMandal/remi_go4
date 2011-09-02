@@ -93,9 +93,32 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, (mNumHitsAll*(mNumHitsAll-1)/2+1), 0, (mNumHitsAll*(mNumHitsAll-1)/2+1), folder);
 	}
 	
-	folder = basefolder + "/" + mShortName + "_all/dline";
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+	
+	binsname = basename + "hist_hits_bins";
+	minname = basename + "hist_hits_min";
+	maxname = basename + "hist_hits_max";
+	
+	hname = "X1Hits_" + mShortName;
+	htitle = "No. of X1 Hits " + mLongName + " detector";
+	fX1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	hname = "X2Hits_" + mShortName;
+	htitle = "No. of X2 Hits " + mLongName + " detector";
+	fX2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	hname = "Y1Hits_" + mShortName;
+	htitle = "No. of Y1 Hits " + mLongName + " detector";
+	fY1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	hname = "Y2Hits_" + mShortName;
+	htitle = "No. of Y2 Hits " + mLongName + " detector";
+	fY2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	// Time-sum spectra
+	
+	folder = basefolder + "/" + mShortName + "_all/det/tsum";
 	
 	hname = "Tsum_" + mXlabel + "_all";
 	htitle = "Time sum " + mXlabel + " wire all hits";
@@ -105,7 +128,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	htitle = "Time sum " + mYlabel + " wire all hits";
 	fAllTsum_y = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
 	
-	folder = basefolder + "/" + mShortName + "_sort/dline";
+	folder = basefolder + "/" + mShortName + "_sort/det/tsum";
 	
 	hname = "Tsum_" + mXlabel + "_sort";
 	htitle = "Time sum " + mXlabel + " wire sorted hits";
@@ -126,6 +149,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hytitle = "Time sum " + mYlabel + " [TDC bins]";
 	hxtitle = mYlabel + " [mm]";
 	fSortY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
+	
+	folder = basefolder + "/" + mShortName + "_sort/det";
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
@@ -266,6 +291,12 @@ void TRemiUnpackProcDelayline::SortDetecor()
 {
 	FillVectors();
 	
+	// Fill some histograms
+	fX1Hits->Fill(mVectorX1.size());
+	fX2Hits->Fill(mVectorX2.size());
+	fY1Hits->Fill(mVectorY1.size());
+	fY2Hits->Fill(mVectorY2.size());
+	
 	mDetectorHits.clear();
 	Float_t xsum, ysum;
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
@@ -300,8 +331,10 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	
 	// Fill spectra showing sorting efficiency
 	if (mNumTofHits)
+	{
 		fSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
-	fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+		fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	}
 }
 
 

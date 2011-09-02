@@ -64,11 +64,16 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		// Histograms including all hits
 		TH1I*	fAllTsum_x;	///< Time sum spectra x-wire
 		TH1I*	fAllTsum_y;	///< Time sum spectra y-wire
+		TH1I*	fX1Hits;	///< No. of MCP hits per shot
+		TH1I*	fX2Hits;	///< No. of MCP hits per shot
+		TH1I*	fY1Hits;	///< No. of MCP hits per shot
+		TH1I*	fY2Hits;	///< No. of MCP hits per shot
+		
+		// Histograms for sorted hits
 		TH1I*	fSortTsum_x;	///< Time sum spectra x-wire
 		TH1I*	fSortTsum_y;	///< Time sum spectra y-wire
 		TH2I*	fSortX_Tsum_x;	///< Time sum vs. coordinate X-wire
 		TH2I*	fSortY_Tsum_y;	///< Time sum vs. coordinate Y-wire
-		
 		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
 		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
 		
