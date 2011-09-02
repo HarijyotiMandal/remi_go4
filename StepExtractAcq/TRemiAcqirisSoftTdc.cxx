@@ -36,7 +36,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	
 	// create parameter
 	TString folder = basefolder + "/TDC";
-	paraname.Form ("Par Chan %i Acq Tdc", fParentChannel->getChannelNbr());
+	paraname.Form ("Par Chan %i Acq Tdc", fParentChannel->getChannelNbr()+1);
 	switch (mMethod)
 	{
 		case 1 :	// CoM
