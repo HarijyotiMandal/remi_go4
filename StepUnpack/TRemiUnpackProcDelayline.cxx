@@ -85,14 +85,15 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	// Create histograms //
 	//-------------------//
 
+	binsname = basename + "hist_hits_bins";
+	minname = basename + "hist_hits_min";
+	maxname = basename + "hist_hits_max";
+
 	if (mUseReconstruct)
 	{
 		folder = basefolder + "/" + mShortName + "1/dline/reco";
 		hname = "RecoSort_" + mShortName;
 		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-		binsname = basename + "hist_hits_bins";
-		minname = basename + "hist_hits_min";
-		maxname = basename + "hist_hits_max";
 		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 	
@@ -115,8 +116,24 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	htitle = "No. of Y2 Hits " + mLongName + " detector";
 	fY2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
-	// Time-sum spectra
+	hname = "X1HitsVsMcpHits_" + mShortName;
+	htitle = "No. of X1 hits vs. MCP hits " + mLongName + " detector";
+	fX1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. X1 hits");
 	
+	hname = "X2HitsVsMcpHits_" + mShortName;
+	htitle = "No. of X2 hits vs. MCP hits " + mLongName + " detector";
+	fX2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. X2 hits");
+	
+	hname = "Y1HitsVsMcpHits_" + mShortName;
+	htitle = "No. of Y1 hits vs. MCP hits " + mLongName + " detector";
+	fY1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. Y1 hits");
+	
+	hname = "Y2HitsVsMcpHits_" + mShortName;
+	htitle = "No. of Y2 hits vs. MCP hits " + mLongName + " detector";
+	fY2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. Y2 hits");
+	
+	
+	// Time-sum spectra
 	folder = basefolder + "/" + mShortName + "_all/det/tsum";
 	
 	hname = "Tsum_" + mXlabel + "_all";
@@ -289,6 +306,10 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	fX2Hits->Fill(mVectorX2.size());
 	fY1Hits->Fill(mVectorY1.size());
 	fY2Hits->Fill(mVectorY2.size());
+	fX1McpHits->Fill(mNumTofHits, mVectorX1.size());
+	fX2McpHits->Fill(mNumTofHits, mVectorX2.size());
+	fY1McpHits->Fill(mNumTofHits, mVectorY1.size());
+	fY2McpHits->Fill(mNumTofHits, mVectorY2.size());
 	
 	mDetectorHits.clear();
 	Float_t xsum, ysum;
