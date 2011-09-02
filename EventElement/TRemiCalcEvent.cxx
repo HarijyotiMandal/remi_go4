@@ -12,8 +12,8 @@
 TRemiCalcEvent::TRemiCalcEvent() 
   :TRemiEventElement()
 { 
-	finum_elec = DEFAULT_NUM_ION;
-	finum_ion = DEFAULT_NUM_ION;
+	fiNumElecMomenta = 0;
+	fiNumIonMomenta = 0;
 	InitArrays();
 }
 
@@ -21,8 +21,8 @@ TRemiCalcEvent::TRemiCalcEvent()
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
   :TRemiEventElement(name)
 { 
-	finum_elec = DEFAULT_NUM_ION;
-	finum_ion = DEFAULT_NUM_ION;
+	fiNumElecMomenta = 0;
+	fiNumIonMomenta = 0;
 	InitArrays();
 }
 //***********************************************************
@@ -36,19 +36,19 @@ TRemiCalcEvent::~TRemiCalcEvent()
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
 	Int_t i;
-	for (i=0; i<finum_elec; i++)
+	for (i=0; i<fiNumElecMomenta; i++)
 	{
 		fiFlage[i] = 0;
 		fiPxe[i] = 0;
 		fiPye[i] = 0;
 		fiPze[i] = 0;
 	}
-	for (i=0; i<finum_ion; i++)
+	for (i=0; i<fiNumIonMomenta; i++)
 	{
 		fiFlagr[i] = 0;
 		fiPxr[i] = 0;
 		fiPyr[i] = 0;
-		fiPze[i] = 0;
+		fiPzr[i] = 0;
 	}
 }
 
@@ -57,21 +57,21 @@ void TRemiCalcEvent::Clear(Option_t *t)
 */
 void TRemiCalcEvent::CheckSizes ( Int_t numElec, Int_t numIon )
 {
-	if (finum_elec < numElec)
+	if (fiNumElecMomenta != numElec)
 	{
-		finum_elec = numElec;
-		fiFlage.Set(finum_elec);
-		fiPxe.Set(finum_elec);
-		fiPye.Set(finum_elec);
-		fiPze.Set(finum_elec);
+		fiNumElecMomenta = numElec;
+		fiFlage.Set(fiNumElecMomenta);
+		fiPxe.Set(fiNumElecMomenta);
+		fiPye.Set(fiNumElecMomenta);
+		fiPze.Set(fiNumElecMomenta);
 	}
-	if (finum_ion < numIon)
+	if (fiNumIonMomenta != numIon)
 	{
-		finum_ion = numIon;
-		fiFlagr.Set(finum_ion);
-		fiPxr.Set(finum_ion);
-		fiPyr.Set(finum_ion);
-		fiPzr.Set(finum_ion);
+		fiNumIonMomenta = numIon;
+		fiFlagr.Set(fiNumIonMomenta);
+		fiPxr.Set(fiNumIonMomenta);
+		fiPyr.Set(fiNumIonMomenta);
+		fiPzr.Set(fiNumIonMomenta);
 	}
 }
 
@@ -80,14 +80,14 @@ void TRemiCalcEvent::CheckSizes ( Int_t numElec, Int_t numIon )
 */
 void TRemiCalcEvent::InitArrays()
 {
-	fiFlage = TArrayC(finum_elec);
-	fiPxe = TArrayF(finum_elec);
-	fiPye = TArrayF(finum_elec);
-	fiPze = TArrayF(finum_elec);
-	fiFlagr = TArrayC(finum_ion);
-	fiPxr = TArrayF(finum_ion);
-	fiPyr = TArrayF(finum_ion);
-	fiPzr = TArrayF(finum_ion);
+	fiFlage = TArrayC(fiNumElecMomenta);
+	fiPxe = TArrayF(fiNumElecMomenta);
+	fiPye = TArrayF(fiNumElecMomenta);
+	fiPze = TArrayF(fiNumElecMomenta);
+	fiFlagr = TArrayC(fiNumIonMomenta);
+	fiPxr = TArrayF(fiNumIonMomenta);
+	fiPyr = TArrayF(fiNumIonMomenta);
+	fiPzr = TArrayF(fiNumIonMomenta);
 }
 
 

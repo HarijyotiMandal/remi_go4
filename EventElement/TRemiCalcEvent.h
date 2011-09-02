@@ -28,12 +28,12 @@ class TRemiCalcEvent : public TRemiEventElement
 	
 		void CheckSizes(Int_t numElec, Int_t numIon);
 		
-		Int_t finum_elec;
+		Int_t fiNumElecMomenta;
 		TArrayC fiFlage;
 		TArrayF fiPxe;
 		TArrayF fiPye;
 		TArrayF fiPze;
-		Int_t finum_ion;
+		Int_t fiNumIonMomenta;
 		TArrayC fiFlagr;
 		TArrayF fiPxr;
 		TArrayF fiPyr;
