@@ -127,7 +127,7 @@ void TRemiTofSimProc::FillSpectra(TRemiDetectorHit Hit)
 }
 
 
-/** Performs a simulation on single (atomic) ions */
+/** \brief Performs a simulation on single (atomic) ions */
 void TRemiTofSimProc::SimulateSingle()
 {
 	double momZ;
