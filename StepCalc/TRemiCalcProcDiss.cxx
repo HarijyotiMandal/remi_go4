@@ -80,7 +80,7 @@ TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile *CalcConf, TString NameAdd) :
 	Pq = TRemiPxyz (kTRUE);
 
 	// Initialise constants
-	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);
+	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->mass) / static_cast<Double_t>(fParaDiss->MOL_MASS);
 }
 
 

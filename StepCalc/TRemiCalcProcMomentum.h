@@ -62,7 +62,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
-		Double_t	mMASS;	///< Mass of current particle in SI
+		Double_t	Mass;	///< Mass of current particle in SI
 		Double_t	mCHARGE;	///< Charge of current particle in SI
 		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
 		Float_t	mACCEL_DIRECTION;	///< Direction of acceleration
