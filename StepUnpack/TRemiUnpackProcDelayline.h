@@ -81,6 +81,11 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
 		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
 		
+		TH1I*	fSortX1Mcp;	///< Plots X1 minus MCP signal
+		TH1I*	fSortX2Mcp;	///< Plots X2 minus MCP signal
+		TH1I*	fSortY1Mcp;	///< Plots Y1 minus MCP signal
+		TH1I*	fSortY2Mcp;	///< Plots Y1 minus MCP signal
+		
 		// Reconstruction histograms
 		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		

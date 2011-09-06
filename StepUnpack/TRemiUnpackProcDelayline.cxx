@@ -144,6 +144,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	htitle = "Time sum " + mYlabel + " wire all hits";
 	fAllTsum_y = MakeH1<TH1I> (hname, htitle, hist_tsum_bins, hist_tsum_min, hist_tsum_max, folder, "[TDC bins]");
 	
+	// Time-sum spectra for sorted events
 	folder = basefolder + "/" + mShortName + "_sort/det/tsum";
 	
 	hname = "Tsum_" + mXlabel + "_sort";
@@ -166,6 +167,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hxtitle = mYlabel + " [mm]";
 	fSortY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
+	// check histograms for sorting
 	folder = basefolder + "/" + mShortName + "_sort/det";
 	
 	hname = "SortVsMcp_" + mShortName;
@@ -181,6 +183,28 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	minname = basename + "hist_sortedyield_min";
 	maxname = basename + "hist_sortedyield_max";
 	fSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	folder = basefolder + "/" + mShortName + "_sort/det/check";
+	
+	binsname = basename + "hist_sortcheck_bins";
+	minname = basename + "hist_sortcheck_min";
+	maxname = basename + "hist_sortcheck_max";
+	
+	hname = "SortCheckX1_" + mShortName;
+	htitle = "X1 signal minus MCP signal " + mLongName + " detector";
+	fSortX1Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "X1-MCP [TDC bins]");
+	
+	hname = "SortCheckX2_" + mShortName;
+	htitle = "X2 signal minus MCP signal " + mLongName + " detector";
+	fSortX2Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "X2-MCP [TDC bins]");
+	
+	hname = "SortCheckY1_" + mShortName;
+	htitle = "Y1 signal minus MCP signal " + mLongName + " detector";
+	fSortY1Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "Y1-MCP [TDC bins]");
+	
+	hname = "SortCheckY2_" + mShortName;
+	htitle = "Y2 signal minus MCP signal " + mLongName + " detector";
+	fSortY2Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "Y2-MCP [TDC bins]");
 	
 	if (mUseReconstruct)
 	{
@@ -329,17 +353,21 @@ void TRemiUnpackProcDelayline::SortDetecor()
 			newhit.Rotate(fParaPos->phi);
 			mDetectorHits.push_back(newhit);
 			
-			// Erase used times from delay line hit vectors
-			mVectorX1.erase(x1It);
-			mVectorX2.erase(x2It);
-			mVectorY1.erase(y1It);
-			mVectorY2.erase(y2It);
-			
 			// Fill spectra
 			fSortTsum_x->Fill(xsum);
 			fSortTsum_y->Fill(ysum);
 			fSortX_Tsum_x->Fill(xvalue, xsum);
 			fSortY_Tsum_y->Fill(yvalue, ysum);
+			fSortX1Mcp->Fill(*x1It - *McpIt);
+			fSortX2Mcp->Fill(*x2It - *McpIt);
+			fSortY1Mcp->Fill(*y1It - *McpIt);
+			fSortY2Mcp->Fill(*y2It - *McpIt);
+			
+			// Erase used times from delay line hit vectors
+			mVectorX1.erase(x1It);
+			mVectorX2.erase(x2It);
+			mVectorY1.erase(y1It);
+			mVectorY2.erase(y2It);
 		}
 	}
 	
