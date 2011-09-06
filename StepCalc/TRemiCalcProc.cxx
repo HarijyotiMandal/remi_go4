@@ -177,6 +177,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 TRemiCalcProc::TRemiCalcProc()
 		: TGo4EventProcessor("RemiCalcProc"),fInput(0)
 {
+	delete fMomElec;
+	for (UInt_t i=0; i<fMomIon.size(); i++)
+		delete fMomIon[i];
+	delete fSumSpectra;
+	if (mUseDissociation)
+		delete fDissociation;
 }
 //***********************************************************
 TRemiCalcProc::~TRemiCalcProc()
