@@ -27,7 +27,7 @@
 class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0, TH2I* HistPos=0);
+		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0);
 		TRemiCalcProcMomentum();
 		virtual ~TRemiCalcProcMomentum();
 		
@@ -50,6 +50,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
+		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
 		
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
