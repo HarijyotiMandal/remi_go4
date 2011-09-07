@@ -55,7 +55,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRandom3	fRandom;
 		
 		TRemiDetectorHit	mTempHit;
+		TRemiPxyz	mMomentum;
 		TRemiPxyz	mTempMomentum;
+		TRemiPxyz	mAnisotropMomentum;
 		
 		/** \name Single Ion objects */
 		//@{
