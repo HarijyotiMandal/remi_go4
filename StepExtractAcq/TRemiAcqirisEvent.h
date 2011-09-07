@@ -63,6 +63,13 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Int_t getBunchID() const        { return mBunchId; }
 		float getPPdelay() const        { return mPpDelay;}
 		
+		float getStreakCam() const	{return mStreakCam;}
+		float getCrossCorr() const	{return mCrossCorr;}
+		float getBam() const	{return mBam;}
+		float getStreakCamFast() const	{return mStreakCamFast;}
+		
+		
+		
 
 	private:
 		Int_t mEventID;	///< an id for this event. It is just the time for the time the event was recorded

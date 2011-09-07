@@ -30,14 +30,27 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 		void	SetInput(TRemiExtractEvent* Input);
 		void	CalculateDelay();
 		Float_t	GetDelay();
+		Float_t	GetDelayPP();
+		
 		
 	protected :
 		TRemiExtractEvent*	fInput;	 ///< Input event
 		Float_t	mDelayValue;	///< Value of the delay in femtoseconds
-		Int_t	mAdcChanDelay;	///< TDC channel of the delay stage
+		Float_t	mDelayValuePP;	///< Value of the pump-probe delay in femtoseconds
+		
+		
+		Int_t	mAdcChanDelay;	///< ADC channel of the delay stage
+		Int_t	mAdcChanDelayPP;	///< ADC channel of the pump-probe delay stage
+		
+		
 		
 		TRemiDelayParameter*	fParaDelay;	///< Parameter Object
-		TH1I*	fHistDelay;	///< Histogram of the delay without any conditions
+		TRemiDelayParameter*	fParaDelayPP;	///< Parameter Object
+		
+		TH1F*	fHistDelay;	///< Histogram of the delay without any conditions
+		TH1F*	fHistDelayPP;	///< Histogram of the pump-probe delay without any conditions
+	
+			
 		
 		TRandom3	fRandom;	///< Randomizer
 		Bool_t	mUseRandomizer;	///< Flag if randomizer is used

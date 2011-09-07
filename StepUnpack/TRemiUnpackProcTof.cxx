@@ -43,6 +43,12 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
 	fieldname = basename + "hist_delay_bins";
 	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
+	fieldname = basename + "hist_delay_pp_min";
+	Double_t hist_delay_pp_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_pp_max";
+	Double_t hist_delay_pp_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_pp_bins";
+	Int_t hist_delay_pp_bins = fConfigFile->read (fieldname.Data(), 100);
 	
 	basename = basename + particle + "_";
 	
@@ -73,23 +79,46 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+
+
 	folder = basefolder + "/" + mShortName + "_all";
 	hname = "Tof_" + mShortName + "_all";
 	htitle = mLongName + " time-of-flight all hits";
 	fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-	
-	if (mUseDelay)
-	{
-		folder = basefolder + "/Delay";
+
+
+
+		if (mUseDelay)
+		{
+			folder = basefolder + "/Delay";
+			
+			hname = "DelayTof_" + mShortName + "_all";
+			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
+			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+			
+			hname = "Delay_ct_" + mShortName + "_all";
+			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
+			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+			
+			hname = "DelayPPTof_" + mShortName + "_all";
+			htitle = "Pump-probe delay vs. " + mLongName + "time-of-flight all hits";
+			fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, folder, "Tof [ns]", "Delay [fs]");
+			
+			hname = "DelayPP_ct_" + mShortName + "_all";
+			htitle = "Pump-probe delay with " + mLongName + " time-of-flight condition for all hits";
+			fDelayPPCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_pp_bins, hist_delay_pp_min, hist_delay_pp_max, folder, "Delay [fs]");
 		
-		hname = "DelayTof_" + mShortName + "_all";
-		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
-		fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+			hname = "Tof_" + mShortName + "_all_early";
+			htitle = mLongName + " time-of-flight all hits IR early";
+			fTofAll_early = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 		
-		hname = "Delay_ct_" + mShortName + "_all";
-		htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
-		fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
-	}
+			hname = "Tof_" + mShortName + "_all_late";
+			htitle = mLongName + " time-of-flight all hits IR late";
+			fTofAll_late = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+		
+		}
+			
+
 	
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
@@ -150,6 +179,23 @@ void TRemiUnpackProcTof::SetDelay(Float_t delay)
 	mDelayValue = delay;
 }
 
+/** 
+ * \brief Set Delay value
+ */
+void TRemiUnpackProcTof::SetDelayPP(Float_t delay)
+{
+	mDelayPPValue = delay;
+}
+
+
+/**
+ * \brief return number of ToF hits
+ */
+UInt_t TRemiUnpackProcTof::GetNumTofHits()
+{
+	return mNumTofHits;
+}
+
 
 /**
  * \brief calculate Tofs of current event
@@ -205,9 +251,33 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		fTofAll->Fill(mTof[i]);
 		if (mUseDelay)
 		{
-			fDelayTofAll->Fill(mTof[i], mDelayValue);
-			if (mFlagTofAll[i])
-				fDelayCTofAll->Fill(mDelayValue);
+
+			fTofAll->Fill(mTof[i]);
+			//fTofAll->Fill(mNumTofHits);
+			if (mUseDelay)
+			{
+				if (mDelayValue < -209.5)
+				{
+					fTofAll_early->Fill(mTof[i]);
+				}
+				
+				if (mDelayValue > -209.5)
+				{
+					fTofAll_late->Fill(mTof[i]);
+				}
+				
+				
+				
+					fDelayTofAll->Fill(mTof[i], mDelayValue);
+					fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
+				
+					
+				if (mFlagTofAll[i])
+					fDelayCTofAll->Fill(mDelayValue);
+					fDelayPPCTofAll->Fill(mDelayPPValue);
+			}
+			
+
 		}
 		
 	}

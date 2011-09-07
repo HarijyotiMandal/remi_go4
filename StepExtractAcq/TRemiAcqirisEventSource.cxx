@@ -64,6 +64,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanOffset = fConfigFile->read ("acq_adc_chan_offset", -1);
 	mAdcChanBunchId = fConfigFile->read ("acq_adc_chan_bunchid", -1);
 	mAdcChanPpDelay = fConfigFile->read ("acq_adc_chan_ppdelay", -1);
+	mAdcChanStreakCam = fConfigFile->read ("acq_adc_chan_streakcam", -1);
+	mAdcChanCrossCorr = fConfigFile->read ("acq_adc_chan_crosscorr", -1);
+	mAdcChanBam = fConfigFile->read ("acq_adc_chan_bam", -1);
+	mAdcChanStreakCamFast = fConfigFile->read ("acq_adc_chan_streakcamfast", -1);
 	
 	mUseTdcVeto = vector<Bool_t> (mNumTdcChan);
 	mTdcSourceChannel = vector<Int_t> (mNumTdcChan);
@@ -205,6 +209,15 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 			fOutput->fiADC[mAdcChanBunchId] = (fAcqirisEvent.getBunchIdPresent()) ? fAcqirisEvent.getBunchID() : 0;
 		if (mAdcChanPpDelay != -1)
 			fOutput->fiADC[mAdcChanPpDelay] = (fAcqirisEvent.getPpDelayPresent()) ? fAcqirisEvent.getPPdelay() : 0;
+			
+		if (mAdcChanStreakCam != -1)
+			fOutput->fiADC[mAdcChanStreakCam] = (fAcqirisEvent.getStreakCamPresent()) ? fAcqirisEvent.getStreakCam() : 0;
+		if (mAdcChanCrossCorr != -1)
+			fOutput->fiADC[mAdcChanCrossCorr] = (fAcqirisEvent.getCrossCorrPresent()) ? fAcqirisEvent.getCrossCorr() : 0;
+		if (mAdcChanBam != -1)
+			fOutput->fiADC[mAdcChanBam] = (fAcqirisEvent.getBamPresent()) ? fAcqirisEvent.getBam() : 0;	
+		if (mAdcChanStreakCamFast != -1)
+			fOutput->fiADC[mAdcChanStreakCamFast] = (fAcqirisEvent.getStreakCamFastPresent()) ? fAcqirisEvent.getStreakCamFast() : 0;		
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
 		// Fill ADC Histograms

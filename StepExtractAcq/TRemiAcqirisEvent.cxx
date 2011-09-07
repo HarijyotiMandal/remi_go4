@@ -62,6 +62,10 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
 	mPpDelay_present = in.getPpDelayPresent();
+	mStreakCam_present = in.getStreakCamPresent();
+	mCrossCorr_present = in.getCrossCorrPresent();
+	mBam_present = in.getBamPresent();
+	mStreakCamFast_present = in.getStreakCamFastPresent();
 }
 
 TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
@@ -76,6 +80,10 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
 	mPpDelay_present = in.getPpDelayPresent();
+	mStreakCam_present = in.getStreakCamPresent();
+	mCrossCorr_present = in.getCrossCorrPresent();
+	mBam_present = in.getBamPresent();
+	mStreakCamFast_present = in.getStreakCamFastPresent();
 	return *this;
 }
 

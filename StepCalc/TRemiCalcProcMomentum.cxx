@@ -80,7 +80,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	paraname = "Par " + mShortName + " momentum";
 	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
 
-
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -210,6 +209,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				mNewParticle.SetIsScaled(kTRUE);
 
 			// Longitudinal momentum in au
+
 
 				n_tof_input = mNewParticle.Tof() * fParaMom->scaleT;
 				if (fParaMom->drift == 0.)

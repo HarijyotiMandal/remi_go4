@@ -77,6 +77,10 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t	mAdcChanOffset;	///< ADC channel for the offset of the current minibunch window
 		Int_t	mAdcChanBunchId;	///< ADC channel for FLASH bunch ID
 		Int_t	mAdcChanPpDelay;	///< ADC channel for pump-probe laser delay
+		Int_t	mAdcChanStreakCam;	///ADC channel for Streak Camera
+		Int_t	mAdcChanCrossCorr;	///ADC channel for Cross Correlator
+		Int_t	mAdcChanBam;	///ADC channel for Bam
+		Int_t	mAdcChanStreakCamFast;	///ADC channel for Straek Camera Fast
 		
 		TRemiAcqirisIO*	fDataInput;	///< I/O object that handles the communication with the data input
 		Int_t	mNumAcqChan;	///< Number of Acqiris channels
