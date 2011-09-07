@@ -111,6 +111,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	file_out << endl;
 	file_out << "\t// Set Parameter\n";
 	file_out << endl;
+	file_out << "\tTObjArray* DataMembers;" << endl;
 	reset=kTRUE;
 	while( (obj=go4->NextMatchingObject("*","Parameters",reset)) != 0 ){
 		reset=kFALSE;
@@ -124,32 +125,24 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		param->GetMemberValues(fitems);
 		TIter iter(fitems);
 		// ------------------------------------------
-		pInt = "Par";
-		pInt += ib;
 		ib++;
-		file_out << "\t" << pClass << "* " << pInt << " = GetParameter<" << pClass << "> (\"" << pName << "\",\"" << pClass << "\");" << endl;
-		file_out << "\t" << "if (" << pInt << ")\n";
-		file_out << "\t{\n";
+		file_out << "\tDataMembers = OpenParameter (\"" << pName << "\");" << endl;
 		ii=0;
 		while( (info = dynamic_cast<TGo4ParameterMember*>(iter())) != 0){
 				oldName=mName;
 				mName = info->GetName();
 				if(mName!=oldName) ii=0;
 				mValue = info->GetStrValue();
-				mType = info->GetTypeName();
-				if(mType == "TString"){ // member type is string
-					if(info->IsArrayItem()){ // member type is array item
-						file_out << "\t\t" << pInt << "->" << mName << "[" << ii << "] = \"" << mValue << "\";\n";
-						ii++;
-					}else file_out << "\t\t" << pInt << "->" << mName << " = \"" << mValue << "\";\n";
-				}else{
-					if(info->IsArrayItem()){
-						file_out << "\t\t" << pInt << "->" << mName << "[" << ii << "] = " << mValue << ";\n";
-						ii++;
-					}else file_out << "\t\t" << pInt << "->" << mName << " = " << mValue << ";\n";
+				if(info->IsArrayItem())
+				{ // member type is array item
+					file_out << "\t\t" << "SetParameterArrayMember (DataMembers, \"" << mName << "\", \"" << ii << "\", " << mValue << "\");\n";
+					ii++;
 				}
+				else 
+					file_out << "\t\t" << "SetParameterMember (DataMembers, \"" << mName << "\", \"" << mValue << "\");\n";
 		}
-		file_out << "\t}\n";
+		file_out << "\tSaveParameter (DataMembers, \"" << pName << "\");" << endl;
+		file_out << "\t\n";
 		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 	
