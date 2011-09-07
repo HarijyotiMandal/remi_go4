@@ -164,7 +164,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
 	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", i, fTr_input);
+		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
 
 	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 

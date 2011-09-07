@@ -27,7 +27,7 @@
 class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0);
+		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Float_t MassMultiplier=1., Short_t Index=0, TH1I* HistTof=0);
 		TRemiCalcProcMomentum();
 		virtual ~TRemiCalcProcMomentum();
 		
@@ -58,6 +58,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
 		UInt_t	mIdentifier;	///< Identifier for current species. Identical to the Hash-code of mShortName
+		Float_t	mMassMultiplier;	///< Multiplier for the mass of all species in a group. Is normally 1 for electrons and 1822.89 for ions
 		
 		TRemiParticle	mNewParticle;	///< Temporary particle object used for new calculation
 		

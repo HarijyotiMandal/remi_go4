@@ -13,14 +13,16 @@
  * \brief Principal constructor using configuration file
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Particle String to identify particle group (electron or ion) in configuration file
- * \param Index (Optional) No. to identify a species within a group of particles
+ * \param MassMultiplier (Optional, default=1) Fixed mass multiplier for all species in a group of particles
+ * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  * \param HistTof (Optional) Pointer to a input histogram with the particles' time-of-flight
- * \param HistPost (Optional) Pointer to a input histogram with the particles' position
  */
-TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Float_t MassMultiplier, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
+	
+	mMassMultiplier = MassMultiplier;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -170,7 +172,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 	Float_t omega, alpha, pr, phi, b_field, PtransConst;
 	
 	// Constants of current particle
-	mMass = mEMASS * static_cast<Double_t>(fParaMom->mass);
+	mMass = mEMASS * static_cast<Double_t>(fParaMom->mass * mMassMultiplier);
 	Double_t Charge = mECHARGE * static_cast<Double_t>(fParaMom->charge);
 	mAbsCharge = TMath::Abs(Charge);
 	Float_t AccelDirection = TMath::Sign(1, fParaMom->accelDirection);
@@ -256,7 +258,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 				// Final scaling of momenta
 				scalePall = TMath::Sqrt(fParaMom->scaleEn);
-				mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
+				mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
 				
 				// Add new particle to list
 				Particles.push_back(mNewParticle);
