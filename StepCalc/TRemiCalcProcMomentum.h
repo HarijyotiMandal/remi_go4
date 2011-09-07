@@ -60,12 +60,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiParticle	mNewParticle;	///< Temporary particle object used for new calculation
 		
-		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
-		
-		Double_t	Mass;	///< Mass of current particle in SI
-		Double_t	mCHARGE;	///< Charge of current particle in SI
-		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
-		Float_t	mACCEL_DIRECTION;	///< Direction of acceleration
+		// Constants for this particle
+		Double_t mAbsCharge;	///< Absolute charge value in SI
+		Double_t mMass;	///< Mass value in SI
 		
 	// Constants for all momentum calculators
 		static const Double_t	mEMASS = 9.10938215e-31;	///< Electron rest mass
