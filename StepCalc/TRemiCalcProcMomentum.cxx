@@ -173,7 +173,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 	mMass = mEMASS * static_cast<Double_t>(fParaMom->mass);
 	Double_t Charge = mECHARGE * static_cast<Double_t>(fParaMom->charge);
 	mAbsCharge = TMath::Abs(Charge);
-	Float_t AccelDirection = TMath::Sign(1, fParaMom->accel_direction);
+	Float_t AccelDirection = TMath::Sign(1, fParaMom->accelDirection);
 	
 	// Constant for transverse momentum
 	if (fParaMom->MagneticField)
@@ -256,7 +256,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 				// Final scaling of momenta
 				scalePall = TMath::Sqrt(fParaMom->scaleEn);
-				mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftV_x * fParaMom->mass, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftV_y * fParaMom->mass, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
+				mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
 				
 				// Add new particle to list
 				Particles.push_back(mNewParticle);

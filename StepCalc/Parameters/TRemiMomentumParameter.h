@@ -30,14 +30,14 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
-		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
-		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
+		Float_t shiftVx; ///< [a.u.] shift in velocity space in x-direction
+		Float_t shiftVy; ///< [a.u.] shift in velocity space in y-direction
 		Float_t scaleEn; ///< scaling factor for the particle energy
 		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
 		Float_t u; ///< [V] acceleration voltage.
 		Float_t accel; ///< [m] acceleration length
 		Float_t drift; ///< [m] drift length
-		Int_t accel_direction; ///< direction of acceleration: positive for +z, negative for -z
+		Int_t accelDirection; ///< direction of acceleration: positive for +z, negative for -z
 		Int_t mass; ///< [a.u.] mass of particle
 		Int_t charge; ///< [e] charge of particle. Use correct sign! 
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
@@ -57,14 +57,14 @@ class TRemiMomentumParameter : public TGo4Parameter
 			shiftT = 0.;
 			shiftX = 0.;
 			shiftY = 0.;
-			shiftV_x = 0.;
-			shiftV_y = 0.;
+			shiftVx = 0.;
+			shiftVy = 0.;
 			scaleEn = 1.;
 			MagneticField = 0.;
 			NewtonPo = 2.0;
 			NewtonEpsilon = 0.0001;
 			NewtonMaxI= 20;
-			accel_direction = 1;
+			accelDirection = 1;
 			u=20;
 			accel=.11;
 			drift=.22;
