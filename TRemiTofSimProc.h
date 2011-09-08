@@ -11,6 +11,7 @@
 #include "TRemiIonParameter.h"
 #include "TRemiSingleParameter.h"
 #include "TRemiSpectrometerParameter.h"
+#include "TRemiBeamParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiPxyz.h"
@@ -51,11 +52,17 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		void FillSpectra(TRemiDetectorHit Hit);
 		
 		void SimulateSingle();
+
 		
+
+		TF1 *f1;
+		TF1 *f2;
+
 		TRandom3	fRandom;
 		
 		TRemiDetectorHit	mTempHit;
 		TRemiPxyz	mMomentum;
+		TRemiPxyz	mBeamMomentum;
 		TRemiPxyz	mTempMomentum;
 		TRemiPxyz	mAnisotropMomentum;
 		
@@ -67,13 +74,14 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		//@}
 		
 		TRemiSpectParameter*	fParaSpect;
+		TRemiBeamParameter* 	fParaBeam;
 		
 		/** \name Histograms */
 		//@{
 		TH1I* fHistTof;
 		TH2I* fHistXtof;
 		TH2I* fHistYtof;
-		TH2I* fHistXY;
+		TH2I* fHistXY;		
 		//@}
 		
 	ClassDef( TRemiTofSimProc, 1);

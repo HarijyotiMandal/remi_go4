@@ -18,6 +18,8 @@ class TRemiSingleParameter : public TGo4Parameter
 		Double_t	RelativeIntensity;	///< Relative production rate of this species
 		Double_t	Momentum;	///< [a.u.] nominal momentum of observed channel
 		Double_t	Beta;	///< Beta parameter (anisotropy)
+		Double_t	Theta; ///<Theta in [deg]
+		Double_t	Phi;	///<Phi in [deg]
 		Double_t 	Temperature;	///< [K] Target temperature
 		
 	private:
@@ -29,6 +31,8 @@ class TRemiSingleParameter : public TGo4Parameter
 			RelativeIntensity = 1.;
 			Momentum = 0;
 			Beta = 0;
+			Theta = 0;
+			Phi = 0;
 			Temperature = 10;
 		}
 	
