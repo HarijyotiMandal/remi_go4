@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		Base class for all event processing classes
 //		Contains many functions useful in handling of histograms, parameters, conditions and more
@@ -58,6 +58,7 @@ class TRemiIncludeFunctions
 	public:
 		TRemiIncludeFunctions();
 		TRemiIncludeFunctions(const char* config_name);
+		TRemiIncludeFunctions(ConfigFile* ConfPointer);
 		~TRemiIncludeFunctions();
 	
 	protected:
@@ -81,6 +82,7 @@ class TRemiIncludeFunctions
 		
 		// TGraph make function
 		TGraph* MakeGraph(TString name, TString title, Int_t points=0, Double_t* xvalues=0, Double_t* yvalues=0, TString folder = "") const;
+		TGraph* MakeGraph(TString name, TString title, TF1* function, TString folder = "") const;
 		
 		/** \name Funtions for Pictures */
 		//@{
@@ -106,7 +108,7 @@ class TRemiIncludeFunctions
 		Double_t UseBasicParamValue(TString name, TString title, TString folder="");
 		//@}
 		
-		/** Test 'n' Go condition functions */
+		/** \name Test 'n' Go condition functions */
 		//@{
 		Bool_t TestWinCond (Double_t value, TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder="");
 		Bool_t TestWinCond (Double_t value, TString name, TString title, TString histo_name, TString folder="");
@@ -170,6 +172,8 @@ class TRemiIncludeFunctions
 		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup) const;
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		void AddCondition (TGo4Condition* cond, TString folder) const;
+		Bool_t CheckUnchangedHist (TH1* hist, Int_t nbins, Double_t xlow, Double_t xup) const;
+		Bool_t CheckUnchangedHist (TH2* hist, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const;
 		
 		/** \name Internal histogram creators for Fill 'n' Go functions */
 		//@{

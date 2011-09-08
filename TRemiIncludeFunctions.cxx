@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 1.5
 //
 //		Base class for all event processing classes
 //		Contains many functions useful in handling of histograms, parameters, conditions and more
@@ -18,6 +18,8 @@
 TRemiIncludeFunctions::TRemiIncludeFunctions()
 {
 	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
 	fConfigFile = 0;
 }
 
@@ -27,13 +29,28 @@ TRemiIncludeFunctions::TRemiIncludeFunctions()
 TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
 {
 	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
 	fConfigFile = new ConfigFile(config_name);
+}
+
+/**
+ * \brief Constructor using existing pointer to a Config file
+ */
+TRemiIncludeFunctions::TRemiIncludeFunctions(ConfigFile* ConfPointer)
+{
+	fHistoStore = std::vector<TH1*> ();
+	fConditionStore = std::vector<TGo4Condition*> ();
+	fBasicParameterStore = std::vector<TRemiBasicParameter*> ();
+	fConfigFile = ConfPointer;
 }
 
 
 TRemiIncludeFunctions::~TRemiIncludeFunctions()
 {
-	cout << "deleting TRemiIncludeFunctions Member" << endl;
+	fConditionStore.clear();
+	fBasicParameterStore.clear();
+	fHistoStore.clear();
 }
 
 /**
@@ -50,6 +67,28 @@ TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, Int_t poin
 			graph = new TGraph ();
 		else
 			graph = new TGraph (points, xvalues, yvalues);
+		graph->SetName(name);
+		graph->SetTitle(title);
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddObject(graph, folder);
+		else
+			TGo4Analysis::Instance()->AddObject(graph);
+	}
+	return graph;
+}
+
+/**
+* \brief Function to make Root Graph objects using a TF1 function as input
+* \param name Internal name of the graph
+* \param function Pointer to existing TF1 function object
+* \param folder (optional) Folder to place the graph in the Go4 browser tree
+*/
+TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, TF1* function, TString folder) const
+{
+	TGraph* graph = dynamic_cast<TGraph*> (TGo4Analysis::Instance()->GetObject( name ) );
+	if (!graph)
+	{
+		graph = new TGraph (function);
 		graph->SetName(name);
 		graph->SetTitle(title);
 		if (folder.Length() != 0)
@@ -1434,6 +1473,60 @@ Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbin
 	for (Int_t i=0; i<nbinsx+1; i++)
 		borders[i]=tempborders[i];
 	return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 1D hist have been changed by input
+* \param histo A 1D histogram
+* \param nbins New No. of bins
+* \param xlow New lower boundary
+* \param xup New upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Double_t xlow, Double_t xup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbins ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) )
+	{	// something has been changed
+	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
+	return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 2D hist have been changed by input
+* \param histo A 2D histogram
+* \param nbinsx New No. X of bins
+* \param xlow New X lower boundary
+* \param xup New X upper boundary
+* \param nbinsy New No. Y of bins
+* \param ylow New Y lower boundary
+* \param yup New Y upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) )
+		{	// something has been changed
+	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
+	return kFALSE;
+	}
+	else
+		return kTRUE;
 }
 
 ClassImp(TRemiIncludeFunctions);
