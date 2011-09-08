@@ -5,7 +5,7 @@
 #include "TGo4Parameter.h"
 
 /**
- * \brief Parameters for the momentum of a single ion
+ * \brief Parameters for the atomic beam velocity
  */
 class TRemiBeamParameter : public TGo4Parameter 
 {

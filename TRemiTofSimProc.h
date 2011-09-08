@@ -10,6 +10,7 @@
 
 #include "TRemiIonParameter.h"
 #include "TRemiSingleParameter.h"
+#include "TRemiDoubleParameter.h"
 #include "TRemiSpectrometerParameter.h"
 #include "TRemiBeamParameter.h"
 #include "TRemiIncludeFunctions.h"
@@ -53,6 +54,8 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		void SimulateSingle();
 
+		void SimulateDouble();
+
 		
 
 		TF1 *f1;
@@ -72,7 +75,14 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<TRemiIonParameter*>	fSingleParaIon;
 		std::vector<TRemiSingleParameter*>	fSinglePara;
 		//@}
-		
+
+		/** \name Double Ion objects */
+		Int_t mNumDouble;
+		std::vector<TRemiIonParameter*>	fDoubleParaIonA;
+		std::vector<TRemiIonParameter*>	fDoubleParaIonB;
+		std::vector<TRemiDoubleParameter*>	fDoublePara;
+
+
 		TRemiSpectParameter*	fParaSpect;
 		TRemiBeamParameter* 	fParaBeam;
 		

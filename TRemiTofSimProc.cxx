@@ -29,6 +29,7 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	//------------------------------------------//
 	
 	mNumSingle = fConfigFile->read("num_single", 1);
+	mNumDouble = fConfigFile->read("num_double", 1);
 	
 	//-------------------//
 	// Create histograms //
@@ -68,23 +69,36 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	}
 	
 
+	// Everything for double ions
+	basefolder = "double/";
+	fDoublePara = std::vector<TRemiDoubleParameter*> (mNumDouble);
+	fDoubleParaIonA = std::vector<TRemiIonParameter*> (mNumDouble);
+	fDoubleParaIonB = std::vector<TRemiIonParameter*> (mNumDouble);
+	for (Long_t i = 0; i<mNumDouble; i++)
+	{
+		folder = basefolder + i;
+		paraname = "Par double "; paraname += i;
+		fDoublePara[i] = MakeParam<TRemiDoubleParameter>(paraname, folder);
+		paraname += " ionA";
+		fDoubleParaIonA[i] = MakeParam<TRemiIonParameter>(paraname, folder);
+		paraname = "Par double "; paraname += i;
+		paraname += " ionB";
+		fDoubleParaIonB[i] = MakeParam<TRemiIonParameter>(paraname, folder);
+	}
+
 	//---------------------------------------------//
 	// Probability distribution for beta-parameter //
 	//---------------------------------------------//
 
 	f1 = new TF1("f1","0.5+[0]*(cos(x)*cos(x)-0.5)",0,TMath::Pi()/2);
-	f1->SetParameter(0,0);
+	f1->SetParameter(0,1);
 	f1->SetNpx(10);
 
-	//Drawing picture (does not work yet)
-	f2 = new TF1("f2","sin(x)/x",0,10);
-	f2->Draw("LSAME");
-	TGo4Picture* pic = new TGo4Picture("pic1","picture title");
-	TGraph* graph = new TGraph(f2,"");
-	pic->AddGraph(graph);
-	pic->SetDrawHeader(kTRUE);
-	pic->SetRangeX(0,10);
-	
+	//Pictures are not redrawn when something changes!
+	//f2 = new TF1("f2","sin(x)/x",0,10);
+	TGo4Picture* pic = MakePicture("pic1","picture title");
+	TGraph* graph2 = MakeGraph("graph2","graphTitle1", f1);	
+	AddGraphToPicture(graph2, pic);
 	
 	gROOT->ProcessLine(".x conpar_online.C()");
 }
@@ -234,4 +248,61 @@ void TRemiTofSimProc::SimulateSingle()
 	}
 }
 
+/** \brief Performs a simulation on a pair of ions */
+void TRemiTofSimProc::SimulateDouble()
+{
+	double momTempX; double momAnisoX; double momBeamX;
+	double momTempY; double momAnisoY; double momBeamY;
+	double momTempZ; double momAnisoZ; double momBeamZ;
+	double mtheta; 	double mphi;
+	float mBeta[mNumDouble]; float mRand;
+	double mTotalMass[mNumDouble];
+
+	for (Int_t i=0; i<mNumDouble; i++)
+	{
+		if (fRandom.Rndm() < fDoublePara[i]->RelativeIntensity)
+		{
+			mTotalMass[i] = fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass;
+			//Calculate atomic beam velocity
+			double length = fParaBeam->Velocity * ( mTotalMass[i] ) * 1.66e-27;
+			mtheta = fParaBeam->Theta*TMath::Pi()/180;
+			mphi = fParaBeam->Phi*TMath::Pi()/180;
+			momBeamX= length * TMath::Sin(mtheta) * TMath::Cos(mphi);
+			momBeamY= length * TMath::Sin(mtheta) * TMath::Sin(mphi);
+			momBeamZ= length * TMath::Cos(mtheta);
+
+			//Calculate thermal momentum
+			momTempX = fRandom.Gaus(0, TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * mTotalMass[i] * 1.66e-27));
+			momTempY = fRandom.Gaus(0, TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * mTotalMass[i] * 1.66e-27));
+			momTempZ = fRandom.Gaus(0, TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * mTotalMass[i] * 1.66e-27));
+			mTempMomentum.SetXYZ(momTempX,momTempY,momTempZ);
+
+			//Calculate ionization momentum 
+			if(fDoublePara[i]->Momentum != 0) //creating a Vector with length=0 results in overflow
+			{
+				mRand = fRandom.Rndm();
+				mtheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, mRand);
+				mphi = TMath::Pi()-fRandom.Rndm()*2*TMath::Pi();
+				momAnisoX = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Cos(mphi);
+				momAnisoY = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Sin(mphi);
+				momAnisoZ = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Cos(mtheta);
+				mAnisotropMomentum.SetXYZ(momAnisoX,momAnisoY,momAnisoZ); 
+				mAnisotropMomentum.RotateY(-fDoublePara[i]->Theta);
+				mAnisotropMomentum.RotateZ(-fDoublePara[i]->Phi);
+				momAnisoX = mAnisotropMomentum.X();
+				momAnisoY = mAnisotropMomentum.Y();
+				momAnisoZ = mAnisotropMomentum.Z();
+			}
+			else	//no need to calculate anisotropy in this case
+			{
+				momAnisoX = 0;
+				momAnisoY = 0;
+				momAnisoZ = 0;
+			}
+
+
+		
+		}
+	}
+}
 
