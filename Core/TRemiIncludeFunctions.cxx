@@ -78,6 +78,28 @@ TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, Int_t poin
 }
 
 /**
+* \brief Function to make Root Graph objects using a TF1 function as input
+* \param name Internal name of the graph
+* \param function Pointer to existing TF1 function object
+* \param folder (optional) Folder to place the graph in the Go4 browser tree
+*/
+TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, TF1* function, TString folder) const
+{
+	TGraph* graph = dynamic_cast<TGraph*> (TGo4Analysis::Instance()->GetObject( name ) );
+	if (!graph)
+	{
+		graph = new TGraph (function);
+		graph->SetName(name);
+		graph->SetTitle(title);
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddObject(graph, folder);
+		else
+			TGo4Analysis::Instance()->AddObject(graph);
+	}
+	return graph;
+}
+
+/**
  * \brief Function to make a basic one-value parameter object
  * \param name Short name of the parameter
  * \param title Long description of the parameter
