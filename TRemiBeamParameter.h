@@ -25,7 +25,7 @@ class TRemiBeamParameter : public TGo4Parameter
 		*/
 		void Init()
 		{
-			Velocity = 0;
+			Velocity = 1;
 			Theta = 90;
 			Phi = 270;
 		}

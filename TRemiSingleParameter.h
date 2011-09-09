@@ -29,11 +29,11 @@ class TRemiSingleParameter : public TGo4Parameter
 		void Init()
 		{
 			RelativeIntensity = 1.;
-			Momentum = 0;
-			Beta = 0;
-			Theta = 0;
-			Phi = 0;
-			Temperature = 10;
+			Momentum = 0.;
+			Beta = 0.;
+			Theta = 0.;
+			Phi = 0.;
+			Temperature = 10.;
 		}
 	
 	ClassDef(TRemiSingleParameter,1);

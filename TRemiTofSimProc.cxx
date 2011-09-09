@@ -90,8 +90,8 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	// Probability distribution for beta-parameter //
 	//---------------------------------------------//
 
-	f1 = new TF1("f1","0.5+[0]*(cos(x)*cos(x)-0.5)",0,TMath::Pi()/2);
-	f1->SetParameter(0,1);
+	f1 = new TF1("f1","0.5+[0]*(cos(x)*cos(x)-0.5)",0,TMath::Pi()/2.0);
+	f1->SetParameter(0,1.0);
 	f1->SetNpx(10);
 
 	//Pictures are not redrawn when something changes!
@@ -131,6 +131,7 @@ Bool_t TRemiTofSimProc::BuildEvent(TGo4EventElement* dest)
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	
 	SimulateSingle();
+	SimulateDouble();
 	
 	return 1;
 }
@@ -142,23 +143,18 @@ void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum
 	double mass = ParaIon->Mass * 1.66e-27;
 	double charge = ParaIon->Charge * 1.6e-19;
 	double momZ = Momentum.Z();
-	double accelTime;
-	double driftTime;
+	double time;
 
 	// Time-of-flight
-	// Time in acceleration length (t = ( - p_z + sqrt(p_z^2 + 2 * mass * charge * Volt. * length) ) / ( Volt. * charge)  ) in ns.
-	accelTime = ( (-momZ + TMath::Sqrt( momZ*momZ + 2 * mass * charge * fParaSpect->Voltage * fParaSpect->AccelLength * .01) ) / ( charge * fParaSpect->Voltage )  )/ 1e-9; 
+	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) ) / 1.0e-9;
 
-	//Time in drift length (t = length / a * t_accel + length / v_init) in ns.
-	driftTime = fParaSpect->DriftLength * ( 1 / (charge * fParaSpect->Voltage / mass * accelTime) + 1/( momZ / mass ) )/ 1e-9;
-	
 	//Total time in ns:
-	Hit.SetTof(accelTime + driftTime);
+	Hit.SetTof(time);
 	
 	// Position
 	// Use approximation of no B field first!
 	// Not sure about the unit here!
-	Hit.SetXY(Momentum.X() / mass * Hit.GetTof() * 1e-6, Momentum.Y() / mass * Hit.GetTof() * 1e-6); 
+	Hit.SetXY(Momentum.X() / mass * Hit.GetTof() * 1.0e-6, Momentum.Y() / mass * Hit.GetTof() * 1.0e-6); 
 }
 
 /** \brief Fills spectra for a single hit */
@@ -170,16 +166,25 @@ void TRemiTofSimProc::FillSpectra(TRemiDetectorHit Hit)
 	fHistXY->Fill(Hit.X(), Hit.Y());
 }
 
-double CalculateAnisotropy(float beta, float mBeta, TF1 *f1, float mRand)
+double CalculateAnisotropy(float beta, float mBeta, TF1 *f1, float mRand1, float mRand2)
 {
 		float r = 0;
 	if(mBeta != beta)
 	{
-		f1->SetParameter(0,beta);
-		mBeta = beta;
+		if(beta != 0)
+		{
+			f1->SetParameter(0,beta);
+			r = f1->GetRandom();	
+			mBeta = beta;
+		}
+		else
+		{
+			r = mRand2*TMath::Pi()/2.0;
+		}
+				
 	}
-	r = f1->GetRandom();	
-	if(mRand > 0.5)
+	
+	if(mRand1 > 0.5)
 	{
 		r = TMath::Pi() - r;
 	}
@@ -193,7 +198,7 @@ void TRemiTofSimProc::SimulateSingle()
 	double momTempY; double momAnisoY; double momBeamY;
 	double momTempZ; double momAnisoZ; double momBeamZ;
 	double mtheta; 	double mphi;
-	float mBeta[mNumSingle]; float mRand;
+	double mBeta[mNumSingle]; double mRand1; double mRand2;
 
 	for (Int_t i=0; i<mNumSingle; i++)
 	{
@@ -201,8 +206,8 @@ void TRemiTofSimProc::SimulateSingle()
 		{
 			//Calculate atomic beam velocity
 				double length = fParaBeam->Velocity * fSingleParaIon[i]->Mass * 1.66e-27;
-				mtheta = fParaBeam->Theta*TMath::Pi()/180;
-				mphi = fParaBeam->Phi*TMath::Pi()/180;
+				mtheta = fParaBeam->Theta*TMath::Pi()/180.;
+				mphi = fParaBeam->Phi*TMath::Pi()/180.;
 				momBeamX= length * TMath::Sin(mtheta) * TMath::Cos(mphi);
 				momBeamY= length * TMath::Sin(mtheta) * TMath::Sin(mphi);
 				momBeamZ= length * TMath::Cos(mtheta);
@@ -217,12 +222,13 @@ void TRemiTofSimProc::SimulateSingle()
 			//Calculate ionization momentum 
 			if(fSinglePara[i]->Momentum != 0) //creating a Vector with length=0 results in overflow
 			{
-				mRand = fRandom.Rndm();
-				mtheta = CalculateAnisotropy(fSinglePara[i]->Beta, mBeta[i], f1, mRand);
-				mphi = TMath::Pi()-fRandom.Rndm()*2*TMath::Pi();
-				momAnisoX = fSinglePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Cos(mphi);
-				momAnisoY = fSinglePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Sin(mphi);
-				momAnisoZ = fSinglePara[i]->Momentum * 1.995e-24 * TMath::Cos(mtheta);
+				mRand1 = fRandom.Rndm();
+				mRand2 = fRandom.Rndm();
+				mtheta = CalculateAnisotropy(fSinglePara[i]->Beta, mBeta[i], f1, mRand1, mRand2);
+				mphi = TMath::Pi()-fRandom.Rndm()*2.*TMath::Pi();
+				momAnisoX = fSinglePara[i]->Momentum * 1.992851e-24 * TMath::Sin(mtheta) * TMath::Cos(mphi);
+				momAnisoY = fSinglePara[i]->Momentum * 1.992851e-24 * TMath::Sin(mtheta) * TMath::Sin(mphi);
+				momAnisoZ = fSinglePara[i]->Momentum * 1.992851e-24 * TMath::Cos(mtheta);
 				mAnisotropMomentum.SetXYZ(momAnisoX,momAnisoY,momAnisoZ); 
 				mAnisotropMomentum.RotateY(-fSinglePara[i]->Theta);
 				mAnisotropMomentum.RotateZ(-fSinglePara[i]->Phi);
@@ -232,9 +238,9 @@ void TRemiTofSimProc::SimulateSingle()
 			}
 			else	//no need to calculate anisotropy in this case
 			{
-				momAnisoX = 0;
-				momAnisoY = 0;
-				momAnisoZ = 0;
+				momAnisoX = 0.;
+				momAnisoY = 0.;
+				momAnisoZ = 0.;
 			}
 			
 			//Total Momentum 
@@ -251,11 +257,11 @@ void TRemiTofSimProc::SimulateSingle()
 /** \brief Performs a simulation on a pair of ions */
 void TRemiTofSimProc::SimulateDouble()
 {
-	double momTempX; double momAnisoX; double momBeamX;
-	double momTempY; double momAnisoY; double momBeamY;
-	double momTempZ; double momAnisoZ; double momBeamZ;
+	double momTempX; double momBeamX; double momCoulombX; double momCoulomb;
+	double momTempY; double momBeamY; double momCoulombY; 
+	double momTempZ; double momBeamZ; double momCoulombZ;
 	double mtheta; 	double mphi;
-	float mBeta[mNumDouble]; float mRand;
+	double mBeta[mNumDouble]; double mRand1; double mRand2;
 	double mTotalMass[mNumDouble];
 
 	for (Int_t i=0; i<mNumDouble; i++)
@@ -265,8 +271,8 @@ void TRemiTofSimProc::SimulateDouble()
 			mTotalMass[i] = fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass;
 			//Calculate atomic beam velocity
 			double length = fParaBeam->Velocity * ( mTotalMass[i] ) * 1.66e-27;
-			mtheta = fParaBeam->Theta*TMath::Pi()/180;
-			mphi = fParaBeam->Phi*TMath::Pi()/180;
+			mtheta = fParaBeam->Theta*TMath::Pi()/180.;
+			mphi = fParaBeam->Phi*TMath::Pi()/180.;
 			momBeamX= length * TMath::Sin(mtheta) * TMath::Cos(mphi);
 			momBeamY= length * TMath::Sin(mtheta) * TMath::Sin(mphi);
 			momBeamZ= length * TMath::Cos(mtheta);
@@ -277,30 +283,43 @@ void TRemiTofSimProc::SimulateDouble()
 			momTempZ = fRandom.Gaus(0, TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * mTotalMass[i] * 1.66e-27));
 			mTempMomentum.SetXYZ(momTempX,momTempY,momTempZ);
 
-			//Calculate ionization momentum 
-			if(fDoublePara[i]->Momentum != 0) //creating a Vector with length=0 results in overflow
+ 			//Calculate coulomb explosion momentum 
+			if(fDoublePara[i]->Distance != 0) //Distance = 0 is interpreted as infinite (!) distance!
 			{
-				mRand = fRandom.Rndm();
-				mtheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, mRand);
-				mphi = TMath::Pi()-fRandom.Rndm()*2*TMath::Pi();
-				momAnisoX = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Cos(mphi);
-				momAnisoY = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Sin(mtheta) * TMath::Sin(mphi);
-				momAnisoZ = fDoublePara[i]->Momentum * 1.995e-24 * TMath::Cos(mtheta);
-				mAnisotropMomentum.SetXYZ(momAnisoX,momAnisoY,momAnisoZ); 
-				mAnisotropMomentum.RotateY(-fDoublePara[i]->Theta);
-				mAnisotropMomentum.RotateZ(-fDoublePara[i]->Phi);
-				momAnisoX = mAnisotropMomentum.X();
-				momAnisoY = mAnisotropMomentum.Y();
-				momAnisoZ = mAnisotropMomentum.Z();
+				
+				mRand1 = fRandom.Rndm();
+				mRand2= fRandom.Rndm();
+				mtheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, mRand1, mRand2);
+				mphi = TMath::Pi()-fRandom.Rndm()*2.*TMath::Pi();
+				momCoulomb = 1.992851e-24 * TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * fDoublePara[i]->Distance * ( 1. / (2.*fDoubleParaIonA[i]->Mass) + 1. / (2.*fDoubleParaIonB[i]->Mass) ) ) );
+				
+				momCoulombX = momCoulomb * TMath::Sin(mtheta) * TMath::Cos(mphi);
+				momCoulombY = momCoulomb * TMath::Sin(mtheta) * TMath::Sin(mphi);
+				momCoulombZ = momCoulomb * TMath::Cos(mtheta);
+				mCoulombMomentum.SetXYZ(momCoulombX, momCoulombY, momCoulombZ); 
+				mCoulombMomentum.RotateY(-fDoublePara[i]->Theta);
+				mCoulombMomentum.RotateZ(-fDoublePara[i]->Phi);
+				momCoulombX = mCoulombMomentum.X();
+				momCoulombY = mCoulombMomentum.Y();
+				momCoulombZ = mCoulombMomentum.Z(); 
 			}
 			else	//no need to calculate anisotropy in this case
 			{
-				momAnisoX = 0;
-				momAnisoY = 0;
-				momAnisoZ = 0;
+				momCoulombX = 0.;
+				momCoulombY = 0.;
+				momCoulombZ = 0.;
 			}
-
-
+			//Total Momentum particle A
+			mMomentum.SetXYZ(momBeamX + momCoulombX + momTempX, momBeamY +momCoulombY + momTempY, momBeamZ + momCoulombZ + momTempZ);
+			//Simulate particle A and fill spectra
+			SimulateParticle(mTempHit, mMomentum, fDoubleParaIonA[i]);
+			FillSpectra(mTempHit);	
+			
+			//Total Momentum particle B  (note different sign in momCoulomb)
+			mMomentum.SetXYZ(momBeamX - momCoulombX + momTempX, momBeamY - momCoulombY + momTempY, momBeamZ - momCoulombZ + momTempZ);
+			//Simulate particle B and fill spectra
+			SimulateParticle(mTempHit, mMomentum, fDoubleParaIonB[i]);
+			FillSpectra(mTempHit);	
 		
 		}
 	}

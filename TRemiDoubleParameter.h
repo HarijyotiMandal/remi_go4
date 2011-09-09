@@ -16,7 +16,7 @@ class TRemiDoubleParameter : public TGo4Parameter
 		virtual ~TRemiDoubleParameter() {}
 		
 		Double_t	RelativeIntensity;	///< Relative production rate of this species
-		Double_t	Momentum;	///< [a.u.] nominal momentum of observed channel
+		Double_t	Distance;	///< Ion Distance in [a.u.]. 0 is interpreted as infinite distance!
 		Double_t	Beta;	///< Beta parameter (anisotropy)
 		Double_t	Theta; ///<Theta in [deg]
 		Double_t	Phi;	///<Phi in [deg]
@@ -29,11 +29,11 @@ class TRemiDoubleParameter : public TGo4Parameter
 		void Init()
 		{
 			RelativeIntensity = 1.;
-			Momentum = 0;
-			Beta = 0;
-			Theta = 0;
-			Phi = 0;
-			Temperature = 10;
+			Distance = 1.;
+			Beta = 0.;
+			Theta = 0.;
+			Phi = 0.;
+			Temperature = 10.;
 		}
 	
 	ClassDef(TRemiDoubleParameter,1);
