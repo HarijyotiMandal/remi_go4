@@ -22,19 +22,19 @@ class TRemiDelaylineSortParameter : public TGo4Parameter
 		TRemiDelaylineSortParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
 		virtual ~TRemiDelaylineSortParameter() {}
 		
-		Int_t Time1BeforeMcp;	///< [TDC] Maximum time the first delayline signal might be recorded before the MCP signal
-		Int_t Time1AfterMcp;	///< [TDC] Maximum time the first delayline signal might be recorded after the MCP signal
-		Int_t Time2BeforeMcp;	///< [TDC] Maximum time the second delayline signal might be recorded before the MCP signal
-		Int_t Time2AfterMcp;	///< [TDC] Maximum time the second delayline signal might be recorded after the MCP signal
+		Int_t Time1Start;	///< [TDC] Maximum time the first delayline signal might be recorded before the MCP signal
+		Int_t Time1End;	///< [TDC] Maximum time the first delayline signal might be recorded after the MCP signal
+		Int_t Time2Start;	///< [TDC] Maximum time the second delayline signal might be recorded before the MCP signal
+		Int_t Time2End;	///< [TDC] Maximum time the second delayline signal might be recorded after the MCP signal
 		
 	private:
 		/** \brief Setting default values */
 		void Init()
 		{
-			Time1BeforeMcp = 0;
-			Time1AfterMcp = 1000;
-			Time2BeforeMcp = 0;
-			Time2AfterMcp = 1000;
+			Time1Start = 0;
+			Time1End = 1000;
+			Time2Start = 0;
+			Time2End = 1000;
 		}
 
 	ClassDef(TRemiDelaylineSortParameter,1);

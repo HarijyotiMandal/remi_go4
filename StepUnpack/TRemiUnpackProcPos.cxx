@@ -134,18 +134,18 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 	std::vector<Float_t>::iterator List2Start;
 	
 	// Find iterator start point for first list
-	List1It = upper_bound(List1.begin(), List1.end(), McpValue - ParaSort->Time1BeforeMcp);
+	List1It = upper_bound(List1.begin(), List1.end(), McpValue + ParaSort->Time1Start);
 	if (List1It == List1.end())
 		return kFALSE;
 	
 	// Find iterator start point for second list
-	List2Start = upper_bound(List2.begin(), List2.end(), McpValue - ParaSort->Time2BeforeMcp);
+	List2Start = upper_bound(List2.begin(), List2.end(), McpValue + ParaSort->Time2Start);
 	if (List2Start == List2.end())
 		return kFALSE;
 	
 	Float_t sum;
-	Float_t EndValue1 = McpValue + ParaSort->Time1AfterMcp;
-	Float_t EndValue2 = McpValue + ParaSort->Time2AfterMcp;
+	Float_t EndValue1 = McpValue + ParaSort->Time1End;
+	Float_t EndValue2 = McpValue + ParaSort->Time2End;
 	do
 	{
 		List2It = List2Start;
