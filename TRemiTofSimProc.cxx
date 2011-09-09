@@ -197,6 +197,7 @@ void TRemiTofSimProc::SimulateSingle()
 	double momTempX; double momAnisoX; double momBeamX;
 	double momTempY; double momAnisoY; double momBeamY;
 	double momTempZ; double momAnisoZ; double momBeamZ;
+					   double momBeam;
 	double mtheta; 	double mphi;
 	double mBeta[mNumSingle]; double mRand1; double mRand2;
 
@@ -205,12 +206,12 @@ void TRemiTofSimProc::SimulateSingle()
 		if (fRandom.Rndm() < fSinglePara[i]->RelativeIntensity)
 		{
 			//Calculate atomic beam velocity
-				double length = fParaBeam->Velocity * fSingleParaIon[i]->Mass * 1.66e-27;
-				mtheta = fParaBeam->Theta*TMath::Pi()/180.;
-				mphi = fParaBeam->Phi*TMath::Pi()/180.;
-				momBeamX= length * TMath::Sin(mtheta) * TMath::Cos(mphi);
-				momBeamY= length * TMath::Sin(mtheta) * TMath::Sin(mphi);
-				momBeamZ= length * TMath::Cos(mtheta);
+			momBeam = fParaBeam->Velocity * fSingleParaIon[i]->Mass * 1.66e-27;
+			mtheta = fParaBeam->Theta*TMath::Pi()/180.;
+			mphi = fParaBeam->Phi*TMath::Pi()/180.;
+			momBeamX= momBeam * TMath::Sin(mtheta) * TMath::Cos(mphi);
+			momBeamY= momBeam * TMath::Sin(mtheta) * TMath::Sin(mphi);
+			momBeamZ= momBeam * TMath::Cos(mtheta);
 				
 
 			//Calculate thermal momentum
@@ -257,9 +258,11 @@ void TRemiTofSimProc::SimulateSingle()
 /** \brief Performs a simulation on a pair of ions */
 void TRemiTofSimProc::SimulateDouble()
 {
-	double momTempX; double momBeamX; double momCoulombX; double momCoulomb;
+	double momTempX; double momBeamX; double momCoulombX; 
 	double momTempY; double momBeamY; double momCoulombY; 
 	double momTempZ; double momBeamZ; double momCoulombZ;
+			 double momBeam;  double momCoulomb;
+	
 	double mtheta; 	double mphi;
 	double mBeta[mNumDouble]; double mRand1; double mRand2;
 	double mTotalMass[mNumDouble];
@@ -270,12 +273,12 @@ void TRemiTofSimProc::SimulateDouble()
 		{
 			mTotalMass[i] = fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass;
 			//Calculate atomic beam velocity
-			double length = fParaBeam->Velocity * ( mTotalMass[i] ) * 1.66e-27;
+			momBeam = fParaBeam->Velocity * ( mTotalMass[i] ) * 1.66e-27;
 			mtheta = fParaBeam->Theta*TMath::Pi()/180.;
 			mphi = fParaBeam->Phi*TMath::Pi()/180.;
-			momBeamX= length * TMath::Sin(mtheta) * TMath::Cos(mphi);
-			momBeamY= length * TMath::Sin(mtheta) * TMath::Sin(mphi);
-			momBeamZ= length * TMath::Cos(mtheta);
+			momBeamX= momBeam * TMath::Sin(mtheta) * TMath::Cos(mphi);
+			momBeamY= momBeam * TMath::Sin(mtheta) * TMath::Sin(mphi);
+			momBeamZ= momBeam * TMath::Cos(mtheta);
 
 			//Calculate thermal momentum
 			momTempX = fRandom.Gaus(0, TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * mTotalMass[i] * 1.66e-27));
@@ -291,7 +294,7 @@ void TRemiTofSimProc::SimulateDouble()
 				mRand2= fRandom.Rndm();
 				mtheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, mRand1, mRand2);
 				mphi = TMath::Pi()-fRandom.Rndm()*2.*TMath::Pi();
-				momCoulomb = 1.992851e-24 * TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * fDoublePara[i]->Distance * ( 1. / (2.*fDoubleParaIonA[i]->Mass) + 1. / (2.*fDoubleParaIonB[i]->Mass) ) ) );
+				momCoulomb = 1.992851e-24 * TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * fDoublePara[i]->Distance * ( 1. / (2.*1822.889*fDoubleParaIonA[i]->Mass) + 1. / (2.*1822.889*fDoubleParaIonB[i]->Mass) ) ) );
 				
 				momCoulombX = momCoulomb * TMath::Sin(mtheta) * TMath::Cos(mphi);
 				momCoulombY = momCoulomb * TMath::Sin(mtheta) * TMath::Sin(mphi);
