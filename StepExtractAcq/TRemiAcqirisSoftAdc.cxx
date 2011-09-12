@@ -32,10 +32,10 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	TString  basefolder="Acq", hname, htitle, folder;
 	
 	// Create histograms to show contents of this channel
-	folder = basefolder + "/raw";
+	folder.Form(basefolder + "/raw/AcqChan%02i", fParentChannel->getChannelNbr()+1);
 	if (mMethod != 0)
 	{
-		hname.Form("Acq_Adc_%2i", fParentChannel->getChannelNbr()+1);
+		hname.Form("Acq_Adc_%02i", fParentChannel->getChannelNbr()+1);
 		htitle.Form("Adc values in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistRawAdc = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_raw_bins", "acq_hist_adc_raw_min", "acq_hist_adc_raw_max", folder);
 	}
