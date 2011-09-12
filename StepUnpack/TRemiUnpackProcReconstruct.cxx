@@ -55,95 +55,6 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
 {
 }
 
-/**
-* \brief Checks hits of two TDC channels for valid time sums and sorts them
-* 
-* The "first" valid time sum event will be swapped the original one.
-* 
-* This fucntion only attempts to find the correct events by its time sum for one single hit of a certain detector/particle. If working with multiple hits, one should repeatedly call this function starting with the first hit. The function itself takes care that no back-swapping takes place once a good event is created in an early hit.
-* \param TdcData1 Vector of Tdc Hits from the first data channel of this delayline wire
-* \param TdcData2 Vector of Tdc Hits fron the second data channel of this delayline wire
-* \param McpData Tdc raw value of the Mcp signal corresponding to this detector
-* \param TsumCondition Window condition object that is used to check for a valid time sum
-* \param Hit No. of current hit. The first hit has the No. 0
-*/
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit)
-{
-	return TsumCheckHits(TdcData1, TdcData2, McpData, TsumCondition, Hit, Hit);
-}
-
-/**
- * \brief Checks hits of two TDC channels for valid time sums and sorts them
- * 
- * The "first" valid time sum event will be swapped the original one.
- * 
- * This fucntion only attempts to find the correct events by its time sum for one single hit of a certain detector/particle. If working with multiple hits, one should repeatedly call this function starting with the first hit. The function itself takes care that no back-swapping takes place once a good event is created in an early hit.
- * \param TdcData1 Vector of Tdc Hits from the first data channel of this delayline wire
- * \param TdcData2 Vector of Tdc Hits fron the second data channel of this delayline wire
- * \param McpData Tdc raw value of the Mcp signal corresponding to this detector
- * \param TsumCondition Window condition object that is used to check for a valid time sum
- * \param McpHit No. of current hit for the MCP signal. The first hit has the No. 0
- * \param DelaylineHit No. of current hit for the delayline signales. The first hit has the No. 0
- */
-Int_t TRemiUnpackProcReconstruct::TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit)
-{
-	
-	
-	Double_t time_sum = TdcData1[DelaylineHit] + TdcData2[DelaylineHit] - 2 * McpData[McpHit];
-	Int_t counter = 0;
-	
-	if (!TsumCondition->Test(time_sum))
-	{
-		std::vector<TValidTimeSum> valid_time_sums = std::vector<TValidTimeSum> ();
-		TValidTimeSum sumobject;
-		
-		// permutate over all possible hit combinations and check for valid time sums. 
-		// A delay line hit is considered for a possibly valid time sum if either
-		//  - the delay line signal has an equal or higher hit number than the considered MCP signal
-		//  - the delay line signal has a smaller hit number than the considered MCP signal and the earlier hit's time sum was not matching the time sum condition
-		for (Int_t i=fParaReconst->TsumCheckFirstHit-1; i<fParaReconst->TsumCheckLastHit; i++)
-			if ( (fcon_tstart->Test(TdcData1[i])) && ( (i>=DelaylineHit) || (!(TsumCondition->Test(TdcData1[i] + TdcData2[i] - 2*McpData[i]))) ) )
-				for (Int_t j=fParaReconst->TsumCheckFirstHit-1; j<fParaReconst->TsumCheckLastHit; j++)
-					if ( (fcon_tstart->Test(TdcData2[j])) && ( (j>=DelaylineHit) || (!(TsumCondition->Test(TdcData1[j] + TdcData2[j] - 2*McpData[j]))) ) )
-					{
-						time_sum = TdcData1[i] + TdcData2[j] - 2 * McpData[McpHit];
-						if (TsumCondition->Test(time_sum))
-						{
-							sumobject = TValidTimeSum(TdcData1[i], TdcData2[j], i, j);
-							valid_time_sums.push_back(sumobject);
-						}
-					}
-			
-		if (valid_time_sums.size() > 0)
-		{
-			// Sort all found combinations 
-			sort (valid_time_sums.begin(), valid_time_sums.end()); 
-			
-			// swap Tdc values of this hit with those fulfilling time sum
-			if (valid_time_sums[0].mIndex1 != DelaylineHit) // only swap if the correct value is not in present hit. 
-			{
-				TdcData1[valid_time_sums[0].mIndex1] = TdcData1[DelaylineHit];
-				TdcData1[DelaylineHit] = valid_time_sums[0].mData1;
-				counter++;
-			}
-			if (valid_time_sums[0].mIndex2 != DelaylineHit) // only swap if the correct value is not in present hit. 
-			{
-				TdcData2[valid_time_sums[0].mIndex2] = TdcData2[DelaylineHit];
-				TdcData2[DelaylineHit] = valid_time_sums[0].mData2;
-				counter++;
-			}
-			
-			// Clear memory
-/*			std::vector<TValidTimeSum>::iterator it = valid_time_sums.begin();
-			while (it != valid_time_sums.end())
-			{
-				delete *it;
-				it++;
-			}*/
-		}
- 	}
-	return counter;
-}
 
 /**
  * \brief Reconstructs a missing delayline signal if the other delayline signal and the MCP signal are existing
@@ -174,30 +85,38 @@ Int_t TRemiUnpackProcReconstruct::RecoDelayline(Int_t &Delayline1, Int_t &Delayl
 
 /**
  * \brief Reconstructs a missing MCP signal if the two delayline signal are existing
+ * \param List1It (output) Iterator pointing to the retrieved value from first list
+ * \param List2It (output) Iterator pointing to the retrieved value from second list
+ * \param McpValue (output) calculated time of the MCP hit to test
+ * \param List1 List of time values from one end of the delay-line
+ * \param List2 List of time values from the other end of the delay-line
+ * \param ConTimeSum Current time sum condition
+ * \param ParaSort Current sorting parameter
  * 
- * This function does not perform a check if the MCP signal is valid or not. This has to be done beforehand.
- * \param Delayline1 delayline signal from the left end of the wire
- * \param Delayline2 delayline signal from the right end of the wire
- * \param McpData MCP signal belonging to this hit
- * \param TsumCenter defined time sum of the reconstructed event
+ * Note that this function only increments the first iterator. The second iterator has to be incremented externally. However it resets the second iterator, when it increments the first
  */
-Int_t TRemiUnpackProcReconstruct::RecoMCP(Int_t Delayline1, Int_t Delayline2, Int_t &McpData, Double_t TsumCenter)
+Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort)
 {
-	if (fcon_tstart->Test(Delayline1) && fcon_tstart->Test(Delayline2))
+	Float_t maxdiff = ( ParaSort->Time1End - ParaSort->Time1Start + ParaSort->Time2End - ParaSort->Time2Start) /2;	// maximum difference between signals
+	while (List1It != List1.end())
 	{
-		McpData = .5 * Delayline1 + .5 * Delayline2 - TsumCenter;
-		return 1;
+		// check if second iterator has been reset
+		if (List2It == List2.begin())
+			List2It = lower_bound(List2.begin(), List2.end(), *List1It - maxdiff);
+		
+		// If a second signal is in the desired range, calculate MCP signal and return
+		if ( (List2It != List2.end()) && (*List2It < *List1It + maxdiff))
+		{
+			McpValue = .5 * (*List1It + *List2It - (ConTimeSum->GetXUp() - ConTimeSum->GetXLow()) / 2.);
+			return kTRUE;
+		}
+		
+		// If no suitable second signal was found, go to next value of first list and reset iterator of second list
+		++List1It;
+		List2It = List2.begin();
 	}
-	return 0;
+	
+	// If this point has been reached, no signals were found
+	return kFALSE;
 }
-
-/** \brief ordering operator, necessary for sorting */
-bool operator< (TValidTimeSum lefthandside, TValidTimeSum righthandside)
-{
-	if (lefthandside.IndexSum() == righthandside.IndexSum())
-		return (lefthandside.MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
-		else
-			return ( lefthandside.IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
-}
-
 

@@ -10,6 +10,7 @@
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "Parameters/TRemiReconstructParameter.h"
+#include "Parameters/TRemiDelaylineSortParameter.h"
 
 #include "../Core/Extern/ConfigFile.h"
 
@@ -33,55 +34,13 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit);
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit);
 		Int_t RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter);
-		Int_t RecoMCP(Int_t Delayline1, Int_t Delayline2, Int_t &McpData, Double_t TsumCenter);
+		Bool_t RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort);
 	
 	private:
 		TRemiReconstructParameter*	fParaReconst; ///< Parameter for reconstruction of this particle
 		TGo4WinCond*	fcon_tstart;	///< Condition for a valid Tdc contents
 };
 
-/**
- * \brief simple class to allow sorting of the found valid time sum events
- */
-class TValidTimeSum
-{
-	public :
-		TValidTimeSum() {}
-		/** \brief Construct object and initialise members */
-		TValidTimeSum(Double_t data1, Double_t data2, Int_t index1, Int_t index2) 
-		{
-			mData1 = data1; 
-			mData2 = data2; 
-			mIndex1 = index1;
-			mIndex2 = index2;
-		}
-		~TValidTimeSum() {}
-			
-		/** \brief returns minimum of the two data components */
-		Double_t MinData ()
-		{ return mData1<mData2 ? mData1 : mData2; }
-			
-		/** \brief returns sum of the two indices */
-		Int_t IndexSum ()
-		{ return mIndex1 + mIndex2; }
-			
-		/** \brief ordering operator, necessary for sorting */
-/*		bool operator< (TValidTimeSum righthandside)
-		{
-			if (IndexSum() == righthandside.IndexSum())
-				return (MinData() > righthandside.MinData());  // secondary ordering criterium: larger minimum time value
-			else
-				return ( IndexSum() < righthandside.IndexSum() ); // primary ordering criterium: sum of the two hit indices
-		}*/
-
-		
-		Double_t mData1; ///< Tdc contents 1
-		Double_t mData2; ///< Tdc contents 2
-		Int_t mIndex1; ///< Index of Tdc contents 1
-		Int_t mIndex2; ///< Index of Tdc contents 2
-};
-
-bool operator< (TValidTimeSum lefthandside, TValidTimeSum righthandside);
 
 
 #endif

@@ -89,14 +89,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	minname = basename + "hist_hits_min";
 	maxname = basename + "hist_hits_max";
 
-	if (mUseReconstruct)
-	{
-		folder = basefolder + "/" + mShortName + "1/dline/reco";
-		hname = "RecoSort_" + mShortName;
-		htitle = "Swaps performed by bubble sort after reconstruction for " + mLongName;
-		fRecoSortEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
-	}
-	
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 	
@@ -168,13 +160,17 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	fSortY_Tsum_y = MakeH2<TH2I> (hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_tsum_bins/4, hist_tsum_min, hist_tsum_max, folder, hxtitle, hytitle);
 	
 	// check histograms for sorting
-	folder = basefolder + "/" + mShortName + "_sort/det";
+	folder = basefolder + "/" + mShortName + "_sort/det/counts";
 	
-	hname = "SortVsMcp_" + mShortName;
-	htitle = "No. sorted events vs No. MCP hits " + mLongName;
 	binsname = basename + "hist_hits_bins";
 	minname = basename + "hist_hits_min";
 	maxname = basename + "hist_hits_max";
+	hname = "SortedEvents_" + mShortName;
+	htitle = "No. of sorted events " + mLongName + " detector";
+	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	hname = "SortVsMcp_" + mShortName;
+	htitle = "No. sorted events vs No. MCP hits " + mLongName;
 	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
 	
 	hname = "SortedYield_" + mShortName;
@@ -209,28 +205,30 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	if (mUseReconstruct)
 	{
 		// Reconstruction spectra
-		folder = basefolder + "/" + mShortName + "_all/dline/reco";
+		folder = basefolder + "/" + mShortName + "_sort/det/reco";
 		
-		hname = "RecoSwap_" + mXlabel + "_all";
-		htitle = "No. of swapped delayline signals " + mXlabel + " layer, all hit ";
-		fAllRecoSwapX = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
+		binsname = basename + "hist_hits_bins";
+		minname = basename + "hist_hits_min";
+		maxname = basename + "hist_hits_max";
 		
-		hname = "RecoSwap_" + mYlabel + "_all";
-		htitle = "No. of swapped delayline signals " + mYlabel + " layer, all hits";
-		fAllRecoSwapY = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder);
+		hname = "RecoMcpSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
-		hname = "RecoDel_" + mXlabel + "_all";
-		htitle = "Reconstructed delayline signals " + mXlabel + " layer, all hits";
-		fAllRecoDelayX = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+		hname = "RecoMcp_" + mShortName;
+		htitle = "Reconstructed MCP signals " + mLongName;
+		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDel_" + mYlabel + "_all";
-		htitle = "Reconstructed delayline signals " + mYlabel + " layer, all hits";
-		fAllRecoDelayY = MakeH1<TH1I>(hname, htitle, 3, -1, 2, folder, "-1: left side, 0: none, 1: right side");
+		hname = "RecoMcpSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
 		
-		hname = "RecoMcp_" + mShortName + "_all";
-		htitle = "Reconstructed MCP signals " + mLongName + " all hits";
-		hxtitle = "0: none, 1: from " + mXlabel + ", 2: from " + mYlabel;
-		fAllRecoMcp = MakeH1<TH1I>(hname, htitle, 3, 0, 3, folder, hxtitle);
+		hname = "RecoMcpSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 		
 
@@ -316,6 +314,9 @@ void TRemiUnpackProcDelayline::FillVectors()
 void TRemiUnpackProcDelayline::CalculatePosition()
 {
 	SortDetecor();
+	
+	if (mUseReconstruct)
+		Reconstruct();
 }
 
 /**
@@ -336,59 +337,119 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	fY2McpHits->Fill(mNumTofHits, mVectorY2.size());
 	
 	mDetectorHits.clear();
-	Float_t xsum, ysum;
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
-	Float_t xvalue, yvalue;
-	Float_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	for (std::vector<Float_t>::iterator McpIt = mVectorMcp.begin(); McpIt != mVectorMcp.end(); ++McpIt)
+	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
+	while (McpIt != mVectorMcp.end())
 	{
-		if ( FindSingleLayerEvent(x1It, x2It, xsum, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, ysum, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
+		if ( FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
-			xvalue = det_px2mm * fParaPos->scaleX * ( *x1It - *x2It + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->xo;
-			yvalue = det_px2mm * fParaPos->scaleY * ( *y1It - *y2It + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
+			AddPosition( *McpIt, *x1It, *x2It, *y1It, *y2It);
 			
-			TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(*McpIt), xvalue, yvalue);
-			newhit.Rotate(fParaPos->phi);
-			mDetectorHits.push_back(newhit);
-			
-			// Fill spectra
-			fSortTsum_x->Fill(xsum);
-			fSortTsum_y->Fill(ysum);
-			fSortX_Tsum_x->Fill(xvalue, xsum);
-			fSortY_Tsum_y->Fill(yvalue, ysum);
-			fSortX1Mcp->Fill(*x1It - *McpIt);
-			fSortX2Mcp->Fill(*x2It - *McpIt);
-			fSortY1Mcp->Fill(*y1It - *McpIt);
-			fSortY2Mcp->Fill(*y2It - *McpIt);
-			
-			// Erase used times from delay line hit vectors
-			mVectorX1.erase(x1It);
-			mVectorX2.erase(x2It);
-			mVectorY1.erase(y1It);
-			mVectorY2.erase(y2It);
+			// Erase used times from delay line and MCP hit vectors
+			x1It = mVectorX1.erase(x1It);
+			x2It = mVectorX2.erase(x2It);
+			y1It = mVectorY1.erase(y1It);
+			y2It = mVectorY2.erase(y2It);
+			McpIt = mVectorMcp.erase(McpIt);
 		}
+		else
+			++McpIt;
 	}
 	
 	// Fill spectra showing sorting efficiency
+	fSortedEvents->Fill(mDetectorHits.size());
+	fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
 	if (mNumTofHits)
-	{
 		fSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
-		fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
-	}
 }
 
+/**
+ * \brief Add a new position object and fill some elementary spectra
+ 
+ */
+void TRemiUnpackProcDelayline::AddPosition(Float_t McpValue, Float_t X1Value, Float_t X2Value, Float_t Y1Value, Float_t Y2Value)
+{
+	Float_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
+	
+	Float_t xvalue = det_px2mm * fParaPos->scaleX * ( X1Value - X2Value + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->xo;
+	Float_t yvalue = det_px2mm * fParaPos->scaleY * ( Y1Value - Y2Value + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
+	
+	TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(McpValue), xvalue, yvalue);
+	newhit.Rotate(fParaPos->phi);
+	mDetectorHits.push_back(newhit);
+	
+	// Fill spectra
+	Float_t xsum = X1Value + X2Value - 2 * McpValue;
+	Float_t ysum = Y1Value + Y2Value - 2 * McpValue;
+	fSortTsum_x->Fill(xsum);
+	fSortTsum_y->Fill(ysum);
+	fSortX_Tsum_x->Fill(xvalue, xsum);
+	fSortY_Tsum_y->Fill(yvalue, ysum);
+	fSortX1Mcp->Fill(X1Value - McpValue);
+	fSortX2Mcp->Fill(X2Value - McpValue);
+	fSortY1Mcp->Fill(Y1Value - McpValue);
+	fSortY2Mcp->Fill(Y2Value - McpValue);
+}
 
 /**
  * \brief Reconstruction routines applied before any position finding
  */
-void TRemiUnpackProcDelayline::ReconstructRaw ()
+void TRemiUnpackProcDelayline::Reconstruct ()
 {
-	Int_t result;
-
-
+	// Reconstruct missing MCP signals
+	if (fParaReconst->useRecoMCP)
+		ReconstructMcp();
 }
+
+/**
+ * \brief Reconstruction of a MCP signal 
+ */
+void TRemiUnpackProcDelayline::ReconstructMcp()
+{
+	Int_t NumReconstruct=0;
+	
+	std::vector<Float_t>::iterator x1It=mVectorX1.begin(), x2It=mVectorX2.begin(), y1It, y2It;
+	Float_t	McpValueX, McpValueY;
+	Float_t tolerance = ( fconTsum_x->GetXUp() - fconTsum_x->GetXLow() + fconTsum_y->GetXUp() -fconTsum_y->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while (fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fParaSortX)) 
+	{
+		y1It=mVectorY1.begin(), y2It=mVectorY2.begin(); // Reset iterators for Y
+		FoundHit = kFALSE;
+		while (fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fParaSortY))  
+		{
+			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddPosition( (McpValueX + McpValueY)/.5, *x1It, *x2It, *y1It, *y2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				x1It = mVectorX1.erase(x1It);
+				x2It = mVectorX2.erase(x2It);
+				y1It = mVectorY1.erase(y1It);
+				y2It = mVectorY2.erase(y2It);
+				x2It = mVectorX2.begin(); // reset x2 iterator
+				FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break y loop, because first a new x hit has to be generated
+			}
+			else
+				++y2It;
+		}
+		if (!FoundHit)
+			++x2It; // If no suitable y hit was found for this x combination, go on to the next second hit
+	}
+	
+	// Fill some histograms
+	fRecoMcp->Fill(NumReconstruct);
+	fRecoMcpSorted->Fill(mDetectorHits.size());
+	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+}
+
 
 /**
  * \brief Swaps two complete HexAnode events

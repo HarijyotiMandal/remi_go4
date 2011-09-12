@@ -116,8 +116,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 /**
  * \brief Returns a valid (good time sum) hit on a single layer for a given MCP value
- * \param Value1 (output) Iterator pointing to the retrieved value from first list
- * \param Value2 (output) Iterator pointing to the retrieved value from second list
+ * \param List1It (output) Iterator pointing to the retrieved value from first list
+ * \param List2It (output) Iterator pointing to the retrieved value from second list
  * \param TimeSum (output) calculated timesum
  * \param List1 List of time values from one end of the delay-line
  * \param List2 List of time values from the other end of the delay-line
@@ -126,7 +126,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
  * \param ParaSort Current sorting parameter
  * \param SumHist Current histogram to fill with time sum values
  */
-Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& TimeSum, std::vector< Float_t >& List1, std::vector< Float_t >& List2, Float_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
+Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, std::vector< Float_t >& List1, std::vector< Float_t >& List2, Float_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
 {
 	if (List1.empty() || List2.empty())
 		return kFALSE;
@@ -155,7 +155,6 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 			SumHist->Fill(sum);
 			if (ConTimeSum->Test(sum)) // We have found an event
 			{
-				TimeSum = sum;
 				return kTRUE; // we leave this function because an event was found. The iterators List1It and List2it point to the found delay line values
 			}
 			++ List2It;

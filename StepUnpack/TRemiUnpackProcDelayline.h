@@ -46,7 +46,10 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void InitVectors();
 		void FillVectors();
 		
-		void ReconstructRaw ();
+		void AddPosition(Float_t McpValue, Float_t X1Value, Float_t X2Value, Float_t Y1Value, Float_t Y2Value);
+		
+		void Reconstruct ();
+		void ReconstructMcp ();
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
 		void SwapNumbers (Float_t &one, Float_t &two);
@@ -78,6 +81,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH1I*	fSortTsum_y;	///< Time sum spectra y-wire
 		TH2I*	fSortX_Tsum_x;	///< Time sum vs. coordinate X-wire
 		TH2I*	fSortY_Tsum_y;	///< Time sum vs. coordinate Y-wire
+		TH1I*	fSortedEvents;	///< No. sorted events
 		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
 		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
 		
@@ -87,14 +91,10 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH1I*	fSortY2Mcp;	///< Plots Y1 minus MCP signal
 		
 		// Reconstruction histograms
-		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
-		
-		// Reconstruction histograms including all hits
-		TH1I*	fAllRecoSwapX;	///< Histograms to count swapped signals for X wire
-		TH1I*	fAllRecoSwapY;	///< Histograms to count swapped signals for Y wire
-		TH1I*	fAllRecoDelayX;	///< Histograms to count reconstructed delayline signals for X wire
-		TH1I*	fAllRecoDelayY;	///< Histograms to count reconstructed delayline signals for Y wire
-		TH1I*	fAllRecoMcp;	///< Histograms to count reconstructed MCP signals
+		TH1I*	fRecoMcp;	///< Histograms to count reconstructed MCP signals
+		TH1I*	fRecoMcpSorted;	///< Histogram counting number of hits after MCP reconstruction
+		TH2I*	fRecoMcpSortvsMcpHits;	///< No. of sorted events after MCP reconstruction vs. Mcp hits
+		TH1I*	fRecoMcpSortedYield;	///< Sorted Events yield after MCP reconstruction as a quotient
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_x;	///< Time sum condition x wire
