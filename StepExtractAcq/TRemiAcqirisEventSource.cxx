@@ -112,8 +112,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	Int_t hist_tdc_bins = fConfigFile->read("acq_hist_tdc_bins", 1000);
 	
 	Int_t hist_minibunch_max = fConfigFile->read("acq_hist_minibunch_max", 20);
-			
+	Int_t hist_tdchits_mb_max = fConfigFile->read("acq_hist_tdchits_mb_max", 20);
+	
 	fHistTdcMinibunch = std::vector<TH1I*> (mNumTdcChan);
+	fHistTdcMbHits = std::vector<TH2I*> (mNumTdcChan);
 	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
 	fHistTdcHits = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 	
@@ -126,8 +128,12 @@ void TRemiAcqirisEventSource::InitGeneral()
 		fHistTdcAll[i] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
 		
 		hname = "MinibunchChan"; hname += i;
-		htitle = "TDC events per minibunch for channel "; htitle += i;
+		htitle = "Total TDC events per minibunch for channel "; htitle += i;
 		fHistTdcMinibunch[i] = MakeH1<TH1I> (hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, folder);
+		
+		hname.Form("MbHitsChan%i", i);
+		htitle.Form("TDC hits per minibunch for each event for channel %i", i);
+		fHistTdcMbHits[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, hist_tdchits_mb_max, 0 , hist_tdchits_mb_max, folder, "Minibunch index", "Hits per minibunch");
 		
 		folder += "/Hits";
 		
@@ -254,10 +260,10 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = static_cast<Float_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) );
-		// Fill some histograms
 		
 		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
+			// Fill some histograms
 			fHistTdcAll[tdctarget]->Fill(value);
 			if (outputcounter < fHistTdcHits[tdctarget].size())
 				fHistTdcHits[tdctarget][outputcounter]->Fill(value);
@@ -271,6 +277,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 		}
 		++peak; // move to next peak
 	}
+	fHistTdcMbHits[tdctarget]->Fill(mMinibunchIndex, outputcounter);
 	fOutput->fiTdcHits[tdctarget]=outputcounter;
 	return outputcounter;
 }
