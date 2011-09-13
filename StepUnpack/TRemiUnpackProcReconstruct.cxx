@@ -93,7 +93,7 @@ Int_t TRemiUnpackProcReconstruct::RecoDelayline(Int_t &Delayline1, Int_t &Delayl
  * \param ConTimeSum Current time sum condition
  * \param ParaSort Current sorting parameter
  * 
- * Note that this function only increments the first iterator. The second iterator has to be incremented externally. However it resets the second iterator, when it increments the first
+ * Note that the second iterator has to be incremented externally if the last McpValue calculated did was not used.
  */
 Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort)
 {
@@ -105,10 +105,15 @@ Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1
 			List2It = lower_bound(List2.begin(), List2.end(), *List1It - maxdiff);
 		
 		// If a second signal is in the desired range, calculate MCP signal and return
-		if ( (List2It != List2.end()) && (*List2It < *List1It + maxdiff))
+		while ( (List2It != List2.end()) && (*List2It < *List1It + maxdiff))
 		{
 			McpValue = .5 * (*List1It + *List2It - (ConTimeSum->GetXUp() - ConTimeSum->GetXLow()) / 2.);
-			return kTRUE;
+			
+			// Check if MCP value is in the allowed range relative to the delayline signals
+			if ( (*List1It - McpValue > ParaSort->Time1Start) && (*List1It - McpValue < ParaSort->Time1End) )
+				return kTRUE;
+			else
+				++List2It;
 		}
 		
 		// If no suitable second signal was found, go to next value of first list and reset iterator of second list
