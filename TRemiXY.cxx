@@ -110,16 +110,12 @@ void TRemiXY::SetXY (Float_t xvalue, Float_t yvalue)
  */
 Float_t TRemiXY::Phi () const
 { 
-	Float_t len = Length();
-	if (len)
-	{
-		Float_t phi = TMath::RadToDeg() * TMath::ACos (mData[0]/Length()); // Phi = acos (x/Rho), now reaches from 0 to 180
-		if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
-			phi = 360 - phi;
-		return phi; 
-	}
-	else
-		return 0;
+	// Root function TMath::ATan2 already checks for division by 0 and spreads result over 2 pi
+	Float_t phi = TMath::RadToDeg() * TMath::ATan2 (mData[1], mData[0]); 
+	// Only the negative half has to be shifted 
+	if (phi<0)
+		phi += 360;
+	return phi; 
 } 
 
 /**

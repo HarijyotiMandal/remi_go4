@@ -133,6 +133,10 @@ Bool_t TRemiTofSimProc::BuildEvent(TGo4EventElement* dest)
 	SimulateSingle();
 	SimulateDouble();
 	
+	// Testing
+	TRemiXY test (fRandom.Rndm()-.4, fRandom.Rndm()-.6);
+	FillTo1DHist(test.Phi(), "PhiTest", "Phi of Test", 360,0,360);
+	
 	return 1;
 }
 
