@@ -35,4 +35,5 @@ TRemiParticle& TRemiParticle::operator=(TRemiDetectorHit& Hit)
 	mIdentifier = 0;
 	mMomentum.Disable();
 	mMomentum.SetXYZ(0,0,0);
+	return *this;
 }
