@@ -269,7 +269,7 @@ void SaveParameter (TObjArray* DataMembers, TString ParaName)
 	if(!par)
 	{
 		cout << __FILE__ << ": could not find parameter " << ParaName << ". New values have not been saved!" << endl;
-		return 0;
+		return;
 	}
 	par->SetMemberValues(DataMembers);
 	cout << __FILE__ << ": Saved changes to parameter " << ParaName << endl << endl;
