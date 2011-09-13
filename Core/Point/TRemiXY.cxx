@@ -48,7 +48,7 @@ TRemiXY& TRemiXY::operator= (const TRemiPoint<Float_t, 2> &point2)
 	mData[0] = point2[0];
 	mData[1] = point2[1];
 	mEnabled = point2.Enabled();
-	return *(dynamic_cast<TRemiXY*> (this));
+	return *(this);
 }
 
 /**
