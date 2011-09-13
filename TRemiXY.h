@@ -14,28 +14,28 @@
 /**
  * \brief Simple class to create objects with X and Y properties
  */
-class TRemiXY : public TRemiPoint<Double_t, 2>
+class TRemiXY : public TRemiPoint<Float_t, 2>
 {
 	public :
 		TRemiXY ();
 		TRemiXY (Bool_t flag);
-		TRemiXY (Double_t xvalue, Double_t yvalue, Bool_t flag=kTRUE);
+		TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag=kTRUE);
 		
 		virtual ~TRemiXY();
 		
-		TRemiXY& operator= (const TRemiPoint<Double_t, 2> &xy2);
+		TRemiXY& operator= (const TRemiPoint<Float_t, 2> &xy2);
 				
-		Double_t X () const;
-		Double_t Y () const; 
+		Float_t X () const;
+		Float_t Y () const; 
 		
-		void Rotate (Double_t angle);
+		void Rotate (Float_t angle);
 		
-		void SetX (Double_t xvalue);
-		void SetY (Double_t yvalue);
-		void SetXY (Double_t xvalue, Double_t yvalue);
+		void SetX (Float_t xvalue);
+		void SetY (Float_t yvalue);
+		void SetXY (Float_t xvalue, Float_t yvalue);
 		
-		Double_t Phi () const;
-		Double_t R () const;
+		Float_t Phi () const;
+		Float_t R () const;
 		
 	ClassDef(TRemiXY, 1);
 };
