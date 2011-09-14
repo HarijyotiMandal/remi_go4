@@ -206,7 +206,6 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
 				mNewParticle.SetX( (mNewParticle.X() - fParaMom->shiftX) * fParaMom->scaleX );
 				mNewParticle.SetY( (mNewParticle.Y() - fParaMom->shiftY) * fParaMom->scaleY );
-				mNewParticle.SetIsScaled(kTRUE);
 
 			// Longitudinal momentum in au
 
