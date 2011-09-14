@@ -16,8 +16,11 @@ class TRemiParticle : public TRemiDetectorHit
 	public: 
 		TRemiParticle();
 		TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
+		TRemiParticle(const TRemiParticle& part2);
+		TRemiParticle(const TRemiDetectorHit &Hit);
 		virtual ~TRemiParticle() {}
 		
+		TRemiParticle&	operator= (TRemiParticle& part2);
 		TRemiParticle&	operator= (TRemiDetectorHit &Hit);
 		
 		TRemiPxyz*	Mom()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
