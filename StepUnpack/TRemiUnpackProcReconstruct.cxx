@@ -55,17 +55,27 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
 
 
 /**
- * \brief Reconstructs a missing delayline signal if the other delayline signal and the MCP signal are existing
- * 
- * This function does not perform a check if the MCP signal is valid. This has to be done beforehand.
- * \param Delayline1 delayline signal from the left end of the wire
- * \param Delayline2 delayline signal from the right end of the wire
- * \param McpData MCP signal belonging to this hit
- * \param TsumCenter defined time sum of the reconstructed event
+ * \brief Finds and calculates a missing delayline signal if the other delayline signal and the MCP signal are existing
+ * \param List1It (output) Iterator pointing to the retrieved value from first list
+ * \param Value2 (output) Calculated time at second end of wire
+ * \param List1 List of time values from one end of the delay-line
+ * \param McpValue (output) calculated time of the MCP hit to test
+ * \param ConTimeSum Current time sum condition
+ * \param ParaSort Current sorting parameter
  */
-Int_t TRemiUnpackProcReconstruct::RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter)
+Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TRemiDelaylineSortParameter* ParaSort)
 {
-	return 0;
+	List1It = lower_bound (List1.begin(), List1.end(), McpValue + ParaSort->Time1Start);
+	while ( (List1It != List1.end()) && (*List1It != McpValue + ParaSort->Time1End) )
+	{
+		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - *List1It + 2. * McpValue;
+		if ( (Value2 > McpValue + ParaSort->Time1Start) && (Value2 < McpValue + ParaSort->Time1End) )
+			return kTRUE;
+		else
+			++List1It;
+	}
+	// If this point has been reached, no signals were found
+	return kFALSE;
 }
 
 /**

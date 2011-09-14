@@ -43,6 +43,8 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void SortDetecor();
 		
 	protected :
+		enum eDelaylineReconstruct {kX1 = 1, kX2 = 2, kY1 = 3, kY2 = 4};
+		
 		void InitVectors();
 		void FillVectors();
 		
@@ -50,9 +52,13 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		
 		void Reconstruct ();
 		void ReconstructMcp ();
+		void ReconstructDelayline ();
+		
+		Bool_t ReconstructDelaylineSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TRemiDelaylineSortParameter* KnownParaSort, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TRemiDelaylineSortParameter* UnknownParaSort, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct);
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
 		void SwapNumbers (Float_t &one, Float_t &two);
+		void SwapNumbers (Int_t &one, Int_t &two);
 		
 		TString mXlabel; /**< label for U layer in internal names */
 		TString mYlabel; /**< label for V layer in internal names */
@@ -95,6 +101,11 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH1I*	fRecoMcpSorted;	///< Histogram counting number of hits after MCP reconstruction
 		TH2I*	fRecoMcpSortvsMcpHits;	///< No. of sorted events after MCP reconstruction vs. Mcp hits
 		TH1I*	fRecoMcpSortedYield;	///< Sorted Events yield after MCP reconstruction as a quotient
+		
+		TH1I*	fRecoDline;	///< Histograms to count reconstructed Delayline signals
+		TH1I*	fRecoDlineSorted;	///< Histogram counting number of hits after Delayline reconstruction
+		TH2I*	fRecoDlineSortvsMcpHits;	///< No. of sorted events after Delayline reconstruction vs. Mcp hits
+		TH1I*	fRecoDlineSortedYield;	///< Sorted Events yield after Delayline reconstruction as a quotient
 		
 		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_x;	///< Time sum condition x wire

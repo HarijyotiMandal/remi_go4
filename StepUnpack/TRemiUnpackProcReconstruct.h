@@ -33,7 +33,7 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 		
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t Hit);
 		Int_t TsumCheckHits(TArrayI &TdcData1, TArrayI &TdcData2, TArrayI &McpData, TGo4WinCond *TsumCondition, Int_t McpHit, Int_t DelaylineHit);
-		Int_t RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter);
+		Int_t RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TRemiDelaylineSortParameter* ParaSort);
 		Bool_t RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort);
 	
 	private:

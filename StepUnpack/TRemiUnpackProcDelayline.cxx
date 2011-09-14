@@ -229,6 +229,29 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		minname = basename + "hist_sortedyield_min";
 		maxname = basename + "hist_sortedyield_max";
 		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		binsname = basename + "hist_hits_bins";
+		minname = basename + "hist_hits_min";
+		maxname = basename + "hist_hits_max";
+		
+		hname = "RecoDlineSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		hname = "RecoDline_" + mShortName;
+		htitle = "Reconstructed Delayline signals " + mLongName;
+		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDlineSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
+		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. Delayline hits", "No. sorted events");
+		
+		hname = "RecoDlineSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. Delayline events " + mLongName + " after Delayline reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 		
 
@@ -401,10 +424,14 @@ void TRemiUnpackProcDelayline::Reconstruct ()
 	// Reconstruct missing MCP signals
 	if (fParaReconst->useRecoMCP)
 		ReconstructMcp();
+	
+	// Reconstruct missing delayline signals
+	if (fParaReconst->useRecoDelayline)
+		ReconstructDelayline();
 }
 
 /**
- * \brief Reconstruction of a MCP signal 
+ * \brief Reconstruction of MCP signals 
  */
 void TRemiUnpackProcDelayline::ReconstructMcp()
 {
@@ -450,6 +477,93 @@ void TRemiUnpackProcDelayline::ReconstructMcp()
 		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
 }
 
+void TRemiUnpackProcDelayline::ReconstructDelayline()
+{
+	Int_t NumReconstruct = 0;
+	Bool_t HaveReconstructed;
+	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
+	while (McpIt != mVectorMcp.end())
+	{
+		HaveReconstructed = kFALSE;
+		switch(fRandom.Integer(4))
+		{
+			case 0:
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fParaSortY, McpIt, mVectorX2, fconTsum_x, fParaSortX, kX1);
+				break;
+			case 1:
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fParaSortY, McpIt, mVectorX1, fconTsum_x, fParaSortX, kX2);
+				break;
+			case 2:
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fParaSortX, McpIt, mVectorY2, fconTsum_y, fParaSortY, kY1);
+				break;
+			case 3:
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fParaSortX, McpIt, mVectorY1, fconTsum_y, fParaSortY, kY2);
+				break;
+			default:
+				break;
+		}		
+		if (!HaveReconstructed)
+			++McpIt; // go to next MCP hit
+		else
+			NumReconstruct++; // No need to increment MCP iterator in this case because this is already done when the hit was found
+	}
+	
+	// Fill some histograms
+	fRecoDline->Fill(NumReconstruct);
+	fRecoDlineSorted->Fill(mDetectorHits.size());
+	fRecoDlineSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoDlineSortedYield->Fill( static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits) );
+	
+	
+}
+
+
+/**
+ * \brief Reconstructs a delay line hit on one wire
+ * \param KnownList1 First signal vector of known layer
+ * \param KnownList2 Signal signal vector of known layer
+ * \param KnownConTimeSum Time sum condition for known layer
+ * \param KnownParaSort Sorting parameter for known layer
+ * \param McpValue Mcp value
+ * \param UnknownList1 One signal layer of unknown layer
+ * \param UnknownConTimeSum Time sum condition of unknown layer
+ * \param UnknownParaSort Sorting parameter of unknown layer
+ * \param WhichReconstruct Indicator which signal is being reconstructed (X1, X2, Y1 or Y2)
+ */
+Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TRemiDelaylineSortParameter* KnownParaSort, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TRemiDelaylineSortParameter* UnknownParaSort, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct)
+{
+	std::vector<Float_t>::iterator Known1It, Known2It, Unknown1It;
+	Float_t NewValue=0;
+	if ( (FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownParaSort)) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownParaSort)) )
+	{
+		switch (WhichReconstruct)
+		{
+			case kX1:
+				AddPosition(*McpIt, NewValue, *Unknown1It, *Known1It, *Known2It);
+				break;
+			case kX2:
+				AddPosition(*McpIt, *Unknown1It, NewValue, *Known1It, *Known2It);
+				break;
+			case kY1:
+				AddPosition(*McpIt, *Known1It, *Known2It, NewValue, *Unknown1It);
+				break;
+			case kY2:
+				AddPosition(*McpIt, *Known1It, *Known2It, *Unknown1It, NewValue);
+				break;
+		}
+		
+		McpIt = mVectorMcp.erase(McpIt);
+		Known1It = KnownList1.erase(Known1It);
+		Known2It = KnownList2.erase(Known2It);
+		Unknown1It = UnknownList1.erase(Unknown1It);
+		return kTRUE;
+	}
+	else 
+		return kFALSE;
+}
+
+
 
 /**
  * \brief Swaps two complete HexAnode events
@@ -471,6 +585,17 @@ void TRemiUnpackProcDelayline::SwapEvents (Int_t hit1, Int_t hit2)
 void TRemiUnpackProcDelayline::SwapNumbers (Float_t &one, Float_t &two)
 {
 	Float_t temp;
+	temp = one;
+	one = two;
+	two = temp;
+}
+
+/**
+* \brief Swaps two numbers
+*/
+void TRemiUnpackProcDelayline::SwapNumbers (Int_t &one, Int_t &two)
+{
+	Int_t temp;
 	temp = one;
 	one = two;
 	two = temp;

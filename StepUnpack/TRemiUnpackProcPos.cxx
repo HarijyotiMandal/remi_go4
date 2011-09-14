@@ -152,7 +152,8 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 		do 
 		{
 			sum = *List1It + *List2It - 2*McpValue;
-			SumHist->Fill(sum);
+			if (SumHist)
+				SumHist->Fill(sum);
 			if (ConTimeSum->Test(sum)) // We have found an event
 			{
 				return kTRUE; // we leave this function because an event was found. The iterators List1It and List2it point to the found delay line values

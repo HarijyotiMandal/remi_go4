@@ -21,8 +21,8 @@ class TRemiReconstructParameter : public TGo4Parameter
 		TRemiReconstructParameter(const char* name) : TGo4Parameter(name)	{ Init(); }
 		virtual ~TRemiReconstructParameter() {}
 		
-		Bool_t	useRecoDelayline; ///< reconstruct delayline signals only one is available?
 		Bool_t	useRecoMCP; ///< reconstruct MCP signal if missing?
+		Bool_t	useRecoDelayline; ///< reconstruct delayline signals only one is available?
 	
 	private:
 		/** \brief Setting default values */
