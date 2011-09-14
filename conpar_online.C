@@ -37,7 +37,7 @@ Bool_t conpar_online()
 	SaveParameter (DataMembers, "Par Beam");
 	
 	DataMembers = OpenParameter ("Par single 0");
-		SetParameterMember (DataMembers, "RelativeIntensity", "1.000000");
+		SetParameterMember (DataMembers, "RelativeIntensity", "0.000000");
 		SetParameterMember (DataMembers, "Momentum", "1.000000");
 		SetParameterMember (DataMembers, "Beta", "0.000000");
 		SetParameterMember (DataMembers, "Theta", "0.000000");
@@ -51,7 +51,7 @@ Bool_t conpar_online()
 	SaveParameter (DataMembers, "Par single 0 ion");
 	
 	DataMembers = OpenParameter ("Par single 1");
-		SetParameterMember (DataMembers, "RelativeIntensity", "0.500000");
+		SetParameterMember (DataMembers, "RelativeIntensity", "0.000000");
 		SetParameterMember (DataMembers, "Momentum", "0.000000");
 		SetParameterMember (DataMembers, "Beta", "0.000000");
 		SetParameterMember (DataMembers, "Theta", "0.000000");
@@ -65,7 +65,7 @@ Bool_t conpar_online()
 	SaveParameter (DataMembers, "Par single 1 ion");
 	
 	DataMembers = OpenParameter ("Par single 2");
-		SetParameterMember (DataMembers, "RelativeIntensity", "0.200000");
+		SetParameterMember (DataMembers, "RelativeIntensity", "0.000000");
 		SetParameterMember (DataMembers, "Momentum", "0.000000");
 		SetParameterMember (DataMembers, "Beta", "0.000000");
 		SetParameterMember (DataMembers, "Theta", "0.000000");
@@ -80,7 +80,7 @@ Bool_t conpar_online()
 	
 	DataMembers = OpenParameter ("Par double 0");
 		SetParameterMember (DataMembers, "RelativeIntensity", "1.000000");
-		SetParameterMember (DataMembers, "Distance", "1.000000");
+		SetParameterMember (DataMembers, "Distance", "3.000000");
 		SetParameterMember (DataMembers, "Beta", "1.000000");
 		SetParameterMember (DataMembers, "Theta", "0.000000");
 		SetParameterMember (DataMembers, "Phi", "0.000000");

@@ -89,10 +89,12 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		/** \name Histograms */
 		//@{
+		
 		TH1I* fHistTof;
 		TH2I* fHistXtof;
 		TH2I* fHistYtof;
-		TH2I* fHistXY;		
+		TH2I* fHistXY;	
+		TH2I* fHistTofATofB;	
 		//@}
 		
 	ClassDef( TRemiTofSimProc, 1);
