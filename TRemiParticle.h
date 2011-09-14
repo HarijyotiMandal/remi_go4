@@ -20,8 +20,8 @@ class TRemiParticle : public TRemiDetectorHit
 		TRemiParticle(const TRemiDetectorHit &Hit);
 		virtual ~TRemiParticle() {}
 		
-		TRemiParticle&	operator= (TRemiParticle& part2);
-		TRemiParticle&	operator= (TRemiDetectorHit &Hit);
+		TRemiParticle&	operator= (const TRemiParticle& part2);
+		TRemiParticle&	operator= (const TRemiDetectorHit &Hit);
 		
 		TRemiPxyz*	Mom()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
 		TRemiPxyz*	GetMomentum()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
