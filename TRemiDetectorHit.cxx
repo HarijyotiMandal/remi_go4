@@ -23,10 +23,59 @@ TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yVa
 	TRemiXY(xValue, yValue, flag),
 	mTof(tofValue)
 {
+}
 
+/**
+* \brief Constructor with position and time initialisation where a TRemiXY object is used
+*/
+TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, const TRemiXY &point) : 
+TRemiXY(point),
+mTof(tofValue)
+{
+}
+
+/**
+ *\brief Copy constructor
+ */
+TRemiDetectorHit::TRemiDetectorHit(const TRemiDetectorHit& hit2): 
+TRemiXY(hit2),
+mTof(hit2.GetTof())
+{
+}
+
+/**
+ * \brief Assignment operator
+ */
+TRemiDetectorHit& TRemiDetectorHit::operator=(const TRemiDetectorHit& hit2)
+{
+	mData[0] = hit2.mData[0];
+	mData[1] = hit2.mData[1];
+	mEnabled = hit2.mEnabled;
+	mTof = hit2.mTof;
+}
+
+/** 
+* \brief Operator to test equality of two hits
+*/
+Bool_t TRemiDetectorHit::operator==(const TRemiDetectorHit& hit2)
+{
+	return (mData[0] == hit2.mData[0]) && (mData[1] == hit2.mData[1]) && (mEnabled == hit2.mEnabled) && (mTof == hit2.mTof);
+}
+
+/** 
+* \brief Operator to test inequality of two hits
+*/
+Bool_t TRemiDetectorHit::operator!=(const TRemiDetectorHit& hit2)
+{
+	return (mData[0] != hit2.mData[0]) || (mData[1] != hit2.mData[1]) || (mEnabled != hit2.mEnabled) || (mTof != hit2.mTof);
 }
 
 
+/**
+ * \brief Ordering operator used for sorting
+ * 
+ * Compares the two time-of-flights
+ */
 bool TRemiDetectorHit::operator<(TRemiDetectorHit rhs)
 {
 	return (this->mTof < rhs.GetTof());
