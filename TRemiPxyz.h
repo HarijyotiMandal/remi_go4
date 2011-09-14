@@ -59,12 +59,6 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 		Float_t OutOfScatPlane () const;
 		
 	private :
-		void Calculate ();
-		
-		Float_t mPhi; ///< Azimuthal angle phi
-		Float_t mTheta; ///< Polar angle theta
-		Float_t mRho; ///< radius in the xy-plane
-//		Float_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 
 	ClassDef(TRemiPxyz, 1);
 };
