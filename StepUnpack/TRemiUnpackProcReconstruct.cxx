@@ -46,8 +46,6 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, T
 	//------------------//
 	// Create condition //
 	//------------------//
-	folder = basefolder + "/TDC";
-	fcon_tstart = MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 }
 
 
@@ -67,19 +65,6 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  */
 Int_t TRemiUnpackProcReconstruct::RecoDelayline(Int_t &Delayline1, Int_t &Delayline2, Int_t McpData, Double_t TsumCenter)
 {
-	if (fcon_tstart->Test(Delayline1))
-	{
-		if (!fcon_tstart->Test(Delayline2)) // Delayline signal 1 is existing, 2 is missing
-		{
-			Delayline2 = TsumCenter - Delayline1 + 2 * McpData;
-			return 1;
-		}
-	}
-	else if (fcon_tstart->Test(Delayline2)) // Delayline signal 1 is missing, 2 is existing
-	{
-		Delayline1 = TsumCenter - Delayline2 + 2 * McpData;
-		return -1;
-	}
 	return 0;
 }
 

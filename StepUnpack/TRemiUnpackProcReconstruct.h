@@ -38,7 +38,6 @@ class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
 	
 	private:
 		TRemiReconstructParameter*	fParaReconst; ///< Parameter for reconstruction of this particle
-		TGo4WinCond*	fcon_tstart;	///< Condition for a valid Tdc contents
 };
 
 
