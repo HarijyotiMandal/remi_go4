@@ -17,7 +17,14 @@ class TRemiDetectorHit : public TRemiXY
 	public:
 		TRemiDetectorHit();
 		TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
+		TRemiDetectorHit(const TRemiDetectorHit& hit2);
+		TRemiDetectorHit(Float_t tofValue, const TRemiXY& point);
 		virtual ~TRemiDetectorHit() {}
+		
+		TRemiDetectorHit&	operator = (const TRemiDetectorHit& hit2);
+		
+		Bool_t	operator == (const TRemiDetectorHit& hit2);
+		Bool_t	operator != (const TRemiDetectorHit& hit2);
 		
 		const Float_t	GetTof() const	{ return mTof; }	///< Returns value of Tof
 		const Float_t	Tof() const	{ return mTof; }	///< Returns value of Tof

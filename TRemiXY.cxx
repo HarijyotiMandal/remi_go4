@@ -33,6 +33,21 @@ TRemiXY::TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag)
 }
 
 /**
+ * \brief Copy constructor
+ */
+TRemiXY::TRemiXY(const TRemiXY& point2): TRemiPoint< Float_t, 2 >(point2)
+{
+}
+
+/**
+ * \brief Copy constructor for upwards compability
+ */
+TRemiXY::TRemiXY(const TRemiPoint<Float_t, 2 >& point2): TRemiPoint< Float_t, 2 >(point2)
+{
+}
+
+
+/**
  * \brief Destructor
  */
 TRemiXY::~TRemiXY()
@@ -41,7 +56,9 @@ TRemiXY::~TRemiXY()
 
 
 /**
- * \brief Assigment operator for downwards compability
+ * \brief Assigment operator for upwards compability
+ *
+ * Through this operator additions etc. of two TRemiXY objects can again be assigned to a TRemiXY object
  */
 TRemiXY& TRemiXY::operator= (const TRemiPoint<Float_t, 2> &point2)
 {
@@ -105,21 +122,27 @@ void TRemiXY::SetXY (Float_t xvalue, Float_t yvalue)
 }
 
 /**
+ * \brief Set vector in polar coordinates
+ */
+void TRemiXY::SetPhiR(Float_t phivalue, Float_t rvalue)
+{
+	mData[0] = rvalue * TMath::Cos(phivalue);
+	mData[1] = rvalue * TMath::Sin(phivalue);
+}
+
+
+/**
  * \brief Returns azimuthal angle
  * \return Phi in degrees
  */
 Float_t TRemiXY::Phi () const
 { 
-	Float_t len = Length();
-	if (len)
-	{
-		Float_t phi = TMath::RadToDeg() * TMath::ACos (mData[0]/Length()); // Phi = acos (x/Rho), now reaches from 0 to 180
-		if (mData[1] < 0) // y < 0, accounts for Phi values between 180 and 360
-			phi = 360 - phi;
-		return phi; 
-	}
-	else
-		return 0;
+	// Root function TMath::ATan2 already checks for division by 0 and spreads result over 2 pi
+	Float_t phi = TMath::RadToDeg() * TMath::ATan2 (mData[1], mData[0]); 
+	// Only the negative half has to be shifted 
+	if (phi<0)
+		phi += 360;
+	return phi; 
 } 
 
 /**

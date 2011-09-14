@@ -21,6 +21,8 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 		TRemiPxyz ();
 		TRemiPxyz (Bool_t flag);
 		TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue, Bool_t flag=kTRUE);
+		TRemiPxyz (const TRemiPxyz &point2);
+		TRemiPxyz (const TRemiPoint<Float_t, 3> & point2);
 		
 		virtual ~TRemiPxyz();
 		
@@ -57,12 +59,6 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 		Float_t OutOfScatPlane () const;
 		
 	private :
-		void Calculate ();
-		
-		Float_t mPhi; ///< Azimuthal angle phi
-		Float_t mTheta; ///< Polar angle theta
-		Float_t mRho; ///< radius in the xy-plane
-//		Float_t mEnergy; ///< "Energy" of the particle. Actually it is \f$E\cdot m = p^2/2\f$
 
 	ClassDef(TRemiPxyz, 1);
 };
