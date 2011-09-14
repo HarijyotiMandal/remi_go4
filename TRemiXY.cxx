@@ -33,6 +33,21 @@ TRemiXY::TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag)
 }
 
 /**
+ * \brief Copy constructor
+ */
+TRemiXY::TRemiXY(const TRemiXY& point2): TRemiPoint< Float_t, 2 >(point2)
+{
+}
+
+/**
+ * \brief Copy constructor for upwards compability
+ */
+TRemiXY::TRemiXY(const TRemiPoint<Float_t, 2 >& point2): TRemiPoint< Float_t, 2 >(point2)
+{
+}
+
+
+/**
  * \brief Destructor
  */
 TRemiXY::~TRemiXY()
@@ -41,7 +56,9 @@ TRemiXY::~TRemiXY()
 
 
 /**
- * \brief Assigment operator for downwards compability
+ * \brief Assigment operator for upwards compability
+ *
+ * Through this operator additions etc. of two TRemiXY objects can again be assigned to a TRemiXY object
  */
 TRemiXY& TRemiXY::operator= (const TRemiPoint<Float_t, 2> &point2)
 {
@@ -103,6 +120,16 @@ void TRemiXY::SetXY (Float_t xvalue, Float_t yvalue)
 	mData[0] = xvalue;
 	mData[1] = yvalue;
 }
+
+/**
+ * \brief Set vector in polar coordinates
+ */
+void TRemiXY::SetPhiR(Float_t phivalue, Float_t rvalue)
+{
+	mData[0] = rvalue * TMath::Cos(phivalue);
+	mData[1] = rvalue * TMath::Sin(phivalue);
+}
+
 
 /**
  * \brief Returns azimuthal angle
