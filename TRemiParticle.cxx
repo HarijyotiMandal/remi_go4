@@ -6,7 +6,6 @@
 TRemiParticle::TRemiParticle() :
 TRemiDetectorHit(),
 mMomentum(),
-mIsScaled(kFALSE),
 mIdentifier(0)
 {
 }
@@ -17,7 +16,6 @@ mIdentifier(0)
 TRemiParticle::TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag) : 
 TRemiDetectorHit(tofValue, xValue, yValue, flag),
 mMomentum(),
-mIsScaled(kFALSE),
 mIdentifier(0)
 {
 	

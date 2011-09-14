@@ -26,12 +26,8 @@ class TRemiParticle : public TRemiDetectorHit
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }
 		void SetIdentifier(UInt_t in)	{ mIdentifier = in; }
 		
-		Bool_t GetIsScaled() const	{ return mIsScaled; }
-		void SetIsScaled(Bool_t in)	{ mIsScaled = in; }
-	
 	protected:
 		TRemiPxyz	mMomentum;	///< Three-vector of the particle's momentum
-		Bool_t	mIsScaled;	///< Flag if position and time have been scaled by momentum calculator
 		UInt_t	mIdentifier;	///< Identifying number of the species
 };
 
