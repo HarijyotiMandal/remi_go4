@@ -43,7 +43,7 @@ mIdentifier(part2.mIdentifier)
 /**
  * \brief Assignment operator
  */
-TRemiParticle& TRemiParticle::operator=(TRemiParticle& part2)
+TRemiParticle& TRemiParticle::operator=(const TRemiParticle& part2)
 {
 	mTof = part2.mTof;
 	mData[0] = part2[0];
@@ -58,7 +58,7 @@ TRemiParticle& TRemiParticle::operator=(TRemiParticle& part2)
 /**
 * \brief Assignment operator using a TRemiDetectorHit as input
 */
-TRemiParticle& TRemiParticle::operator=(TRemiDetectorHit& Hit)
+TRemiParticle& TRemiParticle::operator=(const TRemiDetectorHit& Hit)
 {
 	mTof = Hit.GetTof();
 	mData[0] = Hit[0];
