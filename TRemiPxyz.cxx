@@ -36,6 +36,20 @@ TRemiPxyz::TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue, Bool_t fla
 } 
 
 /**
+* \brief Copy constructor
+*/
+TRemiPxyz::TRemiPxyz(const TRemiPxyz& point2): TRemiPoint< Float_t, 3 >(point2)
+{
+}
+
+/**
+* \brief Copy constructor for upwards compability
+*/
+TRemiPxyz::TRemiPxyz(const TRemiPoint<Float_t, 3 >& point2): TRemiPoint< Float_t, 3 >(point2)
+{
+}
+
+/**
  * \brief Destructor
  */
 TRemiPxyz::~TRemiPxyz()
