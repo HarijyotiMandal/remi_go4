@@ -438,16 +438,17 @@ void TRemiUnpackProcDelayline::Reconstruct ()
 void TRemiUnpackProcDelayline::ReconstructMcp()
 {
 	Int_t NumReconstruct=0;
+	Int_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
 	
 	std::vector<Float_t>::iterator x1It=mVectorX1.begin(), x2It=mVectorX2.begin(), y1It, y2It;
 	Float_t	McpValueX, McpValueY;
 	Float_t tolerance = ( fconTsum_x->GetXUp() - fconTsum_x->GetXLow() + fconTsum_y->GetXUp() -fconTsum_y->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
 	Bool_t	FoundHit;
-	while (fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fParaSortX)) 
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fParaSortX) : fReconstruct->RecoMCP(x2It, x1It, McpValueX, mVectorX2, mVectorX1, fconTsum_x, fParaSortX)) 
 	{
 		y1It=mVectorY1.begin(), y2It=mVectorY2.begin(); // Reset iterators for Y
 		FoundHit = kFALSE;
-		while (fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fParaSortY))  
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fParaSortY) : fReconstruct->RecoMCP(y2It, y1It, McpValueY, mVectorY2, mVectorY1, fconTsum_y, fParaSortY))  
 		{
 			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
 			{ 
@@ -459,16 +460,19 @@ void TRemiUnpackProcDelayline::ReconstructMcp()
 				x2It = mVectorX2.erase(x2It);
 				y1It = mVectorY1.erase(y1It);
 				y2It = mVectorY2.erase(y2It);
-				x2It = mVectorX2.begin(); // reset x2 iterator
+				if (RandomWalk & 0x1)
+					x2It = mVectorX2.begin(); 
+				else 
+					x1It = mVectorX1.begin(); // reset second x iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
 				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break y loop, because first a new x hit has to be generated
 			}
 			else
-				++y2It;
+				(RandomWalk & 0x2) ? ++y2It : ++y1It; // If this second y value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
 		}
 		if (!FoundHit)
-			++x2It; // If no suitable y hit was found for this x combination, go on to the next second hit
+			(RandomWalk & 0x1) ? ++x2It : ++x1It; // If no suitable y hit was found for this x combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
 	}
 	
 	// Fill some histograms
