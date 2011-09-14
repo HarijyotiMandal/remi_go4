@@ -23,37 +23,43 @@ class TRemiPoint
 		TRemiPoint ();
 		TRemiPoint (Bool_t flag);
 		TRemiPoint (Bool_t flag, Type x1, Type x2 = 0, Type x3 = 0, Type x4 = 0, Type x5 = 0);
+		TRemiPoint (Type* array);
+		TRemiPoint (const TRemiPoint& point2);
 		
 		virtual ~TRemiPoint ();
 		
+		TRemiPoint& operator = (const TRemiPoint &point2);
 		const Type& operator [] (Int_t index) const;
 		
-		TRemiPoint& operator += (const TRemiPoint &point2);
-		TRemiPoint& operator -= (const TRemiPoint &point2);
-		TRemiPoint operator + (const TRemiPoint &point2) const;
-		TRemiPoint operator - (const TRemiPoint &point2) const;
+		Bool_t	operator == (const TRemiPoint &point2);
+		Bool_t	operator != (const TRemiPoint &point2);
 		
-		TRemiPoint& operator /= (const Type &scalar);
-		TRemiPoint operator * (const Type &scalar) const;
-		TRemiPoint operator / (const Type &scalar) const;
+		TRemiPoint&	operator += (const TRemiPoint &point2);
+		TRemiPoint&	operator -= (const TRemiPoint &point2);
+		TRemiPoint	operator + (const TRemiPoint &point2) const;
+		TRemiPoint	operator - (const TRemiPoint &point2) const;
 		
-		Type operator ^ (const TRemiPoint &point2) const;
+		TRemiPoint&	operator /= (const Type &scalar);
+		TRemiPoint	operator * (const Type &scalar) const;
+		TRemiPoint	operator / (const Type &scalar) const;
 		
-		Type Length2 () const;
-		Type Length () const;
+		Type	operator ^ (const TRemiPoint &point2) const;
 		
-		Type Distance (const TRemiPoint &point2) const;
+		Type	Length2 () const;
+		Type	Length () const;
 		
-		void Normalize ();
+		Type	Distance (const TRemiPoint &point2) const;
 		
-		void Disable();
-		void Enable();
-		void SetEnabled(Bool_t flag);
-		Bool_t Enabled() const;
+		void	Normalize ();
+		
+		void	Disable();
+		void	Enable();
+		void	SetEnabled(Bool_t flag);
+		Bool_t	Enabled() const;
 		
 	protected :
-		Bool_t mEnabled; ///< flag to allow enabling/disabling of object
-		Type mData[DIM]; ///< stores the components of the point vector
+		Bool_t	mEnabled; ///< flag to allow enabling/disabling of object
+		Type	mData[DIM]; ///< stores the components of the point vector
 		
 	ClassDef(TRemiPoint, 1);
 };

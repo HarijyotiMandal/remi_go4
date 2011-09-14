@@ -20,6 +20,8 @@ class TRemiXY : public TRemiPoint<Float_t, 2>
 		TRemiXY ();
 		TRemiXY (Bool_t flag);
 		TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag=kTRUE);
+		TRemiXY (const TRemiXY& point2);
+		TRemiXY (const TRemiPoint<Float_t, 2> &point2);
 		
 		virtual ~TRemiXY();
 		
@@ -33,6 +35,7 @@ class TRemiXY : public TRemiPoint<Float_t, 2>
 		void SetX (Float_t xvalue);
 		void SetY (Float_t yvalue);
 		void SetXY (Float_t xvalue, Float_t yvalue);
+		void SetPhiR (Float_t phivalue, Float_t rvalue);
 		
 		Float_t Phi () const;
 		Float_t R () const;

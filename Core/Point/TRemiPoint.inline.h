@@ -54,19 +54,67 @@ template <class Type, Int_t DIM>
 }
 
 /**
+ * \brief Constructor from C array with DIM elements
+ */
+template <class Type, Int_t DIM>
+		TRemiPoint<Type, DIM>::TRemiPoint (Type* array)
+{
+	memcpy(mData, array, sizeof(Type)*DIM);
+}
+
+/**
+ * \brief Copy constructor
+ */
+template <class Type, Int_t DIM>
+		TRemiPoint<Type, DIM>::TRemiPoint (const TRemiPoint<Type, DIM> &point2)
+{
+	memcpy(mData, point2.mData, sizeof(Type)*DIM);
+	mEnabled = point2.mEnabled;
+}
+
+/**
  * \brief Destructor
  */
-template<class Type, Int_t DIM>
+template <class Type, Int_t DIM>
 		TRemiPoint<Type, DIM>::~TRemiPoint<Type,DIM>()
 {}
+
+/**
+ * \brief Assignment operator
+ */
+template <class Type, Int_t DIM>
+		TRemiPoint<Type, DIM>& TRemiPoint<Type, DIM>::operator = (const TRemiPoint<Type, DIM> &point2)
+{
+	memcpy(mData, point2.mData, sizeof(Type)*DIM);
+	mEnabled = point2.mEnabled;
+	return *this;
+}
 
 /** 
  * \brief Returns a single co-ordinate of the vector
  */
-template<class Type, Int_t DIM>
+template <class Type, Int_t DIM>
 		const Type& TRemiPoint<Type, DIM>::operator [] (Int_t index) const
 {
 	return mData[index];
+}
+
+/**
+* \brief Test equality of two point vectors
+*/
+template <class Type, Int_t DIM>
+Bool_t TRemiPoint<Type, DIM>::operator == (const TRemiPoint<Type, DIM> &point2)
+{
+	return (memcmp(mData, point2.mData, sizeof(Type)*DIM) == 0) && (mEnabled == point2.mEnabled);
+}
+
+/**
+* \brief Test inequality of two point vectors
+*/
+template <class Type, Int_t DIM>
+Bool_t TRemiPoint<Type, DIM>::operator != (const TRemiPoint<Type, DIM> &point2)
+{
+	return (memcmp(mData, point2.mData, sizeof(Type)*DIM) != 0) || (mEnabled != point2.mEnabled);
 }
 
 /**
