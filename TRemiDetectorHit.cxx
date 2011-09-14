@@ -52,6 +52,7 @@ TRemiDetectorHit& TRemiDetectorHit::operator=(const TRemiDetectorHit& hit2)
 	mData[1] = hit2.mData[1];
 	mEnabled = hit2.mEnabled;
 	mTof = hit2.mTof;
+	return *this;
 }
 
 /** 
