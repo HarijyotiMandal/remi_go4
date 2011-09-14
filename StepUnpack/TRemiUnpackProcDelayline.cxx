@@ -361,11 +361,13 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	
 	mDetectorHits.clear();
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
+	Int_t RandomWalk; 
 	
 	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
 	while (McpIt != mVectorMcp.end())
 	{
-		if ( FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) && FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y))
+		RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, mVectorX2, mVectorX1, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, mVectorY2, mVectorY1, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y) ) )
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
 			AddPosition( *McpIt, *x1It, *x2It, *y1It, *y2It);
