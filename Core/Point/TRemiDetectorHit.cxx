@@ -77,7 +77,7 @@ Bool_t TRemiDetectorHit::operator!=(const TRemiDetectorHit& hit2)
  * 
  * Compares the two time-of-flights
  */
-bool TRemiDetectorHit::operator<(TRemiDetectorHit rhs)
+bool TRemiDetectorHit::operator<(const TRemiDetectorHit& rhs) const
 {
 	return (this->mTof < rhs.GetTof());
 }

@@ -30,7 +30,7 @@ class TRemiDetectorHit : public TRemiXY
 		const Float_t	Tof() const	{ return mTof; }	///< Returns value of Tof
 		void	SetTof(Float_t tofValue)	{ mTof = tofValue; } ///< Set value of Tof
 		
-		bool operator< (TRemiDetectorHit rhs);
+		bool operator< (const TRemiDetectorHit& Hit2) const;
 		
 	protected:
 		Float_t mTof;	///< Saves the time-of-flight
