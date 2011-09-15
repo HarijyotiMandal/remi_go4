@@ -79,7 +79,9 @@ class TRemiAcqirisPeak
 	ClassDef(TRemiAcqirisPeak, 1);
 };
 
-
+/**
+ * \brief This class as used to compare to peaks e.g. for sorting
+ */
 class TRemiAcqirisPeakSorter
 {
 	public :
