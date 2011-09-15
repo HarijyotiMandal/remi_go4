@@ -30,7 +30,6 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, T
 
 	TString basename = "unp_";
 	TString fieldname = basename + "condname_tdc";
-		TString condname_tstart = fConfigFile->read<std::string> (fieldname.Data(), "c_tstart");
 	
 	basename = basename + particle + "_";
 	fieldname = basename + "shortname";

@@ -60,7 +60,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
-	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
 	fieldname = basename + "hist_tof_min";
 	Double_t hist_tof_min = fConfigFile->read (fieldname.Data(), 0.);

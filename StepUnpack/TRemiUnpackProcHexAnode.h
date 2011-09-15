@@ -89,7 +89,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Float_t	mScalefMinerror;	///< Minimal error achieved with scale factors
 		TH2I*	fScalefactors;	///< Histograms showing optimal scale factors for each event
 		
-		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
 		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire

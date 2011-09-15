@@ -106,7 +106,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH2I*	fRecoDlineSortvsMcpHits;	///< No. of sorted events after Delayline reconstruction vs. Mcp hits
 		TH1I*	fRecoDlineSortedYield;	///< Sorted Events yield after Delayline reconstruction as a quotient
 		
-		TGo4WinCond*	fcon_tstart;	///< condition to identify good TDC channel contents
 		TGo4WinCond*	fconTsum_x;	///< Time sum condition x wire
 		TGo4WinCond*	fconTsum_y;	///< Time sum condition y wire
 		

@@ -48,8 +48,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "tdc_w2";
 	mTdcChanW2 = fConfigFile->read (fieldname.Data(), 6);
 	
-	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
-	
 	fieldname = basename + "hist_xy_min";
 	Double_t hist_xy_min = fConfigFile->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";
@@ -171,8 +169,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//-------------------//
 	// Create conditions //
 	//-------------------//
-	folder = basefolder + "/TDC";
-	fcon_tstart= MakeWinCon(condname_tstart, "Condition for good TDC channel contents", 0, 2200000, "Tdc_0_1", folder); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 	// Time sum conditions
 	folder = basefolder + "/" + mShortName + "/Tsum";
