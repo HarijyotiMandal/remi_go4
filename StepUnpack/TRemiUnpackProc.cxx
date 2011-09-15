@@ -41,9 +41,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
 	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
 	
-	mNumIon = fConfigFile->read ("num_ions", 1);
-	mNumElec = fConfigFile->read ("num_electrons", 1);
-
 	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "wedgeandstrip");
 	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 
@@ -58,7 +55,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	TString r_shortname = fConfigFile->read<TString> ("unp_ions_shortname", "r");
 	TString r_longname = fConfigFile->read<std::string> ("unp_ions_longname", "Recoil ion");
 
-	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
 	
 	//Minibunch Channel
@@ -87,49 +83,37 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Initialise objects and vectors //
 	//--------------------------------//
 	
+	// Electron hit vector
 	mHit_e = std::vector<TRemiDetectorHit> ();
-	if (mNumElec>0)
+
+	// Electron detector object
+	if (mDetElec == "hexanode")
 	{
-		// Electron detector object
-		if (mDetElec == "hexanode")
-		{
-			TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
-			fElectron = ElectronHex;
-		}
-		else if (mDetElec == "delayline")
-		{
-			TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
-			fElectron = ElectronDel;
-		}
-		
-		// Electron vectors
-		mTof_e = std::vector<Double_t> (mNumElec);
-		mCondPos_e = std::vector<Bool_t> (mNumElec);
-		mCondTof_e = std::vector<Bool_t> (mNumElec);
+		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
+		fElectron = ElectronHex;
 	}
-	
+	else if (mDetElec == "delayline")
+	{
+		TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
+		fElectron = ElectronDel;
+	}
+		
 	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
 	
 	
+	// Recoil ion hit vector
 	mHit_r = std::vector<TRemiDetectorHit> ();
-	if (mNumIon>0)
+	
+	// Ion detector object
+	if (mDetIon == "hexanode")
 	{
-		// Ion detector object
-		if (mDetIon == "hexanode")
-		{
-			TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
-			fRecoil = IonHex;
-		}
-		else if (mDetIon == "delayline")
-		{
-			TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
-			fRecoil = IonDel;
-		}
-		
-		// Recoil ion vectors
-		mTof_r = std::vector<Double_t> (mNumIon);
-		mCondPos_r = std::vector<Bool_t> (mNumIon);
-		mCondTof_r = std::vector<Bool_t> (mNumIon);
+		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
+		fRecoil = IonHex;
+	}
+	else if (mDetIon == "delayline")
+	{
+		TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
+		fRecoil = IonDel;
 	}
 	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
 	
@@ -211,12 +195,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
  */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
-	if (mNumElec > 0)
-		delete fElectron;
-	if (mNumIon > 0)
-		delete fRecoil;
-	if (mUseTac)
-		delete fTac;
+	delete fElectron;
+	delete fRecoil;
 	if (mUseDelay)
 		delete fDelay;
 }
@@ -257,61 +237,41 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Get information for electrons //
 	//-------------------------------//
 	
-	if (mNumElec>0)
-	{
-		fElectron->SetInput(fInput);
-		if (mUseDelay)
-			fElectron->SetDelay(mDelay);
-			fElectron->SetDelayPP(mDelayPP);
+	fElectron->SetInput(fInput);
+	if (mUseDelay)
+		fElectron->SetDelay(mDelay);
+		fElectron->SetDelayPP(mDelayPP);
 
-		// Time of flight
-		fElectron->CalculateTof();
-		fElectron->TestTofCond();
-		fElectron->FillTofHistograms();
-		fElectron->GetTof(mTof_e);
-		fElectron->GetCondTof(mCondTof_e);
+	// Time of flight
+	fElectron->CalculateTof();
+	fElectron->TestTofCond();
+	fElectron->FillTofHistograms();
 
-		// Position
-		fElectron->CalculatePosition();
-		fElectron->FillPosHistograms();
-		fElectron->GetHits(mHit_e);
-		fElectron->GetCondPos(mCondPos_e);
-	}
+	// Position
+	fElectron->CalculatePosition();
+	fElectron->FillPosHistograms();
+	
+	fElectron->GetHits(mHit_e);
 
 	//--------------------------//
 	// Get information for ions //
 	//--------------------------//
 
-	if (mNumIon>0)
-	{
-		fRecoil->SetInput(fInput);
-		if (mUseDelay)
-			fRecoil->SetDelay(mDelay);
-			fRecoil->SetDelayPP(mDelayPP);
-		
-		// Time of flight
-		fRecoil->CalculateTof();
-		fRecoil->GetTof(mTof_r);
-		
-		
+	fRecoil->SetInput(fInput);
+	if (mUseDelay)
+		fRecoil->SetDelay(mDelay);
+		fRecoil->SetDelayPP(mDelayPP);
+	
+	// Time of flight
+	fRecoil->CalculateTof();
+	fRecoil->FillTofHistograms();
+	fRecoil->TestTofCond();
 
-		// Calculate ToF via TAC if necessary
-		if (mUseTac)
-		{
-			mTof_r[0] = fTac->GetTofWithTac(mTof_e[0], mTof_r[0]);
-			fRecoil->SetTof(mTof_r);
-		}
-
-		fRecoil->FillTofHistograms();
-		fRecoil->TestTofCond();
-		fRecoil->GetCondTof(mCondTof_r);
-
-		// Position
-		fRecoil->CalculatePosition();
-		fRecoil->FillPosHistograms();
-		fRecoil->GetHits(mHit_r);
-		fRecoil->GetCondPos(mCondPos_r);
-	}
+	// Position
+	fRecoil->CalculatePosition();
+	fRecoil->FillPosHistograms();
+	
+	fRecoil->GetHits(mHit_r);
 	
 
 	//-----------------------------------------------------------------//
