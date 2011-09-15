@@ -37,11 +37,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Read information from config file //
 	//-----------------------------------//
 
-	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
-	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
-	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
-	
-	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "wedgeandstrip");
+	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "delayline");
 	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 
 	Bool_t use_conpar_online = fConfigFile->read ("read_conpar_online", false);
@@ -215,14 +211,12 @@ Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
 Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
 
-	UInt_t i, j;
+	UInt_t j;
 
 	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
 
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
-	fInput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
-
 
 	// Calculate Delay, if used
 	if (mUseDelay)
