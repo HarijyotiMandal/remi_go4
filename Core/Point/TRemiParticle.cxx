@@ -6,7 +6,8 @@
 TRemiParticle::TRemiParticle() :
 TRemiDetectorHit(),
 mMomentum(),
-mIdentifier(0)
+mIdentifier(0),
+mMass(1)
 {
 }
 
@@ -16,7 +17,8 @@ mIdentifier(0)
 TRemiParticle::TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag) : 
 TRemiDetectorHit(tofValue, xValue, yValue, flag),
 mMomentum(),
-mIdentifier(0)
+mIdentifier(0),
+mMass(1)
 {
 }
 
@@ -26,7 +28,8 @@ mIdentifier(0)
 TRemiParticle::TRemiParticle(const TRemiDetectorHit& Hit): 
 TRemiDetectorHit(Hit),
 mMomentum(),
-mIdentifier(0)
+mIdentifier(0),
+mMass(1)
 {
 }
 
@@ -36,7 +39,8 @@ mIdentifier(0)
 TRemiParticle::TRemiParticle(const TRemiParticle& part2): 
 TRemiDetectorHit(part2),
 mMomentum(part2.mMomentum),
-mIdentifier(part2.mIdentifier)
+mIdentifier(part2.mIdentifier),
+mMass(part2.mMass)
 {
 }
 
@@ -49,7 +53,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiParticle& part2)
 	mData[0] = part2[0];
 	mData[1] = part2[1];
 	mEnabled = part2.mEnabled;
-	
+	mMass = part2.mMass;
 	mMomentum = part2.mMomentum;
 	return *this;
 }
@@ -67,6 +71,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiDetectorHit& Hit)
 	
 	// reset all momentum related things
 	mIdentifier = 0;
+	mMass = 0;
 	mMomentum.Disable();
 	mMomentum.SetXYZ(0,0,0);
 	return *this;
