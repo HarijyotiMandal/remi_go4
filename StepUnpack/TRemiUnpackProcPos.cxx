@@ -123,10 +123,11 @@ void TRemiUnpackProcPos::FillPosHistograms() const
  * \param List2 List of time values from the other end of the delay-line
  * \param McpValue Time of the MCP hit to test
  * \param ConTimeSum Current time sum condition
- * \param ParaSort Current sorting parameter
+ * \param ConSort1 Valid range window condition for first signal
+ * \param ConSort2 Valid range window condition for second signal
  * \param SumHist Current histogram to fill with time sum values
  */
-Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, std::vector< Float_t >& List1, std::vector< Float_t >& List2, Float_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist)
+Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, std::vector< Float_t >& List1, std::vector< Float_t >& List2, Float_t McpValue, TGo4WinCond* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2, TH1I* SumHist)
 {
 	if (List1.empty() || List2.empty())
 		return kFALSE;
@@ -134,18 +135,18 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 	std::vector<Float_t>::iterator List2Start;
 	
 	// Find iterator start point for first list
-	List1It = lower_bound(List1.begin(), List1.end(), McpValue + ParaSort->Time1Start);
+	List1It = lower_bound(List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
 	if (List1It == List1.end())
 		return kFALSE;
 	
 	// Find iterator start point for second list
-	List2Start = upper_bound(List2.begin(), List2.end(), McpValue + ParaSort->Time2Start);
+	List2Start = lower_bound(List2.begin(), List2.end(), McpValue + ConSort2->GetXLow());
 	if (List2Start == List2.end())
 		return kFALSE;
 	
 	Float_t sum;
-	Float_t EndValue1 = McpValue + ParaSort->Time1End;
-	Float_t EndValue2 = McpValue + ParaSort->Time2End;
+	Float_t EndValue1 = McpValue + ConSort1->GetXUp();
+	Float_t EndValue2 = McpValue + ConSort2->GetXUp();
 	do
 	{
 		List2It = List2Start;

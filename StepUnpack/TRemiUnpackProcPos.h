@@ -8,7 +8,6 @@
 #ifndef TREMIUNPACKPROCPOS_H
 #define TREMIUNPACKPROCPOS_H
 
-#include "Parameters/TRemiDelaylineSortParameter.h"
 #include "TRemiUnpackProcTof.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/Point/TRemiXY.h"
@@ -37,7 +36,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
 		
-		Bool_t FindSingleLayerEvent(std::vector<Float_t>::iterator &value1, std::vector<Float_t>::iterator &value2, std::vector<Float_t> &list1, std::vector<Float_t> &list2, Float_t McpValue, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort, TH1I* SumHist=0);
+		Bool_t FindSingleLayerEvent(std::vector<Float_t>::iterator &value1, std::vector<Float_t>::iterator &value2, std::vector<Float_t> &list1, std::vector<Float_t> &list2, Float_t McpValue, TGo4WinCond* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2, TH1I* SumHist=0);
 		
 		void FillPosHistograms() const;
 		

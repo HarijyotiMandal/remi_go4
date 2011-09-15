@@ -69,12 +69,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	paraname = "Par " + mShortName + " delayline";
 	fParaPos = MakeParam<TRemiDelaylineParameter>(paraname, folder);
 	
-	paraname = "Par " + mShortName + " sort " + mXlabel;
-	fParaSortX = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
-	
-	paraname = "Par " + mShortName + " sort " + mYlabel;
-	fParaSortY = MakeParam<TRemiDelaylineSortParameter>(paraname, folder);
-
 	if (mUseReconstruct)
 	{
 		paraname = "Par " + mShortName + " reconstruct";
@@ -186,20 +180,20 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	minname = basename + "hist_sortcheck_min";
 	maxname = basename + "hist_sortcheck_max";
 	
-	hname = "SortCheckX1_" + mShortName;
-	htitle = "X1 signal minus MCP signal " + mLongName + " detector";
+	hname = "SortCheck_" + mXlabel + "1";
+	htitle = mXlabel + "1 signal minus MCP signal " + mLongName + " detector";
 	fSortX1Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "X1-MCP [TDC bins]");
 	
-	hname = "SortCheckX2_" + mShortName;
-	htitle = "X2 signal minus MCP signal " + mLongName + " detector";
+	hname = "SortCheck_" + mXlabel + "2";
+	htitle = mXlabel + "2 signal minus MCP signal " + mLongName + " detector";
 	fSortX2Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "X2-MCP [TDC bins]");
 	
-	hname = "SortCheckY1_" + mShortName;
-	htitle = "Y1 signal minus MCP signal " + mLongName + " detector";
+	hname = "SortCheck_" + mYlabel + "1";
+	htitle = mYlabel + "1 signal minus MCP signal " + mLongName + " detector";
 	fSortY1Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "Y1-MCP [TDC bins]");
 	
-	hname = "SortCheckY2_" + mShortName;
-	htitle = "Y2 signal minus MCP signal " + mLongName + " detector";
+	hname = "SortCheck_" + mYlabel + "2";
+	htitle = mYlabel + "2 signal minus MCP signal " + mLongName + " detector";
 	fSortY2Mcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "Y2-MCP [TDC bins]");
 	
 	if (mUseReconstruct)
@@ -267,13 +261,34 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	cname = "c_Tsum_" + mXlabel;
 	ctitle = "Time sum condition " + mXlabel + " wire";
 	hname = "Tsum_" + mXlabel + "_all";
-	fconTsum_x = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
+	fconTsum_x = MakeWinCon(cname, ctitle, hname, folder);
 
 	cname = "c_Tsum_" + mYlabel;
 	ctitle = "Time sum condition " + mYlabel + " wire";
 	hname = "Tsum_" + mYlabel + "_all";
-	fconTsum_y = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
-
+	fconTsum_y = MakeWinCon(cname, ctitle, hname, folder);
+	
+	// Condition for the delay line signal ranges
+	folder = basefolder + "/" + mShortName + "/Sort";
+	cname = "c_Sort_" + mXlabel + "1";
+	ctitle = "Window for allowed difference between " + mXlabel + "1 signal and MCP";
+	hname = "SortCheck_" + mXlabel + "1";
+	fconSortX1 = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_Sort_" + mXlabel + "2";
+	ctitle = "Window for allowed difference between " + mXlabel + "2 signal and MCP";
+	hname = "SortCheck_" + mXlabel + "2";
+	fconSortX2 = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_Sort_" + mYlabel + "1";
+	ctitle = "Window for allowed difference between " + mYlabel + "1 signal and MCP";
+	hname = "SortCheck_" + mYlabel + "1";
+	fconSortY1 = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_Sort_" + mYlabel + "2";
+	ctitle = "Window for allowed difference between " + mYlabel + "2 signal and MCP";
+	hname = "SortCheck_" + mYlabel + "2";
+	fconSortY2 = MakeWinCon(cname, ctitle, hname, folder);
 	
 	//-----------------//
 	// Create pictures //
@@ -367,7 +382,7 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	while (McpIt != mVectorMcp.end())
 	{
 		RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
-		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, mVectorX2, mVectorX1, *McpIt, fconTsum_x, fParaSortX, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, mVectorY2, mVectorY1, *McpIt, fconTsum_y, fParaSortY, fAllTsum_y) ) )
+		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fconSortX1, fconSortX2, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, mVectorX2, mVectorX1, *McpIt, fconTsum_x, fconSortX2, fconSortX1, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fconSortY1, fconSortY2, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, mVectorY2, mVectorY1, *McpIt, fconTsum_y, fconSortY2, fconSortY1, fAllTsum_y) ) )
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
 			AddPosition( *McpIt, *x1It, *x2It, *y1It, *y2It);
@@ -444,11 +459,11 @@ void TRemiUnpackProcDelayline::ReconstructMcp()
 	Float_t	McpValueX, McpValueY;
 	Float_t tolerance = ( fconTsum_x->GetXUp() - fconTsum_x->GetXLow() + fconTsum_y->GetXUp() -fconTsum_y->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
 	Bool_t	FoundHit;
-	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fParaSortX) : fReconstruct->RecoMCP(x2It, x1It, McpValueX, mVectorX2, mVectorX1, fconTsum_x, fParaSortX)) 
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2) : fReconstruct->RecoMCP(x2It, x1It, McpValueX, mVectorX2, mVectorX1, fconTsum_x, fconSortX2, fconSortX1)) 
 	{
 		y1It=mVectorY1.begin(), y2It=mVectorY2.begin(); // Reset iterators for Y
 		FoundHit = kFALSE;
-		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fParaSortY) : fReconstruct->RecoMCP(y2It, y1It, McpValueY, mVectorY2, mVectorY1, fconTsum_y, fParaSortY))  
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2) : fReconstruct->RecoMCP(y2It, y1It, McpValueY, mVectorY2, mVectorY1, fconTsum_y, fconSortY2, fconSortY1))  
 		{
 			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
 			{ 
@@ -494,16 +509,16 @@ void TRemiUnpackProcDelayline::ReconstructDelayline()
 		switch(fRandom.Integer(4))
 		{
 			case 0:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fParaSortY, McpIt, mVectorX2, fconTsum_x, fParaSortX, kX1);
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, mVectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
 				break;
 			case 1:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fParaSortY, McpIt, mVectorX1, fconTsum_x, fParaSortX, kX2);
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, mVectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
 				break;
 			case 2:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fParaSortX, McpIt, mVectorY2, fconTsum_y, fParaSortY, kY1);
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, mVectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
 				break;
 			case 3:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fParaSortX, McpIt, mVectorY1, fconTsum_y, fParaSortY, kY2);
+				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, mVectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
 				break;
 			default:
 				break;
@@ -530,18 +545,21 @@ void TRemiUnpackProcDelayline::ReconstructDelayline()
  * \param KnownList1 First signal vector of known layer
  * \param KnownList2 Signal signal vector of known layer
  * \param KnownConTimeSum Time sum condition for known layer
- * \param KnownParaSort Sorting parameter for known layer
+ * \param KnownConSort1 Valid range window condition for first signal of known layer
+ * \param KnownConSort2 Valid range window condition for second signal of known layer
  * \param McpValue Mcp value
  * \param UnknownList1 One signal layer of unknown layer
  * \param UnknownConTimeSum Time sum condition of unknown layer
  * \param UnknownParaSort Sorting parameter of unknown layer
+ * \param UnknownConSort1 Valid range window condition for first signal of unknown layer
+ * \param UnknownConSort2 Valid range window condition for second signal of unknown layer
  * \param WhichReconstruct Indicator which signal is being reconstructed (X1, X2, Y1 or Y2)
  */
-Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TRemiDelaylineSortParameter* KnownParaSort, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TRemiDelaylineSortParameter* UnknownParaSort, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct)
+Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TGo4WinCond* UnknownConSort1, TGo4WinCond* UnknownConSort2, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct)
 {
 	std::vector<Float_t>::iterator Known1It, Known2It, Unknown1It;
 	Float_t NewValue=0;
-	if ( (FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownParaSort)) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownParaSort)) )
+	if ( (FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2)) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownConSort1, UnknownConSort2)) )
 	{
 		switch (WhichReconstruct)
 		{

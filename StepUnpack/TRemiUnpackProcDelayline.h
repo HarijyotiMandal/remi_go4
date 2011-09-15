@@ -10,7 +10,6 @@
 
 #include "TRemiUnpackProcPos.h"
 #include "Parameters/TRemiDelaylineParameter.h"
-#include "Parameters/TRemiDelaylineSortParameter.h"
 #include "Parameters/TRemiReconstructParameter.h"
 #include "TRemiUnpackProcReconstruct.h"
 #include "../Core/Point/TRemiDetectorHit.h"
@@ -54,7 +53,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void ReconstructMcp ();
 		void ReconstructDelayline ();
 		
-		Bool_t ReconstructDelaylineSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TRemiDelaylineSortParameter* KnownParaSort, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TRemiDelaylineSortParameter* UnknownParaSort, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct);
+		Bool_t ReconstructDelaylineSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TGo4WinCond* UnKnownConSort1, TGo4WinCond* UnKnownConSort2, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct);
 		
 		void SwapEvents (Int_t hit1, Int_t hit2);
 		void SwapNumbers (Float_t &one, Float_t &two);
@@ -117,8 +116,10 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
 		
-		TRemiDelaylineSortParameter*	fParaSortX;	///< Sorting parameter for X layer
-		TRemiDelaylineSortParameter*	fParaSortY;	///< Sorting parameter for Y layer
+		TGo4WinCond*	fconSortX1;	///< Window condition to determine range of X1 signal
+		TGo4WinCond*	fconSortX2;	///< Window condition to determine range of X2 signal
+		TGo4WinCond*	fconSortY1;	///< Window condition to determine range of X1 signal
+		TGo4WinCond*	fconSortY2;	///< Window condition to determine range of X2 signal
 		
 		std::vector<Float_t> mVectorX1;	///< List of X1 times
 		std::vector<Float_t> mVectorX2;	///< List of X2 times

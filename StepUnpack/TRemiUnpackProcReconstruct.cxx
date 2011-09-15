@@ -61,15 +61,16 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param List1 List of time values from one end of the delay-line
  * \param McpValue (output) calculated time of the MCP hit to test
  * \param ConTimeSum Current time sum condition
- * \param ParaSort Current sorting parameter
+ * \param ConSort1 Valid range window condition for first signal
+ * \param ConSort2 Valid range window condition for second signal
  */
-Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TRemiDelaylineSortParameter* ParaSort)
+Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
-	List1It = lower_bound (List1.begin(), List1.end(), McpValue + ParaSort->Time1Start);
-	while ( (List1It != List1.end()) && (*List1It != McpValue + ParaSort->Time1End) )
+	List1It = lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
+	while ( (List1It != List1.end()) && (*List1It != McpValue + ConSort1->GetXUp()) )
 	{
 		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - *List1It + 2. * McpValue;
-		if ( (Value2 > McpValue + ParaSort->Time1Start) && (Value2 < McpValue + ParaSort->Time1End) )
+		if ( ConSort2->Test(Value2 - McpValue) )
 			return kTRUE;
 		else
 			++List1It;
@@ -86,13 +87,14 @@ Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &
  * \param List1 List of time values from one end of the delay-line
  * \param List2 List of time values from the other end of the delay-line
  * \param ConTimeSum Current time sum condition
- * \param ParaSort Current sorting parameter
+ * \param ConSort1 Valid range window condition for first signal
+ * \param ConSort2 Valid range window condition for second signal
  * 
  * Note that the second iterator has to be incremented externally if the last McpValue calculated did was not used.
  */
-Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TRemiDelaylineSortParameter* ParaSort)
+Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
-	Float_t maxdiff = ( ParaSort->Time1End - ParaSort->Time1Start + ParaSort->Time2End - ParaSort->Time2Start) /2;	// maximum difference between signals
+	Float_t maxdiff = ( ConSort1->GetXUp() - ConSort1->GetXLow() + ConSort2->GetXUp() - ConSort2->GetXLow()) /2;	// maximum difference between signals
 	while (List1It != List1.end())
 	{
 		// check if second iterator has been reset
@@ -104,8 +106,8 @@ Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1
 		{
 			McpValue = .5 * (*List1It + *List2It - (ConTimeSum->GetXUp() - ConTimeSum->GetXLow()) / 2.);
 			
-			// Check if MCP value is in the allowed range relative to the delayline signals
-			if ( (*List1It - McpValue > ParaSort->Time1Start) && (*List1It - McpValue < ParaSort->Time1End) )
+			// Check if MCP value is in the allowed range relative to the delayline signals. Only have to check one, other one will be fulfilled automatically.
+			if ( ConSort1->Test(*List1It - McpValue) )
 				return kTRUE;
 			else
 				++List2It;
