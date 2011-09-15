@@ -50,8 +50,8 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		void AddPosition(Float_t McpValue, Float_t X1Value, Float_t X2Value, Float_t Y1Value, Float_t Y2Value);
 		
 		void Reconstruct ();
-		void ReconstructMcp ();
-		void ReconstructDelayline ();
+		Int_t ReconstructMcp ();
+		Int_t ReconstructDelayline ();
 		
 		Bool_t ReconstructDelaylineSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TGo4WinCond* UnKnownConSort1, TGo4WinCond* UnKnownConSort2, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct);
 		

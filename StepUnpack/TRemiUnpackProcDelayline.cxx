@@ -434,19 +434,26 @@ void TRemiUnpackProcDelayline::AddPosition(Float_t McpValue, Float_t X1Value, Fl
  */
 void TRemiUnpackProcDelayline::Reconstruct ()
 {
+	Int_t NumReconstruct = 0;
+	
 	// Reconstruct missing MCP signals
 	if (fParaReconst->useRecoMCP)
-		ReconstructMcp();
+		NumReconstruct += ReconstructMcp();
 	
 	// Reconstruct missing delayline signals
 	if (fParaReconst->useRecoDelayline)
-		ReconstructDelayline();
+		NumReconstruct += ReconstructDelayline();
+	
+	// We may have to sort the detector hits now
+	if (NumReconstruct)
+		std::sort (mDetectorHits.begin(), mDetectorHits.end());
 }
 
 /**
  * \brief Reconstruction of MCP signals 
+ * \return Number of reconstructed MCP signals
  */
-void TRemiUnpackProcDelayline::ReconstructMcp()
+Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 {
 	Int_t NumReconstruct=0;
 	Int_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
@@ -492,9 +499,15 @@ void TRemiUnpackProcDelayline::ReconstructMcp()
 	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
 	if (mNumTofHits)
 		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	
+	return NumReconstruct;
 }
 
-void TRemiUnpackProcDelayline::ReconstructDelayline()
+/**
+* \brief Reconstruction of Delayline signals 
+* \return Number of reconstructed Delayline signals
+*/
+Int_t TRemiUnpackProcDelayline::ReconstructDelayline()
 {
 	Int_t NumReconstruct = 0;
 	Bool_t HaveReconstructed;
@@ -532,7 +545,7 @@ void TRemiUnpackProcDelayline::ReconstructDelayline()
 	if (mNumTofHits)
 		fRecoDlineSortedYield->Fill( static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits) );
 	
-	
+	return NumReconstruct;
 }
 
 
