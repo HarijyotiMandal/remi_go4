@@ -246,7 +246,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 {
 	// get Pointers 
 	std::vector<TRemiAcqirisPeak*> *peaks = SourceChannel->getPeaks();
-	std::vector<TRemiAcqirisPeak*>::iterator peak = lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
+	std::vector<TRemiAcqirisPeak*>::iterator peak = std::lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
 	
 	UInt_t outputcounter = 0;
 	Float_t value;

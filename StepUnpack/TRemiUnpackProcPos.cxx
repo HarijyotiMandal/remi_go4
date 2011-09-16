@@ -135,12 +135,12 @@ Bool_t TRemiUnpackProcPos::FindSingleLayerEvent(std::vector<Float_t>::iterator &
 	std::vector<Float_t>::iterator List2Start;
 	
 	// Find iterator start point for first list
-	List1It = lower_bound(List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
+	List1It = std::lower_bound(List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
 	if (List1It == List1.end())
 		return kFALSE;
 	
 	// Find iterator start point for second list
-	List2Start = lower_bound(List2.begin(), List2.end(), McpValue + ConSort2->GetXLow());
+	List2Start = std::lower_bound(List2.begin(), List2.end(), McpValue + ConSort2->GetXLow());
 	if (List2Start == List2.end())
 		return kFALSE;
 	

@@ -65,7 +65,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  */
 Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
-	List1It = lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
+	List1It = std::lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
 	while ( (List1It != List1.end()) && (*List1It != McpValue + ConSort1->GetXUp()) )
 	{
 		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - *List1It + 2. * McpValue;
@@ -98,7 +98,7 @@ Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1
 	{
 		// check if second iterator has been reset
 		if (List2It == List2.begin())
-			List2It = lower_bound(List2.begin(), List2.end(), *List1It - maxdiff);
+			List2It = std::lower_bound(List2.begin(), List2.end(), *List1It - maxdiff);
 		
 		// If a second signal is in the desired range, calculate MCP signal and return
 		while ( (List2It != List2.end()) && (*List2It < *List1It + maxdiff))
