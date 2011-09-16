@@ -372,7 +372,7 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	
 	mDetectorHits.clear();
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
-	Int_t RandomWalk; 
+	Char_t RandomWalk; 
 	
 	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
 	while (McpIt != mVectorMcp.end())
@@ -456,7 +456,7 @@ void TRemiUnpackProcDelayline::Reconstruct ()
 Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 {
 	Int_t NumReconstruct=0;
-	Int_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
 	
 	std::vector<Float_t>::iterator x1It=mVectorX1.begin(), x2It=mVectorX2.begin(), y1It, y2It;
 	Float_t	McpValueX, McpValueY;
@@ -568,7 +568,8 @@ Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Floa
 {
 	std::vector<Float_t>::iterator Known1It, Known2It, Unknown1It;
 	Float_t NewValue=0;
-	if ( (FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2)) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownConSort1, UnknownConSort2)) )
+	Char_t RandomWalk = fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire
+	if ( ( (RandomWalk) ? FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2) : FindSingleLayerEvent(Known2It, Known1It, KnownList2, KnownList1, *McpIt, KnownConTimeSum, KnownConSort2, KnownConSort1) ) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownConSort1, UnknownConSort2)) )
 	{
 		switch (WhichReconstruct)
 		{
