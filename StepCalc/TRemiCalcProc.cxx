@@ -29,6 +29,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
+	
+	mNumCoincidenceChannels = fConfigFile->read ("calc_num_coincidences", 1);
 
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
@@ -165,6 +167,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
 		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
+	
+	mCoincidences = std::vector<TRemiCoincidence> ();
+	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
+	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
 
 	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 
@@ -214,6 +221,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		UShort_t i;
 		mElectrons.clear();
 		mIons.clear();
+		mCoincidences.clear();
 
 		//-----------------//
 		// Read input data //
@@ -272,6 +280,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
+		
+		for (i=0; i<mNumCoincidenceChannels; i++)
+			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 
 		// Here the condition has to be applied which is counted as a useful coincidence
 		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition

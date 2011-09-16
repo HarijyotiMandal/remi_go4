@@ -10,6 +10,7 @@
 
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
+#include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
 #include "../Core/Extern/ConfigFile.h"
@@ -28,13 +29,17 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {
 	public :
 		TRemiCalcProcCoincidences();
-		TRemiCalcProcCoincidences(ConfigFile* CalcConf);
+		TRemiCalcProcCoincidences(ConfigFile* CalcConf, Short_t Index=0);
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		
 		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences, std::vector<TRemiParticle> &Particles);
 		
 	private :
+		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, vector< TRemiParticle >& Particles, UInt_t Level);
+		
+		void FillSumHistograms(TRemiCoincidence& Coincidence, TRemiPxyz& MomentumSum);
+		
 		/** \name General properties */
 		//@{
 		TString	mShortName;	///< Short name identifying this channel
@@ -73,6 +78,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPzSumVsPz;	/// Spectra showing spectra of the Z momentum sum vs. Z momentum components
 		TGo4Picture*	fPicPzSum;	///< Picture showing spectra of the Z momentum sum vs. Z momentum components of the particles
 		//@}
+		
+		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
 			
 		
 		ClassDef(TRemiCalcProcCoincidences, 1);
