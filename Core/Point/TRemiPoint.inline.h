@@ -220,6 +220,15 @@ template<class Type, Int_t DIM>
 }
 
 
+/** 
+ * \brief Sets the point vector to null
+ */
+template<class Type, Int_t DIM>
+		void TRemiPoint<Type, DIM>::Null()
+{
+	memset (mData, 0, sizeof(Type)*DIM);
+}
+
 /**
  * \brief Returns squared length of the point vector
  */

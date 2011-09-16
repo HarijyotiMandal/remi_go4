@@ -50,6 +50,8 @@ class TRemiPoint
 		
 		Type	Distance (const TRemiPoint &point2) const;
 		
+		void	Null ();
+		
 		void	Normalize ();
 		
 		void	Disable();
