@@ -123,14 +123,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-------------------//
 	
 	folder = basefolder + "/" + mShortName;
-	cname = "conTof_" + mShortName;
+	cname = "c_Tof_" + mShortName;
 	ctitle = "Time-of-flight condition to select " + mLongName;
 	if (HistTof)
 		fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
 	else 
 		fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
 	
-	cname = "conPos_" + mShortName;
+	cname = "c_Pos_" + mShortName;
 	ctitle = "Position condition to select " + mLongName;
 	hname = fXY_ConTof->GetName();
 	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
