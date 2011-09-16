@@ -199,7 +199,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 			if (fConPos->Test(HitsIt->X(), HitsIt->Y()))
 			{
 				mNewParticle = *HitsIt;
-				mNewParticle.Mom()->Enable();
+				mNewParticle.Mom().Enable();
 				mNewParticle.SetIdentifier(mIdentifier);
 				
 				// Scaling and shifting of input values
@@ -253,11 +253,11 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->charge) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 
 				}
-				mNewParticle.Mom()->SetRhoPhiZ(pr, phi, n_pz);
+				mNewParticle.Mom().SetRhoPhiZ(pr, phi, n_pz);
 
 				// Final scaling of momenta
 				scalePall = TMath::Sqrt(fParaMom->scaleEn);
-				mNewParticle.Mom()->SetXYZ(mNewParticle.Mom()->X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom()->Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom()->Z() * fParaMom->scalePz * scalePall);
+				mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 				
 				// Add new particle to list
 				Particles.push_back(mNewParticle);
@@ -274,11 +274,11 @@ void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &P
 {
 	for (std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
 	{
-		if ( PartIt->Mom()->Enabled() && (PartIt->GetIdentifier() == mIdentifier) )
+		if ( PartIt->Mom().Enabled() && (PartIt->GetIdentifier() == mIdentifier) )
 		{
-			fPlong->Fill(PartIt->Mom()->Z());
-			fPlongPtrans->Fill(PartIt->Mom()->Z(), PartIt->Mom()->Rho());
-			fPxy->Fill(PartIt->Mom()->X(), PartIt->Mom()->Y());
+			fPlong->Fill(PartIt->Mom().Z());
+			fPlongPtrans->Fill(PartIt->Mom().Z(), PartIt->Mom().Rho());
+			fPxy->Fill(PartIt->Mom().X(), PartIt->Mom().Y());
 			
 			// Also fill some check histograms with the scaled and shifted position values
 			fRad_alpha->Fill( (PartIt->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, PartIt->R() );

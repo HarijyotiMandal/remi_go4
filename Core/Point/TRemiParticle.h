@@ -23,8 +23,8 @@ class TRemiParticle : public TRemiDetectorHit
 		TRemiParticle&	operator= (const TRemiParticle& part2);
 		TRemiParticle&	operator= (const TRemiDetectorHit &Hit);
 		
-		TRemiPxyz*	Mom()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
-		TRemiPxyz*	GetMomentum()	{ return &mMomentum; }	///< Returns pointer to the particle's momentum
+		TRemiPxyz&	Mom()	{ return mMomentum; }	///< Returns reference to the particle's momentum
+		TRemiPxyz&	GetMomentum()	{ return mMomentum; }	///< Returns reference to the particle's momentum
 		
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }
 		void SetIdentifier(UInt_t in)	{ mIdentifier = in; }

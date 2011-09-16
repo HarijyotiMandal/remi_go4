@@ -323,17 +323,17 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
 			for (i=0;i<mNumElecMomenta;i++)
 			{
-				fOutput->fiFlage[i] = mElectrons[i].Mom()->Enabled();
-				fOutput->fiPxe[i] = mElectrons[i].Mom()->X();
-				fOutput->fiPye[i] = mElectrons[i].Mom()->Y();
-				fOutput->fiPze[i] = mElectrons[i].Mom()->Z();
+				fOutput->fiFlage[i] = mElectrons[i].Mom().Enabled();
+				fOutput->fiPxe[i] = mElectrons[i].Mom().X();
+				fOutput->fiPye[i] = mElectrons[i].Mom().Y();
+				fOutput->fiPze[i] = mElectrons[i].Mom().Z();
 			}
 			for (i=0; i<mNumIonMomenta; i++)
 			{
-				fOutput->fiFlagr[i] = mIons[i].Mom()->Enabled();;
-				fOutput->fiPxr[i] = mIons[i].Mom()->X();
-				fOutput->fiPyr[i] = mIons[i].Mom()->Y();
-				fOutput->fiPzr[i] = mIons[i].Mom()->Z();
+				fOutput->fiFlagr[i] = mIons[i].Mom().Enabled();
+				fOutput->fiPxr[i] = mIons[i].Mom().X();
+				fOutput->fiPyr[i] = mIons[i].Mom().Y();
+				fOutput->fiPzr[i] = mIons[i].Mom().Z();
 			}
 
 
