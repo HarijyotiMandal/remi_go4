@@ -21,6 +21,7 @@
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiDetectorHit.h"
+#include "../Core/Point/TRemiCoincidence.h"
 
 #include "TGo4EventProcessor.h"
 #include "TGo4WinCond.h"
@@ -90,6 +91,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		/** \name Objects related to momentum sums */
 		//@} 
+		
 		TRemiPxyz	mMomSum; ///< Total momentum sum
 		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
 		TRemiPxyz	mMomProj;	///< Momentum of projectile

@@ -1,0 +1,90 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.5
+//
+//		Class for several physical particles forming a coincidence
+//----------------------------------------------------------------
+
+#include "TRemiCoincidence.h"
+
+/**
+ * \brief Default constructor
+ */
+TRemiCoincidence::TRemiCoincidence():
+mParticles(),
+mIdentifier(0)
+{
+}
+
+/**
+ * \brief Constructor with identifier and optional size
+ */
+TRemiCoincidence::TRemiCoincidence(UInt_t Identifier, UInt_t Size):
+mParticles(Size),
+mIdentifier()
+{
+}
+
+/**
+ * \brief Copy constructor
+ */
+TRemiCoincidence::TRemiCoincidence(const TRemiCoincidence& Coin2):
+mParticles(Coin2.mParticles),
+mIdentifier(Coin2.mIdentifier)
+{
+}
+
+/**
+ * \brief Clear the current object
+ */
+void TRemiCoincidence::Clear()
+{
+	mParticles.clear();
+	mIdentifier = 0;
+}
+
+/**
+ * \brief Assignment operator
+ */
+TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
+{
+	mIdentifier = Coin2.mIdentifier;
+	mParticles = Coin2.mParticles;
+	return *this;
+}
+
+/**
+ * \brief Access a Particle in the coincidence container
+ * \return Reference to the actual Particle object. Note that this is not stored in TRemiCoincidence, but only a pointer to it. For safety, reference to the static member mDUMMY is returned if the pointer is turning nowhere
+ */
+TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
+{
+	if ( (i < mParticles.size()) && (mParticles[i]) )
+		return *(mParticles[i]);
+	else
+		return mDUMMY;
+}
+
+/**
+ * \brief Set pointer i to the passed Particle
+ */
+void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
+{
+	if (i < mParticles.size())
+		mParticles[i] = &Particle;
+}
+
+/** 
+ * \brief Add a new pointer to the container
+ */
+void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
+{
+	mParticles.push_back(&Particle);
+}
+
+
+// Initialize static member
+TRemiParticle TRemiCoincidence::mDUMMY = TRemiParticle();
+
+ClassImp (TRemiCoincidence);
+

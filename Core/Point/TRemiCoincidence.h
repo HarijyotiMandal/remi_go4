@@ -1,0 +1,48 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.5
+//
+//		Class for several physical particles forming a coincidence
+//----------------------------------------------------------------
+
+#ifndef TREMICOINCIDENCE_H
+#define TREMICOINCIDENCE_H
+
+#include "TRemiParticle.h"
+
+#include "Rtypes.h"
+
+#include <vector>
+
+class TRemiCoincidence
+{
+	public:
+		TRemiCoincidence ();
+		TRemiCoincidence (UInt_t Identifier, UInt_t Size=0);
+		TRemiCoincidence (const TRemiCoincidence& Coin2);
+		
+		virtual ~TRemiCoincidence () {}
+		
+		void Clear();
+		
+		TRemiCoincidence&	operator = (const TRemiCoincidence& Coin2);
+		
+		UInt_t	GetIdentifier () const	{ return mIdentifier; }
+		void SetIdentifier ( UInt_t in)	{ mIdentifier = in; }
+		
+		TRemiParticle&	GetParticle (UInt_t i);
+		void 	SetParticle (UInt_t i, TRemiParticle& Particle);
+		void 	AddParticle (TRemiParticle& Particle);
+		
+		UInt_t	GetSize()	{ return mParticles.size(); }	///< Returns number of particles in the coincidence container
+		
+	protected:
+		std::vector<TRemiParticle*>	mParticles;	///< Pointers to particles forming this coincidence
+		UInt_t	mIdentifier;	///< Hash code to identify the coincidence channel this object belongs to
+		
+		static TRemiParticle mDUMMY;	///< Dummy particle used to return references to by GetParticle() if no actual pointer to an object is saved
+		
+		ClassDef(TRemiCoincidence, 1);
+};
+
+#endif // TREMICOINCIDENCE_H
