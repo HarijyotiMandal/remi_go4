@@ -158,7 +158,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 	for (UInt_t i=0; i<mNumParticles; i++)
 		PartIts[i] = Particles.begin();
 	
-	while (GetNextParticle(PartIts, Particles, 0)) // This now loops automatically through all possible combinations of particle coincidences
+	while (GetNextParticle(PartIts, Particles.begin(), Particles.end(), 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
 		// Calculate momentum sum
 		mMomentumSum.Null();
@@ -185,9 +185,9 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
  * \param Particles Reference to the vector of particles
  * \param Level Level of recursion
  */
-Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, vector< TRemiParticle >& Particles, UInt_t Level)
+Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level)
 {
-	while (PartIts[Level] != Particles.end())
+	while (PartIts[Level] != Finish)
 	{
 		if (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level])
 		{	// We have found the particle we are looking for
@@ -195,10 +195,10 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
 			else
 			{
-				if (GetNextParticle(PartIts, Particles, Level+1))
+				if (GetNextParticle(PartIts, Start, Finish, Level+1))
 					return kTRUE; // Going back the whole recursion chain if a coincidence was found
 				else 
-					PartIts[Level+1] = Particles.begin(); // have to reset next level iterator
+					PartIts[Level+1] = Start; // have to reset next level iterator
 			}
 		}
 		// when we get to this point, no return has been made, so we have to increment current iterator
