@@ -136,10 +136,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------//
 	folder = basefolder;
 
-	fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pxsum", folder);
-	fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_ptrans_min, hist_sum_ptrans_max, "Pysum", folder);
-	fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", folder);
-
 	cname = "c_TofCoin_" + ion_short;
 	ctitle = ion_long + " Coincidence condition";
 	hname = "TofCoin_" + ion_short;
@@ -159,10 +155,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mElectrons = std::vector<TRemiParticle> ();
 	mIons = std::vector<TRemiParticle> ();
 
-	mMomSum = TRemiPxyz (kTRUE);
-	mMomSumElec = TRemiPxyz (kTRUE);
-	mMomProj = TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
-
 	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
 	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
@@ -172,8 +164,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
-
-	fSumSpectra = new TRemiCalcProcSumSpectra(fConfigFile, "ions", "electrons");
 
 	// Create Dissociation handler if required
 	if (mUseDissociation)
@@ -187,7 +177,6 @@ TRemiCalcProc::TRemiCalcProc()
 	delete fMomElec;
 	for (UInt_t i=0; i<fMomIon.size(); i++)
 		delete fMomIon[i];
-	delete fSumSpectra;
 	if (mUseDissociation)
 		delete fDissociation;
 }
@@ -284,41 +273,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumCoincidenceChannels; i++)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 
-		// Here the condition has to be applied which is counted as a useful coincidence
-		// The Default setting is: There must be one ion momentum object and one electron momentum object and the electron must satisfy an Energy condition
-// 		if ( mIons->Mom()[0].Enabled() && mElectrons->Mom()[0].Enabled() && fcon_ene[0]->Test(mElectrons->Mom()[0].Energy()) )
-// 		{
-// 			Calculation of momentum sum. Change this if necessary
-// 			mMomSumElec = mMomProj * (-1); // First set electron momentum sum to the negative projetile momentum (can be zero)
-// 			for (i=0; i<mNumElec; i++)
-// 				mMomSumElec += mElectrons[i]->Mom(); // Add all electron's momenta to it
-// 
-// 			mMomSum = mMomSumElec;
-// 			for (i=0; i<mNumIon; i++)
-// 				mMomSum += mIons[i]->Mom(); // Sum of all momenta: Add all ion's momenta to the electron momentum sum
-// 
-// 			Fill Momentum sum spectra
-// 			fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mIons->Mom()[0]);
-// 
-// 			Calculate energy sum. Change this if necessary
-// 			energy_sum = 0;
-// 			for (i=0; i<mNumElec; i++)
-// 				energy_sum += mElectrons[i]->Mom().Energy();
-// 
-// 			Fill Energy sum spectra
-// 			fSumSpectra->FillEnergySumSpectra(energy_sum, mMomSum, mElectrons->Mom());
-// 
-// 			Fill spectrum comparing the first to the second electrons' energies
-// 			if ( (mNumElec>1) && mElectrons->Mom()[0].Enabled() && mElectrons->Mom()[1].Enabled() )
-// 				fEn1_En2->Fill(mElectrons->Mom()[0].Energy(), mElectrons->Mom()[1].Energy());
-// 
-// 			Fill spectra with energy sum condition
-// 			if (fcon_esum->Test(energy_sum))
-// 			{
-// 				fPxy_con_es->Fill(mIons->Mom()[0].X(), mIons->Mom()[0].Y());
-// 				fPz_con_es->Fill(mIons->Mom()[0].Z());
-// 			}
-// 
 // 			Analyse dissociation if necessary
 // 			if (mUseDissociation)
 // 			{
@@ -347,8 +301,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->fiPzr[i] = mIons[i].Mom().Z();
 			}
 
-
-			if ( fcon_PxSum->Test(mMomSum.X()) && fcon_PySum->Test(mMomSum.Y()) && fcon_PzSum->Test(mMomSum.Z()))
+			if (mNumIonMomenta)
 				valid = kTRUE;       // events are not stored until kTRUE is set
 			
 		 // coincidences

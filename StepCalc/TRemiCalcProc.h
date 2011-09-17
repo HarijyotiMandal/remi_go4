@@ -13,7 +13,6 @@
 #include "TRemiCalcProcMomentum.h"
 #include "TRemiCalcProcDiss.h"
 #include "TRemiCalcProcCoincidences.h"
-#include "TRemiCalcProcSumSpectra.h"
 #include "Parameters/TRemiCalcParameter.h"
 #include "Parameters/TRemiMomentumParameter.h"
 #include "../EventElement/TRemiCalcEvent.h"
@@ -84,30 +83,18 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		//@}
 		
+		/** \name Coincidence handlers */
+		//@{
 		UShort_t	mNumCoincidenceChannels;	///< No. of coincidence channels to analyse
 		std::vector<TRemiCalcProcCoincidences>	fCoincidenceHandler;	///< Analyses coincidence channels
 		std::vector<TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
+		//@}
 		
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		
-		
-		/** \name Objects related to momentum sums */
-		//@} 
-		
-		TRemiPxyz	mMomSum; ///< Total momentum sum
-		TRemiPxyz	mMomSumElec;	///< Electron momentum sum
-		TRemiPxyz	mMomProj;	///< Momentum of projectile
-		
-		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
-		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
-		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
-	
-		TRemiCalcProcSumSpectra*	fSumSpectra;	///< Handling of momentum and energy sum spectra
-		//@}
-	
 		Float_t	mDelay;	///< Value of Pump-probe delay
 		
 
