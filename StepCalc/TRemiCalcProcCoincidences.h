@@ -37,6 +37,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 	private :
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level);
+		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, UInt_t Level);
 		
 		void FillSumHistograms(TRemiCoincidence& Coincidence, TRemiPxyz& MomentumSum);
 		

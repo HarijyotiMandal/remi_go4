@@ -189,8 +189,8 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 {
 	while (PartIts[Level] != Finish)
 	{
-		if (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level])
-		{	// We have found the particle we are looking for
+		if ( (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level]) && ( (Level==0) || CheckUnique(PartIts, Level) ) )
+		{	// We have found the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
 			else
@@ -207,6 +207,19 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 	// At this point, no particle was found in this level
 	return kFALSE;
 }
+
+/**
+ * \brief Checks uniqueness of a particle in a coincidence
+ * \return False if the Particle at Level is already accessed by an iterator of smaller index
+ */
+Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle*, vector< TRemiParticle > > >& PartIts, UInt_t Level)
+{
+	for (UInt_t i=0; i<Level; i++)
+		if (PartIts[Level] == PartIts[i])
+			return kFALSE;
+	return kTRUE;
+}
+
 
 void TRemiCalcProcCoincidences::FillSumHistograms(TRemiCoincidence& Coincidence, TRemiPxyz& MomentumSum)
 {
