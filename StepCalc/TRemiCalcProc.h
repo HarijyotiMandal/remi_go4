@@ -11,7 +11,6 @@
 
 
 #include "TRemiCalcProcMomentum.h"
-#include "TRemiCalcProcDiss.h"
 #include "TRemiCalcProcCoincidences.h"
 #include "Parameters/TRemiCalcParameter.h"
 #include "Parameters/TRemiMomentumParameter.h"
@@ -89,9 +88,6 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TRemiCalcProcCoincidences>	fCoincidenceHandler;	///< Analyses coincidence channels
 		std::vector<TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
 		//@}
-		
-		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
-		Bool_t mUseDissociation;	///< Specifies if Dissociation is analysed or not
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		

@@ -34,8 +34,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
-	mUseDissociation = fConfigFile->read ("use_dissociation", false);
-
 	// Constants for momentum sum spectra
 	Double_t hist_sum_plong_min = fConfigFile->read ("calc_hist_sum_plong_min", -1.);
 	Double_t hist_sum_plong_max = fConfigFile->read ("calc_hist_sum_plong_max", 1.);
@@ -165,10 +163,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
 
-	// Create Dissociation handler if required
-	if (mUseDissociation)
-		fDissociation = new TRemiCalcProcDiss (fConfigFile);
-
 }
 //***********************************************************
 TRemiCalcProc::TRemiCalcProc()
@@ -177,8 +171,6 @@ TRemiCalcProc::TRemiCalcProc()
 	delete fMomElec;
 	for (UInt_t i=0; i<fMomIon.size(); i++)
 		delete fMomIon[i];
-	if (mUseDissociation)
-		delete fDissociation;
 }
 //***********************************************************
 TRemiCalcProc::~TRemiCalcProc()
@@ -273,11 +265,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumCoincidenceChannels; i++)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 
-// 			Analyse dissociation if necessary
-// 			if (mUseDissociation)
-// 			{
-// 				fDissociation->AnalyseDissociation(mIons->Mom()[0], mElectrons->Mom());
-// 			}
 
 			//----------------------------//
 			// Write data to output event //
