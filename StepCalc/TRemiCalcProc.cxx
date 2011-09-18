@@ -120,10 +120,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mElectrons = std::vector<TRemiParticle> ();
 	mIons = std::vector<TRemiParticle> ();
 	
-	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
-	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
+	fMomElec = TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
+		fMomIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
 	
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
@@ -172,9 +172,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 TRemiCalcProc::TRemiCalcProc()
 		: TGo4EventProcessor("RemiCalcProc"),fInput(0)
 {
-	delete fMomElec;
-	for (UInt_t i=0; i<fMomIon.size(); i++)
-		delete fMomIon[i];
 }
 //***********************************************************
 TRemiCalcProc::~TRemiCalcProc()
@@ -252,13 +249,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		fMomElec->CalculateMomentum(mElectrons, mHitsElec);
-		fMomElec->FillMomentumHistograms(mElectrons);
+		fMomElec.CalculateMomentum(mElectrons, mHitsElec);
+		fMomElec.FillMomentumHistograms(mElectrons);
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{
-			fMomIon[i]->CalculateMomentum(mIons, mHitsIon);
-			fMomIon[i]->FillMomentumHistograms(mIons);
+			fMomIon[i].CalculateMomentum(mIons, mHitsIon);
+			fMomIon[i].FillMomentumHistograms(mIons);
 		}
 
 
