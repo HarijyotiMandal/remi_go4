@@ -9,6 +9,7 @@
 #define TREMICOINCIDENCE_H
 
 #include "TRemiParticle.h"
+#include "TRemiPxyz.h"
 
 #include "Rtypes.h"
 
@@ -34,11 +35,16 @@ class TRemiCoincidence
 		void 	SetParticle (UInt_t i, TRemiParticle& Particle);
 		void 	AddParticle (TRemiParticle& Particle);
 		
+		TRemiPxyz&	GetMomentumSum()	{ return mMomentumSum; }
+		void	SetMomentumSum(const TRemiPxyz& in)	{ mMomentumSum = in; }
+		void	CalculateMomentumSum();
+		
 		UInt_t	GetSize()	{ return mParticles.size(); }	///< Returns number of particles in the coincidence container
 		
 	protected:
 		std::vector<TRemiParticle*>	mParticles;	///< Pointers to particles forming this coincidence
 		UInt_t	mIdentifier;	///< Hash code to identify the coincidence channel this object belongs to
+		TRemiPxyz	mMomentumSum;	///< Momentum sum of all particles in the coincidence
 		
 		static TRemiParticle mDUMMY;	///< Dummy particle used to return references to by GetParticle() if no actual pointer to an object is saved
 		

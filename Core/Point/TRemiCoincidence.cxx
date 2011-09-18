@@ -12,7 +12,8 @@
  */
 TRemiCoincidence::TRemiCoincidence():
 mParticles(),
-mIdentifier(0)
+mIdentifier(0),
+mMomentumSum()
 {
 }
 
@@ -21,7 +22,8 @@ mIdentifier(0)
  */
 TRemiCoincidence::TRemiCoincidence(UInt_t Identifier, UInt_t Size):
 mParticles(Size),
-mIdentifier()
+mIdentifier(Identifier),
+mMomentumSum()
 {
 }
 
@@ -30,7 +32,8 @@ mIdentifier()
  */
 TRemiCoincidence::TRemiCoincidence(const TRemiCoincidence& Coin2):
 mParticles(Coin2.mParticles),
-mIdentifier(Coin2.mIdentifier)
+mIdentifier(Coin2.mIdentifier),
+mMomentumSum(Coin2.mMomentumSum)
 {
 }
 
@@ -41,6 +44,7 @@ void TRemiCoincidence::Clear()
 {
 	mParticles.clear();
 	mIdentifier = 0;
+	mMomentumSum.Null();
 }
 
 /**
@@ -50,6 +54,7 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 {
 	mIdentifier = Coin2.mIdentifier;
 	mParticles = Coin2.mParticles;
+	mMomentumSum = Coin2.mMomentumSum;
 	return *this;
 }
 
@@ -81,6 +86,18 @@ void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 {
 	mParticles.push_back(&Particle);
 }
+
+/**
+ * \brief Calculate momentum sum from particles in the coincidence
+ */
+void TRemiCoincidence::CalculateMomentumSum()
+{
+	mMomentumSum.Null();
+	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		if (*PartIt)
+			mMomentumSum += (*PartIt)->Mom();
+}
+
 
 
 // Initialize static member

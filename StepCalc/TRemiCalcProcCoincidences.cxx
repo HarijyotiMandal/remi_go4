@@ -171,11 +171,11 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
 				NewCoincidence.SetParticle(i, *(PartIts[i]));
+			NewCoincidence.SetMomentumSum(mMomentumSum);
 			Coincidences.push_back(NewCoincidence);
-			FillSumHistograms(NewCoincidence, mMomentumSum);
 		}
 		
-		++(PartIts.back());
+		++(PartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
 	}
 }
 
@@ -221,16 +221,23 @@ Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterat
 }
 
 
-void TRemiCalcProcCoincidences::FillSumHistograms(TRemiCoincidence& Coincidence, TRemiPxyz& MomentumSum)
+void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoincidence >& Coincidences)
 {
-	fHistPxSum->Fill(MomentumSum.X());
-	fHistPySum->Fill(MomentumSum.Y());
-	fHistPzSum->Fill(MomentumSum.Z());
-	for (UInt_t i=0; i<mNumParticles; i++)
+	for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt)
+		if (CoinIt->GetIdentifier() == mIdentifier)
 	{
-		fHistPxSumVsPx[i]->Fill(Coincidence.GetParticle(i).Mom().X(), MomentumSum.X());
-		fHistPySumVsPy[i]->Fill(Coincidence.GetParticle(i).Mom().Y(), MomentumSum.Y());
-		fHistPzSumVsPz[i]->Fill(Coincidence.GetParticle(i).Mom().Z(), MomentumSum.Z());
+		// Momentum sums
+		fHistPxSum->Fill(CoinIt->GetMomentumSum().X());
+		fHistPySum->Fill(CoinIt->GetMomentumSum().Y());
+		fHistPzSum->Fill(CoinIt->GetMomentumSum().Z());
+		
+		// Momentum sum vs. individual party
+		for (UInt_t i=0; i<mNumParticles; i++)
+		{
+			fHistPxSumVsPx[i]->Fill(CoinIt->GetParticle(i).Mom().X(), CoinIt->GetMomentumSum().X());
+			fHistPySumVsPy[i]->Fill(CoinIt->GetParticle(i).Mom().Y(), CoinIt->GetMomentumSum().Y());
+			fHistPzSumVsPz[i]->Fill(CoinIt->GetParticle(i).Mom().Z(), CoinIt->GetMomentumSum().Z());
+		}
 	}
 }
 

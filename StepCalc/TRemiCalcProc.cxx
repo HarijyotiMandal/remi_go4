@@ -237,7 +237,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		
 		for (i=0; i<mNumCoincidenceChannels; i++)
+		{
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
+			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
+		}
 
 
 			//----------------------------//
