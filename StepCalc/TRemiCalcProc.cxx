@@ -95,6 +95,41 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Int_t electron_hist_energy_bins = fConfigFile->read(fieldname.Data(), 100);
 
 
+	//-------------------------------//
+	// Create input histograms first //
+	//-------------------------------//
+	
+	folder = basefolder + "/Input";
+	
+	hname = "Tof" + ion_short + "_input";
+	htitle = ion_long + " time-of-flight as come from Unpack step";
+	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+	
+	hname = "XY" + ion_short + "_input";
+	htitle = ion_long + " position as come from Unpack step";
+	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	
+	
+	//-------------------------//
+	// Create member objects //
+	//-------------------------//
+	
+	mHitsElec = std::vector<TRemiDetectorHit> ();
+	mHitsIon = std::vector<TRemiDetectorHit> ();
+	
+	mElectrons = std::vector<TRemiParticle> ();
+	mIons = std::vector<TRemiParticle> ();
+	
+	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
+	for (UShort_t i=0; i<mNumIonSpecies; i++)
+		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
+	
+	mCoincidences = std::vector<TRemiCoincidence> ();
+	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
+	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
+	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
@@ -104,17 +139,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-
-	// Input histograms
-	folder = basefolder + "/Input";
-
-	hname = "Tof" + ion_short + "_input";
-	htitle = ion_long + " time-of-flight as come from Unpack step";
-	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
-
-	hname = "XY" + ion_short + "_input";
-	htitle = ion_long + " position as come from Unpack step";
-	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/Coin_" + ion_short;
@@ -142,26 +166,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
-
-	//-------------------------//
-	// Create member objects //
-	//-------------------------//
-	
-	mHitsElec = std::vector<TRemiDetectorHit> ();
-	mHitsIon = std::vector<TRemiDetectorHit> ();
-	
-	mElectrons = std::vector<TRemiParticle> ();
-	mIons = std::vector<TRemiParticle> ();
-
-	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
-	fMomIon = std::vector<TRemiCalcProcMomentum*> (mNumIonSpecies);
-	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomIon[i] = new TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
-	
-	mCoincidences = std::vector<TRemiCoincidence> ();
-	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
-	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
 
 }
 //***********************************************************
