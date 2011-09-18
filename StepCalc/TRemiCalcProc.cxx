@@ -34,15 +34,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
-	// Constants for momentum sum spectra
-	Double_t hist_sum_plong_min = fConfigFile->read ("calc_hist_sum_plong_min", -1.);
-	Double_t hist_sum_plong_max = fConfigFile->read ("calc_hist_sum_plong_max", 1.);
-	
-	Double_t hist_sum_ptrans_max = fConfigFile->read ("calc_hist_sum_ptrans_max", 1.);
-	Double_t hist_sum_ptrans_min = -1 * hist_sum_ptrans_max;
-
-
-	// Constants for ion momentum spectra
+	// Constants for ions
 	basename = "calc_ions_";
 
 	fieldname = basename + "shortname";
@@ -52,18 +44,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	fieldname = basename + "num_species";
 	mNumIonSpecies = fConfigFile->read (fieldname.Data(), 1);
-
-	fieldname = basename + "hist_plong_min";
-	Double_t ion_hist_plong_min = fConfigFile->read(fieldname.Data(), -1.);
-	fieldname = basename + "hist_plong_max";
-	Double_t ion_hist_plong_max = fConfigFile->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_plong_bins";
-	Int_t ion_hist_plong_bins = fConfigFile->read(fieldname.Data(), 100);
-
-	fieldname = basename + "hist_ptrans_max";
-	Double_t ion_hist_ptrans_max = fConfigFile->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_ptrans_bins";
-	Int_t ion_hist_ptrans_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_tof_min";
 	Double_t ion_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
@@ -86,13 +66,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString electron_short = fConfigFile->read<TString> (fieldname.Data(), "e");
 	fieldname = basename + "longname";
 	TString electron_long = fConfigFile->read<std::string> (fieldname.Data(), "electron");
-
-	fieldname = basename + "hist_energy_min";
-	Double_t electron_hist_energy_min = fConfigFile->read(fieldname.Data(), 0.);
-	fieldname = basename + "hist_energy_max";
-	Double_t electron_hist_energy_max = fConfigFile->read(fieldname.Data(), 200.);
-	fieldname = basename + "hist_energy_bins";
-	Int_t electron_hist_energy_bins = fConfigFile->read(fieldname.Data(), 100);
 
 
 	//-------------------------------//
