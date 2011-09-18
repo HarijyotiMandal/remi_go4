@@ -36,9 +36,9 @@ TRemiCalcProcSpecies::TRemiCalcProcSpecies(ConfigFile *fConfigFile)
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
 	{
 		fieldname.Form ("calc_ions_species_%i_shortname", i);
-		mIonSpecies[i] = new TString (fConfigFile->read<TString> (fieldname.Data(), ""));
+		mIonSpecies[i] = new TString (fConfigFile->read<std::string> (fieldname.Data(), ""));
 		fieldname.Form ("calc_ions_species_%i_longname", i);
-		mIonSpeciesLong[i] = new TString (fConfigFile->read<TString> (fieldname.Data(), ""));
+		mIonSpeciesLong[i] = new TString (fConfigFile->read<std::string> (fieldname.Data(), ""));
 	}
 }
 
