@@ -32,6 +32,7 @@ class TRemiParticle : public TRemiDetectorHit
 		Float_t	GetMass()	{ return mMass; }	///< Returns Mass of particle
 		void SetMass(Float_t in)	{mMass = in; }	///< Set Mass of particle
 		
+		Float_t	GetEnergy()	{ return (mMomentum.Enabled()) ? mMomentum.Energy(mMass) : 0; }
 		Float_t	Energy()	{ return (mMomentum.Enabled()) ? mMomentum.Energy(mMass) : 0; }
 		
 	protected:
