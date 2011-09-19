@@ -19,9 +19,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  */
-TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, Short_t Index): TRemiIncludeFunctions(CalcConf)
+TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, Short_t Index): TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, binsname, minname, maxname;
+	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMinName, SumMaxName, PartBinsName, PartMinName, PartMaxName;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -55,21 +55,25 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, Short
 	
 	folder = basefolder + "/Coinc/" + mShortName;
 	
-	binsname = basename + "hist_psum_bins";
-	minname = basename + "hist_psum_min";
-	maxname = basename + "hist_psum_max";
+	SumBinsName = basename + "hist_psum_bins";
+	SumMinName = basename + "hist_psum_min";
+	SumMaxName = basename + "hist_psum_max";
+	
+	PartBinsName = basename + Particle + "_hist_mom_bins";
+	PartMinName = basename + Particle + "_hist_mom_min";
+	PartMaxName = basename + Particle + "_hist_mom_max";
 	
 	hname = "PxSum_" + mShortName;
 	htitle = "X momentum sum " + mLongName;
-	fHistPxSum = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "PxSum (a.u.)");
+	fHistPxSum = MakeH1<TH1I>(hname, htitle, SumBinsName, SumMinName, SumMaxName, folder, "PxSum (a.u.)");
 	
 	hname = "PySum_" + mShortName;
 	htitle = "Y momentum sum " + mLongName;
-	fHistPySum = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "PySum (a.u.)");
+	fHistPySum = MakeH1<TH1I>(hname, htitle, SumBinsName, SumMinName, SumMaxName, folder, "PySum (a.u.)");
 	
 	hname = "PzSum_" + mShortName;
 	htitle = "Z momentum sum " + mLongName;
-	fHistPzSum = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "PzSum (a.u.)");
+	fHistPzSum = MakeH1<TH1I>(hname, htitle, SumBinsName, SumMinName, SumMaxName, folder, "PzSum (a.u.)");
 	
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
@@ -81,17 +85,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, Short
 		hname = "PxSum_" + mShortName + "VsPx_" + mParticleNames[i];
 		htitle = "X Momentum sum " + mLongName + " vs X momentum " + mParticleNames[i];
 		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
-		fHistPxSumVsPx[i] = MakeH2<TH2I>(hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, hxtitle, "PxSum (a.u.)");
+		fHistPxSumVsPx[i] = MakeH2<TH2I>(hname, htitle, PartBinsName, PartMinName, PartMaxName, SumBinsName, SumMinName, SumMaxName, folder, hxtitle, "PxSum (a.u.)");
 		
 		hname = "PySum_" + mShortName + "VsPy_" + mParticleNames[i];
 		htitle = "Y Momentum sum " + mLongName + " vs Y momentum " + mParticleNames[i];
 		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
-		fHistPySumVsPy[i] = MakeH2<TH2I>(hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, hxtitle, "PySum (a.u.)");
+		fHistPySumVsPy[i] = MakeH2<TH2I>(hname, htitle, PartBinsName, PartMinName, PartMaxName, SumBinsName, SumMinName, SumMaxName, folder, hxtitle, "PySum (a.u.)");
 		
 		hname = "PzSum_" + mShortName + "VsPz_" + mParticleNames[i];
 		htitle = "Z Momentum sum " + mLongName + " vs Z momentum " + mParticleNames[i];
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistPzSumVsPz[i] = MakeH2<TH2I>(hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, hxtitle, "PzSum (a.u.)");
+		fHistPzSumVsPz[i] = MakeH2<TH2I>(hname, htitle, PartBinsName, PartMinName, PartMaxName, SumBinsName, SumMinName, SumMaxName, folder, hxtitle, "PzSum (a.u.)");
 	}
 	
 	//-------------------//

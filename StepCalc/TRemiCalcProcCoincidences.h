@@ -29,7 +29,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {
 	public :
 		TRemiCalcProcCoincidences();
-		TRemiCalcProcCoincidences(ConfigFile* CalcConf, Short_t Index=0);
+		TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, Short_t Index=0);
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		

@@ -38,17 +38,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Set identifier for this momentum calculator
 	mIdentifier = mShortName.Hash();
 	
-	fieldname = basename + "hist_plong_min";
-	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
-	fieldname = basename + "hist_plong_max";
-	Double_t hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_plong_bins";
-	Int_t hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
-
-	fieldname = basename + "hist_ptrans_max";
-	Double_t hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_ptrans_bins";
-	Int_t hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
+	fieldname = basename + "hist_mom_min";
+	Double_t hist_mom_min = CalcConf->read(fieldname.Data(), -1.);
+	fieldname = basename + "hist_mom_max";
+	Double_t hist_mom_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_mom_bins";
+	Int_t hist_mom_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
@@ -88,15 +83,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	hname = "Plong_" + mShortName;
 	htitle = "Longitudinal momentum " + mLongName;
-	fPlong = MakeH1<TH1I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "P_z [a.u.]");
+	fPlong = MakeH1<TH1I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_z [a.u.]");
 
 	hname = "Ptrans_" + mShortName;
 	htitle = "Transverse momentum " + mLongName ;
-	fPxy = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+	fPxy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_min, folder, "P_x [a.u.]", "P_y [a.u.]");
 
 	hname = "PlongPtrans_" + mShortName;
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
-	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins/2, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
 	folder = basefolder + "/mom/" + mShortName + "/check";
 	

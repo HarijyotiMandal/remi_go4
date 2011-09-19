@@ -101,7 +101,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, i);
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", i);
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
