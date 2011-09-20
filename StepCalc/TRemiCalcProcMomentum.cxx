@@ -87,7 +87,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	hname = "Ptrans_" + mShortName;
 	htitle = "Transverse momentum " + mLongName ;
-	fPxy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_min, folder, "P_x [a.u.]", "P_y [a.u.]");
+	fPxy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_y [a.u.]");
 
 	hname = "PlongPtrans_" + mShortName;
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
