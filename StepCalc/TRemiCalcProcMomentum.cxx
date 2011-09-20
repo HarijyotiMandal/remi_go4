@@ -196,6 +196,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				mNewParticle = *HitsIt;
 				mNewParticle.Mom().Enable();
 				mNewParticle.SetIdentifier(mIdentifier);
+				mNewParticle.SetMass(mMassMultiplier*fParaMom->mass);
 				
 				// Scaling and shifting of input values
 				mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
