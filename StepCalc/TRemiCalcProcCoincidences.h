@@ -68,17 +68,43 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistPxSum;	///< Histogram for x-momentum sum
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
+		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
 		//@}
 		
 		/** \name Spectra and pictures showing momentum sums vs. individual momentum components */
 		//@{
-		std::vector<TH2I*>	fHistPxSumVsPx;	/// Spectra showing spectra of the X momentum sum vs. X momentum components
+		std::vector<TH2I*>	fHistPxSumVsPx;	///< Spectra showing spectra of the X momentum sum vs. X momentum components
 		TGo4Picture*	fPicPxSum;	///< Picture showing spectra of the X momentum sum vs. X momentum components of the particles
+		std::vector<TH2I*>	fHistPxVsOther;	///< Spectra showing the X momentum of one particle vs the sum of other particles in the coincidence
+		TGo4Picture*	fPicPxVsOther;	///< Picture showing the spectra of X momenta vs. some of other X momenta
+		std::vector<TGo4Picture*>	fPicPartSumX;	///< Picture showing X momentum sum related information for each particle
 		std::vector<TH2I*>	fHistPySumVsPy;	/// Spectra showing spectra of the Y momentum sum vs. Y momentum components
 		TGo4Picture*	fPicPySum;	///< Picture showing spectra of the Y momentum sum vs. Y momentum components of the particles
+		std::vector<TH2I*>	fHistPyVsOther;	///< Spectra showing the Y momentum of one particle vs the sum of other particles in the coincidence
+		TGo4Picture*	fPicPyVsOther;	///< Picture showing the spectra of Y momenta vs. some of other Y momenta
+		std::vector<TGo4Picture*>	fPicPartSumY;	///< Picture showing y momentum sum related information for each particle
 		std::vector<TH2I*>	fHistPzSumVsPz;	/// Spectra showing spectra of the Z momentum sum vs. Z momentum components
 		TGo4Picture*	fPicPzSum;	///< Picture showing spectra of the Z momentum sum vs. Z momentum components of the particles
+		std::vector<TH2I*>	fHistPzVsOther;	///< Spectra showing the Z momentum of one particle vs the sum of other particles in the coincidence
+		TGo4Picture*	fPicPzVsOther;	///< Picture showing the spectra of Z momenta vs. some of other Z momenta
+		std::vector<TGo4Picture*>	fPicPartSumZ;	///< Picture showing Z momentum sum related information for each particle
 		//@}
+		
+		/** \name Spectra and pictures showing momenta of individual particles with coincidence condition */
+		//@{
+		std::vector<TH1I*>	fHistPx;	///< Spectra for X momentum of each particle
+		std::vector<TH1I*>	fHistPy;	///< Spectra for Y momentum of each particle
+		std::vector<TH1I*>	fHistPz;	///< Spectra for Z momentum of each particle
+		std::vector<TH2I*>	fHistPxy;	///< Spectra showing XY-plane momentum projection
+		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
+		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
+		std::vector<TGo4Picture*>	fPicPartMom;	///< Combines all momentum spectra for one particle
+		std::vector<TH1I*>	fHistEnergy;	///< Spectra for the individual particle's energy
+		std::vector<TH1I*>	fHistPhi;	///< Spectra for the azimuthal angle of each particle
+		std::vector<TH1I*>	fHistTheta;	///< Spectra for the polar angle of each particle
+		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
+		//@}
+		
 		
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
 			
