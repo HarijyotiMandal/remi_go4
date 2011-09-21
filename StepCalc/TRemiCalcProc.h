@@ -89,6 +89,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
 		//@}
 		
+		/** \name Counter histograms */
+		//@{
+		TH1I*	fNumTotalIons;	///< Histogram for total no. of ions
+		TH1I*	fNumTotalElectrons;	///< Histogram for total no. of electrons
+		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
+		//@}
+		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		
 		Float_t	mDelay;	///< Value of Pump-probe delay

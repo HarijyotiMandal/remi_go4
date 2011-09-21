@@ -67,6 +67,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_tof_max";
 	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
 	
+	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
+	
 	
 	//-----------------//
 	// Make Parameters //
@@ -112,6 +114,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "NewtonI_" + mShortName;
 	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
 	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
+	
+	hname = "Num_" + mShortName;
+	htitle = "Number of successful mometum conversations for " + mLongName;
+	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 
 	//-------------------//
 	// Create conditions //
@@ -268,6 +274,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
  */
 void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &Particles)
 {
+	Int_t NumParticles = 0;
 	for (std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
 	{
 		if ( PartIt->Mom().Enabled() && (PartIt->GetIdentifier() == mIdentifier) )
@@ -279,8 +286,11 @@ void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &P
 			// Also fill some check histograms with the scaled and shifted position values
 			fRad_alpha->Fill( (PartIt->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, PartIt->R() );
 			fXY_shifted->Fill( PartIt->X(), PartIt->Y() );
+			
+			NumParticles++;
 		}
 	}
+	fNumParticles->Fill(NumParticles);
 }
 
 

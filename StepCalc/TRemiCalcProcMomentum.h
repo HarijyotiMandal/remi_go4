@@ -51,6 +51,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
+		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
 		
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species

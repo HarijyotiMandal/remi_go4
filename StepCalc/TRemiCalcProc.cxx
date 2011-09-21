@@ -33,6 +33,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mNumCoincidenceChannels = fConfigFile->read ("calc_num_coincidences", 1);
 
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
+	
+	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
 
 	// Constants for ions
 	basename = "calc_ions_";
@@ -122,6 +124,20 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "DelayCoin_"  + ion_short;
 	htitle = "Delay with " + ion_long + " coincidence condition";
 	fDelayCoin = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+	
+	folder = basefolder + "/Counts";
+	
+	hname = "TotalNum_" + ion_short;
+	htitle = "Total number of " + ion_long + "s per event";
+	fNumTotalIons = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	
+	hname = "TotalNum_" + ion_short + "_Coinc";
+	htitle = "Total number of " + ion_long + " coincidences per event";
+	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	
+	hname = "TotalNum_" + electron_short;
+	htitle = "Total number of " + electron_long + "s per event";
+	fNumTotalElectrons = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
@@ -241,6 +257,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
 		}
+		
+		// Fill number spectra
+		fNumTotalElectrons->Fill(mElectrons.size());
+		fNumTotalIons->Fill(mIons.size());
+		fNumTotalCoincidences->Fill(mCoincidences.size());
 
 
 			//----------------------------//

@@ -53,6 +53,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
 	fieldname = basename + Particle + "_hist_theta_bins";
 	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
+	fieldname = basename + "hist_num_bins";
+	Int_t HistNumBins = fConfigFile->read(fieldname.Data(), 50);
 	
 	SumBinsName = basename + "hist_psum_bins";
 	Int_t HistSumBins = fConfigFile->read(SumBinsName.Data(), 100);
@@ -71,7 +73,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	
+
 	folder = basefolder + "/Coinc/" + mShortName + "/sum";
 	
 	hname = "PxSum_" + mShortName;
@@ -198,7 +200,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 	}
+
+	folder = basefolder + "/Coinc/" + mShortName;
 	
+	hname = "NumCoinc_" + mShortName;
+	htitle = "No. of " + mLongName + " coincicendences per event";
+	fHistNumCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder );
+
+
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -396,6 +405,7 @@ Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterat
 
 void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoincidence >& Coincidences)
 {
+	Int_t NumCoincidences = 0; // Count number of coincidences for the current channel
 	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the conincidence
 	for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt) // iterate through all coincidences
 		if (CoinIt->GetIdentifier() == mIdentifier)
@@ -435,6 +445,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill(KER);
+		NumCoincidences++;
 	}
+	fHistNumCoincidences->Fill(NumCoincidences);
 }
 
