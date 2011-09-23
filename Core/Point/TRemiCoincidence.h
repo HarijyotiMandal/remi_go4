@@ -14,6 +14,7 @@
 #include "Rtypes.h"
 
 #include <vector>
+#include <algorithm>
 
 class TRemiCoincidence
 {
@@ -25,8 +26,10 @@ class TRemiCoincidence
 		virtual ~TRemiCoincidence () {}
 		
 		void Clear();
+		void Sort();
 		
 		TRemiCoincidence&	operator = (const TRemiCoincidence& Coin2);
+		Bool_t	operator == (const TRemiCoincidence& Coin2) const;
 		
 		UInt_t	GetIdentifier () const	{ return mIdentifier; }
 		void SetIdentifier ( UInt_t in)	{ mIdentifier = in; }

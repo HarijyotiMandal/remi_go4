@@ -38,6 +38,17 @@ mMomentumSum(Coin2.mMomentumSum)
 }
 
 /**
+ * \brief Sorts the internal vector of pointers to particles
+ * 
+ * This is a prerequisite for successful comparison of coincidences
+ */
+void TRemiCoincidence::Sort()
+{
+	std::sort(mParticles.begin(), mParticles.end());
+}
+
+
+/**
  * \brief Clear the current object
  */
 void TRemiCoincidence::Clear()
@@ -57,6 +68,24 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 	mMomentumSum = Coin2.mMomentumSum;
 	return *this;
 }
+
+/**
+ * \brief Test equality of two coincidences
+ * 
+ * This only works if the two coincidences to compare are "sorted", i.e. that the vectors of pointers to particles are sorted, using the Sort() method
+ */
+Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
+{
+	if (Coin2.mIdentifier != mIdentifier)
+		return kFALSE; // Coincidences have different identifiers - cannot be identical
+/*	Bool_t result = kTRUE;
+	// Go through all particles in the containers and compare them
+	for (UInt_t i=0; i<mParticles.size(); i++)
+		result *= (Coin2.mParticles[i] == mParticles[i]); 
+	return result;*/
+	return std::equal(mParticles.begin(), mParticles.end(), Coin2.mParticles.begin());
+}
+
 
 /**
  * \brief Access a Particle in the coincidence container

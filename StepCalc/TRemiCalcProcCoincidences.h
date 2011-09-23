@@ -108,6 +108,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
 		
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
+		
+		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 			
 		
 		ClassDef(TRemiCalcProcCoincidences, 1);

@@ -40,6 +40,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fieldname = coincbasename + "num_particles";
 	mNumParticles = fConfigFile->read (fieldname.Data(), 0);
 	
+	mHaveSameSpecies = kFALSE;
+	
 	mParticleNames = std::vector<TString> (mNumParticles);
 	mParticleIdentifiers = std::vector<UInt_t> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
@@ -47,6 +49,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		fieldname.Form(coincbasename + "particle_%i_shortname", i);
 		mParticleNames[i] = fConfigFile->read (fieldname.Data(), TString("A"));
 		mParticleIdentifiers[i] = mParticleNames[i].Hash();
+		
+		// Check for repetition of one or more species
+		for (UInt_t j=0; j<i; j++)
+			if (mParticleIdentifiers[i] == mParticleIdentifiers[j])
+				mHaveSameSpecies = kTRUE;
 	}
 	
 	fieldname = basename + Particle + "_hist_phi_bins";
@@ -354,7 +361,22 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			for (UInt_t i=0; i<mNumParticles; i++)
 				NewCoincidence.SetParticle(i, *(PartIts[i]));
 			NewCoincidence.SetMomentumSum(mMomentumSum);
-			Coincidences.push_back(NewCoincidence);
+			NewCoincidence.Sort();
+			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+			if (mHaveSameSpecies)
+			{
+				Bool_t IsIdentical = kFALSE;
+				for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+					if (*CoinIt == NewCoincidence)
+					{
+						IsIdentical = kTRUE;
+						break;
+					}
+				if (!IsIdentical)
+					Coincidences.push_back(NewCoincidence);
+			}
+			else
+				Coincidences.push_back(NewCoincidence);
 		}
 		
 		++(PartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
@@ -371,7 +393,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 {
 	while (PartIts[Level] != Finish)
 	{
-		if ( (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level]) && ( (Level==0) || CheckUnique(PartIts, Level) ) )
+		if ( (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level]) && ( (!mHaveSameSpecies) || (Level==0) || CheckUnique(PartIts, Level) ) )
 		{	// We have found the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
