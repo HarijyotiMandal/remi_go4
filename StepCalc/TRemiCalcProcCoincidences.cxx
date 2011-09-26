@@ -144,14 +144,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		
 		hname = "Pxz_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
-		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Px " + mParticleNames[i] + " (a.u.)";
 		fHistPxz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 		
 		hname = "Pyz_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Y vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
-		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
 		fHistPyz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
