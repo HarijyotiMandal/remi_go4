@@ -481,7 +481,7 @@ void TRemiCalcProcCoincidences::StartIterator(vector< TRemiCoincidence >::iterat
 	fCoinEnd = End;
 }
 
-Bool_t TRemiCalcProcCoincidences::GetNextCoincidence(TRemiCoincidence* Coincidence)
+Bool_t TRemiCalcProcCoincidences::GetNextCoincidence(TRemiCoincidence* &Coincidence)
 {
 	if (mIsBegin)
 		mIsBegin = kFALSE;

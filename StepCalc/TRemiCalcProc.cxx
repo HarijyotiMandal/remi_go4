@@ -251,7 +251,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
-		TRemiCoincidence* ThisCoincidence;
+		TRemiCoincidence* ThisCoincidence=0;
 		for (i=0; i<mNumCoincidenceChannels; i++)
 		{
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
