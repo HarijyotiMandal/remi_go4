@@ -40,6 +40,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		void StartIterator (std::vector<TRemiCoincidence>::iterator Begin, std::vector<TRemiCoincidence>::iterator End);
 		Bool_t GetNextCoincidence(TRemiCoincidence* Coincidence);
 		
+		TString	GetLongName()	{ return mLongName; }
+		TString GetShortName()	{ return mShortName; }
+		
 	private :
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level);
 		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, UInt_t Level);
