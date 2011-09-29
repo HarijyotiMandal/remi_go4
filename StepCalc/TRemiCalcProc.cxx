@@ -261,7 +261,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].StartIterator(mCoincidences.begin(), mCoincidences.end());
 			while (fCoincidenceHandler[i].GetNextCoincidence(ThisCoincidence))
 			{
-				FillTo1DHist(ThisCoincidence->GetKer(), "Example", "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
+				FillTo1DHist(ThisCoincidence->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
 			}
 		}
 		
