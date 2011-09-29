@@ -37,6 +37,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		void FillCoincidenceHistograms(std::vector<TRemiCoincidence> &Coincidences);
 		
+		void StartIterator (std::vector<TRemiCoincidence>::iterator Begin, std::vector<TRemiCoincidence>::iterator End);
+		Bool_t GetNextCoincidence(TRemiCoincidence* Coincidence);
+		
 	private :
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level);
 		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, UInt_t Level);
@@ -110,7 +113,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
-			
+		
+		/** \name Used for the coincidence iterator */
+		//@{
+		std::vector<TRemiCoincidence>::iterator	fCoinIt;	///< Iterator used to go through the vector of coincidences
+		std::vector<TRemiCoincidence>::iterator	fCoinEnd;	///< Ennd of iterator used to go through the vector of coincidences
+		Bool_t mIsBegin;	///< Flag if we are at the begin of the vector
+		//@}
 		
 		ClassDef(TRemiCalcProcCoincidences, 1);
 };

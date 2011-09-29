@@ -251,11 +251,18 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
-		
+		TRemiCoincidence* ThisCoincidence;
 		for (i=0; i<mNumCoincidenceChannels; i++)
 		{
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
+			
+			// Now loop through coincidences to create spectra
+			fCoincidenceHandler[i].StartIterator(mCoincidences.begin(), mCoincidences.end());
+			while (fCoincidenceHandler[i].GetNextCoincidence(ThisCoincidence))
+			{
+				// ->Fill(ThisCoincidence->GetMomentumSum.X())
+			}
 		}
 		
 		// Fill number spectra

@@ -472,3 +472,30 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 	fHistNumCoincidences->Fill(NumCoincidences);
 }
 
+/**
+ * \brief Has to be called before one wants to loop through all coincidences with the GetNextCoincidence() function
+ */
+void TRemiCalcProcCoincidences::StartIterator(vector< TRemiCoincidence >::iterator Begin, vector< TRemiCoincidence >::iterator End)
+{
+	mIsBegin = kTRUE;
+	fCoinIt = Begin;
+	fCoinEnd = End;
+}
+
+Bool_t TRemiCalcProcCoincidences::GetNextCoincidence(TRemiCoincidence* Coincidence)
+{
+	if (mIsBegin)
+		mIsBegin = kFALSE;
+	else
+		++fCoinIt;
+	while (fCoinIt != fCoinEnd)
+	{
+		if (fCoinIt->GetIdentifier() == mIdentifier)
+		{
+			Coincidence = &(*fCoinIt);
+			return kTRUE;
+		}
+		++fCoinIt;
+	}
+	return 0;
+}
