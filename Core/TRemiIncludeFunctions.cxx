@@ -1229,16 +1229,16 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 
 /**
 * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with spherical bins
-* \param xvalue X-value to fill into the histogram
-* \param yvalue Y-value to fill into the histogram
+* \param xvalue X-value (Azimuthal angle phi) to fill into the histogram
+* \param yvalue Y-value (Polar angle theta) to fill into the histogram
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param nbinsx No. of polar bins
-* \param xlow Lower boundary of first polar bin in degrees (included) Minimum: 0
-* \param xup Upper boundary of last polar bin in degrees (excluded) Maximum: 180
-* \param nbinsy No. of azimuthal bins
-* \param ylow Lower boundary of first azimuthal bin (included)
-* \param yup Upper boundary of last azimuthal bin (excluded)
+* \param nbinsx No. of azimuthal bins
+* \param xlow Lower boundary of first azimuthal bin (included)
+* \param xup Upper boundary of last azimuthal bin (excluded)
+* \param nbinsy No. of polar bins
+* \param ylow Lower boundary of first polar bin in degrees (included) Minimum: 0
+* \param yup Upper boundary of last polar bin in degrees (excluded) Maximum: 180
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
@@ -1246,7 +1246,7 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 *
 * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
 * 
-* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
+* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the y-axis of the histogram) and \f$ \phi \f$ (the x-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
 * 
 * Example how to make and fill a histogram using this function:
 * \code
@@ -1265,16 +1265,16 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 
 /**
 * \brief Fill & Go function to easily make and fill unweighted two-dimensional histograms with spherical bins using input from a Config File
-* \param xvalue X-value to fill into the histogram
-* \param yvalue Y-value to fill into the histogram
+* \param xvalue X-value (Azimuthal angle phi) to fill into the histogram
+* \param yvalue Y-value (Polar angle theta) to fill into the histogram
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param field_nbinsx ConfigFile field that contains no. of polar bins
-* \param field_xlow ConfigFile field that contains Lower boundary of first polar bin in degrees (included) Minimum: 0
-* \param field_xup ConfigFile field that contains Upper boundary of last polar bin in degrees (excluded) Maximum: 180
-* \param field_nbinsy ConfigFile field that contains No. of azimuthal bins
-* \param field_ylow ConfigFile field that contains Lower boundary of first azimuthal bin (included)
-* \param field_yup ConfigFile field that contains Upper boundary of last azimuthal bin (excluded)
+* \param field_nbinsx ConfigFile field that contains No. of azimuthal bins
+* \param field_xlow ConfigFile field that contains Lower boundary of first azimuthal bin (included)
+* \param field_xup ConfigFile field that contains Upper boundary of last azimuthal bin (excluded)
+* \param field_nbinsy ConfigFile field that contains no. of polar bins
+* \param field_ylow ConfigFile field that contains Lower boundary of first polar bin in degrees (included) Minimum: 0
+* \param field_yup ConfigFile field that contains Upper boundary of last polar bin in degrees (excluded) Maximum: 180
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
@@ -1282,7 +1282,7 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 *
 * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
 * 
-* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
+* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the y-axis of the histogram) and \f$ \phi \f$ (the x-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
 * 
 * Example how to make and fill a histogram using this function:
 * \code
@@ -1302,17 +1302,17 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 
 /**
 * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with spherical bins
-* \param xvalue X-value to fill into the histogram
-* \param yvalue Y-value to fill into the histogram
+* \param xvalue X-value (Azimuthal angle phi) to fill into the histogram
+* \param yvalue Y-value (Polar angle theta) to fill into the histogram
 * \param weight Weight for this value
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param nbinsx No. of polar bins
-* \param xlow Lower boundary of first polar bin in degrees (included) Minimum: 0
-* \param xup Upper boundary of last polar bin in degrees (excluded) Maximum: 180
-* \param nbinsy No. of azimuthal bins
-* \param ylow Lower boundary of first azimuthal bin (included)
-* \param yup Upper boundary of last azimuthal bin (excluded)
+* \param nbinsx No. of azimuthal bins
+* \param xlow Lower boundary of first azimuthal bin (included)
+* \param xup Upper boundary of last azimuthal bin (excluded)
+* \param nbinsy No. of polar bins
+* \param ylow Lower boundary of first polar bin in degrees (included) Minimum: 0
+* \param yup Upper boundary of last polar bin in degrees (excluded) Maximum: 180
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
@@ -1320,7 +1320,7 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 *
 * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
 * 
-* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
+* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the y-axis of the histogram) and \f$ \phi \f$ (the x-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
 * 
 * Errorbars for this histogram will be the square root of the sum of squared weights, i.e. weight-corrected errors
 * 
@@ -1342,17 +1342,17 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 
 /**
 * \brief Fill & Go function to easily make and fill weighted two-dimensional histograms with spherical bins using input from a Config File
-* \param xvalue X-value to fill into the histogram
-* \param yvalue Y-value to fill into the histogram
+* \param xvalue X-value (Azimuthal angle phi) to fill into the histogram
+* \param yvalue Y-value (Polar angle theta) to fill into the histogram
 * \param weight Weight for this value
 * \param name Internal name of the histogram in the object browser
 * \param title Long title for the histogram
-* \param field_nbinsx ConfigFile field that contains no. of polar bins
-* \param field_xlow ConfigFile field that contains Lower boundary of first polar bin in degrees (included) Minimum: 0
-* \param field_xup ConfigFile field that contains Upper boundary of last polar bin in degrees (excluded) Maximum: 180
-* \param field_nbinsy ConfigFile field that contains No. of azimuthal bins
-* \param field_ylow ConfigFile field that contains Lower boundary of first azimuthal bin (included)
-* \param field_yup ConfigFile field that contains Upper boundary of last azimuthal bin (excluded)
+* \param field_nbinsx ConfigFile field that contains No. of azimuthal bins
+* \param field_xlow ConfigFile field that contains Lower boundary of first azimuthal bin (included)
+* \param field_xup ConfigFile field that contains Upper boundary of last azimuthal bin (excluded)
+* \param field_nbinsy ConfigFile field that contains no. of polar bins
+* \param field_ylow ConfigFile field that contains Lower boundary of first polar bin in degrees (included) Minimum: 0
+* \param field_yup ConfigFile field that contains Upper boundary of last polar bin in degrees (excluded) Maximum: 180
 * \param folder (optional) Internal path in the object browser were to add this histogram
 * \param xtitle (optional) Title for the X axis
 * \param ytitle (optional) Title for the Y axis
@@ -1360,7 +1360,7 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 *
 * Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
 * 
-* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the x-axis of the histogram) and \f$ \phi \f$ (the y-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
+* This function was made to create spherical histograms depending on the two angles \f$ \theta \f$ (the y-axis of the histogram) and \f$ \phi \f$ (the x-axis of the histogram). Filling this histogram with isotropically distributed points on the unit sphere will create a uniform distribution.
 * 
 * Errorbars for this histogram will be the square root of the sum of squared weights, i.e. weight-corrected errors
 * 
