@@ -362,6 +362,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 				NewCoincidence.SetParticle(i, *(PartIts[i]));
 			NewCoincidence.SetMomentumSum(mMomentumSum);
 			NewCoincidence.Sort();
+			NewCoincidence.CalculateKer();
 			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
 			if (mHaveSameSpecies)
 			{
@@ -437,7 +438,6 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 		fHistPySum->Fill(CoinIt->GetMomentumSum().Y());
 		fHistPzSum->Fill(CoinIt->GetMomentumSum().Z());
 		
-		Float_t KER = 0;
 		
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
@@ -463,10 +463,9 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 			fHistPyVsOther[i]->Fill(MomOther.Y(), CoinIt->GetParticle(i).Mom().Y());
 			fHistPzVsOther[i]->Fill(MomOther.Z(), CoinIt->GetParticle(i).Mom().Z());
 			
-			KER += CoinIt->GetParticle(i).Energy();
 		}
 		// Kinetic energy release spectrum
-		fHistKer->Fill(KER);
+		fHistKer->Fill(CoinIt->GetKer());
 		NumCoincidences++;
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);

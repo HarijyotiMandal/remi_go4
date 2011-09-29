@@ -13,6 +13,7 @@
 TRemiCoincidence::TRemiCoincidence():
 mParticles(),
 mIdentifier(0),
+mKer(0),
 mMomentumSum()
 {
 }
@@ -23,6 +24,7 @@ mMomentumSum()
 TRemiCoincidence::TRemiCoincidence(UInt_t Identifier, UInt_t Size):
 mParticles(Size),
 mIdentifier(Identifier),
+mKer(0),
 mMomentumSum()
 {
 }
@@ -33,6 +35,7 @@ mMomentumSum()
 TRemiCoincidence::TRemiCoincidence(const TRemiCoincidence& Coin2):
 mParticles(Coin2.mParticles),
 mIdentifier(Coin2.mIdentifier),
+mKer(0),
 mMomentumSum(Coin2.mMomentumSum)
 {
 }
@@ -125,6 +128,17 @@ void TRemiCoincidence::CalculateMomentumSum()
 	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
 		if (*PartIt)
 			mMomentumSum += (*PartIt)->Mom();
+}
+
+/** 
+ * \brief Calculate Kinetic energy release
+ */
+void TRemiCoincidence::CalculateKer()
+{
+	mKer = 0;
+	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		if (*PartIt)
+			mKer += (*PartIt)->Energy();
 }
 
 

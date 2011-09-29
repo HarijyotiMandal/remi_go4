@@ -42,12 +42,17 @@ class TRemiCoincidence
 		void	SetMomentumSum(const TRemiPxyz& in)	{ mMomentumSum = in; }
 		void	CalculateMomentumSum();
 		
+		Float_t	GetKer()	{ return mKer; }
+		void	SetKer(Float_t in)	{ mKer = in; }
+		void	CalculateKer();
+		
 		UInt_t	GetSize()	{ return mParticles.size(); }	///< Returns number of particles in the coincidence container
 		
 	protected:
 		std::vector<TRemiParticle*>	mParticles;	///< Pointers to particles forming this coincidence
 		UInt_t	mIdentifier;	///< Hash code to identify the coincidence channel this object belongs to
 		TRemiPxyz	mMomentumSum;	///< Momentum sum of all particles in the coincidence
+		Float_t	mKer;	///< Total kinetic energy release of the reaction
 		
 		static TRemiParticle mDUMMY;	///< Dummy particle used to return references to by GetParticle() if no actual pointer to an object is saved
 		
