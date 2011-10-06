@@ -1,0 +1,4 @@
+#!/bin/bash
+export LD_LIBRARY_PATH=/home/pcoerlin/bin/root_528/lib:.:/home/pcoerlin/bin/go4-4.5.0/lib:.:./gsl
+go4
+exit 0

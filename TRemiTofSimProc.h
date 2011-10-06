@@ -11,8 +11,10 @@
 #include "TRemiIonParameter.h"
 #include "TRemiSingleParameter.h"
 #include "TRemiDoubleParameter.h"
+#include "TRemiTripleParameter.h"
 #include "TRemiSpectrometerParameter.h"
 #include "TRemiBeamParameter.h"
+#include "TRemiODEParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiPxyz.h"
@@ -29,6 +31,7 @@
 #include "TH1.h"
 #include "TRandom3.h"
 
+#include "TRemiODESolver.h"
 #include <vector>
 
 /**
@@ -56,11 +59,12 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 
 		void SimulateDouble();
 
-		
+		void SimulateTriple();
 
 		TF1 *f1;
 		TF1 *f2;
 
+				
 		TRandom3		fRandom;
 		
 		TRemiDetectorHit	mTempHit;
@@ -69,6 +73,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiPxyz		mTempMomentum;
 		TRemiPxyz		mAnisotropMomentum;
 		TRemiPxyz		mCoulombMomentum;
+		TRemiPxyz		mCoulombMomentumA;
+		TRemiPxyz		mCoulombMomentumB;
+		TRemiPxyz		mCoulombMomentumC;
 				
 		/** \name Single Ion objects */
 		//@{
@@ -83,18 +90,27 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<TRemiIonParameter*>	fDoubleParaIonB;
 		std::vector<TRemiDoubleParameter*>	fDoublePara;
 
-
+		/** \name Triple Ion objects */
+		Int_t mNumTriple;
+		std::vector<TRemiIonParameter*>	fTripleParaIonA;
+		std::vector<TRemiIonParameter*>	fTripleParaIonB;
+		std::vector<TRemiIonParameter*>	fTripleParaIonC;
+		std::vector<TRemiTripleParameter*>	fTriplePara;
+		
 		TRemiSpectParameter*	fParaSpect;
 		TRemiBeamParameter* 	fParaBeam;
+		TRemiODEParameter* 	fParaODE;
 		
 		/** \name Histograms */
 		//@{
 		
 		TH1I* fHistTof;
+		TH1I* fHistMom;
 		TH2I* fHistXtof;
 		TH2I* fHistYtof;
 		TH2I* fHistXY;	
 		TH2I* fHistTofATofB;	
+		TH2I* fHistTofABTofC;	
 		//@}
 		
 	ClassDef( TRemiTofSimProc, 1);
