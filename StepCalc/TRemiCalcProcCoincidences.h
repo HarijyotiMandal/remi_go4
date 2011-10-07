@@ -117,10 +117,12 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 		
+		std::vector< std::vector<TRemiParticle>::iterator >	fPartIts;	///< Vector of particle iterators used in the coincidence finder
+		
 		/** \name Used for the coincidence iterator */
 		//@{
 		std::vector<TRemiCoincidence>::iterator	fCoinIt;	///< Iterator used to go through the vector of coincidences
-		std::vector<TRemiCoincidence>::iterator	fCoinEnd;	///< Ennd of iterator used to go through the vector of coincidences
+		std::vector<TRemiCoincidence>::iterator	fCoinEnd;	///< End of iterator used to go through the vector of coincidences
 		Bool_t mIsBegin;	///< Flag if we are at the begin of the vector
 		//@}
 		

@@ -77,6 +77,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	MomMaxName = basename + Particle + "_hist_mom_max";
 	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50);
 	
+	//-----------------------//
+	// Create member objects //
+	//-----------------------//
+	
+	fPartIts = std::vector< std::vector<TRemiParticle>::iterator > (mNumParticles);
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -343,23 +349,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
  */
 void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coincidences, vector< TRemiParticle >& Particles)
 {
-	std::vector< std::vector<TRemiParticle>::iterator > PartIts (mNumParticles);
+	// Set all iterators to the beginningn of the particle list
 	for (UInt_t i=0; i<mNumParticles; i++)
-		PartIts[i] = Particles.begin();
+		fPartIts[i] = Particles.begin();
 	
-	while (GetNextParticle(PartIts, Particles.begin(), Particles.end(), 0)) // This now loops automatically through all possible combinations of particle coincidences
+	while (GetNextParticle(fPartIts, Particles.begin(), Particles.end(), 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
 		// Calculate momentum sum
 		mMomentumSum.Null();
 		for (UInt_t i=0; i<mNumParticles; i++)
-			mMomentumSum += PartIts[i]->Mom();
+			mMomentumSum += fPartIts[i]->Mom();
 		
 		// Check momentum sum conditions
 		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 		{
 			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
-				NewCoincidence.SetParticle(i, *(PartIts[i]));
+				NewCoincidence.SetParticle(i, *(fPartIts[i]));
 			NewCoincidence.SetMomentumSum(mMomentumSum);
 			NewCoincidence.Sort();
 			NewCoincidence.CalculateKer();
@@ -380,7 +386,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 				Coincidences.push_back(NewCoincidence);
 		}
 		
-		++(PartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
+		++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
 	}
 }
 
