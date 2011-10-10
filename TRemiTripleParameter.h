@@ -41,6 +41,7 @@ class TRemiTripleParameter : public TGo4Parameter
 			Phi = 0.;
 			Temperature = 10.;
 			Beta = 0;
+			KappaPart = 0.1;
 			StepSize = 1.;
 		}
 	

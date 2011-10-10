@@ -459,7 +459,7 @@ void TRemiTofSimProc::SimulateTriple()
 	double mTofA; double mTofB; double mTofC;
 	const double protonMass = 1.66053886e-27, protonMassAu = 1822.8884178, momentumSi = 1.992851e-24;
 
-	for (Int_t i=0; i<mNumDouble; i++)
+	for (Int_t i=0; i<mNumTriple; i++)
 	{
 		if (fRandom.Rndm() < fTriplePara[i]->RelativeIntensity)
 		{
