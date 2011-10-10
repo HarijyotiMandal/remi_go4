@@ -429,9 +429,10 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 	threshold /= fParentChannel->getVertGain();
 	Double_t fraction = CfdParameter->Fraction;
 
-	for(Int_t i=(Int_t)delay+1; i<Pulse->getLength()-2;i++)
+	Int_t length = Pulse->getLength();
+	T * data = (T*) Pulse->getData();
+	for(Int_t i=(Int_t)delay+1; i<length-2;i++)
 	{
-		T * data = (T*) Pulse->getData();
 
 		Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
 		Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
