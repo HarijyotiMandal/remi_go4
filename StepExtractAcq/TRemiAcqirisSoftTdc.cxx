@@ -509,13 +509,15 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			maximum<T>(Peak, Pulse);
 			fwhm<T>(Peak, Pulse);
 
-			// to prevent the same Signal to be found twice increase the index i by the value of delay
+			// to prevent the same Signal to be found twice increa
+			//se the index i by the value of delay
 			i+=delay;
 		}
 
 	}
 	
 }
+
 
 /**
  * \brief Find peaks using a "numerical" CFD approach that considers only the rising edge of a signal
