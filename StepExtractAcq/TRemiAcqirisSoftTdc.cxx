@@ -873,7 +873,7 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 				for (UInt_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
 				{
 					ThisPeak = Pulse->getPeak(peak);
-					fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), fParentChannel->getBaseline());
+					fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), fParentChannel->getBaseline()*verticalGain);
 				}
 				
 			}
