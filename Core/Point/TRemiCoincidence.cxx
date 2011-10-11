@@ -69,6 +69,7 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 	mIdentifier = Coin2.mIdentifier;
 	mParticles = Coin2.mParticles;
 	mMomentumSum = Coin2.mMomentumSum;
+	mKer = Coin2.mKer;
 	return *this;
 }
 
