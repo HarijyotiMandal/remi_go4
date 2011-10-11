@@ -51,8 +51,8 @@ class TRemiCoincidence
 	protected:
 		std::vector<TRemiParticle*>	mParticles;	///< Pointers to particles forming this coincidence
 		UInt_t	mIdentifier;	///< Hash code to identify the coincidence channel this object belongs to
-		TRemiPxyz	mMomentumSum;	///< Momentum sum of all particles in the coincidence
 		Float_t	mKer;	///< Total kinetic energy release of the reaction
+		TRemiPxyz	mMomentumSum;	///< Momentum sum of all particles in the coincidence
 		
 		static TRemiParticle mDUMMY;	///< Dummy particle used to return references to by GetParticle() if no actual pointer to an object is saved
 		

@@ -35,7 +35,7 @@ mMomentumSum()
 TRemiCoincidence::TRemiCoincidence(const TRemiCoincidence& Coin2):
 mParticles(Coin2.mParticles),
 mIdentifier(Coin2.mIdentifier),
-mKer(0),
+mKer(Coin2.mKer),
 mMomentumSum(Coin2.mMomentumSum)
 {
 }
