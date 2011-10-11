@@ -65,6 +65,7 @@ TRemiAcqirisChannel::~TRemiAcqirisChannel()
 void TRemiAcqirisChannel::clear()
 {
 	fTempPulse->clear();
+	fSoftTdc->clear();
 
 	//--first clear the peaks in the vector, that we have used before--//
 	for (size_t i=0; i<fPeaks.size(); ++i)

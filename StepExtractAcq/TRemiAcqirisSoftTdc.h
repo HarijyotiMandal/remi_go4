@@ -56,6 +56,8 @@ public:
 	
 	void fillRawSpectra();
 	
+	void clear();
+	
 	private:
 	template<class T> void search_for_Peaks_template(TRemiAcqirisPuls *Pulse);
 	
@@ -77,6 +79,7 @@ public:
 	
 	void initWatchMode();
 	template<class T> void watchMode(TRemiAcqirisPuls *Pulse);
+	void clearWatchMode();
 	
 	Int_t	mMethod;	///< TDC method for each channel
 	
@@ -90,6 +93,9 @@ public:
 	TGo4Picture* 	fPicGraphs;	///< Pictures with graphs for each channel
 	Int_t mNumPulseGraphs;	///< No. of pulses to show per channel
 	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
+	std::vector< TGraph* > 	fPulseGraphOv;	///< Graphs of Pulse traces for Overlay pictures
+	TGo4Picture*	fPicOverlay;	///< Picture that overlays many pulse traces for one channel
+	Int_t mNumPulsesOverlay;	///< Number of pulses in overlay picture
 	
 	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
 };

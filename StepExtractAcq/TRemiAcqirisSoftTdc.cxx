@@ -81,6 +81,11 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	
 }
 
+void TRemiAcqirisSoftTdc::clear()
+{
+	if (mWatchMode)
+		clearWatchMode();
+}
 
 
 //______________________________fwhm________________________________________________________________________________________
@@ -255,7 +260,7 @@ void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 	Int_t baseline = p->getParentChannel()->getBaseline();
 	Int_t start = p->getStartPos();
 	Int_t stop = p->getStopPos();
-// 	Double_t verticalGain = p->getParentPuls()->getParentChannel()->getVertGain();
+// 	Double_t verticalGain = Pulse->getParentChannel()->getVertGain();
 	Int_t maximum=0;
 	Int_t maxpos = 0;
 
@@ -781,14 +786,26 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		TString picname, pictitle, gname, gtitle, folder, basefolder="Acq";
 		mNumPulseGraphColumns = fConfigFile->read("acq_tdc_watchmode_num_columns", 3);
 		mNumPulseGraphs = fConfigFile->read("acq_tdc_watchmode_num_pulses", 5);
+		mNumPulsesOverlay = fConfigFile->read("acq_tdc_watchmode_num_pulses_overlay", 10);
 		
 		Int_t row, col;
 		if (mMethod != 0)
 		{
-			picname.Form("PicTdcChan%i", fParentChannel->getChannelNbr());
-			pictitle.Form("Watching Tdc performance for channel %i", fParentChannel->getChannelNbr()+1);
+			picname.Form("TdcPicAcqChan%i", fParentChannel->getChannelNbr()+1);
+			pictitle.Form("Watching Tdc performance for Acq channel %i", fParentChannel->getChannelNbr()+1);
 			folder = basefolder + "/TDCwatch";
 			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+			fPicGraphs->SetSuperimpose(kTRUE);
+			fPicGraphs->SetAutoScale(kTRUE);
+			
+			picname.Form("TdcPicAcqChan%iOver", fParentChannel->getChannelNbr()+1);
+			pictitle.Form("Watching centering performance of SoftTDC for Acq Channel %i", fParentChannel->getChannelNbr()+1);
+			fPicOverlay = MakePicture(picname, pictitle, folder);
+			AddLineToPicture(0, -1000, 0, 1000, fPicOverlay);
+			fPicOverlay->SetSuperimpose(kTRUE);
+			fPicOverlay->SetAutoScale(kTRUE);
+			fPicOverlay->SetHisTitle(kFALSE);
+			fPicOverlay->SetLegendDraw(kFALSE);
 			
 			fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
 			fPeakGraph = std::vector<TGraph*> (mNumPulseGraphs);
@@ -812,6 +829,16 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 				fPicGraphs->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
 				fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
 			}
+			
+			fPulseGraphOv = std::vector<TGraph*> (mNumPulsesOverlay);
+			for (Int_t j=0; j<mNumPulsesOverlay; j++)
+			{
+				gname.Form("PulseGraphOv_%i_%i", fParentChannel->getChannelNbr()+1, j);
+				gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
+				fPulseGraphOv[j] = MakeGraph(gname, gtitle); 
+				AddGraphToPicture(fPulseGraphOv[j], fPicOverlay);
+				fPicOverlay->Pic(0,0)->SetDrawOption("AL"); // Draw lines
+			}
 		}
 	}
 }
@@ -826,31 +853,44 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 {
 	if (mWatchMode)
 	{
+		Double_t verticalGain = Pulse->getParentChannel()->getVertGain();
 		TRemiAcqirisPeak* ThisPeak;
-		if (Pulse->getIndex() < mNumPulseGraphs)
+		if ( (Pulse->getIndex() < mNumPulseGraphs) || (Pulse->getIndex() < mNumPulsesOverlay) )
 		{
 			T * Data = (T*) Pulse->getData();
 			
 			// Create graph of pulse
 			Int_t psize = Pulse->getLength();
 			Int_t pindex = Pulse->getIndex();
-			fPulseGraph[pindex]->Set(psize);
-			for (Int_t i=0; i<psize; i++)
+			if (Pulse->getIndex() < mNumPulseGraphs)
 			{
-				fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
+				fPulseGraph[pindex]->Set(psize);
+				for (Int_t i=0; i<psize; i++)
+					fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]*verticalGain);
+				
+				// Create peak markers
+				fPeakGraph[pindex]->Set(Pulse->getNbrPeaks());
+				for (UInt_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
+				{
+					ThisPeak = Pulse->getPeak(peak);
+					fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum()*verticalGain);
+				}
+				
+			}
+			if ( (Pulse->getIndex() < mNumPulsesOverlay) && (Pulse->getNbrPeaks()) )
+			{
+				fPulseGraphOv[pindex]->Set(psize);
+				for (Int_t i=0; i<psize; i++)
+					fPulseGraphOv[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)) - Pulse->getPeak(0)->getPosition(), Data[i]*verticalGain);
 			}
 			
-			// Create peak markers
-			fPeakGraph[pindex]->Set(Pulse->getNbrPeaks());
-			for (UInt_t peak=0; peak<Pulse->getNbrPeaks(); peak++)
-			{
-				ThisPeak = Pulse->getPeak(peak);
-				fPeakGraph[pindex]->SetPoint(peak, ThisPeak->getPosition(), ThisPeak->getMaximum());
-			}
 		}
 	}
 }
 
+void TRemiAcqirisSoftTdc::clearWatchMode()
+{
+}
 
 
 
