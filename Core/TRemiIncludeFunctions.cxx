@@ -661,7 +661,7 @@ void TRemiIncludeFunctions::AddTF1LineToPicture ( Double_t x1, Double_t y1, Doub
 		Double_t offset = y1 - sloap*x1;
 		Double_t xlow = (x1<x2) ? x1 : x2;
 		Double_t xup = (x1<x2) ? x2 : x1;
-		Long_t newpos;
+		Int_t newpos;
 		TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
 		if (specialObjects)
 			newpos = specialObjects->GetSize();
