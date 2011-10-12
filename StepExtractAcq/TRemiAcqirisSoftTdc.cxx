@@ -790,6 +790,10 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		mNumPulseGraphs = fConfigFile->read("acq_tdc_watchmode_num_pulses", 5);
 		mNumPulsesOverlay = fConfigFile->read("acq_tdc_watchmode_num_pulses_overlay", 10);
 		
+		// Baseline function
+		fBaseline = new TF1 ("baseline", "[0]", -100, 100000);
+		fBaseline->SetLineWidth(1);
+		
 		Int_t row, col;
 		if (mMethod != 0)
 		{
@@ -800,6 +804,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 			fPicGraphs->SetSuperimpose(kTRUE);
 			fPicGraphs->SetAutoScale(kTRUE);
 			
+			// Form overlay picture
 			picname.Form("TdcPicAcqChan%iOver", fParentChannel->getChannelNbr()+1);
 			pictitle.Form("Watching centering performance of SoftTDC for Acq Channel %i", fParentChannel->getChannelNbr()+1);
 			fPicOverlay = MakePicture(picname, pictitle, folder);
@@ -808,6 +813,9 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 			fPicOverlay->SetAutoScale(kTRUE);
 			fPicOverlay->SetHisTitle(kFALSE);
 			fPicOverlay->SetLegendDraw(kFALSE);
+			// Add line for baseline
+			if (fParentChannel->getVertGain())
+				AddTF1ToPicture(fBaseline, fPicOverlay);
 			
 			fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
 			fPeakGraph = std::vector<TGraph*> (mNumPulseGraphs);
@@ -822,6 +830,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 				fPulseGraph[j] = MakeGraph(gname, gtitle); 
 				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
 				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
+				fPicGraphs->Pic(row, col)->SetLegendDraw(kFALSE);
 				
 				// Than add graph with peak markers
 				gname.Form("PeakGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
@@ -830,8 +839,12 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 				AddGraphToPicture(fPeakGraph[j], fPicGraphs, row, col);
 				fPicGraphs->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
 				fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
+				
+				// Add line for baseline
+				AddTF1ToPicture(fBaseline, fPicGraphs, row, col);
 			}
 			
+			// Graphs for overlay picture
 			fPulseGraphOv = std::vector<TGraph*> (mNumPulsesOverlay);
 			for (Int_t j=0; j<mNumPulsesOverlay; j++)
 			{
@@ -840,6 +853,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 				fPulseGraphOv[j] = MakeGraph(gname, gtitle); 
 				AddGraphToPicture(fPulseGraphOv[j], fPicOverlay);
 				fPicOverlay->Pic(0,0)->SetDrawOption("AL"); // Draw lines
+				fPicOverlay->Pic(0,0)->SetAutoScale(kTRUE);
 			}
 		}
 	}
@@ -855,10 +869,11 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 {
 	if (mWatchMode)
 	{
-		Double_t verticalGain = Pulse->getParentChannel()->getVertGain();
-		TRemiAcqirisPeak* ThisPeak;
 		if ( (Pulse->getIndex() < mNumPulseGraphs) || (Pulse->getIndex() < mNumPulsesOverlay) )
 		{
+			Double_t verticalGain = Pulse->getParentChannel()->getVertGain();
+			TRemiAcqirisPeak* ThisPeak;
+			fBaseline->SetParameter(0, fParentChannel->getBaseline()*verticalGain);
 			T * Data = (T*) Pulse->getData();
 			
 			// Create graph of pulse
@@ -879,6 +894,7 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 				}
 				
 			}
+			// Now create shifted graph of pulse for overlay picture
 			if ( (Pulse->getIndex() < mNumPulsesOverlay) && (Pulse->getNbrPeaks()) )
 			{
 				fPulseGraphOv[pindex]->Set(psize);
