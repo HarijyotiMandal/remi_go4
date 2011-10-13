@@ -82,6 +82,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	//-----------------------//
 	
 	fPartIts = std::vector< std::vector<TRemiParticle>::iterator > (mNumParticles);
+	mFoundCoincidences = std::vector<TRemiCoincidence*> ();
 	
 	//-------------------//
 	// Create histograms //
@@ -342,6 +343,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	}
 }
 
+/**
+ * \brief Clear internal values for next event
+ */
+void TRemiCalcProcCoincidences::Clear()
+{
+	mFoundCoincidences.clear();
+}
+
 /** 
  * \brief Finds coincidences in the momentum data
  * \param Coincidences Reference to the vector of coincidences owned by the TRemiCalcProc processor
@@ -380,10 +389,16 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 						break;
 					}
 				if (!IsIdentical)
+				{
 					Coincidences.push_back(NewCoincidence);
+					mFoundCoincidences.push_back(&Coincidences.back());
+				}
 			}
 			else
+			{
 				Coincidences.push_back(NewCoincidence);
+				mFoundCoincidences.push_back(&Coincidences.back());
+			}
 		}
 		
 		++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
@@ -436,42 +451,41 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 {
 	Int_t NumCoincidences = 0; // Count number of coincidences for the current channel
 	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the conincidence
-	for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt) // iterate through all coincidences
-		if (CoinIt->GetIdentifier() == mIdentifier)
+	for (std::vector<TRemiCoincidence*>::iterator CoinIt = mFoundCoincidences.begin(); CoinIt != mFoundCoincidences.end(); ++CoinIt) // iterate through all coincidences recently found by this handler
 	{
 		// Momentum sums
-		fHistPxSum->Fill(CoinIt->GetMomentumSum().X());
-		fHistPySum->Fill(CoinIt->GetMomentumSum().Y());
-		fHistPzSum->Fill(CoinIt->GetMomentumSum().Z());
+		fHistPxSum->Fill((*CoinIt)->GetMomentumSum().X());
+		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
+		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
 		
 		
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
 			// Individual particles' momenta
-			fHistPx[i]->Fill(CoinIt->GetParticle(i).Mom().X());
-			fHistPy[i]->Fill(CoinIt->GetParticle(i).Mom().Y());
-			fHistPz[i]->Fill(CoinIt->GetParticle(i).Mom().Z());
-			fHistPxy[i]->Fill(CoinIt->GetParticle(i).Mom().X(), CoinIt->GetParticle(i).Mom().Y());
-			fHistPxz[i]->Fill(CoinIt->GetParticle(i).Mom().Z(), CoinIt->GetParticle(i).Mom().X());
-			fHistPyz[i]->Fill(CoinIt->GetParticle(i).Mom().Z(), CoinIt->GetParticle(i).Mom().Y());
-			fHistEnergy[i]->Fill(CoinIt->GetParticle(i).Energy());
-			fHistPhi[i]->Fill(CoinIt->GetParticle(i).Mom().Phi());
-			fHistTheta[i]->Fill(CoinIt->GetParticle(i).Mom().Theta());
-			fHistShperical[i]->Fill(CoinIt->GetParticle(i).Mom().Theta(), CoinIt->GetParticle(i).Mom().Phi());
+			fHistPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X());
+			fHistPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y());
+			fHistPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z());
+			fHistPxy[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y());
+			fHistPxz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().X());
+			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
+			fHistEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy());
+			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
+			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
+			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta(), (*CoinIt)->GetParticle(i).Mom().Phi());
 			
 			// Momentum sum vs. individual particle
-			fHistPxSumVsPx[i]->Fill(CoinIt->GetParticle(i).Mom().X(), CoinIt->GetMomentumSum().X());
-			fHistPySumVsPy[i]->Fill(CoinIt->GetParticle(i).Mom().Y(), CoinIt->GetMomentumSum().Y());
-			fHistPzSumVsPz[i]->Fill(CoinIt->GetParticle(i).Mom().Z(), CoinIt->GetMomentumSum().Z());
+			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());
+			fHistPySumVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetMomentumSum().Y());
+			fHistPzSumVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetMomentumSum().Z());
 			
-			MomOther = CoinIt->GetMomentumSum() - CoinIt->GetParticle(i).Mom();
-			fHistPxVsOther[i]->Fill(MomOther.X(), CoinIt->GetParticle(i).Mom().X());
-			fHistPyVsOther[i]->Fill(MomOther.Y(), CoinIt->GetParticle(i).Mom().Y());
-			fHistPzVsOther[i]->Fill(MomOther.Z(), CoinIt->GetParticle(i).Mom().Z());
+			MomOther = (*CoinIt)->GetMomentumSum() - (*CoinIt)->GetParticle(i).Mom();
+			fHistPxVsOther[i]->Fill(MomOther.X(), (*CoinIt)->GetParticle(i).Mom().X());
+			fHistPyVsOther[i]->Fill(MomOther.Y(), (*CoinIt)->GetParticle(i).Mom().Y());
+			fHistPzVsOther[i]->Fill(MomOther.Z(), (*CoinIt)->GetParticle(i).Mom().Z());
 			
 		}
 		// Kinetic energy release spectrum
-		fHistKer->Fill(CoinIt->GetKer());
+		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);

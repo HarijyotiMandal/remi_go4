@@ -33,6 +33,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		
+		void Clear();
+		
 		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences, std::vector<TRemiParticle> &Particles);
 		
 		void FillCoincidenceHistograms(std::vector<TRemiCoincidence> &Coincidences);
@@ -42,6 +44,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		TString	GetLongName()	{ return mLongName; }
 		TString GetShortName()	{ return mShortName; }
+		
+		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
 		
 	private :
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level);
@@ -125,6 +129,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TRemiCoincidence>::iterator	fCoinEnd;	///< End of iterator used to go through the vector of coincidences
 		Bool_t mIsBegin;	///< Flag if we are at the begin of the vector
 		//@}
+		
+		std::vector<TRemiCoincidence*>	mFoundCoincidences;	///< Vector of pointers to the coincidences found by this handler
 		
 		ClassDef(TRemiCalcProcCoincidences, 1);
 };

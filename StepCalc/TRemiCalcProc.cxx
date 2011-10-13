@@ -251,17 +251,22 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
-		TRemiCoincidence* ThisCoincidence=0;
 		for (i=0; i<mNumCoincidenceChannels; i++)
 		{
+			fCoincidenceHandler[i].Clear();
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
 			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
 			
-			// Now loop through coincidences to create spectra
-			fCoincidenceHandler[i].StartIterator(mCoincidences.begin(), mCoincidences.end());
-			while (fCoincidenceHandler[i].GetNextCoincidence(ThisCoincidence))
+			// Showing two ways to loop through coincidences to create spectra
+			// 1st
+			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
 			{
-				FillTo1DHist(ThisCoincidence->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
+				FillTo1DHist(fCoincidenceHandler[i].GetFoundCoincidences()[j]->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
+			}
+			// 2nd
+			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
+			{
+				FillTo1DHist((*ThisCoincidence)->GetKer(), "Example2_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
 			}
 		}
 		
