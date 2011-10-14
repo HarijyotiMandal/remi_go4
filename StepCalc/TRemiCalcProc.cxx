@@ -238,13 +238,21 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
+		fMomElec.Clear();
 		fMomElec.CalculateMomentum(mElectrons, mHitsElec);
 		fMomElec.FillMomentumHistograms(mElectrons);
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{
+			fMomIon[i].Clear();
 			fMomIon[i].CalculateMomentum(mIons, mHitsIon);
 			fMomIon[i].FillMomentumHistograms(mIons);
+			
+			// Here one can loop through all momenta calculated for a given species in order to fill histograms
+			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomIon[i].GetCalculatedParticles().begin(), End = fMomIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
+			{
+				FillTo1DHist(mDelay, "ExampleDel" + fMomIon[i].GetShortName(), "Example of a plot for " + fMomIon[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
+			}
 		}
 
 
@@ -261,12 +269,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// 1st
 			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
 			{
-				FillTo1DHist(fCoincidenceHandler[i].GetFoundCoincidences()[j]->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
+				FillTo1DHist(fCoincidenceHandler[i].GetFoundCoincidences()[j]->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Examples");
 			}
 			// 2nd
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
-				FillTo1DHist((*ThisCoincidence)->GetKer(), "Example2_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc");
+				FillTo1DHist((*ThisCoincidence)->GetKer(), "Example2_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Examples");
 			}
 		}
 		

@@ -31,6 +31,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TRemiCalcProcMomentum();
 		virtual ~TRemiCalcProcMomentum();
 		
+		void	Clear();
 		void	CalculateMomentum (std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits);
 		void	FillMomentumHistograms (std::vector<TRemiParticle> &Particles);
 		
@@ -39,6 +40,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TString	GetShortName() const	{ return mShortName; }	///< Returns short name of this particle used for object names
 		TString	GetLongName() const	{ return mLongName; }	///< Returns long name of this particle used for object description
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }	///< Returns numerical identifier of this particle
+		
+		std::vector<TRemiParticle*> &	GetCalculatedParticles()	{ return mCalculatedParticles; }	///< Returns reference to vector of pointers to recently calculated particles
 		
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
@@ -74,6 +77,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		static const Double_t	mNANO = 1e-9;	///< Alias for 1e-9
 		static const Double_t	mMILLI = 1e-3;	///< Alias for 1e-3
 		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
+		
+		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
 	
 	ClassDef(TRemiCalcProcMomentum, 1);
 };

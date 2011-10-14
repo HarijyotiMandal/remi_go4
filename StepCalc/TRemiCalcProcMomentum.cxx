@@ -153,6 +153,15 @@ TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 }
 
 /**
+ * \brief Clears internal variables for momentum calculation
+ */
+void TRemiCalcProcMomentum::Clear()
+{
+	mCalculatedParticles.clear();
+}
+
+
+/**
  * \brief Calculates momentum
  * \param Particles (Output) list of calculated particles
  * \param Hits list of detector hits to start calculation with
@@ -263,6 +272,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				
 				// Add new particle to list
 				Particles.push_back(mNewParticle);
+				mCalculatedParticles.push_back(&Particles.back());
 			}
 		}
 	}
@@ -275,17 +285,17 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &Particles)
 {
 	Int_t NumParticles = 0;
-	for (std::vector<TRemiParticle>::iterator PartIt = Particles.begin(); PartIt != Particles.end(); ++PartIt)
+	for (std::vector<TRemiParticle*>::iterator PartIt = mCalculatedParticles.begin(), End = mCalculatedParticles.end(); PartIt != End; ++PartIt)
 	{
-		if ( PartIt->Mom().Enabled() && (PartIt->GetIdentifier() == mIdentifier) )
+		if ( (*PartIt)->Mom().Enabled() && ((*PartIt)->GetIdentifier() == mIdentifier) )
 		{
-			fPlong->Fill(PartIt->Mom().Z());
-			fPlongPtrans->Fill(PartIt->Mom().Z(), PartIt->Mom().Rho());
-			fPxy->Fill(PartIt->Mom().X(), PartIt->Mom().Y());
+			fPlong->Fill((*PartIt)->Mom().Z());
+			fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+			fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
 			
 			// Also fill some check histograms with the scaled and shifted position values
-			fRad_alpha->Fill( (PartIt->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, PartIt->R() );
-			fXY_shifted->Fill( PartIt->X(), PartIt->Y() );
+			fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
+			fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 			
 			NumParticles++;
 		}
