@@ -259,7 +259,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
-		value = static_cast<Float_t> ( ((*peak)->getPosition() - fPeakStart->getPosition()) );
+		value = (*peak)->getPosition() - fPeakStart->getPosition() ;
 		
 		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
