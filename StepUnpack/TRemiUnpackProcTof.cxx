@@ -241,8 +241,6 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		if (mUseDelay)
 		{
 
-			fTofAll->Fill(mTof[i]);
-			//fTofAll->Fill(mNumTofHits);
 			if (mUseDelay)
 			{
 				if (mDelayValue < -209.5)
