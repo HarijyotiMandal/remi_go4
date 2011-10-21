@@ -21,9 +21,9 @@ class TRemiAcqirisSingleShotParameter : public TGo4Parameter
 		virtual ~TRemiAcqirisSingleShotParameter()	{}
 		
 		Int_t	NumMinibunches;	///< Number of minibunches in the puls train
-		Float_t	MinibunchDistance;	///< [ns] Time between two mininbunches
-		Float_t	Offset;	///< [ns] Offset of the first minibunch with respect to the start of acqisition window
-		Float_t	Overlap;	///< [ns] Range to include from the following minibunch window
+		Double_t	MinibunchDistance;	///< [ns] Time between two mininbunches
+		Double_t	Offset;	///< [ns] Offset of the first minibunch with respect to the start of acqisition window
+		Double_t	Overlap;	///< [ns] Range to include from the following minibunch window
 		
 	private:
 		/** \brief Setting default values */
