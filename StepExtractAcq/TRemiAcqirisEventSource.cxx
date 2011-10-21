@@ -180,8 +180,8 @@ Bool_t TRemiAcqirisEventSource::CheckEventClass(TClass* cl)
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
 	Int_t hitstdc=0, hitsadc=0;
-	fPeakStart->setPosition(fParaSingleShot->Offset + mMinibunchIndex * fParaSingleShot->MinibunchDistance);
-	fPeakEnd->setPosition(fParaSingleShot->Offset + (mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+	fPeakStart->setPosition(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex) * fParaSingleShot->MinibunchDistance);
+	fPeakEnd->setPosition(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	TRemiAcqirisChannel* SourceChannel;
 	
 	// go through all possible output channels
