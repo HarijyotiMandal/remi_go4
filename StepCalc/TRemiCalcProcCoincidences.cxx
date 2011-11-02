@@ -176,7 +176,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		
 		hname = "Spherical_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		fHistShperical[i] = MakeSphericalH2<TH2I>(hname, htitle, HistPhiBins/4, 0, 360, HistThetaBins/4, 0, 180, folder, "Theta (degrees)", "Phi (degrees)");
+		fHistShperical[i] = MakeSphericalH2<TH2I>(hname, htitle, HistPhiBins/4, 0, 360, HistThetaBins/4, 0, 180, folder, "Phi (degrees)", "Theta (degrees)");
 		
 		// Spectra showing individual momentum components vs. sum
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
@@ -471,7 +471,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoin
 			fHistEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy());
 			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
 			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
-			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta(), (*CoinIt)->GetParticle(i).Mom().Phi());
+			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Mom().Theta());
 			
 			// Momentum sum vs. individual particle
 			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());
