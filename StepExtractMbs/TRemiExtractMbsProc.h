@@ -8,7 +8,7 @@
 #ifndef SEXTRACTMBSPROC_H
 #define SEXTRACTMBSPROC_H
 
-#define MBSCONFIG "ExtractMbs.conf"
+#define MBSCONFIG "cExtractMbs.conf"
 
 
 #include "../Core/TRemiIncludeFunctions.h"
