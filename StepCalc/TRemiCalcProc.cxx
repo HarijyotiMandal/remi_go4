@@ -265,7 +265,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fCoincidenceHandler[i].Clear();
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mParticles);
-			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
+			fCoincidenceHandler[i].FillCoincidenceHistograms();
 			
 			// Showing two ways to loop through coincidences to create spectra
 			// 1st

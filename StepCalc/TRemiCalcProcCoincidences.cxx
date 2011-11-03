@@ -447,7 +447,7 @@ Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterat
 }
 
 
-void TRemiCalcProcCoincidences::FillCoincidenceHistograms(std::vector< TRemiCoincidence >& Coincidences)
+void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 {
 	Int_t NumCoincidences = 0; // Count number of coincidences for the current channel
 	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the conincidence

@@ -37,7 +37,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences, std::vector<TRemiParticle> &Particles);
 		
-		void FillCoincidenceHistograms(std::vector<TRemiCoincidence> &Coincidences);
+		void FillCoincidenceHistograms();
 		
 		TString	GetLongName() const	{ return mLongName; }
 		TString GetShortName() const	{ return mShortName; }
