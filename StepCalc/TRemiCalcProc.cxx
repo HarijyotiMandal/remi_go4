@@ -64,6 +64,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Constants for electrons
 	basename = "calc_electrons_";
 
+	fieldname = basename + "num_species";
+	mNumElec = fConfigFile->read (fieldname.Data(), 1);
+
 	fieldname = basename + "shortname";
 	TString electron_short = fConfigFile->read<TString> (fieldname.Data(), "e");
 	fieldname = basename + "longname";
@@ -95,7 +98,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mElectrons = std::vector<TRemiParticle> ();
 	mIons = std::vector<TRemiParticle> ();
 	
-	fMomCalcElec = TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomCalcElec = std::vector<TRemiCalcProcMomentum> (mNumElec);
+	for (UShort_t i=0; i<mNumIonSpecies; i++)
+		fMomCalcElec[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", 1, i);
 	fMomCalcIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
 		fMomCalcIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
@@ -238,9 +243,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		fMomCalcElec.Clear();
-		fMomCalcElec.CalculateMomentum(mElectrons, mHitsElec);
-		fMomCalcElec.FillMomentumHistograms(mElectrons);
+		for (i=0; i<mNumElec; i++)
+		{
+			fMomCalcElec[i].Clear();
+			fMomCalcElec[i].CalculateMomentum(mElectrons, mHitsElec);
+			fMomCalcElec[i].FillMomentumHistograms(mElectrons);
+		}
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{

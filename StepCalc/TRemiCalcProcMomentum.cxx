@@ -31,7 +31,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	basename = basename + Particle + "_";
 
 	fieldname.Form( basename + "species_%i_shortname", Index);
-	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
+	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3))+TString(Index));
 	fieldname.Form( basename + "species_%i_longname", Index);
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 
