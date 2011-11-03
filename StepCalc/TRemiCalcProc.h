@@ -69,10 +69,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Output*/
 		//@{
 		TRemiCalcEvent		*fOutput; ///< Output event
-		std::vector<TRemiParticle>	mIons; ///< Tof, Position and Momenta of the ions
-		std::vector<TRemiParticle>	mElectrons; ///< Tof, Position and Momenta of electrons
-		UShort_t	mNumIonMomenta;	///< Actual number of ion momenta
-		UShort_t	mNumElecMomenta;	///< Actual number of electron momenta
+		std::vector<TRemiParticle>	mParticles; ///< Tof, Position and Momenta of all particles
 		//@}
 
 		/** \name Momentum calculators */
@@ -92,8 +89,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		/** \name Counter histograms */
 		//@{
-		TH1I*	fNumTotalIons;	///< Histogram for total no. of ions
-		TH1I*	fNumTotalElectrons;	///< Histogram for total no. of electrons
+		TH1I*	fNumTotalParticles;	///< Histogram for total no. of particles
 		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
 		//@}
 		

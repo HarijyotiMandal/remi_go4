@@ -95,8 +95,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mHitsElec = std::vector<TRemiDetectorHit> ();
 	mHitsIon = std::vector<TRemiDetectorHit> ();
 	
-	mElectrons = std::vector<TRemiParticle> ();
-	mIons = std::vector<TRemiParticle> ();
+	mParticles = std::vector<TRemiParticle> ();
 	
 	fMomCalcElec = std::vector<TRemiCalcProcMomentum> (mNumElec);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
@@ -132,17 +131,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	folder = basefolder + "/Counts";
 	
-	hname = "TotalNum_" + ion_short;
-	htitle = "Total number of " + ion_long + "s per event";
-	fNumTotalIons = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	hname = "TotalNum_Part";
+	htitle = "Total number of particles per event";
+	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
-	hname = "TotalNum_" + ion_short + "_Coinc";
-	htitle = "Total number of " + ion_long + " coincidences per event";
+	hname = "TotalNum_Coinc";
+	htitle = "Total number of coincidences per event";
 	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
-	
-	hname = "TotalNum_" + electron_short;
-	htitle = "Total number of " + electron_long + "s per event";
-	fNumTotalElectrons = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
@@ -195,8 +190,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	if (fInput->IsValid())
 	{
 		UShort_t i;
-		mElectrons.clear();
-		mIons.clear();
+		mParticles.clear();
 		mCoincidences.clear();
 
 		//-----------------//
@@ -246,15 +240,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumElec; i++)
 		{
 			fMomCalcElec[i].Clear();
-			fMomCalcElec[i].CalculateMomentum(mElectrons, mHitsElec);
-			fMomCalcElec[i].FillMomentumHistograms(mElectrons);
+			fMomCalcElec[i].CalculateMomentum(mParticles, mHitsElec);
+			fMomCalcElec[i].FillMomentumHistograms(mParticles);
 		}
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{
 			fMomCalcIon[i].Clear();
-			fMomCalcIon[i].CalculateMomentum(mIons, mHitsIon);
-			fMomCalcIon[i].FillMomentumHistograms(mIons);
+			fMomCalcIon[i].CalculateMomentum(mParticles, mHitsIon);
+			fMomCalcIon[i].FillMomentumHistograms(mParticles);
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalcIon[i].GetCalculatedParticles().begin(), End = fMomCalcIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
@@ -270,7 +264,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumCoincidenceChannels; i++)
 		{
 			fCoincidenceHandler[i].Clear();
-			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mIons);
+			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mParticles);
 			fCoincidenceHandler[i].FillCoincidenceHistograms(mCoincidences);
 			
 			// Showing two ways to loop through coincidences to create spectra
@@ -292,8 +286,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		
 		// Fill number spectra
-		fNumTotalElectrons->Fill(mElectrons.size());
-		fNumTotalIons->Fill(mIons.size());
+		fNumTotalParticles->Fill(mParticles.size());
 		fNumTotalCoincidences->Fill(mCoincidences.size());
 
 
@@ -301,25 +294,23 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Write data to output event //
 			//----------------------------//
 			
-			mNumElecMomenta = mElectrons.size();
-			mNumIonMomenta = mIons.size();
-			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
-			for (i=0;i<mNumElecMomenta;i++)
-			{
-				fOutput->fiFlage[i] = mElectrons[i].Mom().Enabled();
-				fOutput->fiPxe[i] = mElectrons[i].Mom().X();
-				fOutput->fiPye[i] = mElectrons[i].Mom().Y();
-				fOutput->fiPze[i] = mElectrons[i].Mom().Z();
-			}
-			for (i=0; i<mNumIonMomenta; i++)
-			{
-				fOutput->fiFlagr[i] = mIons[i].Mom().Enabled();
-				fOutput->fiPxr[i] = mIons[i].Mom().X();
-				fOutput->fiPyr[i] = mIons[i].Mom().Y();
-				fOutput->fiPzr[i] = mIons[i].Mom().Z();
-			}
+// 			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
+// 			for (i=0;i<mNumElecMomenta;i++)
+// 			{
+// 				fOutput->fiFlage[i] = mElectrons[i].Mom().Enabled();
+// 				fOutput->fiPxe[i] = mElectrons[i].Mom().X();
+// 				fOutput->fiPye[i] = mElectrons[i].Mom().Y();
+// 				fOutput->fiPze[i] = mElectrons[i].Mom().Z();
+// 			}
+// 			for (i=0; i<mNumIonMomenta; i++)
+// 			{
+// 				fOutput->fiFlagr[i] = mIons[i].Mom().Enabled();
+// 				fOutput->fiPxr[i] = mIons[i].Mom().X();
+// 				fOutput->fiPyr[i] = mIons[i].Mom().Y();
+// 				fOutput->fiPzr[i] = mIons[i].Mom().Z();
+// 			}
 
-			if (mNumIonMomenta)
+			if (mParticles.size())
 				valid = kTRUE;       // events are not stored until kTRUE is set
 			
 		 // coincidences
