@@ -241,14 +241,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fMomCalcElec[i].Clear();
 			fMomCalcElec[i].CalculateMomentum(mParticles, mHitsElec);
-			fMomCalcElec[i].FillMomentumHistograms(mParticles);
+			fMomCalcElec[i].FillMomentumHistograms();
 		}
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{
 			fMomCalcIon[i].Clear();
 			fMomCalcIon[i].CalculateMomentum(mParticles, mHitsIon);
-			fMomCalcIon[i].FillMomentumHistograms(mParticles);
+			fMomCalcIon[i].FillMomentumHistograms();
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalcIon[i].GetCalculatedParticles().begin(), End = fMomCalcIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)

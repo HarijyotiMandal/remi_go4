@@ -33,7 +33,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		void	Clear();
 		void	CalculateMomentum (std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits);
-		void	FillMomentumHistograms (std::vector<TRemiParticle> &Particles);
+		void	FillMomentumHistograms ();
 		
 		TRemiMomentumParameter*	GetParameter ()	{ return fParaMom; }	///< Returns Parameter object of momentum calculator
 		

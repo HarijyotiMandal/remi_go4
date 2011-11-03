@@ -282,7 +282,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 /**
  * \brief Fills momentum related histograms
  */
-void TRemiCalcProcMomentum::FillMomentumHistograms(std::vector<TRemiParticle> &Particles)
+void TRemiCalcProcMomentum::FillMomentumHistograms()
 {
 	Int_t NumParticles = 0;
 	for (std::vector<TRemiParticle*>::iterator PartIt = mCalculatedParticles.begin(), End = mCalculatedParticles.end(); PartIt != End; ++PartIt)
