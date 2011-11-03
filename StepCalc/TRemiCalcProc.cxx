@@ -95,10 +95,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mElectrons = std::vector<TRemiParticle> ();
 	mIons = std::vector<TRemiParticle> ();
 	
-	fMomElec = TRemiCalcProcMomentum (fConfigFile, "electrons");
-	fMomIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
+	fMomCalcElec = TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomCalcIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
+		fMomCalcIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
 	
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
@@ -238,20 +238,20 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		fMomElec.Clear();
-		fMomElec.CalculateMomentum(mElectrons, mHitsElec);
-		fMomElec.FillMomentumHistograms(mElectrons);
+		fMomCalcElec.Clear();
+		fMomCalcElec.CalculateMomentum(mElectrons, mHitsElec);
+		fMomCalcElec.FillMomentumHistograms(mElectrons);
 
 		for (i=0; i<mNumIonSpecies; i++)
 		{
-			fMomIon[i].Clear();
-			fMomIon[i].CalculateMomentum(mIons, mHitsIon);
-			fMomIon[i].FillMomentumHistograms(mIons);
+			fMomCalcIon[i].Clear();
+			fMomCalcIon[i].CalculateMomentum(mIons, mHitsIon);
+			fMomCalcIon[i].FillMomentumHistograms(mIons);
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
-			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomIon[i].GetCalculatedParticles().begin(), End = fMomIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
+			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalcIon[i].GetCalculatedParticles().begin(), End = fMomCalcIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
-				FillTo1DHist(mDelay, "ExampleDel" + fMomIon[i].GetShortName(), "Example of a plot for " + fMomIon[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
+				FillTo1DHist(mDelay, "ExampleDel" + fMomCalcIon[i].GetShortName(), "Example of a plot for " + fMomCalcIon[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
 			}
 		}
 
