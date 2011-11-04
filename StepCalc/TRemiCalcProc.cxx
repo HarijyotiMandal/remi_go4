@@ -120,14 +120,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 
 	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/Coin_" + ion_short;
-	hname = "TofCoin_" + ion_short;
-	htitle = ion_long + " Coincidences";
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
-	hname = "DelayCoin_"  + ion_short;
-	htitle = "Delay with " + ion_long + " coincidence condition";
-	fDelayCoin = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+	hname = "DelayP" + ion_short + "P" + ion_short + "Co";;
+	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
+	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
 	
 	folder = basefolder + "/Counts";
 	
@@ -145,11 +145,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder;
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
 
-	cname = "c_TofCoin_" + ion_short;
-	ctitle = ion_long + " Coincidence condition";
-	hname = "TofCoin_" + ion_short;
+	cname = "c_P" + ion_short + "P" + ion_short + "Co";
+	ctitle = ion_long + " Tof-Tof-Coincidence condition";
+	hname = "P" + ion_short + "P" + ion_short + "Co";;
 	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
 	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
@@ -228,7 +228,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fPiPiCo->Fill(mHitsIon[i].Tof(), mHitsIon[j].Tof());
 			if (fconPiPiCo->Test(mHitsIon[i].Tof(), mHitsIon[j].Tof()))
 			{
-				fDelayCoin->Fill(mDelay);
+				fDelayPiPiCo->Fill(mDelay);
 			}
 		}
 		
