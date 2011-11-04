@@ -1,8 +1,8 @@
 #include "TRemiAcqirisSoftAdc.h"
+
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
-#include "TRemiAcqirisChannel.h"
 
 #include "TMath.h"
 #include "TString.h"
@@ -236,3 +236,5 @@ template<class T> void TRemiAcqirisSoftAdc::watchMode(TRemiAcqirisPuls* Pulse)
 	}
 }
 
+
+ClassImp (TRemiAcqirisSoftAdc);

@@ -1,9 +1,10 @@
 #include "TRemiAcqirisChannel.h"
 
 #include "TRemiAcqirisPuls.h"
-#include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
+#include "TRemiAcqirisSoftAdc.h"
+#include "TRemiAcqirisSoftTdc.h"
 
 #include "Riostream.h"
 
@@ -34,7 +35,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
 	
-	fPeaks = std::vector<TRemiAcqirisPeak*> ();
+	fPeaks = std::vector<TRemiAcqirisPeak> ();
 }
 
 /** \brief Copy constructor
@@ -57,8 +58,6 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
 	delete fTempPulse;
-	for (size_t i=0;i<fPeaks.size();++i) 
-		delete fPeaks[i];
 }
 
 //______________________________________________________________________________________________________________________
@@ -68,9 +67,6 @@ void TRemiAcqirisChannel::clear()
 	fSoftTdc->clear();
 
 	//--first clear the peaks in the vector, that we have used before--//
-	for (size_t i=0; i<fPeaks.size(); ++i)
-		fPeaks[i]->clear();
-	
 	fPeaks.clear();
 }
 
@@ -95,11 +91,11 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcqirisArchive &ar)
 */
 TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 {
-	TRemiAcqirisPeak* TempPeak = new TRemiAcqirisPeak(this);
+	TRemiAcqirisPeak TempPeak (this);
 	fPeaks.push_back(TempPeak);
 	
 	//--return the added Peak--//
-	return fPeaks[fPeaks.size()-1];
+	return &fPeaks.back();
 }
 
 

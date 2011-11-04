@@ -217,3 +217,5 @@ void TRemiAcqirisEvent::clear()
 		if (mUsedChans & (0x1<<i))
 			fChannels[i]->clear();
 }
+
+ClassImp(TRemiAcqirisEvent);

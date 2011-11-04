@@ -47,7 +47,7 @@ class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 public:
 	TRemiAcqirisSoftTdc();
 	TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel);
-	~TRemiAcqirisSoftTdc()		{}
+	virtual ~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisPuls *Pulse);
 
 	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
@@ -100,6 +100,8 @@ public:
 	TF1*	fBaseline;	///< Function to show baseline in Watchmode spectra
 	
 	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
+	
+	ClassDef(TRemiAcqirisSoftTdc, 1);
 };
 
 

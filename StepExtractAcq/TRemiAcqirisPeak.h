@@ -1,11 +1,10 @@
 #ifndef __TRemiAcqirisPeak_H__
 #define __TRemiAcqirisPeak_H__
 
-#include "TRemiAcqirisEvent.h"
-#include "TRemiAcqirisChannel.h"
-#include "TRemiAcqirisPuls.h"
+#include "Rtypes.h"
 
-#include "Riostream.h"
+class TRemiAcqirisChannel;
+
 
 
 enum EPolarity
@@ -22,16 +21,15 @@ enum EPolarity
 class TRemiAcqirisPeak  
 {
 	public:
-		TRemiAcqirisPeak(TRemiAcqirisChannel * Channel)						{        fParentChannel=Channel;clear();        mSampDistNs = fParentChannel->getParentEvent()->getSampleInterval()*1.e9;}
+		TRemiAcqirisPeak(TRemiAcqirisChannel * Channel);						
 		TRemiAcqirisPeak()								{clear();}
-		~TRemiAcqirisPeak()								{}
+		virtual ~TRemiAcqirisPeak()								{}
 
 		TRemiAcqirisPeak(const TRemiAcqirisPeak& in);
 
-	protected:
-		TRemiAcqirisPeak& operator=(const TRemiAcqirisPeak&)		{return *this;}
+		TRemiAcqirisPeak& operator=(const TRemiAcqirisPeak&);
+		bool	operator< (const TRemiAcqirisPeak& rightPeak) const	{ return (this->getPosition() < rightPeak.getPosition()); }
 
-	public:
 		void clear();
 
 		void   setPositionNs(Double_t in)				{mPosition = in;}	///< Set position in nano seconds
@@ -61,7 +59,7 @@ class TRemiAcqirisPeak
 		
 		void setSampDistNs (Double_t in)	{ mSampDistNs = in;}
 
-		TRemiAcqirisChannel * getParentChannel()				{return fParentChannel;}
+		TRemiAcqirisChannel * getParentChannel() const				{return fParentChannel;}
 
 	private:
 		Double_t mSampDistNs; ///< Distance between 2 samples in ns -- is used to convert timerelated Output directly into ns independent of samplingrate
@@ -81,7 +79,7 @@ class TRemiAcqirisPeak
 };
 
 /**
- * \brief This class as used to compare to peaks e.g. for sorting
+ * \brief This class as used to compare pointers to peaks e.g. for sorting
  */
 class TRemiAcqirisPeakSorter
 {

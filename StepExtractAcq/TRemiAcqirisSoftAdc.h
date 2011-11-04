@@ -1,15 +1,15 @@
 #ifndef __TRemiAcqirisSoftAdc_H__
 #define __TRemiAcqirisSoftAdc_H__
 
-#include "../Core/TRemiIncludeFunctions.h"
+#include "TRemiAcqirisChannel.h"
 
+#include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Extern/ConfigFile.h"
 
 #include "TString.h"
 
 #include <vector>
 
-class TRemiAcqirisEvent;
 class TRemiAcqirisPuls;
 class TRemiAcqirisChannel;
 
@@ -21,7 +21,7 @@ class TRemiAcqirisSoftAdc : public TRemiIncludeFunctions
 public:
 	TRemiAcqirisSoftAdc();
 	TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel);
-	~TRemiAcqirisSoftAdc()		{}
+	virtual ~TRemiAcqirisSoftAdc()		{}
 	void runAdc(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
 
 	enum eMethod {kNone=0, kLastInt=1, kFirstInt=2, kFirstTime=3};
@@ -51,7 +51,8 @@ public:
 	Int_t mNumPulseGraphColumns;	///< No. of columns in pulse pictures
 	
 	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
-
+	
+	ClassDef(TRemiAcqirisSoftAdc, 1);
 };
 
 

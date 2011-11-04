@@ -911,7 +911,7 @@ void TRemiAcqirisSoftTdc::clearWatchMode()
 }
 
 
-
+ClassImp (TRemiAcqirisSoftTdc);
 
 
 

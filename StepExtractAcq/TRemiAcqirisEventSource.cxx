@@ -94,10 +94,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
 	
-	fPeakStart = new TRemiAcqirisPeak ();
-	fPeakStart->setSampDistNs(1);
-	fPeakEnd = new TRemiAcqirisPeak ();
-	fPeakEnd->setSampDistNs(1);
+	fPeakStart = TRemiAcqirisPeak ();
+	fPeakStart.setSampDistNs(1);
+	fPeakEnd = TRemiAcqirisPeak ();
+	fPeakEnd.setSampDistNs(1);
 	
 	
 	//-------------------//
@@ -180,8 +180,8 @@ Bool_t TRemiAcqirisEventSource::CheckEventClass(TClass* cl)
 Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
 	Int_t hitstdc=0, hitsadc=0;
-	fPeakStart->setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex) * fParaSingleShot->MinibunchDistance);
-	fPeakEnd->setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+	fPeakStart.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex) * fParaSingleShot->MinibunchDistance);
+	fPeakEnd.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
 	TRemiAcqirisChannel* SourceChannel;
 	
 	// go through all possible output channels
@@ -210,7 +210,7 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		if (mAdcChanMbIndex != -1)
 			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
 		if (mAdcChanOffset != -1)
-			fOutput->fiADC[mAdcChanOffset] = fPeakStart->getPosition();
+			fOutput->fiADC[mAdcChanOffset] = fPeakStart.getPosition();
 		if (mAdcChanBunchId != -1)
 			fOutput->fiADC[mAdcChanBunchId] = (fAcqirisEvent.getBunchIdPresent()) ? fAcqirisEvent.getBunchID() : 0;
 		if (mAdcChanPpDelay != -1)
@@ -245,12 +245,12 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChannel* SourceChannel)
 {
 	// get Pointers 
-	std::vector<TRemiAcqirisPeak*> *peaks = SourceChannel->getPeaks();
-	std::vector<TRemiAcqirisPeak*>::iterator peak = std::lower_bound(peaks->begin(), peaks->end(), fPeakStart, TRemiAcqirisPeakSorter());
+	std::vector<TRemiAcqirisPeak> *peaks = SourceChannel->getPeaks();
+	std::vector<TRemiAcqirisPeak>::iterator peak = std::lower_bound(peaks->begin(), peaks->end(), fPeakStart);
 	
 	UInt_t outputcounter = 0;
 	Float_t value;
-	while ( (peak != peaks->end()) && TRemiAcqirisPeakSorter()(*peak, fPeakEnd) )
+	while ( (peak != peaks->end()) && (*peak < fPeakEnd) )
 	{
 		if (outputcounter >= mNumTdcHits)
 		{
@@ -259,9 +259,9 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
 		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
-		value = (*peak)->getPosition() - fPeakStart->getPosition() ;
+		value = peak->getPosition() - fPeakStart.getPosition() ;
 		
-		if ((*peak)->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
+		if (peak->getPolarity() == mTdcSourcePolarity[tdctarget]) // test polarity
 		{
 			// Fill some histograms
 			fHistTdcAll[tdctarget]->Fill(value);

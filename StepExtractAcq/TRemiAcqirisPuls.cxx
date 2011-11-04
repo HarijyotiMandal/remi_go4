@@ -4,6 +4,7 @@
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisEvent.h"
 
 #include "Riostream.h"
 

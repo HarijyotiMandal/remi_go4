@@ -90,8 +90,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		
 		TRemiAcqirisSingleShotParameter*	fParaSingleShot;	///< Parameters for the extraction of the single shot events
 		Int_t mMinibunchIndex;	///< Current minibunch index with in a pulse traun
-		TRemiAcqirisPeak*	fPeakStart;	///< Peak that represents the start of the range to extract into final object
-		TRemiAcqirisPeak*	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
+		TRemiAcqirisPeak	fPeakStart;	///< Peak that represents the start of the range to extract into final object
+		TRemiAcqirisPeak	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		

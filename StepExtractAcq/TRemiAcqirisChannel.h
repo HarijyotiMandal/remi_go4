@@ -1,20 +1,20 @@
 #ifndef __TRemiAcqirisChannel_H_
 #define __TRemiAcqirisChannel_H_
 
-#include "TRemiAcqirisSoftAdc.h"
-#include "TRemiAcqirisSoftTdc.h"
-#include "TRemiAcqirisIO.h"
-#include "TRemiAcqirisBuffer.h"
-#include "../Core/Extern/ConfigFile.h"
+#include "TRemiAcqirisPeak.h"
 
 #include "Rtypes.h"
 
 #include <vector>
 
 class TRemiAcqirisPuls;
-class TRemiAcqirisPeak;
 class TRemiAcqirisArchive;
+class TRemiAcqirisBuffer;
+class TRemiAcqirisIO;
 class TRemiAcqirisEvent;
+class TRemiAcqirisSoftAdc;
+class TRemiAcqirisSoftTdc;
+class ConfigFile;
 
 class TRemiAcqirisChannel 
 {
@@ -34,11 +34,11 @@ class TRemiAcqirisChannel
 		void readFileHeader(TRemiAcqirisArchive & ar);
 
 		UInt_t getNbrPeaks() const							{return fPeaks.size();}		
-		TRemiAcqirisPeak * getPeak(Int_t index)						{return fPeaks.empty()?0:fPeaks[index];}
+		TRemiAcqirisPeak * getPeak(Int_t index)						{return fPeaks.empty()?0:&fPeaks[index];}
 		TRemiAcqirisPeak * addPeak();
 		
 		/** \brief Returns pointer to the vector of peaks */
-		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
+		std::vector<TRemiAcqirisPeak> * getPeaks()	{ return &fPeaks; }
 		
 		void   setBaseline(Short_t in)						{        mBaseline = in;}
 		Short_t  getBaseline() const							{return mBaseline;}
@@ -97,7 +97,7 @@ class TRemiAcqirisChannel
 		
 		TRemiAcqirisPuls* fTempPulse;	///< temporary Pulse object during reading of events
 		
-		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
+		std::vector<TRemiAcqirisPeak> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
 
 		const TRemiAcqirisEvent * fParentEvent;	///< pointer to the event that this channel belongs to
 		

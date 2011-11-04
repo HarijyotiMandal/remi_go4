@@ -1,16 +1,45 @@
 #include "TRemiAcqirisPeak.h"
 
+#include "TRemiAcqirisChannel.h"
+#include "TRemiAcqirisEvent.h"
+
+TRemiAcqirisPeak::TRemiAcqirisPeak(TRemiAcqirisChannel* Channel)
+{
+	fParentChannel=Channel;
+	clear();        
+	mSampDistNs = fParentChannel->getParentEvent()->getSampleInterval()*1.e9;
+}
+
+
 TRemiAcqirisPeak::TRemiAcqirisPeak(const TRemiAcqirisPeak& in)
 {
-	mFwhm = in.getFWHM();
-	mPosition = in.getPosition();
-	mStartPos = in.getStartPos();
-	mStopPos = in.getStopPos();
-	mMaximum = in.getMaximum();
-	mMaxPos = in.getMaxPos();
-	mPolarity = in.getPolarity();
-	mUsed = in.getUsed();
+	mFwhm = in.mFwhm;
+	mPosition = in.mPosition;
+	mStartPos = in.mStartPos;
+	mStopPos = in.mStopPos;
+	mMaximum = in.mMaximum;
+	mMaxPos = in.mMaxPos;
+	mPolarity = in.mPolarity;
+	mUsed = in.mUsed;
+	mSampDistNs = in.mSampDistNs;
+	fParentChannel = in.fParentChannel;
 }
+
+TRemiAcqirisPeak& TRemiAcqirisPeak::operator=(const TRemiAcqirisPeak& in)
+{
+	mFwhm = in.mFwhm;
+	mPosition = in.mPosition;
+	mStartPos = in.mStartPos;
+	mStopPos = in.mStopPos;
+	mMaximum = in.mMaximum;
+	mMaxPos = in.mMaxPos;
+	mPolarity = in.mPolarity;
+	mUsed = in.mUsed;
+	mSampDistNs = in.mSampDistNs;
+	fParentChannel = in.fParentChannel;
+	return *this;
+}
+
 
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisPeak::clear()

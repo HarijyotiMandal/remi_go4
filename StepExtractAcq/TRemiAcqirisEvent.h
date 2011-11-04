@@ -19,7 +19,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 	public:
 		TRemiAcqirisEvent()								{        mNumChannels=0;}
 		TRemiAcqirisEvent(Short_t nbrChannels, ConfigFile* AcqConf);
-		~TRemiAcqirisEvent();
+		virtual ~TRemiAcqirisEvent();
 
 		TRemiAcqirisEvent& operator=(const TRemiAcqirisEvent& in);
 		TRemiAcqirisEvent(const TRemiAcqirisEvent& in);
@@ -110,6 +110,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Float_t mCrossCorr;	///< Crosscorrelator signal from DOOCS
 		Float_t mBam;	///< BAM signal from DOOCS
 		Float_t mPpDelayEnc;	///< Delay encoder signal from DOOCS
+		
+		ClassDef(TRemiAcqirisEvent, 1);
 };
 
 #endif
