@@ -158,3 +158,5 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 		fSoftAdc->fillRawSpectra();
 }
 
+ClassImp (TRemiAcqirisChannel);
+
