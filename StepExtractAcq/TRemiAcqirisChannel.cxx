@@ -34,7 +34,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
 	
-	mNumPeaks=0;
+	fPeaks = std::vector<TRemiAcqirisPeak*> ();
 }
 
 /** \brief Copy constructor
@@ -71,8 +71,7 @@ void TRemiAcqirisChannel::clear()
 	for (size_t i=0; i<fPeaks.size(); ++i)
 		fPeaks[i]->clear();
 	
-	//--now reset the counter of peaks that we used--//
-	mNumPeaks = 0;
+	fPeaks.clear();
 }
 
 //______________________________________________________________________________________________________________________
@@ -96,20 +95,11 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcqirisArchive &ar)
 */
 TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 {
-	//--if we have as many peaks as the vector can hold, we need to increase the size of the vector--//
-	if (mNumPeaks == fPeaks.size())
-	{
-		//		cerr << "RESIZE Peaks: " << peaks.size() + 10 << endl;
-		fPeaks.resize(fPeaks.size() + 10);
-		//--initialize the new pointers--//
-		for (size_t i=mNumPeaks;i<fPeaks.size();++i)
-			fPeaks[i] = new TRemiAcqirisPeak(this);
-	}
-	//--increase the number of peaks by one--//
-	++mNumPeaks;
+	TRemiAcqirisPeak* TempPeak = new TRemiAcqirisPeak(this);
+	fPeaks.push_back(TempPeak);
 	
 	//--return the added Peak--//
-	return fPeaks[mNumPeaks-1];
+	return fPeaks[fPeaks.size()-1];
 }
 
 
