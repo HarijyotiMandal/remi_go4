@@ -98,7 +98,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mParticles = std::vector<TRemiParticle> ();
 	
 	fMomCalcElec = std::vector<TRemiCalcProcMomentum> (mNumElec);
-	for (UShort_t i=0; i<mNumIonSpecies; i++)
+	for (UShort_t i=0; i<mNumElec; i++)
 		fMomCalcElec[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", 1, i);
 	fMomCalcIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
