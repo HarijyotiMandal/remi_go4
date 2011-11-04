@@ -6,7 +6,7 @@
 //----------------------------------------------------------------
 
 #include "TRemiXY.h"
-#include "TRemiPoint.h"
+#include "TMath.h"
 
 /**
  * \brief Default constructor

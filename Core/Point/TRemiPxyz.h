@@ -7,13 +7,10 @@
 #ifndef SPXYZ_H
 #define SPXYZ_H
 
-#include "TMath.h"
 #include "TRemiPoint.h"
 
 /**
- * \brief Class to store components of the 3d momentum std::vector and their angles
- * 
- * All angles necessary for FDCS are calculated at initialisation of object and re-calculated with each operation that alters them
+ * \brief Class to store components of the 3d momentum vector and their angles
  */
 class TRemiPxyz : public TRemiPoint<Float_t, 3>
 {

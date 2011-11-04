@@ -8,13 +8,12 @@
 #ifndef TREMICOINCIDENCE_H
 #define TREMICOINCIDENCE_H
 
-#include "TRemiParticle.h"
+class TRemiParticle;
 #include "TRemiPxyz.h"
 
 #include "Rtypes.h"
 
 #include <vector>
-#include <algorithm>
 
 class TRemiCoincidence
 {

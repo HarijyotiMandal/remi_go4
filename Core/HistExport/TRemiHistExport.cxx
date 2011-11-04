@@ -6,6 +6,7 @@
 //----------------------------------------------------------------
 #include "TRemiHistExport.h"
 
+#include "TRemiHistExportParameter.h"
 #include "../Extern/Gnuplot.h"
 
 #include "TGo4Analysis.h"

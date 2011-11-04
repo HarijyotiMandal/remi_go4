@@ -4,6 +4,7 @@
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisChannel.h"
 
+#include "TF1.h"
 #include "TMath.h"
 #include "TString.h"
 

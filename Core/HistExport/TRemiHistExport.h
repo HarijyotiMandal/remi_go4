@@ -9,12 +9,12 @@
 
 #include "../TRemiIncludeFunctions.h"
 
-#include "TRemiHistExportParameter.h"
-
-#include "TH1.h"
-#include "TH2.h"
-
 #include "TString.h"
+#include "Rtypes.h"
+
+class TH1I;
+class TH2I;
+class TRemiHistExportParameter;
 
 //using namespace std;
 

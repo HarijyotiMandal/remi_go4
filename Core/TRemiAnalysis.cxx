@@ -6,16 +6,18 @@
 //----------------------------------------------------------------
 #include "TRemiAnalysis.h"
 
-#include "Riostream.h"
-#include <time.h>
+#include "HistExport/TRemiHistExport.h"
+#include "../EventElement/TRemiCalcEvent.h"
+#include "../EventElement/TRemiFinishEvent.h"
+#include "../EventElement/TRemiUnpackEvent.h"
+#include "../EventElement/TRemiExtractEvent.h"
 
-#include "s_filhe_swap.h"
-#include "s_bufhe_swap.h"
-#include "TGo4Fitter.h"
-#include "TGo4FitterEnvelope.h"
 #include "TGo4AnalysisStep.h"
 #include "TGo4StepFactory.h"
 #include "Go4EventServer.h"
+
+#include "TH1D.h"
+#include "Riostream.h"
 
 
 //***********************************************************

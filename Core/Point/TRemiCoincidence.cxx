@@ -7,6 +7,9 @@
 
 #include "TRemiCoincidence.h"
 
+#include "TRemiParticle.h"
+
+
 /**
  * \brief Default constructor
  */

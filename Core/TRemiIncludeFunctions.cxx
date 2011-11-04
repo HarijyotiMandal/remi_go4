@@ -7,8 +7,23 @@
 //----------------------------------------------------------------
 #include "TRemiIncludeFunctions.h"
 
+#include "TRemiBasicParameter.h"
+
+#include "TGo4PolyCond.h"
+#include "TGo4CondArray.h"
+#include "TGo4WinCond.h"
+#include "TGo4Picture.h"
+
 #include "TCutG.h"
 #include "TRandom3.h"
+#include "TF1.h"
+#include "TGraph.h"
+#include "TString.h"
+#include "TObject.h"
+#include "TLine.h"
+#include "TArc.h"
+#include "TList.h"
+#include "TMath.h"
 
 /**
  * \brief Default constructor

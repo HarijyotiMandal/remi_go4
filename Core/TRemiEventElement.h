@@ -8,7 +8,8 @@
 #define TE2EEVENTELEMENT_H
 
 #include "TGo4EventElement.h"
-#include "TGo4FileSource.h"
+
+class TGo4FileSource;
 
 /**
  * \brief User class for analysis event elements. 

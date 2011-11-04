@@ -6,8 +6,9 @@
 //----------------------------------------------------------------
 #include "TRemiExtractMbsProc.h"
 
+#include "TGo4WinCond.h"
 #include "TClass.h"
-
+#include <cstdlib>
 
 /**
  * \brief Default constructor. Not usable!

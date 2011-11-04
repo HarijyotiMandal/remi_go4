@@ -8,7 +8,6 @@
 #ifndef SXY_H
 #define SXY_H
 
-#include "TMath.h"
 #include "TRemiPoint.h"
 
 /**

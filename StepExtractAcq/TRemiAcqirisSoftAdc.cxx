@@ -4,6 +4,8 @@
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
 
+#include "TGo4Picture.h"
+
 #include "TMath.h"
 #include "TString.h"
 

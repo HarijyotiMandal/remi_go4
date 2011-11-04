@@ -8,6 +8,7 @@
 #define SPOINT_H
 
 #include "TMath.h"
+#include "Rtypes.h"
 
 /** 
  * \brief Universal point vector class

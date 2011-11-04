@@ -5,7 +5,6 @@
 //		Three-component momentum vector class
 //----------------------------------------------------------------
 #include "TRemiPxyz.h"
-#include "TRemiPoint.h"
 #include "TMath.h"
 
 /**

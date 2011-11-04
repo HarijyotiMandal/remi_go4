@@ -7,6 +7,8 @@
 
 #include "TRemiAcqirisEventSource.h"
 
+#include "TGo4WinCond.h"
+
 /**
 * \brief Default constructor. Not to be used
 */

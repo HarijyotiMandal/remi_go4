@@ -7,19 +7,17 @@
 #ifndef TRemiANALYSIS_H
 #define TRemiANALYSIS_H
 
-#include "../EventElement/TRemiExtractEvent.h"
-#include "../EventElement/TRemiUnpackEvent.h"
-#include "../EventElement/TRemiCalcEvent.h"
-#include "../EventElement/TRemiFinishEvent.h"
-#include "HistExport/TRemiHistExport.h"
 #include "TRemiIncludeFunctions.h"
 
 #include "TGo4Analysis.h"
-#include "TGo4EventElement.h"
 
-#include "TH1.h"
-#include "TFile.h"
-
+class TFile;
+class TRemiExtractEvent;
+class TRemiUnpackEvent;
+class TRemiCalcEvent;
+class TRemiFinishEvent;
+class TRemiHistExport;
+class TH1D;
 
 /**
  * \brief Main analysis class
