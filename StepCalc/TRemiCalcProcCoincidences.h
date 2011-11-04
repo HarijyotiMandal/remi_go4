@@ -97,6 +97,14 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TGo4Picture*>	fPicPartSumZ;	///< Picture showing Z momentum sum related information for each particle
 		//@}
 		
+		/** \name Spectra and pictures showing kinetic energie release vs. individual particles' momenta */
+		//@{
+		std::vector<TH2I*>	fHistKerVsPx;	///< Spectra showing KER vs. X momentum of each particle
+		std::vector<TH2I*>	fHistKerVsPy;	///< Spectra showing KER vs. y momentum of each particle
+		std::vector<TH2I*>	fHistKerVsPz;	///< Spectra showing KER vs. Z momentum of each particle
+		std::vector<TGo4Picture*>	fPicKerVsMomenta;	///< Pictures combingh the KER vs. momentum component plots for each particle
+		//@}
+		
 		/** \name Spectra and pictures showing momenta of individual particles with coincidence condition */
 		//@{
 		std::vector<TH1I*>	fHistPx;	///< Spectra for X momentum of each particle

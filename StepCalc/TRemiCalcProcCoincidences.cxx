@@ -21,7 +21,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  */
 TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, Short_t Index): TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName;
+	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -66,16 +66,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	SumBinsName = basename + "hist_psum_bins";
 	Int_t HistSumBins = fConfigFile->read(SumBinsName.Data(), 100);
 	SumMinName = basename + "hist_psum_min";
-	Float_t HistSumMin = fConfigFile->read(SumMinName.Data(), -50);
+	Float_t HistSumMin = fConfigFile->read(SumMinName.Data(), -50.);
 	SumMaxName = basename + "hist_psum_max";
-	Float_t HistSumMax = fConfigFile->read(SumMaxName.Data(), 50);
+	Float_t HistSumMax = fConfigFile->read(SumMaxName.Data(), 50.);
 	
 	MomBinsName = basename + Particle + "_hist_mom_bins";
 	Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
 	MomMinName = basename + Particle + "_hist_mom_min";
-	Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50);
+	Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
 	MomMaxName = basename + Particle + "_hist_mom_max";
-	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50);
+	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
+	
+	EnergyBinsName = basename + Particle + "_hist_energy_bins";
+	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
+	EnergyMinName = basename + Particle + "_hist_energy_min";
+	Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
+	EnergyMaxName = basename + Particle + "_hist_energy_max";
+	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 	
 	//-----------------------//
 	// Create member objects //
@@ -104,7 +111,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	
 	hname = "KER_" + mShortName;
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
-	fHistKer = MakeH1<TH1I>(hname, htitle, basename + Particle + "_hist_energy_bins", basename + Particle + "_hist_energy_min", basename + Particle + "_hist_energy_max", folder, "Energey (eV)");
+	fHistKer = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energey (eV)");
 	
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
@@ -123,6 +130,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
@@ -164,7 +174,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		// Angles and energy
 		hname = "Energy_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, basename + Particle + "_hist_energy_bins", basename + Particle + "_hist_energy_min", basename + Particle + "_hist_energy_max", folder, "Energey (eV)");
+		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energey (eV)");
 		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -213,6 +223,25 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hxtitle = "PzSum - Pz " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		// Spectra showing Kinetic energy release vs. individual particles' momenta
+		hytitle = "KER (eV)";
+		hname = "Ker_" + mShortName + "VsPx_" + mParticleNames[i];
+		htitle = "Kinetic energie release of " + mLongName + " vs X momentum " + mParticleNames[i];
+		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistKerVsPx[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		
+		hname = "Ker_" + mShortName + "VsPy_" + mParticleNames[i];
+		htitle = "Kinetic energie release of " + mLongName + " vs Y momentum " + mParticleNames[i];
+		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistKerVsPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		
+		hname = "Ker_" + mShortName + "VsPz_" + mParticleNames[i];
+		htitle = "Kinetic energie release of " + mLongName + " vs Z momentum " + mParticleNames[i];
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		
+		
 	}
 
 	folder = basefolder + "/Coinc/" + mShortName;
@@ -283,6 +312,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fPicPartSumX = std::vector<TGo4Picture*> (mNumParticles);
 	fPicPartSumY = std::vector<TGo4Picture*> (mNumParticles);
 	fPicPartSumZ = std::vector<TGo4Picture*> (mNumParticles);
+	fPicKerVsMomenta = std::vector<TGo4Picture*> (mNumParticles);
 	for (UShort_t i=0; i<mNumParticles; i++)
 	{
 		AddHistToPicture(fHistPxSumVsPx[i], fPicPxSum, i/2, i%2);
@@ -340,6 +370,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		AddTF1LineToPicture(HistMomMin, HistMomMax, HistMomMax, HistMomMin, fPicPartSumZ[i], 0, 1);
 		AddCondToPicture(fConPzSum, fPicPartSumZ[i], 1, 0);
 		AddHistToPicture(fHistPz[i], fPicPartSumZ[i], 1, 1);
+		
+		pname = "PicKer_" + mShortName + "VsMom_" + mParticleNames[i];
+		ptitle = "KER vs individual momentum components of " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		fPicKerVsMomenta[i] = MakePicture(pname, ptitle, folder, 1, 3);
+		AddHistToPicture(fHistKerVsPx[i], fPicKerVsMomenta[i], 0, 0);
+		AddHistToPicture(fHistKerVsPy[i], fPicKerVsMomenta[i], 0, 1);
+		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
 }
 
@@ -482,6 +519,10 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxVsOther[i]->Fill(MomOther.X(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyVsOther[i]->Fill(MomOther.Y(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPzVsOther[i]->Fill(MomOther.Z(), (*CoinIt)->GetParticle(i).Mom().Z());
+			
+			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
+			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
+			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			
 		}
 		// Kinetic energy release spectrum
