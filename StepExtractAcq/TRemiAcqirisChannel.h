@@ -97,6 +97,7 @@ class TRemiAcqirisChannel
 		
 		TRemiAcqirisPuls* fTempPulse;	///< temporary Pulse object during reading of events
 		
+		TRemiAcqirisPeak	fTempPeak;	///< temporary Peak object 
 		std::vector<TRemiAcqirisPeak> fPeaks;	///< vector containing pointers to peaks (will be filled from puls)
 
 		const TRemiAcqirisEvent * fParentEvent;	///< pointer to the event that this channel belongs to

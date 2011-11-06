@@ -36,6 +36,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
 	
 	fPeaks = std::vector<TRemiAcqirisPeak> ();
+	fTempPeak = TRemiAcqirisPeak (this);
 }
 
 /** \brief Copy constructor
@@ -91,8 +92,8 @@ void TRemiAcqirisChannel::readFileHeader(TRemiAcqirisArchive &ar)
 */
 TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 {
-	TRemiAcqirisPeak TempPeak (this);
-	fPeaks.push_back(TempPeak);
+	// Create another copy of fTempPeak in the peaks vector
+	fPeaks.push_back(fTempPeak);
 	
 	//--return the added Peak--//
 	return &fPeaks.back();
