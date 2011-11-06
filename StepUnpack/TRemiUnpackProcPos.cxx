@@ -7,6 +7,8 @@
 
 #include "TRemiUnpackProcPos.h"
 
+#include "TH2.h"
+
 #include <algorithm>
 
 /**

@@ -1,10 +1,7 @@
 #ifndef __TRemiAcqirisSoftAdc_H__
 #define __TRemiAcqirisSoftAdc_H__
 
-#include "TRemiAcqirisChannel.h"
-
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../Core/Extern/ConfigFile.h"
 
 #include "TString.h"
 
@@ -13,8 +10,12 @@
 class TRemiAcqirisPuls;
 class TRemiAcqirisChannel;
 
+class ConfigFile;
 
+class TGo4Picture;
 
+class TGraph;
+class TH1I;
 
 class TRemiAcqirisSoftAdc : public TRemiIncludeFunctions
 {

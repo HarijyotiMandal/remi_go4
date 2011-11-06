@@ -7,10 +7,19 @@
 
 #include "TRemiUnpackProc.h"
 
+#include "Parameters/TRemiUnpackParameter.h"
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcDelayline.h"
+#include "TRemiUnpackProcDelay.h"
+#include "TRemiUnpackProcPos.h"
+#include "TRemiUnpackProcTof.h"
+#include "../EventElement/TRemiUnpackEvent.h"
+#include "../EventElement/TRemiExtractEvent.h"
 
+#include "TH1.h"
+#include "TH2.h"
 #include "TClass.h"
+#include "TROOT.h"
 
 /**
  * \brief Default constructor, not used

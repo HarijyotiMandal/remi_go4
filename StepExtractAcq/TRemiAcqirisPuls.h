@@ -1,8 +1,6 @@
 #ifndef __TRemiAcqirisPuls_H_
 #define __TRemiAcqirisPuls_H_
 
-#include "TRemiAcqirisIO.h"
-
 #include "Rtypes.h"
 
 #include <vector>
@@ -10,6 +8,7 @@
 class TRemiAcqirisPeak;
 class TRemiAcqirisChannel;
 class TRemiAcqirisArchive;
+class TRemiAcqirisIO;
 
 class TRemiAcqirisPuls 
 {

@@ -2,6 +2,7 @@
 
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisBuffer.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftAdc.h"
 #include "TRemiAcqirisSoftTdc.h"

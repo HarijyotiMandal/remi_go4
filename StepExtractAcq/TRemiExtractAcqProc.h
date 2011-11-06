@@ -12,11 +12,10 @@
 
 
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../EventElement/TRemiExtractEvent.h"
-
-#include "../Core/Extern/ConfigFile.h"
 
 #include "TGo4EventProcessor.h"
+
+class TRemiExtractEvent;
 
 
 /**

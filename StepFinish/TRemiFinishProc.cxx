@@ -6,6 +6,10 @@
 //----------------------------------------------------------------
 #include "TRemiFinishProc.h"
 
+#include "Parameters/TRemiFinishParameter.h"
+#include "../EventElement/TRemiFinishEvent.h"
+#include "../EventElement/TRemiCalcEvent.h"
+
 #include "TClass.h"
 
 #include "Riostream.h"

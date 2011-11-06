@@ -1,7 +1,6 @@
 #ifndef __TRemiAcqirisIO_H_
 #define __TRemiAcqirisIO_H_
 
-#include "Riostream.h"
 #include "Rtypes.h"
 
 

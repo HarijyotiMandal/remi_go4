@@ -9,19 +9,19 @@
 #define TREMIACQIRISSOCKETEVENTSOURCE_H
 
 #include "TRemiAcqirisEventSource.h"
-#include "TRemiAcqirisBuffer.h"
-#include "TRemiAcqirisEvent.h"
 
-#include "TGo4UserSourceParameter.h"
-#include "TGo4Condition.h"
-
-#include "TMonitor.h"
-#include "TSocket.h"
-#include "TClass.h"
-#include "Riostream.h"
+#include "TString.h"
 #include "Rtypes.h"
 
 #include <vector>
+
+class TRemiAcqirisEvent;
+
+class TGo4UserSourceParameter;
+
+class TMonitor;
+class TSocket;
+class TClass;
 
 class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 {

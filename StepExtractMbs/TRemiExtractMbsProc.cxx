@@ -6,8 +6,13 @@
 //----------------------------------------------------------------
 #include "TRemiExtractMbsProc.h"
 
+#include "../EventElement/TRemiExtractEvent.h"
+
 #include "TGo4WinCond.h"
+#include "TGo4MbsEvent.h"
+
 #include "TClass.h"
+#include "TH1.h"
 #include <cstdlib>
 
 /**

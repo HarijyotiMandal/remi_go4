@@ -12,22 +12,25 @@
 
 #include "TRemiCalcProcMomentum.h"
 #include "TRemiCalcProcCoincidences.h"
-#include "Parameters/TRemiCalcParameter.h"
-#include "Parameters/TRemiMomentumParameter.h"
-#include "../EventElement/TRemiCalcEvent.h"
-#include "../EventElement/TRemiUnpackEvent.h"
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../Core/Point/TRemiPxyz.h"
 #include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/Point/TRemiCoincidence.h"
 
 #include "TGo4EventProcessor.h"
-#include "TGo4WinCond.h"
 
 #include "TString.h"
 
 #include <vector>
+
+class TRemiCalcParameter;
+class TRemiCalcEvent;
+class TRemiUnpackEvent;
+
+class TGo4PolyCond;
+
+class TH2I;
+class TH1I;
 
 class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 

@@ -1,10 +1,7 @@
 #ifndef __TRemiAcqirisEvent_H_
 #define __TRemiAcqirisEvent_H_
 
-#include "TRemiAcqirisBuffer.h"
 #include "../Core/TRemiIncludeFunctions.h"
-
-#include "../Core/Extern/ConfigFile.h"
 
 #include "Rtypes.h"
 
@@ -12,7 +9,8 @@
 
 class TRemiAcqirisChannel;
 class TRemiAcqirisArchive;
-
+class TRemiAcqirisBuffer;
+class ConfigFile;
 
 class TRemiAcqirisEvent : public TRemiIncludeFunctions
 {

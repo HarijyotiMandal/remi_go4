@@ -1,12 +1,19 @@
 #include "TRemiAcqirisSoftTdc.h"
+
+#include "Parameters/TRemiAcqirisCfdParameter.h"
+#include "Parameters/TRemiAcqirisRisEParameter.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisChannel.h"
 
+#include "TGo4Picture.h"
+
+#include "TH1.h"
 #include "TF1.h"
 #include "TMath.h"
 #include "TString.h"
+#include "TGraph.h"
 
 #include "Riostream.h"
 

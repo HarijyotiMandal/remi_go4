@@ -7,19 +7,24 @@
 #ifndef TREMIANLMOMENTUM_H
 #define TREMIANLMOMENTUM_H
 
-#include "Parameters/TRemiMomentumParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiParticle.h"
-#include "../Core/Point/TRemiDetectorHit.h"
-
-#include "TGo4WinCond.h"
-#include "TGo4PolyCond.h"
-
-#include "../Core/Extern/ConfigFile.h"
 
 #include "TString.h"
 
 #include <vector>
+
+class TRemiMomentumParameter;
+class TRemiDetectorHit;
+
+class ConfigFile;
+
+class TGo4WinCond;
+class TGo4PolyCond;
+
+class TH1I;
+class TH2I;
+
 
 /**
  * \brief Main class to calculate a particle's momentum

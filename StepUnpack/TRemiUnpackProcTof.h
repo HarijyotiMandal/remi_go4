@@ -22,6 +22,8 @@
 
 #include <vector>
 
+class TH2I;
+
 /**
  * \brief Basic class for event extraction from raw data of one detector
  * 

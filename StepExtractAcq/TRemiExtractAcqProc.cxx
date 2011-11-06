@@ -6,6 +6,10 @@
 //----------------------------------------------------------------
 #include "TRemiExtractAcqProc.h"
 
+#include "../EventElement/TRemiExtractEvent.h"
+
+#include "../Core/Extern/ConfigFile.h"
+
 #include "TClass.h"
 
 

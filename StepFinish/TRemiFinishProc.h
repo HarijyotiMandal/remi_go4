@@ -10,27 +10,20 @@
 #define FINISHCONFIG "cFinish.conf"
 
 
-#include "Parameters/TRemiFinishParameter.h"
-#include "../EventElement/TRemiFinishEvent.h"
-#include "../EventElement/TRemiCalcEvent.h"
-#include "../Core/Point/TRemiPxyz.h"
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
 #include "TGo4EventProcessor.h"
-#include "TGo4WinCond.h"
-#include "TGo4CondArray.h"
-#include "TGo4PolyCond.h"
 
-#include "TH1.h"
-#include "TH2.h"
+#include "Rtypes.h"
 
 #include <vector>
 
+class TRemiFinishParameter;
+class TRemiFinishEvent;
+class TRemiCalcEvent;
 
-class TRemiFinishEvent; // This declaration is unavoidable because of a loop inclusion between TRemiFinishProc and TRemiFinishEvent
+class TClass;
 
 /**
  * \brief Main class running the Finish step

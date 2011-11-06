@@ -13,6 +13,10 @@
 
 #include "TRemiIncludeFunctions.h"
 
+#include "Extern/ConfigFile.h"
+
+#include "Riostream.h"
+
 /**
 * \brief Function to make parameter
 * \tparam ParameterType has to be extended class of TGo4Parameter

@@ -7,6 +7,13 @@
 
 #include "TRemiAcqirisFileEventSource.h"
 
+#include "../EventElement/TRemiExtractEvent.h"
+#include "TRemiAcqirisArchive.h"
+
+#include "TGo4UserSourceParameter.h"
+
+#include "TClass.h"
+#include "TROOT.h"
 
 /**
 * \brief Default constructor. Not to be used

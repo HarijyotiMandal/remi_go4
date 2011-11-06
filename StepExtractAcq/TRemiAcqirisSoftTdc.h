@@ -1,27 +1,29 @@
 #ifndef __TRemiAcqirisSoftTdc_H__
 #define __TRemiAcqirisSoftTdc_H__
 
-#include "Parameters/TRemiAcqirisRisEParameter.h"
-#include "Parameters/TRemiAcqirisCfdParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4Parameter.h"
-#include "TGo4Picture.h"
-
-#include "TGraph.h"
-#include "TArrayI.h"
 #include "TString.h"
 
-#include <map>
 #include <vector>
 
+class TRemiAcqirisCfdParameter;
+class TRemiAcqirisRisEParameter;
 class TRemiAcqirisEvent;
 class TRemiAcqirisPuls;
 class TRemiAcqirisChannel;
 class TRemiAcqirisPeak;
 class TDCSetting;
+
+class ConfigFile;
+
+class TGo4Picture;
+class TGo4Parameter;
+
+class TGraph;
+class TF1;
+class TH1I;
+
 
 class TRemiAcqirisPunkt
 {

@@ -9,16 +9,18 @@
 #define TREMIUNPACKPROCDELAY_H
 
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../EventElement/TRemiExtractEvent.h"
-#include "Parameters/TRemiDelayParameter.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TH1.h"
 #include "TString.h"
 #include "TRandom3.h"
 
 #include <vector>
+
+class TRemiDelayParameter;
+class TRemiExtractEvent;
+
+class ConfigFile;
+
+class TH1F;
 
 class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 {

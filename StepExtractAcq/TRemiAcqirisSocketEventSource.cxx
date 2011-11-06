@@ -7,6 +7,14 @@
 
 #include "TRemiAcqirisSocketEventSource.h"
 
+#include "TRemiAcqirisBuffer.h"
+#include "../EventElement/TRemiExtractEvent.h"
+
+#include "TGo4UserSourceParameter.h"
+
+#include "TSocket.h"
+#include "TMonitor.h"
+#include "TClass.h"
 #include "TSystem.h"
 
 /**

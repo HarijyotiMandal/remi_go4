@@ -9,17 +9,17 @@
 #define TREMIACQIRISFILEEVENTSOURCE_H
 
 #include "TRemiAcqirisEventSource.h"
-#include "TRemiAcqirisArchive.h"
-#include "TRemiAcqirisEvent.h"
 
-#include "TGo4UserSourceParameter.h"
-#include "TGo4Condition.h"
-
-#include "TClass.h"
-#include "Riostream.h"
 #include "Rtypes.h"
 
 #include <vector>
+
+class TRemiAcqirisArchive;
+
+class TGo4UserSourceParameter;
+
+class TClass;
+
 
 class TRemiAcqirisFileEventSource : public TRemiAcqirisEventSource
 {

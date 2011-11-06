@@ -21,26 +21,25 @@
 #define DEFAULT_NUM_TDC_HITS 1
 
 
-#include "Extern/ConfigFile.h"
+#include "TGo4AnalysisImp.h"
 
-#include "TGo4Analysis.h"
-#include "TGo4Parameter.h"
-
-#include "TH1.h"
-#include "TH2.h"
-#include "Riostream.h"
+#include "TString.h"
 #include "Rtypes.h"
 
 #include <vector>
 
 
 class TRemiBasicParameter;
+class ConfigFile;
 class TGo4PolyCond;
+class TGo4Condition;
 class TGo4CondArray;
 class TGo4WinCond;
 class TGo4Picture;
 class TGraph;
+class TCutG;
 class TF1;
+class TH1;
 class TLine;
 class TArc;
 

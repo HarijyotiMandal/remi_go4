@@ -6,6 +6,13 @@
 //----------------------------------------------------------------
 #include "TRemiCalcProcMomentum.h"
 
+#include "Parameters/TRemiMomentumParameter.h"
+
+#include "TGo4PolyCond.h"
+#include "TGo4WinCond.h"
+
+#include "TH1.h"
+#include "TH2.h"
 #include "TMath.h"
 
 

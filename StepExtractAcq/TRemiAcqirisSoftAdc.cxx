@@ -3,11 +3,14 @@
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisChannel.h"
 
 #include "TGo4Picture.h"
 
+#include "TH1.h"
 #include "TMath.h"
 #include "TString.h"
+#include "TGraph.h"
 
 #include "Riostream.h"
 

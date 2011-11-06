@@ -7,6 +7,14 @@
 
 #include "TRemiCalcProcCoincidences.h"
 
+#include "../Core/Point/TRemiCoincidence.h"
+#include "../Core/Point/TRemiParticle.h"
+
+#include "TGo4WinCond.h"
+
+#include "TH1.h"
+#include "TH2.h"
+
 /** 
  * \brief Default constructor. Not to be used!
  */

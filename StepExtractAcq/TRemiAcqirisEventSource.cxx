@@ -7,7 +7,31 @@
 
 #include "TRemiAcqirisEventSource.h"
 
+#include "TRemiExtractAcqProc.h"
+#include "Parameters/TRemiAcqirisSingleShotParameter.h"
+#include "../Core/TRemiIncludeFunctions.h"
+#include "../EventElement/TRemiExtractEvent.h"
+#include "TRemiAcqirisChannel.h"
+#include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisEvent.h"
+#include "TRemiAcqirisSoftTdc.h"
+#include "TRemiAcqirisSoftAdc.h"
+
+#include "TGo4EventSource.h"
+#include "TGo4UserSourceParameter.h"
 #include "TGo4WinCond.h"
+
+#include "TH1.h"
+#include "TH2.h"
+#include "TClass.h"
+#include "TROOT.h"
+#include "Riostream.h"
+#include "Rtypes.h"
+
+#include <algorithm>
+#include <vector>
+
 
 /**
 * \brief Default constructor. Not to be used

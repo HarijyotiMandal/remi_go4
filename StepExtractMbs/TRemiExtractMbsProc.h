@@ -12,17 +12,18 @@
 
 
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../EventElement/TRemiExtractEvent.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4Condition.h"
-#include "TGo4MbsEvent.h"
 #include "TGo4EventProcessor.h"
 
-#include "TH1.h"
-
 #include <vector>
+
+class TRemiExtractEvent;
+
+class TGo4MbsEvent;
+class TGo4MbsSubEvent;
+class TGo4WinCond;
+
+class TH1I;
 
 
 /**

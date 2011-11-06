@@ -24,6 +24,8 @@
 #include "TArc.h"
 #include "TList.h"
 #include "TMath.h"
+#include "TH1.h"
+#include "TH2.h"
 
 /**
  * \brief Default constructor

@@ -7,6 +7,8 @@
 
 #include "TRemiUnpackProcDelayline.h"
 
+#include "TH2.h"
+
 /**
  * \brief Default constructor. Not to be used!
  */

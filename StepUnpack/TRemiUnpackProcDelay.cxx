@@ -7,6 +7,11 @@
 
 #include "TRemiUnpackProcDelay.h"
 
+#include "Parameters/TRemiDelayParameter.h"
+#include "../EventElement/TRemiExtractEvent.h"
+
+#include "TH1.h"
+
 /**
  * \brief Default constructor. Not to be used
  */

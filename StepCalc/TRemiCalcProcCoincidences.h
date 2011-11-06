@@ -8,22 +8,25 @@
 #ifndef TREMICALCPROCCOINCIDENCES_H
 #define TREMICALCPROCCOINCIDENCES_H
 
-#include "../Core/Point/TRemiCoincidence.h"
-#include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4Picture.h"
-#include "TGo4WinCond.h"
-
-#include "TH1.h"
-#include "TH2.h"
 #include "TString.h"
 #include "Rtypes.h"
 
 #include <vector>
+
+class TRemiCoincidence;
+class TRemiParticle;
+
+class ConfigFile;
+
+class TGo4WinCond;
+class TGo4Picture;
+
+class TH1I;
+class TH2I;
+
 
 class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {

@@ -13,20 +13,27 @@
 
 #include "TRemiUnpackProcTof.h"
 
-#include "TRemiUnpackProcPos.h"
-#include "TRemiUnpackProcHexAnodeHole.h"
-#include "TRemiUnpackProcDelay.h"
-#include "Parameters/TRemiUnpackParameter.h"
-#include "../EventElement/TRemiExtractEvent.h"
-#include "../EventElement/TRemiUnpackEvent.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/TRemiIncludeFunctions.h"
-
-#include "../Core/Extern/ConfigFile.h"
 
 #include "TGo4EventProcessor.h"
 
 #include "TString.h"
+#include "Rtypes.h"
+
+#include <vector>
+
+class TRemiUnpackParameter;
+class TRemiUnpackProcPos;
+class TRemiUnpackProcDelay;
+class TRemiUnpackEvent;
+class TRemiExtractEvent;
+
+class ConfigFile;
+
+class TH1I;
+class TH1F;
+class TH2I;
 
 
 /**

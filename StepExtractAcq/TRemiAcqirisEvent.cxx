@@ -2,6 +2,7 @@
 
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
+#include "TRemiAcqirisBuffer.h"
 
 #include "Riostream.h"
 
