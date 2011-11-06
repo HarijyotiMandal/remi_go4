@@ -40,7 +40,6 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 }
 
 /** \brief Copy constructor
-* \todo Not up-to-date!
 */
 TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 {
@@ -49,7 +48,11 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 	
 	mTdcMethod = in.getTdcMethod();
 	mAdcMethod = in.getAdcMethod();
+	fSoftAdc = in.fSoftAdc;
+	fSoftTdc = in.fSoftTdc;
+	fPeaks = in.fPeaks;
 	
+	fTempPeak = TRemiAcqirisPeak(this);	
 	fTempPulse = new TRemiAcqirisPuls(this);
 // 	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
 // 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
