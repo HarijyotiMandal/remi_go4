@@ -9,19 +9,20 @@
 #define STOF_H
 
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../EventElement/TRemiExtractEvent.h"
-#include "Parameters/TRemiUnpackParameter.h"
-
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4WinCond.h"
 
 #include "TString.h"
-#include "TH1I.h"
 #include "TRandom3.h"
 
 #include <vector>
 
+class TRemiExtractEvent;
+class TRemiUnpackParameter;
+
+class ConfigFile;
+
+class TGo4WinCond;
+
+class TH1I;
 class TH2I;
 
 /**

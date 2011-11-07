@@ -7,6 +7,18 @@
 
 #include "TRemiUnpackProcDelayline.h"
 
+#include "Parameters/TRemiDelaylineParameter.h"
+#include "Parameters/TRemiReconstructParameter.h"
+#include "TRemiUnpackProcReconstruct.h"
+#include "../Core/Point/TRemiDetectorHit.h"
+#include "../EventElement/TRemiExtractEvent.h"
+
+#include "../Core/Extern/ConfigFile.h"
+
+#include "TGo4WinCond.h"
+#include "TGo4Picture.h"
+
+#include "TH1.h"
 #include "TH2.h"
 
 /**

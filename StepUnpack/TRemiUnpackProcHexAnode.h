@@ -9,21 +9,22 @@
 #define SDELAYHEX_H
 
 #include "TRemiUnpackProcPos.h"
-#include "Parameters/TRemiHexAnodeParameter.h"
-#include "Parameters/TRemiReconstructParameter.h"
-#include "TRemiUnpackProcHexAnodeHole.h"
-#include "TRemiUnpackProcReconstruct.h"
-#include "../Core/Point/TRemiXY.h"
-
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4WinCond.h"
-#include "TGo4Picture.h"
 
 #include "TString.h"
-#include "TH1I.h"
+#include "Rtypes.h"
 
 #include <vector>
+
+class TRemiHexAnodeParameter;
+class TRemiReconstructParameter;
+class TRemiUnpackProcHexAnodeHole;
+class TRemiUnpackProcReconstruct;
+
+class TGo4WinCond;
+class TGo4Picture;
+
+class TH2I;
+class TH1I;
 
 /**
  * \brief Extended class to get event information from a single 3-wire hexagonal delayline detector

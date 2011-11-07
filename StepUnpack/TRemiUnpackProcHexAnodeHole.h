@@ -8,17 +8,15 @@
 #ifndef SDELAYH_H
 #define SDELAYH_H
 
-#include "Parameters/TRemiHexAnodeHoleParameter.h"
-#include "Parameters/TRemiHexAnodeParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiXY.h"
 
-#include "TGo4PolyCond.h"
-
 #include "TString.h"
-#include "TH1I.h"
+#include "Rtypes.h"
 
 #include <vector>
+
+class TRemiHexAnodeHoleParameter;
 
 
 /**

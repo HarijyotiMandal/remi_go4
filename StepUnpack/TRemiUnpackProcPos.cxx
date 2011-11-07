@@ -7,6 +7,14 @@
 
 #include "TRemiUnpackProcPos.h"
 
+#include "../Core/Point/TRemiXY.h"
+
+#include "../Core/Extern/ConfigFile.h"
+
+#include "TGo4WinCond.h"
+#include "TGo4PolyCond.h"
+
+#include "TH1.h"
 #include "TH2.h"
 
 #include <algorithm>

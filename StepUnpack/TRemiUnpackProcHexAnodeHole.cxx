@@ -7,6 +7,10 @@
 
 #include "TRemiUnpackProcHexAnodeHole.h"
 
+#include "Parameters/TRemiHexAnodeHoleParameter.h"
+
+#include "TGo4PolyCond.h"
+
 #include "TMath.h"
 
 /**

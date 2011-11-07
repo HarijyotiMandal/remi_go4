@@ -7,6 +7,18 @@
 
 #include "TRemiUnpackProcHexAnode.h"
 
+#include "Parameters/TRemiHexAnodeParameter.h"
+#include "Parameters/TRemiReconstructParameter.h"
+#include "TRemiUnpackProcHexAnodeHole.h"
+#include "TRemiUnpackProcReconstruct.h"
+#include "../EventElement/TRemiExtractEvent.h"
+
+#include "../Core/Extern/ConfigFile.h"
+
+#include "TGo4WinCond.h"
+#include "TGo4Picture.h"
+
+#include "TH1.h"
 #include "TH2.h"
 
 /**

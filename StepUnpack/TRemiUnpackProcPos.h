@@ -10,15 +10,16 @@
 
 #include "TRemiUnpackProcTof.h"
 #include "../Core/Point/TRemiDetectorHit.h"
-#include "../Core/Point/TRemiXY.h"
 
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4PolyCond.h"
-
-#include "TH1.h"
+#include "TString.h"
+#include "Rtypes.h"
 
 #include <vector>
+
+class ConfigFile;
+
+class TH1I;
+class TH2I;
 
 /**
  * \brief Abstract base class for all position-sensitive detector read-out classes

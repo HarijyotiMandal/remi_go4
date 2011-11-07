@@ -9,21 +9,23 @@
 #define SDELAY_H
 
 #include "TRemiUnpackProcPos.h"
-#include "Parameters/TRemiDelaylineParameter.h"
-#include "Parameters/TRemiReconstructParameter.h"
-#include "TRemiUnpackProcReconstruct.h"
-#include "../Core/Point/TRemiDetectorHit.h"
-#include "../Core/Point/TRemiXY.h"
-
-#include "../Core/Extern/ConfigFile.h"
-
-#include "TGo4WinCond.h"
-#include "TGo4Picture.h"
 
 #include "TString.h"
-#include "TH1I.h"
+#include "Rtypes.h"
 
 #include <vector>
+
+class TRemiDelaylineParameter;
+class TRemiReconstructParameter;
+class TRemiUnpackProcReconstruct;
+
+class ConfigFile;
+
+class TGo4Picture;
+class TGo4WinCond;
+
+class TH1I;
+
 
 /**
  * \brief Extended class to get event information from single 2-wire delayline detector
