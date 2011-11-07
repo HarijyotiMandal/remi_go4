@@ -52,6 +52,7 @@ void TRemiAcqirisPeak::clear()
 	mMaximum = 0;
 	mPolarity = 0;
 	mUsed = false;
+	mSampDistNs = 1;
 
 }
 

@@ -100,7 +100,7 @@ TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 	fPeaks.push_back(fTempPeak);
 	
 	//--return the added Peak--//
-	return &fPeaks.back();
+	return &(fPeaks.back());
 }
 
 
@@ -143,6 +143,7 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
 	for (int i=0; i<tmpNbrPulses; ++i)	
 	{
+		fTempPeak.setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 		fTempPulse->clear();
 		fTempPulse->setIndex(i);
 		fTempPulse->readPuls(input);
