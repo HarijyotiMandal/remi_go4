@@ -11,6 +11,8 @@
 #include "TRemiDetectorHit.h"
 #include "TRemiPxyz.h"
 
+#include "Rtypes.h"
+
 class TRemiParticle : public TRemiDetectorHit
 {
 	public: 
@@ -39,6 +41,8 @@ class TRemiParticle : public TRemiDetectorHit
 		TRemiPxyz	mMomentum;	///< Three-vector of the particle's momentum in a.u.
 		UInt_t	mIdentifier;	///< Identifying number of the species
 		Float_t mMass;	///< Mass of the particle in a.u.
+		
+	ClassDef(TRemiParticle, 1);
 };
 
 #endif // TREMIPARTICLE_H

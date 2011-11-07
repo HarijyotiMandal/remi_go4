@@ -76,3 +76,5 @@ TRemiParticle& TRemiParticle::operator=(const TRemiDetectorHit& Hit)
 	mMomentum.SetXYZ(0,0,0);
 	return *this;
 }
+
+ClassImp(TRemiParticle);
