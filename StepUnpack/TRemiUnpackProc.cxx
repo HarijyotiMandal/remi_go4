@@ -372,14 +372,12 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		fOutput->CheckSizes(mHit_e.size(), mHit_r.size());
 		for(UInt_t i=0; i<mHit_e.size(); i++)
 		{
-			fOutput->fiFlage[i] = mHit_e[i].Enabled();
 			fOutput->fiXe[i] = mHit_e[i].X();
 			fOutput->fiYe[i] = mHit_e[i].Y();
 			fOutput->fiTe[i] = mHit_e[i].Tof();
 		}
 		for(UInt_t j=0; j<mHit_r.size(); j++)
 		{
-			fOutput->fiFlagr[j] = mHit_r[j].Enabled();
 			fOutput->fiXr[j] = mHit_r[j].X();
 			fOutput->fiYr[j] = mHit_r[j].Y();
 			fOutput->fiTr[j] = mHit_r[j].Tof();

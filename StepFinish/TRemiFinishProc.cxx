@@ -73,7 +73,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		mMomElec[i] = TRemiPxyz (kTRUE);
-	mMomProj = TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
+	mMomProj = TRemiPxyz (0, 0, fParaFinish->P_Proj);
 	
 	cout << "**** TRemiFinishProc: Created momentum objects" << endl;
 }
@@ -120,14 +120,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		for(i=0; i<mNumElec; i++)
 		{
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			mMomElec[i].SetEnabled (fInput->fiFlage[i]);
 		}
 		
 		// ions
 		for(i=0; i<mNumIon; i++)
 		{
 			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]);
-			mMomIon[i].SetEnabled(fInput->fiFlagr[i]);
 		}
 		
 

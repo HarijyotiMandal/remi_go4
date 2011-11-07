@@ -96,7 +96,7 @@ void TRemiUnpackProcHexAnodeHole::Init ()
 	}
 	
 	// Make objects
-	mXY = TRemiXY(0, 0, kFALSE);
+	mXY = TRemiXY(0, 0);
 	
 	// Initialise constants
 	U_center = (fParaHole->U_HOLE_RIGHT + fParaHole->U_HOLE_LEFT)/2;
@@ -119,7 +119,7 @@ void TRemiUnpackProcHexAnodeHole::Init ()
  */
 TRemiXY TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY uv, TRemiXY uw, TRemiXY vw, Int_t hit = 0)
 {
-	Bool_t which_prio;
+/*	Bool_t which_prio;
 	mXY.Disable();
 	
 	// first disable events that are out of "good" regions for each layer
@@ -132,37 +132,37 @@ TRemiXY TRemiUnpackProcHexAnodeHole::GetXYwithHole (TRemiXY uv, TRemiXY uw, TRem
 	if (!fcon_vw[hit]->Test(vw.X(), vw.Y()))
 		vw.Disable();
 	
-	if ( (uv.Enabled()) && (uw.Enabled()) && (vw.Enabled()) ) /* valid information from all layers. This is NOT allowed! */
+	if ( (uv.Enabled()) && (uw.Enabled()) && (vw.Enabled()) ) // valid information from all layers. This is NOT allowed! 
 	{}
 	
-	else if ( (uv.Enabled()) && (uw.Enabled()) )  /* Valid information from uv and uw layer */
+	else if ( (uv.Enabled()) && (uw.Enabled()) )  // Valid information from uv and uw layer
 	{
 		which_prio = (fParaHole->Prio_uw > fParaHole->Prio_uv) ? 0 : 1;
 		GetXYfromTwoLayers(uv, uw, which_prio);
 	}
 	
-	else if ( (uv.Enabled()) && (vw.Enabled()) )  /* Valid information from uv and vw layer */
+	else if ( (uv.Enabled()) && (vw.Enabled()) )  // Valid information from uv and vw layer 
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uv) ? 0 : 1;
 		GetXYfromTwoLayers(uv, vw, which_prio);
 	}
 	
-	else if ( (uw.Enabled()) && (vw.Enabled()) )  /* Valid information from uw and vw layer */
+	else if ( (uw.Enabled()) && (vw.Enabled()) )  // Valid information from uw and vw layer 
 	{
 		which_prio = (fParaHole->Prio_vw > fParaHole->Prio_uw) ? 0 : 1;
 		GetXYfromTwoLayers(uw, vw, which_prio);
 	}
 	
-	else if (uv.Enabled()) /* only uv is valid */
+	else if (uv.Enabled()) // only uv is valid
 		mXY = uv;
 	
-	else if (uw.Enabled()) /* only uw is valid */
+	else if (uw.Enabled()) // only uw is valid 
 		mXY = uw;
 	
-	else if (vw.Enabled()) /* only vw is valid */
+	else if (vw.Enabled()) // only vw is valid 
 		mXY = vw;
 	
-	return mXY;
+	return mXY;*/
 }
 
 

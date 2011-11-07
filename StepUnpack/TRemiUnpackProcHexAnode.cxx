@@ -237,9 +237,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
-	mXY_uv = TRemiXY (0, 0, kFALSE);
-	mXY_uw = TRemiXY (0, 0, kFALSE);
-	mXY_vw = TRemiXY (0, 0, kFALSE);
+	mXY_uv = TRemiXY (0, 0);
+	mXY_uw = TRemiXY (0, 0);
+	mXY_vw = TRemiXY (0, 0);
 	
 	if (mUseReconstruct)
 		fReconstruct = new TRemiUnpackProcReconstruct (fConfigFile, particle);
@@ -271,7 +271,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
  */
 void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(TRemiXY &result)
 {
-	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
+/*	TRemiXY xy12(kFALSE), xy13(kFALSE), xy23(kFALSE);
 		
 	// Combine uv and uw layer
 	if(mXY_uv.Distance(mXY_uw) < fParaPos->distancemax)
@@ -315,7 +315,7 @@ void TRemiUnpackProcHexAnode::GetXYwithUVWlayer(TRemiXY &result)
 			default : break;
 		}
 	}
-
+*/
 }
 
 /**

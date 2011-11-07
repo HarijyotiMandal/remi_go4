@@ -16,7 +16,7 @@ class TRemiDetectorHit : public TRemiXY
 {
 	public:
 		TRemiDetectorHit();
-		TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
+		TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue);
 		TRemiDetectorHit(const TRemiDetectorHit& hit2);
 		TRemiDetectorHit(Float_t tofValue, const TRemiXY& point);
 		virtual ~TRemiDetectorHit() {}

@@ -208,7 +208,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
 	{
-		if( (HitsIt->Enabled()) && (fConTof->Test(HitsIt->Tof())) )
+		if (fConTof->Test(HitsIt->Tof())) 
 		{
 			// Fill Position histogram with Tof condition
 			fXY_ConTof->Fill(HitsIt->X(), HitsIt->Y());
@@ -216,7 +216,6 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 			if (fConPos->Test(HitsIt->X(), HitsIt->Y()))
 			{
 				mNewParticle = *HitsIt;
-				mNewParticle.Mom().Enable();
 				mNewParticle.SetIdentifier(mIdentifier);
 				mNewParticle.SetMass(mMassMultiplier*fParaMom->mass);
 				
@@ -294,18 +293,15 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 	Int_t NumParticles = 0;
 	for (std::vector<TRemiParticle*>::iterator PartIt = mCalculatedParticles.begin(), End = mCalculatedParticles.end(); PartIt != End; ++PartIt)
 	{
-		if ( (*PartIt)->Mom().Enabled() && ((*PartIt)->GetIdentifier() == mIdentifier) )
-		{
-			fPlong->Fill((*PartIt)->Mom().Z());
-			fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
-			fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
-			
-			// Also fill some check histograms with the scaled and shifted position values
-			fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
-			fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
-			
-			NumParticles++;
-		}
+		fPlong->Fill((*PartIt)->Mom().Z());
+		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		
+		// Also fill some check histograms with the scaled and shifted position values
+		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
+		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		
+		NumParticles++;
 	}
 	fNumParticles->Fill(NumParticles);
 }

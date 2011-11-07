@@ -16,8 +16,7 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 {
 	public :
 		TRemiPxyz ();
-		TRemiPxyz (Bool_t flag);
-		TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue, Bool_t flag=kTRUE);
+		TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue);
 		TRemiPxyz (const TRemiPxyz &point2);
 		TRemiPxyz (const TRemiPoint<Float_t, 3> & point2);
 		

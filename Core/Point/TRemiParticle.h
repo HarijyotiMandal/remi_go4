@@ -17,7 +17,7 @@ class TRemiParticle : public TRemiDetectorHit
 {
 	public: 
 		TRemiParticle();
-		TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag=kTRUE);
+		TRemiParticle(Float_t tofValue, Float_t xValue, Float_t yValue);
 		TRemiParticle(const TRemiParticle& part2);
 		TRemiParticle(const TRemiDetectorHit &Hit);
 		virtual ~TRemiParticle() {}

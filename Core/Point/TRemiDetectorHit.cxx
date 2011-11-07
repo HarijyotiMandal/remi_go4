@@ -19,8 +19,8 @@ TRemiDetectorHit::TRemiDetectorHit() :
 /**
  * \brief Constructor with position and time initialisation
  */
-TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue, Bool_t flag) : 
-	TRemiXY(xValue, yValue, flag),
+TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue) : 
+	TRemiXY(xValue, yValue),
 	mTof(tofValue)
 {
 }
@@ -50,7 +50,6 @@ TRemiDetectorHit& TRemiDetectorHit::operator=(const TRemiDetectorHit& hit2)
 {
 	mData[0] = hit2.mData[0];
 	mData[1] = hit2.mData[1];
-	mEnabled = hit2.mEnabled;
 	mTof = hit2.mTof;
 	return *this;
 }
@@ -60,7 +59,7 @@ TRemiDetectorHit& TRemiDetectorHit::operator=(const TRemiDetectorHit& hit2)
 */
 Bool_t TRemiDetectorHit::operator==(const TRemiDetectorHit& hit2)
 {
-	return (mData[0] == hit2.mData[0]) && (mData[1] == hit2.mData[1]) && (mEnabled == hit2.mEnabled) && (mTof == hit2.mTof);
+	return (mData[0] == hit2.mData[0]) && (mData[1] == hit2.mData[1]) && (mTof == hit2.mTof);
 }
 
 /** 
@@ -68,7 +67,7 @@ Bool_t TRemiDetectorHit::operator==(const TRemiDetectorHit& hit2)
 */
 Bool_t TRemiDetectorHit::operator!=(const TRemiDetectorHit& hit2)
 {
-	return (mData[0] != hit2.mData[0]) || (mData[1] != hit2.mData[1]) || (mEnabled != hit2.mEnabled) || (mTof != hit2.mTof);
+	return (mData[0] != hit2.mData[0]) || (mData[1] != hit2.mData[1]) || (mTof != hit2.mTof);
 }
 
 

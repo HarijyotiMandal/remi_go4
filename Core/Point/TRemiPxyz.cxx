@@ -16,18 +16,10 @@ TRemiPxyz::TRemiPxyz ()
 } 
 
 /**
- * \brief Creates new 3d object with flag
- */
-TRemiPxyz::TRemiPxyz (Bool_t flag)
-	: TRemiPoint<Float_t, 3> (flag)
-{
-}
-
-/**
  * \brief Create new 3D object with coordinates xvalue, yvalue and zvalue
  */
-TRemiPxyz::TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue, Bool_t flag) 
-	: TRemiPoint<Float_t, 3> (flag, xvalue, yvalue, zvalue)
+TRemiPxyz::TRemiPxyz (Float_t xvalue, Float_t yvalue, Float_t zvalue) 
+	: TRemiPoint<Float_t, 3> (xvalue, yvalue, zvalue)
 {
 } 
 
@@ -63,14 +55,11 @@ TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Float_t, 3> &point2)
 	mData[0] = point2[0];
 	mData[1] = point2[1];
 	mData[2] = point2[2];
-	mEnabled = point2.Enabled();
 	return *this;
 }
 
 /**
  * \brief Vector product of two point vectors
- * 
- * The internal "enabled" flag of the resultant vector is given by an AND conjunction of the two vector's flags.
  */
 TRemiPxyz TRemiPxyz::operator % (const TRemiPxyz &point2) const
 {
@@ -78,7 +67,6 @@ TRemiPxyz TRemiPxyz::operator % (const TRemiPxyz &point2) const
 	newpt.mData[0] = mData[1] * point2.mData[2] - mData[2] * point2.mData[1];
 	newpt.mData[1] = mData[2] * point2.mData[0] - mData[0] * point2.mData[2];
 	newpt.mData[2] = mData[0] * point2.mData[1] - mData[1] * point2.mData[0];
-	newpt.mEnabled = (mEnabled && point2.mEnabled);
 	return newpt;
 }
 

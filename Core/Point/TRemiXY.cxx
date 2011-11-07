@@ -17,18 +17,10 @@ TRemiXY::TRemiXY ()
 } 
 
 /**
- * \brief Creates new 2d object with flag
- */
-TRemiXY::TRemiXY (Bool_t flag)
-	: TRemiPoint<Float_t, 2> (flag)
-{
-}
-
-/**
  * \brief Create new 2D object with coordinates xvalue and yvalue 
  */
-TRemiXY::TRemiXY (Float_t xvalue, Float_t yvalue, Bool_t flag) 
-	: TRemiPoint<Float_t, 2> (flag, xvalue, yvalue)
+TRemiXY::TRemiXY (Float_t xvalue, Float_t yvalue) 
+	: TRemiPoint<Float_t, 2> (xvalue, yvalue)
 {
 }
 
@@ -64,7 +56,6 @@ TRemiXY& TRemiXY::operator= (const TRemiPoint<Float_t, 2> &point2)
 {
 	mData[0] = point2[0];
 	mData[1] = point2[1];
-	mEnabled = point2.Enabled();
 	return *(this);
 }
 
