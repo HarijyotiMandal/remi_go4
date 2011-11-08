@@ -16,6 +16,7 @@
 
 #include <vector>
 
+class TRemiCalcProcMomentum;
 class TRemiCoincidence;
 class TRemiParticle;
 
@@ -32,13 +33,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {
 	public :
 		TRemiCalcProcCoincidences();
-		TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, Short_t Index=0);
+		TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index=0);
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		
 		void Clear();
 		
-		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences, std::vector<TRemiParticle> &Particles);
+		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences);
 		
 		void FillCoincidenceHistograms();
 		
@@ -48,8 +49,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
 		
 	private :
-		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level);
-		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, UInt_t Level);
+		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
+		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
 		
 		/** \name General properties */
 		//@{
@@ -129,7 +130,14 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 		
-		std::vector< std::vector<TRemiParticle>::iterator >	fPartIts;	///< Vector of particle iterators used in the coincidence finder
+		std::vector<TRemiCalcProcMomentum*>	fMomentumCalculators;	///< Pointers to the momentum calculators of the constituent particles
+		
+		/** \name Iterators for the coincidence finding */
+		//@{
+		std::vector< std::vector<TRemiParticle*>::iterator >	fPartIts;	///< Vector of particle iterators used in the coincidence finder
+		std::vector< std::vector<TRemiParticle*>::iterator >	fPartBegins;	///< Vector keeping the iterators to the begin of each Particle vector
+		std::vector< std::vector<TRemiParticle*>::iterator >	fPartEnds;	///< Vector keeping the iterators to the end of each Particle vector
+		//@}
 		
 		std::vector<TRemiCoincidence*>	mFoundCoincidences;	///< Vector of pointers to the coincidences found by this handler
 		

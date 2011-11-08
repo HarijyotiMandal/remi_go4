@@ -114,7 +114,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", i);
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalcIon, i);
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -271,7 +271,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumCoincidenceChannels; i++)
 		{
 			fCoincidenceHandler[i].Clear();
-			fCoincidenceHandler[i].FindCoincidences(mCoincidences, mParticles);
+			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
 			
 			// Showing two ways to loop through coincidences to create spectra

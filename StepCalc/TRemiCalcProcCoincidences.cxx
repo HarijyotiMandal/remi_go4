@@ -7,6 +7,7 @@
 
 #include "TRemiCalcProcCoincidences.h"
 
+#include "TRemiCalcProcMomentum.h"
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
 
@@ -27,7 +28,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  */
-TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, Short_t Index): TRemiIncludeFunctions(CalcConf)
+TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index): TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName;
 	
@@ -96,8 +97,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	// Create member objects //
 	//-----------------------//
 	
-	fPartIts = std::vector< std::vector<TRemiParticle>::iterator > (mNumParticles);
+	fPartIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
+	fPartBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
+	fPartEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	mFoundCoincidences = std::vector<TRemiCoincidence*> ();
+	
+	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
+	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
+	{
+		std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
+		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
+			if (ThisMomCalc->GetIdentifier() == *ThisIdentifier) 
+				break;
+		if (ThisMomCalc != MomentumCalculators.end())
+			fMomentumCalculators.push_back(&(*ThisMomCalc));
+		else
+			cout << "*** TRemiCalcProcCoincidences: Did not find momentum calculator";
+	}
 	
 	//-------------------//
 	// Create histograms //
@@ -399,27 +415,30 @@ void TRemiCalcProcCoincidences::Clear()
 /** 
  * \brief Finds coincidences in the momentum data
  * \param Coincidences Reference to the vector of coincidences owned by the TRemiCalcProc processor
- * \param Particles Reference to the vector of particles owned by the TRemiCalcProc processor
  */
-void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coincidences, vector< TRemiParticle >& Particles)
+void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coincidences)
 {
-	// Set all iterators to the beginningn of the particle list
+	// Set all iterators to their respective particle list
 	for (UInt_t i=0; i<mNumParticles; i++)
-		fPartIts[i] = Particles.begin();
+	{
+		fPartBegins[i] = fMomentumCalculators[i]->GetCalculatedParticles().begin();
+		fPartIts[i] = fPartBegins[i];
+		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
+	}
 	
-	while (GetNextParticle(fPartIts, Particles.begin(), Particles.end(), 0)) // This now loops automatically through all possible combinations of particle coincidences
+	while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
 		// Calculate momentum sum
 		mMomentumSum.Null();
 		for (UInt_t i=0; i<mNumParticles; i++)
-			mMomentumSum += fPartIts[i]->Mom();
+			mMomentumSum += (*fPartIts[i])->Mom();
 		
 		// Check momentum sum conditions
 		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 		{
 			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
-				NewCoincidence.SetParticle(i, *(fPartIts[i]));
+				NewCoincidence.SetParticle(i, *(*fPartIts[i]));
 			NewCoincidence.SetMomentumSum(mMomentumSum);
 			NewCoincidence.Sort();
 			NewCoincidence.CalculateKer();
@@ -456,20 +475,20 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
  * \param Particles Reference to the vector of particles
  * \param Level Level of recursion
  */
-Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemiParticle>::iterator > &PartIts, const vector< TRemiParticle >::iterator Start, const vector<TRemiParticle>::iterator Finish, UInt_t Level)
+Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level)
 {
-	while (PartIts[Level] != Finish)
+	while (PartIts[Level] != fPartEnds[Level])
 	{
-		if ( (PartIts[Level]->GetIdentifier() == mParticleIdentifiers[Level]) && ( (!mHaveSameSpecies) || (Level==0) || CheckUnique(PartIts, Level) ) )
+		if ( (!mHaveSameSpecies) || (Level==0) || CheckUnique(PartIts, Level) ) 
 		{	// We have found the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
 			else
 			{
-				if (GetNextParticle(PartIts, Start, Finish, Level+1))
+				if (GetNextParticle(PartIts, Level+1))
 					return kTRUE; // Going back the whole recursion chain if a coincidence was found
 				else 
-					PartIts[Level+1] = Start; // have to reset next level iterator
+					PartIts[Level+1] = fPartBegins[Level+1]; // have to reset next level iterator
 			}
 		}
 		// when we get to this point, no return has been made, so we have to increment current iterator
@@ -483,10 +502,10 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
  * \brief Checks uniqueness of a particle in a coincidence
  * \return False if the Particle at Level is already accessed by an iterator of smaller index
  */
-Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle*, vector< TRemiParticle > > >& PartIts, UInt_t Level)
+Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle**, vector< TRemiParticle* > > >& PartIts, UInt_t Level)
 {
 	for (UInt_t i=0; i<Level; i++)
-		if (PartIts[Level] == PartIts[i])
+		if (*PartIts[Level] == *PartIts[i])
 			return kFALSE;
 	return kTRUE;
 }
