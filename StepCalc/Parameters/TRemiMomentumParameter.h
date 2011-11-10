@@ -37,9 +37,6 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t u; ///< [V] acceleration voltage.
 		Float_t accel; ///< [m] acceleration length
 		Float_t drift; ///< [m] drift length
-		Int_t accelDirection; ///< direction of acceleration: positive for +z, negative for -z
-		Int_t mass; ///< [a.u. for electrons, amu for ions] mass of particle
-		Int_t charge; ///< [e] charge of particle. Use correct sign! 
 		Float_t NewtonPo; ///< [a.u.] Momentum value to initialise Newton method
 		Float_t NewtonEpsilon; ///< accuracy factor, Newton will stop when target function smaller than t*epsilon
 		Int_t NewtonMaxI; ///< maximum number of Newton iterations
@@ -64,12 +61,9 @@ class TRemiMomentumParameter : public TGo4Parameter
 			NewtonPo = 2.0;
 			NewtonEpsilon = 0.0001;
 			NewtonMaxI= 20;
-			accelDirection = 1;
 			u=20;
 			accel=.11;
 			drift=.22;
-			mass=1;
-			charge=-1;
 		}
 		
 	ClassDef(TRemiMomentumParameter,1);

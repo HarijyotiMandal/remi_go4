@@ -106,10 +106,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	fMomCalcElec = std::vector<TRemiCalcProcMomentum> (mNumElec);
 	for (UShort_t i=0; i<mNumElec; i++)
-		fMomCalcElec[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", 1, i);
+		fMomCalcElec[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i);
 	fMomCalcIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
 	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomCalcIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", 1822.89, i, fTr_input);
+		fMomCalcIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", i, fTr_input);
 	
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);

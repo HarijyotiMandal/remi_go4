@@ -24,24 +24,37 @@
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  * \param HistTof (Optional) Pointer to a input histogram with the particles' time-of-flight
  */
-TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Float_t MassMultiplier, Short_t Index, TH1I* HistTof) :
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
-	
-	mMassMultiplier = MassMultiplier;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
 
 	basename = basename + Particle + "_";
+	
+	fieldname = basename + "massfactor";
+	mMassMultiplier = fConfigFile->read(fieldname.Data(), 1.);
+	fieldname = basename + "acceldirection";
+	mAccelDirection = fConfigFile->read(fieldname.Data(), 1);
+	mAccelDirection = TMath::Sign(1, mAccelDirection); // fix mAccelDirection o +/- 1
 
 	fieldname.Form( basename + "species_%i_shortname", Index);
 	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3))+TString(Index));
 	fieldname.Form( basename + "species_%i_longname", Index);
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
-
+	fieldname.Form( basename + "species_%i_mass", Index);
+	mMass = CalcConf->read (fieldname.Data(), 1.);
+	fieldname.Form( basename + "species_%i_charge", Index);
+	mCharge = CalcConf->read (fieldname.Data(), 1.);
+	
+	//< Convert mass and charge to SI units
+	mMass = mEMASS * mMass * mMassMultiplier;
+	mCharge = mECHARGE * mCharge;
+	mAbsCharge = TMath::Abs(mCharge);
+	
 	// Set identifier for this momentum calculator
 	mIdentifier = mShortName.Hash();
 	
@@ -187,12 +200,6 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 	// Variables for transverse momentum
 	Float_t omega, alpha, pr, phi, b_field, PtransConst;
 	
-	// Constants of current particle
-	mMass = mEMASS * static_cast<Double_t>(fParaMom->mass * mMassMultiplier);
-	Double_t Charge = mECHARGE * static_cast<Double_t>(fParaMom->charge);
-	mAbsCharge = TMath::Abs(Charge);
-	Float_t AccelDirection = TMath::Sign(1, fParaMom->accelDirection);
-	
 	// Constant for transverse momentum
 	if (fParaMom->MagneticField)
 		PtransConst = mAbsCharge * mMILLI / (2 * mAUP);
@@ -217,7 +224,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 			{
 				mNewParticle = *HitsIt;
 				mNewParticle.SetIdentifier(mIdentifier);
-				mNewParticle.SetMass(mMassMultiplier*fParaMom->mass);
+				mNewParticle.SetMass(mMass / mEMASS);
 				
 				// Scaling and shifting of input values
 				mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
@@ -230,7 +237,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				n_tof_input = mNewParticle.Tof() * fParaMom->scaleT;
 				if (fParaMom->drift == 0.)
 				{ // if drift length is 0, calculate momentum analytically
-					n_pz = -AccelDirection * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(fParaMom->u*Charge) - 2*mMass*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
+					n_pz = -mAccelDirection * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(fParaMom->u*mCharge) - 2*mMass*fParaMom->accel*fParaMom->accel ) / (2*n_tof_input*mNANO*fParaMom->accel) / mAUP;
 				}
 				else
 				{ // use Newton iteration
@@ -238,16 +245,16 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					n_pz = fParaMom->NewtonPo; // set momentum to start value;
 					n_arg = n_pz*n_pz + n_twomq;
 					n_sqrtarg = sqrt(n_arg);
-					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( AccelDirection * n_pz + n_sqrtarg ); // value of the function tof at initial pz
+					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mAccelDirection * n_pz + n_sqrtarg ); // value of the function tof at initial pz
 					n_i = 0;
 					while ( (n_i < fParaMom->NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 					{
-						n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - AccelDirection * n_twoam / (n_arg + AccelDirection * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
+						n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mAccelDirection * n_twoam / (n_arg + mAccelDirection * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
 						n_pz = n_pz - n_tof / n_dtof; // Newton step to get new pz
 						n_i++;
 						n_arg = n_pz*n_pz + n_twomq;
 						n_sqrtarg = sqrt(n_arg);
-						n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( AccelDirection * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+						n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mAccelDirection * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
 					}
 					fNewtonI->Fill(n_i); // iterations spectrum
 				}
@@ -267,7 +274,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
 					if (alpha == 0.) alpha = 0.001;
 					pr = PtransConst * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
-					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(fParaMom->charge) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
+					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(mMass) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
 
 				}
 				mNewParticle.Mom().SetRhoPhiZ(pr, phi, n_pz);
@@ -279,7 +286,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 					// Final scaling of momenta
 					scalePall = TMath::Sqrt(fParaMom->scaleEn);
-					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
+					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 					
 					// Add new particle to list
 					Particles.push_back(mNewParticle);
