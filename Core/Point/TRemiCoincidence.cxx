@@ -30,6 +30,8 @@ mIdentifier(Identifier),
 mKer(0),
 mMomentumSum()
 {
+	for (UInt_t i=0; i<Size; i++)
+		mParticles[i] = &mDUMMY;
 }
 
 /**
@@ -100,7 +102,7 @@ Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
  */
 TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 {
-	if ( (i < mParticles.size()) && (mParticles[i]) )
+	if (i < mParticles.size())
 		return *(mParticles[i]);
 	else
 		return mDUMMY;

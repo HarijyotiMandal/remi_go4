@@ -23,6 +23,7 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 		virtual ~TRemiPxyz();
 		
 		TRemiPxyz& operator= (const TRemiPoint<Float_t, 3> &xyz2);
+		TRemiPxyz& operator= (const TRemiPxyz &xyz2);
 		TRemiPxyz operator % (const TRemiPxyz &point2) const;
 				
 		Float_t X () const;

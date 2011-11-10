@@ -52,6 +52,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiParticle& part2)
 	mTof = part2.mTof;
 	mData[0] = part2[0];
 	mData[1] = part2[1];
+	mIdentifier = part2.mIdentifier;
 	mMass = part2.mMass;
 	mMomentum = part2.mMomentum;
 	return *this;

@@ -46,11 +46,22 @@ TRemiPxyz::~TRemiPxyz()
 
 
 /**
- * \brief Assigment operator for upwards compability
- * 
- * This operator allows to add etc. two momentum vectors and assign them to a third momentum vector using the generic operator definitions of TRemiPoint
- */
+* \brief Assigment operator for upwards compability
+* 
+* This operator allows to add etc. two momentum vectors and assign them to a third momentum vector using the generic operator definitions of TRemiPoint
+*/
 TRemiPxyz& TRemiPxyz::operator= (const TRemiPoint<Float_t, 3> &point2)
+{
+	mData[0] = point2[0];
+	mData[1] = point2[1];
+	mData[2] = point2[2];
+	return *this;
+}
+
+/**
+* \brief Assigment operator
+*/
+TRemiPxyz& TRemiPxyz::operator= (const TRemiPxyz &point2)
 {
 	mData[0] = point2[0];
 	mData[1] = point2[1];
