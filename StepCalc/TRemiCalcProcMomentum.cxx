@@ -271,14 +271,20 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 				}
 				mNewParticle.Mom().SetRhoPhiZ(pr, phi, n_pz);
-
-				// Final scaling of momenta
-				scalePall = TMath::Sqrt(fParaMom->scaleEn);
-				mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 				
-				// Add new particle to list
-				Particles.push_back(mNewParticle);
-				mCalculatedParticles.push_back(&Particles.back());
+				// Before adding the particle, check if we actually calculated momentum values
+				
+				if ( !TMath::IsNaN(mNewParticle.Mom().X()) && !TMath::IsNaN(mNewParticle.Mom().Y()) && !TMath::IsNaN(mNewParticle.Mom().Z()) )
+				{
+
+					// Final scaling of momenta
+					scalePall = TMath::Sqrt(fParaMom->scaleEn);
+					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * fParaMom->mass*mMassMultiplier, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
+					
+					// Add new particle to list
+					Particles.push_back(mNewParticle);
+					mCalculatedParticles.push_back(&Particles.back());
+				}
 			}
 		}
 	}
