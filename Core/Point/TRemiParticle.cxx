@@ -70,7 +70,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiDetectorHit& Hit)
 	
 	// reset all momentum related things
 	mIdentifier = 0;
-	mMass = 0;
+	mMass = 1;
 	mMomentum.SetXYZ(0,0,0);
 	return *this;
 }
