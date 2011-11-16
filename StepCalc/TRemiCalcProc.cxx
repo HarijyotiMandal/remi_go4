@@ -221,6 +221,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		mDelay = fInput->fiDelay;
 		
+		// make sure enough memory is allocated for particles and coincidences
+		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies + mNumElecHits*mNumElec) > mParticles.capacity())
+			mParticles.reserve(mNumIonHits*mNumIonSpecies + mNumElecHits*mNumElec);
+		
+		if (static_cast<UShort_t>(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > mCoincidences.capacity())
+			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
+		
 		// Input histograms
 		for (i=0; i<mNumIonHits; i++)
 		{
