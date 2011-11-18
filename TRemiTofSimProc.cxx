@@ -179,7 +179,7 @@ void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum
 	double time;
 
 	// Time-of-flight
-	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) ) / 1.0e-9;
+	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) ) / 1.0e-9;
 
 	//Total time in ns:
 	Hit.SetTof(time);
@@ -452,7 +452,7 @@ void TRemiTofSimProc::SimulateDouble()
 
 void TRemiTofSimProc::SimulateTriple()
 {
-	double mTheta; double mPhi;
+	double mTheta; double mPhi; double mGamma;
 	double r0[3][3];  double v0[3][3]; double Q[3]; double m[3];
 	double mBeta[mNumTriple];
 	
@@ -472,27 +472,36 @@ void TRemiTofSimProc::SimulateTriple()
 			mTempMomentum.SetZ( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fTriplePara[i]->Temperature * (  fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMass)));
 
  			//Calculate coulomb explosion momentum 
-			if((fTriplePara[i]->Distance1 && fTriplePara[i]->Distance2) != 0 && (fTriplePara[i]->Alpha != 0 || fTriplePara[i]->Distance1 != fTriplePara[i]->Distance2) ) //Distance = 0 || alpha = 0 && d1=d2 is interpreted as infinite (!) distance!
+ 			
+ 			//Distance = 0 || alpha = 0 && d1=d2 is interpreted as infinite (!) distance!
+			if((fTriplePara[i]->Distance1 && fTriplePara[i]->Distance2) != 0 && (fTriplePara[i]->Alpha != 0 || fTriplePara[i]->Distance1 != fTriplePara[i]->Distance2) ) 
 			{
 			      Q[0] = fTripleParaIonA[i]->Charge;  m[0] = fTripleParaIonA[i]->Mass;
 			      Q[1] = fTripleParaIonB[i]->Charge;  m[1] = fTripleParaIonB[i]->Mass;
 			      Q[2] = fTripleParaIonC[i]->Charge;  m[2] = fTripleParaIonC[i]->Mass;
 			      
-			      if(fTriplePara[i]->Alpha == 180) 
-			      {
+			 // Use anisotropy for lineary molecules or non-linear molecules, if beta ==0
+			 	//if(fTriplePara[i]->Alpha == 180) 
+			 	if(fTriplePara[i]->Alpha == 180 || (fTriplePara[i]->Beta == 0 && fTriplePara[i]->Anisotrop == 1) )
+			      	{
 				mTheta = CalculateAnisotropy(fTriplePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi();
 				mPhi = 180 - fRandom.Rndm() * 360;
+				mGamma = fRandom.Rndm() * 360;
 				//mTheta = 25.04112;
 				//mPhi = -141.0162;
-				  rotateMolecule(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, 0, mTheta, mPhi);
+				  rotateMolecule(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, mGamma, mTheta, mPhi);
 			      }
+			      
+			  // No anisotropy for non-lineary molecules    
 			      else
 			      {
 				  rotateMolecule(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, fTriplePara[i]->Gamma, fTriplePara[i]->Theta, fTriplePara[i]->Phi);
 			      }
-							
+			
+			  // Solve ODE numerically				
 				stepper(r0, v0, Q, m, fParaODE->Precision, fParaODE->Kappa, fTriplePara[i]->StepSize);
-							
+			
+			  // Add Momenta				
 				mCoulombMomentumA.SetXYZ(momentumSi *  m[0] *protonMassAu * v0[0][0], momentumSi *  m[0]*protonMassAu * v0[0][1], momentumSi *  m[0]*protonMassAu * v0[0][2]);
 				mCoulombMomentumB.SetXYZ(momentumSi *  m[1] *protonMassAu * v0[1][0], momentumSi *  m[1]*protonMassAu * v0[1][1], momentumSi *  m[1]*protonMassAu * v0[1][2]);
 				mCoulombMomentumC.SetXYZ(momentumSi *  m[2] *protonMassAu * v0[2][0], momentumSi *  m[2]*protonMassAu * v0[2][1], momentumSi *  m[2]*protonMassAu * v0[2][2]);
