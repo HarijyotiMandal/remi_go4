@@ -260,15 +260,15 @@ void TRemiUnpackProcTof::FillTofHistograms()
 				fTofAll_late->Fill(mTof[i]);
 			}
 			
-			
-			
-				fDelayTofAll->Fill(mTof[i], mDelayValue);
-				fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
+			fDelayTofAll->Fill(mTof[i], mDelayValue);
+			fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
 			
 				
 			if (mFlagTofAll[i])
+			{
 				fDelayCTofAll->Fill(mDelayValue);
 				fDelayPPCTofAll->Fill(mDelayPPValue);
+			}
 		}
 			
 
