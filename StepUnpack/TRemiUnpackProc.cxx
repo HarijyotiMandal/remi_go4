@@ -241,8 +241,10 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	fElectron->SetInput(fInput);
 	if (mUseDelay)
+	{
 		fElectron->SetDelay(mDelay);
 		fElectron->SetDelayPP(mDelayPP);
+	}
 
 	// Time of flight
 	fElectron->CalculateTof();
@@ -261,8 +263,10 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	fRecoil->SetInput(fInput);
 	if (mUseDelay)
+	{
 		fRecoil->SetDelay(mDelay);
 		fRecoil->SetDelayPP(mDelayPP);
+	}
 	
 	// Time of flight
 	fRecoil->CalculateTof();
