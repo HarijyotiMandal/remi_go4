@@ -266,8 +266,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	// Time of flight
 	fRecoil->CalculateTof();
-	fRecoil->FillTofHistograms();
 	fRecoil->TestTofCond();
+	fRecoil->FillTofHistograms();
 
 	// Position
 	fRecoil->CalculatePosition();
