@@ -64,8 +64,8 @@ class TRemiAcqirisChannel
 		void   setChannelNbr(Int_t in)						{        mChannelNumber = in;}
 		Int_t   getChannelNbr() const						{return mChannelNumber;}
 		
-		void setAdcValue (Int_t in)	{ mAdcValue = in; }
-		Int_t getAdcValue() const	{ return mAdcValue; }
+		void setAdcValue (Float_t in)	{ mAdcValue = in; }
+		Float_t getAdcValue() const	{ return mAdcValue; }
 		
 		void setTdcMethod(Int_t in)	{ mTdcMethod = in; }
 		Int_t getTdcMethod() const	{ return mTdcMethod; }
@@ -93,7 +93,7 @@ class TRemiAcqirisChannel
 		Int_t mTdcMethod;	///< TDC method for this channel
 		Int_t mAdcMethod;	///< ADC method for this channel
 		
-		Int_t mAdcValue;	///< ADC value for this channel
+		Float_t mAdcValue;	///< ADC value for this channel
 		
 		TRemiAcqirisPuls* fTempPulse;	///< temporary Pulse object during reading of events
 		
