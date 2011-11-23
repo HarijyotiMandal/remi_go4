@@ -56,6 +56,7 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 		
 		TRandom3	fRandom;	///< Randomizer
 		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
+		Float_t	mRandomizingRange;	///< Range of the random number added to input
 	
 	ClassDef (TRemiUnpackProcDelay, 1);
 };
