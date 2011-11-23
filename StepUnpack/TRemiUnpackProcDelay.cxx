@@ -32,7 +32,7 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf)
 
 	mAdcChanDelayPP = fConfigFile->read("unp_adc_chan_delay_pp", 0);
 
-	mUseRandomizer = fConfigFile->read("unp_use_randomizer", false);
+	mUseRandomizer = fConfigFile->read("unp_delay_use_randomizer", false);
 	
 	// Create parameter
 	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "Unpack");
