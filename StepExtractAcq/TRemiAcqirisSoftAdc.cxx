@@ -126,7 +126,8 @@ template<class T> void TRemiAcqirisSoftAdc::LastInt(TRemiAcqirisPuls *Pulse, Int
 		Double_t value=0;
 		// Loop through pulse and sum up all values
 		for (Int_t j=0; j<length; ++j)
-			value += ((Data[j] * gain) - offset) / length;
+			value += ((static_cast<Double_t>(Data[j]) * gain) - offset);
+		value /= static_cast<Double_t>(length);
 		
 		// Write to internal variable
 		fParentChannel->setAdcValue(value);
@@ -141,7 +142,7 @@ template<class T> void TRemiAcqirisSoftAdc::LastInt(TRemiAcqirisPuls *Pulse, Int
 */
 template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisPuls *Pulse)
 {
-	if (Pulse->getIndex() == 0) // Only take
+	if (Pulse->getIndex() == 0) // Only take first pulse in channel
 	{
 		Double_t gain = fParentChannel->getVertGain();
 		Double_t offset = fParentChannel->getOffset();
@@ -151,7 +152,8 @@ template<class T> void TRemiAcqirisSoftAdc::FirstInt(TRemiAcqirisPuls *Pulse)
 		Double_t value=0;
 		// Loop through pulse and sum up all values
 		for (Int_t j=0; j<length; ++j)
-			value += ((Data[j] * gain) - offset) / length;
+			value += ((static_cast<Double_t>(Data[j]) * gain) - offset);
+		value /= static_cast<Double_t>(length);
 		
 		// Write to internal variable
 		fParentChannel->setAdcValue(value);
