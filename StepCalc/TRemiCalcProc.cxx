@@ -104,17 +104,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	mParticles = std::vector<TRemiParticle> ();
 	
-	fMomCalcElec = std::vector<TRemiCalcProcMomentum> (mNumElec);
+	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
-		fMomCalcElec[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i);
-	fMomCalcIon = std::vector<TRemiCalcProcMomentum> (mNumIonSpecies);
-	for (UShort_t i=0; i<mNumIonSpecies; i++)
-		fMomCalcIon[i] = TRemiCalcProcMomentum (fConfigFile, "ions", i, fTr_input);
+		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i);
+	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
+		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "ions", i-mNumElec, fTr_input);
 	
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalcIon, i);
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalc, i);
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -253,21 +252,21 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		for (i=0; i<mNumElec; i++)
 		{
-			fMomCalcElec[i].Clear();
-			fMomCalcElec[i].CalculateMomentum(mParticles, mHitsElec);
-			fMomCalcElec[i].FillMomentumHistograms();
+			fMomCalc[i].Clear();
+			fMomCalc[i].CalculateMomentum(mParticles, mHitsElec);
+			fMomCalc[i].FillMomentumHistograms();
 		}
 
-		for (i=0; i<mNumIonSpecies; i++)
+		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
-			fMomCalcIon[i].Clear();
-			fMomCalcIon[i].CalculateMomentum(mParticles, mHitsIon);
-			fMomCalcIon[i].FillMomentumHistograms();
+			fMomCalc[i].Clear();
+			fMomCalc[i].CalculateMomentum(mParticles, mHitsIon);
+			fMomCalc[i].FillMomentumHistograms();
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
-			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalcIon[i].GetCalculatedParticles().begin(), End = fMomCalcIon[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
+			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
-				FillTo1DHist(mDelay, "ExampleDel" + fMomCalcIon[i].GetShortName(), "Example of a plot for " + fMomCalcIon[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
+				FillTo1DHist(mDelay, "ExampleDel" + fMomCalc[i].GetShortName(), "Example of a plot for " + fMomCalc[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
 			}
 		}
 

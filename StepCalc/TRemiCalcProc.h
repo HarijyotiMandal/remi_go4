@@ -77,9 +77,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		/** \name Momentum calculators */
 		//@{
-		std::vector<TRemiCalcProcMomentum>	fMomCalcIon;	///< Object handling ion momentum calculation
+		std::vector<TRemiCalcProcMomentum>	fMomCalc;	///< Object handling momentum calculations
 		UShort_t	mNumIonSpecies;	///< No. of different ion species for momentum calculation
-		std::vector<TRemiCalcProcMomentum>	fMomCalcElec;	///< Object handling electron momentum calculation
 		UShort_t	mNumElec;	///< No. of electrons (in terms of different energies ranges) for momentum calculation
 		//@}
 		
