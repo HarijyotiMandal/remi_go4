@@ -61,17 +61,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
 	
-	//Minibunch Channel
-	
-	mAdcChanMbIndex = fConfigFile->read("unp_adc_chan_mbindex", 0);
-	
-	//IR/FEL-Corrections
-	
-	mAdcChanStreakCam = fConfigFile->read("unp_adc_chan_streakcam", 0);
-	mAdcChanCrossCorr = fConfigFile->read("unp_adc_chan_crosscorr", 0);
-	mAdcChanBam = fConfigFile->read("unp_adc_chan_bam", 0);
-	mAdcChanStreakCamFast = fConfigFile->read("unp_adc_chan_streakcamfast", 0);			
-
 	
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -135,47 +124,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	
-	//Minibunches
-	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
-	fHistMbIndex_eins = MakeH1<TH1I>("MbIndexValue_eins", "Mb-Index_eins of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index_eins");
-
-	//IR/FEL-Corrections
-	fHistStreakCam = MakeH1<TH1F>("StreakCamValue", "Streak Camera after calibration", "unp_hist_streakcam_bins", "unp_hist_streakcam_min", "unp_hist_streakcam_max", "Unpack/Correction", "Streak Camera [?]");
-	fHistCrossCorr = MakeH1<TH1F>("CrossCorrValue", "Cross Correlator after calibration", "unp_hist_crosscorr_bins", "unp_hist_crosscorr_min", "unp_hist_crosscorr_max", "Unpack/Correction", "Cross Correlator [?]");
-	fHistBam = MakeH1<TH1F>("BamValue", "Bam after calibration", "unp_hist_bam_bins", "unp_hist_bam_min", "unp_hist_bam_max", "Unpack/Correction", "Bam [?]");
-	fHistStreakCamFast = MakeH1<TH1F>("StreakCamFastValue", "Streak Camera Fast after calibration", "unp_hist_streakcamfast_bins", "unp_hist_streakcamfast_min", "unp_hist_streakcamfast_max", "Unpack/Correction", "Streak Camera Fast [?]");
-	fHistDelayvsDelayPP = MakeH2<TH2F>("DelayvsDelayPP", "AC-Delay vs IR-Delay", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "Unpack/Correction", "AC-Delay [fs]", "IR-Delay [fs]");	
-	fHistCrossCorrvsStreakCamFast = MakeH2<TH2F>("CrossCorrvsStreakCamFast", "Cross Correlator vs Streak Cam Fast", "unp_hist_crosscorr_bins", "unp_hist_crosscorr_min", "unp_hist_crosscorr_max", "unp_hist_streakcamfast_bins", "unp_hist_streakcamfast_min", "unp_hist_streakcamfast_max", "Unpack/Correction", "Cross Correlator [?]", "Streak Camera Fast [?]");
-	
 	
 	
 	//Time dependence histograms
 	
-
-	fTofvsDelayPP_Mb1 = MakeH2<TH2F> ("TofvsDelayPP_Mb1", "Tof vs Pump-Probe (IR) Delay for Mb 1", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "kirsten", "Tof [ns]", "Delay PP [fs?]");
-
-
-
-	fTof_Mb1_early = MakeH1<TH1F> ("Tof_Mb1_early", "Tof for Mb 1 IR early", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "kirsten", "Tof [ns]");
-	fTof_Mb1_late = MakeH1<TH1F> ("Tof_Mb1_late", "Tof for Mb 1 IR late", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "kirsten", "Tof [ns]");
-
-
-	fTofvsX_Mb1 = MakeH2<TH2F> ("TofvsX_Mb1", "Tof vs X for Mb 1", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb1 = MakeH2<TH2F> ("TofvsY_Mb1", "Tof vs Y for Mb 1", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-	fTofvsX_Mb1_early = MakeH2<TH2F> ("TofvsX_Mb1_early", "Tof vs X for Mb 1 IR early", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb1_early = MakeH2<TH2F> ("TofvsY_Mb1_early", "Tof vs Y for Mb 1 IR early", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-	fTofvsX_Mb1_late = MakeH2<TH2F> ("TofvsX_Mb1_late", "Tof vs X for Mb 1 IR late", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb1_late = MakeH2<TH2F> ("TofvsY_Mb1_late", "Tof vs Y for Mb 1 IR late", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-
-
-
-	fTofvsX_Mb4 = MakeH2<TH2F> ("TofvsX_Mb4", "Tof vs X for Mb 4", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb4 = MakeH2<TH2F> ("TofvsY_Mb4", "Tof vs Y for Mb 4", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-	fTofvsX_Mb4_early = MakeH2<TH2F> ("TofvsX_Mb4_early", "Tof vs X for Mb 4 IR early", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb4_early = MakeH2<TH2F> ("TofvsY_Mb4_early", "Tof vs Y for Mb 4 IR early", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-	fTofvsX_Mb4_late = MakeH2<TH2F> ("TofvsX_Mb4_late", "Tof vs X for Mb 4 IR late", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "X [mm]");
-	fTofvsY_Mb4_late = MakeH2<TH2F> ("TofvsY_Mb4_late", "Tof vs Y for Mb 4 IR late", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "kirsten", "Tof [ns]", "Y [mm]");
-
 
 
 
@@ -231,7 +183,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	{
 		fDelay->SetInput(fInput);
 		fDelay->CalculateDelay();
-		mDelay = fDelay->GetDelay();
 		mDelayPP = fDelay->GetDelayPP();
 	}
 	
@@ -242,7 +193,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fElectron->SetInput(fInput);
 	if (mUseDelay)
 	{
-		fElectron->SetDelay(mDelay);
 		fElectron->SetDelayPP(mDelayPP);
 	}
 
@@ -264,7 +214,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fRecoil->SetInput(fInput);
 	if (mUseDelay)
 	{
-		fRecoil->SetDelay(mDelay);
 		fRecoil->SetDelayPP(mDelayPP);
 	}
 	
@@ -285,79 +234,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-----------------------------------------------------------------//
 
 
-	//IR/FEL-Corrections
-	mStreakCamValue =  fInput->fiADC[mAdcChanStreakCam];
-	fHistStreakCam->Fill(mStreakCamValue);
+
+
 	
-	mCrossCorrValue =  fInput->fiADC[mAdcChanCrossCorr];
-	fHistCrossCorr->Fill(mCrossCorrValue);
-	
-	mBamValue =  fInput->fiADC[mAdcChanBam];
-	fHistBam->Fill(mBamValue);
-	
-	mStreakCamFastValue =  fInput->fiADC[mAdcChanStreakCamFast];
-	fHistStreakCamFast->Fill(mStreakCamFastValue);
-	
-	fHistDelayvsDelayPP->Fill(mDelay,mDelayPP);
-	
-	fHistCrossCorrvsStreakCamFast->Fill(mCrossCorrValue,mStreakCamFastValue);
-	
-	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
-	fHistMbIndex->Fill(mMbIndex);
-	
-
-
-	//Fill time dependence histograms
-	
-	
-	for (j=0; j<mHit_r.size(); j++)
-	{
-		if (mMbIndex == 0)
-		{
-			fTofvsX_Mb1->Fill(mHit_r[j].GetTof(), mHit_r[j].X());
-			fTofvsY_Mb1->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-			fTofvsDelayPP_Mb1->Fill(mHit_r[j].GetTof(), mDelayPP);
-
-			if (mDelayPP < -209.5)
-			{
-				fTof_Mb1_early->Fill(mHit_r[j].GetTof());
-
-				fTofvsX_Mb1_early->Fill(mHit_r[j].GetTof(), mHit_r[j].X());
-				fTofvsY_Mb1_early->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-			}
-
-			if (mDelayPP > -209.5)
-			{
-				fTof_Mb1_late->Fill(mHit_r[j].GetTof());
-
-				fTofvsX_Mb1_late->Fill(mHit_r[j].GetTof(), mHit_r[j].X());
-				fTofvsY_Mb1_late->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-			}
-		}	
-	
-		
-		if (mMbIndex == 3)
-		{
-			fTofvsX_Mb4->Fill(mHit_r[j].GetTof(), mHit_r[j].X());			
-			fTofvsY_Mb4->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-
-			if (mDelayPP < -209.5)
-			{
-				fTofvsX_Mb4_early->Fill(mHit_r[j].GetTof(), mHit_r[j].X());
-				fTofvsY_Mb4_early->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-			}
-
-			if (mDelayPP > -209.5)
-			{
-				fTofvsX_Mb4_late->Fill(mHit_r[j].GetTof(), mHit_r[j].X());
-				fTofvsY_Mb4_late->Fill(mHit_r[j].GetTof(), mHit_r[j].Y());
-			}
-		}	
-
-
-
-	}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -386,7 +265,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->fiYr[j] = mHit_r[j].Y();
 			fOutput->fiTr[j] = mHit_r[j].Tof();
 		}
-		fOutput->fiDelay = mDelay;
+		fOutput->fiDelay = mDelayPP;
 
 	}
 	

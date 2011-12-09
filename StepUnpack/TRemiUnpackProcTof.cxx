@@ -101,14 +101,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 		{
 			folder = basefolder + "/Delay";
 			
-			hname = "DelayTof_" + mShortName + "_all";
-			htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
-			fDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
-			
-			hname = "Delay_ct_" + mShortName + "_all";
-			htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
-			fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
-			
 			hname = "DelayPPTof_" + mShortName + "_all";
 			htitle = "Pump-probe delay vs. " + mLongName + "time-of-flight all hits";
 			fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, folder, "Tof [ns]", "Delay [fs]");
@@ -181,14 +173,6 @@ void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 /** 
  * \brief Set Delay value
  */
-void TRemiUnpackProcTof::SetDelay(Float_t delay)
-{
-	mDelayValue = delay;
-}
-
-/** 
- * \brief Set Delay value
- */
 void TRemiUnpackProcTof::SetDelayPP(Float_t delay)
 {
 	mDelayPPValue = delay;
@@ -250,23 +234,21 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		fTofAll->Fill(mTof[i]);
 		if (mUseDelay)
 		{
-			if (mDelayValue < -209.5)
+			if (mDelayPPValue < 0)
 			{
 				fTofAll_early->Fill(mTof[i]);
 			}
 			
-			if (mDelayValue > -209.5)
+			if (mDelayPPValue > 0)
 			{
 				fTofAll_late->Fill(mTof[i]);
 			}
 			
-			fDelayTofAll->Fill(mTof[i], mDelayValue);
 			fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
 			
 				
 			if (mFlagTofAll[i])
 			{
-				fDelayCTofAll->Fill(mDelayValue);
 				fDelayPPCTofAll->Fill(mDelayPPValue);
 			}
 		}
