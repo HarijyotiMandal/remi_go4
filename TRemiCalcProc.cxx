@@ -795,6 +795,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomIon->GetMomentum(mMomIon);
 			fMomIon->GetPosition(mPosIon);
 			fMomIon->GetTime(mTofIon);
+			for (Int_t k=0; k<mNumIon; k++)
+				FillTo1DHist(mMomIon[k].Z(), "Plongi12", "Momentum of ion 1st and 2nd hit", "calc_ions_hist_plong_bins", "calc_ions_hist_plong_min", "calc_ions_hist_plong_max", "Calc");
 		}
 
 		// dependent on optical delay
