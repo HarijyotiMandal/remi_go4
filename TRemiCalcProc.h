@@ -118,7 +118,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
 
 		TRemiUnpackEvent  	*fInput; ///< Input event
-		TRemiCalcEvent		*poutevt; ///< Output event
+		TRemiCalcEvent		*fOutput; ///< Output event
 
 		std::vector<TGo4PolyCond*>	fcon_ti1_ti2;	///< Poly-Condition on ToF of ion 1 vs ToF of ion 2
 		TGo4WinCond*			fcon_plongsum; 	///< Condition on Z momentum sum

@@ -7,10 +7,12 @@
 #ifndef TRemiANLEVENT_H
 #define TRemiANLEVENT_H
 
-#include "TRemiCalcProc.h"
+#include "TRemiIncludeFunctions.h"
 #include "TRemiEventElement.h"
 
-class TRemiCalcProc; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
+#include "TArrayC.h"
+#include "TArrayF.h"
+
 
 
 /**
@@ -24,26 +26,26 @@ class TRemiCalcEvent : public TRemiEventElement
 		virtual ~TRemiCalcEvent() ;
 		void  Clear(Option_t *t="");  
 	
-		Bool_t fiFlage[10];
-		Float_t fiPxe[10];
-		Float_t fiPye[10];
-		Float_t fiPze[10];
-		Float_t fiRe[10]; ///< electron radius. Can be used to apply radius-dependent corrections in the FDCS step
-		Bool_t fiFlagr[10];
-		Float_t fiPxr[10];
-		Float_t fiPyr[10];
-		Float_t fiPzr[10];
+		void CheckSizes(Int_t numElec, Int_t numIon);
+		
+		Int_t finum_elec;
+		TArrayC fiFlage;
+		TArrayF fiPxe;
+		TArrayF fiPye;
+		TArrayF fiPze;
+		Int_t finum_ion;
+		TArrayC fiFlagr;
+		TArrayF fiPxr;
+		TArrayF fiPyr;
+		TArrayF fiPzr;
 		Double_t Delay;
 		Double_t Delay_ref1;
 		Double_t Delay_ref2;
 		Double_t Delay_ref3;
 	
 	private:
-		// this object is streamed. Therefore pointers must be excluded!
-		// Otherwise these objects are streamed as well
-		TRemiCalcProc     * fxRemiCP;  //! Don't put this to file
-		TGo4FileSource  * fxRemiFS;  //! Don't put this to file
-	
+		void InitArrays ();
+		
 ClassDef(TRemiCalcEvent,1);         
 };
 #endif //TRemiANLEVENT_H

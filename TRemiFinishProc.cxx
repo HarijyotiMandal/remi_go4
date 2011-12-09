@@ -710,7 +710,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	Bool_t valid=0; // Have a valid output event?
 	
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
-	poutevt = dynamic_cast<TRemiFinishEvent*> (dest);
+	fOutput = dynamic_cast<TRemiFinishEvent*> (dest);
 	
 	if (fInput->IsValid())
 	{
@@ -724,14 +724,13 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		for(i=0; i<mNumElec; i++)
 		{
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] din't change anything TODO: fiFlage oder fiFlage[i]
+			mMomElec[i].SetEnabled (fInput->fiFlage[i]);
 		}
 		
 		// ions
 		for(i=0; i<mNumIon; i++)
 		{
-			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]); // before: mMomIon[i].SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]); changed by sperl and A.F. 07.06.11, otherwise histograms for ion 1 and 2 are the same.
-
+			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]);
 			mMomIon[i].SetEnabled(fInput->fiFlagr[i]);
 		}
 		
@@ -825,7 +824,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  
 
 
-		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		  fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		}
 		else
 		{
@@ -840,7 +839,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  for (i=0; i<mNumIon; i++)
 		    fEnr[i]->Fill(mMomIon[i].Energy());
 		  
-		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		  fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		}
 
 	} //  if (fInput->IsValid())

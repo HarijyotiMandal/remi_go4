@@ -125,7 +125,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 		if (hist)
 		{
 			if (title.Length() == 0) 
-			title = name + " window condition";
+				title = name + " window condition";
 			wincond = new TGo4WinCond(name, title); 
 			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			wincond->Enable();

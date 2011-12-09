@@ -651,7 +651,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
-
+	
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	mPosElec = std::vector<TRemiXY> (mNumElec);
 	mTofElec = std::vector<Double_t> (mNumElec);
@@ -710,7 +710,10 @@ return cl->InheritsFrom(TRemiCalcEvent::Class());
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
-	poutevt = dynamic_cast<TRemiCalcEvent*> (dest);
+	fInput->CheckSizes(mNumElec, mNumIon);
+	
+	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
+	fOutput->CheckSizes(mNumElec, mNumIon);
 
 	Bool_t valid = 0; // Have a valid output event?
 
@@ -737,7 +740,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		for (i=0; i<mNumIon; i++)
 		{
-			if (fInput->fiFlagr)
+			if (fInput->fiFlagr[i])
 			{
 				mPosIon[i].Enable();
 				mPosIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
@@ -895,33 +898,33 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				  fDissociation->AnalyseDissociation(mMomIon[0], mMomElec);
 			  }
 
-			  //----------------------------//
-			  // Write data to output event //
-			  //----------------------------//
-			  for (i=0;i<mNumElec;i++)
-			  {
-				  poutevt->fiFlage[i] = mMomElec[i].Enabled();
-				  poutevt->fiPxe[i] = mMomElec[i].X();
-				  poutevt->fiPye[i] = mMomElec[i].Y();
-				  poutevt->fiPze[i] = mMomElec[i].Z();
-				  poutevt->fiRe[i] = mPosElec[i].R();
-			  }
-			  for (i=0; i<mNumIon; i++)
-			  {
-				  poutevt->fiFlagr[i] = mMomIon[i].Enabled();;
-				  poutevt->fiPxr[i] = mMomIon[i].X();
-				  poutevt->fiPyr[i] = mMomIon[i].Y();
-				  poutevt->fiPzr[i] = mMomIon[i].Z();
-			  }
-			  
-			  // Set condtions to transfer event to the finish step
-			  // Current setting is:
-			  // - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
-  // 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
-  // 			Bool_t flag_Plong_e = kTRUE;
-			  Bool_t flag_Plong_e = kFALSE;
-			  for (i=0; i<mNumConPeLong; i++)    
-				  flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
+			//----------------------------//
+			// Write data to output event //
+			//----------------------------//
+			
+			for (i=0;i<mNumElec;i++)
+			{
+				fOutput->fiFlage[i] = mMomElec[i].Enabled();
+				fOutput->fiPxe[i] = mMomElec[i].X();
+				fOutput->fiPye[i] = mMomElec[i].Y();
+				fOutput->fiPze[i] = mMomElec[i].Z();
+			}
+			for (i=0; i<mNumIon; i++)
+			{
+				fOutput->fiFlagr[i] = mMomIon[i].Enabled();;
+				fOutput->fiPxr[i] = mMomIon[i].X();
+				fOutput->fiPyr[i] = mMomIon[i].Y();
+				fOutput->fiPzr[i] = mMomIon[i].Z();
+			}
+
+			// Set condtions to transfer event to the finish step
+			// Current setting is:
+			// - longitudinal momentum sum condition for first electron + first ion has to be fulfilled
+			// 			// - the first electron's longitudinal momentum has to be in one of the windows of the fconAr_Pelong condtion array
+			// 			Bool_t flag_Plong_e = kTRUE;
+			Bool_t flag_Plong_e = kFALSE;
+			for (i=0; i<mNumConPeLong; i++)    
+				flag_Plong_e += fconAr_Pelong->At(i)->Test(mMomElec[0].Z());
 
   // insertion sperl 27.11.2010
   // 			Bool_t flag_Ener_e = kTRUE;
@@ -944,12 +947,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  else
 			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
 			  
-			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
-			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
-			  poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
-			  poutevt->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
+			  fOutput->Delay = static_cast<Double_t>( fInput->Delay );
+			  fOutput->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
+			  fOutput->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
+			  fOutput->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
 
-			  poutevt->SetValid(valid);
+			  fOutput->SetValid(valid);
 		  } // coincidences
 		}
 		else	// Light version of aboves test, If mNumelec = 0, not all tests can be performed. A.F. 31.05.11
@@ -970,18 +973,17 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  //----------------------------//
 			  for (i=0;i<mNumElec;i++)
 			  {
-				  poutevt->fiFlage[i] = mMomElec[i].Enabled();
-				  poutevt->fiPxe[i] = mMomElec[i].X();
-				  poutevt->fiPye[i] = mMomElec[i].Y();
-				  poutevt->fiPze[i] = mMomElec[i].Z();
-				  poutevt->fiRe[i] = mPosElec[i].R();
+				  fOutput->fiFlage[i] = mMomElec[i].Enabled();
+				  fOutput->fiPxe[i] = mMomElec[i].X();
+				  fOutput->fiPye[i] = mMomElec[i].Y();
+				  fOutput->fiPze[i] = mMomElec[i].Z();
 			  }
 			  for (i=0; i<mNumIon; i++)
 			  {
-				  poutevt->fiFlagr[i] = mMomIon[i].Enabled();;
-				  poutevt->fiPxr[i] = mMomIon[i].X();
-				  poutevt->fiPyr[i] = mMomIon[i].Y();
-				  poutevt->fiPzr[i] = mMomIon[i].Z();
+				  fOutput->fiFlagr[i] = mMomIon[i].Enabled();;
+				  fOutput->fiPxr[i] = mMomIon[i].X();
+				  fOutput->fiPyr[i] = mMomIon[i].Y();
+				  fOutput->fiPzr[i] = mMomIon[i].Z();
 			  }
 			  
 			  // Set condtions to transfer event to the finish step
@@ -996,12 +998,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			    valid = kTRUE;
 			  
 						  
-			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
-			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
-			  poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
-			  poutevt->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
+			  fOutput->Delay = static_cast<Double_t>( fInput->Delay );
+			  fOutput->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
+			  fOutput->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
+			  fOutput->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
 
-			  poutevt->SetValid(valid);
+			  fOutput->SetValid(valid);
 		  } // coincidences
 		}
 	} //  if (inputevt->IsValid())

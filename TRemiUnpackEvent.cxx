@@ -7,21 +7,23 @@
 
 #include "TRemiUnpackEvent.h"
 
-#include "Riostream.h"
 
-#include "TGo4FileSource.h"
-#include "TRemiUnpackProc.h"
-
-
-//***********************************************************
+/** \brief Default constructor */
 TRemiUnpackEvent::TRemiUnpackEvent() 
-:TRemiEventElement(),fxRemiEP(0),fxRemiFS(0)
+  :TRemiEventElement()
 { 
+	finum_elec = DEFAULT_NUM_ION;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
-//***********************************************************
+
+/** \brief Constructor with object name */
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
-:TRemiEventElement(name),fxRemiEP(0),fxRemiFS(0)
+  :TRemiEventElement(name)
 { 
+	finum_elec = DEFAULT_NUM_ELEC;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
 //***********************************************************
 TRemiUnpackEvent::~TRemiUnpackEvent() 
@@ -30,43 +32,67 @@ TRemiUnpackEvent::~TRemiUnpackEvent()
 //***********************************************************
 
 /**
-* \brief Clear event contents
+* \brief Checks if internal arrays are large enough for communication with step processors
+* \param mNumElec Required electron number
+* \param mNumIon Required ion number
+*
 */
+void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
+{
+	if (finum_elec < numElec)
+	{
+		finum_elec = numElec;
+		fiFlage.Set(finum_elec);
+		fiTe.Set(finum_elec);
+		fiXe.Set(finum_elec);
+		fiYe.Set(finum_elec);
+	}
+	if (finum_ion < numIon)
+	{
+		finum_ion = numIon;
+		fiFlagr.Set(finum_ion);
+		fiTr.Set(finum_ion);
+		fiXr.Set(finum_ion);
+		fiYr.Set(finum_ion);
+	}
+}
+
+/** 
+* \brief Init arrays
+*/
+void TRemiUnpackEvent::InitArrays()
+{
+	fiFlage = TArrayC(finum_elec);
+	fiTe = TArrayF(finum_elec);
+	fiXe = TArrayF(finum_elec);
+	fiYe = TArrayF(finum_elec);
+	fiFlagr = TArrayC(finum_ion);
+	fiTr = TArrayF(finum_ion);
+	fiXr = TArrayF(finum_ion);
+	fiYr = TArrayF(finum_ion);
+}
+
+
+/**
+ * \brief Clear event contents
+ */
 void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
-	void* destfield;
-	//cout << "+++ event clear" << endl;
-	destfield = (void*) &finum_elec;
-	memset(destfield,0, sizeof(finum_elec)); 
-	destfield = (void*) &fiFlage[0];
-	memset(destfield,0, sizeof(fiFlage)); 
-	destfield = (void*) &fiXe[0];
-	memset(destfield,0, sizeof(fiXe)); 
-	destfield = (void*) &fiYe[0];
-	memset(destfield,0, sizeof(fiYe)); 
-	destfield = (void*) &fiTe[0];
-	memset(destfield,0, sizeof(fiTe)); 
-	destfield = (void*) &finum_ion;
-	memset(destfield,0, sizeof(finum_ion)); 
-	destfield = (void*) &fiFlagr[0];
-	memset(destfield,0, sizeof(fiFlagr[0])); 
-	destfield = (void*) &fiXr[0];
-	memset(destfield,0, sizeof(fiXr[0])); 
-	destfield = (void*) &fiYr[0];
-	memset(destfield,0, sizeof(fiYr[0])); 
-	destfield = (void*) &fiTr[0];
-	memset(destfield,0, sizeof(fiTr[0]));
-	destfield = (void*) &fiTofIon[0];
-	memset(destfield,0, sizeof(fiTofIon[0]));
-	destfield = (void*) &Delay;
-	memset(destfield,0, sizeof(Delay));
-	destfield = (void*) &Delay_ref1;
-	memset(destfield,0, sizeof(Delay_ref1));
-	destfield = (void*) &Delay_ref2;
-	memset(destfield,0, sizeof(Delay_ref2));
-	destfield = (void*) &Delay_ref3;
-	memset(destfield,0, sizeof(Delay_ref3));
-	//cout << "+++ event clear" << endl;
+	Int_t i;
+	for (i=0; i<finum_elec; i++)
+	{
+		fiFlage[i] = 0;
+		fiTe[i] = 0;
+		fiXe[i] = 0;
+		fiYe[i] = 0;
+	}
+	for (i=0; i<finum_ion; i++)
+	{
+		fiFlagr[i] = 0;
+		fiTr[i] = 0;
+		fiXr[i] = 0;
+		fiYr[i] = 0;
+	}
 }
 
 

@@ -9,7 +9,6 @@
 #ifndef TRemiUNPACKPROCESSOR_H
 #define TRemiUNPACKPROCESSOR_H
 
-
 #include "TRemiUnpackEvent.h"
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
@@ -110,7 +109,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I          *fOutputValid; ///< Count valid output events
 
 		TGo4MbsEvent  *fInput;	///< Input event
-		TRemiUnpackEvent* poutevt; ///< Output event
+		TRemiUnpackEvent* fOutput; ///< Output event
 
 		Int_t adc_chan_opticaldelay;
 		Int_t adc_chan_opticaldelay_ref1;

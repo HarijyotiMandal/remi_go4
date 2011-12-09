@@ -25,10 +25,6 @@ class TRemiFinishEvent : public TRemiEventElement
 		virtual void  Clear(Option_t *t="");  
 	
 	private:
-		// this object is streamed. Therefore pointers must be excluded!
-		// Otherwise these objects are streamed as well
-		TRemiFinishProc     * fxRemiCP;  //! Don't put this to file
-		//      TGo4FileSource  * fxe2eFS;  //! Don't put this to file
 	
 	ClassDef(TRemiFinishEvent,1);         
 };

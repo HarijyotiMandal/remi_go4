@@ -95,7 +95,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t                   mNumConDelayEn_e; ///< Number of conditions in the condition array for the electron's energy vs delay
 
 		TRemiCalcEvent		*fInput; ///< Input event
-		TRemiFinishEvent	*poutevt; ///< Output event
+		TRemiFinishEvent	*fOutput; ///< Output event
 		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
 		TGo4Picture* 		fMaskEnrFin; ///< Mask for Histogram for alignment ease
   
