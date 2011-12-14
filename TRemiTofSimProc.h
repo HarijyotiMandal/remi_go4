@@ -9,16 +9,19 @@
 #define SEXTRACTMBSPROC_H
 
 #include "TRemiIonParameter.h"
+#include "TRemiElectronParameter.h"
 #include "TRemiSingleParameter.h"
 #include "TRemiDoubleParameter.h"
 #include "TRemiTripleParameter.h"
 #include "TRemiSpectrometerParameter.h"
 #include "TRemiBeamParameter.h"
 #include "TRemiODEParameter.h"
+#include "TRemiODEElectronParameter.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiExtractEvent.h"
 #include "TRemiPxyz.h"
 #include "TRemiDetectorHit.h"
+#include "TRemiElectronHit.h"
 
 #include "ConfigFile.h"
 
@@ -32,7 +35,10 @@
 #include "TRandom3.h"
 
 #include "TRemiODESolver.h"
+#include "TRemiODEElectronSolver.h"
+
 #include <vector>
+
 
 /**
  * \brief Step processor for event extraction from MBS TDC and ADC raw data
@@ -53,13 +59,21 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiExtractEvent*	fOutput;
 		
 		void SimulateParticle(TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
+		
+		void SimulateElectron(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
+		void SimulateElectronNumerically(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
+		
 		void FillSpectra(TRemiDetectorHit Hit);
+		
+		void FillElectronSpectra(TRemiElectronHit ElectronHit);
 		
 		void SimulateSingle();
 
 		void SimulateDouble();
 
 		void SimulateTriple();
+		
+		void SimulateElectrons();
 
 		TF1 *f1;
 		TF1 *f2;
@@ -68,6 +82,7 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRandom3		fRandom;
 		
 		TRemiDetectorHit	mTempHit;
+		TRemiElectronHit	mTempElectronHit;
 		TRemiPxyz		mMomentum;
 		TRemiPxyz		mBeamMomentum;
 		TRemiPxyz		mTempMomentum;
@@ -82,6 +97,7 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		Int_t mNumSingle;
 		std::vector<TRemiIonParameter*>	fSingleParaIon;
 		std::vector<TRemiSingleParameter*>	fSinglePara;
+
 		//@}
 
 		/** \name Double Ion objects */
@@ -96,14 +112,19 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<TRemiIonParameter*>	fTripleParaIonB;
 		std::vector<TRemiIonParameter*>	fTripleParaIonC;
 		std::vector<TRemiTripleParameter*>	fTriplePara;
+
+		/** \name Electron objects */		
+		Int_t mNumElectron;
+		std::vector<TRemiElectronParameter*>	fParaElectron;
 		
 		TRemiSpectParameter*	fParaSpect;
 		TRemiBeamParameter* 	fParaBeam;
 		TRemiODEParameter* 	fParaODE;
+		TRemiODEElectronParameter*	fParaODEElectron;
 		
 		/** \name Histograms */
 		//@{
-		
+		// Ion hits
 		TH1I* fHistTof;
 		TH1I* fHistMom;
 		TH2I* fHistXtof;
@@ -111,6 +132,20 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fHistXY;	
 		TH2I* fHistTofATofB;	
 		TH2I* fHistTofABTofC;	
+		
+		// Electron Hits
+		TH1I* fHistElectronTof;
+		TH1I* fHistElectronRadius;
+		TH2I* fHistElectronXtof;
+		TH2I* fHistElectronYtof;
+		TH2I* fHistElectronRtof;
+		TH2I* fHistElectronRTofOverTomega;
+		TH2I* fHistElectronXY;
+		
+		//Test Histos
+		TH1I* fHistTest;
+		TH2I* fHist2dTest;
+		
 		//@}
 		
 	ClassDef( TRemiTofSimProc, 1);

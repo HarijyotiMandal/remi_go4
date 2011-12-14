@@ -31,18 +31,41 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	mNumSingle = fConfigFile->read("num_single", 1);
 	mNumDouble = fConfigFile->read("num_double", 1);
 	mNumTriple = fConfigFile->read("num_triple", 1);
+	mNumElectron = fConfigFile->read("num_electron", 1);
+	
+	TString folder;
 	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-	TString folder = "";
+	folder = "ions/";
 	fHistTof = MakeH1<TH1I>("Tof", "Time of flight", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
+	//fHistElectronTof = MakeH1<TH1I>("Tof2", "Time of flight", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
 	fHistXtof = MakeH2<TH2I>("XvsTof", "X vs time of flight", "tof_bins_coarse", "tof_min", "tof_max", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]", "X [mm]");
 	fHistYtof = MakeH2<TH2I>("YvsTof", "Y vs time of flight", "tof_bins_coarse", "tof_min", "tof_max", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
 	fHistXY = MakeH2<TH2I>("XY", "XY detector position", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
 	fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
 	 fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
+	 	
+	folder = "electrons/";
+	fHistElectronTof = MakeH1<TH1I>("ElTof", "Time of flight", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
+	fHistElectronRadius = MakeH1<TH1I>("ElRad", "Time of flight", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]");
+	fHistElectronXtof = MakeH2<TH2I>("ElXvsTof", "X vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "X [mm]");
+	fHistElectronYtof = MakeH2<TH2I>("ElYvsTof", "Y vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
+	fHistElectronRtof = MakeH2<TH2I>("ElRvsTof", "R vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof [ns]", "R [mm]");
+	fHistElectronRTofOverTomega = MakeH2<TH2I>("ElRvsTofOverT_omega", "R vs Tof/T_omega", "tof_bins_coarse_electrons", "normalized_bins_min", "normalized_bins_max", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof/T_omega", "R [mm]");
+	fHistElectronXY = MakeH2<TH2I>("ElXY", "XY detector position", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
 	
+	
+	folder = "test/";
+	fHistTest = MakeH1<TH1I>("Test", "test", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
+	fHist2dTest = MakeH2<TH2I>("2dTest", "test", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
+	//fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
+	 //fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
+	
+	 //-------------------//
+	 
+	  
 	
 	//-------------------//
 	// Create parameters //
@@ -50,7 +73,8 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	
 	fParaSpect = MakeParam<TRemiSpectParameter>("Par Spectrometer");
 	fParaBeam = MakeParam<TRemiBeamParameter>("Par Beam");
-	fParaODE = MakeParam<TRemiODEParameter>("Par ODE");
+	fParaODE = MakeParam<TRemiODEParameter>("Par ODE Triple");
+	fParaODEElectron = MakeParam<TRemiODEElectronParameter>("Par ODE Electrons");
 	
 	//----------------------//
 	// Create other objects //
@@ -64,13 +88,14 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	basefolder = "single/";
 	fSinglePara = std::vector<TRemiSingleParameter*> (mNumSingle);
 	fSingleParaIon = std::vector<TRemiIonParameter*> (mNumSingle);
+	
 	for (Long_t i = 0; i<mNumSingle; i++)
 	{
 		folder = basefolder + i;
 		paraname = "Par single "; paraname += i;
 		fSinglePara[i] = MakeParam<TRemiSingleParameter>(paraname, folder);
 		paraname += " ion";
-		fSingleParaIon[i] = MakeParam<TRemiIonParameter>(paraname, folder);
+		fSingleParaIon[i] = MakeParam<TRemiIonParameter>(paraname, folder);		
 	}
 	
 
@@ -112,8 +137,14 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 		fTripleParaIonC[i] = MakeParam<TRemiIonParameter>(paraname, folder);
 	}
 	
-		
-	
+	basefolder = "electrons/";
+	folder = basefolder;
+	fParaElectron = std::vector<TRemiElectronParameter*> (mNumElectron);
+	for (Long_t i = 0; i<mNumElectron; i++)
+	{
+		paraname = "Electron "; paraname += i;
+		fParaElectron[i] = MakeParam<TRemiElectronParameter>(paraname, folder);  
+	}
 	//---------------------------------------------//
 	// Probability distribution for beta-parameter //
 	//---------------------------------------------//
@@ -163,6 +194,7 @@ Bool_t TRemiTofSimProc::BuildEvent(TGo4EventElement* dest)
 	SimulateSingle();
 	SimulateDouble();
 	SimulateTriple();
+	SimulateElectrons();
 	
 	return 1;
 }
@@ -172,23 +204,126 @@ Bool_t TRemiTofSimProc::BuildEvent(TGo4EventElement* dest)
 void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon)
 {
 	
-	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19;
+	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
 	double mass = ParaIon->Mass * protonMass;
 	double charge = ParaIon->Charge * elementaryCharge;
-	double momZ = Momentum.Z();
-	double time;
+	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi ,  momZ = Momentum.Z() * momentumSi ;
+	double time; 
 
-	// Time-of-flight
-	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) ) / 1.0e-9;
+	// Time-of-flight in [s]
+	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) );
 
-	//Total time in ns:
-	Hit.SetTof(time);
+	//Total time in [ns]:
+	Hit.SetTof(time / 1.0e-9);
 	
-	// Position
-	// Use approximation of no B field first!
-	// Not sure about the unit here!
-	Hit.SetXY(Momentum.X() / mass * Hit.GetTof() * 1.0e-6, Momentum.Y() / mass * Hit.GetTof() * 1.0e-6); 
+	// Position in [mm]
+	Hit.SetXY(momX / mass * time * 1.0e3, momY / mass * time * 1.0e3); 
+	
+	
 }
+
+void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron)
+{
+	
+	const double charge = 1.60217653e-19, mass = 9.10938291e-31, momentumSi = 1.992851e-24;
+	double time;
+	double momZ = Momentum.Z()*momentumSi, momTang = TMath::Sqrt(Momentum.X()*momentumSi * Momentum.X()*momentumSi + Momentum.Y()*momentumSi * Momentum.Y()*momentumSi );
+
+	
+	// Time-of-flight in [s]
+	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) ) ;
+
+	
+	
+	if( fParaSpect->MagneticTheta==0  || fParaSpect->MagneticField==0)
+	{
+		//Total time in [ns]:
+		Hit.SetTof(time/ 1.0e-9);
+		// Position in [m]
+		//Magnetic field parallel to electric field
+		double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
+		double alpha = omega * time;
+		double radius_0 = momTang / (omega * mass) ;
+		double radius = 2.0 * radius_0 * TMath::Abs(TMath::Sin( alpha / 2. ) ) ;
+		double phi_0 = Momentum.Phi() * 2. * TMath::Pi() / 360.0;
+		int integer = static_cast<int>(alpha / (2. * TMath::Pi()));
+		double modulus = alpha - static_cast<double> ( integer ) * (2. * TMath::Pi());
+		double phi = (phi_0 - ( modulus ) / 2.) * 180.0 / TMath::Pi();
+		
+		Hit.SetPhiR(phi,radius * 1.0e3 );
+		fHistElectronRTofOverTomega->Fill(time*omega/(2.*TMath::Pi() ), radius * 1.0e3 );
+	}
+	else
+	{
+		//Magnetic field in arbitrary direction
+		double r0[3], rOld[3],  v0[3],vOld[3]; 
+		double Ez= fParaSpect->Voltage / (fParaSpect->AccelLength * 0.01);
+		double B[3];
+		double t=0,t_start = 0, t_start_old=0, tOld;
+		double precision = fParaODEElectron->Precision;
+		
+		B[0] = fParaSpect->MagneticField * 1e-4* TMath::Sin(fParaSpect->MagneticTheta * TMath::Pi() / 180.0) * TMath::Cos(fParaSpect->MagneticPhi * TMath::Pi() / 180.0);
+		B[1] = fParaSpect->MagneticField * 1e-4* TMath::Sin(fParaSpect->MagneticTheta * TMath::Pi() / 180.0) * TMath::Sin(fParaSpect->MagneticPhi * TMath::Pi() / 180.0);
+		B[2] = fParaSpect->MagneticField * 1e-4* TMath::Cos(fParaSpect->MagneticTheta * TMath::Pi() / 180.0);
+
+		double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
+		
+		r0[0]=0.;
+		r0[1]=0.;
+		r0[2]=0.;
+		v0[0]= Momentum.X()*momentumSi/mass;
+		v0[1]= Momentum.Y()*momentumSi/mass;
+		v0[2]= Momentum.Z()*momentumSi/mass;
+			
+		int  m=2; 
+		double mu[7];
+		mu[0]=charge;
+		mu[1]=mass;
+		mu[2]=Ez;
+		for( int i=0; i<3;i++)
+		{
+		    mu[i+3]=B[i];
+		}
+		mu[6]=fParaSpect->AccelLength * 0.01;
+		
+		gsl_odeiv2_system sys = {ElectronODE, 0, 6, &mu};
+		double epsilon = fParaODEElectron->Epsilon;
+		
+		while(r0[2] < ( fParaSpect->DriftLength+fParaSpect->AccelLength) * 0.01 )
+		{
+		  for(int i=0; i<3;i++)
+		  {
+			rOld[i]=r0[i];
+			vOld[i]=v0[i];
+			tOld=t;
+			t_start_old=t_start;
+		  }
+		  
+		  t_start=t;
+		  t = t + time/m;
+		  ElectronSolver(r0, v0,  t_start, t, precision, sys);
+		
+		  if(r0[2] > ( fParaSpect->DriftLength + fParaSpect->AccelLength) * 0.01 * (1+epsilon))
+		  {
+		      m=2*m;
+		      for(int i=0; i<3;i++)
+		      {
+			  r0[i]=rOld[i];
+			  v0[i]=vOld[i];
+			  t=tOld;
+			  t_start=t_start_old;
+		      }
+		  }
+		}
+		
+		//Total time in [ns]:
+		Hit.SetTof(t/1.0e-9);
+		
+		fHistElectronRTofOverTomega->Fill(time*omega/(2.*TMath::Pi() ), TMath::Sqrt(r0[0]*r0[0]+r0[1]*r0[1]) * 1.0e3 );
+		Hit.SetXY(r0[0]*1.0e3, r0[1]*1.0e3);
+	}
+}
+
 
 /** \brief Fills spectra for a single hit */
 void TRemiTofSimProc::FillSpectra(TRemiDetectorHit Hit)
@@ -196,7 +331,19 @@ void TRemiTofSimProc::FillSpectra(TRemiDetectorHit Hit)
 	fHistTof->Fill(Hit.Tof());
 	fHistXtof->Fill(Hit.Tof(), Hit.X());
 	fHistYtof->Fill(Hit.Tof(), Hit.Y());
-	fHistXY->Fill(Hit.X(), Hit.Y());
+	fHistXY->Fill(Hit.X(), Hit.Y());	
+}
+
+void TRemiTofSimProc::FillElectronSpectra(TRemiElectronHit ElectronHit)
+{
+	  double radius = TMath::Sqrt( ElectronHit.X() *  ElectronHit.X() +  ElectronHit.Y()* ElectronHit.Y() );
+	  fHistElectronTof->Fill(ElectronHit.Tof());
+	  fHistElectronRadius->Fill(radius);
+	  fHistElectronXtof->Fill(ElectronHit.Tof(), ElectronHit.X());
+	  fHistElectronYtof->Fill(ElectronHit.Tof(), ElectronHit.Y());
+	  //fHistElectronRtof->Fill(ElectronHit.Tof(), ElectronHit.R());
+	  fHistElectronRtof->Fill(ElectronHit.Tof(), radius);
+	  fHistElectronXY->Fill(ElectronHit.X(), ElectronHit.Y());
 }
 
 double CalculateAnisotropy(float beta, float mBeta, TF1 *f1, float mRand1, float mRand2)
@@ -348,24 +495,24 @@ void stepper(double r0[][3], double v0[][3], double Q[], double m[], double prec
 void TRemiTofSimProc::SimulateSingle()
 {
 	
-	double mBeta[mNumSingle]; const double protonMass = 1.66053886e-27, momentumSi = 1.992851e-24;
+	double mBeta[mNumSingle]; const double protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
 
 	for (Int_t i=0; i<mNumSingle; i++)
 	{
 		if (fRandom.Rndm() < fSinglePara[i]->RelativeIntensity)
 		{
 			//Calculate atomic beam velocity
-			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * fSingleParaIon[i]->Mass * protonMass );
+			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * fSingleParaIon[i]->Mass * protonMassOverMomentumSi );
 			
 			//Calculate thermal momentum
-			mTempMomentum.SetX(fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMass)));
-			mTempMomentum.SetY(fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMass)));
-			mTempMomentum.SetZ(fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMass)));
-
+			mTempMomentum.SetX(fRandom.Gaus(0., TMath::Sqrt( fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetY(fRandom.Gaus(0., TMath::Sqrt(fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetZ(fRandom.Gaus(0., TMath::Sqrt( fSinglePara[i]->Temperature * fSingleParaIon[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			
 			//Calculate ionization momentum 
 			if(fSinglePara[i]->Momentum != 0) 
 			{
-				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fSinglePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , fSinglePara[i]->Momentum * momentumSi);
+				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fSinglePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , fSinglePara[i]->Momentum);
 				mAnisotropMomentum.RotateY(-fSinglePara[i]->Theta);
 				mAnisotropMomentum.RotateZ(-fSinglePara[i]->Phi);
 				
@@ -376,9 +523,10 @@ void TRemiTofSimProc::SimulateSingle()
 			}
 			
 			//Total Momentum 
+		
 			mMomentum = mBeamMomentum + mTempMomentum + mAnisotropMomentum;
 			SimulateParticle(mTempHit, mMomentum, fSingleParaIon[i]);
-			
+
 			// Fill spectra
 			FillSpectra(mTempHit);	
 		}
@@ -392,25 +540,25 @@ void TRemiTofSimProc::SimulateDouble()
 	double mBeta[mNumDouble];
 	double mTofA; double mTofB;
 
-	const double protonMass = 1.66053886e-27, protonMassAu = 1822.8884178, momentumSi = 1.992851e-24;
+	const double protonMassAu = 1822.8884178, protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
 	
 	for (Int_t i=0; i<mNumDouble; i++)
 	{
 		if (fRandom.Rndm() < fDoublePara[i]->RelativeIntensity)
 		{
 			//Calculate atomic beam velocity
-			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMass );
+			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) *protonMassOverMomentumSi );
 
 			//Calculate thermal momentum
-			mTempMomentum.SetX( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMass)));
-			mTempMomentum.SetY( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMass)));
-			mTempMomentum.SetZ( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) *protonMass)));
+			mTempMomentum.SetX( fRandom.Gaus(0., TMath::Sqrt( fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetY( fRandom.Gaus(0., TMath::Sqrt( fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetZ( fRandom.Gaus(0., TMath::Sqrt( fDoublePara[i]->Temperature * ( fDoubleParaIonA[i]->Mass + fDoubleParaIonB[i]->Mass ) * protonMassOverMomentumSiSquareTimesKb)));
 
  			//Calculate coulomb explosion momentum 
 			if(fDoublePara[i]->Distance != 0) //Distance = 0 is interpreted as infinite (!) distance!
 			{
 				mTheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi();
-				mRho = TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * ( 1. / (2.*protonMassAu*fDoubleParaIonA[i]->Mass) + 1. / (2.*protonMassAu*fDoubleParaIonB[i]->Mass) ) ) ) * momentumSi;
+				mRho = TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * ( 1. / (2.*protonMassAu*fDoubleParaIonA[i]->Mass) + 1. / (2.*protonMassAu*fDoubleParaIonB[i]->Mass) ) ) );
 				mCoulombMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , mTheta , mRho );
 				mCoulombMomentum.RotateY(-fDoublePara[i]->Theta);
 				mCoulombMomentum.RotateZ(-fDoublePara[i]->Phi);
@@ -421,10 +569,13 @@ void TRemiTofSimProc::SimulateDouble()
 			}
 			//Total Momentum particle A
 			mMomentum = mBeamMomentum + mTempMomentum + mCoulombMomentum;
-			
+			//fHistTest->Fill(TMath::Sqrt( mMomentum.X() *  mMomentum.X() +  mMomentum.Y()* mMomentum.Y() +  mMomentum.Z()*mMomentum.Z()) );
+
 			//Simulate particle A and fill spectra
 			SimulateParticle(mTempHit, mMomentum, fDoubleParaIonA[i]);
 			mTofA = mTempHit.Tof();
+			
+			// Fill spectra
 			FillSpectra(mTempHit);	
 			
 			//Total Momentum particle B  (note different sign in momCoulomb)
@@ -433,6 +584,8 @@ void TRemiTofSimProc::SimulateDouble()
 			//Simulate particle B and fill spectra
 			SimulateParticle(mTempHit, mMomentum, fDoubleParaIonB[i]);
 			mTofB = mTempHit.Tof();
+			
+			// Fill spectra
 			FillSpectra(mTempHit);	
 			
 			if(mTofA <= mTofB)
@@ -449,7 +602,7 @@ void TRemiTofSimProc::SimulateDouble()
 }
 
 
-
+/** \brief Performs a simulation on a three ions */
 void TRemiTofSimProc::SimulateTriple()
 {
 	double mTheta; double mPhi; double mGamma;
@@ -457,19 +610,19 @@ void TRemiTofSimProc::SimulateTriple()
 	double mBeta[mNumTriple];
 	
 	double mTofA; double mTofB; double mTofC;
-	const double protonMass = 1.66053886e-27, protonMassAu = 1822.8884178, momentumSi = 1.992851e-24;
+	const double  protonMassAu = 1822.8884178, protonMassOverMomentumSi = 0.00083324787452749854, protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342;
 
 	for (Int_t i=0; i<mNumTriple; i++)
 	{
 		if (fRandom.Rndm() < fTriplePara[i]->RelativeIntensity)
 		{
 			//Calculate atomic beam velocity
-			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass ) * protonMass );
+			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass ) * protonMassOverMomentumSi );
 
 			//Calculate thermal momentum
-			mTempMomentum.SetX( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fTriplePara[i]->Temperature * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMass)));
-			mTempMomentum.SetY( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fTriplePara[i]->Temperature * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMass)));
-			mTempMomentum.SetZ( fRandom.Gaus(0., TMath::Sqrt(TMath::K() * fTriplePara[i]->Temperature * (  fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMass)));
+			mTempMomentum.SetX( fRandom.Gaus(0., TMath::Sqrt( fTriplePara[i]->Temperature * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetY( fRandom.Gaus(0., TMath::Sqrt( fTriplePara[i]->Temperature * ( fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetZ( fRandom.Gaus(0., TMath::Sqrt( fTriplePara[i]->Temperature * (  fTripleParaIonA[i]->Mass + fTripleParaIonB[i]->Mass + fTripleParaIonC[i]->Mass  ) * protonMassOverMomentumSiSquareTimesKb)));
 
  			//Calculate coulomb explosion momentum 
  			
@@ -502,9 +655,9 @@ void TRemiTofSimProc::SimulateTriple()
 				stepper(r0, v0, Q, m, fParaODE->Precision, fParaODE->Kappa, fTriplePara[i]->StepSize);
 			
 			  // Add Momenta				
-				mCoulombMomentumA.SetXYZ(momentumSi *  m[0] *protonMassAu * v0[0][0], momentumSi *  m[0]*protonMassAu * v0[0][1], momentumSi *  m[0]*protonMassAu * v0[0][2]);
-				mCoulombMomentumB.SetXYZ(momentumSi *  m[1] *protonMassAu * v0[1][0], momentumSi *  m[1]*protonMassAu * v0[1][1], momentumSi *  m[1]*protonMassAu * v0[1][2]);
-				mCoulombMomentumC.SetXYZ(momentumSi *  m[2] *protonMassAu * v0[2][0], momentumSi *  m[2]*protonMassAu * v0[2][1], momentumSi *  m[2]*protonMassAu * v0[2][2]);
+				mCoulombMomentumA.SetXYZ( m[0] *protonMassAu * v0[0][0],   m[0]*protonMassAu * v0[0][1],   m[0]*protonMassAu * v0[0][2]);
+				mCoulombMomentumB.SetXYZ(  m[1] *protonMassAu * v0[1][0],   m[1]*protonMassAu * v0[1][1],   m[1]*protonMassAu * v0[1][2]);
+				mCoulombMomentumC.SetXYZ( m[2] *protonMassAu * v0[2][0],   m[2]*protonMassAu * v0[2][1],  m[2]*protonMassAu * v0[2][2]);
 			      
 			      if(fTriplePara[i]->Alpha == 180) 
 			      {
@@ -522,13 +675,16 @@ void TRemiTofSimProc::SimulateTriple()
 				mCoulombMomentumB.SetXYZ(0.,0.,0.);
 				mCoulombMomentumC.SetXYZ(0.,0.,0.);
 			} 
+						
 			
 			//Total Momentum particle A
 			mMomentum = mBeamMomentum + mTempMomentum + mCoulombMomentumA;
-			
+						
 			//Simulate particle A and fill spectra
 			SimulateParticle(mTempHit, mMomentum, fTripleParaIonA[i]);
 			mTofA = mTempHit.Tof();
+			
+			// Fill spectra
 			FillSpectra(mTempHit);	
 			
 			//Total Momentum particle B  (note different sign in momCoulomb)
@@ -537,6 +693,8 @@ void TRemiTofSimProc::SimulateTriple()
 			//Simulate particle B and fill spectra
 			SimulateParticle(mTempHit, mMomentum, fTripleParaIonB[i]);
 			mTofB = mTempHit.Tof();
+			
+			// Fill spectra
 			FillSpectra(mTempHit);	
 			
 			//Total Momentum particle B  (note different sign in momCoulomb)
@@ -545,6 +703,8 @@ void TRemiTofSimProc::SimulateTriple()
 			//Simulate particle B and fill spectra
 			SimulateParticle(mTempHit, mMomentum, fTripleParaIonC[i]);
 			mTofC = mTempHit.Tof();
+			
+			// Fill spectra
 			FillSpectra(mTempHit);	
 			
 			if(mTofA <= mTofB)
@@ -588,6 +748,40 @@ void TRemiTofSimProc::SimulateTriple()
 			}
 			
 
+		}
+	}
+}
+
+/** \brief Performs a simulation on an electron */
+void TRemiTofSimProc::SimulateElectrons()
+{
+	
+	double mBeta[mNumElectron]; const double  energyEvToAu = 0.0367493258778;
+
+	for (Int_t i=0; i<mNumElectron; i++)
+	{
+		if (fRandom.Rndm() < fParaElectron[i]->RelativeIntensity)
+		{
+			//Calculate ionization momentum 
+			if(fParaElectron[i]->Energy != 0) 
+			{
+				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fParaElectron[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , TMath::Sqrt(2*fParaElectron[i]->Energy * energyEvToAu) );
+				mAnisotropMomentum.RotateY(-fParaElectron[i]->Theta);
+				mAnisotropMomentum.RotateZ(-fParaElectron[i]->Phi);
+				
+			}
+			else	//no need to calculate anisotropy in this case
+			{
+				mAnisotropMomentum.SetXYZ(0.,0.,0.); 
+			}
+			
+			//Total Momentum 
+			mMomentum =  mAnisotropMomentum;
+			  SimulateElectron(mTempElectronHit, mMomentum, fParaElectron[i]);
+			
+			// Fill spectra
+			FillElectronSpectra(mTempElectronHit);	
+			
 		}
 	}
 }

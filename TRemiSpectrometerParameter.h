@@ -19,6 +19,8 @@ class TRemiSpectParameter : public TGo4Parameter
 		Float_t	DriftLength;	///< [cm]
 		Float_t Voltage;	///< [V]
 		Float_t MagneticField;	///< [Gs]
+		Float_t MagneticTheta;	///< Theta of magnetic field
+		Float_t MagneticPhi;	///< Phi of magnetic field
 		
 	private:
 		/**
@@ -30,6 +32,8 @@ class TRemiSpectParameter : public TGo4Parameter
 			DriftLength = 0;
 			Voltage = 1;
 			MagneticField = 0;
+			MagneticTheta =0;
+			MagneticPhi = 0.;
 		}
 	
 	ClassDef(TRemiSpectParameter,1);
