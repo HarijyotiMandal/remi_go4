@@ -79,6 +79,20 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "longname";
 	TString electron_long = fConfigFile->read<std::string> (fieldname.Data(), "electron");
 
+	fieldname = basename + "hist_tof_min";
+	Double_t electron_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t electron_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t electron_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
+	
+	fieldname = basename + "hist_xy_min";
+	Double_t electron_hist_xy_min = fConfigFile->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_xy_max";
+	Double_t electron_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_xy_bins";
+	Int_t electron_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
+	
 
 	//-------------------------------//
 	// Create input histograms first //
@@ -94,6 +108,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = ion_long + " position as come from Unpack step";
 	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
+	hname = "Tof" + electron_short + "_input";
+	htitle = electron_long + " time-of-flight as come from Unpack step";
+	fTe_input = MakeH1<TH1I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof [ns]");
+	
+	hname = "XY" + electron_short + "_input";
+	htitle = electron_long + " position as come from Unpack step";
+	fXYe_input = MakeH2<TH2I> (hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	
 	
 	//-------------------------//
 	// Create member objects //
@@ -106,7 +128,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
-		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i);
+		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i, fTe_input);
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "ions", i-mNumElec, fTr_input);
 	
@@ -118,8 +140,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
-	folder = basefolder;
-	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, folder);
+
+
+
+//	folder = basefolder;			
+//	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, folder);  //not useful yet
+
+
 
 	//-------------------//
 	// Create histograms //
@@ -232,6 +259,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fTr_input->Fill(mHitsIon[i].Tof());
 			fXYr_input->Fill(mHitsIon[i].X(), mHitsIon[i].Y());
+		}
+		
+		for (i=0; i<mNumElecHits; i++)
+		{
+			fTe_input->Fill(mHitsElec[i].Tof());
+			fXYe_input->Fill(mHitsElec[i].X(), mHitsElec[i].Y());
 		}
 		
 		// Coincidence histograms
