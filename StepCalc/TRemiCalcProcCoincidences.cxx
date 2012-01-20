@@ -428,40 +428,50 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 	
 	while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
-		// Calculate momentum sum
-		mMomentumSum.Null();
+		// First check for identical hits
+		Bool_t EqualHits = kFALSE;
 		for (UInt_t i=0; i<mNumParticles; i++)
-			mMomentumSum += (*fPartIts[i])->Mom();
+			for (UInt_t j=i+1; j<mNumParticles; j++)
+				if ((*fPartIts[i])->GetIndex() == (*fPartIts[i])->GetIndex())
+					EqualHits = kTRUE;
 		
-		// Check momentum sum conditions
-		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+		if (!EqualHits)
 		{
-			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
+			// Calculate momentum sum
+			mMomentumSum.Null();
 			for (UInt_t i=0; i<mNumParticles; i++)
-				NewCoincidence.SetParticle(i, *(*fPartIts[i]));
-			NewCoincidence.SetMomentumSum(mMomentumSum);
-			NewCoincidence.Sort();
-			NewCoincidence.CalculateKer();
-			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
-			if (mHaveSameSpecies)
+				mMomentumSum += (*fPartIts[i])->Mom();
+			
+			// Check momentum sum conditions
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 			{
-				Bool_t IsIdentical = kFALSE;
-				for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
-					if (*CoinIt == NewCoincidence)
+				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
+				for (UInt_t i=0; i<mNumParticles; i++)
+					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
+				NewCoincidence.SetMomentumSum(mMomentumSum);
+				NewCoincidence.Sort();
+				NewCoincidence.CalculateKer();
+				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+				if (mHaveSameSpecies)
+				{
+					Bool_t IsIdentical = kFALSE;
+					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+						if (*CoinIt == NewCoincidence)
+						{
+							IsIdentical = kTRUE;
+							break;
+						}
+					if (!IsIdentical)
 					{
-						IsIdentical = kTRUE;
-						break;
+						Coincidences.push_back(NewCoincidence);
+						mFoundCoincidences.push_back(&Coincidences.back());
 					}
-				if (!IsIdentical)
+				}
+				else
 				{
 					Coincidences.push_back(NewCoincidence);
 					mFoundCoincidences.push_back(&Coincidences.back());
 				}
-			}
-			else
-			{
-				Coincidences.push_back(NewCoincidence);
-				mFoundCoincidences.push_back(&Coincidences.back());
 			}
 		}
 		
