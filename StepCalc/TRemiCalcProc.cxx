@@ -222,7 +222,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 	if (fInput->IsValid())
 	{
-		UShort_t i;
+		UShort_t i, HitIndex=0;
 		mParticles.clear();
 		mCoincidences.clear();
 
@@ -236,6 +236,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			mHitsElec[i].SetXY(fInput->fiXe[i], fInput->fiYe[i]);
 			mHitsElec[i].SetTof(fInput->fiTe[i]);
+			mHitsElec[i].SetIndex(HitIndex);
+			HitIndex++;
 			
 		}
 		mNumIonHits = fInput->finumIonHits;
@@ -244,6 +246,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			mHitsIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
 			mHitsIon[i].SetTof(fInput->fiTr[i]);
+			mHitsIon[i].SetIndex(HitIndex);
+			HitIndex++;
 		}
 		mDelay = fInput->fiDelay;
 		
