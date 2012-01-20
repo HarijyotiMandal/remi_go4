@@ -432,7 +432,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		Bool_t EqualHits = kFALSE;
 		for (UInt_t i=0; i<mNumParticles; i++)
 			for (UInt_t j=i+1; j<mNumParticles; j++)
-				if ((*fPartIts[i])->GetIndex() == (*fPartIts[i])->GetIndex())
+				if ((*fPartIts[i])->GetIndex() == (*fPartIts[j])->GetIndex())
 					EqualHits = kTRUE;
 		
 		if (!EqualHits)
