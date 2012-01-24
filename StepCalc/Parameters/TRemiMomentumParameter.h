@@ -27,6 +27,8 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t shiftX;	///< [mm] shift in position space in x-direction
 		Float_t shiftY;	///< [mm] shift in position space in y-direction
 		Float_t shiftT;	///< [ns] allows for fine tuning of the time offset
+		Float_t lincorshiftX; ///< [mm/ns] linear correction for x-position
+		Float_t lincorshiftY; ///< [mm/ns] linear correction for y-position
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
@@ -45,6 +47,8 @@ class TRemiMomentumParameter : public TGo4Parameter
 		/** \brief Setting default values */
 		void Init()
 		{
+		        lincorshiftX = 0;
+			lincorshiftY = 0;
 			scalePx=1.;
 			scalePy=1.;
 			scalePz=1.;

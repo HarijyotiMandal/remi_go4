@@ -86,6 +86,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t hist_tof_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
 	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
+	fieldname = basename + "hist_tof_bins";
+	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 1.);
+	
 	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
@@ -115,6 +118,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
 	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins/2, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
+	hname = "PtotalPlong_" + mShortName;
+	htitle = "Total momentum vs. longitudinal momentum " + mLongName;
+	fPtotalPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_total [a.u.]", "P_z [a.u.]");
+	
 	folder = basefolder + "/mom/" + mShortName + "/check";
 	
 	hname = "Rad_alpha_" + mShortName;
@@ -138,7 +145,16 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "Num_" + mShortName;
 	htitle = "Number of successful mometum conversations for " + mLongName;
 	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	
+	hname = "X_TOF" + mShortName;
+	htitle = "X vs. TOF" + mLongName;
+	fX_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","X[mm]");
 
+	hname = "Y_TOF" + mShortName;
+	htitle = "Y vs. TOF" + mLongName;
+	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
+	
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -228,8 +244,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				
 				// Scaling and shifting of input values
 				mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
-				mNewParticle.SetX( (mNewParticle.X() - fParaMom->shiftX) * fParaMom->scaleX );
-				mNewParticle.SetY( (mNewParticle.Y() - fParaMom->shiftY) * fParaMom->scaleY );
+				mNewParticle.SetX( (mNewParticle.X() - fParaMom->shiftX + fParaMom->lincorshiftX * mNewParticle.Tof()) * fParaMom->scaleX );
+				mNewParticle.SetY( (mNewParticle.Y() - fParaMom->shiftY + fParaMom->lincorshiftY * mNewParticle.Tof()) * fParaMom->scaleY );
 
 			// Longitudinal momentum in au
 
@@ -309,10 +325,17 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlong->Fill((*PartIt)->Mom().Z());
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+  	        fPtotalPlong->Fill( (*PartIt)->Mom().Length(),(*PartIt)->Mom().Z()); 
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		
+		// check histograms for LinCor correction of electron wiggles
+		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
+		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
+		
+		
 		
 		NumParticles++;
 	}
