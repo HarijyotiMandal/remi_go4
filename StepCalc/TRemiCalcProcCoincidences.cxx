@@ -154,6 +154,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
+	fHistDeltaPhi = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
@@ -247,6 +248,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hxtitle = "PzSum - Pz " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "DeltaPhi_" + mParticleNames[i] + mShortName;
+		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " conincidence";
+		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, 360, -360, 360, folder, "P_long [a.u.]" , "DeltaPhi [degree]");
 		
 		// Spectra showing Kinetic energy release vs. individual particles' momenta
 		hytitle = "KER (eV)";
@@ -556,6 +561,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxVsOther[i]->Fill(MomOther.X(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyVsOther[i]->Fill(MomOther.Y(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPzVsOther[i]->Fill(MomOther.Z(), (*CoinIt)->GetParticle(i).Mom().Z());
+			
+			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Phi() - MomOther.Phi());
 			
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
