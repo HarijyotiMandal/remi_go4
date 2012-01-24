@@ -16,6 +16,8 @@
 #include "../EventElement/TRemiUnpackEvent.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
+#include "TGo4Log.h"
+
 #include "TH1.h"
 #include "TH2.h"
 #include "TClass.h"

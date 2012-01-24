@@ -98,7 +98,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	TGo4StepFactory*	factory03 = new TGo4StepFactory("ExtractAcqRFactory");
 	
 	factory03->DefUserEventSource("TRemiAcqirisSocketEventSource");
-	factory03->DefInputEvent("AcqREvent","TRemiExtractEvent");
+	factory03->DefInputEvent("AcqEvent","TRemiExtractEvent");
 	factory03->DefEventProcessor("ExtractAcqRProc","TRemiExtractAcqProc");
 	factory03->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
 	

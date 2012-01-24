@@ -52,6 +52,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiParticle& part2)
 	mTof = part2.mTof;
 	mData[0] = part2[0];
 	mData[1] = part2[1];
+	mIndex = part2.mIndex;
 	mIdentifier = part2.mIdentifier;
 	mMass = part2.mMass;
 	mMomentum = part2.mMomentum;
@@ -67,6 +68,7 @@ TRemiParticle& TRemiParticle::operator=(const TRemiDetectorHit& Hit)
 	mTof = Hit.GetTof();
 	mData[0] = Hit[0];
 	mData[1] = Hit[1];
+	mIndex = Hit.GetIndex();
 	
 	// reset all momentum related things
 	mIdentifier = 0;

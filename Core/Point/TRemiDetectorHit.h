@@ -30,10 +30,15 @@ class TRemiDetectorHit : public TRemiXY
 		const Float_t	Tof() const	{ return mTof; }	///< Returns value of Tof
 		void	SetTof(Float_t tofValue)	{ mTof = tofValue; } ///< Set value of Tof
 		
+		const Float_t	GetIndex() const	{ return mIndex; }	///< Returns value of Index
+		const Float_t	Index() const	{ return mIndex; }	///< Returns value of Index
+		void	SetIndex(Float_t tofValue)	{ mIndex = tofValue; } ///< Set value of Index
+		
 		bool operator< (const TRemiDetectorHit& Hit2) const;
 		
 	protected:
 		Float_t mTof;	///< Saves the time-of-flight
+		UShort_t	mIndex;	///< Index of hit in current Event
 		
 	ClassDef(TRemiDetectorHit, 1);
 };

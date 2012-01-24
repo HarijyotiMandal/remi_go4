@@ -241,6 +241,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->fiTDC[i][k]=test;
 			k++;
 		}
+		fOutput->fiTdcHits[i]=hit[i]; // Save number of hits per channel
 	}
 
 	// Fill TDC histograms

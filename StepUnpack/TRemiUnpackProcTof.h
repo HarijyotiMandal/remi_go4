@@ -61,6 +61,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		
 		Bool_t	mUsePulser;	///< Is a external pulser used as timing reference
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
+		Float_t	mTdcBins2ns;	///< conversion factor from Tdc bins to nano seconds
 		
 		UInt_t	mNumTofHits;	///< No. of Tof hits in the current event
 		

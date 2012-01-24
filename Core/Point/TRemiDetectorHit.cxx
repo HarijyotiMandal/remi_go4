@@ -12,7 +12,8 @@
  */
 TRemiDetectorHit::TRemiDetectorHit() :
 	TRemiXY(),
-	mTof(0)
+	mTof(0),
+	mIndex(0)
 {
 }
 
@@ -21,7 +22,8 @@ TRemiDetectorHit::TRemiDetectorHit() :
  */
 TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yValue) : 
 	TRemiXY(xValue, yValue),
-	mTof(tofValue)
+	mTof(tofValue),
+	mIndex(0)
 {
 }
 
@@ -30,7 +32,8 @@ TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, Float_t xValue, Float_t yVa
 */
 TRemiDetectorHit::TRemiDetectorHit(Float_t tofValue, const TRemiXY &point) : 
 TRemiXY(point),
-mTof(tofValue)
+mTof(tofValue),
+mIndex(0)
 {
 }
 
@@ -39,7 +42,8 @@ mTof(tofValue)
  */
 TRemiDetectorHit::TRemiDetectorHit(const TRemiDetectorHit& hit2): 
 TRemiXY(hit2),
-mTof(hit2.GetTof())
+mTof(hit2.mTof),
+mIndex(hit2.mIndex)
 {
 }
 
@@ -51,6 +55,7 @@ TRemiDetectorHit& TRemiDetectorHit::operator=(const TRemiDetectorHit& hit2)
 	mData[0] = hit2.mData[0];
 	mData[1] = hit2.mData[1];
 	mTof = hit2.mTof;
+	mIndex = hit2.mIndex;
 	return *this;
 }
 
