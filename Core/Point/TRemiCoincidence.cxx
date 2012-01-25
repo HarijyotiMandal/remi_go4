@@ -31,7 +31,7 @@ mKer(0),
 mMomentumSum()
 {
 	for (UInt_t i=0; i<Size; i++)
-		mParticles[i] = &mDUMMY;
+		mParticles[i] = mDUMMY;
 }
 
 /**
@@ -92,7 +92,7 @@ Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 	for (UInt_t i=0; i<mParticles.size(); i++)
 		result *= (Coin2.mParticles[i] == mParticles[i]); 
 	return result;*/
-	return std::equal(mParticles.begin(), mParticles.end(), Coin2.mParticles.begin());
+// 	return std::equal(mParticles.begin(), mParticles.end(), Coin2.mParticles.begin());
 }
 
 
@@ -103,7 +103,7 @@ Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 {
 	if (i < mParticles.size())
-		return *(mParticles[i]);
+		return mParticles[i];
 	else
 		return mDUMMY;
 }
@@ -114,7 +114,7 @@ TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
 {
 	if (i < mParticles.size())
-		mParticles[i] = &Particle;
+		mParticles[i] = Particle;
 }
 
 /** 
@@ -122,7 +122,7 @@ void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
  */
 void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 {
-	mParticles.push_back(&Particle);
+	mParticles.push_back(Particle);
 }
 
 /**
@@ -131,9 +131,8 @@ void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 void TRemiCoincidence::CalculateMomentumSum()
 {
 	mMomentumSum.Null();
-	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
-		if (*PartIt)
-			mMomentumSum += (*PartIt)->Mom();
+	for (std::vector<TRemiParticle>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		mMomentumSum += PartIt->Mom();
 }
 
 /** 
@@ -142,9 +141,8 @@ void TRemiCoincidence::CalculateMomentumSum()
 void TRemiCoincidence::CalculateKer()
 {
 	mKer = 0;
-	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
-		if (*PartIt)
-			mKer += (*PartIt)->Energy();
+	for (std::vector<TRemiParticle>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		mKer += PartIt->Energy();
 }
 
 
