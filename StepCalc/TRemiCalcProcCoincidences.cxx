@@ -454,7 +454,6 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 				for (UInt_t i=0; i<mNumParticles; i++)
 					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
 				NewCoincidence.SetMomentumSum(mMomentumSum);
-				NewCoincidence.Sort();
 				NewCoincidence.CalculateKer();
 				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
 				if (mHaveSameSpecies)
