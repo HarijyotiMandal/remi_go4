@@ -80,12 +80,22 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 
 /**
  * \brief Test equality of two coincidences
+ * 
+ * Does a cross check of all particles with all particles of the compared coincidence
  */
 Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 {
 	if (Coin2.mIdentifier != mIdentifier)
 		return kFALSE; // Coincidences have different identifiers - cannot be identical
-	
+	UInt_t Equals = 0;
+	for (UInt_t i=0; i<mParticles.size(); i++)
+		for (UInt_t j=0; j<mParticles.size(); j++)
+			if (mParticles[i].GetIndex() == Coin2.mParticles[j].GetIndex())
+			{
+				Equals++;
+				break; // Note: breaks only outer loop. This is desired here.
+			}
+	return (Equals == mParticles.size());
 }
 
 
