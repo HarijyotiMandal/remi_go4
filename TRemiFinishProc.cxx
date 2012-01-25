@@ -239,7 +239,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  htitle = "Energy " + electron_long + (i+1) + " vs_optical_delay";
 	  fEne_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
 	}
-
+	
 
 	fPlonge_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -410,6 +410,15 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		//** End of MakePicture environment
 
 	}
+	
+	
+	fEne_Enr = std::vector<TH2I*> (mNumElec);
+	hname = "En_" + electron_short + "_vs_En" + ion_short + basename;
+	htitle = "Energy " + electron_long + " vs_Energy" + ion_long;
+	fEne_Enr[0] = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins,
+				    electron_hist_energy_min, electron_hist_energy_max,
+			            electron_hist_energy_bins, electron_hist_energy_min,
+			            electron_hist_energy_max, folder, "Ee [eV]", "Ei [eV]");
 
 
 
@@ -804,8 +813,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  for (i=0; i<mNumElec; i++)
 		    fEne[i]->Fill(mMomElec[i].Energy());
 		  for (i=0; i<mNumIon; i++)
-		    fEnr[i]->Fill(mMomIon[i].Energy());
-
+		    fEnr[i]->Fill(mMomIon[i].Energy(1823.0));
+		  
+		  fEne_Enr[0]->Fill(mMomElec[0].Energy(), mMomIon[0].Energy(1823.0));
 		  
 		  for (i=0; i<mNumIon; i++)
 		    fPx_i[i]->Fill(mMomIon[i].X());

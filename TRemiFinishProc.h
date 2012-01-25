@@ -66,6 +66,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
+		std::vector<TH2I*>	fEne_Enr; ///< Energy ion 1 vs energy electron 1
 
 		//insertion sperl 23.11.2010
 		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum
