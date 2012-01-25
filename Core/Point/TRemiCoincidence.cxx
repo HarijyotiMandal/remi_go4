@@ -80,25 +80,17 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 
 /**
  * \brief Test equality of two coincidences
- * 
- * This only works if the two coincidences to compare are "sorted", i.e. that the vectors of pointers to particles are sorted, using the Sort() method
  */
 Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 {
 	if (Coin2.mIdentifier != mIdentifier)
 		return kFALSE; // Coincidences have different identifiers - cannot be identical
-/*	Bool_t result = kTRUE;
-	// Go through all particles in the containers and compare them
-	for (UInt_t i=0; i<mParticles.size(); i++)
-		result *= (Coin2.mParticles[i] == mParticles[i]); 
-	return result;*/
-// 	return std::equal(mParticles.begin(), mParticles.end(), Coin2.mParticles.begin());
+	
 }
 
 
 /**
  * \brief Access a Particle in the coincidence container
- * \return Reference to the actual Particle object. Note that this is not stored in TRemiCoincidence, but only a pointer to it. For safety, reference to the static member mDUMMY is returned if the pointer is turning nowhere
  */
 TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 {
@@ -109,7 +101,7 @@ TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 }
 
 /**
- * \brief Set pointer i to the passed Particle
+ * \brief Set Particle i
  */
 void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
 {
@@ -118,7 +110,7 @@ void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
 }
 
 /** 
- * \brief Add a new pointer to the container
+ * \brief Add a new particle to the container
  */
 void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 {
