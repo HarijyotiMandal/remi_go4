@@ -433,49 +433,39 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 	
 	while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
-		// First check for identical hits
-		Bool_t EqualHits = kFALSE;
+		// Calculate momentum sum
+		mMomentumSum.Null();
 		for (UInt_t i=0; i<mNumParticles; i++)
-			for (UInt_t j=i+1; j<mNumParticles; j++)
-				if ((*fPartIts[i])->GetIndex() == (*fPartIts[j])->GetIndex())
-					EqualHits = kTRUE;
+			mMomentumSum += (*fPartIts[i])->Mom();
 		
-		if (!EqualHits)
+		// Check momentum sum conditions
+		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 		{
-			// Calculate momentum sum
-			mMomentumSum.Null();
+			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
-				mMomentumSum += (*fPartIts[i])->Mom();
-			
-			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+				NewCoincidence.SetParticle(i, *(*fPartIts[i]));
+			NewCoincidence.SetMomentumSum(mMomentumSum);
+			NewCoincidence.CalculateKer();
+			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+			if (mHaveSameSpecies)
 			{
-				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
-				for (UInt_t i=0; i<mNumParticles; i++)
-					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
-				NewCoincidence.SetMomentumSum(mMomentumSum);
-				NewCoincidence.CalculateKer();
-				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
-				if (mHaveSameSpecies)
-				{
-					Bool_t IsIdentical = kFALSE;
-					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
-						if (*CoinIt == NewCoincidence)
-						{
-							IsIdentical = kTRUE;
-							break;
-						}
-					if (!IsIdentical)
+				Bool_t IsIdentical = kFALSE;
+				for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+					if (*CoinIt == NewCoincidence)
 					{
-						Coincidences.push_back(NewCoincidence);
-						mFoundCoincidences.push_back(&Coincidences.back());
+						IsIdentical = kTRUE;
+						break;
 					}
-				}
-				else
+				if (!IsIdentical)
 				{
 					Coincidences.push_back(NewCoincidence);
 					mFoundCoincidences.push_back(&Coincidences.back());
 				}
+			}
+			else
+			{
+				Coincidences.push_back(NewCoincidence);
+				mFoundCoincidences.push_back(&Coincidences.back());
 			}
 		}
 		
