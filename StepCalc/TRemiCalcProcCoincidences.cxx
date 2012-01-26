@@ -509,7 +509,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle**, vector< TRemiParticle* > > >& PartIts, UInt_t Level)
 {
 	for (UInt_t i=0; i<Level; i++)
-		if (*PartIts[Level] == *PartIts[i])
+		if ((*PartIts[Level])->GetIndex() == (*PartIts[i])->GetIndex())
 			return kFALSE;
 	return kTRUE;
 }
