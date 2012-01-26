@@ -65,6 +65,13 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_mom_bins";
 	Int_t hist_mom_bins = CalcConf->read(fieldname.Data(), 100);
 
+	fieldname = basename + "hist_energy_min";
+	Double_t hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_energy_max";
+	Double_t hist_energy_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_energy_bins";
+	Int_t hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
 
@@ -118,11 +125,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
 	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins/2, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
+	hname = "Energy_" + mShortName;
+	htitle = "Energy of " + mLongName;
+	fEnergy = MakeH1<TH1I>(hname, htitle, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Energy [eV]");
+
+	folder = basefolder + "/mom/" + mShortName + "/check";
+	
 	hname = "PtotalPlong_" + mShortName;
 	htitle = "Total momentum vs. longitudinal momentum " + mLongName;
 	fPtotalPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_total [a.u.]", "P_z [a.u.]");
-	
-	folder = basefolder + "/mom/" + mShortName + "/check";
 	
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
@@ -325,6 +336,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlong->Fill((*PartIt)->Mom().Z());
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		fEnergy->Fill( (*PartIt)->Energy() );
   	        fPtotalPlong->Fill( (*PartIt)->Mom().Length(),(*PartIt)->Mom().Z()); 
 		
 		// Also fill some check histograms with the scaled and shifted position values

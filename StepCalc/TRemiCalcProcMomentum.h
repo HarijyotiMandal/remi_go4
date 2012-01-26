@@ -54,6 +54,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fPlong;	///< Histograms for longitudinal momentum
 		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
 		TH2I*	fPxy;	///< Histograms to show XY momentum
+		TH1I*	fEnergy;	///< Histogram to show energy
 		TH2I*   fPtotalPlong; ///< Histograms to show total vs. longitudinal momentum 
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
