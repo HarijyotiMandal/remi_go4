@@ -99,6 +99,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPzVsOther;	///< Spectra showing the Z momentum of one particle vs the sum of other particles in the coincidence
 		TGo4Picture*	fPicPzVsOther;	///< Picture showing the spectra of Z momenta vs. some of other Z momenta
 		std::vector<TGo4Picture*>	fPicPartSumZ;	///< Picture showing Z momentum sum related information for each particle
+		
+		std::vector<TH2I*>	fHistDeltaPhi;	///< Histograms showing the difference of one particle's azimuthal angle and the azimuthal angle of the remaining particles' momentum sum vs. longitudinal momentum
 		//@}
 		
 		/** \name Spectra and pictures showing kinetic energie release vs. individual particles' momenta */

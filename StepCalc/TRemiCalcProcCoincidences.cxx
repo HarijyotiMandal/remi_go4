@@ -154,6 +154,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
+	fHistDeltaPhi = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
@@ -247,6 +248,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hxtitle = "PzSum - Pz " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "DeltaPhi_" + mParticleNames[i] + mShortName;
+		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " conincidence";
+		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, 360, -360, 360, folder, "P_long [a.u.]" , "DeltaPhi [degree]");
 		
 		// Spectra showing Kinetic energy release vs. individual particles' momenta
 		hytitle = "KER (eV)";
@@ -428,50 +433,39 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 	
 	while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 	{
-		// First check for identical hits
-		Bool_t EqualHits = kFALSE;
+		// Calculate momentum sum
+		mMomentumSum.Null();
 		for (UInt_t i=0; i<mNumParticles; i++)
-			for (UInt_t j=i+1; j<mNumParticles; j++)
-				if ((*fPartIts[i])->GetIndex() == (*fPartIts[j])->GetIndex())
-					EqualHits = kTRUE;
+			mMomentumSum += (*fPartIts[i])->Mom();
 		
-		if (!EqualHits)
+		// Check momentum sum conditions
+		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 		{
-			// Calculate momentum sum
-			mMomentumSum.Null();
+			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
-				mMomentumSum += (*fPartIts[i])->Mom();
-			
-			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+				NewCoincidence.SetParticle(i, *(*fPartIts[i]));
+			NewCoincidence.SetMomentumSum(mMomentumSum);
+			NewCoincidence.CalculateKer();
+			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+			if (mHaveSameSpecies)
 			{
-				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
-				for (UInt_t i=0; i<mNumParticles; i++)
-					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
-				NewCoincidence.SetMomentumSum(mMomentumSum);
-				NewCoincidence.Sort();
-				NewCoincidence.CalculateKer();
-				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
-				if (mHaveSameSpecies)
-				{
-					Bool_t IsIdentical = kFALSE;
-					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
-						if (*CoinIt == NewCoincidence)
-						{
-							IsIdentical = kTRUE;
-							break;
-						}
-					if (!IsIdentical)
+				Bool_t IsIdentical = kFALSE;
+				for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+					if (*CoinIt == NewCoincidence)
 					{
-						Coincidences.push_back(NewCoincidence);
-						mFoundCoincidences.push_back(&Coincidences.back());
+						IsIdentical = kTRUE;
+						break;
 					}
-				}
-				else
+				if (!IsIdentical)
 				{
 					Coincidences.push_back(NewCoincidence);
 					mFoundCoincidences.push_back(&Coincidences.back());
 				}
+			}
+			else
+			{
+				Coincidences.push_back(NewCoincidence);
+				mFoundCoincidences.push_back(&Coincidences.back());
 			}
 		}
 		
@@ -489,7 +483,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 {
 	while (PartIts[Level] != fPartEnds[Level])
 	{
-		if ( (!mHaveSameSpecies) || (Level==0) || CheckUnique(PartIts, Level) ) 
+		if ( (Level==0) || CheckUnique(PartIts, Level) ) 
 		{	// We have found the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
@@ -515,7 +509,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle**, vector< TRemiParticle* > > >& PartIts, UInt_t Level)
 {
 	for (UInt_t i=0; i<Level; i++)
-		if (*PartIts[Level] == *PartIts[i])
+		if ((*PartIts[Level])->GetIndex() == (*PartIts[i])->GetIndex())
 			return kFALSE;
 	return kTRUE;
 }
@@ -556,6 +550,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxVsOther[i]->Fill(MomOther.X(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyVsOther[i]->Fill(MomOther.Y(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPzVsOther[i]->Fill(MomOther.Z(), (*CoinIt)->GetParticle(i).Mom().Z());
+			
+			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Phi() - MomOther.Phi());
 			
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());

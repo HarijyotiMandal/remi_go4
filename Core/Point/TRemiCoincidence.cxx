@@ -31,7 +31,7 @@ mKer(0),
 mMomentumSum()
 {
 	for (UInt_t i=0; i<Size; i++)
-		mParticles[i] = &mDUMMY;
+		mParticles[i] = mDUMMY;
 }
 
 /**
@@ -81,48 +81,50 @@ TRemiCoincidence& TRemiCoincidence::operator=(const TRemiCoincidence& Coin2)
 /**
  * \brief Test equality of two coincidences
  * 
- * This only works if the two coincidences to compare are "sorted", i.e. that the vectors of pointers to particles are sorted, using the Sort() method
+ * Does a cross check of all particles with all particles of the compared coincidence
  */
 Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 {
 	if (Coin2.mIdentifier != mIdentifier)
 		return kFALSE; // Coincidences have different identifiers - cannot be identical
-/*	Bool_t result = kTRUE;
-	// Go through all particles in the containers and compare them
+	UInt_t Equals = 0;
 	for (UInt_t i=0; i<mParticles.size(); i++)
-		result *= (Coin2.mParticles[i] == mParticles[i]); 
-	return result;*/
-	return std::equal(mParticles.begin(), mParticles.end(), Coin2.mParticles.begin());
+		for (UInt_t j=0; j<mParticles.size(); j++)
+			if (mParticles[i].GetIndex() == Coin2.mParticles[j].GetIndex())
+			{
+				Equals++;
+				break; // Note: breaks only outer loop. This is desired here.
+			}
+	return (Equals == mParticles.size());
 }
 
 
 /**
  * \brief Access a Particle in the coincidence container
- * \return Reference to the actual Particle object. Note that this is not stored in TRemiCoincidence, but only a pointer to it. For safety, reference to the static member mDUMMY is returned if the pointer is turning nowhere
  */
 TRemiParticle& TRemiCoincidence::GetParticle(UInt_t i)
 {
 	if (i < mParticles.size())
-		return *(mParticles[i]);
+		return mParticles[i];
 	else
 		return mDUMMY;
 }
 
 /**
- * \brief Set pointer i to the passed Particle
+ * \brief Set Particle i
  */
 void TRemiCoincidence::SetParticle(UInt_t i, TRemiParticle& Particle)
 {
 	if (i < mParticles.size())
-		mParticles[i] = &Particle;
+		mParticles[i] = Particle;
 }
 
 /** 
- * \brief Add a new pointer to the container
+ * \brief Add a new particle to the container
  */
 void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 {
-	mParticles.push_back(&Particle);
+	mParticles.push_back(Particle);
 }
 
 /**
@@ -131,9 +133,8 @@ void TRemiCoincidence::AddParticle(TRemiParticle& Particle)
 void TRemiCoincidence::CalculateMomentumSum()
 {
 	mMomentumSum.Null();
-	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
-		if (*PartIt)
-			mMomentumSum += (*PartIt)->Mom();
+	for (std::vector<TRemiParticle>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		mMomentumSum += PartIt->Mom();
 }
 
 /** 
@@ -142,9 +143,8 @@ void TRemiCoincidence::CalculateMomentumSum()
 void TRemiCoincidence::CalculateKer()
 {
 	mKer = 0;
-	for (std::vector<TRemiParticle*>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
-		if (*PartIt)
-			mKer += (*PartIt)->Energy();
+	for (std::vector<TRemiParticle>::iterator PartIt = mParticles.begin(); PartIt != mParticles.end(); ++ PartIt)
+		mKer += PartIt->Energy();
 }
 
 
