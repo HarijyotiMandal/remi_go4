@@ -483,7 +483,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 {
 	while (PartIts[Level] != fPartEnds[Level])
 	{
-		if ( (!mHaveSameSpecies) || (Level==0) || CheckUnique(PartIts, Level) ) 
+		if ( (Level==0) || CheckUnique(PartIts, Level) ) 
 		{	// We have found the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
