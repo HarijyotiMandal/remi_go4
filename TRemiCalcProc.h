@@ -53,8 +53,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fTofi_delay;	///< Histogram showing ion TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofe_delay;	///< Histogram showing zoomed electron TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofi_delay;	///< Histogram showing zoomed ion TOF versus optical delay
-//end of insertion sperl 11.05.2011
+//begin of insertion sperl 11.05.2011
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
+// end of insertion sperl 26.01.2012
+		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
+// end of insertion sperl 26.01.2012
 		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
@@ -127,6 +130,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond*			fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*			fcon_PzSum;	///< Z Momentum sum condition
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
+// insertion sperl 25.01.2012
+		std::vector<TGo4WinCond*>	fcon_enr;	///< Conditions on ion energies
+// end of insertion sperl 25.01.2012
 		
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 		Int_t mNumConPeLong;	///< Number of conditions in the condition array for the electron's longitudinal momentum

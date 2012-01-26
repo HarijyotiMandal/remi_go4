@@ -298,6 +298,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  fEne_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
 	}
 
+//begin of insertion sperl 26.01.2012
+	fEnr_delay = std::vector<TH2I*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  hname = "En_" + ion_short + (i+1) + "_vs_delay";
+	  htitle = "Energy " + ion_long + (i+1) + " vs_optical_delay";
+	  fEnr_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "Ee [e.V.]");
+	}
+//end of insertion sperl 26.01.2012
 
 	fPlonge_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
@@ -627,6 +636,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
 
+// insertion sperl 25.01.2012
+	fcon_enr = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+		cname = "c_En" + ion_short + (i+1);
+		ctitle = "Condition " + ion_long + " " + (i+1);
+		hname = "En_" + ion_short + (i+1);
+		fcon_enr[i] = MakeWinCon(cname, ctitle, ion_hist_energy_min, ion_hist_energy_max, hname, basefolder);
+	}
+// end of insertion sperl 25.01.2012
+
 	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
 	  // insertion sperl 27.11.2010
@@ -813,6 +833,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 //end of insertion sperl 11.05.2011
 		for (i=0; i<mNumElec; i++)
 		  fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
+//bsgin of insertion sperl 26.01.2012
+		for (i=0; i<mNumIon; i++)
+		  fEnr_delay[i]->Fill(fInput->Delay, mMomIon[i].Energy(fParaMomIon->MASS));
+//end of insertion sperl 26.01.2012
 		for (i=0; i<mNumElec; i++)
 		  fPlonge_delay[i]->Fill(fInput->Delay, mMomElec[i].Z());
 		for (i=0; i<mNumElec; i++)
@@ -934,13 +958,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  for (i=0; i<mNumConAdcEner; i++)    
 				  flag_AdcEner_e += fconAr_AdcEner->At(i)->Test(fInput->Delay);
   // end of insertion sperl 29.11.2010
-			  
+			
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);
 			  else
-			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );

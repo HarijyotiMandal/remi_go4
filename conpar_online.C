@@ -24,7 +24,7 @@ Bool_t conpar_online()
 	SetWindowCondition("c_Rad_e1",0,38.5,0,0);
 	SetWindowCondition("c_Tsum_xe",2900,3300,0,0);
 	SetWindowCondition("c_Tsum_ye",3000,3350,0,0);
-	SetWindowCondition("c_Tof_i1",4745.78,5200.39,1,0);
+	SetWindowCondition("c_Tof_i1",240,4655,0,0);
 
 	x[0] = -41;	y[0] = -41;
 	x[1] = -41;	y[1] = 41;
@@ -39,28 +39,13 @@ Bool_t conpar_online()
 	SetWindowCondition("c_PxSum",-13.0043,13.6938,1,0);
 	SetWindowCondition("c_PySum",-12.4298,14.4216,1,0);
 	SetWindowCondition("c_PzSum",-4,4,1,0);
-	SetWindowCondition("c_Ene1",0,35,0,0);
+	SetWindowCondition("c_Ene1",0,35,1,0);
 
 	SetWindowConditionInArray("c_Ener_e",0,0,35,1,0);
 	SetWindowConditionInArray("c_Ener_e",1,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",2,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",3,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",4,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",5,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",6,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",7,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",8,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",9,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",10,0,35,1,0);
-	SetWindowConditionInArray("c_Ener_e",11,0,35,1,0);
 
 
-	SetWindowConditionInArray("c_AdcEner_e",0,2500,4000,0,1);
-	SetWindowConditionInArray("c_AdcEner_e",1,2500,4000,0,0);
-	SetWindowConditionInArray("c_AdcEner_e",2,2500,4000,0,0);
-	SetWindowConditionInArray("c_AdcEner_e",3,2500,4000,0,0);
-	SetWindowConditionInArray("c_AdcEner_e",4,2500,4000,0,0);
-	SetWindowConditionInArray("c_AdcEner_e",5,2500,4000,0,0);
+	SetWindowConditionInArray("c_AdcEner_e",0,0,4000,0,0);
 
 
 	SetWindowConditionInArray("c_Plong_e",0,-10,10,0,0);
@@ -90,69 +75,69 @@ Bool_t conpar_online()
 		Par0->useGnuplot = 0;
 		Par0->EpsFolder = "hist/";
 	}
-	TRemiTofRelatedParameter* Par1 = GetParameter<TRemiTofRelatedParameter> ("Par e tof-delay related","TRemiTofRelatedParameter");
+	TRemiUnpackParameter* Par1 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
 	if (Par1)
 	{
-		Par1->tof_center[0] = 0.000000;
-		Par1->tof_center[1] = 0.000000;
-		Par1->tof_center[2] = 0.000000;
+		Par1->to = 17.300000;
+		Par1->delay_shift = 0.000000;
 	}
-	TRemiTofRelatedParameter* Par2 = GetParameter<TRemiTofRelatedParameter> ("Par e tof related","TRemiTofRelatedParameter");
+	TRemiTofRelatedParameter* Par2 = GetParameter<TRemiTofRelatedParameter> ("Par e tof-delay related","TRemiTofRelatedParameter");
 	if (Par2)
 	{
 		Par2->tof_center[0] = 0.000000;
 		Par2->tof_center[1] = 0.000000;
 		Par2->tof_center[2] = 0.000000;
 	}
-	TRemiDelaylineParameter* Par3 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
+	TRemiTofRelatedParameter* Par3 = GetParameter<TRemiTofRelatedParameter> ("Par e tof related","TRemiTofRelatedParameter");
 	if (Par3)
 	{
-		Par3->scaleX = 1.033030;
-		Par3->scaleY = 1.000000;
-		Par3->xo[0] = 0.838700;
-		Par3->xo[1] = 0.000000;
-		Par3->xo[2] = 0.000000;
-		Par3->yo[0] = -0.953200;
-		Par3->yo[1] = 0.000000;
-		Par3->yo[2] = 0.000000;
-		Par3->phi = 0.000000;
-		Par3->size_raw = 5935.000000;
-		Par3->size_mm = 80.000000;
+		Par3->tof_center[0] = 0.000000;
+		Par3->tof_center[1] = 0.000000;
+		Par3->tof_center[2] = 0.000000;
 	}
-	TRemiTofRelatedParameter* Par4 = GetParameter<TRemiTofRelatedParameter> ("Par i tof-delay related","TRemiTofRelatedParameter");
+	TRemiDelaylineParameter* Par4 = GetParameter<TRemiDelaylineParameter> ("Par e delayline","TRemiDelaylineParameter");
 	if (Par4)
 	{
-		Par4->tof_center[0] = 0.000000;
-		Par4->tof_center[1] = 0.000000;
-		Par4->tof_center[2] = 0.000000;
+		Par4->scaleX = 1.033030;
+		Par4->scaleY = 1.000000;
+		Par4->xo[0] = 0.838700;
+		Par4->xo[1] = 0.000000;
+		Par4->xo[2] = 0.000000;
+		Par4->yo[0] = -0.953200;
+		Par4->yo[1] = 0.000000;
+		Par4->yo[2] = 0.000000;
+		Par4->phi = 0.000000;
+		Par4->size_raw = 5935.000000;
+		Par4->size_mm = 80.000000;
 	}
-	TRemiTofRelatedParameter* Par5 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
+	TRemiTofRelatedParameter* Par5 = GetParameter<TRemiTofRelatedParameter> ("Par i tof-delay related","TRemiTofRelatedParameter");
 	if (Par5)
 	{
-		Par5->tof_center[0] = 3503.000000;
-		Par5->tof_center[1] = 3503.000000;
-		Par5->tof_center[2] = 3503.000000;
+		Par5->tof_center[0] = 0.000000;
+		Par5->tof_center[1] = 0.000000;
+		Par5->tof_center[2] = 0.000000;
 	}
-	TRemiDelaylineParameter* Par6 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
+	TRemiTofRelatedParameter* Par6 = GetParameter<TRemiTofRelatedParameter> ("Par i tof related","TRemiTofRelatedParameter");
 	if (Par6)
 	{
-		Par6->scaleX = 1.139360;
-		Par6->scaleY = 1.001000;
-		Par6->xo[0] = 0.250000;
-		Par6->xo[1] = 0.000000;
-		Par6->xo[2] = 0.000000;
-		Par6->yo[0] = -0.800000;
-		Par6->yo[1] = 0.000000;
-		Par6->yo[2] = 0.000000;
-		Par6->phi = 2.000000;
-		Par6->size_raw = 6015.000000;
-		Par6->size_mm = 80.000000;
+		Par6->tof_center[0] = 3503.000000;
+		Par6->tof_center[1] = 3503.000000;
+		Par6->tof_center[2] = 3503.000000;
 	}
-	TRemiUnpackParameter* Par7 = GetParameter<TRemiUnpackParameter> ("Par unpack global","TRemiUnpackParameter");
+	TRemiDelaylineParameter* Par7 = GetParameter<TRemiDelaylineParameter> ("Par i delayline","TRemiDelaylineParameter");
 	if (Par7)
 	{
-		Par7->to = 17.300000;
-		Par7->delay_shift = 0.000000;
+		Par7->scaleX = 1.139360;
+		Par7->scaleY = 1.001000;
+		Par7->xo[0] = 0.250000;
+		Par7->xo[1] = 0.000000;
+		Par7->xo[2] = 0.000000;
+		Par7->yo[0] = -0.800000;
+		Par7->yo[1] = 0.000000;
+		Par7->yo[2] = 0.000000;
+		Par7->phi = 2.000000;
+		Par7->size_raw = 6015.000000;
+		Par7->size_mm = 80.000000;
 	}
 	TRemiCalcParameter* Par8 = GetParameter<TRemiCalcParameter> ("Par analysis global","TRemiCalcParameter");
 	if (Par8)
