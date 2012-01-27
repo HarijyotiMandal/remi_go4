@@ -47,16 +47,17 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	private:
 
 
-//insertion sperl 11.05.2011
+// insertion sperl 11.05.2011
 		TH1I* fTotEvtsCalcDelay; ///< Delay histograms for displaying remaining events vs Delay
 		std::vector<TH2I*>	fTofe_delay;	///< Histogram showing electron TOF versus optical delay
 		std::vector<TH2I*>	fTofi_delay;	///< Histogram showing ion TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofe_delay;	///< Histogram showing zoomed electron TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofi_delay;	///< Histogram showing zoomed ion TOF versus optical delay
-//begin of insertion sperl 11.05.2011
+// end of insertion sperl 11.05.2011
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
-// end of insertion sperl 26.01.2012
-		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
+// begin of insertion sperl 26.01.2012
+		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay 
+		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 // end of insertion sperl 26.01.2012
 		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
@@ -82,7 +83,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
-//end of insertion sperl 23.11.2010
+//insertion sperl 23.11.2010
 		TH1I*	fPlongSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
 		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
@@ -95,6 +96,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
+// begin of insertion sperl 26.01.2012
+		std::vector<TH1I*>	fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+// end of insertion sperl 26.01.2012
 
 		// Momentum objects
 		std::vector<TRemiPxyz>	mMomIon; ///< Momenta of the ions
@@ -130,9 +134,10 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond*			fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*			fcon_PzSum;	///< Z Momentum sum condition
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
-// insertion sperl 25.01.2012
+// insertion sperl 25 and 26.01.2012
 		std::vector<TGo4WinCond*>	fcon_enr;	///< Conditions on ion energies
-// end of insertion sperl 25.01.2012
+		std::vector<TGo4WinCond*>	fcon_en_tot;	///< Conditions on ion energies
+// end of insertion sperl 25 and 26.01.2012
 		
 		TGo4CondArray*	fconAr_Pelong;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 		Int_t mNumConPeLong;	///< Number of conditions in the condition array for the electron's longitudinal momentum

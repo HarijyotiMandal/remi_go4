@@ -306,6 +306,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  htitle = "Energy " + ion_long + (i+1) + " vs_optical_delay";
 	  fEnr_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "Ee [e.V.]");
 	}
+
+	fEn_tot_delay = std::vector<TH2I*> (1);   //only for 2-atomic molecules of the same kind
+	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_delay";
+	  htitle = "Energy_" + electron_long + "_2*_Energy_" + ion_long + "_vs_optical_delay"; 
+	  fEn_tot_delay[0] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "E_total [e.V.]");
+
 //end of insertion sperl 26.01.2012
 
 	fPlonge_delay = std::vector<TH2I*> (mNumElec);
@@ -473,7 +479,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	}
 
-
+	// insertion sperl 26.01.2012
+	  fEn_tot = std::vector<TH1I*> (1);  //only for 2-atomic molecules of the same kind
+	  hname = "En_" + electron_short + "_2*_En_" + ion_short; //only for 2-atomic molecules of the same kind
+	  htitle = "Energy" + electron_long + "_2*_Energy" + ion_long;
+	  fEn_tot[0] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_total [eV]");
+	// end of insertion sperl 26.01.2012 
 
 
 
@@ -562,6 +573,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_zoom_ptrans_bins, 0, electron_hist_zoom_ptrans_max, ion_hist_zoom_ptrans_bins, 0, ion_hist_zoom_ptrans_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
 	}
 
+
 //KS 27.05.2011	
 	hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
 	htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
@@ -636,7 +648,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
 	}
 
-// insertion sperl 25.01.2012
+// insertion sperl 25 and 26.01.2012
 	fcon_enr = std::vector<TGo4WinCond*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
@@ -645,7 +657,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		hname = "En_" + ion_short + (i+1);
 		fcon_enr[i] = MakeWinCon(cname, ctitle, ion_hist_energy_min, ion_hist_energy_max, hname, basefolder);
 	}
-// end of insertion sperl 25.01.2012
+
+	fcon_en_tot = std::vector<TGo4WinCond*> (1);
+		cname = "c_En_tot";
+		ctitle = "Condition on total Energy: Ee+2*Er";
+		hname = "En_" + electron_short + "_2*_En_" + ion_short;
+		fcon_en_tot[0] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
+// end of insertion sperl 25 and 26.01.2012
 
 	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
@@ -898,6 +916,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
 			  fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 			  fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+			  
+			// insertion sperl 26.01.2012
+ 			  fEn_tot[0]->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_tot_delay[0]->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			// insertion sperl 26.01.2012
+
 			  //******** following section has become obsolte ->MakePicture
 			  //			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
 			  //			fPlongi_Plonge->Fill(randomhelp,-1*randomhelp); // creates a diagonal line in Plongi_Plonge
@@ -962,9 +986,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  else
-			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y());
+			    valid = flag_Plong_e * fcon_plongsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_Ener_e * flag_AdcEner_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
