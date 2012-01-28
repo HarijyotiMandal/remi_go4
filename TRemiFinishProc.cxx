@@ -241,6 +241,18 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	basename = "_fin";
 	cout << "**** TRemiFinishProc: Folder set to /Fin/delay" << endl;
 	
+	
+	
+	if (mNumElec > 0)
+	{
+	  hname = "Emission Angle of Electron_vs_delay" + basename;
+	  htitle = "Emission Angle of Electron vs_optical delay";
+	  fEmissionAngle_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min,
+					       fin_hist_raw_adc_max, 500, 0,
+					       180, folder, "delay [bits]", "Ee [a.u.]");
+	}
+	
+	
 	// insertion sperl 07.06.2011, 
 	hname = "Cts_vs_delay_" + basename;
 	htitle = "Event_Counts_vs_optical_delay";
@@ -984,6 +996,10 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  // insertion sperl 07.06.2011, 
 		  fCts_delay->Fill(fInput->Delay);
 		  // end of insertion sperl 07.06.2011,
+		  if(mNumElec > 0)
+		  {
+		    fEmissionAngle_delay->Fill(fInput->Delay, mMomIon[0].Angle(mMomElec[0]));
+		  }
 
  		    //insertion sperl 25. and 26.01.2012
 		  fEne_Enr[0]->Fill(mMomElec[0].Energy(), mMomIon[0].Energy(IonMass));
@@ -999,7 +1015,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fPlong_e[i]->Fill(mMomElec[i].Z());
 		  for (i=0; i<mNumElec; i++)
 		    fEne[i]->Fill(mMomElec[i].Energy());
-
+		  for (i=0; i<mNumIon; i++)
+		    fEnr[i]->Fill(mMomIon[i].Energy(IonMass));  // TODO: Enter mass of ion considered in finish step. Has to be automated!!!
+		  
 	
 		  for (i=0; i<mNumIon; i++)
 		    fPx_i[i]->Fill(mMomIon[i].X());

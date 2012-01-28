@@ -44,14 +44,12 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		virtual Bool_t CheckEventClass(TClass* fl);
 
         private:
-		// begin insertion sperl 07.06.2011
+		
 		TH1I* fCts_delay;	///< Histogram showing Event counts versus optical delay
-		// end of insertion sperl 07.06.2011
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
-		// begin insertion sperl 26.01.2012
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
+		TH2I*			fEmissionAngle_delay;  ///< Emssion angle of first electron versus molecule axis
 		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		// end insertion sperl 26.01.2012
 		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
@@ -59,14 +57,10 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fTheta_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_e_delay;	///< Histogram showing electron angular distribution versus optical delay
-		// begin insertion sperl 26.01.2012
 		std::vector<TH2I*>	fTheta_i_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_i_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_i_delay;	///< Histogram showing electron angular distribution versus optical delay
-		// end insertion sperl 26.01.2012
-		// begin insertion sperl 23.11.2010
 		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
-		// end insertion sperl 23.11.2010
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
