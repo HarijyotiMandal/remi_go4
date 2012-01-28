@@ -277,15 +277,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	}
 	
 	
-	if (mNumElec > 0)
-	{
-	  hname = "Emission Angle of Electron_vs_totE" + basename;
-	  htitle = "Emission Angle of Electron vs total Energy";
-	  fEmissionAngle_totE = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max,
-					      180, 0, 180,
-				              folder, "E [a.u.]", "Angle [deg]");
-	}
-	
 
 	fEn_tot_delay = std::vector<TH2I*> (1);   //only for 2-atomic molecules of the same kind
 	  hname = "En_" + electron_short + "_2*_En" + ion_short + "_vs_delay" + basename;
@@ -387,6 +378,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	// Energy and momentum spectra
 	folder = basefolder + "/energy and momentum";
+	
+	
+	if (mNumElec > 0)
+	{
+	  hname = "Emission Angle of Electron_vs_totE" + basename;
+	  htitle = "Emission Angle of Electron vs total Energy";
+	  fEmissionAngle_totE = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max,
+					      180, 0, 180,
+				              folder, "E [a.u.]", "Angle [deg]");
+	}
+	
 
 	fEne = std::vector<TH1I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
