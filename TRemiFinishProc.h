@@ -48,7 +48,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I* fCts_delay;	///< Histogram showing Event counts versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
-		TH2I*			fEmissionAngle_delay;  ///< Emssion angle of first electron versus molecule axis
+		TH2I*			fEmissionAngle_delay;  ///< Emssion angle of first electron versus molecule axis plottet against delay
+		TH2I*			fEmissionAngle_totE;   ///< Emssion angle of first electron plotted against total energy
 		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay

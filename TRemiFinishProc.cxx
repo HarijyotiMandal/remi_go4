@@ -248,8 +248,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  hname = "Emission Angle of Electron_vs_delay" + basename;
 	  htitle = "Emission Angle of Electron vs_optical delay";
 	  fEmissionAngle_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min,
-					       fin_hist_raw_adc_max, 500, 0,
-					       180, folder, "delay [bits]", "Ee [a.u.]");
+					       fin_hist_raw_adc_max, 180, 0,
+					       180, folder, "delay [bits]", "Angle [deg]");
 	}
 	
 	
@@ -275,6 +275,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  htitle = "Energy " + ion_long + (i+1) + " vs_optical_delay";
 	  fEnr_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "Er [e.V.]");
 	}
+	
+	
+	if (mNumElec > 0)
+	{
+	  hname = "Emission Angle of Electron_vs_totE" + basename;
+	  htitle = "Emission Angle of Electron vs total Energy";
+	  fEmissionAngle_totE = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max,
+					      180, 0, 180,
+				              folder, "E [a.u.]", "Angle [deg]");
+	}
+	
 
 	fEn_tot_delay = std::vector<TH2I*> (1);   //only for 2-atomic molecules of the same kind
 	  hname = "En_" + electron_short + "_2*_En" + ion_short + "_vs_delay" + basename;
@@ -999,6 +1010,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  if(mNumElec > 0)
 		  {
 		    fEmissionAngle_delay->Fill(fInput->Delay, mMomIon[0].Angle(mMomElec[0]));
+		    fEmissionAngle_totE->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass), mMomIon[0].Angle(mMomElec[0]));
 		  }
 
  		    //insertion sperl 25. and 26.01.2012
