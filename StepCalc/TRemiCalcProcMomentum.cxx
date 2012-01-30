@@ -133,7 +133,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	hname = "PtotalPlong_" + mShortName;
 	htitle = "Total momentum vs. longitudinal momentum " + mLongName;
-	fPtotalPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_total [a.u.]", "P_z [a.u.]");
+	fPtotalPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_z [a.u.]", "P_total [a.u.]");
+
+	hname = "PtotalPx_" + mShortName;
+	htitle = "Total momentum vs. x momentum " + mLongName;
+	fPtotalPx = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_x [a.u.]", "P_total [a.u.]");
+
+	hname = "PtotalPy_" + mShortName;
+	htitle = "Total momentum vs. y momentum " + mLongName;
+	fPtotalPy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_y [a.u.]", "P_total [a.u.]");
 	
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
@@ -337,7 +345,9 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
 		fEnergy->Fill( (*PartIt)->Energy() );
-  	        fPtotalPlong->Fill( (*PartIt)->Mom().Length(),(*PartIt)->Mom().Z()); 
+  	        fPtotalPlong->Fill( (*PartIt)->Mom().Z(),(*PartIt)->Mom().Length());
+		fPtotalPx->Fill( (*PartIt)->Mom().X(),(*PartIt)->Mom().Length());
+		fPtotalPy->Fill( (*PartIt)->Mom().Y(),(*PartIt)->Mom().Length()); 
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );

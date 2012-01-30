@@ -56,7 +56,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fPxy;	///< Histograms to show XY momentum
 		TH1I*	fEnergy;	///< Histogram to show energy
 		TH2I*   fPtotalPlong; ///< Histograms to show total vs. longitudinal momentum 
-		
+		TH2I*   fPtotalPx; ///< Histograms to show total vs. x momentum
+		TH2I*   fPtotalPy; ///< Histograms to show total vs. y momentum  
+
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
