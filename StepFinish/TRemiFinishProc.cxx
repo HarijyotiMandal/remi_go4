@@ -116,6 +116,17 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		// Get input event //
 		//-----------------//
 		
+		// electrons
+		for(i=0; i<mNumElec; i++)
+		{
+			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+		}
+		
+		// ions
+		for(i=0; i<mNumIon; i++)
+		{
+			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]);
+		}
 		
 
 		// Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...

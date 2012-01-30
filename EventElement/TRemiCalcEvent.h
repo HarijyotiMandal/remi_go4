@@ -9,7 +9,11 @@
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/TRemiEventElement.h"
-#include "../Core/Point/TRemiParticle.h"
+
+#include "TArrayC.h"
+#include "TArrayF.h"
+
+
 
 /**
  * \brief Defines the event produced by the Analysis step
@@ -21,15 +25,22 @@ class TRemiCalcEvent : public TRemiEventElement
 		TRemiCalcEvent(const char* name) ;
 		virtual ~TRemiCalcEvent() ;
 		void  Clear(Option_t *t="");  
-		
-		void CheckSizes ( UInt_t numPart );
-		void AddParticle ( const TRemiParticle &NewPart );
 	
-		std::vector<TRemiParticle>	fParticles;	///< Non-coincident particles passed from Calc Step
+		void CheckSizes(Int_t numElec, Int_t numIon);
 		
-		Float_t	fDelayValue;	///< Pump-Probe delay
+		Int_t fiNumElecMomenta;
+		TArrayC fiFlage;
+		TArrayF fiPxe;
+		TArrayF fiPye;
+		TArrayF fiPze;
+		Int_t fiNumIonMomenta;
+		TArrayC fiFlagr;
+		TArrayF fiPxr;
+		TArrayF fiPyr;
+		TArrayF fiPzr;
 	
 	private:
+		void InitArrays ();
 		
 ClassDef(TRemiCalcEvent,1);         
 };
