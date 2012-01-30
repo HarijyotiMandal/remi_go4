@@ -1,6 +1,7 @@
 #ifndef __TRemiAcqirisSoftTdc_H__
 #define __TRemiAcqirisSoftTdc_H__
 
+#include "Parameters/TRemiAcqirisHighRParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
 
 #include "TString.h"
@@ -65,6 +66,7 @@ public:
 	
 	template<class T> void findPeaks_CoM(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_CFD(TRemiAcqirisPuls *Pulse);
+	template<class T> void findPeaks_HighR(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_RisE(TRemiAcqirisPuls *Pulse);
 	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling, Short_t polarity);
 	
