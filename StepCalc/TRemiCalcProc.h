@@ -97,6 +97,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
 		//@}
 		
+		/** \name Output handlers */
+		//@{
+		std::vector<TRemiCalcProcMomentum*>	fOutputMomCalc;	///< Links to those momentum handlers that are supposed to create output events
+		std::vector<TRemiCalcProcCoincidences*>	fOutputCoincHandler;	///< Links to those coincidence handlers that are supposed to create output events
+		//@}
+		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		
 		Float_t	mDelay;	///< Value of Pump-probe delay
