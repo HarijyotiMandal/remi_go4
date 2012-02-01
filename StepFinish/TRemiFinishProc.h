@@ -23,6 +23,7 @@ class TRemiFinishParameter;
 class TRemiFinishEvent;
 class TRemiCalcEvent;
 
+class TH1I;
 class TClass;
 
 /**
@@ -43,14 +44,14 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*fOutput; ///< Output event
 	
-		Int_t mNumElec;	///< No. of electrons
-		Int_t mNumIon;	///< No. of ions
-	
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Finish step
+		
+		/** \name Default histograms */
+		//@{
+		TH1I*	fHistNumParticles;	///< Histogram showing the number of particles per event passed from Calc step
+		TH1I*	fHistNumCoincidences;	///< Histogram showing the number of coincidences per event passed from Calc step
+		//@}
 	
-		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
-		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
-		TRemiPxyz mMomProj; ///< Initial momentum vector of the projectile;
 	
 	
 		ClassDef(TRemiFinishProc,1);

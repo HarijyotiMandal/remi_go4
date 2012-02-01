@@ -10,20 +10,20 @@
 
 /** \brief Default constructor */
 TRemiCalcEvent::TRemiCalcEvent() 
-  :TRemiEventElement()
+  :TRemiEventElement(),
+  fParticles(),
+  fCoincidences(),
+  fDelayValue(0)
 { 
-	fiNumElecMomenta = 0;
-	fiNumIonMomenta = 0;
-	InitArrays();
 }
 
 /** \brief Constructor with object name */
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
-  :TRemiEventElement(name)
+  :TRemiEventElement(name),
+  fParticles(),
+  fCoincidences(),
+  fDelayValue(0)
 { 
-	fiNumElecMomenta = 0;
-	fiNumIonMomenta = 0;
-	InitArrays();
 }
 //***********************************************************
 TRemiCalcEvent::~TRemiCalcEvent() 
@@ -35,60 +35,40 @@ TRemiCalcEvent::~TRemiCalcEvent()
 */
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
-	Int_t i;
-	for (i=0; i<fiNumElecMomenta; i++)
-	{
-		fiFlage[i] = 0;
-		fiPxe[i] = 0;
-		fiPye[i] = 0;
-		fiPze[i] = 0;
-	}
-	for (i=0; i<fiNumIonMomenta; i++)
-	{
-		fiFlagr[i] = 0;
-		fiPxr[i] = 0;
-		fiPyr[i] = 0;
-		fiPzr[i] = 0;
-	}
+	fDelayValue = 0;
+	fParticles.clear();
+	fCoincidences.clear();
 }
 
 /** 
 * \brief Check sizes of data arrays
+* \param numPart Number of particles to store
 */
-void TRemiCalcEvent::CheckSizes ( Int_t numElec, Int_t numIon )
+void TRemiCalcEvent::CheckSizes ( UInt_t numPart, UInt_t numCoinc)
 {
-	if (fiNumElecMomenta != numElec)
-	{
-		fiNumElecMomenta = numElec;
-		fiFlage.Set(fiNumElecMomenta);
-		fiPxe.Set(fiNumElecMomenta);
-		fiPye.Set(fiNumElecMomenta);
-		fiPze.Set(fiNumElecMomenta);
-	}
-	if (fiNumIonMomenta != numIon)
-	{
-		fiNumIonMomenta = numIon;
-		fiFlagr.Set(fiNumIonMomenta);
-		fiPxr.Set(fiNumIonMomenta);
-		fiPyr.Set(fiNumIonMomenta);
-		fiPzr.Set(fiNumIonMomenta);
-	}
+	fParticles.resize(numPart);
+	fCoincidences.resize(numCoinc);
 }
 
 /**
-* \brief Initalise arrays
+* \brief Add a particle to the event
+* \param NewPart TRemiParticle object to add
 */
-void TRemiCalcEvent::InitArrays()
+void TRemiCalcEvent::AddParticle(const TRemiParticle& NewPart)
 {
-	fiFlage = TArrayC(fiNumElecMomenta);
-	fiPxe = TArrayF(fiNumElecMomenta);
-	fiPye = TArrayF(fiNumElecMomenta);
-	fiPze = TArrayF(fiNumElecMomenta);
-	fiFlagr = TArrayC(fiNumIonMomenta);
-	fiPxr = TArrayF(fiNumIonMomenta);
-	fiPyr = TArrayF(fiNumIonMomenta);
-	fiPzr = TArrayF(fiNumIonMomenta);
+	fParticles.push_back(NewPart);
 }
+
+/**
+* \brief Add a coincidence to the event
+* \param NewCoinc TRemiCoincidence object to add
+*/
+void TRemiCalcEvent::AddCoincidence(const TRemiCoincidence& NewCoinc)
+{
+	fCoincidences.push_back(NewCoinc);
+}
+
+
 
 
 

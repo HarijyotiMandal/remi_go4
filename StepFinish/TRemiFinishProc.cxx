@@ -10,6 +10,7 @@
 #include "../EventElement/TRemiFinishEvent.h"
 #include "../EventElement/TRemiCalcEvent.h"
 
+#include "TH1.h"
 #include "TClass.h"
 
 #include "Riostream.h"
@@ -22,7 +23,6 @@
 TRemiFinishProc::TRemiFinishProc(const char* name)
 		:TGo4EventProcessor(name), TRemiIncludeFunctions(FINISHCONFIG)
 {
-	Long_t i;
 	TString hname, htitle, folder, basefolder = "Fin";
 	
 	cout << "**** TRemiFinishProc: Create" << endl;
@@ -31,8 +31,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 	
-	mNumElec = fConfigFile->read ("num_electrons", 1);
-	mNumIon = fConfigFile->read ("num_ions", 1);
 	
 	// here you can read any other property from the Finish.conf config file
 	
@@ -50,6 +48,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Creation of Histograms //
 	//------------------------//
 	
+	folder = basefolder + "/numbers";
+	
+	fHistNumParticles = MakeH1<TH1I>("NumParticles", "Number of particles per Event", "fin_hist_numbers_max", "null", "fin_hist_numbers_max", folder);
+	fHistNumCoincidences = MakeH1<TH1I>("NumCoincidences", "Number of coincidences per Event", "fin_hist_numbers_max", "null", "fin_hist_numbers_max", folder);
+	
 	// create any histograms here. Please not that you have to define them in the .h file!
 	
 	
@@ -63,19 +66,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 	
-	//-------------------------//
-	// Create momentum objects //
-	//-------------------------//
-	
-	mMomIon = std::vector<TRemiPxyz> (mNumIon);
-	for (i=0; i<mNumIon; i++)
-		mMomIon[i] = TRemiPxyz (kTRUE);
-	mMomElec = std::vector<TRemiPxyz> (mNumElec);
-	for (i=0; i<mNumElec; i++)
-		mMomElec[i] = TRemiPxyz (kTRUE);
-	mMomProj = TRemiPxyz (0, 0, fParaFinish->P_Proj);
-	
-	cout << "**** TRemiFinishProc: Created momentum objects" << endl;
 }
 //***********************************************************
 TRemiFinishProc::TRemiFinishProc()
@@ -107,32 +97,33 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
 	fOutput = dynamic_cast<TRemiFinishEvent*> (dest);
+
+	// Plotting No. of particles and coincidences
+	fHistNumParticles->Fill(fInput->fParticles.size());
+	fHistNumCoincidences->Fill(fInput->fCoincidences.size());
 	
 	if (fInput->IsValid())
 	{
-		Int_t i;
+		UInt_t i;
 		
-		//-----------------//
-		// Get input event //
-		//-----------------//
+		//-----------------------------------------------------------------//
+		// Loop through all non-coincident particles passed from Calc step //
+		//-----------------------------------------------------------------//
 		
-		// electrons
-		for(i=0; i<mNumElec; i++)
+		for (i=0; i<fInput->fParticles.size(); i++)
 		{
-			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
+			FillTo1DHist(fInput->fParticles[i].Mom().Z(), "Plong", "Test plot: longitudinal momentum", 100, -5, 5, "Fin/Particles");
 		}
-		
-		// ions
-		for(i=0; i<mNumIon; i++)
-		{
-			mMomIon[i].SetXYZ(fInput->fiPxr[i], fInput->fiPyr[i], fInput->fiPzr[i]);
-		}
-		
 
-		// Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 		
+		//-------------------------------------------------------------//
+		// Loop through all coincident particles passed from Calc step //
+		//-------------------------------------------------------------//
 		
-		
+		for (i=0; i<fInput->fCoincidences.size(); i++)
+		{
+			FillTo2DHist(fInput->fCoincidences[i].GetParticle(0).Mom().Z(), fInput->fCoincidences[i].GetParticle(1).Mom().Z(), "PlongPlong", "Test plot: longitudinal momentum correlation", 100, -5, 5, 100, -5, 5, "Fin/Coinc" );
+		}
 
 		fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		

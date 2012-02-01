@@ -93,6 +93,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_xy_bins";
 	Int_t electron_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
 	
+	// Constants for Output objects
+	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);
+	UInt_t NumOutputCoinc = fConfigFile->read("calc_output_num_coincidences", 0);
+	
 
 	//-------------------------------//
 	// Create input histograms first //
@@ -136,6 +140,42 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalc, i);
+	
+	// Output objects
+	TString SpeciesShortName, CoincChannelShortName;
+	UInt_t SpeciesIdendifier, CoincChannelIdentifier;
+	for (UInt_t i=0; i<NumOutputPart; i++)
+	{
+		fieldname.Form("calc_output_species_%i_shortname", i);
+		SpeciesShortName = fConfigFile->read<TString>(fieldname.Data(), "");
+		SpeciesIdendifier = SpeciesShortName.Hash();
+		std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
+		for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
+			if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
+			{
+				fOutputMomCalc.push_back(&(*MomCalcIt));
+				break;
+			}
+		if (MomCalcIt == fMomCalc.end())
+			std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
+	}
+	
+	for (UInt_t i=0; i<NumOutputCoinc; i++)
+	{
+		fieldname.Form("calc_output_coincidence_%i_shortname", i);
+		CoincChannelShortName = fConfigFile->read<TString>(fieldname.Data(), "");
+		CoincChannelIdentifier = CoincChannelShortName.Hash();
+		std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
+		for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
+			if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
+			{
+				fOutputCoincHandler.push_back(&(*CoincFinderIt));
+				break;
+			}
+		if (CoincFinderIt == fCoincidenceHandler.end())
+			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
+	}
+	
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -340,30 +380,36 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fNumTotalCoincidences->Fill(mCoincidences.size());
 
 
-			//----------------------------//
-			// Write data to output event //
-			//----------------------------//
-			
-// 			fOutput->CheckSizes(mNumElecMomenta, mNumIonMomenta);
-// 			for (i=0;i<mNumElecMomenta;i++)
-// 			{
-// 				fOutput->fiFlage[i] = mElectrons[i].Mom().Enabled();
-// 				fOutput->fiPxe[i] = mElectrons[i].Mom().X();
-// 				fOutput->fiPye[i] = mElectrons[i].Mom().Y();
-// 				fOutput->fiPze[i] = mElectrons[i].Mom().Z();
-// 			}
-// 			for (i=0; i<mNumIonMomenta; i++)
-// 			{
-// 				fOutput->fiFlagr[i] = mIons[i].Mom().Enabled();
-// 				fOutput->fiPxr[i] = mIons[i].Mom().X();
-// 				fOutput->fiPyr[i] = mIons[i].Mom().Y();
-// 				fOutput->fiPzr[i] = mIons[i].Mom().Z();
-// 			}
+		//----------------------------//
+		// Write data to output event //
+		//----------------------------//
+		UInt_t OutputCounter = 0;
+		
+		// Loop through all momentum species selected for output
+		for (UInt_t i=0; i<fOutputMomCalc.size(); i++)
+		{
+			// Now loop through all calculated particles for the given species
+			for (UInt_t j=0; j<fOutputMomCalc[i]->GetCalculatedParticles().size(); j++)
+			{
+				fOutput->AddParticle(*(fOutputMomCalc[i]->GetCalculatedParticles()[j]));
+				OutputCounter++;
+			}
+		}
+		
+		// Loop through all coincidence channels selected for output
+		for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
+		{
+			// Now loop through all actual events for the gicen channel
+			for (UInt_t j=0; j<fOutputCoincHandler[i]->GetFoundCoincidences().size(); j++)
+			{
+				fOutput->AddCoincidence(*(fOutputCoincHandler[i]->GetFoundCoincidences()[j]));
+				OutputCounter++;
+			}
+		}
 
-			if (mParticles.size())
-				valid = kTRUE;       // events are not stored until kTRUE is set
+		if (OutputCounter)
+			valid = kTRUE;       // events are not stored until kTRUE is set
 			
-		 // coincidences
 	} //  if (inputevt->IsValid())
 	return valid;
 } // Calc Event Processor
