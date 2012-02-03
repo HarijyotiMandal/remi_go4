@@ -310,7 +310,8 @@ Int_t TRemiAnalysis::UserEventFunc()
 /**
 * \brief Initialize asymmetry plots
 *
-* Activates the saving of square sum of weights for all hisrtograms containing the string "Asym" in their name. This is necessary to correctly renormalize those plots to relative asymmetries
+* Activates the saving of square sum of weights for all hisrtograms containing the string "Asym" in their name. This is necessary to correctly renormalize those plots to relative asymmetries.
+* Additionally, the asymmetry plots are cleared.
 */
 void TRemiAnalysis::InitAsymPlots()
 {
@@ -325,6 +326,7 @@ void TRemiAnalysis::InitAsymPlots()
 		{
 			std::cout << "**** " << __FILE__ << ": Found asymmetry histogram " << hist->GetName();
 			hist->Sumw2();
+			hist->Reset("M");
 		}
 	}
 }
@@ -346,7 +348,7 @@ void TRemiAnalysis::RenormalizeAsymPlots()
 		hist = dynamic_cast<TH1*>(obj);
 		if (hist)
 		{
-			UInt_t NTotalBins = hist->GetNbinsX() * hist->GetNbinsY() * hist->GetNbinsZ();
+			UInt_t NTotalBins = (hist->GetNbinsX() + 2) * ( hist->GetNbinsY() + (hist->GetNbinsY()>1) ? 2 : 0 ) * ( hist->GetNbinsZ() + (hist->GetNbinsZ()>1) ? 2 : 0 );
 			Double_t scalefactor;
 			for (UInt_t i=0; i<NTotalBins; i++)
 			{
