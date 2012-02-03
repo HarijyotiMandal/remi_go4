@@ -194,6 +194,9 @@ Int_t TRemiAnalysis::UserPreLoop()
 	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
 	gROOT->ProcessLine(".L Core/Macros/LutzAchimMoritz_010608.C");
 	
+	// Init asymmetry plots
+	InitAsymPlots();
+	
 	return 0;
 }
 //-----------------------------------------------------------
@@ -234,6 +237,9 @@ Int_t TRemiAnalysis::UserPostLoop()
 	
 	// Export Histograms
 	fExport->AutoExport();
+	
+	// Renormalize Asymmetrie plots
+	RenormalizeAsymPlots();
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
 	fAcqEvent = 0;
@@ -299,6 +305,56 @@ Int_t TRemiAnalysis::UserEventFunc()
 	fLastEvent = count;
 	return 0;
 }
+
+
+/**
+* \brief Initialize asymmetry plots
+*
+* Activates the saving of square sum of weights for all hisrtograms containing the string "Asym" in their name. This is necessary to correctly renormalize those plots to relative asymmetries
+*/
+void TRemiAnalysis::InitAsymPlots()
+{
+	TObject *obj = 0;
+	TH1 *hist = 0;
+	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*")))
+	{
+		hist = dynamic_cast<TH1*>(obj);
+		if (hist)
+			hist->Sumw2();
+	}
+}
+
+
+/** 
+* \brief Renormalizes assymmetry plots
+*
+* Renormalizes each bin in all existing asymmetry (those that contain the string "Asym" in their name) plots by dividing it by the saved sum of squared weights. Then each bin will contain a relative asymmetry defined as A- - A+ / (A- + A+) if it was filled with weights -1 and +1 for negative and positive incidents, respectively.
+*/
+void TRemiAnalysis::RenormalizeAsymPlots()
+{
+	TObject *obj;
+	TH1  *hist;
+	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*")))
+	{
+		hist = dynamic_cast<TH1*>(obj);
+		if (hist)
+		{
+			UInt_t NTotalBins = hist->GetNbinsX() * hist->GetNbinsY() * hist->GetNbinsZ();
+			Double_t scalefactor;
+			for (UInt_t i=0; i<NTotalBins; i++)
+			{
+				scalefactor = TMath::Power(hist->GetBinError(i),2);
+				if (scalefactor != 0) // avoid division by zero. If bin error is zero (means also bin content is zero) it will be unchanged
+				{
+					hist->SetBinContent(i, hist->GetBinContent(i) / scalefactor);
+					hist->SetBinError(i, hist->GetBinError(i) / scalefactor);
+				}
+			}
+		}
+	}
+}
+
+
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
 

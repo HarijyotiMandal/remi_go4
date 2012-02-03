@@ -44,6 +44,9 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t              fEvents;
 		Int_t              fLastEvent;
 		TRemiHistExport    *fExport;
+		
+		void	InitAsymPlots ();
+		void	RenormalizeAsymPlots ();
 	
 	ClassDef(TRemiAnalysis,1);
 };
