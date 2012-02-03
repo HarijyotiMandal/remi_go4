@@ -53,6 +53,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fHistNumParticles = MakeH1<TH1I>("NumParticles", "Number of particles per Event", "fin_hist_numbers_max", "null", "fin_hist_numbers_max", folder);
 	fHistNumCoincidences = MakeH1<TH1I>("NumCoincidences", "Number of coincidences per Event", "fin_hist_numbers_max", "null", "fin_hist_numbers_max", folder);
 	
+	folder = basefolder + "/asym";	
+	fHistAsymEleEnergy = MakeH1<TH1F>("AsymEleEnergy", "Electron asymmetry as function of energy", "fin_hist_electron_energy_bins", "fin_hist_electron_energy_min", "fin_hist_electron_energy_max", folder, "Energy (eV)");
+	
 	// create any histograms here. Please not that you have to define them in the .h file!
 	
 	
@@ -123,6 +126,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<fInput->fCoincidences.size(); i++)
 		{
 			FillTo2DHist(fInput->fCoincidences[i].GetParticle(0).Mom().Z(), fInput->fCoincidences[i].GetParticle(1).Mom().Z(), "PlongPlong", "Test plot: longitudinal momentum correlation", 100, -5, 5, 100, -5, 5, "Fin/Coinc" );
+			
+			// Plot electron asymmetry as a function of energy
+			fHistAsymEleEnergy->Fill( fInput->fCoincidences[i].GetParticle(1).Energy(), TMath::Sign(static_cast<Float_t>(1.), fInput->fCoincidences[i].GetParticle(1).Mom().Z()) );
 		}
 
 		fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set

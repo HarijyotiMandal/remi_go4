@@ -322,7 +322,10 @@ void TRemiAnalysis::InitAsymPlots()
 		reset = kFALSE;
 		hist = dynamic_cast<TH1*>(obj);
 		if (hist)
+		{
+			std::cout << "**** " << __FILE__ << ": Found asymmetry histogram " << hist->GetName();
 			hist->Sumw2();
+		}
 	}
 }
 
@@ -354,6 +357,7 @@ void TRemiAnalysis::RenormalizeAsymPlots()
 					hist->SetBinError(i, hist->GetBinError(i) / scalefactor);
 				}
 			}
+			std::cout << "**** " << __FILE__ << ": Renormalized asymmetry histogram " << hist->GetName();
 		}
 	}
 }

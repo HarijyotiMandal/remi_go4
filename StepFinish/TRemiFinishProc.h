@@ -51,7 +51,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I*	fHistNumParticles;	///< Histogram showing the number of particles per event passed from Calc step
 		TH1I*	fHistNumCoincidences;	///< Histogram showing the number of coincidences per event passed from Calc step
 		//@}
-	
+		
+		/** \name Examples */
+		TH1F*	fHistAsymEleEnergy;	///< Example asymmetry plot vs. electron energy
 	
 	
 		ClassDef(TRemiFinishProc,1);
