@@ -316,7 +316,7 @@ void TRemiAnalysis::InitAsymPlots()
 {
 	TObject *obj = 0;
 	TH1 *hist = 0;
-	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*")))
+	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms")))
 	{
 		hist = dynamic_cast<TH1*>(obj);
 		if (hist)
@@ -332,9 +332,9 @@ void TRemiAnalysis::InitAsymPlots()
 */
 void TRemiAnalysis::RenormalizeAsymPlots()
 {
-	TObject *obj;
-	TH1  *hist;
-	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*")))
+	TObject *obj = 0;
+	TH1  *hist =0;
+	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms")))
 	{
 		hist = dynamic_cast<TH1*>(obj);
 		if (hist)
