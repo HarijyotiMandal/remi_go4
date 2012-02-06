@@ -368,25 +368,20 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	
 	// Here set condition for event to be transferred to next step
-	// Current setting is: Time of flight and position conditions for all electron and ion hits have to fulfilled. 
+	// Current setting is: at least one ion hit has to be found in this event 
 
 	if (mHit_r.size())
 		valid = kTRUE;
 	
 	if (valid)
 	{
-		fOutput->CheckSizes(mHit_e.size(), mHit_r.size());
 		for(UInt_t i=0; i<mHit_e.size(); i++)
 		{
-			fOutput->fiXe[i] = mHit_e[i].X();
-			fOutput->fiYe[i] = mHit_e[i].Y();
-			fOutput->fiTe[i] = mHit_e[i].Tof();
+			fOutput->AddElectron(mHit_e[i]);
 		}
 		for(UInt_t j=0; j<mHit_r.size(); j++)
 		{
-			fOutput->fiXr[j] = mHit_r[j].X();
-			fOutput->fiYr[j] = mHit_r[j].Y();
-			fOutput->fiTr[j] = mHit_r[j].Tof();
+			fOutput->AddIon(mHit_r[j]);
 		}
 		fOutput->fiDelay = mDelay;
 
