@@ -635,7 +635,7 @@ void TRemiTofSimProc::SimulateTriple()
 			      
 			 // Use anisotropy for lineary molecules or non-linear molecules, if beta ==0
 			 	//if(fTriplePara[i]->Alpha == 180) 
-			 	if(fTriplePara[i]->Alpha == 180 || (fTriplePara[i]->Beta == 0 && fTriplePara[i]->Anisotrop == 1) )
+			 	if((fTriplePara[i]->Alpha == 180 || fTriplePara[i]->Beta == 0) && fTriplePara[i]->Anisotrop == 1) 
 			      	{
 				mTheta = CalculateAnisotropy(fTriplePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi();
 				mPhi = 180 - fRandom.Rndm() * 360;
