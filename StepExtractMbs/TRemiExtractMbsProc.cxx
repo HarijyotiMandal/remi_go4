@@ -71,6 +71,7 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 
 	fTDCraw = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 	fTDCrawAll = std::vector< TH1I*> (mNumTdcChan);
+	fTDChits = std::vector<TH1I*> (mNumTdcChan);
 	for (UInt_t i=0; i<mNumTdcChan; i++)
 		fTDCraw[i] = std::vector<TH1I*> (mNumTdcHits);
 	for (UInt_t i=0; i<mNumTdcChan; i++)
@@ -81,13 +82,17 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 		htitle = "All hits of TDC Channel "; htitle += i;
 		fTDCrawAll[i] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
 		
+		hname = "TdcChanHits"; hname += i;
+		htitle = "Number of hits per event for TDC Channel "; htitle += i;
+		fTDChits[i] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdchits_bins", "ext_hist_tdchits_min", "ext_hist_tdchits_max", folder);
+		
 		folder += "/Hits";
 		
 		for (UInt_t j=0; j<mNumTdcHits; j++)
 		{
 			hname.Form("Tdc_%i_%i", i, j+1);
 			htitle.Form("Tdc channel %i hit %i", i, j+1);
-			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
+			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdchits_bins", "ext_hist_tdchits_min", "ext_hist_tdchits_max", folder);
 		}
 	}
 
@@ -234,11 +239,14 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	// Fill TDC histograms
 	for (i=0; i<mNumTdcChan; i++)
+	{
 		for (j=0; (j<fOutput->fiTDC[i].size()) && (j<mNumTdcHits); j++)
 		{
 			fTDCraw[i][j]->Fill(fOutput->fiTDC[i][j]);
 			fTDCrawAll[i]->Fill(fOutput->fiTDC[i][j]);
 		}
+		fTDChits[i]->Fill(fOutput->fiTDC[i].size());
+	}
 	/***** END Sorting of TDC Multihit-Data END ******/
 
 	// Find the proper time of the pulser
