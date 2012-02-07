@@ -59,6 +59,7 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	fOutput->CheckSizes(fInput->fiADC.size(), fInput->fiTDC.size());
+	fOutput->Clear();
 	
 	for (UInt_t i=0; i<fInput->fiADC.size(); i++)
 		fOutput->fiADC[i] = fInput->fiADC[i];
