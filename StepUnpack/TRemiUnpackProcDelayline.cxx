@@ -322,8 +322,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 	mDetectorHits = std::vector<TRemiDetectorHit> ();
 	
-	InitVectors();
-
 }
 
 /**
@@ -331,28 +329,6 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
  */
 TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
 {
-}
-
-/** 
- * \brief Initialise vectors necessary for detector sorting
- */
-void TRemiUnpackProcDelayline::InitVectors()
-{
-	mVectorX1 = std::vector<Float_t> ();
-	mVectorX2 = std::vector<Float_t> ();
-	mVectorY1 = std::vector<Float_t> ();
-	mVectorY2 = std::vector<Float_t> ();
-}
-
-/**
- * \brief Fill vectors necessary for detector sorting with event data
- */
-void TRemiUnpackProcDelayline::FillVectors()
-{
-	FillSingleVector(mVectorX1, mTdcChanX1);
-	FillSingleVector(mVectorX2, mTdcChanX2);
-	FillSingleVector(mVectorY1, mTdcChanY1);
-	FillSingleVector(mVectorY2, mTdcChanY2);
 }
 
 /**
@@ -372,37 +348,42 @@ void TRemiUnpackProcDelayline::CalculatePosition()
  */
 void TRemiUnpackProcDelayline::SortDetecor()
 {
-	FillVectors();
+	// Create references to input vectors
+	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];
+	std::vector<Float_t> &VectorX1 = fRawData->fiTDC[mTdcChanX1];
+	std::vector<Float_t> &VectorX2 = fRawData->fiTDC[mTdcChanX2];
+	std::vector<Float_t> &VectorY1 = fRawData->fiTDC[mTdcChanY1];
+	std::vector<Float_t> &VectorY2 = fRawData->fiTDC[mTdcChanY2];
 	
 	// Fill some histograms
-	fX1Hits->Fill(mVectorX1.size());
-	fX2Hits->Fill(mVectorX2.size());
-	fY1Hits->Fill(mVectorY1.size());
-	fY2Hits->Fill(mVectorY2.size());
-	fX1McpHits->Fill(mNumTofHits, mVectorX1.size());
-	fX2McpHits->Fill(mNumTofHits, mVectorX2.size());
-	fY1McpHits->Fill(mNumTofHits, mVectorY1.size());
-	fY2McpHits->Fill(mNumTofHits, mVectorY2.size());
+	fX1Hits->Fill(VectorX1.size());
+	fX2Hits->Fill(VectorX2.size());
+	fY1Hits->Fill(VectorY1.size());
+	fY2Hits->Fill(VectorY2.size());
+	fX1McpHits->Fill(mNumTofHits, VectorX1.size());
+	fX2McpHits->Fill(mNumTofHits, VectorX2.size());
+	fY1McpHits->Fill(mNumTofHits, VectorY1.size());
+	fY2McpHits->Fill(mNumTofHits, VectorY2.size());
 	
 	mDetectorHits.clear();
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
 	Char_t RandomWalk; 
 	
-	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
-	while (McpIt != mVectorMcp.end())
+	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
+	while (McpIt != VectorMcp.end())
 	{
 		RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
-		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, mVectorX1, mVectorX2, *McpIt, fconTsum_x, fconSortX1, fconSortX2, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, mVectorX2, mVectorX1, *McpIt, fconTsum_x, fconSortX2, fconSortX1, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, mVectorY1, mVectorY2, *McpIt, fconTsum_y, fconSortY1, fconSortY2, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, mVectorY2, mVectorY1, *McpIt, fconTsum_y, fconSortY2, fconSortY1, fAllTsum_y) ) )
+		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, VectorX1, VectorX2, *McpIt, fconTsum_x, fconSortX1, fconSortX2, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, VectorX2, VectorX1, *McpIt, fconTsum_x, fconSortX2, fconSortX1, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, VectorY1, VectorY2, *McpIt, fconTsum_y, fconSortY1, fconSortY2, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, VectorY2, VectorY1, *McpIt, fconTsum_y, fconSortY2, fconSortY1, fAllTsum_y) ) )
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
 			AddPosition( *McpIt, *x1It, *x2It, *y1It, *y2It);
 			
 			// Erase used times from delay line and MCP hit vectors
-			x1It = mVectorX1.erase(x1It);
-			x2It = mVectorX2.erase(x2It);
-			y1It = mVectorY1.erase(y1It);
-			y2It = mVectorY2.erase(y2It);
-			McpIt = mVectorMcp.erase(McpIt);
+			x1It = VectorX1.erase(x1It);
+			x2It = VectorX2.erase(x2It);
+			y1It = VectorY1.erase(y1It);
+			y2It = VectorY2.erase(y2It);
+			McpIt = VectorMcp.erase(McpIt);
 		}
 		else
 			++McpIt;
@@ -469,18 +450,24 @@ void TRemiUnpackProcDelayline::Reconstruct ()
  */
 Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 {
+	// Create references to input vectors
+	std::vector<Float_t> &VectorX1 = fRawData->fiTDC[mTdcChanX1];
+	std::vector<Float_t> &VectorX2 = fRawData->fiTDC[mTdcChanX2];
+	std::vector<Float_t> &VectorY1 = fRawData->fiTDC[mTdcChanY1];
+	std::vector<Float_t> &VectorY2 = fRawData->fiTDC[mTdcChanY2];
+	
 	Int_t NumReconstruct=0;
 	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
 	
-	std::vector<Float_t>::iterator x1It=mVectorX1.begin(), x2It=mVectorX2.begin(), y1It, y2It;
+	std::vector<Float_t>::iterator x1It=VectorX1.begin(), x2It=VectorX2.begin(), y1It, y2It;
 	Float_t	McpValueX, McpValueY;
 	Float_t tolerance = ( fconTsum_x->GetXUp() - fconTsum_x->GetXLow() + fconTsum_y->GetXUp() -fconTsum_y->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
 	Bool_t	FoundHit;
-	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(x1It, x2It, McpValueX, mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2) : fReconstruct->RecoMCP(x2It, x1It, McpValueX, mVectorX2, mVectorX1, fconTsum_x, fconSortX2, fconSortX1)) 
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(x1It, x2It, McpValueX, VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2) : fReconstruct->RecoMCP(x2It, x1It, McpValueX, VectorX2, VectorX1, fconTsum_x, fconSortX2, fconSortX1)) 
 	{
-		y1It=mVectorY1.begin(), y2It=mVectorY2.begin(); // Reset iterators for Y
+		y1It=VectorY1.begin(), y2It=VectorY2.begin(); // Reset iterators for Y
 		FoundHit = kFALSE;
-		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(y1It, y2It, McpValueY, mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2) : fReconstruct->RecoMCP(y2It, y1It, McpValueY, mVectorY2, mVectorY1, fconTsum_y, fconSortY2, fconSortY1))  
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(y1It, y2It, McpValueY, VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2) : fReconstruct->RecoMCP(y2It, y1It, McpValueY, VectorY2, VectorY1, fconTsum_y, fconSortY2, fconSortY1))  
 		{
 			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
 			{ 
@@ -488,14 +475,14 @@ Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 				AddPosition( (McpValueX + McpValueY)/.5, *x1It, *x2It, *y1It, *y2It );
 				
 				// Erase used times from delay line and MCP hit vectors
-				x1It = mVectorX1.erase(x1It);
-				x2It = mVectorX2.erase(x2It);
-				y1It = mVectorY1.erase(y1It);
-				y2It = mVectorY2.erase(y2It);
+				x1It = VectorX1.erase(x1It);
+				x2It = VectorX2.erase(x2It);
+				y1It = VectorY1.erase(y1It);
+				y2It = VectorY2.erase(y2It);
 				if (RandomWalk & 0x1)
-					x2It = mVectorX2.begin(); 
+					x2It = VectorX2.begin(); 
 				else 
-					x1It = mVectorX1.begin(); // reset second x iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					x1It = VectorX1.begin(); // reset second x iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
 				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break y loop, because first a new x hit has to be generated
@@ -523,25 +510,32 @@ Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 */
 Int_t TRemiUnpackProcDelayline::ReconstructDelayline()
 {
+	// Create references to input vectors
+	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];
+	std::vector<Float_t> &VectorX1 = fRawData->fiTDC[mTdcChanX1];
+	std::vector<Float_t> &VectorX2 = fRawData->fiTDC[mTdcChanX2];
+	std::vector<Float_t> &VectorY1 = fRawData->fiTDC[mTdcChanY1];
+	std::vector<Float_t> &VectorY2 = fRawData->fiTDC[mTdcChanY2];
+	
 	Int_t NumReconstruct = 0;
 	Bool_t HaveReconstructed;
-	std::vector<Float_t>::iterator McpIt = mVectorMcp.begin();
-	while (McpIt != mVectorMcp.end())
+	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
+	while (McpIt != VectorMcp.end())
 	{
 		HaveReconstructed = kFALSE;
 		switch(fRandom.Integer(4))
 		{
 			case 0:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, mVectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
+				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
 				break;
 			case 1:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorY1, mVectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, mVectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
+				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
 				break;
 			case 2:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, mVectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
+				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
 				break;
 			case 3:
-				HaveReconstructed = ReconstructDelaylineSingleHit(mVectorX1, mVectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, mVectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
+				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
 				break;
 			default:
 				break;
@@ -601,7 +595,7 @@ Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Floa
 				break;
 		}
 		
-		McpIt = mVectorMcp.erase(McpIt);
+		McpIt = fRawData->fiTDC[mTdcChanMCP].erase(McpIt);
 		Known1It = KnownList1.erase(Known1It);
 		Known2It = KnownList2.erase(Known2It);
 		Unknown1It = UnknownList1.erase(Unknown1It);

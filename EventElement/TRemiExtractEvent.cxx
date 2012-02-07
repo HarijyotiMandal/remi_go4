@@ -11,26 +11,22 @@
  * \brief Default constructor. 
  */
 TRemiExtractEvent::TRemiExtractEvent()
-: TRemiEventElement()
+: TRemiEventElement(),
+fiADC(DEFAULT_NUM_ADC_CHAN),
+fiTDC(DEFAULT_NUM_TDC_CHAN),
+fiPulserTime(0)
 {
-	fiNumAdcChan = DEFAULT_NUM_ADC_CHAN;
-	fiNumTdcChan = DEFAULT_NUM_TDC_CHAN;
-	fiNumTdcHits = DEFAULT_NUM_TDC_HITS;
-	fiPulserTime = 0;
-	InitArrays();
 }
 
 /**
  * \brief Principal constructor with object name
  */
 TRemiExtractEvent::TRemiExtractEvent(const char* name)
-:TRemiEventElement(name)
+:TRemiEventElement(name),
+fiADC(DEFAULT_NUM_ADC_CHAN),
+fiTDC(DEFAULT_NUM_TDC_CHAN),
+fiPulserTime(0)
 {
-	fiNumAdcChan = DEFAULT_NUM_ADC_CHAN;
-	fiNumTdcChan = DEFAULT_NUM_TDC_CHAN;
-	fiNumTdcHits = DEFAULT_NUM_TDC_HITS;
-	fiPulserTime = 0;
-	InitArrays();
 }
 
 TRemiExtractEvent::~TRemiExtractEvent()
@@ -40,9 +36,10 @@ TRemiExtractEvent::~TRemiExtractEvent()
 /** \brief Clear event data */
 void TRemiExtractEvent::Clear()
 {
-	fiADC.Reset(-1);
-	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i].Reset(-1);
+	for (UInt_t i=0; i<fiADC.size(); i++)
+		fiADC[i] = -1;
+	for (UInt_t i=0; i<fiTDC.size(); i++)
+		fiTDC[i].clear();
 	fiPulserTime = 0;
 }
 
@@ -50,44 +47,22 @@ void TRemiExtractEvent::Clear()
 * \brief Check arrays to sizes required by step processors
 * \param numAdcChan Number of ADC channels required
 * \param numTdcChan Number of TDC channels required
-* \param numTdcHits Number of hits per TDC channel required
 */
-void TRemiExtractEvent::CheckSizes ( Int_t numAdcChan, Int_t numTdcChan, Int_t numTdcHits )
+void TRemiExtractEvent::CheckSizes ( Int_t numAdcChan, Int_t numTdcChan )
 {
-	if (fiNumAdcChan < numAdcChan)
-	{
-		fiNumAdcChan = numAdcChan;
-		fiADC.Set(fiNumAdcChan);
-	}
-	if (fiNumTdcChan < numTdcChan) 
-	{
-		TArrayF* newarray = new TArrayF[numTdcChan];
-		for (Int_t i=0; i<fiNumTdcChan; i++)
-			newarray[i] = fiTDC[i];
-/*		for (Int_t i=fiNumTdcChan; i<numTdcChan; i++)
-			newarray[i] = TArrayI(fiNumTdcHits);*/
-		delete [] fiTDC;
-		fiTDC = newarray;
- 		fiNumTdcHits = 0; // Makes sure that second-order arrays will be set correctly in the next step
-		fiNumTdcChan = numTdcChan;
-		fiTdcHits.Set(fiNumTdcChan);
-	}
-	if (fiNumTdcHits < numTdcHits)
-	{
-		fiNumTdcHits = numTdcHits;
-		for (Int_t i=0; i<fiNumTdcChan; i++)
-			fiTDC[i].Set(fiNumTdcHits);
-	}
+	fiADC.resize(numAdcChan);
+	fiTDC.resize(numTdcChan);
 }
 
-/** \brief Initialise Arrays */
-void TRemiExtractEvent::InitArrays()
+/**
+* \brief Adds a TDC hit to the list for one channel
+* \param TdcChannel No. of channel where the hit was recorded
+* \param data Time of the hit
+*/
+void TRemiExtractEvent::AddTdcHit(Int_t TdcChannel, Float_t data)
 {
-	fiADC = TArrayF (fiNumAdcChan);
-	fiTDC = new TArrayF[fiNumTdcChan];
-	for (Int_t i=0; i<fiNumTdcChan; i++)
-		fiTDC[i] = TArrayF(fiNumTdcHits);
-	fiTdcHits = TArrayS (fiNumTdcChan);
+	fiTDC[TdcChannel].push_back(data);
 }
+
 
 

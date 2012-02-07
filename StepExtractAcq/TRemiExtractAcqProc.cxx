@@ -31,10 +31,6 @@ TRemiExtractAcqProc::TRemiExtractAcqProc(const char* name)
 	// Read information from configuration file //
 	//------------------------------------------//
 
-	mNumAdcChan = fConfigFile->read ("num_adc_chan", 16);
-	mNumTdcChan = fConfigFile->read ("num_tdc_chan", 16);
-	mNumTdcHits = fConfigFile->read ("num_tdc_hits", 10);
-	
 }
 
 /**
@@ -62,21 +58,15 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	fInput = dynamic_cast<TRemiExtractEvent*> (GetInputEvent());
 	
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
-	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput->CheckSizes(fInput->fiADC.size(), fInput->fiTDC.size());
 	
-	for (Int_t i=0; i<mNumAdcChan; i++)
+	for (UInt_t i=0; i<fInput->fiADC.size(); i++)
 		fOutput->fiADC[i] = fInput->fiADC[i];
 	
-	for (Int_t i=0; i<mNumTdcChan; i++)
+	for (UInt_t i=0; i<fInput->fiTDC.size(); i++)
 	{
-		fOutput->fiTdcHits[i] = fInput->fiTdcHits[i];
-		if (fOutput->fiTdcHits[i] > mNumTdcHits)
-		{
-			mNumTdcHits += 10;
-			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
-		}
-		for (Int_t j=0; j<fOutput->fiTdcHits[i]; j++)
-			fOutput->fiTDC[i][j] = fInput->fiTDC[i][j];
+		for (UInt_t j=0; j<fOutput->fiTDC[i].size(); j++)
+			fOutput->AddTdcHit(i, fInput->fiTDC[i][j]);
 	}
 	
 	return 1;

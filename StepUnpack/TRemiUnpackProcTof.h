@@ -54,7 +54,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 
 	
 	protected :
-		void FillSingleVector(std::vector<Float_t> &Vector, Int_t Chan);
 		Double_t CalculateSingleTof(Float_t McpTime);
 		
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
@@ -92,8 +91,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 	
 		TRandom3	fRandom;	///< Random number generator
 		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
-		
-		std::vector<Float_t>	mVectorMcp;	///< Vector with Mcp signals
 		
 		ClassDef(TRemiUnpackProcTof, 1);
 };
