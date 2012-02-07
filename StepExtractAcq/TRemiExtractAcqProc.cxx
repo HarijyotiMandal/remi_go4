@@ -65,7 +65,7 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	
 	for (UInt_t i=0; i<fInput->fiTDC.size(); i++)
 	{
-		for (UInt_t j=0; j<fOutput->fiTDC[i].size(); j++)
+		for (UInt_t j=0; j<fInput->fiTDC[i].size(); j++)
 			fOutput->AddTdcHit(i, fInput->fiTDC[i][j]);
 	}
 	
