@@ -57,6 +57,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
+	fieldname = basename + "hist_tofdiff_min";
+	Double_t hist_tofdiff_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_tofdiff_max";
+	Double_t hist_tofdiff_max = fConfigFile->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tofdiff_bins";
+	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -91,6 +98,20 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " Y vs. time-of-flight sorted hits";
 	fSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 	
+	// Histograms showing differences between neighbouring hits
+	folder += "/det/diff";
+	hname = "TofDiff_" + mShortName + "_sort";
+	htitle = "Time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortTofDiff = MakeH1<TH1I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, folder, "Tof 2 - Tof 1 [ns]");
+	
+	hname = "XdiffVsTofDiff_" + mShortName + "_sort";
+	htitle = "X differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortXdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1");
+	
+	hname = "YdiffVsTofDiff_" + mShortName + "_sort";
+	htitle = "Y differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortYdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1");
+	
 	
 	//-------------------//
 	// Create Conditions //
@@ -119,6 +140,14 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortXY->Fill(HitsIt->X(), HitsIt->Y());
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
+	}
+	
+	// Histograms with differences of neighbouring hits
+	for (UInt_t i=1; i<mDetectorHits.size(); i++)
+	{
+		fSortTofDiff->Fill(mDetectorHits[i].Tof()-mDetectorHits[i-1].Tof());
+		fSortXdiffTofDiff->Fill(mDetectorHits[i].Tof()-mDetectorHits[i-1].Tof(), mDetectorHits[i].X()-mDetectorHits[i-1].X());
+		fSortYdiffTofDiff->Fill(mDetectorHits[i].Tof()-mDetectorHits[i-1].Tof(), mDetectorHits[i].Y()-mDetectorHits[i-1].Y());
 	}
 
 }

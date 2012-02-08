@@ -74,6 +74,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH1I*	fMcpHits;	///< No. of MCP hits per shot
 
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight
+		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
 		TH1I* 	fTofAll_early;	//!< Histogram for all times-of-flight for IR early
 		TH1I* 	fTofAll_late;	//!< Histogram for all times-of-flight for IR late

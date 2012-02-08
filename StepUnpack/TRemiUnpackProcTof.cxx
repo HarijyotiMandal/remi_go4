@@ -140,6 +140,16 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	TString maxname = basename + "hist_hits_max";
 	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
+	// Neighbouring hits difference spectra
+	folder = basefolder + "/" + mShortName + "_all/det/diff";
+	
+	hname = "TofDiff_" + mShortName + "_all";
+	htitle = "Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
+	binsname = basename + "hist_tofdiff_bins";
+	minname = basename + "hist_tofdiff_min";
+	maxname = basename + "hist_tofdiff_max";
+	fTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -273,6 +283,8 @@ void TRemiUnpackProcTof::FillTofHistograms()
 			
 
 	}
+	for (UInt_t i=1; i<mNumTofHits; i++)
+		fTofDiffAll->Fill(mTof[i]-mTof[i-1]);
 }
 
 /**
