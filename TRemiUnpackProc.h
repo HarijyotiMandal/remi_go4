@@ -21,6 +21,7 @@
 #include "TRemiExtracted.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiTofRelatedParameter.h"
+#include "TGo4WinCond.h"
 
 
 #include "ConfigFile.h"
@@ -76,6 +77,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 // end
 
+	// ADC related Objects
+		TH1I*			fADC_delay;		///< Counts vs. delay plot
+		TGo4WinCond*		fcon_ADC_delay;		///< ADC_delay condition
+
 
 
 	// electron related objects
@@ -107,7 +112,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*	fTr1_Te1;	///< Histogram for Ion Tof vs. 1st electron Tof
 		TH2I*	fTr1_Te2;	///< Histogram for Ion Tof vs. 2nd electron Tof
 		TH2I*	fTr1_Tr2;	///< Histogram for Ion Tof vs. 2nd Ion Tof		
-		TH1I          *fOutputValid; ///< Count valid output events
+		TH1I*	fOutputValid; ///< Count valid output events
 
 		TGo4MbsEvent  *fInput;	///< Input event
 		TRemiUnpackEvent* poutevt; ///< Output event

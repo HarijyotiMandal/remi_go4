@@ -11,6 +11,7 @@
 #include "TRemiUnpackProcWaSAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 
+
 #include "TClass.h"
 
 #include "TRandom3.h"
@@ -195,6 +196,24 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	// ------------------------//
 	// Here special histograms for the unpack step can be created
 	// This is not necessary if Fill & Go is used for all histograms filled here
+	
+	
+	// ----- histograms for ADC ------ //
+	
+	///////////// DELAY HISTOGRAM AND ITS CONDITION ///////////////////////////////////////////////////////////////////////////////////////////////////
+	folder = basefolder + "/DelayDep/ADC";
+	hname = (TString)"ADC_Delay";
+	htitle = (TString)"Counts vs. ADC";
+ 	fADC_delay = MakeH1<TH1I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, folder, "Delay [bins]", "Counts");
+	
+ 	folder = basefolder + "/ADC";
+	cname = "c_ADC_Delay";
+	ctitle = "Counts vs. Delay Condition";
+	hname = (TString)"ADC_Delay";
+	fcon_ADC_delay	= MakeWinCon(cname, ctitle, (Double_t)unp_hist_raw_adc_min, (Double_t)unp_hist_raw_adc_max, hname, folder);
+	
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	
 	
 
 	// ---- histograms for the electrons ----- //
@@ -465,7 +484,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
 
-
+	
+	
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -492,7 +512,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		valid *= mPos_r[j].Enabled(); 	// insertion by sperl / fischer 19.6.2011
 	}
 	
-
+	
 
 	
 	if (valid)
@@ -534,9 +554,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		poutevt->fiTofIon[i] = mTof_r[i];
 	}
 // end
-
-
-	
+	fADC_delay->Fill(Delay_for_Tof);
+	valid *= fcon_ADC_delay->Test(Delay_for_Tof);
 	poutevt->SetValid(valid);
 	fOutputValid->Fill(valid);
 
