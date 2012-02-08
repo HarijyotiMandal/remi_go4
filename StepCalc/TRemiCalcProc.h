@@ -65,8 +65,6 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Input */
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event
-		std::vector<TRemiDetectorHit>	mHitsIon; ///< Input Tof, Position of the ions
-		std::vector<TRemiDetectorHit>	mHitsElec; ///< Input Tof, Position of electrons
 		UShort_t	mNumIonHits;	///< Actual number of ion hits
 		UShort_t	mNumElecHits;	///< Actual number of electron hits
 		//@}

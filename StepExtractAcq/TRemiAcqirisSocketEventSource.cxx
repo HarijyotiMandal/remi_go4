@@ -92,7 +92,7 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 {
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) return kFALSE;
-	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan);
 	fOutput->Clear();
 	
 	mValidOutputEvent = kFALSE;

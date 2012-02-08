@@ -36,10 +36,6 @@ class TRemiExtractAcqProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		TRemiExtractEvent*	fInput;
 		TRemiExtractEvent*	fOutput;
 		
-		Int_t mNumTdcChan; ///< No. of TDC channels
-		Int_t mNumTdcHits; ///< No. of TDC hits
-		Int_t mNumAdcChan; ///< No. of ADC channels
-
 	ClassDef(TRemiExtractAcqProc, 1);
 };
 

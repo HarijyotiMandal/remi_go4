@@ -17,3 +17,5 @@
 
 #pragma link C++ class TRemiPoint<Float_t,2>+;
 #pragma link C++ class TRemiPoint<Float_t,3>+;
+#pragma link C++ class vector<TRemiParticle*>::iterator>+;
+#pragma link C++ class vector< vector<TRemiParticle*>::iterator>+;

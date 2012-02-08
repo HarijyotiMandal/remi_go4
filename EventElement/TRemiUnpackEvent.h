@@ -10,9 +10,11 @@
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/TRemiEventElement.h"
+#include "../Core/Point/TRemiDetectorHit.h"
 
-#include "TArrayC.h"
-#include "TArrayF.h"
+#include "Rtypes.h"
+
+#include <vector>
 
 
 /**
@@ -31,20 +33,15 @@ class TRemiUnpackEvent : public TRemiEventElement
 		void Clear(Option_t *t="");  
 		
 		void CheckSizes(Int_t numElec, Int_t numIon);
-	
-		Int_t finumElecHits;	///< actual number of hits
-		TArrayC fiFlage;
-		TArrayF fiXe;
-		TArrayF fiYe;
-		TArrayF fiTe;
-		Int_t finumIonHits;	///< actual number of hits
-		TArrayC fiFlagr;
-		TArrayF fiXr;
-		TArrayF fiYr;
-		TArrayF fiTr;
+		
+		void AddIon(const TRemiDetectorHit &IonHit);
+		void AddElectron(const TRemiDetectorHit &ElectronHit);
+		
+		std::vector<TRemiDetectorHit>	fiIonHits;	///< Stores ion detector hits
+		std::vector<TRemiDetectorHit>	fiElectronHits;	///< Stores electron detector hits
 		Float_t	fiDelay;	///< Delay value
+		
 	private:
-		void InitArrays ();
 	
 	ClassDef(TRemiUnpackEvent,2);         
 };

@@ -125,9 +125,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 	
-	mHitsElec = std::vector<TRemiDetectorHit> ();
-	mHitsIon = std::vector<TRemiDetectorHit> ();
-	
 	mParticles = std::vector<TRemiParticle> ();
 	
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
@@ -270,25 +267,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Read input data //
 		//-----------------//
 
-		mNumElecHits = fInput->finumElecHits;
-		mHitsElec.resize(mNumElecHits);
-		for (i=0; i<mNumElecHits; i++)
-		{
-			mHitsElec[i].SetXY(fInput->fiXe[i], fInput->fiYe[i]);
-			mHitsElec[i].SetTof(fInput->fiTe[i]);
-			mHitsElec[i].SetIndex(HitIndex);
-			HitIndex++;
-			
-		}
-		mNumIonHits = fInput->finumIonHits;
-		mHitsIon.resize(mNumIonHits);
-		for (i=0; i<mNumIonHits; i++)
-		{
-			mHitsIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
-			mHitsIon[i].SetTof(fInput->fiTr[i]);
-			mHitsIon[i].SetIndex(HitIndex);
-			HitIndex++;
-		}
+		mNumElecHits = fInput->fiElectronHits.size();
+		mNumIonHits = fInput->fiIonHits.size();
 		mDelay = fInput->fiDelay;
 		
 		// make sure enough memory is allocated for particles and coincidences
@@ -301,22 +281,22 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Input histograms
 		for (i=0; i<mNumIonHits; i++)
 		{
-			fTr_input->Fill(mHitsIon[i].Tof());
-			fXYr_input->Fill(mHitsIon[i].X(), mHitsIon[i].Y());
+			fTr_input->Fill(fInput->fiIonHits[i].Tof());
+			fXYr_input->Fill(fInput->fiIonHits[i].X(), fInput->fiIonHits[i].Y());
 		}
 		
 		for (i=0; i<mNumElecHits; i++)
 		{
-			fTe_input->Fill(mHitsElec[i].Tof());
-			fXYe_input->Fill(mHitsElec[i].X(), mHitsElec[i].Y());
+			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
+			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
 		}
 		
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
 		{
-			fPiPiCo->Fill(mHitsIon[i].Tof(), mHitsIon[j].Tof());
-			if (fconPiPiCo->Test(mHitsIon[i].Tof(), mHitsIon[j].Tof()))
+			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
+			if (fconPiPiCo->Test(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()))
 			{
 				fDelayPiPiCo->Fill(mDelay);
 			}
@@ -330,14 +310,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumElec; i++)
 		{
 			fMomCalc[i].Clear();
-			fMomCalc[i].CalculateMomentum(mParticles, mHitsElec);
+			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiElectronHits);
 			fMomCalc[i].FillMomentumHistograms();
 		}
 
 		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
 			fMomCalc[i].Clear();
-			fMomCalc[i].CalculateMomentum(mParticles, mHitsIon);
+			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiIonHits);
 			fMomCalc[i].FillMomentumHistograms();
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms

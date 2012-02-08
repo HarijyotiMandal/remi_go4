@@ -46,9 +46,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 	protected :
 		enum eDelaylineReconstruct {kX1 = 1, kX2 = 2, kY1 = 3, kY2 = 4};
 		
-		void InitVectors();
-		void FillVectors();
-		
 		void AddPosition(Float_t McpValue, Float_t X1Value, Float_t X2Value, Float_t Y1Value, Float_t Y2Value);
 		
 		void Reconstruct ();
@@ -121,11 +118,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TGo4WinCond*	fconSortX2;	///< Window condition to determine range of X2 signal
 		TGo4WinCond*	fconSortY1;	///< Window condition to determine range of X1 signal
 		TGo4WinCond*	fconSortY2;	///< Window condition to determine range of X2 signal
-		
-		std::vector<Float_t> mVectorX1;	///< List of X1 times
-		std::vector<Float_t> mVectorX2;	///< List of X2 times
-		std::vector<Float_t> mVectorY1;	///< List of Y1 times
-		std::vector<Float_t> mVectorY2;	///< List of Y2 times
 		
 };
 

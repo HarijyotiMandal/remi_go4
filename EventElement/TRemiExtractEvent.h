@@ -25,19 +25,15 @@ class TRemiExtractEvent : public TRemiEventElement
 		~TRemiExtractEvent();
 		
 		void Clear();
-		void CheckSizes(Int_t numAdcChan, Int_t numTdcChan, Int_t numTdcHits);
+		void CheckSizes(Int_t numAdcChan, Int_t numTdcChan);
 		
-		Int_t fiNumAdcChan;	///< number of ADC channels
-		TArrayF fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
-		Int_t fiNumTdcChan;	///< number of TDC channels
-		Int_t fiNumTdcHits;	///< number of maximum TDC hits per channel
-		/** \brief contents of the TDC channels. Size of the array give by the values num_tdc_chan und num_tdc_hits in the configuration file */
-		TArrayF* fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
-		TArrayS	fiTdcHits;	///< actual number of hits in each channel
+		void AddTdcHit(Int_t TdcChannel, Float_t data);
+		
+		std::vector<Float_t>	 fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
+		std::vector< std::vector<Float_t> >	fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
 		Int_t fiPulserTime;	///< Proper time of the pulser
 		
 	private:
-		void InitArrays();
 		
 	ClassDef(TRemiExtractEvent, 1);
 };

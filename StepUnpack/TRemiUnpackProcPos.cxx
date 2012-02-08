@@ -200,12 +200,7 @@ void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
 */
 void TRemiUnpackProcPos::GetHits(vector< TRemiDetectorHit >& Hits) const
 {
-	Hits.resize(mDetectorHits.size());
-	for (UInt_t i=0; i<mDetectorHits.size(); i++)
-	{
-		Hits[i].SetXY(mDetectorHits[i].X(), mDetectorHits[i].Y());
-		Hits[i].SetTof(mDetectorHits[i].Tof());
-	}
+	Hits = mDetectorHits;
 	
 }
 

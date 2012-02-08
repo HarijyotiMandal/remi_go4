@@ -12,6 +12,10 @@
 #include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiCoincidence.h"
 
+#include "Rtypes.h"
+
+#include <vector>
+
 /**
  * \brief Defines the event produced by the Analysis step
  */

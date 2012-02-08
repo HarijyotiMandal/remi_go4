@@ -13,6 +13,8 @@
 
 #include "TClass.h"
 #include "TH1.h"
+
+#include <algorithm>
 #include <cstdlib>
 
 /**
@@ -60,7 +62,7 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 
 	fADCraw = std::vector<TH1I*> (mNumAdcChan);
 	folder = basefolder + "/ADC";
-	for (Long_t i=0; i<mNumAdcChan; i++)
+	for (UInt_t i=0; i<mNumAdcChan; i++)
 	{
 		hname = "Adc_"; hname += i;
 		htitle = "ADC channel "; htitle += i;
@@ -68,16 +70,29 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 	}
 
 	fTDCraw = std::vector< std::vector<TH1I*> > (mNumTdcChan);
-	for (Long_t i=0; i<mNumTdcChan; i++)
+	fTDCrawAll = std::vector< TH1I*> (mNumTdcChan);
+	fTDChits = std::vector<TH1I*> (mNumTdcChan);
+	for (UInt_t i=0; i<mNumTdcChan; i++)
 		fTDCraw[i] = std::vector<TH1I*> (mNumTdcHits);
-	for (Long_t j=0; j<mNumTdcHits; j++)
+	for (UInt_t i=0; i<mNumTdcChan; i++)
 	{
-		folder = basefolder + "/TDC/Hit_" + (j+1);
-		for (Long_t i=0; i<mNumTdcChan; i++)
+		folder.Form(basefolder + "/TDC/Channel%i", i);
+		
+		hname = "TdcChan"; hname += i;
+		htitle = "All hits of TDC Channel "; htitle += i;
+		fTDCrawAll[i] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
+		
+		hname = "TdcChanHits"; hname += i;
+		htitle = "Number of hits per event for TDC Channel "; htitle += i;
+		fTDChits[i] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdchits_bins", "ext_hist_tdchits_min", "ext_hist_tdchits_max", folder);
+		
+		folder += "/Hits";
+		
+		for (UInt_t j=0; j<mNumTdcHits; j++)
 		{
-			hname = "Tdc_"; hname = hname + i + "_" + (j+1);
-			htitle = "Tdc channel "; htitle = htitle + i + " hit " + (j+1);
-			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, hist_raw_tdc_bins, hist_raw_tdc_min, hist_raw_tdc_max, folder);
+			hname.Form("Tdc_%i_%i", i, j+1);
+			htitle.Form("Tdc channel %i hit %i", i, j+1);
+			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdchits_bins", "ext_hist_tdchits_min", "ext_hist_tdchits_max", folder);
 		}
 	}
 
@@ -118,24 +133,24 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	fInput = dynamic_cast<TGo4MbsEvent*> (GetInputEvent());
 	
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
-	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
+	fOutput->CheckSizes(mNumAdcChan, mNumTdcChan);
+	fOutput->Clear();
 	
-	Int_t value=0, channel=0;
-	Int_t lwords,i,j,k, test, temp;
+	Int_t value=0;
+	UInt_t	lwords, i, j, channel=0;
 	Int_t *pdata;
-	Int_t hit[mNumTdcChan];
 	Int_t data;
 	
 	// ****** VME-Module declarations ******
-	Int_t adc_c=0,tdc_c=0;
+	UInt_t adc_c=0,tdc_c=0;
 	Int_t *TDCEvent, *ADCEvent;
 	Int_t GEOaddress;
-	Int_t TDCEventMax = mNumTdcHits*mNumTdcChan;
+	UInt_t TDCEventMax = mNumTdcHits*mNumTdcChan;
 	TDCEvent = (Int_t*) malloc (TDCEventMax*sizeof(Int_t));
-	Int_t ADCEventMax = mNumAdcChan+4;
+	UInt_t ADCEventMax = mNumAdcChan+4;
 	ADCEvent = (Int_t*) malloc (ADCEventMax*sizeof(Int_t));
 
-	for (Int_t i=0; i<mNumAdcChan; i++)
+	for (i=0; i<mNumAdcChan; i++)
 		fOutput->fiADC[i] = -1;
 
 	if(fInput == 0)
@@ -204,55 +219,39 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	}
 
 	/***** Sorting of TDC Multihit-Data**********/
-	for(i=0; i<mNumTdcChan; i++)
-	{
-		for(j=0; j<mNumTdcHits; j++)
-			fOutput->fiTDC[i][j] = -1;
-		hit[i]=0;
-	}
 
 	for(i = 0; i<tdc_c; i++)
 	{
 		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
 		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
 
-		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) && (hit[channel]<mNumTdcHits) )
+		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) )
 		{
-			fOutput->fiTDC[channel][hit[channel]]=value;
-			hit[channel]++;
+			fOutput->AddTdcHit(channel, value);
 		}
-		if (hit[channel]>mNumTdcHits) hit[channel]=mNumTdcHits;
 	} // for(i = 0; i<tdc_c; i++)
 
-	// bubblesort to arrange TDC hits in increasing order
+	// Arrange TDC hits in increasing order
 	for(i=0; i<mNumTdcChan; i++)
 	{
-		k=0;
-		while(k<(hit[i]-1))
-		{
-			test=fOutput->fiTDC[i][k];
-			for(j=k+1; j<hit[i]; j++)
-				if(test>fOutput->fiTDC[i][j])
-				{
-					temp=test;
-					test=fOutput->fiTDC[i][j];
-					fOutput->fiTDC[i][j]=temp;
-				}
-			fOutput->fiTDC[i][k]=test;
-			k++;
-		}
-		fOutput->fiTdcHits[i]=hit[i]; // Save number of hits per channel
+		std::sort (fOutput->fiTDC[i].begin(), fOutput->fiTDC[i].end());
 	}
 
 	// Fill TDC histograms
-	for (j=0; j<mNumTdcHits; j++)
-		for (i=0; i<mNumTdcChan; i++)
+	for (i=0; i<mNumTdcChan; i++)
+	{
+		for (j=0; (j<fOutput->fiTDC[i].size()) && (j<mNumTdcHits); j++)
+		{
 			fTDCraw[i][j]->Fill(fOutput->fiTDC[i][j]);
+			fTDCrawAll[i]->Fill(fOutput->fiTDC[i][j]);
+		}
+		fTDChits[i]->Fill(fOutput->fiTDC[i].size());
+	}
 	/***** END Sorting of TDC Multihit-Data END ******/
 
 	// Find the proper time of the pulser
 	i=0;
-	while(i<mNumTdcHits && fcon_tpulser->Test(fOutput->fiTDC[mTdcChanPulser][i]))
+	while(i<fOutput->fiTDC[mTdcChanPulser].size() && fcon_tpulser->Test(fOutput->fiTDC[mTdcChanPulser][i]))
 		i++;
 	if (i<1)
 		i=1;

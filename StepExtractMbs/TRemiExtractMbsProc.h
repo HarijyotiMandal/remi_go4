@@ -46,14 +46,16 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		
 		TGo4MbsSubEvent* fSubevt;
 		std::vector< std::vector<TH1I*> > fTDCraw; ///< TDC raw data histograms
+		std::vector<TH1I*>	fTDCrawAll; ///< TDC raw data histograms for all hits
+		std::vector<TH1I*>	fTDChits;	///< Histogram showing no. if hits per event for each TDC channel
 		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
 		TH1I*	fCounter; ///< Counts the occurence of the pulser
 
 		TGo4WinCond*	fcon_tpulser;	///< Condition to set valid pulser time window
 
-		Int_t mNumTdcChan; ///< No. of TDC channels
-		Int_t mNumTdcHits; ///< No. of TDC hits
-		Int_t mNumAdcChan; ///< No. of ADC channels
+		UInt_t mNumTdcChan; ///< No. of TDC channels
+		UInt_t mNumTdcHits; ///< No. of TDC hits for histograms
+		UInt_t mNumAdcChan; ///< No. of ADC channels
 
 		Int_t mTdcGeoAddress;	///< GEO address of the TDC
 		Int_t mAdcGeoAddress;	///< GEO address of the ADC

@@ -278,12 +278,6 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 	Float_t value;
 	while ( (peak != peaks->end()) && (*peak < fPeakEnd) )
 	{
-		if (outputcounter >= mNumTdcHits)
-		{
- 			cout << "**** TRemiAcqirisEventSource: Increasing number of hits by 10 at Event " << fAcqirisEvent.getEventID() << ", minibunch " << mMinibunchIndex <<  endl;
-			mNumTdcHits+=10;
-			fOutput->CheckSizes(mNumAdcChan, mNumTdcChan, mNumTdcHits);
-		}
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = peak->getPosition() - fPeakStart.getPosition() ;
 		
@@ -297,14 +291,13 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 			
 			if ( (mUseTdcVeto[tdctarget] == kFALSE) || (fConTdcVeto->Test( value )  == kFALSE) )// Test veto
 			{
-				fOutput->fiTDC[tdctarget][outputcounter] = value;
+				fOutput->AddTdcHit(tdctarget, value);
 				outputcounter++; // Increase hit counter
 			}
 		}
 		++peak; // move to next peak
 	}
 	fHistTdcMbHits[tdctarget]->Fill(mMinibunchIndex, outputcounter);
-	fOutput->fiTdcHits[tdctarget]=outputcounter;
 	return outputcounter;
 }
 
