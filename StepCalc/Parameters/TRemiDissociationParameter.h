@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		This describes the parameters for calculating electron momentum in the molecular frame
 //----------------------------------------------------------------

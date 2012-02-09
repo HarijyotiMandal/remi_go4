@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		This class describes a global parameter class for the Calc step
 //----------------------------------------------------------------

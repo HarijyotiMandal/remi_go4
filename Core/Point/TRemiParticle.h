@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		Class for a complete physical particle including the detector hit and the calculated momentum
 //----------------------------------------------------------------
