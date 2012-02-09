@@ -62,6 +62,13 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
 		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
 		
+		/** \name Plots with differences between neighbouring particles */
+		//@{
+		TH1I*	fSortTofDiff;	///< Plot showing Tof difference
+		TH2I*	fSortXdiffTofDiff;	///< Plot showing X difference vs. Tof difference
+		TH2I*	fSortYdiffTofDiff;	///< Plot showing y difference vs. Tof difference
+		//@}
+		
 		TGo4PolyCond*	fAllcon_pos;	///< Polygon conditions for the position
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
