@@ -1,7 +1,7 @@
 
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		This is the main header file for the Unpack step
 //----------------------------------------------------------------

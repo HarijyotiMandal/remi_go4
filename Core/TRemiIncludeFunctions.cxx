@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		Base class for all event processing classes
 //		Contains many functions useful in handling of histograms, parameters, conditions and more

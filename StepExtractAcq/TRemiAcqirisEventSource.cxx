@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.5
+//		v. 2.0
 //
 //		This class provides TDC and ADC raw data archiverays from Acqiris data file
 //----------------------------------------------------------------
