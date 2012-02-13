@@ -45,7 +45,7 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fHistYtof = MakeH2<TH2I>("YvsTof", "Y vs time of flight", "tof_bins_coarse", "tof_min", "tof_max", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
 	fHistXY = MakeH2<TH2I>("XY", "XY detector position", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
 	fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
-	 fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
+	 fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
 	 	
 	folder = "electrons/";
 	fHistElectronTof = MakeH1<TH1I>("ElTof", "Time of flight", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
@@ -60,8 +60,13 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	folder = "test/";
 	fHistTest = MakeH1<TH1I>("Test", "test", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
 	fHist2dTest = MakeH2<TH2I>("2dTest", "test", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
-	//fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
-	 //fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
+	fHistTofATofBCtest = MakeH2<TH2I>("TofAvsTofB+TofC", "Ion A time vs  Ion B + Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A ", "Tof B [ns] + Tof C [ns]");
+	fHistTofBTofCAtest = MakeH2<TH2I>("TofBvsTofC+TofA", "Ion B time vs  Ion C + Ion A time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof B ", "Tof C [ns] + Tof A [ns]");
+	fHistTofCTofABtest = MakeH2<TH2I>("TofCvsTofA+TofB", "Ion C time vs  Ion A + Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof C ", "Tof A [ns] + Tof B [ns]");
+
+	
+	
+	//fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
 	
 	 //-------------------//
 	 
@@ -746,7 +751,9 @@ void TRemiTofSimProc::SimulateTriple()
 				fHistTofABTofC->Fill(mTofA + mTofB, mTofC);
 				
 			}
-			
+				fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
+				fHistTofBTofCAtest  -> Fill(mTofB, mTofC + mTofA);
+				fHistTofCTofABtest -> Fill(mTofC, mTofA + mTofB);
 
 		}
 	}

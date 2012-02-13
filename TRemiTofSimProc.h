@@ -145,6 +145,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		//Test Histos
 		TH1I* fHistTest;
 		TH2I* fHist2dTest;
+		TH2I* fHistTofATofBCtest;	
+		TH2I* fHistTofBTofCAtest;	
+		TH2I* fHistTofCTofABtest;	
 		
 		//@}
 		
