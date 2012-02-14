@@ -338,6 +338,19 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		fcon_rade[j]= MakeWinCon(cname, ctitle, 0, e_hist_xy_max, hname, folder);
 	}
 	
+	
+	if(mNumIon > 1)
+	{
+	  
+	  folder = basefolder + "/coin";
+	  TString cname = "Poly_"; cname = cname + "ToFr1_ToFr2";
+	  TString ctitle = "Polygon condition for "; ctitle = ctitle + r_longname + "2 vs. ToF " + r_longname + "1";
+	  Double_t xvalues[5] = {-r_hist_tof_min, -r_hist_tof_min, r_hist_tof_max, r_hist_tof_max, -r_hist_tof_min};
+	  Double_t yvalues[5] = {-r_hist_tof_min, r_hist_tof_max, r_hist_tof_max, -r_hist_tof_min, -r_hist_tof_min};
+	  TString hname = "T" + r_shortname + "1_T" + r_shortname + "2";
+	  fcon_Tr1_Tr2 = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	}
+	
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 	
 	
@@ -479,6 +492,12 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	// Fill Histograms to relate ion2 and ion1 time of flights	
 		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+		
+		
+
+		
+		
+		
 
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
@@ -512,8 +531,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		valid *= mPos_r[j].Enabled(); 	// insertion by sperl / fischer 19.6.2011
 	}
 	
-	
-
+	if (mNumIon==2)
+		valid *= fcon_Tr1_Tr2->Test(mTof_r[0], mTof_r[1]);
 	
 	if (valid)
 	{

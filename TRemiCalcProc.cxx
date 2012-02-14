@@ -56,12 +56,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 // insertion sperl 27.11.2010
 	fieldname = "calc_num_electron_Ener_cond";
-	mNumConEner = CalcConf->read(fieldname.Data(), 5);  
+	mNumConEner = CalcConf->read(fieldname.Data(), 2);  
 // end of insertion sperl 27.11.2010
 
 // insertion sperl 29.11.2010
 	fieldname = "calc_num_electron_AdcEner_cond";
-	mNumConAdcEner = CalcConf->read(fieldname.Data(), 6);  
+	mNumConAdcEner = CalcConf->read(fieldname.Data(), 2);  
 // end of insertion sperl 29.11.2010
 
 	// Constants for ion XY-Histogramm values
