@@ -158,6 +158,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
@@ -201,6 +202,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energey (eV)");
 		
+		folder += "/angles";
+		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistPhi[i] = MakeH1<TH1I>(hname, htitle, HistPhiBins, 0, 360, folder, "Phi (degrees)");
@@ -212,6 +215,16 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hname = "Spherical_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistShperical[i] = MakeSphericalH2<TH2I>(hname, htitle, HistPhiBins/4, 0, 360, HistThetaBins/4, 0, 180, folder, "Phi (degrees)", "Theta (degrees)");
+		
+		// Mutual angles
+		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
+		for (UInt_t j=0; j<mNumParticles; j++)
+			if (j != i)
+			{
+				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
+				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
+				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
+			}
 		
 		// Spectra showing individual momentum components vs. sum
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
@@ -557,6 +570,12 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			
+			// Mutual angle spectra
+			for (UInt_t j=0; j<mNumParticles; j++)
+				if (i != j)
+				{
+					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+				}
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());

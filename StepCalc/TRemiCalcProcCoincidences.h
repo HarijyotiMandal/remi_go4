@@ -127,6 +127,11 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
 		//@}
 		
+		/** \name Spectra with angles between particles in coincidence */
+		//@{
+		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
+		//@}
+		
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
 		
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
