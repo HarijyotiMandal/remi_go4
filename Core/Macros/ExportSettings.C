@@ -16,14 +16,14 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	TClass*			paraclass;
 	TDataMember*	member;
 	TGo4ParameterMember* info;
-	
+
 	TString 		filename, cName, pName, pClass, pInt, mName, mValue, mType, oldName;
 	Int_t			points, dim, ia, ib=0, ip, ii, indx1, indx2, adim;
 	Double_t*		xs;
 	Double_t*		ys;
 	Double_t		xl,xu,yl,yu,x[200],y[200];
 	Bool_t			reset=kTRUE;
-	
+
 	// Check, if folder ends with slash. If not, append one!
 	if ( (folder.Length() > 0) && !(folder.EndsWith("/")) )
 		folder += "/";
@@ -43,7 +43,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	file_out << endl;
 	file_out << "\t// Set Conditions\n";
 	file_out << endl;
-	
+
 	while( (obj=go4->NextMatchingObject("*","Conditions",reset)) != 0 ){
 		reset=kFALSE;
 		if( obj->InheritsFrom("TGo4CondArray") )
@@ -65,28 +65,28 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 					y[ip] = *ys;
 					xs++; ys++;
 				}
-				file_out << "\tSetPolyConditionInArray(\"" << cName << "\"," << ia << "," << points << ",x,y," << !(pol->IsEnabled()) <<"," << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
+				file_out << "\tSetPolyConditionInArray(\"" << cName << "\", " << ia << ", " << points << ", x, y, " << !(pol->IsEnabled()) <<", " << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
 				file_out << endl;
 			}
 			else for(ia=0; ia<ar->GetNumber(); ia++)
 			{
 				win = dynamic_cast<TGo4WinCond*>(ar->At(ia));
-				win->GetValues(dim,xl,xu,yl,yu);
-				file_out << "\tSetWindowConditionInArray(\"" << cName << "\"," << ia << "," << xl << "," << xu << "," << !(win->IsEnabled()) << "," << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
+				win->GetValues(dim, xl, xu, yl, yu);
+				file_out << "\tSetWindowConditionInArray(\"" << cName << "\", " << ia << ", " << xl << ", " << xu << ", " << !(win->IsEnabled()) << ", " << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
 			}
 			file_out << endl;
 			cout << "*** " << cName << " was appended\n";
 		}// end condition array
-		
+
 		if( obj->InheritsFrom("TGo4WinCond") )
 		{
 			win = dynamic_cast<TGo4WinCond*>(obj);
 			cName = win->GetName();
-			win->GetValues(dim,xl,xu,yl,yu);
-			file_out << "\tSetWindowCondition(\"" << cName << "\"," << xl << "," << xu << "," << !(win->IsEnabled()) << "," << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
+			win->GetValues(dim, xl, xu, yl, yu);
+			file_out << "\tSetWindowCondition(\"" << cName << "\", " << xl << ", " << xu << ", " << !(win->IsEnabled()) << ", " << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
 			cout << "*** " << cName << " was appended\n";
 		}// end window condition
-		
+
 		if( obj->InheritsFrom("TGo4PolyCond") )
 		{
 			file_out << endl;
@@ -103,7 +103,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 				y[ip] = *ys;
 				xs++; ys++;
 			}
-			file_out << "\tSetPolyCondition(\"" << cName << "\"," << points << ",x,y," << !(pol->IsEnabled()) << "," << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
+			file_out << "\tSetPolyCondition(\"" << cName << "\", " << points << ", x, y, " << !(pol->IsEnabled()) << ", " << ( (!(pol->FixedResult())) ^ (!(pol->IsTrue())) ) << ");\n";
 			file_out << endl;
 			cout << "*** " << cName << " was appended\n";
 		}// end poly condition
@@ -113,7 +113,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	file_out << endl;
 	file_out << "\tTObjArray* DataMembers;" << endl;
 	reset=kTRUE;
-	while( (obj=go4->NextMatchingObject("*","Parameters",reset)) != 0 ){
+	while( (obj=go4->NextMatchingObject("*", "Parameters", reset)) != 0 ){
 		reset=kFALSE;
 		param = dynamic_cast<TGo4Parameter*>(obj);
 		paraclass = param->IsA();
@@ -138,14 +138,14 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 					file_out << "\t\t" << "SetParameterArrayMember (DataMembers, \"" << mName << "\", \"" << ii << "\", " << mValue << "\");\n";
 					ii++;
 				}
-				else 
+				else
 					file_out << "\t\t" << "SetParameterMember (DataMembers, \"" << mName << "\", \"" << mValue << "\");\n";
 		}
 		file_out << "\tSaveParameter (DataMembers, \"" << pName << "\");" << endl;
 		file_out << "\t\n";
 		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
-	
+
 	file_out << "}\n";
 	return kTRUE;
 }// end ExportSettings
