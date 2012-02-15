@@ -283,7 +283,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hname = "Ker_" + mShortName + "VsPy_" + mParticleNames[i];
 		htitle = "Kinetic energie release of " + mLongName + " vs Y momentum " + mParticleNames[i];
 		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
-		fHistKerVsPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, HistEnergyMax, folder, hxtitle, hytitle);
+		fHistKerVsPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
 		hname = "Ker_" + mShortName + "VsPz_" + mParticleNames[i];
 		htitle = "Kinetic energie release of " + mLongName + " vs Z momentum " + mParticleNames[i];
