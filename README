@@ -20,27 +20,8 @@ Manual for installing GSL libraries:
 
 	after that. The default installation directory is /usr/local, therefore use of "sudo" might be necessary. 
 	Copy the following files into yout TOF simulation folder with (replace TOFDIR accordingly):
-
-	cp /usr/local/include/gsl/gsl_errno.h TOFDIR/gsl
-	cp /usr/local/include/gsl/gsl_odeiv2.h TOFDIR/gsl
-	cp /usr/local/include/gsl/gsl_types.h TOFDIR/gsl
-	cp /usr/local/lib/libgsl.so.0.16.0 TOFDIR/gsl
-	cp /usr/local/lib/libgslcblas.so.0.0.0 TOFDIR/gsl
-
-	Now go to the TOFDIR/gsl directory (with cd-command in terminal) and run
-
-	ln libgsl.so.0.16.0 libgsl.so
-	ln libgslcblas.so.0.0.0 libgslcblas.so
-
-	to create links (which can be found by go4).
-
-	A more detailed instruction can be found in the file INSTALL which comes with the gsl archive.
-
-3. Running go4:
-
-	Run go4 by command:
 	
-	./startGo4
+	In the .bashrc export the directory where the gsl is installed (standard is: /usr/local/lib)
+	   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 	
-	while inside the TOFDIR. This invokes a bash script that makes sure the GSL libraries are found by go4.
 
