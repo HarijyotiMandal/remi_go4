@@ -200,6 +200,7 @@ Bool_t TRemiTofSimProc::BuildEvent(TGo4EventElement* dest)
 	SimulateDouble();
 	SimulateTriple();
 	SimulateElectrons();
+	SimulateDelayedSingle();
 	
 	return 1;
 }
@@ -226,6 +227,48 @@ void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum
 	
 	
 }
+
+void SimulateDecay(double &mTime)
+{
+ // double x = TMath::exponential_pdf(y, mTime, 0.) ;
+}
+
+void TRemiTofSimProc::SimulateMother(double &X, double &Y, double &Z, double &time, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother)
+{
+	
+	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double mass = ParaMother->Mass * protonMass;
+	double charge = ParaMother->Charge * elementaryCharge;
+	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi ,  momZ = Momentum.Z() * momentumSi ; 
+	
+	Z = 0.5 * fParaSpect->Voltage / fParaSpect->AccelLength * 0.01 * charge * time * time + momZ * momentumSi / (mass);	
+	X = momX * momentumSi / (mass);
+	Y = momY * momentumSi / (mass);
+	momZ = Momentum.Z();
+	Momentum.SetZ(momZ + fParaSpect->Voltage / fParaSpect->AccelLength * 0.01 * charge * time / ParaMother->Mass);
+}
+//only implemented for drift == 0!!!
+void TRemiTofSimProc::SimulateDaughter(double &X, double &Y, double &Z,TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter)
+{
+
+  	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double mass = ParaDaughter->Mass * protonMass;
+	double charge = ParaDaughter->Charge * elementaryCharge;
+	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi ,  momZ = Momentum.Z() * momentumSi ;
+	double time; 
+
+	// Time-of-flight in [s]
+	time = mass * ( 2. * (fParaSpect->AccelLength * 0.01 + Z) / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) );
+
+	//Total time in [ns]:
+	Hit.SetTof(time / 1.0e-9);
+	
+	// Position in [mm]
+	Hit.SetXY(momX / mass * time * 1.0e3 + X* 1.0e3, momY / mass * time * 1.0e3 +Y* 1.0e3 ); 
+
+  
+}
+
 
 void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron)
 {
@@ -789,6 +832,61 @@ void TRemiTofSimProc::SimulateElectrons()
 			// Fill spectra
 			FillElectronSpectra(mTempElectronHit);	
 			
+		}
+	}
+}
+
+void TRemiTofSimProc::SimulateDelayedSingle()
+{
+	
+	double mBeta[mNumDelayedSingle]; const double protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
+
+	for (Int_t i=0; i<mNumDelayedSingle; i++)
+	{
+		if (fRandom.Rndm() < fDelayedSinglePara[i]->RelativeIntensity)
+		{
+			//Calculate atomic beam velocity
+			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSi );
+			
+			//Calculate thermal momentum
+			mTempMomentum.SetX(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetY(fRandom.Gaus(0., TMath::Sqrt(fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetZ(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			
+			//Calculate ionization momentum 
+			if(fSinglePara[i]->Momentum != 0) 
+			{
+				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fDelayedSinglePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , fDelayedSinglePara[i]->Momentum);
+				mAnisotropMomentum.RotateY(-fDelayedSinglePara[i]->Theta);
+				mAnisotropMomentum.RotateZ(-fDelayedSinglePara[i]->Phi);
+				
+			}
+			else	//no need to calculate anisotropy in this case
+			{
+				mAnisotropMomentum.SetXYZ(0.,0.,0.); 
+			}
+			
+			//Total Momentum 
+			mMomentum = mBeamMomentum + mTempMomentum + mAnisotropMomentum;
+			
+			//Flight of ion pair:
+			double mPosX = 0;
+			double mPosY= 0;
+			double mPosZ = 0;
+			double mTime = fDelayedSinglePara[i]->Halflife;
+			SimulateDecay(mTime);
+			SimulateParticle(mTempHit, mMomentum, fDelayedSingleParaIonMother[i]);
+			
+			if(mTime >  mTempHit.Tof())
+			{
+			  FillSpectra(mTempHit);
+			}
+			else{
+			SimulateMother(mPosX,mPosY,mPosZ, mTime, mMomentum, fDelayedSingleParaIonMother[i]);
+			SimulateDaughter(mPosX,mPosY,mPosZ, mTempHit, mMomentum, fDelayedSingleParaIonA[i]);
+			// Fill spectra
+			FillSpectra(mTempHit);	
+			}
 		}
 	}
 }

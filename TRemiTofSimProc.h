@@ -13,6 +13,7 @@
 #include "TRemiSingleParameter.h"
 #include "TRemiDoubleParameter.h"
 #include "TRemiTripleParameter.h"
+#include "TRemiDelayedSingleParameter.h"
 #include "TRemiSpectrometerParameter.h"
 #include "TRemiBeamParameter.h"
 #include "TRemiODEParameter.h"
@@ -60,6 +61,11 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		void SimulateParticle(TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
 		
+		void SimulateDecay(double &mTime);
+		void SimulateMother(double &X, double &Y, double &Z, double &time, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother);
+		void SimulateDaughter(double &X, double &Y, double &Z,TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter);
+		
+		
 		void SimulateElectron(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
 		void SimulateElectronNumerically(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
 		
@@ -74,10 +80,12 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		void SimulateTriple();
 		
 		void SimulateElectrons();
+		
+		void SimulateDelayedSingle();
 
 		TF1 *f1;
 		TF1 *f2;
-
+		//double 	ROOT::Math::exponential_pdf (double x, double lambda, double x0=0)
 				
 		TRandom3		fRandom;
 		
@@ -121,6 +129,16 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiBeamParameter* 	fParaBeam;
 		TRemiODEParameter* 	fParaODE;
 		TRemiODEElectronParameter*	fParaODEElectron;
+		
+		/** \name Delayed Single Ion objects */		
+		Int_t mNumDelayedSingle;
+		std::vector<TRemiIonParameter*>	fDelayedSingleParaIonMother;
+		std::vector<TRemiIonParameter*>	fDelayedSingleParaIonA;
+		std::vector<TRemiDelayedSingleParameter*>	fDelayedSinglePara;
+
+		
+		
+		
 		
 		/** \name Histograms */
 		//@{
