@@ -46,6 +46,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TString	GetLongName() const	{ return mLongName; }
 		TString GetShortName() const	{ return mShortName; }
 		UInt_t GetIdentifier() const	{ return mIdentifier; }
+		UInt_t GetNumParticles() const	{ return mNumParticles; }
 		
 		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
 		
