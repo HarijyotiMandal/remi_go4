@@ -165,9 +165,8 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 		fDelayedSinglePara[i] = MakeParam<TRemiDelayedSingleParameter>(paraname, folder);
 		paraname += "mother ion";
 		fDelayedSingleIonMother[i] = MakeParam<TRemiIonParameter>(paraname, folder);	
-		paraname = "Par delayed single "; paraname += i;
+		paraname = "Par delayed single "; paraname += i; paraname += "daughter ion";
 		fDelayedSingleIonA[i] = MakeParam<TRemiIonParameter>(paraname, folder);
-		paraname += "daughter ion";
 	}
 	
 	
