@@ -32,6 +32,7 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	mNumDouble = fConfigFile->read("num_double", 1);
 	mNumTriple = fConfigFile->read("num_triple", 1);
 	mNumElectron = fConfigFile->read("num_electron", 1);
+	mNumDelayedSingle = fConfigFile->read("num_electron", 1);
 	
 	TString folder;
 	
@@ -150,6 +151,27 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 		paraname = "Electron "; paraname += i;
 		fParaElectron[i] = MakeParam<TRemiElectronParameter>(paraname, folder);  
 	}
+	
+	// Everything for delayed single ions
+	basefolder = "delayedSingle/";
+	fDelayedSinglePara = std::vector<TRemiDelayedSingleParameter*> (mNumDelayedSingle);
+	fDelayedSingleIonMother = std::vector<TRemiIonParameter*> (mNumDelayedSingle);
+	fDelayedSingleIonA = std::vector<TRemiIonParameter*> (mNumDelayedSingle);
+	
+	for (Long_t i = 0; i<mNumDelayedSingle; i++)
+	{
+		folder = basefolder + i;
+		paraname = "Par delayed single "; paraname += i;
+		fDelayedSinglePara[i] = MakeParam<TRemiDelayedSingleParameter>(paraname, folder);
+		paraname += "mother ion";
+		fDelayedSingleIonMother[i] = MakeParam<TRemiIonParameter>(paraname, folder);	
+		paraname = "Par delayed single "; paraname += i;
+		fDelayedSingleIonA[i] = MakeParam<TRemiIonParameter>(paraname, folder);
+		paraname += "daughter ion";
+	}
+	
+	
+	
 	//---------------------------------------------//
 	// Probability distribution for beta-parameter //
 	//---------------------------------------------//
@@ -228,9 +250,9 @@ void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum
 	
 }
 
-void SimulateDecay(double &mTime)
+void TRemiTofSimProc::SimulateDecay(double &mTime)
 {
- // double x = TMath::exponential_pdf(y, mTime, 0.) ;
+ mTime = 2*fRandom.Rndm()*mTime;
 }
 
 void TRemiTofSimProc::SimulateMother(double &X, double &Y, double &Z, double &time, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother)
@@ -846,12 +868,12 @@ void TRemiTofSimProc::SimulateDelayedSingle()
 		if (fRandom.Rndm() < fDelayedSinglePara[i]->RelativeIntensity)
 		{
 			//Calculate atomic beam velocity
-			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSi );
+			mBeamMomentum.SetPhiThetaR( fParaBeam->Phi, fParaBeam->Theta , fParaBeam->Velocity * fDelayedSingleIonMother[i]->Mass * protonMassOverMomentumSi );
 			
 			//Calculate thermal momentum
-			mTempMomentum.SetX(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
-			mTempMomentum.SetY(fRandom.Gaus(0., TMath::Sqrt(fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
-			mTempMomentum.SetZ(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleParaIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetX(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetY(fRandom.Gaus(0., TMath::Sqrt(fDelayedSinglePara[i]->Temperature * fDelayedSingleIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
+			mTempMomentum.SetZ(fRandom.Gaus(0., TMath::Sqrt( fDelayedSinglePara[i]->Temperature * fDelayedSingleIonMother[i]->Mass * protonMassOverMomentumSiSquareTimesKb)));
 			
 			//Calculate ionization momentum 
 			if(fSinglePara[i]->Momentum != 0) 
@@ -875,15 +897,15 @@ void TRemiTofSimProc::SimulateDelayedSingle()
 			double mPosZ = 0;
 			double mTime = fDelayedSinglePara[i]->Halflife;
 			SimulateDecay(mTime);
-			SimulateParticle(mTempHit, mMomentum, fDelayedSingleParaIonMother[i]);
+			SimulateParticle(mTempHit, mMomentum, fDelayedSingleIonMother[i]);
 			
 			if(mTime >  mTempHit.Tof())
 			{
 			  FillSpectra(mTempHit);
 			}
 			else{
-			SimulateMother(mPosX,mPosY,mPosZ, mTime, mMomentum, fDelayedSingleParaIonMother[i]);
-			SimulateDaughter(mPosX,mPosY,mPosZ, mTempHit, mMomentum, fDelayedSingleParaIonA[i]);
+			SimulateMother(mPosX,mPosY,mPosZ, mTime, mMomentum, fDelayedSingleIonMother[i]);
+			SimulateDaughter(mPosX,mPosY,mPosZ, mTempHit, mMomentum, fDelayedSingleIonA[i]);
 			// Fill spectra
 			FillSpectra(mTempHit);	
 			}

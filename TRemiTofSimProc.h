@@ -82,7 +82,7 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		void SimulateElectrons();
 		
 		void SimulateDelayedSingle();
-
+	
 		TF1 *f1;
 		TF1 *f2;
 		//double 	ROOT::Math::exponential_pdf (double x, double lambda, double x0=0)
@@ -132,8 +132,8 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		/** \name Delayed Single Ion objects */		
 		Int_t mNumDelayedSingle;
-		std::vector<TRemiIonParameter*>	fDelayedSingleParaIonMother;
-		std::vector<TRemiIonParameter*>	fDelayedSingleParaIonA;
+		std::vector<TRemiIonParameter*>	fDelayedSingleIonMother;
+		std::vector<TRemiIonParameter*>	fDelayedSingleIonA;
 		std::vector<TRemiDelayedSingleParameter*>	fDelayedSinglePara;
 
 		
