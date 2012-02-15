@@ -4,8 +4,8 @@ endif
 
 include $(GO4SYS)/Makefile.config
 
-LDRPATH = $(LDRPATH) /home/pcoerlin/programs/simulationTest/gsl/libgslcblas.so
-LD_LIBRARY_PATH=/home/pcoerlin/bin/root_528/lib:.:/home/pcoerlin/bin/go4-4.5.0/lib:.:/home/pcoerlin/programs/simulationTest/gsl
+
+LD_LIBRARY_PATH=$(ROOTSYS)/lib
 
 
 # Switching Debug mode on, If you want to have optimized code instead of debug option, comment the following line
@@ -13,8 +13,6 @@ DOOPTIMIZATION = false
 
 # Enter additional libraries needed for this project
 USER_LIB_DEP     = $(ROOTLIBPATH)/libFFTW.$(DllSuf)
-GSL_LIB_DEP 	 = /home/pcoerlin/programs/simulationTest/gsl/libgsl.so
-GSL_LIB_DEP1 	 = /home/pcoerlin/programs/simulationTest/gsl/libgslcblas.so
 
 ## normally should be like this for every module, but can be specific
 
