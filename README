@@ -4,13 +4,13 @@ Manual for installing GSL libraries:
 	Download GSL version  gsl-1.15.tar.gz (May 06 22:18) from
 	ftp://ftp.gnu.org/gnu/gsl/
 
-2. Installation: 
-	
-	Extract files, open terminal and change location to extracted folder. Run 
+2. Installation:
+
+	Extract files, open terminal and change location to extracted folder. Run
 
 	./configure
 
-	in terminal. After that run 
+	in terminal. After that run
 
 	make
 
@@ -18,10 +18,12 @@ Manual for installing GSL libraries:
 
 	make install
 
-	after that. The default installation directory is /usr/local, therefore use of "sudo" might be necessary. 
+	after that. The default installation directory is /usr/local, therefore use of "sudo" might be necessary.
 	Copy the following files into yout TOF simulation folder with (replace TOFDIR accordingly):
-	
+
 	In the .bashrc export the directory where the gsl is installed (standard is: /usr/local/lib)
 	   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
-	
+	Alternatively, run .configure each time before you compile the code and run go4
+
+
 
