@@ -14,6 +14,7 @@
 #include "TRemiDoubleParameter.h"
 #include "TRemiTripleParameter.h"
 #include "TRemiDelayedSingleParameter.h"
+#include "TRemiDelayedDoubleParameter.h"
 #include "TRemiSpectrometerParameter.h"
 #include "TRemiBeamParameter.h"
 #include "TRemiODEParameter.h"
@@ -63,7 +64,7 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		double SimulateDecay(double mHalflife);
 		void SimulateMother(double &X, double &Y, double &Z, double &time, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother);
-		void SimulateDaughter(double &X, double &Y, double &Z, double decayTime, TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter);
+		void SimulateDaughter(double X, double Y, double Z, double decayTime, TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter);
 		
 		
 		void SimulateElectron(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
@@ -82,6 +83,8 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		void SimulateElectrons();
 		
 		void SimulateDelayedSingle();
+		
+		void SimulateDelayedDouble();
 	
 		TF1 *f1;
 		TF1 *f2;
@@ -92,6 +95,10 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiDetectorHit	mTempHit;
 		TRemiElectronHit	mTempElectronHit;
 		TRemiPxyz		mMomentum;
+		TRemiPxyz		mMomentumA;
+		TRemiPxyz		mMomentumB;
+		TRemiPxyz		mMomentumC;
+		TRemiPxyz		mMotherMomentum;
 		TRemiPxyz		mBeamMomentum;
 		TRemiPxyz		mTempMomentum;
 		TRemiPxyz		mAnisotropMomentum;
@@ -135,6 +142,13 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		std::vector<TRemiIonParameter*>	fDelayedSingleIonMother;
 		std::vector<TRemiIonParameter*>	fDelayedSingleIonA;
 		std::vector<TRemiDelayedSingleParameter*>	fDelayedSinglePara;
+		
+		/** \name Delayed Single Ion objects */		
+		Int_t mNumDelayedDouble;
+		std::vector<TRemiIonParameter*>	fDelayedDoubleIonMother;
+		std::vector<TRemiIonParameter*>	fDelayedDoubleIonA;
+		std::vector<TRemiIonParameter*>	fDelayedDoubleIonB;
+		std::vector<TRemiDelayedDoubleParameter*>	fDelayedDoublePara;
 
 		
 		
