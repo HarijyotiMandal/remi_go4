@@ -16,7 +16,8 @@ class TRemiElectronParameter : public TGo4Parameter
 		virtual ~TRemiElectronParameter() {}
 		
 		Double_t	RelativeIntensity;	///< Relative production rate of this species
-		Double_t	Energy;	///< [a.u.] nominal energy of observed channel
+		Double_t	Energy;	///< [eV] nominal energy of observed channel
+		Double_t	SigmaEnergy;	///< [eV] standart deviation of energy of observed channel
 		Double_t	Beta;	///< Beta parameter (anisotropy)
 		Double_t	Theta; ///<Theta in [deg]
 		Double_t	Phi;	///<Phi in [deg]
@@ -29,6 +30,7 @@ class TRemiElectronParameter : public TGo4Parameter
 		{
 			RelativeIntensity = 1.;
 			Energy = 0.;
+			SigmaEnergy = 0.;
 			Beta = 0.;
 			Theta = 0.;
 			Phi = 0.;
