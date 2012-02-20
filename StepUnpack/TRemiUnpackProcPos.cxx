@@ -101,7 +101,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	
 	hname = "R_Tof_" + mShortName + "_sort";
 	htitle = mLongName + "Radius vs. time-of-flight sorted hits";
-	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 	
 	
 	
