@@ -16,6 +16,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TMath.h"
 
 #include <algorithm>
 
@@ -98,6 +99,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " Y vs. time-of-flight sorted hits";
 	fSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 	
+	hname = "R_Tof_" + mShortName + "_sort";
+	htitle = mLongName + "Radius vs. time-of-flight sorted hits";
+	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	
+	
+	
 	// Histograms showing differences between neighbouring hits
 	folder += "/det/diff";
 	hname = "TofDiff_" + mShortName + "_sort";
@@ -140,6 +147,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortXY->Fill(HitsIt->X(), HitsIt->Y());
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
+		fSortR_Tof->Fill(HitsIt->Tof(), TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y()*HitsIt->Y() ));
 	}
 	
 	// Histograms with differences of neighbouring hits
