@@ -872,7 +872,7 @@ void TRemiTofSimProc::SimulateTriple()
 void TRemiTofSimProc::SimulateElectrons()
 {
 	
-	double mBeta[mNumElectron]; const double  energyEvToAu = 0.0367493258778;
+	double mBeta[mNumElectron], energy; const double  energyEvToAu = 0.0367493258778;
 
 	for (Int_t i=0; i<mNumElectron; i++)
 	{
@@ -881,7 +881,15 @@ void TRemiTofSimProc::SimulateElectrons()
 			//Calculate ionization momentum 
 			if(fParaElectron[i]->Energy != 0) 
 			{
-				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fParaElectron[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , TMath::Sqrt(2*fParaElectron[i]->Energy * energyEvToAu) );
+				if(fParaElectron[i]->SigmaEnergy != 0)
+				{
+					energy = fRandom.Gaus(fParaElectron[i]->Energy, fParaElectron[i]->SigmaEnergy);
+				}
+				else
+				{
+				  energy = fParaElectron[i]->Energy;
+				}
+				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fParaElectron[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , TMath::Sqrt(2*energy * energyEvToAu) );
 				mAnisotropMomentum.RotateY(-fParaElectron[i]->Theta);
 				mAnisotropMomentum.RotateZ(-fParaElectron[i]->Phi);
 				
