@@ -54,6 +54,11 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
 		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
 		
+		void InitNewtonPlots(Int_t HistMomBins, Double_t HistMomMin, Double_t HistMomMax, ConfigFile* CalcConf);
+		void FillCoincidenceNewtonPlots(TRemiCoincidence& ThreeParticles);
+		void FillParticleNewtonPlots(Int_t Index, TRemiParticle Fixed, TRemiParticle Plotted1, TRemiParticle Plotted2);
+		
+		
 		/** \name General properties */
 		//@{
 		TString	mShortName;	///< Short name identifying this channel
@@ -131,6 +136,14 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		/** \name Spectra with angles between particles in coincidence */
 		//@{
 		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
+		//@}
+		
+		/** \name Newton plots for three-particle coincidences */
+		//@{
+		TH2I*	fHistNewton[3];	///< Newton plots without normalisation and shifting
+		TH2I*	fHistNewtonN[3];	///< Newton plots normalised to length of fixed particle's momentum
+		TH2I*	fHistNewtonS[3];	///< Newton plots with shift into centre of mass of plotted particles
+		TH2I*	fHistNewtonNS[3];	///< Shifted and scaled Newton plots
 		//@}
 		
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
