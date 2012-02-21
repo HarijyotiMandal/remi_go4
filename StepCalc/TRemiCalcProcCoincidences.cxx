@@ -79,6 +79,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	SumMaxName = basename + "hist_psum_max";
 	Float_t HistSumMax = fConfigFile->read(SumMaxName.Data(), 50.);
 	
+	SumBinsName = basename + "hist_esum_bins";
+	Int_t HistESumBins = fConfigFile->read(SumBinsName.Data(), 100);
+	SumMinName = basename + "hist_esum_min";
+	Float_t HistESumMin = fConfigFile->read(SumMinName.Data(), -50.);
+	SumMaxName = basename + "hist_esum_max";
+	Float_t HistESumMax = fConfigFile->read(SumMaxName.Data(), 50.);
+	
 	MomBinsName = basename + Particle + "_hist_mom_bins";
 	Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
 	MomMinName = basename + Particle + "_hist_mom_min";
@@ -135,7 +142,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	
 	hname = "KER_" + mShortName;
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
-	fHistKer = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energey (eV)");
+	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
@@ -158,6 +165,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
@@ -199,7 +207,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		// Angles and energy
 		hname = "Energy_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energey (eV)");
+		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energy (eV)");
+		
+		folder += "/angles";
 		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -212,6 +222,16 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hname = "Spherical_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistShperical[i] = MakeSphericalH2<TH2I>(hname, htitle, HistPhiBins/4, 0, 360, HistThetaBins/4, 0, 180, folder, "Phi (degrees)", "Theta (degrees)");
+		
+		// Mutual angles
+		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
+		for (UInt_t j=0; j<mNumParticles; j++)
+			if (j != i)
+			{
+				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
+				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
+				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
+			}
 		
 		// Spectra showing individual momentum components vs. sum
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
@@ -258,17 +278,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		hname = "Ker_" + mShortName + "VsPx_" + mParticleNames[i];
 		htitle = "Kinetic energie release of " + mLongName + " vs X momentum " + mParticleNames[i];
 		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
-		fHistKerVsPx[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		fHistKerVsPx[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
 		hname = "Ker_" + mShortName + "VsPy_" + mParticleNames[i];
 		htitle = "Kinetic energie release of " + mLongName + " vs Y momentum " + mParticleNames[i];
 		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
-		fHistKerVsPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		fHistKerVsPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
 		hname = "Ker_" + mShortName + "VsPz_" + mParticleNames[i];
 		htitle = "Kinetic energie release of " + mLongName + " vs Z momentum " + mParticleNames[i];
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
 		
 	}
@@ -278,6 +298,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	hname = "NumCoinc_" + mShortName;
 	htitle = "No. of " + mLongName + " coincicendences per event";
 	fHistNumCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder );
+#include <../../home/xuser/bin/root_v528/include/TH2.h>
 
 
 	//-------------------//
@@ -407,6 +428,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		AddHistToPicture(fHistKerVsPy[i], fPicKerVsMomenta[i], 0, 1);
 		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
+	
+	// Init Newton plots if necessary
+	if (mNumParticles == 3)
+		InitNewtonPlots(HistMomBins, HistMomMin, HistMomMax, CalcConf);
 }
 
 /**
@@ -557,10 +582,126 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			
+			// Mutual angle spectra
+			for (UInt_t j=0; j<mNumParticles; j++)
+				if (i != j)
+				{
+					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+				}
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
+		
+		if (mNumParticles == 3)
+			FillCoincidenceNewtonPlots(*(*CoinIt));
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
+	
 }
+
+
+/**
+* \brief Init Histograms for Newton Plots of three-particle coincidences
+*/
+void TRemiCalcProcCoincidences::InitNewtonPlots(Int_t HistMomBins, Double_t HistMomMin, Double_t HistMomMax, ConfigFile* CalcConf)
+{
+	Double_t HistNewtonMin = CalcConf->read("calc_coinc_hist_newton_min", -2.);
+	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
+	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
+	
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton";
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		hname = "Newton_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = mParticleNames[i] + " direction";
+		hytitle = "Down: " + mParticleNames[(i+2)%mNumParticles] + ", Up: " + mParticleNames[(i+1)%mNumParticles];
+		fHistNewton[i] = MakeH2<TH2I> (hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "NewtonN_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Normalised Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		fHistNewtonN[i] = MakeH2<TH2I> (hname, htitle, HistNewtonBins, HistNewtonMin, HistNewtonMax, HistNewtonBins, HistNewtonMin, HistNewtonMax, folder, hxtitle, hytitle);
+		
+		hname = "NewtonS_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Shifted Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		fHistNewtonS[i] = MakeH2<TH2I> (hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "NewtonNS_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Normalised and shifted Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		fHistNewtonNS[i] = MakeH2<TH2I> (hname, htitle, HistNewtonBins, HistNewtonMin, HistNewtonMax, HistNewtonBins, HistNewtonMin, HistNewtonMax, folder, hxtitle, hytitle);
+		
+	}
+}
+
+
+/**
+* \brief Fill Newton plots for the complete coincidence
+*/
+void TRemiCalcProcCoincidences::FillCoincidenceNewtonPlots(TRemiCoincidence& ThreeParticles)
+{
+	for (UInt_t i=0; i<mNumParticles; i++)
+		FillParticleNewtonPlots(i, ThreeParticles.GetParticle(i), ThreeParticles.GetParticle((i+1)%mNumParticles), ThreeParticles.GetParticle((i+2)%mNumParticles));
+}
+
+
+/**
+* \brief Fill Newton Plots referenced to one particle in a three-body coincidence
+* \param Index Running No. of reference particle
+* \param Fixed Reference particle, will be rotated onto the z-axis
+* \param Plotted1 Particle which momentum will be plotted to upper half
+* \param Plotted1 Particle which momentum will be plotted to lower half
+*/
+void TRemiCalcProcCoincidences::FillParticleNewtonPlots(Int_t Index, TRemiParticle Fixed, TRemiParticle Plotted1, TRemiParticle Plotted2)
+{
+	// We want to rotate the reaction plane into the xz plane
+	// First of all make momentum of 1st particle coincide with z axis
+	Float_t thetaF = Fixed.Mom().Theta();
+	Float_t phiF = Fixed.Mom().Phi();
+	
+	Fixed.Mom().RotateZ(-phiF);
+	Plotted1.Mom().RotateZ(-phiF);
+	Plotted2.Mom().RotateZ(-phiF);
+	
+	Fixed.Mom().RotateY(-thetaF);
+	Plotted1.Mom().RotateY(-thetaF);
+	Plotted2.Mom().RotateY(-thetaF);
+	
+	// Now rotate the remaining two particles' momenta into the xz plane
+	Float_t phi1 = Plotted1.Mom().Phi();
+	Plotted1.Mom().RotateZ(-phi1);
+	Plotted2.Mom().RotateZ(-phi1);
+	
+	// Fill unnormalised and unshifted plots
+	fHistNewton[Index]->Fill(Plotted1.Mom().Z(), Plotted1.Mom().X());
+	fHistNewton[Index]->Fill(Plotted2.Mom().Z(), Plotted2.Mom().X());
+	
+	// Subtract 1st particle's recoil momentum from the other twos'
+	Float_t mass1 = Plotted1.GetMass();
+	Float_t mass2 = Plotted2.GetMass() ;
+	TRemiPxyz Shifted1 = Plotted1.Mom() + Fixed.Mom() * ( mass1 / (mass1+mass2) ) ;
+	TRemiPxyz Shifted2 = Plotted2.Mom() + Fixed.Mom() * ( mass2 / (mass1+mass2) );
+	
+	// Fill shifted plots
+	fHistNewtonS[Index]->Fill(Shifted1.Z(), Shifted1.X());
+	fHistNewtonS[Index]->Fill(Shifted2.Z(), Shifted2.X());
+	
+	// Normalise vectors to Length of 1st particle momentum
+	Float_t scale = Fixed.Mom().Length();
+	Plotted1.Mom() /= scale;
+	Plotted2.Mom() /= scale;
+	Shifted1 /= scale;
+	Shifted2 /= scale;
+	
+	// Fill normalised plots
+	fHistNewtonN[Index]->Fill(Plotted1.Mom().Z(), Plotted1.Mom().X());
+	fHistNewtonN[Index]->Fill(Plotted2.Mom().Z(), Plotted2.Mom().X());
+	
+	// Fill shifted and normalised plots
+	fHistNewtonNS[Index]->Fill(Shifted1.Z(), Shifted1.X());
+	fHistNewtonNS[Index]->Fill(Shifted2.Z(), Shifted2.X());
+	
+}
+
+
+
