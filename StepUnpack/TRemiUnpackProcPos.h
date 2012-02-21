@@ -61,6 +61,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortXY_ct;	///< Position spectra with time-of-flight condition
 		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
 		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
+		TH2I*	fSortR_Tof;	///< Spectra showing Y vs. time-of-flight
 		
 		/** \name Plots with differences between neighbouring particles */
 		//@{
