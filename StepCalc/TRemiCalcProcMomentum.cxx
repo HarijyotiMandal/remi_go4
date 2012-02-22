@@ -322,6 +322,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					// Final scaling of momenta
 					scalePall = TMath::Sqrt(fParaMom->scaleEn);
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
+					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
 					// Add new particle to list
 					Particles.push_back(mNewParticle);
