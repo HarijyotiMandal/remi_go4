@@ -312,7 +312,7 @@ void TRemiTofSimProc::SimulateDaughter(double X, double Y, double Z, double deca
 	double time; 
 
 	// Time-of-flight in [s]
-	time = mass * ( 2. * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) + fParaSpect->DriftLength * 0.01 / ( TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) );
+	time = mass * ( 2. * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / (fParaSpect->AccelLength * 0.01)) ) );
 
 	//Total time in [ns]:
 	Hit.SetTof(time / 1.0e-9 + decayTime);
