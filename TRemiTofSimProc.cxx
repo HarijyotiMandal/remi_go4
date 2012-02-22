@@ -298,7 +298,7 @@ void TRemiTofSimProc::SimulateMother(double &X, double &Y, double &Z, double &ti
 	Z = 1.e3*(0.5 * fParaSpect->Voltage / (fParaSpect->AccelLength * 0.01) * charge / mass * time * 1.e-9 * time * 1.e-9 + momZ * momentumSi / (mass) );	//in mm
 	X = momX  / (mass) * time * 1.e-9 * 1.e3; //in mm
 	Y = momY  / (mass) * time * 1.e-9 * 1.e3; //in mm
-	double momentumAddition =  fParaSpect->Voltage / (fParaSpect->AccelLength * 0.01) * charge / mass * time * 1.e-9 / momentumSi; //mom in [a.u.]
+	double momentumAddition =  fParaSpect->Voltage / (fParaSpect->AccelLength * 0.01) * charge * time * 1.e-9 / momentumSi; //mom in [a.u.]
 	Momentum.SetZ(Momentum.Z() + momentumAddition);
 }
 //only implemented for drift == 0!!!
