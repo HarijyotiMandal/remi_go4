@@ -32,6 +32,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
+		Float_t rotatePhi;	///< Rotate final momentum by azimuthal angle phi
 		Float_t shiftVx; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftVy; ///< [a.u.] shift in velocity space in y-direction
 		Float_t scaleEn; ///< scaling factor for the particle energy
@@ -52,6 +53,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 			scalePx=1.;
 			scalePy=1.;
 			scalePz=1.;
+			rotatePhi=0.;
 			scaleX=1.;
 			scaleY=1.;
 			scaleT = 1.;
