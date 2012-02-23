@@ -1,6 +1,6 @@
 #include "TRemiAcqirisBuffer.h"
 
-#include <cstdlib>
+#include <cstring>
 
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisBuffer::expand(const Int_t newsize)
