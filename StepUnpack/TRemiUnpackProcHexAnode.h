@@ -40,8 +40,25 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
 		
+		void SortDetecor();
+		
 	protected :
 		void GetXYwithUVWlayer (TRemiXY &result);
+		
+		void AddUVWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
+		void AddUVPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value);
+		void AddUWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t W1Value, Float_t W2Value);
+		void AddVWPosition(Float_t McpValue, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
+		void AddXYPosition(Float_t McpValue, Float_t XValue, Float_t YValue);
+		
+		Float_t	CalculateXfromUV (Float_t Uvalue, Float_t Vvalue);
+		Float_t	CalculateYfromUV (Float_t Uvalue, Float_t Vvalue);
+		Float_t	CalculateXfromUW (Float_t Uvalue, Float_t Wvalue);
+		Float_t	CalculateYfromUW (Float_t Uvalue, Float_t Wvalue);
+		Float_t	CalculateXfromVW (Float_t Vvalue, Float_t Wvalue);
+		Float_t	CalculateYfromVW (Float_t Vvalue, Float_t Wvalue);
+		
+		void Reconstruct ();
 		
 		void ReconstructRaw ();
 		
@@ -69,8 +86,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiXY	mXY_uw;	///< Object to save current co-ordinates from UW layer
 		TRemiXY	mXY_vw;	///< Object to save current co-ordinates from VW layer
 		
+		// Pictures and 
 		TGo4Picture*	fPicOverlap;	///< Picture for HexAnode layer overlap check
-		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 	
 		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fYvw_yuv;	///< Spectrum to check overlap of different layers
@@ -79,8 +96,51 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
 		
+		// Histograms including all hits
+		TH1I*	fAllTsum_u;	///< Time sum spectra u-wire
+		TH1I*	fAllTsum_v;	///< Time sum spectra v-wire
+		TH1I*	fAllTsum_w;	///< Time sum spectra w-wire
+		TH1I*	fU1Hits;	///< No. of U1 hits per shot
+		TH1I*	fU2Hits;	///< No. of U2 hits per shot
+		TH1I*	fV1Hits;	///< No. of V1 hits per shot
+		TH1I*	fV2Hits;	///< No. of V2 hits per shot
+		TH1I*	fW1Hits;	///< No. of W1 hits per shot
+		TH1I*	fW2Hits;	///< No. of W2 hits per shot
+		TH2I*	fU1McpHits;	///< No. of U1 hits vs. MCP hits per shot
+		TH2I*	fU2McpHits;	///< No. of U2 hits vs. MCP hits per shot
+		TH2I*	fV1McpHits;	///< No. of V1 hits vs. MCP hits per shot
+		TH2I*	fV2McpHits;	///< No. of V2 hits vs. MCP hits per shot
+		TH2I*	fW1McpHits;	///< No. of W1 hits vs. MCP hits per shot
+		TH2I*	fW2McpHits;	///< No. of W2 hits vs. MCP hits per shot
+		
+		// Histograms for sorted hits
+		TH1I*	fSortTsum_u;	///< Time sum spectra u-wire
+		TH1I*	fSortTsum_v;	///< Time sum spectra v-wire
+		TH1I*	fSortTsum_w;	///< Time sum spectra w-wire
+		TH2I*	fSortU_Tsum_u;	///< Time sum us. coordinate U-wire
+		TH2I*	fSortV_Tsum_v;	///< Time sum us. coordinate V-wire
+		TH2I*	fSortW_Tsum_w;	///< Time sum us. coordinate W-wire
+		TH1I*	fSortedEvents;	///< No. sorted events
+		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
+		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
+		
+		// Sort-Check spectra
+		TH1I*	fSortU1Mcp;	///< Plots U1 minus MCP signal
+		TH1I*	fSortU2Mcp;	///< Plots U2 minus MCP signal
+		TH1I*	fSortV1Mcp;	///< Plots V1 minus MCP signal
+		TH1I*	fSortV2Mcp;	///< Plots V1 minus MCP signal
+		TH1I*	fSortW1Mcp;	///< Plots W1 minus MCP signal
+		TH1I*	fSortW2Mcp;	///< Plots W1 minus MCP signal
+		
+		TGo4WinCond*	fconSortU1;	///< Window condition to determine range of U1 signal
+		TGo4WinCond*	fconSortU2;	///< Window condition to determine range of U2 signal
+		TGo4WinCond*	fconSortV1;	///< Window condition to determine range of V1 signal
+		TGo4WinCond*	fconSortV2;	///< Window condition to determine range of V2 signal
+		TGo4WinCond*	fconSortW1;	///< Window condition to determine range of W1 signal
+		TGo4WinCond*	fconSortW2;	///< Window condition to determine range of W2 signal
+		
+		
 		// Reconstruction histograms
-		TH1I*	fRecoSortEvents;	///< Histogram to count event sorts after reconstruction
 		
 		// Hex anode scale factor optimisation
 		Bool_t	mUseScalef;	///< Use scale factor optimisation?
@@ -93,6 +153,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
 		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
+
+		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
