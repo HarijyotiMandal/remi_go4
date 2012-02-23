@@ -74,7 +74,11 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
-
+	fieldname = basename + "hist_phi_bins";
+	Int_t hist_phi_bins = fConfigFile->read(fieldname.Data(), 360);
+	fieldname = basename + "hist_theta_bins";
+	Int_t hist_theta_bins = fConfigFile->read(fieldname.Data(), 180);
+	
 	fieldname = basename + "hist_alpha_min";
 	Double_t hist_alpha_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_alpha_max";
@@ -131,8 +135,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	folder = basefolder + "/mom/" + mShortName + "/check";
 	
-	hname = "PtotalPlong_" + mShortName;
-	htitle = "Total momentum vs. longitudinal momentum " + mLongName;
+	hname = "PtotalPz_" + mShortName;
+	htitle = "Total momentum vs. z momentum " + mLongName;
 	fPtotalPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_z [a.u.]", "P_total [a.u.]");
 
 	hname = "PtotalPx_" + mShortName;
@@ -172,6 +176,32 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "Y_TOF" + mShortName;
 	htitle = "Y vs. TOF" + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
+	
+	folder += "/energy";
+	
+	hname = "EnergyPz_" + mShortName;
+	htitle = "Energy vs. z momentum " + mLongName;
+	fEnergyPlong = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "P_z [a.u.]", "Energy [eV]");
+	
+	hname = "EnergyPx_" + mShortName;
+	htitle = "Energy vs. x momentum " + mLongName;
+	fEnergyPx = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "P_x [a.u.]", "Energy [eV]");
+	
+	hname = "EnergyPy_" + mShortName;
+	htitle = "Energy vs. y momentum " + mLongName;
+	fEnergyPy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "P_y [a.u.]", "Energy [eV]");
+	
+	hname = "EnergyPhi_" + mShortName;
+	htitle = "Energy vs. momentum azimuthal angle " + mLongName;
+	fEnergyPhi = MakeH2<TH2I>(hname, htitle, hist_phi_bins, 0, 360, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Phi [degrees]", "Energy [eV]");
+	
+	hname = "EnergyTheta_" + mShortName;
+	htitle = "Energy vs. momentum polar angle " + mLongName;
+	fEnergyTheta = MakeH2<TH2I>(hname, htitle, hist_theta_bins, 0, 180, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Theta [degrees]", "Energy [eV]");
+	
+	hname = "EnergyCosTh_" + mShortName;
+	htitle = "Energy vs. cosine of momentum polar angle " + mLongName;
+	fEnergyCosTheta = MakeH2<TH2I>(hname, htitle, hist_theta_bins, -1, 1, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "cos (Theta)", "Energy [eV]");
 	
 	
 	//-------------------//
@@ -346,9 +376,15 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
 		fEnergy->Fill( (*PartIt)->Energy() );
-  	        fPtotalPlong->Fill( (*PartIt)->Mom().Z(),(*PartIt)->Mom().Length());
-		fPtotalPx->Fill( (*PartIt)->Mom().X(),(*PartIt)->Mom().Length());
-		fPtotalPy->Fill( (*PartIt)->Mom().Y(),(*PartIt)->Mom().Length()); 
+		fEnergyPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Energy());
+		fEnergyPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Energy());
+		fEnergyPy->Fill( (*PartIt)->Mom().Y(), (*PartIt)->Energy());
+		fEnergyPhi->Fill( (*PartIt)->Mom().Phi(), (*PartIt)->Energy());
+		fEnergyTheta->Fill( (*PartIt)->Mom().Theta(), (*PartIt)->Energy());
+		fEnergyCosTheta->Fill( (*PartIt)->Mom().Z()/(*PartIt)->Mom().Length(), (*PartIt)->Energy());
+		fPtotalPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Mom().Length());
+		fPtotalPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Mom().Length());
+		fPtotalPy->Fill( (*PartIt)->Mom().Y(), (*PartIt)->Mom().Length()); 
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
