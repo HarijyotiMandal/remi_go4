@@ -147,27 +147,35 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Total momentum vs. y momentum " + mLongName;
 	fPtotalPy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_y [a.u.]", "P_total [a.u.]");
 	
-	hname = "Rad_alpha_" + mShortName;
-	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
-	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
-	hytitle = "Rad_" + mShortName + " [mm]";
-	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
+	hname = "NewtonI_" + mShortName;
+	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
+	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
 	
-	hname = "XY_shifted_" + mShortName;
-	htitle = "Position after shifting and scaling for " + mLongName + " input";
-	fXY_shifted = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+	folder += "/input";
+	
+	hname = "Num_" + mShortName;
+	htitle = "Number of successful mometum conversations for " + mLongName;
+	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
 	hname = "XY_ConTof_" + mShortName;
 	htitle = "Position with Tof condition for " + mLongName + " input";
 	fXY_ConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
-	hname = "NewtonI_" + mShortName;
-	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
-	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
+	hname = "XY_shifted_" + mShortName;
+	htitle = "Position after shifting and scaling for " + mLongName + " input";
+	fXY_shifted = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
-	hname = "Num_" + mShortName;
-	htitle = "Number of successful mometum conversations for " + mLongName;
-	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	hname = "Radius_" + mShortName;
+	htitle = "Radius after shifting and scaling for " + mLongName + " input";
+	fRadius = MakeH1<TH1I>(hname, htitle, hist_xy_bins/2, 0, hist_xy_max, folder, "Radius [mm]");
+	
+	hname = "XY_ConRad_" + mShortName;
+	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
+	fXY_ConRad = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+	
+	hname = "XY_Centering_" + mShortName;
+	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
+	fXY_centering = MakeH2<TH2I>(hname, htitle, 1, -1., 1., 1, -1., 1., folder, "X", "Y");
 	
 	hname = "X_TOF" + mShortName;
 	htitle = "X vs. TOF" + mLongName;
@@ -177,7 +185,13 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Y vs. TOF" + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
 	
-	folder += "/energy";
+	hname = "Rad_alpha_" + mShortName;
+	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
+	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
+	hytitle = "Rad_" + mShortName + " [mm]";
+	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
+	
+	folder = basefolder + "/mom/" + mShortName + "/check/energy";
 	
 	hname = "EnergyPz_" + mShortName;
 	htitle = "Energy vs. z momentum " + mLongName;
@@ -222,6 +236,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
 	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
 	fConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
+	cname = "c_Rad_" + mShortName;
+	ctitle = "Position radius condition for centering histograms" + mLongName;
+	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
 	
 }
 
@@ -394,6 +412,13 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
 		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
 		
+		// Centering histograms
+		fRadius->Fill( (*PartIt)->Length() );
+		if (fConRad->Test( (*PartIt)->Length() ) )
+		{
+			fXY_ConRad->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+			fXY_centering->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		}
 		
 		
 		NumParticles++;

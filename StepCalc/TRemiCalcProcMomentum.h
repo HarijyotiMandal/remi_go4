@@ -67,6 +67,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
@@ -75,6 +76,10 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
+		
+		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
+		TH2I*	fXY_ConRad;	///< XY position with radius condition
+		TH2I*	fXY_centering;	///< XY position with radius condition for centering
 
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
