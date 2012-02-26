@@ -570,15 +570,14 @@ void TRemiUnpackProcHexAnode::AddUVPosition(Float_t McpValue, Float_t U1Value, F
 {
 	Float_t uvalue = GetScaledUvalue ( U1Value - U2Value );
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
-	Float_t xvalue = CalculateXfromUV(uvalue, vvalue);
-	Float_t yvalue = CalculateYfromUV(uvalue, vvalue);
+	TRemiXY XYvalues( CalculateXYfromUW(uvalue, vvalue) );
 	
-	AddXYPosition(McpValue, xvalue, yvalue);
+	AddXYPosition(McpValue, XYvalues);
 	
 	// Fill spectra
 	fSortU->Fill(uvalue);
 	fSortV->Fill(vvalue);
-	fSortXY_uv->Fill(xvalue, yvalue);
+	fSortXY_uv->Fill(XYvalues.X(), XYvalues.Y());
 	Float_t usum = U1Value + U2Value - 2 * McpValue;
 	Float_t vsum = V1Value + V2Value - 2 * McpValue;
 	fSortTsum_u->Fill(usum);
@@ -599,15 +598,14 @@ void TRemiUnpackProcHexAnode::AddUWPosition(Float_t McpValue, Float_t U1Value, F
 {
 	Float_t uvalue = GetScaledUvalue ( U1Value - U2Value );
 	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
-	Float_t xvalue = CalculateXfromUW(uvalue, wvalue);
-	Float_t yvalue = CalculateYfromUW(uvalue, wvalue);
+	TRemiXY XYvalues( CalculateXYfromUW(uvalue, wvalue) );
 	
-	AddXYPosition(McpValue, xvalue, yvalue);
+	AddXYPosition(McpValue, XYvalues);
 	
 	// Fill spectra
 	fSortU->Fill(uvalue);
 	fSortW->Fill(wvalue);
-	fSortXY_uw->Fill(xvalue, yvalue);
+	fSortXY_uw->Fill(XYvalues.X(), XYvalues.Y());
 	Float_t usum = U1Value + U2Value - 2 * McpValue;
 	Float_t wsum = W1Value + W2Value - 2 * McpValue;
 	fSortTsum_u->Fill(usum);
@@ -628,15 +626,14 @@ void TRemiUnpackProcHexAnode::AddVWPosition(Float_t McpValue, Float_t V1Value, F
 {
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
 	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
-	Float_t xvalue = CalculateXfromVW(vvalue, wvalue);
-	Float_t yvalue = CalculateYfromVW(vvalue, wvalue);
+	TRemiXY XYvalues( CalculateXYfromUW(vvalue, wvalue) );
 	
-	AddXYPosition(McpValue, xvalue, yvalue);
+	AddXYPosition(McpValue, XYvalues);
 	
 	// Fill spectra
 	fSortV->Fill(vvalue);
 	fSortW->Fill(wvalue);
-	fSortXY_vw->Fill(xvalue, yvalue);
+	fSortXY_vw->Fill(XYvalues.X(), XYvalues.Y());
 	Float_t vsum = V1Value + V2Value - 2 * McpValue;
 	Float_t wsum = W1Value + W2Value - 2 * McpValue;
 	fSortTsum_u->Fill(vsum);
@@ -659,9 +656,9 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
 	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
 	
-	TRemiXY XY_uv ( CalculateXfromUV(uvalue, vvalue), CalculateYfromUV(uvalue, vvalue) );
-	TRemiXY XY_uw ( CalculateXfromUW(uvalue, wvalue), CalculateYfromUW(uvalue, wvalue) );
-	TRemiXY XY_vw ( CalculateXfromVW(vvalue, wvalue), CalculateYfromVW(vvalue, wvalue) );
+	TRemiXY XY_uv ( CalculateXYfromUV(uvalue, vvalue) );
+	TRemiXY XY_uw ( CalculateXYfromUW(uvalue, wvalue) );
+	TRemiXY XY_vw ( CalculateXYfromVW(vvalue, wvalue) );
 	TRemiXY XY_final (0,0);
 	
 	// Now we have three different XY positions and combine them to find the final values
@@ -705,7 +702,7 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 			break;
 	}
 	
-	AddXYPosition(McpValue, XY_final.X(), XY_final.Y());
+	AddXYPosition(McpValue, XY_final);
 	
 	// Fill spectra
 	fSortU->Fill(uvalue);
@@ -744,9 +741,9 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
  * \param XValue X position
  * \param YValue Y position
  */
-void TRemiUnpackProcHexAnode::AddXYPosition(Float_t McpValue, Float_t Xvalue, Float_t Yvalue)
+void TRemiUnpackProcHexAnode::AddXYPosition(Float_t McpValue, TRemiXY &XYvalues)
 {
-	TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(McpValue), Xvalue, Yvalue);
+	TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(McpValue), XYvalues);
 	newhit.SetIndex(mDetectorHits.size());
 	newhit.Rotate(fParaPos->phi);
 	mDetectorHits.push_back(newhit);
@@ -803,41 +800,24 @@ Float_t TRemiUnpackProcHexAnode::GetScaledWvalue(Float_t Wdiff)
 	return Wdiff * fParaPos->scaleW * fParaPos->size_mm / fParaPos->size_raw + fParaPos->shiftW;
 }
 
-/** \brief Calculates the X position from U and V values */
-Float_t TRemiUnpackProcHexAnode::CalculateXfromUV(Float_t Uvalue, Float_t Vvalue)
+/** \brief Calculates the XY position from U and V values */
+TRemiXY TRemiUnpackProcHexAnode::CalculateXYfromUV(Float_t Uvalue, Float_t Vvalue)
 {
-	return Uvalue - fParaPos->xo;
+	return TRemiXY (Uvalue - fParaPos->xo, 0.57735 * Uvalue - 1.1547 * Vvalue - fParaPos->yo);
 }
 
-/** \brief Calculates the Y position from U and V values */
-Float_t TRemiUnpackProcHexAnode::CalculateYfromUV(Float_t Uvalue, Float_t Vvalue)
+/** \brief Calculates the XY position from U and W values */
+TRemiXY TRemiUnpackProcHexAnode::CalculateXYfromUW(Float_t Uvalue, Float_t Wvalue)
 {
-	return 0.57735 * Uvalue - 1.1547 * Vvalue - fParaPos->yo;
+	return TRemiXY (Uvalue - fParaPos->xo, - 0.57735 * Uvalue - 1.1547 * Wvalue - fParaPos->yo);
 }
 
-/** \brief Calculates the X position from U and W values */
-Float_t TRemiUnpackProcHexAnode::CalculateXfromUW(Float_t Uvalue, Float_t Wvalue)
+/** \brief Calculates the XY position from V and W values */
+TRemiXY TRemiUnpackProcHexAnode::CalculateXYfromVW(Float_t Vvalue, Float_t Wvalue)
 {
-	return Uvalue - fParaPos->xo;
+	return TRemiXY (Vvalue - Wvalue - fParaPos->xo, - 0.57735 * Vvalue - 0.57735 * Wvalue - fParaPos->yo);
 }
 
-/** \brief Calculates the Y position from U and W values */
-Float_t TRemiUnpackProcHexAnode::CalculateYfromUW(Float_t Uvalue, Float_t Wvalue)
-{
-	return - 0.57735 * Uvalue - 1.1547 * Wvalue - fParaPos->yo;
-}
-
-/** \brief Calculates the X position from V and W values */
-Float_t TRemiUnpackProcHexAnode::CalculateXfromVW(Float_t Vvalue, Float_t Wvalue)
-{
-	return Vvalue - Wvalue - fParaPos->xo;
-}
-
-/** \brief Calculates the Y position from V and W values */
-Float_t TRemiUnpackProcHexAnode::CalculateYfromVW(Float_t Vvalue, Float_t Wvalue)
-{
-	return  - 0.57735 * Vvalue - 0.57735 * Wvalue - fParaPos->yo;
-}
 
 
 

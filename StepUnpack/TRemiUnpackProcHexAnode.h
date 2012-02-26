@@ -47,18 +47,15 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void AddUVPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value);
 		void AddUWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t W1Value, Float_t W2Value);
 		void AddVWPosition(Float_t McpValue, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
-		void AddXYPosition(Float_t McpValue, Float_t XValue, Float_t YValue);
+		void AddXYPosition(Float_t McpValue, TRemiXY &XYvalues);
 		
 		Float_t	GetScaledUvalue (Float_t Udiff);
 		Float_t	GetScaledVvalue (Float_t Vdiff);
 		Float_t	GetScaledWvalue (Float_t Wdiff);
 		
-		Float_t	CalculateXfromUV (Float_t Uvalue, Float_t Vvalue);
-		Float_t	CalculateYfromUV (Float_t Uvalue, Float_t Vvalue);
-		Float_t	CalculateXfromUW (Float_t Uvalue, Float_t Wvalue);
-		Float_t	CalculateYfromUW (Float_t Uvalue, Float_t Wvalue);
-		Float_t	CalculateXfromVW (Float_t Vvalue, Float_t Wvalue);
-		Float_t	CalculateYfromVW (Float_t Vvalue, Float_t Wvalue);
+		TRemiXY	CalculateXYfromUV (Float_t Uvalue, Float_t Vvalue);
+		TRemiXY	CalculateXYfromUW (Float_t Uvalue, Float_t Wvalue);
+		TRemiXY	CalculateXYfromVW (Float_t Vvalue, Float_t Wvalue);
 		
 		void Reconstruct ();
 		
