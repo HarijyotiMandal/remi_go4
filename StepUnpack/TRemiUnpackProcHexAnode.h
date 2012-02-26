@@ -43,13 +43,15 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void SortDetecor();
 		
 	protected :
-		void GetXYwithUVWlayer (TRemiXY &result);
-		
 		void AddUVWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
 		void AddUVPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value);
 		void AddUWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t W1Value, Float_t W2Value);
 		void AddVWPosition(Float_t McpValue, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
 		void AddXYPosition(Float_t McpValue, Float_t XValue, Float_t YValue);
+		
+		Float_t	GetScaledUvalue (Float_t Udiff);
+		Float_t	GetScaledVvalue (Float_t Vdiff);
+		Float_t	GetScaledWvalue (Float_t Wdiff);
 		
 		Float_t	CalculateXfromUV (Float_t Uvalue, Float_t Vvalue);
 		Float_t	CalculateYfromUV (Float_t Uvalue, Float_t Vvalue);
@@ -59,11 +61,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Float_t	CalculateYfromVW (Float_t Vvalue, Float_t Wvalue);
 		
 		void Reconstruct ();
-		
-		void ReconstructRaw ();
-		
-		void SwapEvents (Int_t hit1, Int_t hit2);
-		void SwapNumbers (Float_t &one, Float_t &two);
 		
 		void FindBestScalefactors(Int_t hit);
 		
@@ -82,11 +79,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		
-		TRemiXY	mXY_uv;	///< Object to save current co-ordinates from UV layer
-		TRemiXY	mXY_uw;	///< Object to save current co-ordinates from UW layer
-		TRemiXY	mXY_vw;	///< Object to save current co-ordinates from VW layer
-		
-		// Pictures and 
+		// Pictures and Spectra for layer overlap check
 		TGo4Picture*	fPicOverlap;	///< Picture for HexAnode layer overlap check
 	
 		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
@@ -123,6 +116,14 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH1I*	fSortedEvents;	///< No. sorted events
 		TH2I*	fSortvsMcpHits;	///< No. of sorted events vs. Mcp hits
 		TH1I*	fSortedYield;	///< Sorted Events yield as a quotient
+		
+		TH1I*	fSortU;	///< U values of sorted hits
+		TH1I*	fSortV;	///< V values of sorted hits
+		TH1I*	fSortW;	///< W values of sorted hits
+		
+		TH2I*	fSortXY_uv;	///< Position from U and V wire
+		TH2I*	fSortXY_uw;	///< Position from U and W wire
+		TH2I*	fSortXY_vw;	///< Position from V and W wire
 		
 		// Sort-Check spectra
 		TH1I*	fSortU1Mcp;	///< Plots U1 minus MCP signal
