@@ -656,6 +656,9 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
 	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
 	
+	if (mUseScalef)
+		FindBestScalefactors(uvalue, vvalue, wvalue);
+	
 	TRemiXY XY_uv ( CalculateXYfromUV(uvalue, vvalue) );
 	TRemiXY XY_uw ( CalculateXYfromUW(uvalue, wvalue) );
 	TRemiXY XY_vw ( CalculateXYfromVW(vvalue, wvalue) );
@@ -761,16 +764,18 @@ void TRemiUnpackProcHexAnode::Reconstruct()
  * \brief Produces histogram to see distribution of best scale factors
  * 
  * This bases on the section "How to obtain scalefactors" on page 7 of Achim Czasch documentation for hexanodes
+ * 
+ * Can only be called if all three timesums are fulfilled.
  */
-void TRemiUnpackProcHexAnode::FindBestScalefactors(Int_t hit)
+void TRemiUnpackProcHexAnode::FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue)
 {
-/*	Float_t this_u, this_v, this_w, scale_v, scale_w, best_scale_v=0, best_scale_w=0, error, minerror = mScalefMinerror;
-	this_u = mU[hit]/fParaPos->scaleU; // un-apply current scale factor for u
+	Float_t this_u, this_v, this_w, scale_v, scale_w, best_scale_v=0, best_scale_w=0, error, minerror = mScalefMinerror;
+	this_u = uvalue / fParaPos->scaleU; // un-apply current scale factor for u
 	for (scale_v = mScalefMin; scale_v < mScalefMax; scale_v += mScalefStepsize)
 		for (scale_w = mScalefMin; scale_w < mScalefMax; scale_w += mScalefStepsize)
 		{
-			this_v = mV[hit] / fParaPos->scaleV * scale_v;
-			this_w = mW[hit] / fParaPos->scaleW * scale_w;
+			this_v = vvalue / fParaPos->scaleV * scale_v;
+			this_w = wvalue / fParaPos->scaleW * scale_w;
 			error = TMath::Abs(this_v - this_u - this_w);
 			if (error < minerror)
 			{
@@ -779,7 +784,7 @@ void TRemiUnpackProcHexAnode::FindBestScalefactors(Int_t hit)
 				best_scale_w = scale_w;
 			}
 		}
-	fScalefactors->Fill(best_scale_v, best_scale_w);*/
+	fScalefactors->Fill(best_scale_v, best_scale_w);
 }
 
 /** \brief Scales the raw difference U1 - U2 to the final U value */

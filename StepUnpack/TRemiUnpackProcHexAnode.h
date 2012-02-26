@@ -59,7 +59,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		void Reconstruct ();
 		
-		void FindBestScalefactors(Int_t hit);
+		void FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue);
 		
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
