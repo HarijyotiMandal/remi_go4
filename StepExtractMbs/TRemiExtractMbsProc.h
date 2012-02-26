@@ -15,6 +15,8 @@
 
 #include "TGo4EventProcessor.h"
 
+#include "TRandom3.h"
+
 #include <vector>
 
 class TRemiExtractEvent;
@@ -61,6 +63,9 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		Int_t mAdcGeoAddress;	///< GEO address of the ADC
 
 		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
+		
+		Bool_t	mUseRandomizer;	///< Randomize values when writing to output ?
+		TRandom3 fRandom;	///< Random number generator
 
 	ClassDef(TRemiExtractMbsProc, 1);
 };

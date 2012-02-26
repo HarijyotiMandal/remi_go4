@@ -87,7 +87,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 			
 	
 		TRandom3	fRandom;	///< Random number generator
-		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
 		
 		ClassDef(TRemiUnpackProcTof, 1);
 };

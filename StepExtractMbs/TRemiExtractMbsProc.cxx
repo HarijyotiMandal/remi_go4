@@ -29,7 +29,8 @@ TRemiExtractMbsProc::TRemiExtractMbsProc ()
  * \brief Constructor to be used
  */
 TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions(MBSCONFIG)
+: TGo4EventProcessor(name), TRemiIncludeFunctions(MBSCONFIG),
+fRandom(0)
 {
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -53,6 +54,8 @@ TRemiExtractMbsProc::TRemiExtractMbsProc(const char* name)
 	TString condname_tstart = fConfigFile->read<std::string> ("ext_condname_tdc", "c_tpulser");
 
 	mTdcChanPulser = fConfigFile->read("ext_pulser_tdc", 0);
+	
+	mUseRandomizer = fConfigFile->read("ext_use_randomization", true);
 
 	//-------------------//
 	// Create histograms //
@@ -209,7 +212,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 		// ADC values are written into the fOutput object
 		if (channel < mNumAdcChan)
-			fOutput->fiADC[channel]=value;
+			fOutput->fiADC[channel] = static_cast<Float_t>(value) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm() - .5) : 0. );
 	}
 
 	// Fill ADC histograms
@@ -227,7 +230,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) )
 		{
-			fOutput->AddTdcHit(channel, value);
+			fOutput->AddTdcHit(channel, static_cast<Float_t>(value) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm() - .5) : 0.) );
 		}
 	} // for(i = 0; i<tdc_c; i++)
 

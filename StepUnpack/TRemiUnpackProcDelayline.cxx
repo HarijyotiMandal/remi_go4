@@ -404,8 +404,8 @@ void TRemiUnpackProcDelayline::AddPosition(Float_t McpValue, Float_t X1Value, Fl
 {
 	Float_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	Float_t xvalue = det_px2mm * fParaPos->scaleX * ( X1Value - X2Value + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->xo;
-	Float_t yvalue = det_px2mm * fParaPos->scaleY * ( Y1Value - Y2Value + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm()) - 0.5 : 0 ) ) - fParaPos->yo;
+	Float_t xvalue = det_px2mm * fParaPos->scaleX * ( X1Value - X2Value ) - fParaPos->xo;
+	Float_t yvalue = det_px2mm * fParaPos->scaleY * ( Y1Value - Y2Value ) - fParaPos->yo;
 	
 	TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(McpValue), xvalue, yvalue);
 	newhit.SetIndex(mDetectorHits.size());
