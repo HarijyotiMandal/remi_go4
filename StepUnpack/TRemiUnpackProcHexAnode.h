@@ -43,6 +43,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void SortDetecor();
 		
 	protected :
+		
 		void AddUVWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
 		void AddUVPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value);
 		void AddUWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t W1Value, Float_t W2Value);
@@ -61,6 +62,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		void FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue);
 		
+		/** \name constants of this detector */
+		//@{
 		TString mUlabel; /**< label for U layer in internal names */
 		TString mVlabel; /**< label for V layer in internal names */
 		TString mWlabel; /**< label for W layer in internal names */
@@ -71,12 +74,14 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Int_t mTdcChanV2; ///< Tdc channel of delay-line signal v2
 		Int_t mTdcChanW1; ///< Tdc channel of delay-line signal w1
 		Int_t mTdcChanW2; ///< Tdc channel of delay-line signal w2
+		//@}
 		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
 		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		
-		// Pictures and Spectra for layer overlap check
+		/** \name Pictures and Spectra for layer overlap check */
+		//@{
 		TGo4Picture*	fPicOverlap;	///< Picture for HexAnode layer overlap check
 	
 		TH2I*	fYuv_yuw;	///< Spectrum to check overlap of different layers
@@ -85,8 +90,10 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fXuv_xuw;	///< Spectrum to check overlap of different layers
 		TH2I*	fXvw_xuv;	///< Spectrum to check overlap of different layers
 		TH2I*	fXuw_xvw;	///< Spectrum to check overlap of different layers
+		//@}
 		
-		// Histograms including all hits
+		/** \name Histograms including all hits */
+		//@{
 		TH1I*	fAllTsum_u;	///< Time sum spectra u-wire
 		TH1I*	fAllTsum_v;	///< Time sum spectra v-wire
 		TH1I*	fAllTsum_w;	///< Time sum spectra w-wire
@@ -102,8 +109,10 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fV2McpHits;	///< No. of V2 hits vs. MCP hits per shot
 		TH2I*	fW1McpHits;	///< No. of W1 hits vs. MCP hits per shot
 		TH2I*	fW2McpHits;	///< No. of W2 hits vs. MCP hits per shot
+		//@}
 		
-		// Histograms for sorted hits
+		/** \name Histograms for sorted hits */
+		//@{
 		TH1I*	fSortTsum_u;	///< Time sum spectra u-wire
 		TH1I*	fSortTsum_v;	///< Time sum spectra v-wire
 		TH1I*	fSortTsum_w;	///< Time sum spectra w-wire
@@ -121,8 +130,10 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fSortXY_uv;	///< Position from U and V wire
 		TH2I*	fSortXY_uw;	///< Position from U and W wire
 		TH2I*	fSortXY_vw;	///< Position from V and W wire
+		//@}
 		
-		// Sort-Check spectra
+		/** \name Sort-Check spectra and conditions: limiting difference between MCP signal and delayline signals */
+		//@{
 		TH1I*	fSortU1Mcp;	///< Plots U1 minus MCP signal
 		TH1I*	fSortU2Mcp;	///< Plots U2 minus MCP signal
 		TH1I*	fSortV1Mcp;	///< Plots V1 minus MCP signal
@@ -136,27 +147,33 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4WinCond*	fconSortV2;	///< Window condition to determine range of V2 signal
 		TGo4WinCond*	fconSortW1;	///< Window condition to determine range of W1 signal
 		TGo4WinCond*	fconSortW2;	///< Window condition to determine range of W2 signal
+		//@}
 		
-		
-		// Reconstruction histograms
-		
-		// Hex anode scale factor optimisation
+		/** \name  Hex anode scale factor optimisation */
+		//@{
 		Bool_t	mUseScalef;	///< Use scale factor optimisation?
 		Float_t	mScalefMin;	///< Minimum value to look for best scale factors
 		Float_t	mScalefMax;	///< Maxmimum value to look for best scale factors
 		Float_t	mScalefStepsize;	///< Stepsize when looking for best scale factors
 		Float_t	mScalefMinerror;	///< Minimal error achieved with scale factors
 		TH2I*	fScalefactors;	///< Histograms showing optimal scale factors for each event
+		//@}
 		
+		/** \name Time sum conditions */
+		//@{
 		TGo4WinCond*	fconTsum_u;	///< Time sum condition u wire
 		TGo4WinCond*	fconTsum_v;	///< Time sum condition v wire
 		TGo4WinCond*	fconTsum_w;	///< Time sum condition w wire
 
 		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
+		//@}
 
+		/** \name Reconstruction objects */
+		//@{
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
+		//@}
 
 };
 
