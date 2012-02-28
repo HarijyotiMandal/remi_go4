@@ -138,12 +138,11 @@ void TRemiAcqirisChannel::readChannel(TRemiAcqirisBuffer* input)
 */
 void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 {
-
+	setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
 	for (int i=0; i<tmpNbrPulses; ++i)	
 	{
-		fTempPeak.setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 		fTempPulse->clear();
 		fTempPulse->setIndex(i);
 		fTempPulse->readPuls(input);
@@ -159,6 +158,8 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 	if (mAdcMethod != TRemiAcqirisSoftAdc::kNone)
 		fSoftAdc->fillRawSpectra();
 }
+
+Double_t TRemiAcqirisChannel::mSampDistNs = 1.;
 
 ClassImp (TRemiAcqirisChannel);
 

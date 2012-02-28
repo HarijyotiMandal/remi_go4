@@ -7,7 +7,6 @@ TRemiAcqirisPeak::TRemiAcqirisPeak(TRemiAcqirisChannel* Channel)
 {
 	fParentChannel=Channel;
 	clear();        
-	mSampDistNs = fParentChannel->getParentEvent()->getSampleInterval()*1.e9;
 }
 
 
@@ -21,7 +20,6 @@ TRemiAcqirisPeak::TRemiAcqirisPeak(const TRemiAcqirisPeak& in)
 	mMaxPos = in.mMaxPos;
 	mPolarity = in.mPolarity;
 	mUsed = in.mUsed;
-	mSampDistNs = in.mSampDistNs;
 	fParentChannel = in.fParentChannel;
 }
 
@@ -35,7 +33,6 @@ TRemiAcqirisPeak& TRemiAcqirisPeak::operator=(const TRemiAcqirisPeak& in)
 	mMaxPos = in.mMaxPos;
 	mPolarity = in.mPolarity;
 	mUsed = in.mUsed;
-	mSampDistNs = in.mSampDistNs;
 	fParentChannel = in.fParentChannel;
 	return *this;
 }
@@ -52,7 +49,6 @@ void TRemiAcqirisPeak::clear()
 	mMaximum = 0;
 	mPolarity = 0;
 	mUsed = false;
-	mSampDistNs = 1;
 
 }
 

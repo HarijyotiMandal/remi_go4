@@ -236,7 +236,7 @@ template<class T> void TRemiAcqirisSoftAdc::watchMode(TRemiAcqirisPuls* Pulse)
 			fPulseGraph[pindex]->Set(psize);
 			for (Int_t i=0; i<psize; i++)
 			{
-				fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]);
+				fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * static_cast<Float_t>( i) + Pulse->getTimestamp(), Data[i]);
 			}
 		}
 						

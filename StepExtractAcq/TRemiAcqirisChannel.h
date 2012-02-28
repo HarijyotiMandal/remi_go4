@@ -73,6 +73,9 @@ class TRemiAcqirisChannel
 		void setAdcMethod(Int_t in)	{ mAdcMethod = in; }
 		Int_t getAdcMethod() const	{ return mAdcMethod; }
 		
+		void setSampDistNs (Double_t in)	{ mSampDistNs = in;}
+		Double_t getSampDistNs () const	{ return mSampDistNs; }
+		
 		const TRemiAcqirisEvent * getParentEvent() const				{return fParentEvent;}
 
 	private:
@@ -86,6 +89,8 @@ class TRemiAcqirisChannel
 		Int_t mStepsize;	///< the stepsize for this channel
 		Int_t mBacksize;	///< the backsize for this channel
 		Short_t mChannelNumber;	///< the channel number of this channel
+		
+		static Double_t mSampDistNs; ///< Distance between 2 samples in ns -- is used to convert timerelated Output directly into ns independent of samplingrate
 		
 		TRemiAcqirisSoftAdc*	fSoftAdc;	///< Soft ADC for this channel
 		TRemiAcqirisSoftTdc*	fSoftTdc;	///< Soft TDC for this channel

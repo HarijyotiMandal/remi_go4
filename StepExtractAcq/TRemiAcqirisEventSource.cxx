@@ -121,9 +121,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fParaSingleShot = MakeParam<TRemiAcqirisSingleShotParameter>("Par SingleShot", "Acq");
 	
 	fPeakStart = TRemiAcqirisPeak ();
-	fPeakStart.setSampDistNs(1);
 	fPeakEnd = TRemiAcqirisPeak ();
-	fPeakEnd.setSampDistNs(1);
 	
 	
 	//-------------------//

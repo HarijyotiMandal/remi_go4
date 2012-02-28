@@ -31,7 +31,7 @@ class TRemiAcqirisPuls
 		/** \brief Returns pointer to the vector of peaks */
 		std::vector<TRemiAcqirisPeak* > * getPeaks()	{ return &fPeaks; }
 
-		void setTimestamp(Int_t in)					{        mTimestamp = in;}
+		void	setTimestampNs(Int_t &in)	{ mTimestamp = in; }
 		Int_t getTimestamp()	const					{return mTimestamp;}
 
 		void appendLength(Int_t in)					{        mLength += in;}
@@ -47,18 +47,19 @@ class TRemiAcqirisPuls
 		void setIndex (Int_t in)		{ mIndex = in; }
 		Int_t getIndex () const		{ return mIndex; }
 
-
 	private:
 		Char_t * mData;	///< pointer to the waveform
 		size_t mDataSize;	///< the size of the allocated buffer to hold the waveform
 
-		Int_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
+		Double_t mTimestamp;	///< timestamp describing where in the channel the puls (waveform) starts
 		Int_t mLength;	///< length of the waveform
+		
 		TRemiAcqirisChannel * fParentChannel;	///< pointer to the channel that this puls belongs to
 		
 		Int_t	mIndex;	///< Running number of this pulse in the current channel
 
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls
+		
 };
 
 #endif 
