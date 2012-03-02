@@ -17,6 +17,8 @@ TRemiAcqirisPuls::TRemiAcqirisPuls(const TRemiAcqirisPuls& in)
 		mData[i] = in.getData()[i];
 	for (UInt_t i=0; i<in.getNbrPeaks(); i++)
 		fPeaks.push_back(in.getPeak(i));
+	mIndex = in.mIndex;
+	mAdcValue = in.mAdcValue;
 }
 
 

@@ -13,6 +13,7 @@
 #include "../EventElement/TRemiExtractEvent.h"
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisAdcPulse.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisSoftTdc.h"
@@ -109,10 +110,16 @@ void TRemiAcqirisEventSource::InitGeneral()
 	}
 	
 	mAdcSourceChannel = vector<Int_t> (mNumAdcChan);
+	mAdcChannelPerMinibunch = vector<Bool_t> (mNumAdcChan);
+	mAdcChannelWhichPulse = vector<Short_t> (mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
 		fieldname.Form("adc_chan_%i_acq_channel", i);
 		mAdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
+		fieldname.Form("adc_chan_%i_per_minibunch", i);
+		mAdcChannelPerMinibunch[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("adc_chan_%i_which_pulse", i);
+		mAdcChannelWhichPulse[i] = fConfigFile->read(fieldname.Data(), 0);
 	}
 	
 	// Intialise other variables
@@ -122,7 +129,8 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	fPeakStart = TRemiAcqirisPeak ();
 	fPeakEnd = TRemiAcqirisPeak ();
-	
+	fAdcStart = TRemiAcqirisAdcPulse ();
+	fAdcEnd = TRemiAcqirisAdcPulse ();
 	
 	//-------------------//
 	// Create histograms //
@@ -205,7 +213,9 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 {
 	Int_t hitstdc=0, hitsadc=0;
 	fPeakStart.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex) * fParaSingleShot->MinibunchDistance);
+	fAdcStart.setTimestamp(fPeakStart.getPosition());
 	fPeakEnd.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+	fAdcEnd.setTimestamp(fPeakEnd.getPosition());
 	TRemiAcqirisChannel* SourceChannel;
 	
 	// go through all possible output channels
@@ -305,7 +315,65 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 */
 Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget, TRemiAcqirisChannel* SourceChannel)
 {
-	fOutput->fiADC[adctarget] = SourceChannel->getAdcValue();
+	Double_t adcvalue=0;
+	std::vector<TRemiAcqirisAdcPulse>::iterator ThisAdcPulse, LastAdcPulse, Begin = SourceChannel->getAdcPulses()->begin(), End = SourceChannel->getAdcPulses()->end();
+	switch (mAdcChannelWhichPulse[adctarget])
+	{
+		case 0: /// Use sum of ADC values from all pulses
+			if (mAdcChannelPerMinibunch[adctarget]) ///< only select pulses from current minibunch
+			{
+				Begin = std::lower_bound(Begin, End, fAdcStart);
+				End = std::lower_bound(Begin, End, fAdcEnd);
+			}
+			if (Begin==End)
+				return 0;
+			for (ThisAdcPulse = Begin; ThisAdcPulse != End; ++ThisAdcPulse)
+			{
+				adcvalue += ThisAdcPulse->getAdcValue();
+			}
+			break;
+		case 1:	// only take first pulse in range
+			if (mAdcChannelPerMinibunch[adctarget])
+			{
+				ThisAdcPulse = std::lower_bound(Begin, End, fAdcStart);
+				if (ThisAdcPulse == End)
+					return 0;
+				else
+					adcvalue = ThisAdcPulse->getAdcValue();
+			}
+			else
+				if (SourceChannel->getAdcPulses()->size())
+					adcvalue =  SourceChannel->getAdcPulses()->front().getAdcValue();
+				else
+					return 0;
+			break;
+		case -1: // only take last pulse in range
+			if (mAdcChannelPerMinibunch[adctarget])
+			{
+				ThisAdcPulse = std::lower_bound(Begin, End, fAdcStart);
+				while (*ThisAdcPulse < fAdcEnd && ThisAdcPulse != End)
+				{
+					LastAdcPulse = ThisAdcPulse;
+					++ThisAdcPulse;
+				}
+			}
+			else
+				while (ThisAdcPulse != End)
+				{
+					LastAdcPulse = ThisAdcPulse;
+					++ThisAdcPulse;
+				}
+			if (ThisAdcPulse == End)
+				return 0;
+			else
+				adcvalue = ThisAdcPulse->getAdcValue();
+			break;
+		default:
+			return 0;
+			break;
+	}
+	// at his point we will have a value
+	fOutput->fiADC[adctarget] = adcvalue;
 	return 1;
 }
 

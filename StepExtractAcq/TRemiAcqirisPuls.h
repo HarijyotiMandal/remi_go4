@@ -13,7 +13,7 @@ class TRemiAcqirisIO;
 class TRemiAcqirisPuls 
 {
 	public:
-		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0;}
+		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0; mIndex=0; mAdcValue=0;}
 		~TRemiAcqirisPuls();
 
 	protected:
@@ -46,6 +46,9 @@ class TRemiAcqirisPuls
 		
 		void setIndex (Int_t in)		{ mIndex = in; }
 		Int_t getIndex () const		{ return mIndex; }
+		
+		void setAdcValue (Double_t &in)	{ mAdcValue = in; }
+		Double_t setAdcValue () const	{ return mAdcValue; }
 
 	private:
 		Char_t * mData;	///< pointer to the waveform
@@ -59,6 +62,8 @@ class TRemiAcqirisPuls
 		Int_t	mIndex;	///< Running number of this pulse in the current channel
 
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls
+		
+		Double_t	mAdcValue;	///< ADC value of this pulse, can be its integral. Depends on SoftADC
 		
 };
 

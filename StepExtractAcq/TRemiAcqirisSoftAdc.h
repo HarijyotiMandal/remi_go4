@@ -23,19 +23,18 @@ public:
 	TRemiAcqirisSoftAdc();
 	TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel);
 	virtual ~TRemiAcqirisSoftAdc()		{}
-	void runAdc(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
+	void runAdc(TRemiAcqirisPuls *Pulse);
 
-	enum eMethod {kNone=0, kLastInt=1, kFirstInt=2, kFirstTime=3};
+	enum eMethod {kNone=0, kIntegral=1, kFirstTime=3};
 	enum eBits {k8Bit=8, k16Bit=16};
 // 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
 	
 	void fillRawSpectra();
 	
 	private:
-	template<class T> void runAdcTemplate(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
+	template<class T> void runAdcTemplate(TRemiAcqirisPuls *Pulse);
 	
-	template<class T> void LastInt(TRemiAcqirisPuls *Pulse, Int_t NumPulses);
-	template<class T> void FirstInt(TRemiAcqirisPuls *Pulse);
+	template<class T> void Integral(TRemiAcqirisPuls *Pulse);
 	template<class T> void FirstTime(TRemiAcqirisPuls *Pulse);
 	
 	void initWatchMode();
