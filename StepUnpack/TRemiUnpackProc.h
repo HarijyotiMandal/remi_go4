@@ -127,7 +127,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2F* fTofvsX_Mb4_late;		///< Histogram of Tof vs X for Minibunch #4, IR late
 		TH2F* fTofvsY_Mb4_late;		///< Histogram of Tof vs Y for Minibunch #4, IR late
 
-	
+	// Intensity related objects
+		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
+		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
+		
 	ClassDef(TRemiUnpackProc,1);
 };
 

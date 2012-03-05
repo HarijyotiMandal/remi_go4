@@ -352,6 +352,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				FillTo1DHist(mDelay, "AcDelay_" + fCoincidenceHandler[i].GetShortName(), "Autocorrelator delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
 				FillTo2DHist(mDelay, (*ThisCoincidence)->GetKer(), "KerVsAcDelay_" + fCoincidenceHandler[i].GetShortName(), "KER vs. autocorrelator delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)", "KER (eV)");
+				
+				FillTo1DHist(fInput->fiIntensity, "Intensity_" + fCoincidenceHandler[i].GetShortName(), "Counts vs. Intensity for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Intensity (arb. u.)");
 			}
 		}
 		

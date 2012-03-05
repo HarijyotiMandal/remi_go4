@@ -74,6 +74,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mAdcChanCrossCorr = fConfigFile->read("unp_adc_chan_crosscorr", 0);
 	mAdcChanBam = fConfigFile->read("unp_adc_chan_bam", 0);
 	mAdcChanStreakCamFast = fConfigFile->read("unp_adc_chan_streakcamfast", 0);			
+	
+	// Intensity
+	mUseIntensity = fConfigFile->read("unp_use_intensity", false);
+	mAdcChanIntensity = fConfigFile->read("unp_adc_chan_intensity", -1);
 
 	
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
@@ -395,7 +399,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->AddIon(mHit_r[j]);
 		}
 		fOutput->fiDelay = mDelay;
-
+		
+		if (mUseIntensity)
+			fOutput->fiIntensity = fInput->fiADC[mAdcChanIntensity];
 	}
 	
 	fOutput->SetValid(valid);
