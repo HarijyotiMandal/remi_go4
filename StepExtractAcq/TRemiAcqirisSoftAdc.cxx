@@ -131,7 +131,7 @@ template<class T> void TRemiAcqirisSoftAdc::Integral(TRemiAcqirisPuls *Pulse)
 		// Write to new AdcPulse object
 		TRemiAcqirisAdcPulse* NewAdcPulse = fParentChannel->addAdcPulse();
 		NewAdcPulse->setAdcValue(value);
-		NewAdcPulse->setTimestamp(Pulse->getTimestamp());
+		NewAdcPulse->setTimestamp(Pulse->getTimestamp() + length/2*fParentChannel->getSampDistNs());
 	}
 }
 
@@ -148,7 +148,7 @@ template<class T> void TRemiAcqirisSoftAdc::FirstTime(TRemiAcqirisPuls *Pulse)
 		// Write to new AdcPulse object
 		TRemiAcqirisAdcPulse* NewAdcPulse = fParentChannel->addAdcPulse();
 		NewAdcPulse->setAdcValue(Pulse->getPeak(0)->getPosition());
-		NewAdcPulse->setTimestamp(Pulse->getTimestamp());
+		NewAdcPulse->setTimestamp(Pulse->getTimestamp() + Pulse->getLength()/2*fParentChannel->getSampDistNs());
 	}
 }
 

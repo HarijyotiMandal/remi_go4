@@ -143,6 +143,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	Double_t hist_tdc_max = fConfigFile->read("acq_hist_tdc_max", 100000.);
 	Int_t hist_tdc_bins = fConfigFile->read("acq_hist_tdc_bins", 1000);
 	
+	Double_t hist_adc_min = fConfigFile->read("acq_hist_adc_min", 0.);
+	Double_t hist_adc_max = fConfigFile->read("acq_hist_adc_max", 100000.);
+	Int_t hist_adc_bins = fConfigFile->read("acq_hist_adc_bins", 1000);
+	
 	Int_t hist_minibunch_max = fConfigFile->read("acq_hist_minibunch_max", 20);
 	Int_t hist_tdchits_mb_max = fConfigFile->read("acq_hist_tdchits_mb_max", 20);
 	
@@ -179,12 +183,17 @@ void TRemiAcqirisEventSource::InitGeneral()
 	}
 	
 	fHistAdc = std::vector<TH1I*>(mNumAdcChan);
+	fHistAdcMinibunch = std::vector<TH2I*>(mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
 		folder = basefolder + "/ADC";
 		hname.Form("AdcChan%i", i);
 		htitle.Form("Adc channel %i", i);
-		fHistAdc[i] = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_bins", "acq_hist_adc_min", "acq_hist_adc_max", folder);
+		fHistAdc[i] = MakeH1<TH1I>(hname, htitle, hist_adc_bins, hist_adc_min, hist_adc_max, folder);
+		
+		hname.Form("AdcChan%iMinibunch", i);
+		htitle.Form("Adc channel %i vs. minibunch index", i);
+		fHistAdcMinibunch[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, hist_adc_bins, hist_adc_min, hist_adc_max, folder, "Minibunch index", "ADC value");
 	}
 	
 	//-------------------//
@@ -262,7 +271,10 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		
 		// Fill ADC Histograms
 		for (UInt_t i=0; i<mNumAdcChan; i++)
+		{
 			fHistAdc[i]->Fill(fOutput->fiADC[i]);
+			fHistAdcMinibunch[i]->Fill(mMinibunchIndex, fOutput->fiADC[i]);
+		}
 	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
