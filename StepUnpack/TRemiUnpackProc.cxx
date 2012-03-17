@@ -134,7 +134,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	else if (mDetIon == "wedgeandstrip")
 	{
 		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
-		fElectron = IonWaS;
+		fRecoil = IonWaS;
 	}
 	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
 	

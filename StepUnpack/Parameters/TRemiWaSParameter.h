@@ -38,20 +38,20 @@ class TRemiWaSParameter : public TGo4Parameter
 		/** \brief Set default values */
 		void Init()
 		{
-			ADCscale[0]=1.3;
-			ADCscale[1]=.9;
-			ADCscale[2]=2.3;
-			scalex=5000;
-			scaley=5000;
-			xo=53;
-			yo=50;
-			phi=-145;
-			size_mm=40;
-			size_raw=1000;
-			useCR=0;
-			mw=0;
-			ms=0;
-			ws=0;
+			ADCscale[0]=1;
+			ADCscale[1]=1;
+			ADCscale[2]=1;
+			scalex=1;
+			scaley=1;
+			phi = 85.000000;
+			xo = 125;
+			yo = 124;
+			size_mm = 80.000000;
+			size_raw = 0.200000;
+			useCR = 1;
+			mw = 0.095000;
+			ms = 0.095000;
+			ws = 0.040000;
 		}
 		
 	

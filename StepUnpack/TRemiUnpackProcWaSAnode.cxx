@@ -103,7 +103,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 
 		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
 		{
-			TRemiDetectorHit NewHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), xr, yr);
+			TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), xr, yr);
 			NewHit.Rotate(fParaPos->phi);
 			mDetectorHits.push_back(NewHit);
 		}

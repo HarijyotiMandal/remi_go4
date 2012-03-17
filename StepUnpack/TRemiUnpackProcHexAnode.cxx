@@ -355,17 +355,17 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	folder = basefolder + "/" + mShortName + "/Tsum";
 	cname = "c_Tsum_" + mUlabel;
 	ctitle = "Time sum condition " + mUlabel + " wire";
-	hname = "Tsum_" + mUlabel + "1";
+	hname = "Tsum_" + mUlabel + "_all";
 	fconTsum_u = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	cname = "c_Tsum_" + mVlabel;
 	ctitle = "Time sum condition " + mVlabel + " wire";
-	hname = "Tsum_" + mVlabel + "1";
+	hname = "Tsum_" + mVlabel + "_all";
 	fconTsum_v = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 	
 	cname = "c_Tsum_" + mWlabel;
 	ctitle = "Time sum condition " + mWlabel + " wire";
-	hname = "Tsum_" + mWlabel + "1";
+	hname = "Tsum_" + mWlabel + "_all";
 	fconTsum_w = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
 	// Condition for the delay line signal ranges
