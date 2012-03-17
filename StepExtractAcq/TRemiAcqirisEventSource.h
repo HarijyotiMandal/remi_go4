@@ -10,6 +10,7 @@
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "TRemiAcqirisPeak.h"
+#include "TRemiAcqirisAdcPulse.h"
 #include "TRemiAcqirisEvent.h"
 
 #include "TGo4EventSource.h"
@@ -91,6 +92,8 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t mMinibunchIndex;	///< Current minibunch index with in a pulse traun
 		TRemiAcqirisPeak	fPeakStart;	///< Peak that represents the start of the range to extract into final object
 		TRemiAcqirisPeak	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
+		TRemiAcqirisAdcPulse	fAdcStart;	///< Peak that represents the start of the range to extract into final object
+		TRemiAcqirisAdcPulse	fAdcEnd;	///< Peak that represents the end of the range to extract into final object
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		
@@ -100,13 +103,17 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		std::vector<TH2I*>	fHistTdcMbHits;	///< Histogram showing the distribution of hits per minibunch for each channel
 		
 		std::vector<TH1I*>	fHistAdc;	///< Histogram showing ADC results
+		std::vector<TH2I*>	fHistAdcMinibunch;	///< Histogram showing ADC results
 		
 		TGo4WinCond*	fConTdcVeto;	///< Condition to veto hits from a certain time range
+		
 		vector<Bool_t>	mUseTdcVeto;	///< List of booleans that define if vetoeing is used for a channel
 		vector<Int_t>	mTdcSourceChannel;	///< List of Source channel for each TDC channel
 		vector<Short_t>	mTdcSourcePolarity;	///< List of source polarity for each TDC channel
 		
 		vector<Int_t>	mAdcSourceChannel;	///< List of Source channel for each ADC channel
+		vector<Bool_t>	mAdcChannelPerMinibunch;	///< List of flags if ADC value is evaluated per minibunch
+		vector<Short_t>	mAdcChannelWhichPulse;	///< List of identifiers which pulses are to be used for ADC value
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

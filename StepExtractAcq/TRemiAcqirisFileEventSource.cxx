@@ -194,8 +194,6 @@ Bool_t TRemiAcqirisFileEventSource::OpenLMAFile ( TString FileName )
 	fAcqirisEvent.init(numChan, fConfigFile);
 	fAcqirisEvent.readFileHeader(*fLMAfile);	//let the event read the rest of the header
 	
-	fPeakStart.setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
-	fPeakEnd.setSampDistNs(fAcqirisEvent.getSampleInterval() * 1e9);
 	mLMAfileActive = kTRUE;
 	return kTRUE;
 }

@@ -141,10 +141,10 @@ void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 	//--if the threshold was too high then the start of the puls is already higher than the half of the puls--//
 	//--the same is true for the end of the puls--//
 	if ((fwhm_r == p->getStopPos()) || (fwhm_l == p->getStartPos()))
-	{p->setFWHM(-1.); return;}
+	{p->setFWHMNs(-1.); return;}
 	// falls garnix getan wurde und noch die Ausgangswerte drin stehen setze die Halbwertsbreite auf einen negativen Wert und gehe zur�ck
 	if ( !fwhm_r || !fwhm_l)
-	{p->setFWHM(-2.); return;}
+	{p->setFWHMNs(-2.); return;}
 
 	//--if we found a right side and a left side, then--//
 	//--compute the fwhm with a linear interpolation--//
@@ -164,7 +164,7 @@ void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 	Double_t fwhm_R = (HalfMax-ry1)/(ry2-ry1) + rx1;
 
 	Double_t FWHM = fwhm_R - fwhm_L;
-	p->setFWHM(FWHM);
+	p->setFWHMNs(FWHM*fParentChannel->getSampDistNs());
 	
 	
 	//------------------------ ganzen Teil auskommentiert und wieder auf die urspr�ngliche Variante zur�ckgegangen, die nur anhand von zwei Punkten (statt 4) auf jeder Flanke die FWHM extrapoliert -- Moritz 9.1.09 --
@@ -207,7 +207,6 @@ void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 	Int_t baseline = p->getParentChannel()->getBaseline();
 	Int_t threshold = p->getParentChannel()->getNoise();
 	Int_t timestamp = Pulse->getTimestamp();
-	Double_t horpos = p->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
 
 	//--this function goes through the puls from start to stop and finds the center of mass--//
 	Double_t integral = 0;
@@ -220,7 +219,7 @@ void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 		integral +=  (TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold);			//calc integral
 		wichtung += ((TMath::Abs( (Double_t)(Data[i]-baseline) )-threshold)*i);		//calc weight
 	}
-	p->setPosition(wichtung/integral + timestamp + horpos);
+	p->setPositionNs(wichtung/integral*fParentChannel->getSampDistNs() + timestamp);
 }
 
 
@@ -540,10 +539,10 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 
 			//--numericaly solve the Newton Polynomial--//
 			Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
-			Double_t pos = xPoly + static_cast<Double_t>(Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getHorpos();
+			Double_t pos = xPoly*fParentChannel->getSampDistNs() + Pulse->getTimestamp();
 			// Add Peak
 			TRemiAcqirisPeak * Peak = Pulse->addPeak();
-			Peak->setPosition(pos);
+			Peak->setPositionNs(pos);
 			Peak->setPolarity(polarity);
 			startstop<T>(Peak, Pulse);
 			maximum<T>(Peak, Pulse);
@@ -604,12 +603,12 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_HighR(TRemiAcqirisPuls *Pu
 	
 	for (Int_t i=0; i<nfound; i++)
 	{
-		pos = (xpeaks[i])+ static_cast<Double_t>(Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getHorpos();
+		pos = (xpeaks[i])*fParentChannel->getSampDistNs() + Pulse->getTimestamp();
 		
 		//cout << fixed << setprecision(9) << "Gefundene Peaks pos: " << pos << "	xpeaks: " << xpeaks[i]<< endl;
 		
 		TRemiAcqirisPeak *Peak = Pulse->addPeak();
-		Peak->setPosition(pos);
+		Peak->setPositionNs(pos);
 		Peak->setPolarity(kNegative);
 		startstop<T>(Peak, Pulse);
 		maximum<T>(Peak, Pulse);
@@ -756,14 +755,14 @@ template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPul
 	minRising = offsetRising + static_cast<Double_t>(xRising[0]) * slopeRising;
 	Peak->setMaximum(maxRising);
 	Position = ( minRising + (maxRising - minRising)/2 - offsetRising) / slopeRising;
-	Peak->setPosition(static_cast<Double_t>(Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getHorpos() + Position);
+	Peak->setPositionNs(Pulse->getTimestamp() + Position*fParentChannel->getSampDistNs());
 	
 	// to determine the FWHM, do a linear regression of the falling edge
 	Double_t slopeFalling = 0, offsetFalling = 0, maxFalling, minFalling, Marker;
 	maxFalling = offsetFalling + static_cast<Double_t>(xFalling[0]) * slopeFalling;
 	minFalling = offsetFalling + static_cast<Double_t>(xFalling[lengthFalling-1]) * slopeFalling;
 	Marker = ( minFalling + (maxFalling - minFalling)/2 - offsetRising) / slopeRising;
-	Peak->setFWHM(Marker - Position);
+	Peak->setFWHMNs((Marker - Position)*fParentChannel->getSampDistNs());
 }
 
 

@@ -17,6 +17,8 @@ TRemiAcqirisPuls::TRemiAcqirisPuls(const TRemiAcqirisPuls& in)
 		mData[i] = in.getData()[i];
 	for (UInt_t i=0; i<in.getNbrPeaks(); i++)
 		fPeaks.push_back(in.getPeak(i));
+	mIndex = in.mIndex;
+	mAdcValue = in.mAdcValue;
 }
 
 
@@ -42,10 +44,14 @@ void TRemiAcqirisPuls::clear()
 //______________________________________________________________________________________________________________________
 Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 {
+	Int_t Tempstamp;
 	//--read the puls properties from archive--//
-	*input >> mTimestamp;
+	*input >> Tempstamp;
 	*input >> mLength;
-	//std::cerr<<"length:"<<length<<std::endl;
+	//std::cerr<<"length:"<<length<<std::endl
+	
+	// convert timestamp to ns and correct by horpos
+	mTimestamp = static_cast<Double_t>(Tempstamp) * fParentChannel->getSampDistNs() + fParentChannel->getParentEvent()->getHorpos()*1e9;
 
 	//--calculate the size we need for the given length of the puls--//
 	size_t newSize = mLength*(fParentChannel->getParentEvent()->getNbrBits()/8);
@@ -86,3 +92,4 @@ void TRemiAcqirisPuls::writePulsToFile(TRemiAcqirisArchive &ar)
 	
 	ar.writeArray(mData,newSize);
 }
+

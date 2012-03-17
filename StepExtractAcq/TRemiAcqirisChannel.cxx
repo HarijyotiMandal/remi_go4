@@ -38,6 +38,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(TRemiAcqirisEvent * pe, Int_t channel, 
 	
 	fPeaks = std::vector<TRemiAcqirisPeak> ();
 	fTempPeak = TRemiAcqirisPeak (this);
+	fTempAdcPulse = TRemiAcqirisAdcPulse ();
 }
 
 /** \brief Copy constructor
@@ -55,8 +56,7 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 	
 	fTempPeak = TRemiAcqirisPeak(this);	
 	fTempPulse = new TRemiAcqirisPuls(this);
-// 	fSoftAdc = new TRemiAcqirisSoftAdc(AcqConf, this);
-// 	fSoftTdc = new TRemiAcqirisSoftTdc(AcqConf, this);
+	fTempAdcPulse = TRemiAcqirisAdcPulse();
 }
 
 //______________________________________________________________________________________________________________________
@@ -73,6 +73,7 @@ void TRemiAcqirisChannel::clear()
 
 	//--first clear the peaks in the vector, that we have used before--//
 	fPeaks.clear();
+	fAdcPulses.clear();
 }
 
 //______________________________________________________________________________________________________________________
@@ -101,6 +102,18 @@ TRemiAcqirisPeak* TRemiAcqirisChannel::addPeak()
 	
 	//--return the added Peak--//
 	return &(fPeaks.back());
+}
+
+
+/** \brief Add a AdcPulse to this channel
+*/
+TRemiAcqirisAdcPulse* TRemiAcqirisChannel::addAdcPulse()
+{
+	// Create another copy of fTempPeak in the peaks vector
+	fAdcPulses.push_back(fTempAdcPulse);
+	
+	//--return the added Peak--//
+	return &(fAdcPulses.back());
 }
 
 
@@ -138,19 +151,18 @@ void TRemiAcqirisChannel::readChannel(TRemiAcqirisBuffer* input)
 */
 void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 {
-
+	setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
 	for (int i=0; i<tmpNbrPulses; ++i)	
 	{
-		fTempPeak.setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 		fTempPulse->clear();
 		fTempPulse->setIndex(i);
 		fTempPulse->readPuls(input);
 		if (mTdcMethod != TRemiAcqirisSoftTdc::kNone)
 			fSoftTdc->search_for_Peaks(fTempPulse);
 		if (mAdcMethod != TRemiAcqirisSoftAdc::kNone)
-			fSoftAdc->runAdc(fTempPulse, tmpNbrPulses);
+			fSoftAdc->runAdc(fTempPulse);
 	}
 	
 	// Fill ADC and TDC raw data spectra
@@ -159,6 +171,8 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 	if (mAdcMethod != TRemiAcqirisSoftAdc::kNone)
 		fSoftAdc->fillRawSpectra();
 }
+
+Double_t TRemiAcqirisChannel::mSampDistNs = 1.;
 
 ClassImp (TRemiAcqirisChannel);
 

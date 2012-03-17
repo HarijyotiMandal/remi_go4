@@ -33,10 +33,9 @@ class TRemiAcqirisPeak
 		void clear();
 
 		void   setPositionNs(Double_t in)				{mPosition = in;}	///< Set position in nano seconds
-		void   setPosition(Double_t in)				{mPosition = in*mSampDistNs;}	///< Set position in samples
 		Double_t getPosition() const					{return mPosition;}
 
-		void   setFWHM(Double_t in)				{        mFwhm = in*mSampDistNs;}
+		void   setFWHMNs(Double_t in)				{        mFwhm = in;}
 		Double_t getFWHM() const					{return mFwhm;}
 
 		void   setStartPos(Int_t in)				{        mStartPos = in;}
@@ -57,12 +56,9 @@ class TRemiAcqirisPeak
 		void   setUsed(Bool_t in)				{        mUsed = in;}
 		Bool_t   getUsed() const				{return mUsed;}
 		
-		void setSampDistNs (Double_t in)	{ mSampDistNs = in;}
-
 		TRemiAcqirisChannel * getParentChannel() const				{return fParentChannel;}
 
 	private:
-		Double_t mSampDistNs; ///< Distance between 2 samples in ns -- is used to convert timerelated Output directly into ns independent of samplingrate
 		
 		Double_t mPosition;	///< Position of the peak as determined by the TDC
 		Double_t mFwhm;	///< Full width at half maximum of the peak
