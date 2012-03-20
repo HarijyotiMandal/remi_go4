@@ -269,7 +269,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		mNumElecHits = fInput->fiElectronHits.size();
 		mNumIonHits = fInput->fiIonHits.size();
-		mDelay = fInput->fiDelay;
+		mDelayPP = fInput->fiDelayPP;
 		
 		// make sure enough memory is allocated for particles and coincidences
 		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > mParticles.capacity())
@@ -298,7 +298,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
 			if (fconPiPiCo->Test(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()))
 			{
-				fDelayPiPiCo->Fill(mDelay);
+				fDelayPiPiCo->Fill(mDelayPP);
 			}
 		}
 		
@@ -323,7 +323,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
-				FillTo1DHist(mDelay, "ExampleDel" + fMomCalc[i].GetShortName(), "Example of a plot for " + fMomCalc[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
+				FillTo1DHist(mDelayPP, "ExampleDel" + fMomCalc[i].GetShortName(), "Example of a plot for " + fMomCalc[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Examples");
 			}
 		}
 
@@ -350,8 +350,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}*/
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
-				FillTo1DHist(mDelay, "AcDelay_" + fCoincidenceHandler[i].GetShortName(), "Autocorrelator delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
-				FillTo2DHist(mDelay, (*ThisCoincidence)->GetKer(), "KerVsAcDelay_" + fCoincidenceHandler[i].GetShortName(), "KER vs. autocorrelator delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)", "KER (eV)");
+				FillTo1DHist(mDelayPP, "PpDelay_" + fCoincidenceHandler[i].GetShortName(), "Pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
+				FillTo2DHist(mDelayPP, (*ThisCoincidence)->GetKer(), "KerVsPpDelay_" + fCoincidenceHandler[i].GetShortName(), "KER vs. pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)", "KER (eV)");
 			}
 		}
 		

@@ -273,7 +273,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fOutput->AddIon(mHit_r[j]);
 		}
-		fOutput->fiDelay = mDelayPP;
+		fOutput->fiDelayPP = mDelayPP;
 
 	}
 	

@@ -103,7 +103,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		
-		Float_t	mDelay;	///< Value of Pump-probe delay
+		Float_t	mDelayPP;	///< Value of Pump-probe delay
 		
 
 	ClassDef(TRemiCalcProc,1);
