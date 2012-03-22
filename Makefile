@@ -54,20 +54,20 @@ endif
 
 all::  $(EXUSERSRC_LIB)
 
-$(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO)
+$(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_H)
 	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP) $(USER_LIB_DEP)"
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
 	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
 
-$(EXUSERSRC_LINKDEF): $(EXUSERSRC_H)
+$(EXUSERSRC_LINKDEF): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF_OPEN) $(EXUSERSRC_LINKDEF_CLOSE)
 	@echo "Generating LinkDef file $@ ..."
 	@cp $(EXUSERSRC_LINKDEF_OPEN) $@
-	@echo "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
+	@/bin/echo -e "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
 	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
 
 clean-bin::
-	@rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO)
+	@rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_LINKDEF)
 	@rm -f $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP) $(EXUSERSRC_DS) $(EXUSERSRC_DH)
 
 clean:: clean-bin
