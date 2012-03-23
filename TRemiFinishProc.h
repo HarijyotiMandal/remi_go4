@@ -51,9 +51,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*			fEmissionAngle_delay;  ///< Emssion angle of first electron versus molecule axis plottet against delay
 		TH2I*			fEmissionAngle_totE;   ///< Emssion angle of first electron plotted against total energy
 		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		std::vector<TH2I*>	fPlonge_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
-		std::vector<TH2I*>	fPlongi_delay;	///< Histogram showing electron long. momentum versus optical delay
+		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fTheta_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_e_delay;	///< Histogram showing electron angular distribution versus optical delay
@@ -61,54 +61,47 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fTheta_i_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_i_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_i_delay;	///< Histogram showing electron angular distribution versus optical delay
-		TH2I*	fPlongi_Plonge;	///< Histogram showing ion long. momentum vs elctr. long. mom.
+		TH2I*	fPzi_Pze;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
 
-		TGo4Picture* fMaskPlongi_Plonge; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPzi_Pze; ///< Mask for Histogram for alignment ease
 
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
-		// insertion sperl 25 and 26.01.2012
 		std::vector<TH1I*>	fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		std::vector<TH2I*>	fEne_Enr; 	///< Energy ion 1 vs energy electron 1
-		// insertion sperl 25. and 26.01.2012
+		std::vector<TH2I*>	fEne_2Enr; 	///< KER of ion 1 and neutral atom vs energy electron 1
 
-		// begin insertion sperl 23.11.2010
-		std::vector<TH2I*>	fZoomPxPlong_e;	///< zoomed Histograms to show X mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPyPlong_e;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPxPy_e;	///< zoomed Histograms to show XY momentum
-		std::vector<TH2I*>	fZoomPtransPlong_e;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2D*>	fZoomSinCorrPtransPlong_e;	///< Histograms to show transverse vs. longitudinal momentum
-		// begin insertion sperl 26.01.2012
-		std::vector<TH2I*>	fZoomPxPlong_i;	///< zoomed Histograms to show X mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPyPlong_i;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPxPy_i;	///< zoomed Histograms to show XY momentum
-		std::vector<TH2I*>	fZoomPtransPlong_i;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2D*>	fZoomSinCorrPtransPlong_i;	///< Histograms to show transverse vs. longitudinal momentum
-		// end insertion sperl 26.01.2012
+		std::vector<TH2I*>	fPxPz_e;	///< Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPyPz_e;	///< Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPxPy_e;	///< Histograms to show XY momentum
+		std::vector<TH2I*>	fPrPz_e;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2D*>	fSinCorrPrPz_e;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2I*>	fPxPz_i;	///< Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPyPz_i;	///< Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPxPy_i;	///< Histograms to show XY momentum
+		std::vector<TH2I*>	fPrPz_i;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2D*>	fSinCorrPrPz_i;	///< Histograms to show transverse vs. longitudinal momentum
 	        std::vector<TH1D*>      fTheta_e;         /// Angular distribution
 		std::vector<TH1D*>      fThetaSin_e;      /// Angular Dist. devided by sin(Theta)
 		std::vector<TH1D*>      fThetaSinOdial_e;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
 		std::vector<TH2D*>	fThetaEn_e;	///< Histograms to show transverse vs. longitudinal momentum
-		// begin insertion sperl 26.01.2012
 	        std::vector<TH1D*>      fTheta_i;         /// Angular distribution
 		std::vector<TH1D*>      fThetaSin_i;      /// Angular Dist. devided by sin(Theta)
 		std::vector<TH1D*>      fThetaSinOdial_i;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
 		std::vector<TH2D*>	fThetaEn_i;	///< Histograms to show transverse vs. longitudinal momentum
-		// end insertion sperl 26.01.2012
+
 	        std::vector<TH1I*>      fPx_e; ///< electron x-momentum
 	        std::vector<TH1I*>      fPy_e; ///< electron y-momentum
-	        std::vector<TH1I*>      fPlong_e; ///< electron longitudinal momentum
+	        std::vector<TH1I*>      fPz_e; ///< electron longitudinal momentum
 		std::vector<TH1I*>      fPx_i; ///< ion x-momentum
 	        std::vector<TH1I*>      fPy_i; ///< ion y-momentum
-	        std::vector<TH1I*>      fPlong_i; ///< ion longitudinal momentum
+	        std::vector<TH1I*>      fPz_i; ///< ion longitudinal momentum
 	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
 	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
-	        std::vector<TGo4WinCond*> fcon_Plong_e; ///< electron longitudinal momentum condition
+	        std::vector<TGo4WinCond*> fcon_Pz_e; ///< electron longitudinal momentum condition
 	        std::vector<TGo4WinCond*> fcon_en_e; ///< electron energy condition
-		//end of insertion sperl 23.11.2010
 
 		std::vector<TGo4CondArray*>         fconAr_DelayEn_e; ///< Condition array for Delay in Delay - electron Energy Histogram
 		Int_t                   mNumConDelayEn_e; ///< Number of conditions in the condition array for the electron's energy vs delay
@@ -118,9 +111,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
 		TGo4Picture* 		fMaskEnrFin; ///< Mask for Histogram for alignment ease
   
-		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskZoomPxPlong; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskZoomPyPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskSinCorrPrPz; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPxPz; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPyPz; ///< Mask for Histogram for alignment ease
 
 
 		Int_t mNumElec;	///< No. of electrons

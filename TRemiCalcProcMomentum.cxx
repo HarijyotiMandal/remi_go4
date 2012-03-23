@@ -32,44 +32,24 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "longname";
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 
-	fieldname = basename + "hist_plong_min";
-	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
-	fieldname = basename + "hist_plong_max";
-	Double_t hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_plong_bins";
-	Int_t hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+	fieldname = basename + "hist_pz_min";
+	Double_t hist_pz_min = CalcConf->read(fieldname.Data(), -1.);
+	fieldname = basename + "hist_pz_max";
+	Double_t hist_pz_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_pz_bins";
+	Int_t hist_pz_bins = CalcConf->read(fieldname.Data(), 100);
   
-        //inserted by KS for additional zoomed view of ion longitudinal momentum
 
-	fieldname = basename + "zoomed_hist_plong_min";
-	Double_t zoomed_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
-	fieldname = basename + "zoomed_hist_plong_max";
-	Double_t zoomed_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "zoomed_hist_plong_bins";
-	Int_t zoomed_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+	fieldname = basename + "hist_coarse_pz_min";
+	Double_t hist_coarse_pz_min = CalcConf->read(fieldname.Data(), 111);
+	fieldname = basename + "hist_coarse_pz_max";
+	Double_t hist_coarse_pz_max = CalcConf->read(fieldname.Data(), 111);
 
-	// end of insertion
 
-        //inserted by KS for additional coarse view of ion longitudinal momentum
-
-	Double_t coarse_hist_plong_min = hist_plong_min * 50;		// TODO: * 50 ist unschön, da config Datei ignoriert wird	
-        Double_t coarse_hist_plong_max = hist_plong_max * 50;		// TODO: * 50 ist unschön, da config Datei ignoriert wird
-
-	// end of insertion
-
-	fieldname = basename + "hist_ptrans_max";
-	Double_t hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "hist_ptrans_bins";
-	Int_t hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
-
-        //inserted by KS for additional zoomed view of ion transversal momentum
-
-	fieldname = basename + "zoomed_hist_ptrans_max";
-	Double_t zoomed_hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "zoomed_hist_ptrans_bins";
-	Int_t zoomed_hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
-
-	// end of insertion
+	fieldname = basename + "hist_pr_max";
+	Double_t hist_pr_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_pr_bins";
+	Int_t hist_pr_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_newton_bins";
 	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
@@ -81,14 +61,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_alpha_bins";
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 
-	// insertion by sperl 02.12.2010
 	fieldname = basename + "hist_energy_min";
 	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
 	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
 	fieldname = basename + "hist_energy_bins";
 	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
-	// end of insertion sperl 02.12.2010
 
 	//-----------------//
 	// Make Parameters //
@@ -122,38 +100,20 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Create histograms //
 	//-------------------//
 
-	fPlong = std::vector<TH1I*> (mNumHits);
-	fCoPlong = std::vector<TH1I*> (mNumHits);
-
-	// inserted by KS 29.10.2010
-
+	fPz = std::vector<TH1I*> (mNumHits);
+	fCoPz = std::vector<TH1I*> (mNumHits);
 	fPx = std::vector<TH1I*> (mNumHits);	
 	fPy = std::vector<TH1I*> (mNumHits);
 	fPr = std::vector<TH1I*> (mNumHits);
-
-	// end of insertion
-
 	fPxPy = std::vector <TH2I*> (mNumHits);
-	fZoomPxPy = std::vector <TH2I*> (mNumHits);
-
-	// inserted by KS 29.10.2010	
-	
-	fPxPlong = std::vector<TH2I*> (mNumHits);
-	fZoomPxPlong = std::vector<TH2I*> (mNumHits);
-	fPyPlong = std::vector<TH2I*> (mNumHits);
-	fZoomPyPlong = std::vector<TH2I*> (mNumHits);
-	fPtransPlong = std::vector<TH2I*> (mNumHits);
-	fZoomPtransPlong = std::vector<TH2I*> (mNumHits);
-	fZoomSinCorrPtransPlong = std::vector<TH2D*> (mNumHits);
+	fPxPz = std::vector<TH2I*> (mNumHits);
+	fPyPz = std::vector<TH2I*> (mNumHits);
+	fPrPz = std::vector<TH2I*> (mNumHits);
+	fSinCorrPrPz = std::vector<TH2D*> (mNumHits);
 	fTheta = std::vector<TH1D*> (mNumHits);
 	fThetaSin = std::vector<TH1D*> (mNumHits);
 	fThetaSinOdial = std::vector<TH1D*> (mNumHits);
-
-	// end of insertion
-
-	// inserted by sperl 02.12.2010
 	fThetaEne = std::vector<TH2D*> (mNumHits);
-	// end of insertion sperl 02.12.2010
 
 
 	fNewtonI = std::vector <TH1I*> (mNumHits);
@@ -162,181 +122,146 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	{
 		folder = basefolder + "/mom/" + mShortName + (i+1);
 
-		// inserted by KS 19.10.2010 for coarse view of ion longitudinal momentum (Pz)
-
-		hname = "CoarsePlong_" + mShortName + (i+1); 
+		hname = "CoarsePz_" + mShortName + (i+1); 
 		htitle = "Coarse Longitudinal momentum " + mLongName + " " + (i+1);
-		fCoPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, coarse_hist_plong_min, coarse_hist_plong_max, folder, "P_z [a.u.]");
+		fCoPz[i] = MakeH1<TH1I>(hname, htitle, hist_pz_bins, hist_coarse_pz_min, hist_coarse_pz_max, folder, "P_z [a.u.]");
 
-		// end of insertion
-
-		hname = "Plong_" + mShortName + (i+1);
+		hname = "Pz_" + mShortName + (i+1);
 		htitle = "Longitudinal momentum " + mLongName + " " + (i+1);
-		fPlong[i] = MakeH1<TH1I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, folder, "P_z [a.u.]");
-
-		// inserted by KS-AS-MS 29.10.2010
+		fPz[i] = MakeH1<TH1I>(hname, htitle, hist_pz_bins, hist_pz_min, hist_pz_max, folder, "P_z [a.u.]");
 
 		hname = "Px_" + mShortName + (i+1);
 		htitle = "X momentum " + mLongName + " " + (i+1);
-		fPx[i] = MakeH1<TH1I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]");
+		fPx[i] = MakeH1<TH1I>(hname, htitle, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, folder, "P_x [a.u.]");
 
 		hname = "Py_" + mShortName + (i+1);
 		htitle = "Y momentum " + mLongName + " " + (i+1);
-		fPy[i] = MakeH1<TH1I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_y [a.u.]");
+		fPy[i] = MakeH1<TH1I>(hname, htitle, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, folder, "P_y [a.u.]");
 
 		hname = "Pr_" + mShortName + (i+1);
 		htitle = "Transverse (radial) momentum" + mLongName + " " + (i+1);
-		fPr[i] = MakeH1<TH1I>(hname, htitle, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_r [a.u.]");
-
-		// end of insertion
+		fPr[i] = MakeH1<TH1I>(hname, htitle, hist_pr_bins, 0, hist_pr_max, folder, "P_r [a.u.]");
 
 		hname = "PxPy_" + mShortName + (i+1);
 		htitle = "Transverse momentum " + mLongName + " " + (i+1);
-		fPxPy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+		fPxPy[i] = MakeH2<TH2I>(hname, htitle, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, folder, "P_x [a.u.]", "P_y [a.u.]");
 
-		hname = "ZoomPxPy_" + mShortName + (i+1);
-		htitle = "zoomed Transverse momentum " + mLongName + " " + (i+1);
-		fZoomPxPy[i] = MakeH2<TH2I>(hname, htitle, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
-
-		// inserted by KS 29.10.2010
-
-		hname = "PxPlong_" + mShortName + (i+1);
+		hname = "PxPz_" + mShortName + (i+1);
 		htitle = "X momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPxPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
-
-		hname = "ZoomPxPlong_" + mShortName + (i+1);
-		htitle = "zoomed X momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fZoomPxPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min,zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+		fPxPz[i] = MakeH2<TH2I>(hname, htitle, hist_pz_bins, hist_pz_min, hist_pz_max, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, folder, "P_z [a.u.]", "P_x [a.u.]");
 
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = mLongName + " zoomed X momentum vs. longitudinal momentum ";
-		fMaskZoomPxPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomPxPlong);
-		AddHistToPicture(fZoomPxPlong[0], fMaskZoomPxPlong, 0, 0);
-		AddCircleToPicture(0, 0, 0.125, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.25, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.375, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.5, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.625, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.75, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 0.875, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.125, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.25, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.375, fMaskZoomPxPlong);
-		AddCircleToPicture(0, 0, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPxPlong);
-		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPxPlong);
+		htitle = mLongName + " X momentum vs. longitudinal momentum ";
+		fMaskPxPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskPxPz);
+		AddHistToPicture(fPxPz[0], fMaskPxPz, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.25, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.375, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.5, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.625, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.75, fMaskPxPz);
+		AddCircleToPicture(0, 0, 0.875, fMaskPxPz);
+		AddCircleToPicture(0, 0, 1, fMaskPxPz);
+		AddCircleToPicture(0, 0, 1.125, fMaskPxPz);
+		AddCircleToPicture(0, 0, 1.25, fMaskPxPz);
+		AddCircleToPicture(0, 0, 1.375, fMaskPxPz);
+		AddCircleToPicture(0, 0, 1.5, fMaskPxPz);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskPxPz);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskPxPz);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskPxPz);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskPxPz);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskPxPz);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskPxPz);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskPxPz);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskPxPz);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskPxPz);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskPxPz);
 		//** End of MakePicture environment
 
-
-		hname = "PyPlong_" + mShortName + (i+1);
-		htitle = "Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPyPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, 2*hist_ptrans_bins, -hist_ptrans_max, hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
 
 	
-		hname = "ZoomPyPlong_" + mShortName + (i+1);
-		htitle = "zoomed Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fZoomPyPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, 2*zoomed_hist_ptrans_bins, -zoomed_hist_ptrans_max, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+		hname = "PyPz_" + mShortName + (i+1);
+		htitle = "Y momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fPyPz[i] = MakeH2<TH2I>(hname, htitle, hist_pz_bins, hist_pz_min, hist_pz_max, 2*hist_pr_bins, -hist_pr_max, hist_pr_max, folder, "P_z [a.u.]", "P_y [a.u.]");
 
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = mLongName + " zoomed Y momentum vs. longitudinal momentum ";
-		fMaskZoomPyPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomPyPlong);
-		AddHistToPicture(fZoomPyPlong[0], fMaskZoomPyPlong, 0, 0);
-		AddCircleToPicture(0, 0, 0.125, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.25, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.375, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.5, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.625, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.75, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 0.875, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.125, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.25, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.375, fMaskZoomPyPlong);
-		AddCircleToPicture(0, 0, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 1, 2, -1, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -1, 2, 1, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, 2, 2, -2, fMaskZoomPyPlong);
-		AddTF1LineToPicture(-2, -2, 2, 2, fMaskZoomPyPlong);
+		htitle = mLongName + " Y momentum vs. longitudinal momentum ";
+		fMaskPyPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskPyPz);
+		AddHistToPicture(fPyPz[0], fMaskPyPz, 0, 0);
+		AddCircleToPicture(0, 0, 0.125, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.25, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.375, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.5, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.625, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.75, fMaskPyPz);
+		AddCircleToPicture(0, 0, 0.875, fMaskPyPz);
+		AddCircleToPicture(0, 0, 1, fMaskPyPz);
+		AddCircleToPicture(0, 0, 1.125, fMaskPyPz);
+		AddCircleToPicture(0, 0, 1.25, fMaskPyPz);
+		AddCircleToPicture(0, 0, 1.375, fMaskPyPz);
+		AddCircleToPicture(0, 0, 1.5, fMaskPyPz);
+		AddTF1LineToPicture(0, -1.5, 0, 1.5, fMaskPyPz);
+		AddTF1LineToPicture(-1.5, 0, 1.5, 0, fMaskPyPz);
+		AddTF1LineToPicture(-2, 0.5, 2, -0.5, fMaskPyPz);
+		AddTF1LineToPicture(-2, -0.5, 2, 0.5, fMaskPyPz);
+		AddTF1LineToPicture(-2, 1, 2, -1, fMaskPyPz);
+		AddTF1LineToPicture(-2, -1, 2, 1, fMaskPyPz);
+		AddTF1LineToPicture(-2, 1.5, 2, -1.5, fMaskPyPz);
+		AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskPyPz);
+		AddTF1LineToPicture(-2, 2, 2, -2, fMaskPyPz);
+		AddTF1LineToPicture(-2, -2, 2, 2, fMaskPyPz);
 		//** End of MakePicture environment
 
 
-		// end of insertion
-
-		hname = "PrPlong_" + mShortName + (i+1);
+		hname = "PrPz_" + mShortName + (i+1);
 		htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fPtransPlong[i] = MakeH2<TH2I>(hname, htitle, hist_plong_bins, hist_plong_min, hist_plong_max, hist_ptrans_bins, 0, hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		fPrPz[i] = MakeH2<TH2I>(hname, htitle, hist_pz_bins, hist_pz_min, hist_pz_max, hist_pr_bins, 0, hist_pr_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
-		// inserted by KS 29.10.2010
-
-		hname = "ZoomPrPlong_" + mShortName + (i+1);
-		htitle = "zoomed Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fZoomPtransPlong[i] = MakeH2<TH2I>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, zoomed_hist_ptrans_bins, 0, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
-
-		hname = "ZoomSinCorrPrPlong_" + mShortName + (i+1);
-		htitle = "zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
-		fZoomSinCorrPtransPlong[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, zoomed_hist_plong_min, zoomed_hist_plong_max, zoomed_hist_ptrans_bins, 0, zoomed_hist_ptrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+		hname = "SinCorrPrPz_" + mShortName + (i+1);
+		htitle = "Sin-corrected Transverse (radial) momentum vs. longitudinal momentum " + mLongName + " " + (i+1);
+		fSinCorrPrPz[i] = MakeH2<TH2D>(hname, htitle, hist_pz_bins, hist_pz_min, hist_pz_max, hist_pr_bins, 0, hist_pr_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
 		//** This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
-		htitle = mLongName + " zoomed sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
-		fMaskZoomSinCorrPtransPlong = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-		ClearPicture(fMaskZoomSinCorrPtransPlong);
-		AddHistToPicture(fZoomSinCorrPtransPlong[0], fMaskZoomSinCorrPtransPlong, 0, 0);
-		AddArcToPicture(0, 0, 0.125, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.25, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.375, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.5, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.625, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.75, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 0.875, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.125, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.25, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.375,  0, 180,fMaskZoomSinCorrPtransPlong);
-		AddArcToPicture(0, 0, 1.5, 0, 180, fMaskZoomSinCorrPtransPlong);
-		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskZoomSinCorrPtransPlong);
-
+		htitle = mLongName + " Sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
+		fMaskSinCorrPrPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+		ClearPicture(fMaskSinCorrPrPz);
+		AddHistToPicture(fSinCorrPrPz[0], fMaskSinCorrPrPz, 0, 0);
+		AddArcToPicture(0, 0, 0.125, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.25, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.375, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.5, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.625, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.75, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 0.875, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 1, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 1.125, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 1.25, 0, 180, fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 1.375,  0, 180,fMaskSinCorrPrPz);
+		AddArcToPicture(0, 0, 1.5, 0, 180, fMaskSinCorrPrPz);
+		AddTF1LineToPicture(0, 0, 0, 1.5, fMaskSinCorrPrPz);
 		//** End of MakePicture environment
 
 
 		hname = "Theta_" + mShortName + (i+1);
-		htitle = "Angular distribution Pr/Plong " + mLongName + " " + (i+1);
-		fTheta[i] = MakeH1<TH1D>(hname, htitle, zoomed_hist_plong_bins,0, 180, folder, "Theta [Deg]", "counts");
+		htitle = "Angular distribution Pr/Pz " + mLongName + " " + (i+1);
+		fTheta[i] = MakeH1<TH1D>(hname, htitle, hist_pz_bins,0, 180, folder, "Theta [Deg]", "counts");
 
 		hname = "ThetaSin_" + mShortName + (i+1);
-		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
-		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		htitle = "sin-corrected Angular distribution Pr/Pz " + mLongName + " " + (i+1);
+		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, hist_pz_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
 		hname = "ThetaSinOdial_" + mShortName + (i+1);
-		htitle = "sin-corrected Angular distribution Pr/Plong " + mLongName + " " + (i+1);
-		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		htitle = "sin-corrected Angular distribution Pr/Pz " + mLongName + " " + (i+1);
+		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, hist_pz_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
-		// insertion sperl 02.12.2010
 		hname = "ThetaEne_" + mShortName + (i+1);
 		htitle = "Energy vs. Theta " + mLongName + " " + (i+1);
-		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, zoomed_hist_plong_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
-		// end of insertion sperl 02.12.2010
-
-		// end of insertion
+		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, hist_pz_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
 
 		hname = "Rad_alpha_" + mShortName + (i+1);
 		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
@@ -498,38 +423,20 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 	{
 		if (mMomentum[i].Enabled())
 		{
-			fCoPlong[i]->Fill(mMomentum[i].Z());
-			fPlong[i]->Fill(mMomentum[i].Z());
-
-			// inserted by KS 29.10.2010
-
+			fCoPz[i]->Fill(mMomentum[i].Z());
+			fPz[i]->Fill(mMomentum[i].Z());
 			fPx[i]->Fill(mMomentum[i].X());
 			fPy[i]->Fill(mMomentum[i].Y());
 			fPr[i]->Fill(mMomentum[i].Rho());
-
-			// end of insertion
-
-			// inserted by KS 29.10.2010
-
-			fPxPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].X());
-			fZoomPxPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].X());
-			fPyPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].Y());
-			fZoomPyPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].Y());
-			fPtransPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
-			fZoomPtransPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
-			fZoomSinCorrPtransPlong[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho(), (1/(mMomentum[i].Rho())));
+			fPxPz[i]->Fill(mMomentum[i].Z(), mMomentum[i].X());
+			fPyPz[i]->Fill(mMomentum[i].Z(), mMomentum[i].Y());
+			fPrPz[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho());
+			fSinCorrPrPz[i]->Fill(mMomentum[i].Z(), mMomentum[i].Rho(), (1/(mMomentum[i].Rho())));
 			fTheta[i]->Fill(mMomentum[i].Theta());
 			fThetaSin[i]->Fill(mMomentum[i].Theta(), (1/(sin((mMomentum[i].Theta())*3.141592654/180))));
 			fThetaSinOdial[i]->Fill(mMomentum[i].Theta());
-
-			// insertion by sperl 02.12.2010  
 			fThetaEne[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Energy());
-			// end of insertion sperl 02.12.2010
-
-			// end of insertion
-
 			fPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
-			fZoomPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 		}
 		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());
 	}

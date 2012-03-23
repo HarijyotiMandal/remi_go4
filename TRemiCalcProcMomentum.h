@@ -40,9 +40,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 
 
         private:
-		TGo4Picture* fMaskZoomSinCorrPtransPlong; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskZoomPxPlong; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskZoomPyPlong; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskSinCorrPrPz; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPxPz; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPyPz; ///< Mask for Histogram for alignment ease
 		
 	protected:
 		std::vector<TRemiXY>	mPos;	///< XY Positions of current particle
@@ -51,37 +51,20 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		// inserted by KS 29.10.2010
-
-		std::vector<TH1I*>	fCoPlong;	///< Coarse Histograms for longitudinal momentum
-		
-		// end of insertion
-
-		std::vector<TH1I*>	fPlong;	///< Histograms for longitudinal momentum
-
-		// inserted by KS 29.10.2010
-
-		std::vector<TH2I*>	fPxPlong;	///< Histograms to show X mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPxPlong;	///< zoomed Histograms to show X mom vs. longitudinal momentum
-		std::vector<TH2I*>	fPyPlong;	///< Histograms to show Y mom vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPyPlong;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
-		std::vector<TH2I*>	fPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2I*>	fZoomPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
-		std::vector<TH2D*>	fZoomSinCorrPtransPlong;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH1I*>	fCoPz;	///< Coarse Histograms for longitudinal momentum
+		std::vector<TH1I*>	fPz;	///< Histograms for longitudinal momentum
+		std::vector<TH2I*>	fPxPz;	///< zoomed Histograms to show X mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPyPz;	///< zoomed Histograms to show Y mom vs. longitudinal momentum
+		std::vector<TH2I*>	fPrPz;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH2D*>	fSinCorrPrPz;	///< Histograms to show transverse vs. longitudinal momentum
 	        std::vector<TH1D*>      fTheta;         /// Angular distribution
  		std::vector<TH1D*>      fThetaSin;      /// Angular Dist. devided by sin(Theta)
  		std::vector<TH1D*>      fThetaSinOdial;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
-		// inserted by Alex 02.12.2010
 		std::vector<TH2D*>	fThetaEne;	///< Histograms to show Theta (Energy vs Theta)
-		// end of insertion Alex
 		std::vector<TH1I*>	fPx;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPy;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPr;	///< Histograms to show r momentum
-
-		// end of insertion
-
-		std::vector<TH2I*>	fPxPy;	///< Histograms to show XY momentum
-		std::vector<TH2I*>	fZoomPxPy;	///< zoomed Histograms to show XY momentum
+		std::vector<TH2I*>	fPxPy;	///< zoomed Histograms to show XY momentum
 		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
 		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 
