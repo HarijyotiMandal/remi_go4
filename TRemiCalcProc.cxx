@@ -78,14 +78,19 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = CalcConf->read ("calc_hist_esum_min", 0.);
-	Double_t hist_esum_max = CalcConf->read ("calc_hist_esum_max", 250.);
+	fieldname = basename + "hist_sum_esum_min";
+	Double_t hist_esum_min = CalcConf->read(fieldname.Data(), 0);
+	fieldname = basename + "hist_sum_esum_max";
+	Double_t hist_esum_max = CalcConf->read(fieldname.Data(), 250);
 
 	// Constants for momentum sum spectra
-	Double_t hist_sum_pz_min = CalcConf->read ("calc_hist_sum_pz_min", -1.);
-	Double_t hist_sum_pz_max = CalcConf->read ("calc_hist_sum_pz_max", 1.);
-	
-	Double_t hist_sum_pr_max = CalcConf->read ("calc_hist_sum_pr_max", 1.);
+	fieldname = basename + "hist_sum_pz_min";
+	Double_t hist_sum_pz_min = CalcConf->read(fieldname.Data(), -2);
+	fieldname = basename + "hist_sum_pz_max";
+	Double_t hist_sum_pz_max = CalcConf->read(fieldname.Data(), 2);
+
+	fieldname = basename + "hist_sum_pr_max";
+	Double_t hist_sum_pr_max = CalcConf->read(fieldname.Data(), 2);
 	Double_t hist_sum_pr_min = -1 * hist_sum_pr_max;
 
 
@@ -595,7 +600,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 	  hname = "PzSum_" + ion_short + "plus_PzSum_" + electron_short;
 	  fcon_pzsum = MakeWinCon("c_Pzsum", "Condition 1st. e+i momentum sum", electron_hist_pz_min, electron_hist_pz_max, hname, basefolder);
-	  
 	  fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_pr_min, hist_sum_pr_max, "Pxsum", basefolder);
 	  fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_pr_min, hist_sum_pr_max, "Pysum", basefolder);
 	  fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_pz_min, hist_sum_pz_max, "Pzsum", basefolder);

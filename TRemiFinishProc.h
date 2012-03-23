@@ -98,13 +98,16 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>      fPx_i; ///< ion x-momentum
 	        std::vector<TH1I*>      fPy_i; ///< ion y-momentum
 	        std::vector<TH1I*>      fPz_i; ///< ion longitudinal momentum
-	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
-	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
-	        std::vector<TGo4WinCond*> fcon_Pz_e; ///< electron longitudinal momentum condition
-	        std::vector<TGo4WinCond*> fcon_en_e; ///< electron energy condition
 
-		std::vector<TGo4CondArray*>         fconAr_DelayEn_e; ///< Condition array for Delay in Delay - electron Energy Histogram
-		Int_t                   mNumConDelayEn_e; ///< Number of conditions in the condition array for the electron's energy vs delay
+//		// all finish step conditions commented, since they don't affect all histograms at the same time
+
+//	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
+//	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
+//	        std::vector<TGo4WinCond*> fcon_Pz_e; ///< electron longitudinal momentum condition
+//	        std::vector<TGo4WinCond*> fcon_en_e; ///< electron energy condition
+
+//		std::vector<TGo4CondArray*>         fconAr_DelayEn_e; ///< Condition array for Delay in Delay - electron Energy Histogram
+//		Int_t                   mNumConDelayEn_e; ///< Number of conditions in the condition array for the electron's energy vs delay
 
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*poutevt; ///< Output event
