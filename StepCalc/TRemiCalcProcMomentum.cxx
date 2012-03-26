@@ -147,6 +147,20 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Total momentum vs. y momentum " + mLongName;
 	fPtotalPy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_y [a.u.]", "P_total [a.u.]");
 	
+	hname = "PxPz_" + mShortName;
+	htitle = "x momentum vs. z momentum " + mLongName;
+	fPxPz = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_z [a.u.]", "P_x [a.u.]");
+	
+	hname = "PyPz_" + mShortName;
+	htitle = "y momentum vs. z momentum " + mLongName;
+	fPyPz = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_z [a.u.]", "P_y [a.u.]");
+	
+	hname = "PrPz_" + mShortName;
+	htitle = "r momentum vs. z momentum " + mLongName;
+	fPrPz = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	
+	
+	
 	hname = "NewtonI_" + mShortName;
 	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
 	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
@@ -403,6 +417,9 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPtotalPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Mom().Length());
 		fPtotalPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Mom().Length());
 		fPtotalPy->Fill( (*PartIt)->Mom().Y(), (*PartIt)->Mom().Length()); 
+		fPxPz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().X());
+		fPyPz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
+		fPrPz->Fill((*PartIt)->Mom().Z(), sqrt((*PartIt)->Mom().Y()*(*PartIt)->Mom().Y()+(*PartIt)->Mom().X()*(*PartIt)->Mom().X()));
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );

@@ -51,19 +51,22 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		TH1I*	fPlong;	///< Histograms for longitudinal momentum
+		TH1I*	fPlong;		///< Histograms for longitudinal momentum
 		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
-		TH2I*	fPxy;	///< Histograms to show XY momentum
+		TH2I*	fPxy;		///< Histograms to show XY momentum
 		TH1I*	fEnergy;	///< Histogram to show energy
-		TH2I*   fEnergyPlong; ///< Histograms to show energy vs. longitudinal momentum 
-		TH2I*   fEnergyPx; ///< Histograms to show energy vs. x momentum
-		TH2I*   fEnergyPy; ///< Histograms to show energy vs. y momentum  
-		TH2I*   fEnergyPhi; ///< Histograms to show energy vs. momentum azimuthal angle
-		TH2I*   fEnergyTheta; ///< Histograms to show energy vs. momentum polar angle
-		TH2I*   fEnergyCosTheta; ///< Histograms to show energy vs. cosine of momentum polar angle
-		TH2I*   fPtotalPlong; ///< Histograms to show total vs. longitudinal momentum 
-		TH2I*   fPtotalPx; ///< Histograms to show total vs. x momentum
-		TH2I*   fPtotalPy; ///< Histograms to show total vs. y momentum  
+		TH2I*   fEnergyPlong; 	///< Histograms to show energy vs. longitudinal momentum 
+		TH2I*   fEnergyPx; 	///< Histograms to show energy vs. x momentum
+		TH2I*   fEnergyPy; 	///< Histograms to show energy vs. y momentum  
+		TH2I*   fEnergyPhi; 	///< Histograms to show energy vs. momentum azimuthal angle
+		TH2I*   fEnergyTheta; 	///< Histograms to show energy vs. momentum polar angle
+		TH2I*   fEnergyCosTheta;///< Histograms to show energy vs. cosine of momentum polar angle
+		TH2I*   fPtotalPlong; 	///< Histograms to show total vs. longitudinal momentum 
+		TH2I*   fPtotalPx; 	///< Histograms to show total vs. x momentum
+		TH2I*   fPtotalPy; 	///< Histograms to show total vs. y momentum
+		TH2I*	fPxPz;		///< Histograms to show Px vs Pz momentum
+		TH2I*	fPyPz;		///< Histograms to show Py vs Pz momentum
+		TH2I*	fPrPz;		///< Histograms to show Pr vs Pz momentum
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
@@ -71,8 +74,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
-		TH2I*   fX_TOF;       ///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
-		TH2I*   fY_TOF;       ///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
+		TH2I*   fX_TOF;       	///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
+		TH2I*   fY_TOF;       	///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
 		
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
