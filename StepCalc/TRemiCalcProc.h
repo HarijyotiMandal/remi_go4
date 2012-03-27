@@ -58,6 +58,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Pipico related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
+		TH2I*	fPiPiPiCo;	///< Ion-Ion+Ion coincidence plot
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
 		//@}

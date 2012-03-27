@@ -195,6 +195,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
+	hname = "P" + ion_short + "P" + ion_short + "+P" + ion_short + "Co";
+	htitle = ion_long + " Tof 1 vs. Tof 2 + Tof 3";
+	fPiPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, 2*ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns] + Tof 3 [ns]");
+	
+	
 	hname = "DelayP" + ion_short + "P" + ion_short + "Co";;
 	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
 	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
@@ -296,6 +301,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
 		{
 			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
+				for (UShort_t k=i+j+1; k<mNumIonHits; k++)
+				{
+				  fPiPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()+fInput->fiIonHits[k].Tof() );
+				  fPiPiPiCo->Fill(fInput->fiIonHits[j].Tof(), fInput->fiIonHits[k].Tof()+fInput->fiIonHits[i].Tof() );
+				  fPiPiPiCo->Fill(fInput->fiIonHits[k].Tof(), fInput->fiIonHits[i].Tof()+fInput->fiIonHits[j].Tof() );
+				}
 			if (fconPiPiCo->Test(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()))
 			{
 				fDelayPiPiCo->Fill(mDelayPP);
