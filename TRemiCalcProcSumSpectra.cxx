@@ -83,14 +83,6 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
 	fieldname = basename + "hist_pz_bins";
 	Int_t electron_hist_pz_bins = CalcConf->read(fieldname.Data(), 100);
 
-	fieldname = basename + "zoomed_hist_pz_min";
-	Double_t electron_hist_zoom_pz_min = CalcConf->read(fieldname.Data(), -1.);
-	fieldname = basename + "zoomed_hist_pz_max";
-	Double_t electron_hist_zoom_pz_max = CalcConf->read(fieldname.Data(), 1.);
-	fieldname = basename + "zoomed_hist_pz_bins";
-	Int_t electron_hist_zoom_pz_bins = CalcConf->read(fieldname.Data(), 100);
-
-
 
 	//-------------------//
 	// Create histograms //
@@ -153,15 +145,15 @@ TRemiCalcProcSumSpectra::TRemiCalcProcSumSpectra(ConfigFile *CalcConf, TString I
     
 	  htitle = "Longitudinal momentum of " + electron_long + "s vs. Energy sum";
 	  hytitle = "Pz_" + electron_short + " [a.u.]";
-	  fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_pz_bins, electron_hist_zoom_pz_min, electron_hist_zoom_pz_max, folder, "E_sum [eV]", hytitle);
+	  fEn_pz = MakeH2<TH2I> ("En_pz", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "E_sum [eV]", hytitle);
 
 	  htitle = "X momentum of " + electron_long + "s vs. Energy sum";
 	  hytitle = "Px_" + electron_short + " [a.u.]";
-	  fEn_px = MakeH2<TH2I> ("En_px", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_pz_bins, electron_hist_zoom_pz_min, electron_hist_zoom_pz_max, folder, "E_sum [eV]", hytitle);
+	  fEn_px = MakeH2<TH2I> ("En_px", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "E_sum [eV]", hytitle);
 
 	  htitle = "Y momentum of " + electron_long + "s vs. Energy sum";
 	  hytitle = "Py_" + electron_short + " [a.u.]";
-	  fEn_py = MakeH2<TH2I> ("En_py", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_zoom_pz_bins, electron_hist_zoom_pz_min, electron_hist_zoom_pz_max, folder, "E_sum [eV]", hytitle);
+	  fEn_py = MakeH2<TH2I> ("En_py", htitle, hist_esum_bins, hist_esum_min, hist_esum_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "E_sum [eV]", hytitle);
 	}
 
 

@@ -128,6 +128,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TGo4WinCond*>	fcon_enr;	///< Conditions on ion energies
 		std::vector<TGo4WinCond*>	fcon_en_tot;	///< Conditions on ion energies
 		std::vector<TGo4PolyCond*>	fcon_ene_2enr;	///< Poly-Condition on Energy of electron 1 vs KER of ion 1 + neutral atom
+		TGo4PolyCond*			fcon_pre_pze;	///< Poly-Condition on transversal momentum vs longitudinal momentum of electron 1
 		
 		TGo4CondArray*	fconAr_PrPze;	///< Condition array for the electron's longitudinal momentum to remove ranges with bad resolution
 		Int_t mNumConPrPze;	///< Number of conditions in the condition array for the electron's longitudinal momentum

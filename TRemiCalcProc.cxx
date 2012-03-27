@@ -634,6 +634,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  hname = "En_" + electron_short + "_vs_2*_En_" + ion_short;
 	  fcon_ene_2enr[0] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, basefolder);
 
+	  cname = "Poly_"; cname = cname + "Pr_e_vs_Pz_e";
+	  ctitle = "Polygon condition for transversal momentum vs. longtudinal momentum of e1";
+	  Double_t xxvalues[5] = {electron_hist_pz_min, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pz_max, electron_hist_pz_min};
+	  Double_t yyvalues[5] = {0, electron_hist_pr_max, electron_hist_pr_max, 0, 0};
+	  hname = "PrPz_" + electron_short + "1";
+	  fcon_pre_pze = MakePolyCon(cname, ctitle, 5, xxvalues, yyvalues, hname, basefolder);
+
 	  fcon_en_tot = std::vector<TGo4WinCond*> (1);
 	  cname = "c_En_tot";
 	  ctitle = "Condition on total Energy: Ee+2*Er";
@@ -938,7 +945,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				  flag_En_e += fconAr_En->At(i)->Test(mMomElec[0].Energy());
   // end of insertion sperl 27.11.2010
 
-  // insertion sperl 29.11.2010
+  // insertion sperl 29.11.2010	
   // 			Bool_t flag_DelayEn_e = kTRUE;
 			  Bool_t flag_DelayEn_e = kFALSE;
 			  for (i=0; i<mNumConDelayEn; i++)    
@@ -948,9 +955,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  else
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
