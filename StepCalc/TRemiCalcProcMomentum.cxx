@@ -32,7 +32,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
-
+	
 	basename = basename + Particle + "_";
 	
 	fieldname = basename + "massfactor";

@@ -101,8 +101,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 			folder = basefolder + "/Delay";
 			
 			hname = "DelayPPTof_" + mShortName + "_all";
-			htitle = "Pump-probe delay vs. " + mLongName + "time-of-flight all hits";
-			fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, folder, "Tof [ns]", "Delay [fs]");
+			htitle = mLongName + "time-of-flight all hits vs. Pump-probe delay";
+			fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, hist_tof_bins/2, hist_tof_min, hist_tof_max, folder, "Delay [fs]", "Tof [ns]");
 			
 			hname = "DelayPP_ct_" + mShortName + "_all";
 			htitle = "Pump-probe delay with " + mLongName + " time-of-flight condition for all hits";
@@ -252,7 +252,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 				fTofAll_late->Fill(mTof[i]);
 			}
 			
-			fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
+			fDelayPPTofAll->Fill(mDelayPPValue, mTof[i]);
 			
 				
 			if (mFlagTofAll[i])

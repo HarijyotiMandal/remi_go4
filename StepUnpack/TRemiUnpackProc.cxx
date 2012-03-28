@@ -139,10 +139,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	
 	
-	//Time dependence histograms
 	
-
-
+	//Time dependence histograms
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
@@ -245,7 +243,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
-
 
 
 

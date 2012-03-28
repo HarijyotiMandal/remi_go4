@@ -47,6 +47,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TString GetShortName() const	{ return mShortName; }
 		UInt_t GetIdentifier() const	{ return mIdentifier; }
 		UInt_t GetNumParticles() const	{ return mNumParticles; }
+		TString GetParticleName(UInt_t index) const { return mParticleNames[index]; }
 		
 		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
 		
@@ -132,6 +133,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistTheta;	///< Spectra for the polar angle of each particle
 		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
 		//@}
+		
 		
 		/** \name Spectra with angles between particles in coincidence */
 		//@{

@@ -214,6 +214,138 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "Total number of coincidences per event";
 	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
+	
+	//------------------------------------------------------//
+	// Creation of delay histograms in coincidence channels //
+	//------------------------------------------------------//
+	
+	
+	// Pz vs Delay
+	fPz_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fPz_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "Pz_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "Z momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fPz_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", folder, "Delay (fs)", "Pz (a.u.)");
+			}
+			else
+			{
+				fPz_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "Delay (fs)", "Pz (a.u.)");
+			}
+		}
+	}
+	
+	
+	// Px vs Delay
+	fPx_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fPx_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "Px_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "X momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fPx_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", folder, "Delay (fs)", "Px (a.u.)");
+			}
+			else
+			{
+				fPx_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "Delay (fs)", "Px (a.u.)");
+			}
+		}
+	}
+	
+	
+	// Py vs Delay
+	fPy_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fPy_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "Py_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "Y momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fPy_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", folder, "Delay (fs)", "Py (a.u.)");
+			}
+			else
+			{
+				fPy_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "Delay (fs)", "Py (a.u.)");
+			}
+		}
+	}
+	
+	
+	
+	// En vs Delay
+	fEn_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fEn_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "KER " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Delay (fs)", "KER (a.u.)");
+			}
+			else
+			{
+				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "Delay (fs)", "KER (a.u.)");
+			}
+		}
+	}
+
+	
+	// ToF vs Delay
+	fToF_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fToF_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "ToF_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "Time-of-Flight " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fToF_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_tof_bins", "calc_electrons_hist_tof_min", "calc_electrons_hist_tof_max", folder, "Delay (fs)", "ToF (ns)");
+			}
+			else
+			{
+				fToF_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max", folder, "Delay (fs)", "ToF (ns)");
+			}
+		}
+	}
+	
+	
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
 
@@ -263,7 +395,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	Bool_t valid = 0; // Have a valid output event?
 
 	if (fInput->IsValid())
-	{
+	{	
 		UShort_t i, HitIndex=0;
 		mParticles.clear();
 		mCoincidences.clear();
@@ -362,9 +494,28 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
 				FillTo1DHist(mDelayPP, "PpDelay_" + fCoincidenceHandler[i].GetShortName(), "Pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
+				
 				FillTo2DHist(mDelayPP, (*ThisCoincidence)->GetKer(), "KerVsPpDelay_" + fCoincidenceHandler[i].GetShortName(), "KER vs. pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)", "KER (eV)");
+			
+				// Fill Pz, Px, Py, En, ToF vs Delay histogram for each particle
+				for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+				{
+					fPz_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Z());
+ 					fPx_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().X());
+					fPy_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Y());
+  					fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
+					fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
+				}
 			}
 		}
+		
+		
+		  
+		// Beispiel von Arne um nur einige Teilchen einer Koinzidenz auszuwählen.
+// 		for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[1].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
+// 		{
+// 		  (*ThisCoincidence)->GetParticle(2).GetEnergy()
+// 		}
 		
 		// Fill number spectra
 		fNumTotalParticles->Fill(mParticles.size());

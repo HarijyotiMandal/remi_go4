@@ -87,6 +87,11 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	//Time dependence histograms
 	
 	
+	// Delay dependent histograms
+	TH2I*	fToFi_Delay;		///< Display ion ToF vs delay
+	TH2I*   fToFe_Delay;		///< Display electron ToF vs. delay
+	
+	
 	ClassDef(TRemiUnpackProc,1);
 };
 

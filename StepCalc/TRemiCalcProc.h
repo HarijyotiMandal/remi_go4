@@ -54,6 +54,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
+		
+		
 	  
 		/** \name Pipico related objects */
 		//@{
@@ -62,6 +64,18 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
 		//@}
+		
+		/** \name Delay related objects */
+		//@{
+		std::vector< std::vector<TH2I*> >	fPz_Delay;	///< Z momentum vs. delay. One for each particle
+		std::vector< std::vector<TH2I*> >	fPx_Delay;	///< X momentum vs. delay. One for each particle
+		std::vector< std::vector<TH2I*> >	fPy_Delay;	///< Y momentum vs. delay. One for each particle
+		
+		std::vector< std::vector<TH2I*> >	fEn_Delay;	///< Energy vs. delay. One for each particle
+		std::vector< std::vector<TH2I*> >	fToF_Delay;	///< Energy vs. delay. One for each particle
+		//@}
+		
+		
 		
 		/** \name Input */
 		//@{
