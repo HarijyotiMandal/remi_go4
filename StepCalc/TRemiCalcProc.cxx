@@ -345,6 +345,55 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		}
 	}
 	
+	// Phi vs Delay
+	fPhi_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fPhi_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "Phi_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "Azimuthal anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fPhi_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_phi_bins", "calc_ions_hist_phi_min", "calc_ions_hist_phi_max", folder, "Delay (fs)", "Angle Phi (deg.)");
+			}
+			else
+			{
+				fPhi_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_phi_bins", "calc_electrons_hist_phi_min", "calc_electrons_hist_phi_max", folder, "Delay (fs)", "Angle Phi (deg.)");
+			}
+		}
+	}
+	
+	
+	// Theta vs Delay
+	fTheta_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+		fTheta_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			hname = "Theta_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+			htitle = "Polar anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			
+			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+			{
+				fTheta_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Angle Theta (deg.)");
+			}
+			else
+			{
+				fTheta_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Angle Theta (deg.)");
+			}
+		}
+	}
+	
 	
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
@@ -505,6 +554,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fPy_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Y());
   					fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 					fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
+					fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
+					fTheta_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Theta());
 				}
 			}
 		}

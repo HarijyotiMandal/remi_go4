@@ -73,6 +73,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		std::vector< std::vector<TH2I*> >	fEn_Delay;	///< Energy vs. delay. One for each particle
 		std::vector< std::vector<TH2I*> >	fToF_Delay;	///< Energy vs. delay. One for each particle
+		
+		std::vector< std::vector<TH2I*> >	fPhi_Delay;	///< Azimuthal angle vs. delay. One for each particles
+		std::vector< std::vector<TH2I*> >	fTheta_Delay;	///< Azimuthal angle vs. delay. One for each particles
 		//@}
 		
 		
