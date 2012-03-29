@@ -225,7 +225,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Momentum";
 
 		fPz_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -250,7 +250,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Momentum";
 
 		fPx_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -275,7 +275,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Momentum";
 
 		fPy_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -301,7 +301,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
 
 		fEn_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -326,7 +326,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/TOF";
 
 		fToF_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -350,7 +350,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Angles";
 
 		fPhi_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -375,7 +375,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Angles";
 
 		fTheta_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
@@ -390,6 +390,32 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			else
 			{
 				fTheta_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Angle Theta (deg.)");
+			}
+		}
+	}
+	
+	
+	// Relative Momentum Angles vs Delay
+	fRelMomentumAngle_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/RelAng";
+
+		fRelMomentumAngle_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles()*fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			for(unsigned int k = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
+			{	
+				if(j==k)
+				{
+					fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = 0;
+					continue;
+				}
+				hname = "RelAng_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+				htitle = "Relative momentum anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " and " + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+				
+				fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_relAng_bins", "calc_ions_hist_relAng_min", "calc_ions_hist_relAng_max", folder, "Delay (fs)", "Relative Momentum Angle (deg.)");
 			}
 		}
 	}
@@ -556,10 +582,18 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
 					fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
 					fTheta_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Theta());
+					
+					// Relative momentum Angles of all particles
+					for(unsigned int k  = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
+					{
+						if(k==j)
+							continue;
+						fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Angle((*ThisCoincidence)->GetParticle(k).GetMomentum()));
+					}
 				}
 			}
 		}
-		
+	
 		
 		  
 		// Beispiel von Arne um nur einige Teilchen einer Koinzidenz auszuwählen.
