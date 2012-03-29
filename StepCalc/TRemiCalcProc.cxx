@@ -626,7 +626,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						if(k==j)
 							continue;
 						fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Angle((*ThisCoincidence)->GetParticle(k).GetMomentum()));
-						fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill((*ThisCoincidence)->GetParticle(j).GetMomentum().Energy(), (*ThisCoincidence)->GetParticle(k).GetMomentum().Energy());
+						fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill((*ThisCoincidence)->GetParticle(j).Energy(), (*ThisCoincidence)->GetParticle(k).Energy());
 					}
 				}
 			}
