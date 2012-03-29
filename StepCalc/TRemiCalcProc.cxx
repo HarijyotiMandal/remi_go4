@@ -222,10 +222,26 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------------------------------------//
 	
 	
+	// counts vs delay
+	fCtsVsDelay = std::vector<TH1I*>(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+
+
+		hname = (TString)"Cts_" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
+		htitle = (TString)"Counts vs. pump-probe delay in " + (TString)fCoincidenceHandler[i].GetLongName() + (TString)" coincidence ";
+		
+		
+		fCtsVsDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
+	}
+	
+	
+	
 	// KER (total energy) vs Delay
 	fKerVsPpDelay = std::vector<TH2I*>(mNumCoincidenceChannels);
 	
-
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
@@ -241,7 +257,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	// Pz vs Delay TODO: change histogram names: htitle and hname
 	fPz_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
-	
 
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
@@ -267,7 +282,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	// Px vs Delay
 	fPx_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
-	
+
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Momentum";
@@ -390,7 +405,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 	
 	
-	// Theta vs Delay
+	// Theta vs DelayfCtsVsDelay
 	fTheta_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
@@ -632,8 +647,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}*/
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
-				FillTo1DHist(mDelayPP, "PpDelay_" + fCoincidenceHandler[i].GetShortName(), "Pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
-				
+				fCtsVsDelay[i]->Fill(mDelayPP);
 				fKerVsPpDelay[i]->Fill(mDelayPP, (*ThisCoincidence)->GetKer());
 						
 				// Fill Pz, Px, Py, En, ToF vs Delay histogram for each particle

@@ -68,6 +68,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Delay related objects */
 		//@{
 		std::vector<TH2I*>					fKerVsPpDelay;		///< total energy of all particles in coincidence vs delay
+		std::vector<TH1I*>					fCtsVsDelay;		///< counts vs delay
 			
 		std::vector< std::vector<TH2I*> >	fPz_Delay;			///< Z momentum vs. delay. One for each particle
 		std::vector< std::vector<TH2I*> >	fPx_Delay;			///< X momentum vs. delay. One for each particle
