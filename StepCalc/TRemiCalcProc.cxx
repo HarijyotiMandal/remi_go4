@@ -431,7 +431,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/EvsE";
 
-		fEni_Enj[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles()*fCoincidenceHandler[i].GetNumParticles());
+		fEni_Enj[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles() * fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
 			for(unsigned int k = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
@@ -447,14 +447,21 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele" && fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+					continue;
 				}
-				else if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+					continue;
 				}
-				else if(fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
+				if(fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+					continue;
+				}
+				else
+				{
+					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "calc_ions_shist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
 				}
 			}
 		}
