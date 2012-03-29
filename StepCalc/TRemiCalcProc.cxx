@@ -191,7 +191,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname = "P" + ion_short + "P" + ion_short + "Co"
+;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
@@ -207,6 +208,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder + "/Counts";
 	
 	hname = "TotalNum_Part";
+
 	htitle = "Total number of particles per event";
 	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
 	
@@ -223,6 +225,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Pz vs Delay
 	fPz_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
 	
+
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Momentum";
@@ -412,8 +415,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = 0;
 					continue;
 				}
-				hname = "Energy_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-				htitle = "Relative momentum anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " and " + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+				hname = "relAngle_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + "_vs_Delay" + fCoincidenceHandler[i].GetShortName();
+				htitle = "Relative momentum anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " and " + fCoincidenceHandler[i].GetParticleName(k) +  " vs. pump-probe delay" + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence";
 				
 				fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_relAng_bins", "calc_ions_hist_relAng_min", "calc_ions_hist_relAng_max", folder, "Delay (fs)", "Relative Momentum Angle (deg.)");
 			}
@@ -421,7 +424,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 	
 	
-	// Relative Momentum Angles vs Delay
+	// Energy of particle i vs Energy of particle j
 	fEni_Enj = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
 	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
@@ -445,11 +448,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
 				}
-				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+				else if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
 				}
-				if(fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
+				else if(fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
 				{
 					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
 				}
