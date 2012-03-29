@@ -222,7 +222,24 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------------------------------------//
 	
 	
-	// Pz vs Delay
+	// KER (total energy) vs Delay
+	fKerVsPpDelay = std::vector<TH2I*>(mNumCoincidenceChannels);
+	
+
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
+
+
+		hname = (TString)"KER_" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
+		htitle = (TString)"KER (total Energy) vs. pump-probe delay in " + (TString)fCoincidenceHandler[i].GetLongName() + (TString)" coincidence ";
+		
+		
+		fKerVsPpDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Delay (fs)", "KER (a.u.)");
+	}
+	
+	
+	// Pz vs Delay TODO: change histogram names: htitle and hname
 	fPz_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
 	
 
@@ -233,8 +250,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fPz_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "Pz_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "Z momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "Pz_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "Z momentum " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " +  fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -258,8 +275,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fPx_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "Px_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "X momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "Px_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "X momentum " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " +  fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -283,8 +300,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fPy_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "Py_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "Y momentum " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "Py_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "Y momentum " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " +  fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -309,8 +326,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fEn_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "KER " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "KER of" + fCoincidenceHandler[i].GetParticleName(j) + "vs. pump-probe delay of" + fCoincidenceHandler[i].GetLongName() + " coincidence ";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -334,8 +351,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fToF_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "ToF_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "Time-of-Flight " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "ToF_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "Time-of-Flight of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay " + fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -358,8 +375,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fPhi_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "Phi_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "Azimuthal anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "Phi_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "Azimuthal anlge " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -383,8 +400,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fTheta_Delay[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles());
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
-			hname = "Theta_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
-			htitle = "Polar anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
+			hname = "Theta_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
+			htitle = "Polar anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
@@ -617,8 +634,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				FillTo1DHist(mDelayPP, "PpDelay_" + fCoincidenceHandler[i].GetShortName(), "Pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)");
 				
-				FillTo2DHist(mDelayPP, (*ThisCoincidence)->GetKer(), "KerVsPpDelay_" + fCoincidenceHandler[i].GetShortName(), "KER vs. pump-probe delay for " + fCoincidenceHandler[i].GetLongName() + " coincidence", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName(), "Delay (fs)", "KER (eV)");
-			
+				fKerVsPpDelay[i]->Fill(mDelayPP, (*ThisCoincidence)->GetKer());
+						
 				// Fill Pz, Px, Py, En, ToF vs Delay histogram for each particle
 				for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 				{
