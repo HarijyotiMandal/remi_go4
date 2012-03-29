@@ -412,10 +412,47 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = 0;
 					continue;
 				}
-				hname = "RelAng_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+				hname = "Energy_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
 				htitle = "Relative momentum anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " and " + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence vs. pump-probe delay";
 				
 				fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_relAng_bins", "calc_ions_hist_relAng_min", "calc_ions_hist_relAng_max", folder, "Delay (fs)", "Relative Momentum Angle (deg.)");
+			}
+		}
+	}
+	
+	
+	// Relative Momentum Angles vs Delay
+	fEni_Enj = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/EvsE";
+
+		fEni_Enj[i] = std::vector<TH2I*>(fCoincidenceHandler[i].GetNumParticles()*fCoincidenceHandler[i].GetNumParticles());
+		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
+		{
+			for(unsigned int k = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
+			{	
+				if(j==k)
+				{
+					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = 0;
+					continue;
+				}
+				hname = "E_of_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_E_of_" + fCoincidenceHandler[i].GetParticleName(k) + "_in_" + fCoincidenceHandler[i].GetShortName() + " coincidence";
+				htitle = "Energy of " + fCoincidenceHandler[i].GetParticleName(j) + " vs Energy of " + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence";
+				
+				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele" && fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
+				{
+					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+				}
+				if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
+				{
+					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+				}
+				if(fCoincidenceHandler[i].GetParticleName(k) == (TString)"ele")
+				{
+					fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", "calc_electrons_shist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "E" + fCoincidenceHandler[i].GetParticleName(j) + "(a.u.)", "E" + fCoincidenceHandler[i].GetParticleName(k) + "(a.u.)");
+				}
 			}
 		}
 	}
@@ -583,12 +620,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
 					fTheta_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Theta());
 					
-					// Relative momentum Angles of all particles
+					// Relative momentum Angles of all particles and Energy vs Energy plots
 					for(unsigned int k  = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
 					{
 						if(k==j)
 							continue;
 						fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Angle((*ThisCoincidence)->GetParticle(k).GetMomentum()));
+						fEni_Enj[i][fCoincidenceHandler[i].GetNumParticles()*j+k]->Fill((*ThisCoincidence)->GetParticle(j).GetMomentum().Energy(), (*ThisCoincidence)->GetParticle(k).GetMomentum().Energy());
 					}
 				}
 			}

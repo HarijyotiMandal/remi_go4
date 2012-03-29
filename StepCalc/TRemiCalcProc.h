@@ -80,6 +80,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		//@}
 		
 		
+			/** \name Energy related objects */
+		//@{
+		std::vector< std::vector<TH2I*> >	fEni_Enj;	///< Z momentum vs. delay. One for each particle
+		//@}
+		
+		
 		
 		/** \name Input */
 		//@{
