@@ -77,6 +77,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
 		TH1I*	fPzSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
+		TH1I*	fRade_scaled;		///< Histogram showing electron radial position after scaling and shifting
 		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskEnr; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskXYe_scaled; ///< Mask for Histogram for alignment ease
@@ -124,6 +125,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond*			fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*			fcon_PySum;	///< Y Momentum sum condition
 		TGo4WinCond*			fcon_PzSum;	///< Z Momentum sum condition
+		TGo4WinCond*			fcon_Rade_scaled;	///< Condition on electron radial position after scaling and shifting
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		std::vector<TGo4WinCond*>	fcon_enr;	///< Conditions on ion energies
 		std::vector<TGo4WinCond*>	fcon_en_tot;	///< Conditions on ion energies
