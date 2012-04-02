@@ -530,10 +530,10 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
  * \brief Checks uniqueness of a particle in a coincidence
  * \return False if the Particle at Level is already accessed by an iterator of smaller index
  */
-Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle**, vector< TRemiParticle* > > >& PartIts, UInt_t Level)
+Bool_t TRemiCalcProcCoincidences::CheckUnique(std::vector< __gnu_cxx::__normal_iterator< TRemiParticle**, std::vector< TRemiParticle* > > >& PartIts, UInt_t Level)
 {
 	for (UInt_t i=0; i<Level; i++)
-		if ((*PartIts[Level])->GetIndex() == (*PartIts[i])->GetIndex())
+		if ((*PartIts[Level])->GetTof() == (*PartIts[i])->GetTof())
 			return kFALSE;
 	return kTRUE;
 }
