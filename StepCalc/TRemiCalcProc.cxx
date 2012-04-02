@@ -661,7 +661,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
 					fTheta_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Theta());
 					
-					// Relative momentum Angles of all particles and Energy vs Energy plots
+					// Relative momentum Angles of all particles and Energy vs Energy plots TODO: Crasht bei Koinzidenzen mit mehr als zwei Teilchen
 					for(unsigned int k  = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
 					{
 						if(k==j)
