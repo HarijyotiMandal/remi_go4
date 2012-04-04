@@ -53,9 +53,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
-		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
-		
-		
+		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step	
 	  
 		/** \name Pipico related objects */
 		//@{
@@ -78,8 +76,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH2I*> >	fToF_Delay;			///< Energy vs. delay. One for each particle
 		
 		std::vector< std::vector<TH2I*> >	fPhi_Delay;			///< Azimuthal angle vs. delay. One for each particles
-		std::vector< std::vector<TH2I*> >	fTheta_Delay;		///< Polar angle vs. delay. One for each particles
-		std::vector< std::vector<TH2I*> >	fRelMomentumAngle_Delay;	///< Angle between partile momenta
+		std::vector< std::vector<TH2D*> >	fTheta_Delay;		///< Polar angle vs. delay. One for each particles
+		std::vector< std::vector<TH2D*> >	fRelMomentumAngle_Delay;	///< Angle between partile momenta
 		//@}
 		
 		
