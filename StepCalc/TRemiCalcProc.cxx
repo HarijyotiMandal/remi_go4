@@ -330,6 +330,41 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 	
 	
+	// PzSum vs Delay
+	fPz_Sum_Delay = std::vector<TH2I*>(mNumCoincidenceChannels);
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/MomentumSum";
+
+		hname = "Pz_Sum" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+		htitle = "Z momentum sum " + fCoincidenceHandler[i].GetShortName() + " vs. pump-probe delay";
+		
+		fPz_Sum_Delay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_psum_bins", "calc_hist_psum_min", "calc_hist_psum_max", folder, "Delay (fs)", "PzSum (a.u.)");
+	}
+	
+	// PxSum vs Delay
+	fPx_Sum_Delay = std::vector<TH2I*>(mNumCoincidenceChannels);
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/MomentumSum";
+
+		hname = "Px_Sum" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+		htitle = "X momentum sum " + fCoincidenceHandler[i].GetShortName() + " vs. pump-probe delay";
+		
+		fPx_Sum_Delay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_psum_bins", "calc_hist_psum_min", "calc_hist_psum_max", folder, "Delay (fs)", "PxSum (a.u.)");
+	}
+	
+	// PySum vs Delay
+	fPy_Sum_Delay = std::vector<TH2I*>(mNumCoincidenceChannels);
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/MomentumSum";
+
+		hname = "Py_Sum" + fCoincidenceHandler[i].GetShortName() + "_vs_Delay";
+		htitle = "Y momentum sum " + fCoincidenceHandler[i].GetShortName() + " vs. pump-probe delay";
+		
+		fPy_Sum_Delay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_psum_bins", "calc_hist_psum_min", "calc_hist_psum_max", folder, "Delay (fs)", "PySum (a.u.)");
+	}
 	
 	// En vs Delay
 	fEn_Delay = std::vector< std::vector<TH2I*> >(mNumCoincidenceChannels);
@@ -652,7 +687,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				fCtsVsDelay[i]->Fill(mDelayPP);
 				fKerVsPpDelay[i]->Fill(mDelayPP, (*ThisCoincidence)->GetKer());
-						
+				fPz_Sum_Delay[i]->Fill(mDelayPP,(*ThisCoincidence)->GetMomentumSum().Z());
+				fPx_Sum_Delay[i]->Fill(mDelayPP,(*ThisCoincidence)->GetMomentumSum().X());
+				fPy_Sum_Delay[i]->Fill(mDelayPP,(*ThisCoincidence)->GetMomentumSum().Y());
+				
 				// Fill Pz, Px, Py, En, ToF vs Delay histogram for each particle
 				for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 				{

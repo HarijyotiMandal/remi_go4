@@ -299,6 +299,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	htitle = "No. of " + mLongName + " coincicendences per event";
 	fHistNumCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder );
 
+//	hname = "NumCoinc_" + mShortName + "VsDelay";
+//	htitle = "No. of " + mLongName + " coincicendences per event vs. Delay";
+//	fHistNumCoincidencesVsDelay = MakeH2<TH2I>(hname, htitle, HistNumBins, 0, HistNumBins, folder );
+
 
 	//-------------------//
 	// Create conditions //
