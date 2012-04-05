@@ -247,7 +247,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
 
 
-		hname = (TString)"KER_" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
+		hname = (TString)"KER" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
 		htitle = (TString)"KER (total Energy) vs. pump-probe delay in " + (TString)fCoincidenceHandler[i].GetLongName() + (TString)" coincidence ";
 		
 		
@@ -377,7 +377,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		for(unsigned int j = 0; j < fCoincidenceHandler[i].GetNumParticles(); j++)
 		{
 			hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
-			htitle = "KER of" + fCoincidenceHandler[i].GetParticleName(j) + "vs. pump-probe delay of" + fCoincidenceHandler[i].GetLongName() + " coincidence ";
+			htitle = "KER of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence ";
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
