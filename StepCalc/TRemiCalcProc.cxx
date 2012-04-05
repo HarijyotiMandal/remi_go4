@@ -484,7 +484,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				hname = "relAngle_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + "and_" + fCoincidenceHandler[i].GetParticleName(k) + "_" + "_vs_Delay" + fCoincidenceHandler[i].GetShortName();
 				htitle = "Relative momentum anlge  " + fCoincidenceHandler[i].GetParticleName(j) + " and " + fCoincidenceHandler[i].GetParticleName(k) +  " vs. pump-probe delay" + " in " + fCoincidenceHandler[i].GetLongName() + " coincidence";
 				
-				fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_relAng_bins", "calc_ions_hist_relAng_min", "calc_ions_hist_relAng_max", folder, "Delay (fs)", "Relative Momentum Angle"); //BUG: Changing this line to MakeSphericalH2<TH2I> will fail!!!
+				fRelMomentumAngle_Delay[i][fCoincidenceHandler[i].GetNumParticles()*j+k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_relAng_bins", "calc_ions_hist_relAng_min", "calc_ions_hist_relAng_max", folder, "Delay (fs)", "Relative Momentum Angle"); //BUG: Changing this line to MakeSphericalH2<TH2I> will fail!!
 			}
 		}
 	}
