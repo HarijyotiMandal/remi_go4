@@ -243,7 +243,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
-
+	
 
 
 	
@@ -252,13 +252,21 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 
 	Bool_t valid=kTRUE;
-
 	
 	// Here set condition for event to be transferred to next step
 	// Current setting is: at least one ion hit has to be found in this event 
 
 	if (mHit_r.size())
 		valid = kTRUE;
+	
+	std::vector<Bool_t> CondTof(fRecoil->GetNumTofHits());
+	fRecoil->GetCondTof(CondTof);
+	
+	for(int i = 0; i < fRecoil->GetNumTofHits(); i++)
+	{
+		valid *= CondTof[i];
+	}
+
 	
 	if (valid)
 	{
