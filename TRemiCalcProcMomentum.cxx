@@ -60,6 +60,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_alpha_bins";
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
+	fieldname = basename + "hist_angle_bins";
+	Int_t hist_angle_bins = CalcConf->read (fieldname.Data(), 210);
 
 	fieldname = basename + "hist_energy_min";
 	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
@@ -113,7 +115,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fTheta = std::vector<TH1D*> (mNumHits);
 	fThetaSin = std::vector<TH1D*> (mNumHits);
 	fThetaSinOdial = std::vector<TH1D*> (mNumHits);
-	fThetaEne = std::vector<TH2D*> (mNumHits);
+	fThetaEn = std::vector<TH2D*> (mNumHits);
+	fPhi = std::vector<TH1D*> (mNumHits);
+	fPhiEn = std::vector<TH2D*> (mNumHits);
+	fPhiTheta = std::vector<TH2D*> (mNumHits);
 
 
 	fNewtonI = std::vector <TH1I*> (mNumHits);
@@ -248,21 +253,33 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 
 		hname = "Theta_" + mShortName + (i+1);
-		htitle = "Angular distribution Pr/Pz " + mLongName + " " + (i+1);
-		fTheta[i] = MakeH1<TH1D>(hname, htitle, hist_pz_bins,0, 180, folder, "Theta [Deg]", "counts");
+		htitle = "Theta " + mLongName + " " + (i+1);
+		fTheta[i] = MakeH1<TH1D>(hname, htitle, hist_angle_bins,0, 180, folder, "Theta [Deg]", "counts");
 
 		hname = "ThetaSin_" + mShortName + (i+1);
-		htitle = "sin-corrected Angular distribution Pr/Pz " + mLongName + " " + (i+1);
-		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, hist_pz_bins, 0, 180, folder, "Theta [Deg]", "counts");
-
+		htitle = "Sin-corrected Theta " + mLongName + " " + (i+1);
+		fThetaSin[i] = MakeH1<TH1D>(hname, htitle, hist_angle_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		
 		hname = "ThetaSinOdial_" + mShortName + (i+1);
-		htitle = "sin-corrected Angular distribution Pr/Pz " + mLongName + " " + (i+1);
-		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, hist_pz_bins, 0, 180, folder, "Theta [Deg]", "counts");
+		htitle = "Sin-Bin-corrected Theta " + mLongName + " " + (i+1);
+		fThetaSinOdial[i] = MakeSinusoidalH1<TH1D>(hname, htitle, hist_angle_bins, 0, 180, folder, "Theta [Deg]", "counts");
 
-		hname = "ThetaEne_" + mShortName + (i+1);
+		hname = "ThetaEn_" + mShortName + (i+1);
 		htitle = "Energy vs. Theta " + mLongName + " " + (i+1);
-		fThetaEne[i] = MakeH2<TH2D>(hname, htitle, hist_pz_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
+		fThetaEn[i] = MakeH2<TH2D>(hname, htitle, hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Theta [Deg]", "En [eV]");
 
+		hname = "Phi_" + mShortName + (i+1);
+		htitle = "Phi " + mLongName + " " + (i+1);
+		fPhi[i] = MakeH1<TH1D>(hname, htitle, hist_angle_bins,0, 360, folder, "Phi [Deg]", "counts");
+
+		hname = "PhiEn_" + mShortName + (i+1);
+		htitle = "Energy vs. Phi " + mLongName + " " + (i+1);
+		fPhiEn[i] = MakeH2<TH2D>(hname, htitle, hist_angle_bins, 0, 360, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Phi [Deg]", "En [eV]");
+
+		hname = "PhiTheta_" + mShortName + (i+1);
+		htitle = "Phi vs. Theta " + mLongName + " " + (i+1);
+		fPhiTheta[i] = MakeSphericalH2<TH2D>(hname, htitle, hist_angle_bins, 0, 180, hist_angle_bins, 0, 360, folder, "Theta [Deg]", "Phi [Deg]");
+	
 		hname = "Rad_alpha_" + mShortName + (i+1);
 		htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName + " " + (i+1);
 		hxtitle = "Tof_" + mShortName + (i+1) + " / T_c = alpha / (2 Pi)";
@@ -435,7 +452,10 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 			fTheta[i]->Fill(mMomentum[i].Theta());
 			fThetaSin[i]->Fill(mMomentum[i].Theta(), (1/(sin((mMomentum[i].Theta())*3.141592654/180))));
 			fThetaSinOdial[i]->Fill(mMomentum[i].Theta());
-			fThetaEne[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Energy());
+			fThetaEn[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Energy(fParaMom->MASS));
+			fPhi[i]->Fill(mMomentum[i].Phi());
+			fPhiEn[i]->Fill(mMomentum[i].Phi(), mMomentum[i].Energy(fParaMom->MASS));
+			fPhiTheta[i]->Fill(mMomentum[i].Theta(), mMomentum[i].Phi());
 			fPxPy[i]->Fill(mMomentum[i].X(), mMomentum[i].Y());
 		}
 		fRad_alpha[i]->Fill( (mTof[i] * mNANO * mCHARGE_ABS * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMASS, mPos[i].R());

@@ -60,7 +60,10 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 	        std::vector<TH1D*>      fTheta;         /// Angular distribution
  		std::vector<TH1D*>      fThetaSin;      /// Angular Dist. devided by sin(Theta)
  		std::vector<TH1D*>      fThetaSinOdial;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
-		std::vector<TH2D*>	fThetaEne;	///< Histograms to show Theta (Energy vs Theta)
+		std::vector<TH2D*>	fThetaEn;	///< Histograms to show Theta (Energy vs Theta)
+		std::vector<TH1D*>      fPhi;         /// Angular distribution
+		std::vector<TH2D*>	fPhiEn;	///< Histograms to show Energy vs Phi
+		std::vector<TH2D*>	fPhiTheta;	///< Histograms to show Theta vs Phi
 		std::vector<TH1I*>	fPx;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPy;	///< Histograms to show X momentum
 		std::vector<TH1I*>	fPr;	///< Histograms to show r momentum

@@ -48,19 +48,23 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I* fCts_delay;	///< Histogram showing Event counts versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
-		TH2I*			fEmissionAngle_delay;  ///< Emssion angle of first electron versus molecule axis plottet against delay
-		TH2I*			fEmissionAngle_totE;   ///< Emssion angle of first electron plotted against total energy
-		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH1I*			fMolecElecAngle;  ///< Emssion angle of first electron (with respect to molecule)
+		TH1I*			fMolecElecAngleOdial;  ///< Emssion angle of first electron (with respect to molecule) with sinosoidal correction
+		TH2I*			fMolecElecAngle_delay;  ///< Emssion angle of first electron (with respect to molecule) versus plottet against delay
+		TH2I*			fEn_tot_MolecElecAngle;   ///< Total energy vs Emssion angle of first electron (with respect to molecule)
+		TH2I*			fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
-		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing electron long. momentum versus optical delay
-		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
+		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
+		std::vector<TH2I*>	fPri_delay;	///< Histogram showing ion radial momentum versus optical delay
 		std::vector<TH2I*>	fTheta_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSinOdial_e_delay;	///< Histogram showing electron angular distribution versus optical delay
-		std::vector<TH2I*>	fTheta_i_delay;	///< Histogram showing electron angular distribution versus optical delay
-		std::vector<TH2I*>	fThetaSin_i_delay;	///< Histogram showing electron angular distribution versus optical delay
-		std::vector<TH2I*>	fThetaSinOdial_i_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fPhi_e_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fTheta_i_delay;	///< Histogram showing ion angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSin_i_delay;	///< Histogram showing ion angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaSinOdial_i_delay;	///< Histogram showing ion angular distribution versus optical delay
+		std::vector<TH2I*>	fPhi_i_delay;	///< Histogram showing ion angular distribution versus optical delay		
 		TH2I*	fPzi_Pze;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
@@ -68,10 +72,13 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		TGo4Picture* fMaskPzi_Pze; ///< Mask for Histogram for alignment ease
 
-		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
-		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
-		std::vector<TH1I*>	fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		std::vector<TH2I*>	fEne_2Enr; 	///< KER of ion 1 and neutral atom vs energy electron 1
+		std::vector<TH1I*>	fEne;		///< Showing each electron's energy
+		std::vector<TH1I*>	fEnr;		///< Showing each ion's energy
+		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH2I*	fEne_2Enr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
+		TH2I*	fEn_tot_Theta_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
+		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
+		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	
 
 		std::vector<TH2I*>	fPxPz_e;	///< Histograms to show X mom vs. longitudinal momentum
 		std::vector<TH2I*>	fPyPz_e;	///< Histograms to show Y mom vs. longitudinal momentum
@@ -87,10 +94,16 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1D*>      fThetaSin_e;      /// Angular Dist. devided by sin(Theta)
 		std::vector<TH1D*>      fThetaSinOdial_e;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
 		std::vector<TH2D*>	fThetaEn_e;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH1D*>      fPhi_e;         /// Angular distribution
+		std::vector<TH2D*>	fPhiEn_e;	///< Histograms to show Energy vs Phi
+		std::vector<TH2D*>	fPhiTheta_e;	///< Histograms to show Phi vs Theta
 	        std::vector<TH1D*>      fTheta_i;         /// Angular distribution
 		std::vector<TH1D*>      fThetaSin_i;      /// Angular Dist. devided by sin(Theta)
 		std::vector<TH1D*>      fThetaSinOdial_i;      /// Angular Dist. devided by sin(Theta) generated with dedicated Make
 		std::vector<TH2D*>	fThetaEn_i;	///< Histograms to show transverse vs. longitudinal momentum
+		std::vector<TH1D*>      fPhi_i;         /// Angular distribution
+		std::vector<TH2D*>	fPhiEn_i;	///< Histograms to show Energy vs Phi
+		std::vector<TH2D*>	fPhiTheta_i;	///< Histograms to show Phi vs Theta
 
 	        std::vector<TH1I*>      fPx_e; ///< electron x-momentum
 	        std::vector<TH1I*>      fPy_e; ///< electron y-momentum
@@ -128,6 +141,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
 		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
+		TRemiPxyz mMomMolec; ///< H2 Molecule momentum vectors
 		TRemiPxyz mMomProj; ///< Initial momentum vector of the projectile;
 
 		Int_t calc_hist_raw_adc_min;	

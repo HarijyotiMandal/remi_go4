@@ -52,15 +52,21 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fZoomTofe_delay;	///< Histogram showing zoomed electron TOF versus optical delay
 		std::vector<TH2I*>	fZoomTofi_delay;	///< Histogram showing zoomed ion TOF versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
-		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay 
+		std::vector<TH2I*>	fEni_delay;	///< Histogram showing ion Energy versus optical delay 
 		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing electron radial momentum versus optical delay
-		std::vector<TH2I*>	fTheta_delay;	///< Histogram showing electron angular distribution versus optical delay
-		std::vector<TH2I*>	fThetaSin_delay;	///< Histogram showing electron  angular distribution versus optical delay
-		std::vector<TH2I*>	fThetaSinOdial_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fThetae_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaeSin_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaeSinOdial_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fPhie_delay;	///< Histogram showing electron polar distribution versus optical delay
+		std::vector<TH2I*>	fThetai_delay;	///< Histogram showing electron angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaiSin_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fThetaiSinOdial_delay;	///< Histogram showing electron  angular distribution versus optical delay
+		std::vector<TH2I*>	fPhii_delay;	///< Histogram showing electron polar distribution versus optical delay
+		TH2I*			fMolecElecAng_delay;  ///< Emssion angle of first electron (with respect to molecule) versus molecule axis plottet against delay
 
 		TH2I*	fInterfero1_delay;	///< Histogram showing HeNe-Interferometer Channel1 vs Delay.
 		TH2I*	fInterfero2_delay;	///< Histogram showing HeNe-Interferometer Channel2 vs Delay.
@@ -90,6 +96,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
 		std::vector<TH1I*>	fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fEne_2Enr; 	///< KER of ion 1 and neutral atom vs energy electron 1
+		std::vector<TH2I*>	fDPhi_Pzr; 	///< Delta Phi of ion 1 and electron 1 vs longitudinal momentum of electron 1
+		TH2I*			fEn_tot_MolecElecAng;   ///<  Total energy plotted against Emssion angle of first electron (with respect to molecule)
+		TH2I*			fEn_tot_Thetai;   ///<  Total energy plotted against Emssion angle of first ion
+		TH2I*			fEn_tot_Phii;   ///<  Total energy plotted against Emssion angle of first ion
+		TH1I*			fMolecElecAng;   ///< Emssion angle of first electron (with respect to molecule)
+		TH1I*			fMolecElecAngOdial;   ///< Emssion angle of first electron (with respect to molecule)
+
 
 
 		// Momentum objects
@@ -108,6 +121,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		TRemiCalcProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
 		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
+		TRemiPxyz mMomMolec; ///< H2 Molecule momentum vectors
 
 		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 
