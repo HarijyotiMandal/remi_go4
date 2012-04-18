@@ -74,6 +74,11 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		void FillElectronSpectra(TRemiElectronHit ElectronHit);
 		
+		void positioning(double r0[][3], double v0[][3], double distance1, double distance2, double alpha, double sigma[3]);
+		
+ 		void newtonPlot();
+
+		
 		void SimulateSingle();
 
 		void SimulateDouble();
@@ -98,6 +103,10 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiPxyz		mMomentumA;
 		TRemiPxyz		mMomentumB;
 		TRemiPxyz		mMomentumC;
+		TRemiPxyz		mMomentumSum;
+		TRemiPxyz		mNewtonMomentumA;
+		TRemiPxyz		mNewtonMomentumB;
+		TRemiPxyz		mNewtonMomentumC;
 		TRemiPxyz		mMotherMomentum;
 		TRemiPxyz		mBeamMomentum;
 		TRemiPxyz		mTempMomentum;
@@ -164,6 +173,10 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fHistXY;	
 		TH2I* fHistTofATofB;	
 		TH2I* fHistTofABTofC;	
+		TH2I* fNewtonPlot;
+		TH2I* fPsumXY;
+		TH2I* fPsumXZ;
+		TH2I* fPsumYZ;
 		
 		// Electron Hits
 		TH1I* fHistElectronTof;

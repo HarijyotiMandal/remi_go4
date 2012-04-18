@@ -49,11 +49,16 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fHistYtof = MakeH2<TH2I>("YvsTof", "Y vs time of flight", "tof_bins_coarse", "tof_min", "tof_max", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
 	fHistXY = MakeH2<TH2I>("XY", "XY detector position", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
 	fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
-	 fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
-	 	
+	fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
+	fNewtonPlot = MakeH2<TH2I>("Newton plot for triple decy", "Newton", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
+	fPsumXY = MakeH2<TH2I>("PSum XY", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumY [a.u.]");
+	fPsumXZ = MakeH2<TH2I>("PSum XZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumZ [a.u.]");
+	fPsumYZ = MakeH2<TH2I>("PSum YZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumY [a.u.]", "PSumZ [a.u.]");
+	 
+	 
 	folder = "electrons/";
 	fHistElectronTof = MakeH1<TH1I>("ElTof", "Time of flight", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
-	fHistElectronRadius = MakeH1<TH1I>("ElRad", "Time of flight", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]");
+	fHistElectronRadius = MakeH1<TH1I>("ElRad", "Time of flight", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]");
 	fHistElectronXtof = MakeH2<TH2I>("ElXvsTof", "X vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "X [mm]");
 	fHistElectronYtof = MakeH2<TH2I>("ElYvsTof", "Y vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
 	fHistElectronRtof = MakeH2<TH2I>("ElRvsTof", "R vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof [ns]", "R [mm]");
@@ -63,7 +68,7 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	
 	folder = "test/";
 	fHistTest = MakeH1<TH1I>("Test", "test", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
-	fHist2dTest = MakeH2<TH2I>("2dTest", "test", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
+	fHist2dTest = MakeH2<TH2I>("2dTest", "test", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
 	fHistTofATofBCtest = MakeH2<TH2I>("TofAvsTofB+TofC", "Ion A time vs  Ion B + Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A ", "Tof B [ns] + Tof C [ns]");
 	fHistTofBTofCAtest = MakeH2<TH2I>("TofBvsTofC+TofA", "Ion B time vs  Ion C + Ion A time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof B ", "Tof C [ns] + Tof A [ns]");
 	fHistTofCTofABtest = MakeH2<TH2I>("TofCvsTofA+TofB", "Ion C time vs  Ion A + Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof C ", "Tof A [ns] + Tof B [ns]");
@@ -486,11 +491,10 @@ double CalculateAnisotropy(float beta, float mBeta, TF1 *f1, float mRand1, float
 	return r;
 }
 
-
-//Rotation of 3 atomic molecule
-void rotateMolecule(double r0[][3], double v0[][3], double distance1, double distance2, double alpha, double gamma, double theta, double phi)
+//(thermal) Positioning for atoms in molecules
+void TRemiTofSimProc::positioning(double r0[][3], double v0[][3], double distance1, double distance2, double alpha, double sigma[3])
 {
-    for(int i=0; i<3;i++)
+ for(int i=0; i<3;i++)
     {
       for(int j=0; j<3; j++)
       {
@@ -499,22 +503,72 @@ void rotateMolecule(double r0[][3], double v0[][3], double distance1, double dis
     }
     
     alpha = alpha * TMath::Pi() / 180.;  
-    gamma = gamma * TMath::Pi() / 180.;  
-    theta = theta * TMath::Pi() / 180.;
-    phi = phi  * TMath::Pi() / 180.;
     
-        
+
     for(int j=0; j<3; j++)
     {
-      r0[0][j]=0;
+  
+      if(sigma[0]!=0) 
+	r0[0][j]= fRandom.Gaus(0.,sigma[0]);
+      else 
+	r0[0][j] = 0;
     }
     
-    r0[1][0] = 0;
-    r0[1][1] = 0;
-    r0[1][2] = distance1;
-    r0[2][0] = TMath::Sin(alpha) * distance2;
-    r0[2][1] = 0;
-    r0[2][2] = TMath::Cos(alpha) * distance2;
+    if(sigma[1]!=0) 
+    {
+      r0[1][0] = fRandom.Gaus(0.,sigma[1]);
+      r0[1][1] = fRandom.Gaus(0.,sigma[1]);
+      r0[1][2] = fRandom.Gaus(distance1,sigma[1]);
+    }
+    else
+    {
+      r0[1][0] = 0.;
+      r0[1][1] = 0.;
+      r0[1][2] = distance1;
+    }
+      
+     if(sigma[2]!=0) 
+    {  
+      r0[2][0] = fRandom.Gaus(TMath::Sin( alpha ) * distance2,sigma[2]);
+      r0[2][1] = fRandom.Gaus(0.,sigma[2]);
+      r0[2][2] =  fRandom.Gaus(TMath::Cos( alpha ) * distance2,sigma[2]);
+    }
+      else
+    {
+      r0[2][0] = TMath::Sin( alpha ) * distance2;
+      r0[2][1] = 0.;
+      r0[2][2] = TMath::Cos( alpha ) * distance2;
+    }
+}
+
+
+//Rotation of 3 atomic molecule
+void rotateMolecule(double r0[][3], double v0[][3], double distance1, double distance2, double alpha, double gamma, double theta, double phi)
+{
+//     for(int i=0; i<3;i++)
+//     {
+//       for(int j=0; j<3; j++)
+//       {
+// 	  v0[i][j]=0;	//v0[particle][coordinate]
+//       }
+//     }
+//     
+     gamma = gamma * TMath::Pi() / 180.;  
+     theta = theta * TMath::Pi() / 180.;
+     phi = phi  * TMath::Pi() / 180.;
+//     
+//         
+//     for(int j=0; j<3; j++)
+//     {
+//       r0[0][j]=0;
+//     }
+//     
+//     r0[1][0] = 0;
+//     r0[1][1] = 0;
+//     r0[1][2] = distance1;
+//     r0[2][0] = TMath::Sin(alpha) * distance2;
+//     r0[2][1] = 0;
+//     r0[2][2] = TMath::Cos(alpha) * distance2;
     
     //Define rotation matrix {{a,b,c},{d,e,f},{g,h,i}}
     double a = TMath::Cos(gamma) * TMath::Cos(phi) * TMath::Cos(theta) - TMath::Sin(gamma) * TMath::Sin(phi);
@@ -546,7 +600,33 @@ void rotateMolecule(double r0[][3], double v0[][3], double distance1, double dis
 }
 
 
-//Solving ODE numerically
+// Create Newton plots, particle A is put along x-axis, particle B in upper half, particle C in lower half
+void TRemiTofSimProc::newtonPlot()
+{
+  double theta = mMomentumA.Theta();
+  double phi = mMomentumA.Phi();
+  
+  mMomentumA.RotateZ(-phi);
+  mMomentumA.RotateY(-theta);
+   
+  mMomentumB.RotateZ(-phi);
+  mMomentumB.RotateY(-theta);
+    
+  mMomentumC.RotateZ(-phi);
+  mMomentumC.RotateY(-theta);
+    
+  phi = mMomentumB.Phi();
+  
+  mMomentumB.RotateZ(-phi);
+    
+  mMomentumC.RotateZ(-phi);
+ 
+   fNewtonPlot->Fill(mMomentumB.Z(), TMath::Abs( mMomentumB.X() ));
+   fNewtonPlot->Fill(mMomentumC.Z(), - TMath::Abs( mMomentumC.X() ));
+		
+}
+
+//Solving three particle ODE numerically
 void stepper(double r0[][3], double v0[][3], double Q[], double m[], double precision, double kappa, double &t_end)
 {
 
@@ -713,7 +793,7 @@ void TRemiTofSimProc::SimulateDouble()
 void TRemiTofSimProc::SimulateTriple()
 {
 	double mTheta; double mPhi; double mGamma;
-	double r0[3][3];  double v0[3][3]; double Q[3]; double m[3];
+	double r0[3][3];  double v0[3][3]; double Q[3]; double m[3]; double sigma[3];
 	double mBeta[mNumTriple];
 	
 	double mTofA; double mTofB; double mTofC;
@@ -736,11 +816,14 @@ void TRemiTofSimProc::SimulateTriple()
  			//Distance = 0 || alpha = 0 && d1=d2 is interpreted as infinite (!) distance!
 			if((fTriplePara[i]->Distance1 && fTriplePara[i]->Distance2) != 0 && (fTriplePara[i]->Alpha != 0 || fTriplePara[i]->Distance1 != fTriplePara[i]->Distance2) ) 
 			{
-			      Q[0] = fTripleParaIonA[i]->Charge;  m[0] = fTripleParaIonA[i]->Mass;
-			      Q[1] = fTripleParaIonB[i]->Charge;  m[1] = fTripleParaIonB[i]->Mass;
-			      Q[2] = fTripleParaIonC[i]->Charge;  m[2] = fTripleParaIonC[i]->Mass;
+			      Q[0] = fTripleParaIonA[i]->Charge;  m[0] = fTripleParaIonA[i]->Mass; sigma[0] = fTripleParaIonA[i]->Position;
+			      Q[1] = fTripleParaIonB[i]->Charge;  m[1] = fTripleParaIonB[i]->Mass; sigma[1] = fTripleParaIonB[i]->Position;
+			      Q[2] = fTripleParaIonC[i]->Charge;  m[2] = fTripleParaIonC[i]->Mass; sigma[2] = fTripleParaIonC[i]->Position;
+	
 			      
-			 // Use anisotropy for lineary molecules or non-linear molecules, if beta ==0
+			      positioning(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, sigma);
+			      
+			 // Use random orientation of lineary molecules or non-linear molecules (only if beta ==0)
 			 	//if(fTriplePara[i]->Alpha == 180) 
 			 	if((fTriplePara[i]->Alpha == 180 || fTriplePara[i]->Beta == 0) && fTriplePara[i]->Anisotrop == 1) 
 			      	{
@@ -752,7 +835,7 @@ void TRemiTofSimProc::SimulateTriple()
 				  rotateMolecule(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, mGamma, mTheta, mPhi);
 			      }
 			      
-			  // No anisotropy for non-lineary molecules    
+			  // No anisotropy possible for non-lineary molecules    
 			      else
 			      {
 				  rotateMolecule(r0, v0, fTriplePara[i]->Distance1, fTriplePara[i]->Distance2, fTriplePara[i]->Alpha, fTriplePara[i]->Gamma, fTriplePara[i]->Theta, fTriplePara[i]->Phi);
@@ -768,12 +851,13 @@ void TRemiTofSimProc::SimulateTriple()
 			      
 			      if(fTriplePara[i]->Alpha == 180) 
 			      {
-				      mCoulombMomentumA.RotateY(-fTriplePara[i]->Theta);
+				      
 				      mCoulombMomentumA.RotateZ(-fTriplePara[i]->Phi);
-				      mCoulombMomentumB.RotateY(-fTriplePara[i]->Theta);
+				      mCoulombMomentumA.RotateY(-fTriplePara[i]->Theta);
 				      mCoulombMomentumB.RotateZ(-fTriplePara[i]->Phi);
-				      mCoulombMomentumC.RotateY(-fTriplePara[i]->Theta);
+				      mCoulombMomentumB.RotateY(-fTriplePara[i]->Theta);
 				      mCoulombMomentumC.RotateZ(-fTriplePara[i]->Phi);
+				      mCoulombMomentumC.RotateY(-fTriplePara[i]->Theta);
 			      }
 			}
 			else	//no need to calculate anisotropy in this case
@@ -860,10 +944,20 @@ void TRemiTofSimProc::SimulateTriple()
 				fHistTofABTofC->Fill(mTofA + mTofB, mTofC);
 				
 			}
-				fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
-				fHistTofBTofCAtest  -> Fill(mTofB, mTofC + mTofA);
-				fHistTofCTofABtest -> Fill(mTofC, mTofA + mTofB);
-
+			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
+			
+			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
+			
+			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
+			
+			mMomentumSum  = mMomentumA + mMomentumB + mMomentumC;
+			
+			fPsumXY -> Fill(mMomentumSum.X(), mMomentumSum.Y() ) ;
+			fPsumXZ -> Fill(mMomentumSum.X(), mMomentumSum.Z() );
+			fPsumYZ ->  Fill(mMomentumSum.Y(), mMomentumSum.Z() );
+					
+			newtonPlot();
+			
 		}
 	}
 }
@@ -883,7 +977,7 @@ void TRemiTofSimProc::SimulateElectrons()
 			{
 				if(fParaElectron[i]->SigmaEnergy != 0)
 				{
-					energy = fRandom.Gaus(fParaElectron[i]->Energy, fParaElectron[i]->SigmaEnergy);
+				 energy = TMath::Abs( fRandom.Gaus(fParaElectron[i]->Energy, fParaElectron[i]->SigmaEnergy) );
 				}
 				else
 				{

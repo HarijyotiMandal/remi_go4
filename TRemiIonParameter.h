@@ -17,6 +17,7 @@ class TRemiIonParameter : public TGo4Parameter
 		
 		Int_t	Mass;
 		Int_t	Charge;
+		Double_t  Position; ///< Deviation (sigma) from mean position [a.u.]
 		
 	private:
 		/**
@@ -26,6 +27,7 @@ class TRemiIonParameter : public TGo4Parameter
 		{
 			Mass = 1;
 			Charge = 1;
+			Position = 0.;
 		}
 	
 	ClassDef(TRemiIonParameter,1);
