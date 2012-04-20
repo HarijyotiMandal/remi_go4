@@ -97,20 +97,17 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	mValidOutputEvent = kFALSE;
 	
-	while (!mValidOutputEvent)
-	{
-		if (!mServerIsOpen)
-			CheckForReconnect();
-		RunWaitingProcesses();
+	if (!mServerIsOpen)
+		CheckForReconnect();
+	RunWaitingProcesses();
 
-		// Get Event from Buffer if buffer is not empty and no event currently open
-		if (!mEventHasData && (fEventBuffer.size() > 0) )
-			GetEventFromBuffer();
-		
-		// Extract data of one minibunch and copy it into the output event
-		if (mEventHasData)
-			SingleShotEvent();
-	}
+	// Get Event from Buffer if buffer is not empty and no event currently open
+	if (!mEventHasData && (fEventBuffer.size() > 0) )
+		GetEventFromBuffer();
+	
+	// Extract data of one minibunch and copy it into the output event
+	if (mEventHasData)
+		SingleShotEvent();
 
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
