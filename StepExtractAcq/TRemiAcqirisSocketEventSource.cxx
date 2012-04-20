@@ -160,8 +160,10 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 {
 	cout << "**** TRemiAcqirisSocketEventSource: Close connection"<< endl;
-	delete fSocket;
-	delete fMonitor;
+	if (fSocket)
+		delete fSocket;
+	if (fMonitor)
+		delete fMonitor;
 	return 0;
 }
 
