@@ -64,9 +64,9 @@ void TRemiAcqirisSocketEventSource::Init()
 	
 	fEventBuffer = vector<TRemiAcqirisEvent*> (0);
 
-	mWaitingProcessesThen = (long long) gSystem->Now();
+	mWaitingProcessesThen = (Long64_t) gSystem->Now();
 	
-	mReconnectThen = (long long) gSystem->Now();
+	mReconnectThen = (Long64_t) gSystem->Now();
 	mReconnectInterval = fConfigFile->read("acq_reconnect_interval", 1000);
 	
 	// Open Socket
@@ -243,10 +243,10 @@ Bool_t TRemiAcqirisSocketEventSource::GetEventFromBuffer()
  */
 void TRemiAcqirisSocketEventSource::RunWaitingProcesses()
 {
-	if ( ((long long) gSystem->Now() - mWaitingProcessesThen) > 5)
+	if ( ((Long64_t) gSystem->Now() - mWaitingProcessesThen) > 5)
 	{
 		gSystem->ProcessEvents();
-		mWaitingProcessesThen = (long long) gSystem->Now();
+		mWaitingProcessesThen = (Long64_t) gSystem->Now();
 	}
 }
 
@@ -255,10 +255,10 @@ void TRemiAcqirisSocketEventSource::RunWaitingProcesses()
  */
 void TRemiAcqirisSocketEventSource::CheckForReconnect()
 {
-	if ( ((long long) gSystem->Now() - mReconnectThen) > mReconnectInterval)
+	if ( ((Long64_t) gSystem->Now() - mReconnectThen) > mReconnectInterval)
 	{
 		OpenSocket();
-		mReconnectThen = (long long) gSystem->Now();
+		mReconnectThen = (Long64_t) gSystem->Now();
 	}
 }
 
