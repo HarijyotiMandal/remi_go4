@@ -157,8 +157,6 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 {
 	cout << "**** TRemiAcqirisSocketEventSource: Close connection"<< endl;
-	if (fSocket)
-		delete fSocket;
 	if (fMonitor)
 		delete fMonitor;
 	return 0;
@@ -202,6 +200,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 			{
 				cout << "Connection closed after reading buffer"<<endl;
 				Socket->Close();
+				mServerIsOpen = kFALSE;
 			}
 			SetCreateStatus(1);
 			SetErrMess("something bad happened reading the buffer ");

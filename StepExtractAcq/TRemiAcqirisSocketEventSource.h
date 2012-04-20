@@ -67,7 +67,6 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 		Long64_t	mReconnectInterval;	///< Times between reconnect attempts
 		Long64_t	mReconnectThen;	///< Time reference for reconnect checker
 		
-		TSocket* 	fSocket;	///< Socket that connects with the data source
 		TString 	mServerUrl;	///< name of Stream server
 		Bool_t 	mServerIsOpen;	///< Flag whether server connection is open
 		
