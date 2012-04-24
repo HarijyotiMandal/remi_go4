@@ -64,6 +64,11 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fHistElectronRtof = MakeH2<TH2I>("ElRvsTof", "R vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof [ns]", "R [mm]");
 	fHistElectronRTofOverTomega = MakeH2<TH2I>("ElRvsTofOverT_omega", "R vs Tof/T_omega", "tof_bins_coarse_electrons", "normalized_bins_min", "normalized_bins_max", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof/T_omega", "R [mm]");
 	fHistElectronXY = MakeH2<TH2I>("ElXY", "XY detector position", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
+	fHistElectronPxPy = MakeH2<TH2I>("ElPxPx", "Reconstructed Px vs. Py", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Px [a.u.]", "Py [a.u.]");
+	fHistElectronPxPz = MakeH2<TH2I>("ElPxPz", "Reconstructed Px vs. Pz", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Px [a.u.]", "Pz [a.u.]");
+	fHistElectronPyPz = MakeH2<TH2I>("ElPyPz", "Reconstructed Py vs. Pz", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Py [a.u.]", "Pz [a.u.]");
+	fHistElectronEnergy = MakeH1<TH1I>("ElEn", "Reconstructed Energy", "xy_bins_electrons", "0", "xy_max", folder, "Energy [eV]");
+	fHistElectronPzEn = MakeH2<TH2I>("ElPzEn", "Reconstructed Pz vs. Energy", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Pz [a.u.]", "Energy [eV]");
 	
 	
 	folder = "test/";
@@ -334,7 +339,7 @@ void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum
 	
 	const double charge = 1.60217653e-19, mass = 9.10938291e-31, momentumSi = 1.992851e-24;
 	double time;
-	double momZ = Momentum.Z()*momentumSi, momTang = TMath::Sqrt(Momentum.X()*momentumSi * Momentum.X()*momentumSi + Momentum.Y()*momentumSi * Momentum.Y()*momentumSi );
+	double momZ = Momentum.Z()*momentumSi, momRad = TMath::Sqrt(Momentum.X()*momentumSi * Momentum.X()*momentumSi + Momentum.Y()*momentumSi * Momentum.Y()*momentumSi );
 
 	
 	// Time-of-flight in [s]
@@ -350,7 +355,7 @@ void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum
 		//Magnetic field parallel to electric field
 		double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
 		double alpha = omega * time;
-		double radius_0 = momTang / (omega * mass) ;
+		double radius_0 = momRad / (omega * mass) ;
 		double radius = 2.0 * radius_0 * TMath::Abs(TMath::Sin( alpha / 2. ) ) ;
 		double phi_0 = Momentum.Phi() * 2. * TMath::Pi() / 360.0;
 		int integer = static_cast<int>(alpha / (2. * TMath::Pi()));
@@ -452,6 +457,33 @@ void TRemiTofSimProc::FillElectronSpectra(TRemiElectronHit ElectronHit)
 	  fHistElectronRtof->Fill(ElectronHit.Tof(), radius);
 	  fHistElectronXY->Fill(ElectronHit.X(), ElectronHit.Y());
 }
+
+
+void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit)
+{
+  const double charge = 1.60217653e-19, mass = 9.10938291e-31, momentumSi = 1.992851e-24;
+  double r = TMath::Sqrt( ElectronHit.X() * ElectronHit.X() + ElectronHit.Y() * ElectronHit.Y() ) * 1.e-3; //radius from center in [m]
+  double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
+  double alpha = omega * ElectronHit.Tof() * 1.e-9;
+  int integer = static_cast<int>(alpha / (2. * TMath::Pi()));
+  double modulus = alpha - static_cast<double> ( integer ) * (2. * TMath::Pi());
+  
+  double momRad =  omega * mass * r / ( 2 * TMath::Abs( TMath::Sin( alpha / 2 ) ) );
+  double momTang = fParaSpect->AccelLength * fParaSpect->AccelLength / fParaSpect->Voltage * mass * mass / charge - 1./2. * mass * ElectronHit.Tof() * 1.e-9 *ElectronHit.Tof() * 1.e-9;
+  
+  double momX = momRad * TMath::Sin( TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + omega / 2. * ElectronHit.Tof() * 1.e-9 * modulus);
+  double momY = momRad * TMath::Cos( TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + omega / 2. * ElectronHit.Tof() * 1.e-9 * modulus);
+  
+  mMomentum.SetXYZ(momX * momentumSi, momY * momentumSi, momTang * momentumSi);
+  
+  fHistElectronPxPy->Fill(mMomentum.X(), mMomentum.Y() );
+  fHistElectronPxPz->Fill(mMomentum.X(), mMomentum.Z() );
+  fHistElectronPyPz->Fill(mMomentum.Y(), mMomentum.Z() );
+  fHistElectronEnergy->Fill( ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge );
+  fHistElectronPzEn->Fill(mMomentum.Z(), ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge ) ;
+  	  
+}
+
 
 double CalculateAnisotropy(float beta, float mBeta, TF1 *f1, float mRand1, float mRand2)
 {
@@ -999,6 +1031,9 @@ void TRemiTofSimProc::SimulateElectrons()
 			
 			// Fill spectra
 			FillElectronSpectra(mTempElectronHit);	
+			
+			// Recalculate Momenta from spectr
+			MomentumCalculation(mTempElectronHit);	
 			
 		}
 	}

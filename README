@@ -1,7 +1,7 @@
 Manual for installing GSL libraries:
 
 1. Download:
-	Download GSL version  gsl-1.15.tar.gz (May 06 22:18) from
+	Download GSL version  gsl-1.15.tar.gz (2011 May 06 22:18) from
 	ftp://ftp.gnu.org/gnu/gsl/
 
 2. Installation:
