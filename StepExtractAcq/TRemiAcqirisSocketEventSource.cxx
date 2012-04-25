@@ -136,7 +136,7 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		{
 			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << Socket->GetInetAddress().GetHostName()<<endl;
 
-			if (!fMonitor)
+// 			if (!fMonitor)
 			{
 				fMonitor = new TMonitor();
 // 			if (!fMonitor->IsActive(Socket))
@@ -159,6 +159,12 @@ Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 	cout << "**** TRemiAcqirisSocketEventSource: Close connection"<< endl;
 	if (fMonitor)
 		delete fMonitor;
+	// clear event buffer
+	while (fEventBuffer.size())
+	{
+		delete fEventBuffer.back();
+		fEventBuffer.pop_back();
+	}
 	return 0;
 }
 
