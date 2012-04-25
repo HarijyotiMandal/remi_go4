@@ -14,7 +14,6 @@
 #include "Rtypes.h"
 
 #include <vector>
-#include "../../../bin/root_v528/include/Rtypes.h"
 
 class TRemiAcqirisEvent;
 
