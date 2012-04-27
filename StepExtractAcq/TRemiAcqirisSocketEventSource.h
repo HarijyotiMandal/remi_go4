@@ -54,8 +54,11 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 		void Init();
 		Int_t OpenSocket();
 		Int_t CloseSocket();
+		
+		Int_t ReceiveDataDirect();
 
 		TMonitor*	fMonitor;	///< Monitor to wait for data
+		TSocket*	fReceiverSocket;	///< Socket to receive data
 		
 		Bool_t	GetEventFromBuffer ();
 		

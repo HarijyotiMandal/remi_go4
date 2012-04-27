@@ -69,6 +69,8 @@ void TRemiAcqirisSocketEventSource::Init()
 	mReconnectThen = (Long64_t) gSystem->Now();
 	mReconnectInterval = fConfigFile->read("acq_reconnect_interval", 1000);
 	
+	fAcqirisEvent.init(mNumAcqChan, fConfigFile);
+	
 	// Open Socket
 	mServerIsOpen = kFALSE;
 /*	if (!fMonitor)
@@ -99,11 +101,10 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	if (!mServerIsOpen)
 		CheckForReconnect();
-	RunWaitingProcesses();
 
 	// Get Event from Buffer if buffer is not empty and no event currently open
-	if (!mEventHasData && (fEventBuffer.size() > 0) )
-		GetEventFromBuffer();
+	if (!mEventHasData && mServerIsOpen )
+		ReceiveDataDirect();
 	
 	// Extract data of one minibunch and copy it into the output event
 	if (mEventHasData)
@@ -123,8 +124,8 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		cout << "**** TRemiAcqirisSocketEventSource: Currently trying to connect to:" << mServerUrl <<endl;
 		
 		//create a socket and connect it to the adress given above
-		TSocket *Socket = new TSocket(mServerUrl, 9090);
-		if (!Socket->IsValid())
+		fReceiverSocket = new TSocket(mServerUrl, 9090);
+		if (!fReceiverSocket->IsValid())
 		{
 			SetCreateStatus(1);
 			SetErrMess(Form("**** TRemiAcqirisSocketEventSource: could not connect to: %s", mServerUrl.Data()));
@@ -134,17 +135,17 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		}
 		else
 		{
-			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << Socket->GetInetAddress().GetHostName()<<endl;
+			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << fReceiverSocket->GetInetAddress().GetHostName()<<endl;
 
 // 			if (!fMonitor)
 			{
 				fMonitor = new TMonitor();
 // 			if (!fMonitor->IsActive(Socket))
 // 			{
-				fMonitor->Add(Socket);
+// 				fMonitor->Add(fReceiverSocket);
 			
 				// Connect socket with ReceiveData() function
-				fMonitor->Connect("Ready(TSocket*)", "TRemiAcqirisSocketEventSource", this, "ReceiveData(TSocket*)");
+// 				fMonitor->Connect("Ready(TSocket*)", "TRemiAcqirisSocketEventSource", this, "ReceiveData(TSocket*)");
 			}
 		}
 		
@@ -159,6 +160,8 @@ Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 	cout << "**** TRemiAcqirisSocketEventSource: Close connection"<< endl;
 	if (fMonitor)
 		delete fMonitor;
+	if (fReceiverSocket)
+		delete fReceiverSocket;
 	// clear event buffer
 	while (fEventBuffer.size())
 	{
@@ -228,6 +231,60 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 	
 	return kTRUE;
 }
+
+Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
+{
+	if (fReceiverSocket && fReceiverSocket->IsValid())
+	{
+		Int_t length;
+		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(Int_t));
+		if (answer <= 0)
+		{
+			fReceiverSocket->Close();
+			mServerIsOpen = kFALSE;
+			std::cout << "**** TRemiAcqirisSocketEventSource: Server " << mServerUrl << " failed to send the length of the buffer " << std::endl;
+			return 0;
+		}
+		else	// We got the buffer length
+		{
+
+			// we do not need to read the complete buffer, because we already read the first 4 bytes
+			length -= sizeof(Int_t); 
+			
+			// resize mBuffer if it is too small
+			if (mSizeOfBuffer < length)
+			{
+				delete [] mBuffer;
+				mBuffer = new char[length*2];
+				mSizeOfBuffer = length*2;
+			}
+			
+			// read stream into buffer
+			answer = fReceiverSocket->RecvRaw(mBuffer, length);
+			if (answer <= 0)
+			{
+				fReceiverSocket->Close();
+				mServerIsOpen = kFALSE;
+				std::cout << "**** TRemiAcqirisSocketEventSource: Server " << mServerUrl << " failed to send the buffer " << std::endl;
+				return 0;
+			}
+			else // We have a buffer
+			{
+				TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer,length);
+				fAcqirisEvent.clear();
+				fAcqirisEvent.readEvent(BufferHandler);
+				mEventHasData = kTRUE;
+				return 1;
+			}
+		}
+	} 
+	else	// Socket not active
+	{
+		mServerIsOpen = kFALSE;
+		return 0;
+	}
+}
+
 
 /**
  * \brief Get the last event from the temporary buffer and process it
