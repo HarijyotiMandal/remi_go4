@@ -109,6 +109,8 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	// Extract data of one minibunch and copy it into the output event
 	if (mEventHasData)
 		SingleShotEvent();
+	
+	FillTo1DHist(mValidOutputEvent, "Valid output", "Valid output event", 2, 0, 2, "Acq");
 
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
@@ -274,6 +276,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 				fAcqirisEvent.clear();
 				fAcqirisEvent.readEvent(BufferHandler);
 				mEventHasData = kTRUE;
+				mMinibunchIndex = 0;
 				return 1;
 			}
 		}
