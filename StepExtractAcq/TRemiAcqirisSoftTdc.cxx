@@ -2,6 +2,7 @@
 
 #include "Parameters/TRemiAcqirisCfdParameter.h"
 #include "Parameters/TRemiAcqirisRisEParameter.h"
+#include "Parameters/TRemiAcqirisCoMParameter.h"
 #include "TRemiAcqirisEvent.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisPeak.h"
@@ -51,6 +52,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	{
 		case 1 :	// CoM
 			paraname += "CoM";
+			fParaSoftTdc = MakeParam<TRemiAcqirisCoMParameter>(paraname, folder);
 			break;
 			
 		case 2 :	// CFD
@@ -104,9 +106,9 @@ template <typename T>
 void TRemiAcqirisSoftTdc::fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	Double_t baseline = p->getParentChannel()->getBaseline(); // vorher Long_t
-	Double_t threshold = p->getParentChannel()->getNoise(); // vorher Long_t
+// 	Double_t threshold = p->getParentChannel()->getNoise(); // vorher Long_t
 // 	Long_t timestamp = p->getParentPuls()->getTimestamp();
-	threshold = p->getParentChannel()->getNoise();
+// 	threshold = p->getParentChannel()->getNoise();
 		//threshold = p->getParentPuls()->getParentChannel()->getCFDSettings()->getThreshold(timestamp);	//this is in mV			// habe die folgenden 3 Zeilen auskommentiert zum einen weils den CFD nicht mehr gibt und zum anderen weil horpos nirgendwo verwendet wird -- Moritz 9.1.09 --
 		//threshold /= p->getParentPuls()->getParentChannel()->getVertGain();								//now it is in ADC Bytes
 		//Double_t horpos = p->getParentPuls()->getParentChannel()->getParentEvent()->getHorpos()*1.e9;
@@ -205,7 +207,7 @@ void TRemiAcqirisSoftTdc::com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
 {
 	T * Data = (T *) Pulse->getData();
 	Int_t baseline = p->getParentChannel()->getBaseline();
-	Int_t threshold = p->getParentChannel()->getNoise();
+	Int_t threshold = dynamic_cast<TRemiAcqirisCoMParameter*>(fParaSoftTdc)->Threshold;
 	Int_t timestamp = Pulse->getTimestamp();
 
 	//--this function goes through the puls from start to stop and finds the center of mass--//
@@ -382,7 +384,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Puls
 	Bool_t firsttime=true;
 	Int_t startpos=-1;
 
-	Double_t threshold = fParentChannel->getNoise();			
+	Double_t threshold = dynamic_cast<TRemiAcqirisCoMParameter*>(fParaSoftTdc)->Threshold;
 	Double_t baseli = fParentChannel->getBaseline(); // vorher Int_t
 
 	T * Data = (T*) Pulse->getData();
