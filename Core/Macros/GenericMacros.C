@@ -5,14 +5,16 @@ void help()
 	cout<<"******Root macros written for use with the GENERiC code within Go4******"<<endl;
 	cout<<endl;
 	cout<<endl;
-	cout<<" 1.)  circle(center=0) (draws a circle with center)"<<endl;
+/*	cout<<" 1.)  circle(center=0) (draws a circle with center)"<<endl;
 	cout<<" 2.)  prox(Nbr+-Bins=-1) (if nbr+-bins is >-1 then it draws the"<<endl;
 	cout<<"              projection in a separat canvas online with +- nbrbins"<<endl;
-	cout<<"              around the mouse)"<<endl;
-	cout<<" 3.)  proy(Mbr+-Bins=-1) (same thing here for projection to Y)"<<endl;
-	cout<<" 4.)  int1D(); int2D()        (gives U the nbr of entries in the selected Area)"<<endl;
-	cout<<" 5.)  findMaximum(hist, max=0)   (find the maximum in hist)"<<endl; 
-	cout<<" 6.)  findMinimum(hist, min=0)   (find the minimum in hist)"<<endl;
+	cout<<"              around the mouse)"<<endl;*/
+// 	cout<<" 3.)  proy(Mbr+-Bins=-1) (same thing here for projection to Y)"<<endl;
+	cout<<" 1.)  int1D(); int2D()        (gives U the nbr of entries in the selected Area)"<<endl;
+	cout<<" 2.)  ratio1D(hist, xmin1, xmax1, xmin2, xmax2) (gives the ratio between two" <<endl;
+	cout<<"               integrals in the same histogram" << endl;
+	cout<<" 3.)  findMaximum(hist, max=0)   (find the maximum in hist)"<<endl; 
+	cout<<" 4.)  findMinimum(hist, min=0)   (find the minimum in hist)"<<endl;
 	cout<<endl;
 }
 
@@ -79,7 +81,9 @@ void int1D (const char * histname, Double_t xmin, Double_t xmax)
 		reset = kFALSE;
 		if (hist->GetDimension() == 1)
 		{
-			std::cout << "Histogram " << hist->GetName() << " from " << xmin << " to " << xmax << " has integral " << hist->Integral(xmin, xmax) << std::endl;
+			Int_t xbin1 = hist->FindFixBin(xmin);
+			Int_t xbin2 = hist->FindFixBin(xmax);
+			std::cout << "Histogram " << hist->GetName() << " from " << hist->GetBinLowEdge(xbin1) << " to " << hist->GetBinLowEdge(xbin2) + hist->GetBinWidth(xbin2) << " has integral " << hist->Integral(xbin1, xbin2) << std::endl;
 		}
 	
 	}
@@ -100,7 +104,11 @@ void int2D (const char * histname, Double_t xmin, Double_t xmax, Double_t ymin, 
 		reset = kFALSE;
 		if (hist->GetDimension() == 2)
 		{
-			std::cout << "Histogram " << hist->GetName() << " from (x) " << xmin << " to " << xmax << ", (y) " << ymin << " to " << ymax << " has integral " << dynamic_cast<TH2*>(hist)->Integral(xmin, xmax, ymin, ymax) << std::endl;
+			TH2* hist2 = dynamic_cast<TH2*>(hist);
+			Int_t x1, y1, z1, x2, y2, z2;
+			hist->GetBinXYZ(hist->FindFixBin(xmin, ymin), x1, y1, z1);
+			hist->GetBinXYZ(hist->FindFixBin(xmax, ymax), x2, y2, z2);
+			std::cout << "Histogram " << hist->GetName() << " from (x) " << hist->GetBinLowEdge(x1) << " to " << hist->GetBinLowEdge(x2) + hist->GetBinWidth(x2) << ", (y) " << hist->GetBinLowEdge(y1) << " to " << hist->GetBinLowEdge(y2) + hist->GetBinWidth(y2) << " has integral " << hist2->Integral(x1, x2, y1, y2) << std::endl;
 		}
 	
 	}
@@ -109,6 +117,28 @@ void int2D (const char * histname, Double_t xmin, Double_t xmax, Double_t ymin, 
 	return;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void ratio1D(const char* histname, Double_t xmin1, Double_t xmax1, Double_t xmin2, Double_t xmax2)
+{
+	Bool_t reset = kTRUE;
+	TH1* hist;
+	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	{
+		reset = kFALSE;
+		if (hist->GetDimension() == 1)
+		{
+			Int_t xminbin1 = hist->FindFixBin(xmin1);
+			Int_t xmaxbin1 = hist->FindFixBin(xmax1);
+			Int_t xminbin2 = hist->FindFixBin(xmin2);
+			Int_t xmaxbin2 = hist->FindFixBin(xmax2);
+			std::cout << "Histogram " << hist->GetName() << " from " << hist->GetBinLowEdge(xminbin1) << " to " << hist->GetBinLowEdge(xmaxbin1) + hist->GetBinWidth(xmaxbin1) << " has integral " << hist->Integral(xminbin1, xmaxbin1) << std::endl << "\tand from " << hist->GetBinLowEdge(xminbin2) << " to " << hist->GetBinLowEdge(xmaxbin2) + hist->GetBinWidth(xmaxbin2) << " has integral " << hist->Integral(xminbin2, xmaxbin2) << std::endl << "\tThe ratio is " << hist->Integral(xminbin1, xmaxbin1)/hist->Integral(xminbin2, xmaxbin2) << std::endl;
+		}
+		
+	}
+	if (reset) 
+		std::cout << "Histogram " << histname << " not found!" << std::endl;
+	return;
+}
 
 
 ///////////////////////projection to X/////////////////////////////////////
@@ -1513,7 +1543,7 @@ void Multiply_SINE_1D()
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void normiereHist_a_auf_b(TH1D *a,TH1D *b, const char* newname)
 {
-	// überprüfe auf gleiche Anzahl an bins
+	// ï¿½berprï¿½fe auf gleiche Anzahl an bins
 	if(a->GetNbinsX() != b->GetNbinsX())
 	{
 		std::cout << "Histogramme muessen gleiche Anzahl an bins haben!" << std::endl;
