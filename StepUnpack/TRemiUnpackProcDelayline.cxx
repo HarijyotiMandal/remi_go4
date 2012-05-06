@@ -279,7 +279,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	fconTsum_y = MakeWinCon(cname, ctitle, hname, folder);
 	
 	// Condition for the delay line signal ranges
-	folder = basefolder + "/" + mShortName + "/Sort";
+	folder = basefolder + "/" + mShortName + "/SortCheck";
 	cname = "c_Sort_" + mXlabel + "1";
 	ctitle = "Window for allowed difference between " + mXlabel + "1 signal and MCP";
 	hname = "SortCheck_" + mXlabel + "1";

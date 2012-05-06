@@ -72,7 +72,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
 		
-		TH2I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
+		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		

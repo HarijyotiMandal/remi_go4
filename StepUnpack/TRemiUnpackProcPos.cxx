@@ -77,7 +77,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	
 	hname = "Tof_ConPos_" + mShortName + "_sort";
 	htitle = mLongName + " time-of-flight sorted hits with position condition";
-	fSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	fSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	
 	hname = "XY_" + mShortName + "_sort";
 	htitle = mLongName + " position sorted hits";
@@ -128,13 +128,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 	
-	folder = "Unpack";
+	folder = "Unpack/" + mShortName + "/sorted";
 	hname = "XY_" + mShortName + "_sort";
 	cname = "cXY_" + mShortName + "_sort";
 	ctitle = mLongName + "Position condition sorted hits";
 	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
 	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
-	fSortConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, cname, folder);
+	fSortConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	
 	//----------------------------------//
 	// Create other objects and vectors //

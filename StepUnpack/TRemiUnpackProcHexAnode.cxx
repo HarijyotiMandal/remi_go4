@@ -369,7 +369,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fconTsum_w = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
 	// Condition for the delay line signal ranges
-	folder = basefolder + "/" + mShortName + "/Sort";
+	folder = basefolder + "/" + mShortName + "/SortCheck";
 	cname = "c_Sort_" + mUlabel + "1";
 	ctitle = "Window for allowed difference between " + mUlabel + "1 signal and MCP";
 	hname = "SortCheck_" + mUlabel + "1";
