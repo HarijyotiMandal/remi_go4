@@ -119,7 +119,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Delay dependent plots
 	if (mUseDelay)
 	{
-		folder = basefolder + "Delay";
+		folder = basefolder + "/Delay/" + mShortName;
 		hname = "DelayTof_ConPos_" + mShortName + "_all";
 		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
 		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
