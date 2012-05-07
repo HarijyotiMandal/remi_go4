@@ -51,9 +51,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		// Histograms for sorted hits
 		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 
-		TGo4WinCond* 	fcon_SortTof;	//!< Time-of-flight condition for "sorted" histogram
-		
-		TH2I*	fSortDelayVsTof;	///< Histogram for Delay vs. sorted time of flight
 		
 		TH2I*	fSortXY;	///< Position spectra
 		TH1I*	fSortX;	///< X coordinate spectra
@@ -73,6 +70,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
 		
 		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
+		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
