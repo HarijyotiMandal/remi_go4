@@ -49,11 +49,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* ul);
 		
-		Float_t	GetStreakCam();
-		Float_t	GetCrossCorr();
-		Float_t	GetBam();
-		Float_t	GetStreakCamFast();
-
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
@@ -75,7 +70,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiUnpackProcDelay* fDelay;	///< Handles calibration of Delay stage signal
 		Bool_t	mUseDelay;	///< Is a delay stage employed?
 		Float_t mDelay;	///< Value of the a.c. delay
-		Float_t mDelayPP;	///< Value of the pump-probe delay
 		Int_t mMbIndex;		///Value of Minibunch Index
 
 	// other objects
@@ -88,45 +82,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		Int_t mAdcChanMbIndex; ///Mb-Index of single shot event
 		
 		TH1I*	fHistMbIndex;	///< Histogram of the Mb-Index of single shot event without any conditions
-		TH1I*	fHistMbIndex_eins;	///< Histogram of the Mb-Index_eins of single shot event without any conditions
 	
-	//Corrections for IR/FEL
-	
-		Float_t	mStreakCamValue;	///< Value of the streak camera in ?
-		Float_t	mCrossCorrValue;	///< Value of the cross correlator in ?
-		Float_t	mBamValue;		///< Value of the bam
-		Float_t	mStreakCamFastValue;	///< Value of the streak camera fast in ?
-		
-		Int_t	mAdcChanStreakCam;	///< ADC channel of the streak camera
-		Int_t	mAdcChanCrossCorr;	///< ADC channel of the cross correlator
-		Int_t	mAdcChanBam;	///< ADC channel of the bam
-		Int_t	mAdcChanStreakCamFast;	///< ADC channel of the streak camera fast
-		
-		TH1F*	fHistStreakCam;	///< Histogram of the Streak Camera without any conditions
-		TH1F*	fHistCrossCorr;	///< Histogram of the cross correlator without any conditions
-		TH1F*	fHistBam;	///< Histogram of the bam without any conditions
-		TH1F*	fHistStreakCamFast;	///< Histogram of the streak camera fast without any conditions
-		TH2F*	fHistDelayvsDelayPP;	///< Histogram AC-Delay vs IR(PP)-Delay without any conditions
-		TH2F*	fHistCrossCorrvsStreakCamFast;	///< Histogram of the Cross Correlator vs Streak Camera Fast without any conditions
-
-	//Time dependence histograms
-	
-		TH2F* fTofvsDelayPP_Mb1;	///< Histogram of Tof vs IR-Delay for Minibunch #1
-		TH1F* fTof_Mb1_early;	///< Histogram of Tof for Minibunch #1, IR early
-		TH1F* fTof_Mb1_late;	///< Histogram of Tof for Minibunch #1, IR late
-		TH2F* fTofvsX_Mb1;	///< Histogram of Tof vs X for Minibunch #1
-		TH2F* fTofvsY_Mb1;	///< Histogram of Tof vs Y for Minibunch #1
-		TH2F* fTofvsX_Mb1_early;	///< Histogram of Tof vs X for Minibunch #1, IR early
-		TH2F* fTofvsY_Mb1_early;	///< Histogram of Tof vs Y for Minibunch #1, IR early
-		TH2F* fTofvsX_Mb1_late;		///< Histogram of Tof vs X for Minibunch #1, IR late
-		TH2F* fTofvsY_Mb1_late;		///< Histogram of Tof vs Y for Minibunch #1, IR late
-		TH2F* fTofvsX_Mb4;	///< Histogram of Tof vs X for Minibunch #4
-		TH2F* fTofvsY_Mb4;	///< Histogram of Tof vs Y for Minibunch #4
-		TH2F* fTofvsX_Mb4_early;	///< Histogram of Tof vs X for Minibunch #4, IR early
-		TH2F* fTofvsY_Mb4_early;	///< Histogram of Tof vs Y for Minibunch #4, IR early
-		TH2F* fTofvsX_Mb4_late;		///< Histogram of Tof vs X for Minibunch #4, IR late
-		TH2F* fTofvsY_Mb4_late;		///< Histogram of Tof vs Y for Minibunch #4, IR late
-
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
