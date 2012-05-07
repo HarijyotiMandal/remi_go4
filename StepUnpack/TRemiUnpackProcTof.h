@@ -49,7 +49,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		void GetCondTof(std::vector<Bool_t> &CondTof) const;
 		void SetTof(std::vector<Double_t> tof);
 		void SetDelay(Float_t delay); 
-		void SetDelayPP(Float_t delay); 
 		UInt_t GetNumTofHits();
 
 	
@@ -76,18 +75,12 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight
 		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
-		TH1I* 	fTofAll_early;	//!< Histogram for all times-of-flight for IR early
-		TH1I* 	fTofAll_late;	//!< Histogram for all times-of-flight for IR late
-		 
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
 		
 		Bool_t	mUseDelay;		///< Generate spectra with delay stage?
 		Float_t mDelayValue;		///< Delay stage value
 		TH2I*	fDelayTofAll;		///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
-		Float_t mDelayPPValue;		///< Pump-probe Delay stage value
-		TH2I*	fDelayPPTofAll;		///< Pump-probe Delay vs. Tof spectrum for all hits
-		TH1I*	fDelayPPCTofAll;	///< Pump-probe Delay spectrum with Time-of-flight condition
 			
 	
 		TRandom3	fRandom;	///< Random number generator
