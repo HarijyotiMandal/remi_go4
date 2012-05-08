@@ -39,6 +39,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Read information from configuration file //
 	//------------------------------------------//
 	
+	fieldname = basename + "hist_delay_min";
+	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_max";
+	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_bins";
+	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
+
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "use_hole";
@@ -65,13 +72,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tofdiff_bins";
 	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
-	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
-	fieldname = basename + "hist_delay_max";
-	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
-	fieldname = basename + "hist_delay_bins";
-	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
-	fieldname = basename + "hist_delay_pp_min";
-
 	
 	//-------------------//
 	// Create histograms //
