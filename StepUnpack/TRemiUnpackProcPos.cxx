@@ -183,6 +183,10 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			if (mUseDelay)
 				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
 		}
+		if (fcon_TofAll->Test(HitsIt->Tof()))
+		{
+			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
+		}
 	}
 	
 	// Histograms with differences of neighbouring hits
