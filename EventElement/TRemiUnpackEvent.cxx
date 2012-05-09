@@ -14,7 +14,8 @@ TRemiUnpackEvent::TRemiUnpackEvent()
   fiIonHits(),
   fiElectronHits(),
   fiDelay(0),
-  fiIntensity(0)
+  fiIntensity(0),
+  fiMinibunchIndex(0)
 { 
 }
 
@@ -24,7 +25,8 @@ TRemiUnpackEvent::TRemiUnpackEvent(const char* name)
   fiIonHits(),
   fiElectronHits(),
   fiDelay(0),
-  fiIntensity(0)
+  fiIntensity(0),
+  fiMinibunchIndex(0)
 { 
 }
 //***********************************************************
@@ -53,6 +55,7 @@ void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
 	fiDelay = 0;
 	fiIntensity = 0;
+	fiMinibunchIndex = 0;
 	fiIonHits.clear();
 	fiElectronHits.clear();
 }

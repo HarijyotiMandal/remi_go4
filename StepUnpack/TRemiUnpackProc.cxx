@@ -301,6 +301,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		
 		if (mUseIntensity)
 			fOutput->fiIntensity = fInput->fiADC[mAdcChanIntensity];
+		fOutput->fiMinibunchIndex = mMbIndex;
 	}
 	
 	fOutput->SetValid(valid);

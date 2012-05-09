@@ -41,6 +41,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 		std::vector<TRemiDetectorHit>	fiElectronHits;	///< Stores electron detector hits
 		Float_t	fiDelay;	///< Delay value
 		Float_t	fiIntensity;	///< Intensity value
+		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
 		
 	private:
 	
