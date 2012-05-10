@@ -42,12 +42,14 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		void FillPosHistograms() const;
 		
 		void GetPosition(std::vector<TRemiXY> &Position) const;
-		void GetCondPos(std::vector<Bool_t> &CondPos) const;
 		
 		void GetHits(std::vector<TRemiDetectorHit> &Hits) const;
 		
 		void SetMbIndex(Int_t in)	{ mMbIndex = in;}
-	
+		
+		Bool_t TestPosCondition(TRemiDetectorHit &Hit);
+		Bool_t TestTofCondition(TRemiDetectorHit &Hit);
+		
 	protected:
 		Bool_t mIsHole; ///< Detector has hole or not 
 		

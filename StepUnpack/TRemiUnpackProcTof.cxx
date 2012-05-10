@@ -269,5 +269,13 @@ void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 	mTof = tof;
 }
 
+/**
+* \brief Test if a single Tof value fulfills the time-of-flight condition
+*/
+Bool_t TRemiUnpackProcTof::TestTofCondition(Float_t Tof)
+{
+	return fcon_TofAll->Test(Tof);
+}
+
 
 ClassImp(TRemiUnpackProcTof);
