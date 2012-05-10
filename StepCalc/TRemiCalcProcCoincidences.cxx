@@ -39,7 +39,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	coincbasename.Form(basename + "coinc_%i_", Index);
 	
 	fieldname =  coincbasename + "shortname";
-	mShortName = fConfigFile->read (fieldname.Data(), TString("Coin"));
+	mShortName = fConfigFile->read<TString>(fieldname.Data(), "Coin");
 	fieldname =  coincbasename + "longname";
 	mLongName = fConfigFile->read<std::string> (fieldname.Data(), "Coincidences");
 	
@@ -56,7 +56,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		fieldname.Form(coincbasename + "particle_%i_shortname", i);
-		mParticleNames[i] = fConfigFile->read (fieldname.Data(), TString("A"));
+		mParticleNames[i] = fConfigFile->read<TString>(fieldname.Data(), "");
 		mParticleIdentifiers[i] = mParticleNames[i].Hash();
 		
 		// Check for repetition of one or more species
@@ -104,23 +104,29 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	// Create member objects //
 	//-----------------------//
 	
+	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
+	std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
+	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
+	{
+		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
+		{
+			if (ThisMomCalc->GetIdentifier() == *ThisIdentifier) 
+			{
+				fMomentumCalculators.push_back(&(*ThisMomCalc));
+				break;
+			}
+		}
+		if (ThisMomCalc == MomentumCalculators.end())
+		{
+			std::cout << "**** " << __FILE__ << ": Did not find a momentum calculator for coincidence " << mLongName << std::endl;
+			mNumParticles -= 1;
+		}
+	}
+	
 	fPartIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	mFoundCoincidences = std::vector<TRemiCoincidence*> ();
-	
-	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
-	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
-	{
-		std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
-		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
-			if (ThisMomCalc->GetIdentifier() == *ThisIdentifier) 
-				break;
-		if (ThisMomCalc != MomentumCalculators.end())
-			fMomentumCalculators.push_back(&(*ThisMomCalc));
-		else
-			cout << "*** TRemiCalcProcCoincidences: Did not find momentum calculator";
-	}
 	
 	//-------------------//
 	// Create histograms //
@@ -455,46 +461,47 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
 	}
 	
-	while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
-	{
-		// Calculate momentum sum
-		mMomentumSum.Null();
-		for (UInt_t i=0; i<mNumParticles; i++)
-			mMomentumSum += (*fPartIts[i])->Mom();
-		
-		// Check momentum sum conditions
-		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+	if (mNumParticles)
+		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
-			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
+			// Calculate momentum sum
+			mMomentumSum.Null();
 			for (UInt_t i=0; i<mNumParticles; i++)
-				NewCoincidence.SetParticle(i, *(*fPartIts[i]));
-			NewCoincidence.SetMomentumSum(mMomentumSum);
-			NewCoincidence.CalculateKer();
-			// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
-			if (mHaveSameSpecies)
+				mMomentumSum += (*fPartIts[i])->Mom();
+			
+			// Check momentum sum conditions
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
 			{
-				Bool_t IsIdentical = kFALSE;
-				for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
-					if (*CoinIt == NewCoincidence)
+				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
+				for (UInt_t i=0; i<mNumParticles; i++)
+					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
+				NewCoincidence.SetMomentumSum(mMomentumSum);
+				NewCoincidence.CalculateKer();
+				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+				if (mHaveSameSpecies)
+				{
+					Bool_t IsIdentical = kFALSE;
+					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+						if (*CoinIt == NewCoincidence)
+						{
+							IsIdentical = kTRUE;
+							break;
+						}
+					if (!IsIdentical)
 					{
-						IsIdentical = kTRUE;
-						break;
+						Coincidences.push_back(NewCoincidence);
+						mFoundCoincidences.push_back(&Coincidences.back());
 					}
-				if (!IsIdentical)
+				}
+				else
 				{
 					Coincidences.push_back(NewCoincidence);
 					mFoundCoincidences.push_back(&Coincidences.back());
 				}
 			}
-			else
-			{
-				Coincidences.push_back(NewCoincidence);
-				mFoundCoincidences.push_back(&Coincidences.back());
-			}
+			
+			++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
 		}
-		
-		++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
-	}
 }
 
 /**
