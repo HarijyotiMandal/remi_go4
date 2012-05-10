@@ -45,7 +45,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 		
 	private:
 	
-	ClassDef(TRemiUnpackEvent,2);         
+	ClassDef(TRemiUnpackEvent,3);         
 };
 #endif //TRemiEVENT_H
 
