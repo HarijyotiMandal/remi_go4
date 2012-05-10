@@ -323,8 +323,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
-				FillTo1DHist(mDelay, "Delay_" + fMomCalc[i].GetShortName(), "Delay dependence for " + fMomCalc[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/mom/" + fMomCalc[i].GetShortName());
-				FillTo2DHist(fInput->fiMinibunchIndex, mDelay, "DelayVsMbIndex_" + fMomCalc[i].GetShortName(), "Delay vs. Minibunch index for " + fMomCalc[i].GetLongName(), "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/mom/" + fMomCalc[i].GetShortName());
+				FillTo1DHist(mDelay, "Delay_" + fMomCalc[i].GetShortName(), "Delay dependence for " + fMomCalc[i].GetLongName(), "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/mom/" + fMomCalc[i].GetShortName(), "Delay (fs)");
+				FillTo2DHist(fInput->fiMinibunchIndex, mDelay, "DelayVsMbIndex_" + fMomCalc[i].GetShortName(), "Delay vs. Minibunch index for " + fMomCalc[i].GetLongName(), "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "Calc/mom/" + fMomCalc[i].GetShortName(), "Minibunch index", "Delay (fs)");
 			}
 		}
 
