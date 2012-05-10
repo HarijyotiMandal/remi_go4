@@ -190,12 +190,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 
 	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
+	folder = basefolder + "/P" + ion_short + "P" + ion_short;
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
-	hname = "DelayP" + ion_short + "P" + ion_short + "Co";;
+	hname = "DelayP" + ion_short + "P" + ion_short + "Coin";
 	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
 	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
 	
