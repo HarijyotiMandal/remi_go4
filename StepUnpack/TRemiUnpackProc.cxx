@@ -164,6 +164,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		cout << "**** TRemiUnpackProc: conpar_online macro read!" << endl;
 	}
 	
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 } // end of constructor
 
 /**
@@ -257,7 +260,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
 	fHistMbIndex->Fill(mMbIndex);
 	
-
+	FillTo1DHist(mMbIndex, "Test", "Test Test", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Folder");
 
 	// Fill histograms for all sorted ion hits
 	for (j=0; j<mHit_r.size(); j++)
@@ -309,6 +312,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	fOutput->SetValid(valid);
 	fOutputValid->Fill(valid);
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
 
   return valid;
 }

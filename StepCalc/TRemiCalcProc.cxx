@@ -226,6 +226,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 }
 //***********************************************************
 TRemiCalcProc::TRemiCalcProc()
@@ -394,6 +397,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			valid = kTRUE;       // events are not stored until kTRUE is set
 			
 	} //  if (inputevt->IsValid())
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
+	
 	return valid;
 } // Calc Event Processor
 

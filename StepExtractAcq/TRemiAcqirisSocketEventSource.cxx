@@ -77,6 +77,9 @@ void TRemiAcqirisSocketEventSource::Init()
 		fMonitor = new TMonitor ();*/
 	OpenSocket();
 	
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 }
 
 /** \brief Destructor */
@@ -112,6 +115,9 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	FillTo1DHist(mValidOutputEvent, "Valid output", "Valid output event", 2, 0, 2, "Acq");
 
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
+	
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
 

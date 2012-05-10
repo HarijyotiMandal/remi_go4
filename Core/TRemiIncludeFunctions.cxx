@@ -850,6 +850,8 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
 	{
 		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup) ) )
+		histo = CreateH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	histo->Fill(value);
 }
 
@@ -881,6 +883,8 @@ void TRemiIncludeFunctions::FillTo1DHist (Double_t value, TString name, TString 
 	{
 		histo = CreateH1<TH1I>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup) ) )
+		histo = CreateH1<TH1I>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	histo->Fill(value);
 }
 
@@ -917,6 +921,8 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
 		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup) ) )
+		histo = CreateH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	histo->Fill(value, weight);
 }
 
@@ -952,6 +958,8 @@ void TRemiIncludeFunctions::FillToWeighted1DHist (Double_t value, Double_t weigh
 		histo = CreateH1<TH1F>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup) ) )
+		histo = CreateH1<TH1F>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	histo->Fill(value, weight);
 }
 
@@ -984,6 +992,8 @@ void TRemiIncludeFunctions::FillToSinusoidal1DHist (Double_t value, TString name
 	{
 		histo = CreateSinusoidalH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup) ) )
+		histo = CreateSinusoidalH1<TH1I>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	histo->Fill(value);
 }
 
@@ -1015,6 +1025,8 @@ void TRemiIncludeFunctions::FillToSinusoidal1DHist (Double_t value, TString name
 	{
 		histo = CreateSinusoidalH1<TH1I>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup) ) )
+		histo = CreateSinusoidalH1<TH1I>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	histo->Fill(value);
 }
 
@@ -1051,6 +1063,8 @@ void TRemiIncludeFunctions::FillToWeightedSinusoidal1DHist (Double_t value, Doub
 		histo = CreateSinusoidalH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup) ) )
+		histo = CreateSinusoidalH1<TH1F>(name, title, nbinsx, xlow, xup, folder, xtitle, ytitle);
 	histo->Fill(value, weight);
 }
 
@@ -1086,6 +1100,8 @@ void TRemiIncludeFunctions::FillToWeightedSinusoidal1DHist (Double_t value, Doub
 		histo = CreateSinusoidalH1<TH1F>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup) ) )
+		histo = CreateSinusoidalH1<TH1F>(name, title, field_nbinsx, field_xlow, field_xup, folder, xtitle, ytitle);
 	histo->Fill(value, weight);
 }
 
@@ -1123,6 +1139,8 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
 	{
 		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup) ) )
+		histo = CreateH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue);
 }
 
@@ -1159,6 +1177,8 @@ void TRemiIncludeFunctions::FillTo2DHist (Double_t xvalue, Double_t yvalue, TStr
 	{
 		histo = CreateH2<TH2I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup) ) )
+		histo = CreateH2<TH2I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue);
 }
 
@@ -1200,6 +1220,8 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup) ) )
+		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue, weight);
 }
 
@@ -1240,6 +1262,8 @@ void TRemiIncludeFunctions::FillToWeighted2DHist (Double_t xvalue, Double_t yval
 		histo = CreateH2<TH2F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup) ) )
+		histo = CreateH2<TH2F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue, weight);
 }
 
@@ -1277,6 +1301,8 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 	{
 		histo = CreateSphericalH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup) ) )
+		histo = CreateSphericalH2<TH2I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue);
 }
 
@@ -1313,6 +1339,8 @@ void TRemiIncludeFunctions::FillToSpherical2DHist (Double_t xvalue, Double_t yva
 	{
 		histo = CreateSphericalH2<TH2I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup) ) )
+		histo = CreateSphericalH2<TH2I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue);
 }
 
@@ -1354,6 +1382,8 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 		histo = CreateSphericalH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup) ) )
+		histo = CreateH2<TH2F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue, weight);
 }
 
@@ -1394,6 +1424,8 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 		histo = CreateSphericalH2<TH2F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 		histo->Sumw2();
 	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup) ) )
+		histo = CreateH2<TH2F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, folder, xtitle, ytitle, ztitle);
 	histo->Fill(xvalue, yvalue, weight);
 }
 
@@ -1494,7 +1526,7 @@ Bool_t TRemiIncludeFunctions::CreateSinusoidalBins(Double_t *borders, Int_t nbin
 
 /**
 * \brief Checks if the borders and number of bins of a 1D hist have been changed by input
-* \param histo A 1D histogram
+* \param histo Pointer to a 1D histogram
 * \param nbins New No. of bins
 * \param xlow New lower boundary
 * \param xup New upper boundary
@@ -1509,8 +1541,8 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Doubl
 		( histo->GetXaxis()->GetXmin() != xlow ) ||
 		( histo->GetXaxis()->GetXmax() != xup) )
 	{	// something has been changed
-	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
-	return kFALSE;
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
 	}
 	else
 		return kTRUE;
@@ -1518,7 +1550,7 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, Int_t nbins, Doubl
 
 /**
 * \brief Checks if the borders and number of bins of a 2D hist have been changed by input
-* \param histo A 2D histogram
+* \param histo Pointer to a 2D histogram
 * \param nbinsx New No. X of bins
 * \param xlow New X lower boundary
 * \param xup New X upper boundary
@@ -1538,9 +1570,72 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Doub
 		( histo->GetNbinsY() != nbinsy ) ||
 		( histo->GetYaxis()->GetXmin() != ylow ) ||
 		( histo->GetYaxis()->GetXmax() != yup) )
-		{	// something has been changed
-	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
-	return kFALSE;
+	{	// something has been changed
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 1D hist have been changed in the config file
+* \param histo Pointer to a 1D histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH1* histo, TString field_nbins, TString field_xlow, TString field_xup) const
+{
+	Int_t nbins = ReadFromConfigFile<Int_t>(field_nbins, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	if ( 
+		( histo->GetNbinsX() != nbins ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) )
+	{	// something has been changed
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 2D hist have been changed by input
+* \param histo Pointer to a 2D histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup) const
+{
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
+	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
+	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) )
+	{	// something has been changed
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
 	}
 	else
 		return kTRUE;

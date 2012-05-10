@@ -171,6 +171,8 @@ class TRemiIncludeFunctions
 		void AddCondition (TGo4Condition* cond, TString folder) const;
 		Bool_t CheckUnchangedHist (TH1* hist, Int_t nbins, Double_t xlow, Double_t xup) const;
 		Bool_t CheckUnchangedHist (TH2* hist, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const;
+		Bool_t CheckUnchangedHist (TH1* hist, TString field_nbins, TString field_xlow, TString field_xup) const;
+		Bool_t CheckUnchangedHist (TH2* hist, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup) const;
 		
 		/** \name Internal histogram creators for Fill 'n' Go functions */
 		//@{
@@ -187,6 +189,11 @@ class TRemiIncludeFunctions
 		template <class HistoType> HistoType* CreateSphericalH2(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "");
 		//@}
 		
+		/** \name Rescaling functions for Fill 'n' Go histograms */
+		//@{
+// 		void RescaleH1 (TH1* hist, Int_t nbinsy, Double_t xlow, Double_t xup) const;
+		//@}
+		
 		template <class Type> Type ReadFromConfigFile (TString field, Type Default) const;
 		
 		// Class Members
@@ -195,6 +202,12 @@ class TRemiIncludeFunctions
 		std::vector<TRemiBasicParameter*> fBasicParameterStore;	///< Dynamic array to store histograms created with UseBasicParamValue()
 		std::vector<TGo4Condition*>	fConditionStore;	///< Dynamic array to store conditions created with Test & Go functions
 		
+	protected :
+		void EnableRescaleFillToHist()	{ mRescaleFillnGoHist = kTRUE; }	///< Activate check for rescale of Fill 'n' Go histograms. Should be called in the constructor of derived class
+		void DisableRescaleFillToHist()	{ mRescaleFillnGoHist = kFALSE; }	///< Deactivate check for rescale of Fill 'n' Go histograms. Should be called at the end of BuildEvent() of derived class
+		
+	private :
+		Bool_t mRescaleFillnGoHist;	///< Switch if Fill 'n' Go histogams are to be checked for rebinning
 		
 
 	ClassDef(TRemiIncludeFunctions, 1);
