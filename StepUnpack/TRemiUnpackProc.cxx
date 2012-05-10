@@ -236,6 +236,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	{
 		fRecoil->SetDelay(mDelay);
 	}
+	fRecoil->SetMbIndex(mMbIndex);
 	
 	// Time of flight
 	fRecoil->CalculateTof();

@@ -87,6 +87,10 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " time-of-flight sorted hits with position condition";
 	fSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	
+	hname = "Tof_ConPosLate_" + mShortName + "_sort";
+	htitle = mLongName + " time-of-flight sorted hits with position condition without first 10 Mbs";
+	fSortTofConPosLate = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
 	hname = "XY_" + mShortName + "_sort";
 	htitle = mLongName + " position sorted hits";
 	fSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
@@ -180,6 +184,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
 		{
 			fSortTofConPos->Fill(HitsIt->Tof());
+			if (mMbIndex>=10)
+				fSortTofConPosLate->Fill(HitsIt->Tof());
 			if (mUseDelay)
 				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
 		}

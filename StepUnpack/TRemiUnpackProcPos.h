@@ -45,6 +45,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		void GetCondPos(std::vector<Bool_t> &CondPos) const;
 		
 		void GetHits(std::vector<TRemiDetectorHit> &Hits) const;
+		
+		void SetMbIndex(Int_t in)	{ mMbIndex = in;}
 	
 	protected:
 		Bool_t mIsHole; ///< Detector has hole or not 
@@ -70,11 +72,12 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
 		
 		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
+		TH1I*	fSortTofConPosLate;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
-		
+		Int_t mMbIndex;
 		ClassDef(TRemiUnpackProcPos, 1);
 };
 
