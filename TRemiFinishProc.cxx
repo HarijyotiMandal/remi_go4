@@ -14,7 +14,7 @@
 
 
 //insertion sperl 26.01.2012
-const double IonMass = 1823.0;
+const double IonMass = 1836.0;
 //insertion sperl 26.01.2012
 
 
@@ -162,9 +162,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fieldname = basename + "hist_angle" + "_bins";
 	Double_t electron_hist_angle_bins = FinishConf->read(fieldname.Data(), 210);
 	
-//	fieldname = basename + "_num_DelayEn_cond";
-//	Double_t mNumConDelayEn_e = FinishConf->read(fieldname.Data(), 6);
-	//	conditions in fin step are currently not used - 03.04.2012
+	fieldname = basename + "_num_DelayEn_cond";
+	Double_t mNumConDelayEn_e = FinishConf->read(fieldname.Data(), 1);
 
 	// General constants
 	basename = "finish_";
@@ -870,51 +869,69 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	// Create any conditions here. Please not that you have to define them in the .h file!
 
-//	folder = basefolder;
-//
-//	Double_t x_min = -electron_hist_pr_max ;
-//	Double_t x_max = electron_hist_pr_max ;
-//	Double_t y_min = -electron_hist_pr_max ;
-//	Double_t y_max = electron_hist_pr_max ;
-//	Double_t z_min = electron_hist_pz_min ;
-//	Double_t z_max = electron_hist_pz_max ;
-//	TString cname, ctitle;
-//
-//	fcon_Px_e = std::vector<TGo4WinCond*> (mNumElec);
-//	fcon_Py_e = std::vector<TGo4WinCond*> (mNumElec);
-//	fcon_Pz_e = std::vector<TGo4WinCond*> (mNumElec);
-//	fcon_en_e = std::vector<TGo4WinCond*> (mNumElec);
-//	fconAr_DelayEn_e = std::vector<TGo4CondArray*> (mNumElec);
-//	for (i=0; i<mNumElec; i++) // changed from: "for (i=0; i<1; i++)" (01.06.11). Sperl 01.06.11
-//	{
-//	  cname = "c_Px_" + electron_short + (i+1);
-//	  ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
-//	  hname = "Px_" + electron_short + (i+1) + basename;
-//	  fcon_Px_e[i]= MakeWinCon(cname, ctitle, x_min, x_max, hname, folder);
-//
-//	  cname = "c_Py_" + electron_short + (i+1);
-//	  ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
-//	  hname = "Py_" + electron_short + (i+1) + basename;
-//	  fcon_Py_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
-//
-//	  cname = "c_Pz_" + electron_short + (i+1);
-//	  ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
-//	  hname = "Pz_" + electron_short + (i+1) + basename;
-//	  fcon_Pz_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
-//
-//	  cname = "c_En_" + electron_short + (i+1);
-//	  ctitle = "Condition Energy_" + electron_long + " " + (i+1);
-//	  hname = "En_" + electron_short + (i+1) + basename;
-//	  fcon_en_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
-//
-//	  cname = "c_DelayEn_" + electron_short + (i+1);
-//	  ctitle = "Condition Delay " + electron_long + (i+1) + " vs_optical_delay";
-//	  hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
-//	  fconAr_DelayEn_e[i] = MakeWinConArray(cname, mNumConDelayEn_e, hname, folder);
-//	}
-//
-//
-//	cout << "**** TRemiFinishProc: Created Conditions" << endl;
+	folder = basefolder;
+
+	Double_t x_min = -electron_hist_pr_max ;
+	Double_t x_max = electron_hist_pr_max ;
+	Double_t y_min = -electron_hist_pr_max ;
+	Double_t y_max = electron_hist_pr_max ;
+	Double_t z_min = electron_hist_pz_min ;
+	Double_t z_max = electron_hist_pz_max ;
+	TString cname, ctitle;
+
+
+	hname = "Cts_vs_delay" + basename;
+	fconCts_delay= MakeWinCon("c_cts_vs_delay", "Cts vs. delay", fin_hist_raw_adc_min, fin_hist_raw_adc_max, hname, folder);
+
+	if(mNumElec > 0)
+	{
+
+	  fcon_Px_e = std::vector<TGo4WinCond*> (mNumElec);
+	  fcon_Py_e = std::vector<TGo4WinCond*> (mNumElec);
+	  fcon_Pz_e = std::vector<TGo4WinCond*> (mNumElec);
+	  fcon_En_e = std::vector<TGo4WinCond*> (mNumElec);
+//	  fconAr_DelayEn_e = std::vector<TGo4CondArray*> (mNumElec);
+
+	  hname = "En_" + electron_short + "_2*_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
+	  fconEn_tot= MakeWinCon("c_En_tot", "En_e_2*_En_i",  electron_hist_energy_min,  electron_hist_energy_max, hname, folder);
+
+	  ctitle = "Polygon condition for "; ctitle = ctitle +  "Energy of i1 and neutral atom vs. Energy of electron";
+	  Double_t xvalues[5] = {electron_hist_energy_min, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_max, electron_hist_energy_min};
+	  Double_t yvalues[5] = {ion_hist_energy_min, ion_hist_energy_max, ion_hist_energy_max, ion_hist_energy_min, ion_hist_energy_min};
+	  hname = "En_" + electron_short + "_vs_2*_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
+	  fconEne_2Enr = MakePolyCon("Poly_En_e_vs_2_En_", ctitle, 5, xvalues, yvalues, hname, basefolder);
+
+
+	  for (i=0; i<mNumElec; i++) // changed from: "for (i=0; i<1; i++)" (01.06.11). Sperl 01.06.11
+	  {
+		cname = "c_Px_" + electron_short + (i+1);
+		ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
+		hname = "Px_" + electron_short + (i+1) + basename;
+		fcon_Px_e[i]= MakeWinCon(cname, ctitle, x_min, x_max, hname, folder);
+
+		cname = "c_Py_" + electron_short + (i+1);
+		ctitle = "Condition y-momentum " + electron_long + " " + (i+1);
+		hname = "Py_" + electron_short + (i+1) + basename;
+		fcon_Py_e[i]= MakeWinCon(cname, ctitle, y_min, y_max, hname, folder);
+
+		cname = "c_Pz_" + electron_short + (i+1);
+		ctitle = "Condition longitudinal momentum " + electron_long + " " + (i+1);
+		hname = "Pz_" + electron_short + (i+1) + basename;
+		fcon_Pz_e[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
+
+		cname = "c_En_" + electron_short + (i+1);
+		ctitle = "Condition Energy_" + electron_long + " " + (i+1);
+		hname = "En_" + electron_short + (i+1) + basename;
+		fcon_En_e[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, folder);
+
+/*		cname = "c_DelayEn_" + electron_short + (i+1);
+		ctitle = "Condition Delay " + electron_long + (i+1) + " vs_optical_delay";
+		hname = "En_" + electron_short + (i+1) + "_vs_delay" + basename;
+		fconAr_DelayEn_e[i] = MakeWinConArray(cname, mNumConDelayEn_e, hname, folder);*/
+	  }
+	}
+
+	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 
 	//-------------------------//
 	// Create momentum objects //
@@ -993,6 +1010,10 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		}
 		
 
+		//-----------------//
+		// fin condition flags //
+		//-----------------//
+
 
 //		    // Now you have all particles' momenta as 3 dimensional vector objects. And you can do with them whatever you like...
 		if(mNumElec > 0)
@@ -1002,9 +1023,14 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 //		  for (i=0; i<mNumElec; i++)
 //		      for (j=0; j<mNumConDelayEn_e; j++)    
 //			      flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
-//
-//		  if( fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_en_e[0]->Test(mMomElec[0].Energy()) * flag_DelayEn_e )
-		  
+
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass)) ) //  * flag_DelayEn_e * 
+		  { 
+
+		//-----------------//
+		// fill histograms //
+		//-----------------//
+
 		    // dependent on optical delay
 		    for (i=0; i<mNumElec; i++)
 		      fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
@@ -1021,7 +1047,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    for (i=0; i<mNumElec; i++)
 		      fPhi_e_delay[i]->Fill(fInput->Delay, mMomElec[i].Phi());
 
-
 		    // Energy and momentum spectra
 
 		    for (i=0; i<mNumElec; i++)
@@ -1034,7 +1059,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fPrPz_e[i]->Fill(mMomElec[i].Z(), mMomElec[i].Rho());
 		    for (i=0; i<mNumElec; i++)
 		      fSinCorrPrPz_e[i]->Fill(mMomElec[i].Z(), mMomElec[i].Rho(), (1/(mMomElec[i].Rho())));
-
 
 		    for (i=0; i<mNumElec; i++)
 		      fTheta_e[i]->Fill(mMomElec[i].Theta());
@@ -1050,7 +1074,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fPhiEn_e[i]->Fill(mMomElec[i].Phi(), mMomElec[i].Energy());
 		    for (i=0; i<mNumElec; i++) 
 		      fPhiTheta_e[i]->Fill(mMomElec[i].Theta(), mMomElec[i].Phi());
-		}
 
 		    for (i=0; i<mNumIon; i++)
 		      fEnr_delay[i]->Fill(fInput->Delay, mMomIon[i].Energy(IonMass));
@@ -1093,70 +1116,105 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    for (i=0; i<mNumIon; i++) 
 		      fPhiTheta_i[i]->Fill(mMomIon[i].Theta(), mMomIon[i].Phi());
 
+		    fCts_delay->Fill(fInput->Delay);
 
-		  fCts_delay->Fill(fInput->Delay);
-
-		  if(mNumElec > 0)
-		  {
 		    fMolecElecAngle_delay->Fill(fInput->Delay, mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_MolecElecAngle->Fill(mMomMolec.Angle(mMomElec[0]), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
 		    fMolecElecAngle->Fill(mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind
-		  
+		
 		    fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
-    		    fEn_tot_Theta_i->Fill(mMomIon[0].Theta(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
-    		    fEn_tot_Phi_i->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
-    		    fEn_tot_Pz_e->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass), mMomElec[0].Z());  //only for 2-atomic molecules of the same kind
+		    fEn_tot_Theta_i->Fill(mMomIon[0].Theta(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
+		    fEn_tot_Phi_i->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
+		    fEn_tot_Pz_e->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass), mMomElec[0].Z());  //only for 2-atomic molecules of the same kind
 		    fEn_tot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass));  //only for 2-atomic molecules of the same kind
 		  
-		  for (i=0; i<mNumElec; i++)
-		    fPx_e[i]->Fill(mMomElec[i].X());
-		  for (i=0; i<mNumElec; i++)
-		    fPy_e[i]->Fill(mMomElec[i].Y());
-		  for (i=0; i<mNumElec; i++)
-		    fPz_e[i]->Fill(mMomElec[i].Z());
-		  for (i=0; i<mNumElec; i++)
-		    fEne[i]->Fill(mMomElec[i].Energy());
-		  }
+		    for (i=0; i<mNumElec; i++)
+		      fPx_e[i]->Fill(mMomElec[i].X());
+		    for (i=0; i<mNumElec; i++)
+		      fPy_e[i]->Fill(mMomElec[i].Y());
+		    for (i=0; i<mNumElec; i++)
+		      fPz_e[i]->Fill(mMomElec[i].Z());
+		    for (i=0; i<mNumElec; i++)
+		      fEne[i]->Fill(mMomElec[i].Energy());
 	
-		  for (i=0; i<mNumIon; i++)
-		    fPx_i[i]->Fill(mMomIon[i].X());
-		  for (i=0; i<mNumIon; i++)
-		    fPy_i[i]->Fill(mMomIon[i].Y());
-		  for (i=0; i<mNumIon; i++)
-		    fPz_i[i]->Fill(mMomIon[i].Z());
-		  for (i=0; i<mNumIon; i++)
-		    fEnr[i]->Fill(mMomIon[i].Energy(IonMass));  // TODO: Enter mass of ion considered in finish step. Has to be automated!!!
+		    for (i=0; i<mNumIon; i++)
+		      fPx_i[i]->Fill(mMomIon[i].X());
+		    for (i=0; i<mNumIon; i++)
+		      fPy_i[i]->Fill(mMomIon[i].Y());
+		    for (i=0; i<mNumIon; i++)
+		      fPz_i[i]->Fill(mMomIon[i].Z());
+		    for (i=0; i<mNumIon; i++)
+		      fEnr[i]->Fill(mMomIon[i].Energy(IonMass));  // TODO: Enter mass of ion considered in finish step. Has to be automated!!!
 
-		  
-
-		      // Coincidence spectra
-		  if(mNumElec > 0)
-		  {
 		    fPzi_Pze->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
 		    fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
 		    fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 		    fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
-		  
-	
-		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		  }
 	
-		  else
-		  {
+		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		}
+	
+		else
+		{
+		  if( fconCts_delay->Test(fInput->Delay) )
+		  { 
 
-		    fCts_delay->Fill(fInput->Delay);
-
+		    for (i=0; i<mNumIon; i++)
+		      fEnr_delay[i]->Fill(fInput->Delay, mMomIon[i].Energy(IonMass));
 		    for (i=0; i<mNumIon; i++)
 		      fPzi_delay[i]->Fill(fInput->Delay, mMomIon[i].Z());
 		    for (i=0; i<mNumIon; i++)
 		      fPri_delay[i]->Fill(fInput->Delay, mMomIon[i].Rho());
-		  
 		    for (i=0; i<mNumIon; i++)
-		      fEnr[i]->Fill(mMomIon[i].Energy(IonMass));
-		  
-		    poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+		      fTheta_i_delay[i]->Fill(fInput->Delay, mMomIon[i].Theta());
+		    for (i=0; i<mNumIon; i++)
+		      fThetaSin_i_delay[i]->Fill(fInput->Delay, mMomIon[i].Theta(), (1/(sin((mMomIon[i].Theta())*3.141592654/180))));
+		    for (i=0; i<mNumIon; i++)
+		      fThetaSinOdial_i_delay[i]->Fill(fInput->Delay, mMomIon[i].Theta());
+		    for (i=0; i<mNumIon; i++)
+		      fPhi_i_delay[i]->Fill(fInput->Delay, mMomIon[i].Phi());
+
+		    for (i=0; i<mNumIon; i++)
+		      fPxPz_i[i]->Fill(mMomIon[i].Z(), mMomIon[i].X());
+		    for (i=0; i<mNumIon; i++)
+		      fPyPz_i[i]->Fill(mMomIon[i].Z(), mMomIon[i].Y());
+		    for (i=0; i<mNumIon; i++)
+		      fPxPy_i[i]->Fill(mMomIon[i].X(), mMomIon[i].Y());
+		    for (i=0; i<mNumIon; i++)
+		      fPrPz_i[i]->Fill(mMomIon[i].Z(), mMomIon[i].Rho());
+		    for (i=0; i<mNumIon; i++)
+		      fSinCorrPrPz_i[i]->Fill(mMomIon[i].Z(), mMomIon[i].Rho(), (1/(mMomIon[i].Rho())));
+
+		    for (i=0; i<mNumIon; i++)
+		      fTheta_i[i]->Fill(mMomIon[i].Theta());
+		    for (i=0; i<mNumIon; i++)
+		      fThetaSin_i[i]->Fill(mMomIon[i].Theta(), (1/(sin((mMomIon[i].Theta())*3.141592654/180))));
+		    for (i=0; i<mNumIon; i++)
+		      fThetaSinOdial_i[i]->Fill(mMomIon[i].Theta());
+		    for (i=0; i<mNumIon; i++) 
+		      fThetaEn_i[i]->Fill(mMomIon[i].Theta(), mMomIon[i].Energy(IonMass));
+		    for (i=0; i<mNumIon; i++) 
+		      fPhi_i[i]->Fill(mMomIon[i].Phi());
+		    for (i=0; i<mNumIon; i++) 
+		      fPhiEn_i[i]->Fill(mMomIon[i].Phi(), mMomIon[i].Energy(IonMass));
+		    for (i=0; i<mNumIon; i++) 
+		      fPhiTheta_i[i]->Fill(mMomIon[i].Theta(), mMomIon[i].Phi());
+
+		    fCts_delay->Fill(fInput->Delay);
+
+		    for (i=0; i<mNumIon; i++)
+		      fPx_i[i]->Fill(mMomIon[i].X());
+		    for (i=0; i<mNumIon; i++)
+		      fPy_i[i]->Fill(mMomIon[i].Y());
+		    for (i=0; i<mNumIon; i++)
+		      fPz_i[i]->Fill(mMomIon[i].Z());
+		    for (i=0; i<mNumIon; i++)
+		      fEnr[i]->Fill(mMomIon[i].Energy(IonMass));  // TODO: Enter mass of ion considered in finish step. Has to be automated!!!
 		  }
+		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set 
+		}
 
 	} //  if (fInput->IsValid())
     return valid;

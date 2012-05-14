@@ -112,15 +112,21 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        std::vector<TH1I*>      fPy_i; ///< ion y-momentum
 	        std::vector<TH1I*>      fPz_i; ///< ion longitudinal momentum
 
-//		// all finish step conditions commented, since they don't affect all histograms at the same time
+		// all finish step conditions commented, since they don't affect all histograms at the same time
 
-//	        std::vector<TGo4WinCond*> fcon_Px_e; ///< electron x-momentum condition 
-//	        std::vector<TGo4WinCond*> fcon_Py_e; ///< electron y-momentum condition
-//	        std::vector<TGo4WinCond*> fcon_Pz_e; ///< electron longitudinal momentum condition
-//	        std::vector<TGo4WinCond*> fcon_en_e; ///< electron energy condition
+		TGo4WinCond* fconCts_delay; 			///< cts vs delay condition
 
-//		std::vector<TGo4CondArray*>         fconAr_DelayEn_e; ///< Condition array for Delay in Delay - electron Energy Histogram
-//		Int_t                   mNumConDelayEn_e; ///< Number of conditions in the condition array for the electron's energy vs delay
+	        std::vector<TGo4WinCond*> fcon_Px_e; 		///< electron x-momentum condition 
+	        std::vector<TGo4WinCond*> fcon_Py_e; 		///< electron y-momentum condition
+	        std::vector<TGo4WinCond*> fcon_Pz_e;		///< electron longitudinal momentum condition
+	        std::vector<TGo4WinCond*> fcon_En_e; 		///< electron energy condition
+
+		std::vector<TGo4CondArray*> fconAr_DelayEn_e; 	///< Condition array for Delay in Delay - electron Energy Histogram
+		Int_t mNumConDelayEn_e; 			///< Number of conditions in the condition array for the electron's energy vs delay
+
+		TGo4WinCond*	fconEn_tot;			///< Condition on KER of 1.ion and neutral plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TGo4PolyCond*	fconEne_2Enr; 			///< Poly-Condition on KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
+
 
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*poutevt; ///< Output event
