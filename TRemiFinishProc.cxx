@@ -37,6 +37,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	ConfigFile *FinishConf = new ConfigFile ("Finish.conf");
 	mNumElec = FinishConf->read ("num_electrons", 1);
 	mNumIon = FinishConf->read ("num_ions", 1);
+
+//	mTofElec = std::vector<Double_t> (mNumElec);
 	
 
 	// here you can read any other property from the Finish.conf config file
@@ -261,6 +263,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fEne_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee [a.u.]");
 		}
 
+// 		fTofe_delay = std::vector<TH2I*> (mNumElec);
+// 		for (i=0; i<mNumElec; i++)
+// 		{
+// 		  hname = "Tof_" + electron_short + (i+1) + "_vs_delay" + basename;
+// 		  htitle = "Time_of_flight_" + electron_long + (i+1) + " vs_optical_delay";
+// 		  fTofe_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "delay [bits]", "Tof [nsec]");
+// 		}
+
 	}
 
 	fEnr_delay = std::vector<TH2I*> (mNumIon);
@@ -270,6 +280,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  htitle = "Energy " + ion_long + (i+1) + " vs_optical_delay";
 	  fEnr_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "Er [eV]");
 	}
+
+// 	fTofr_delay = std::vector<TH2I*> (mNumIon);
+// 	for (i=0; i<mNumElec; i++)
+// 	{
+// 	  hname = "Tof_" + ion_short + (i+1) + "_vs_delay" + basename;
+// 	  htitle = "Time_of_flight_" + ion_long + (i+1) + " vs_optical_delay";
+// 	  fTofr_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "delay [bits]", "Tof [nsec]");
+// 	}
 	
 
 	if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
@@ -881,7 +899,19 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 	hname = "Cts_vs_delay" + basename;
-	fconCts_delay= MakeWinCon("c_cts_vs_delay", "Cts vs. delay", fin_hist_raw_adc_min, fin_hist_raw_adc_max, hname, folder);
+	fconCts_delay = MakeWinCon("c_cts_vs_delay", "Cts vs. delay", fin_hist_raw_adc_min, fin_hist_raw_adc_max, hname, folder);
+
+	fcon_En_r = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  cname = "c_En_" + ion_short + (i+1);
+	  ctitle = "Condition Energy_" + ion_long + " " + (i+1);
+	  hname = "En_" + ion_short + (i+1) + basename;
+	  fcon_En_r[i]= MakeWinCon(cname, ctitle, ion_hist_energy_min, ion_hist_energy_max, hname, folder);
+	}
+
+	hname = "Theta_" + ion_short + "1" + basename;
+	fconTheta_i = MakeWinCon("c_Theta_i", "Theta of 1. ion",  0,  180, hname, folder);
 
 	if(mNumElec > 0)
 	{
@@ -902,7 +932,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fconEne_2Enr = MakePolyCon("Poly_En_e_vs_2_En_", ctitle, 5, xvalues, yvalues, hname, basefolder);
 
 
-	  for (i=0; i<mNumElec; i++) // changed from: "for (i=0; i<1; i++)" (01.06.11). Sperl 01.06.11
+	  for (i=0; i<mNumElec; i++)
 	  {
 		cname = "c_Px_" + electron_short + (i+1);
 		ctitle = "Condition x-momentum " + electron_long + " " + (i+1);
@@ -998,6 +1028,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		{
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] didn't change anything TODO: fiFlage oder fiFlage[i]
+//			mTofElec[i] = fInput->fiTe[i];
 		}
 		}
 
@@ -1024,7 +1055,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 //		      for (j=0; j<mNumConDelayEn_e; j++)    
 //			      flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
 
-		  if( fconCts_delay->Test(fInput->Delay) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass)) ) //  * flag_DelayEn_e * 
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass)) ) //  * flag_DelayEn_e * 
 		  { 
 
 		//-----------------//
@@ -1032,6 +1063,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		//-----------------//
 
 		    // dependent on optical delay
+// 		    for (i=0; i<mNumElec; i++)
+// 		      fTofe_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);
 		    for (i=0; i<mNumElec; i++)
 		      fEne_delay[i]->Fill(fInput->Delay, mMomElec[i].Energy());
 		    for (i=0; i<mNumElec; i++)
@@ -1158,9 +1191,10 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	
 		else
 		{
-		  if( fconCts_delay->Test(fInput->Delay) )
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) )
 		  { 
-
+// 		    for (i=0; i<mNumIon; i++)
+//		      fTofr_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);
 		    for (i=0; i<mNumIon; i++)
 		      fEnr_delay[i]->Fill(fInput->Delay, mMomIon[i].Energy(IonMass));
 		    for (i=0; i<mNumIon; i++)

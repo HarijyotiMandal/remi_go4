@@ -46,6 +46,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
         private:
 		
 		TH1I* fCts_delay;	///< Histogram showing Event counts versus optical delay
+//		std::vector<TH2I*>	fTofe_delay;	///< Histogram showing electron tof versus optical delay
+//		std::vector<TH2I*>	fTofr_delay;	///< Histogram showing ion tof versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
 		TH1I*			fMolecElecAngle;  ///< Emssion angle of first electron (with respect to molecule)
@@ -116,10 +118,12 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		TGo4WinCond* fconCts_delay; 			///< cts vs delay condition
 
-	        std::vector<TGo4WinCond*> fcon_Px_e; 		///< electron x-momentum condition 
-	        std::vector<TGo4WinCond*> fcon_Py_e; 		///< electron y-momentum condition
+	        std::vector<TGo4WinCond*> fcon_Px_e;		///< electron x-momentum condition 
+	        std::vector<TGo4WinCond*> fcon_Py_e;		///< electron y-momentum condition
 	        std::vector<TGo4WinCond*> fcon_Pz_e;		///< electron longitudinal momentum condition
-	        std::vector<TGo4WinCond*> fcon_En_e; 		///< electron energy condition
+	        std::vector<TGo4WinCond*> fcon_En_e;		///< electron energy condition
+		std::vector<TGo4WinCond*> fcon_En_r;		///< ion energy condition
+		TGo4WinCond*	fconTheta_i;			///< Condition on Polar angle of 1.ion
 
 		std::vector<TGo4CondArray*> fconAr_DelayEn_e; 	///< Condition array for Delay in Delay - electron Energy Histogram
 		Int_t mNumConDelayEn_e; 			///< Number of conditions in the condition array for the electron's energy vs delay
@@ -141,6 +145,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions
 		
+//		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
 		TRemiCalcParameterElecCal *fParaCalcElecCal;	///< Parameter from Calc step for electron calibration
