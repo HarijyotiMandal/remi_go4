@@ -7,9 +7,9 @@
 
 #include "TRemiCalcProc.h"
 
-#include "Parameters/TRemiCalcParameter.h"
 #include "../EventElement/TRemiCalcEvent.h"
 #include "../EventElement/TRemiUnpackEvent.h"
+#include "../Core/TRemiBasicParameter.h"
 
 #include "../Core/Extern/ConfigFile.h"
 
@@ -42,6 +42,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 	
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
+	
+	mUseDelay = fConfigFile->read("calc_use_delay", false);
+	mSymmetricDelay = fConfigFile->read ("calc_delay_symmetric", false);
 
 	// Constants for ions
 	basename = "calc_ions_";
@@ -178,11 +181,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 
-
-
-//	folder = basefolder;			
-//	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, folder);  //not useful yet
-
+	folder = basefolder;
+	
+	// Delay shift parameter
+	if (mUseDelay)
+		fParaDelayShift = MakeBasicParam("Par Delay Shift", "Shifts the delay value to correct the zero position", folder);
 
 
 	//-------------------//
@@ -272,7 +275,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		mNumElecHits = fInput->fiElectronHits.size();
 		mNumIonHits = fInput->fiIonHits.size();
-		mDelay = fInput->fiDelay;
 		
 		// make sure enough memory is allocated for particles and coincidences
 		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > mParticles.capacity())
@@ -280,6 +282,16 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		
 		if (static_cast<UShort_t>(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > mCoincidences.capacity())
 			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
+		
+		// Correct the delay value and symmetrize, if necessary
+		if (mUseDelay)
+		{
+			mDelay = fInput->fiDelay - fParaDelayShift->Value;
+			if (mSymmetricDelay)
+				mDelay = TMath::Abs(mDelay);
+		}
+		else
+			mDelay = 0;
 		
 		// Input histograms
 		for (i=0; i<mNumIonHits; i++)

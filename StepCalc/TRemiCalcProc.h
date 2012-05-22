@@ -101,9 +101,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TRemiCalcProcCoincidences*>	fOutputCoincHandler;	///< Links to those coincidence handlers that are supposed to create output events
 		//@}
 		
-		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
-		
+		/** \name Delay related objects */
+		//@{
 		Float_t	mDelay;	///< Value of Pump-probe delay
+		TRemiBasicParameter*	fParaDelayShift;	///< Parameter to shift the zero point of the delay
+		Bool_t	mUseDelay;		///< Switch if a delay has been used
+		Bool_t	mSymmetricDelay;	///< Switch if the delay is symmetric with respect to zero
+		//@}
 		
 
 	ClassDef(TRemiCalcProc,1);
