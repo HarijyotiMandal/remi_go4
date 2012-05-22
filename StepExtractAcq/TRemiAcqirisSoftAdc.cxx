@@ -95,6 +95,10 @@ template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pul
 			Integral<T>(Pulse);
 			break;
 			
+		case TRemiAcqirisSoftAdc::kMaximum :
+			Maximum<T>(Pulse);
+			break;
+			
 		case TRemiAcqirisSoftAdc::kFirstTime :
 			FirstTime<T>(Pulse);
 			break;
@@ -135,6 +139,35 @@ template<class T> void TRemiAcqirisSoftAdc::Integral(TRemiAcqirisPuls *Pulse)
 	}
 }
 
+/**
+* \brief Calculates ADC value by determining the maximum value of the pulse
+* \param Pulse Pointer to current pulse trace
+* \tparam T Data type
+*/
+template<class T> void TRemiAcqirisSoftAdc::Maximum(TRemiAcqirisPuls *Pulse)
+{
+	Double_t gain = fParentChannel->getVertGain();
+	Double_t offset = fParentChannel->getOffset();
+	
+	T * Data = (T*) Pulse->getData();
+	Int_t length = Pulse->getLength();
+	if (length)
+	{
+		Double_t value = 0, currentvalue;
+		// Loop through pulse and find the maximum
+		for (Int_t j=0; j<length; ++j)
+		{
+			currentvalue = TMath::Abs((static_cast<Double_t>(Data[j]) * gain) - offset);
+			if (currentvalue > value)
+				value = currentvalue;
+		}
+		
+		// Write to new AdcPulse object
+		TRemiAcqirisAdcPulse* NewAdcPulse = fParentChannel->addAdcPulse();
+		NewAdcPulse->setAdcValue(value);
+		NewAdcPulse->setTimestamp(Pulse->getTimestamp() + length/2*fParentChannel->getSampDistNs());
+	}
+}
 
 /**
 * \brief Calculates ADC value by taking the arrival time of the first peak in the pulse
