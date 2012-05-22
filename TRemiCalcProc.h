@@ -53,7 +53,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fZoomTofi_delay;	///< Histogram showing zoomed ion TOF versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEni_delay;	///< Histogram showing ion Energy versus optical delay 
-		std::vector<TH2I*>	fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH2I*			fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH2I*			fEn_diff_delay;	///< Histogram showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing electron long. momentum versus optical delay
@@ -94,10 +95,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
-		std::vector<TH1I*>	fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		std::vector<TH2I*>	fEne_2Enr; 	///< KER of ion 1 and neutral atom vs energy electron 1
+		TH1I*			fEn_tot;	///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH1I*			fEn_diff;	///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
+		TH2I*			fEne_2Enr; 	///< KER of ion 1 and neutral atom vs energy electron 1
 		std::vector<TH2I*>	fDPhi_Pzr; 	///< Delta Phi of ion 1 and electron 1 vs longitudinal momentum of electron 1
 		TH2I*			fEn_tot_MolecElecAng;   ///<  Total energy plotted against Emssion angle of first electron (with respect to molecule)
+		TH2I*			fEn_diff_MolecElecAng;   ///<  Difference energy plotted against Emssion angle of first electron (with respect to molecule)
 		TH2I*			fEn_tot_Thetai;   ///<  Total energy plotted against Emssion angle of first ion
 		TH2I*			fEn_tot_Phii;   ///<  Total energy plotted against Emssion angle of first ion
 		TH1I*			fMolecElecAng;   ///< Emssion angle of first electron (with respect to molecule)
@@ -142,7 +145,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4WinCond*			fcon_Rade_scaled;	///< Condition on electron radial position after scaling and shifting
 		std::vector<TGo4WinCond*>	fcon_ene;	///< Conditions on electron energies
 		std::vector<TGo4WinCond*>	fcon_enr;	///< Conditions on ion energies
-		std::vector<TGo4WinCond*>	fcon_en_tot;	///< Conditions on ion energies
+		std::vector<TGo4WinCond*>	fcon_en_tot;	///< Conditions on total energy, only for 2-atomic molecules of the same kind
+		TGo4WinCond*			fcon_en_diff;	///< Conditions on difference of energy, only for 2-atomic molecules of the same kind
 		std::vector<TGo4PolyCond*>	fcon_ene_2enr;	///< Poly-Condition on Energy of electron 1 vs KER of ion 1 + neutral atom
 		TGo4PolyCond*			fcon_pre_pze;	///< Poly-Condition on transversal momentum vs longitudinal momentum of electron 1
 		

@@ -297,10 +297,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	if (mNumElec>0)
 	{  
-	    fEn_tot_delay = std::vector<TH2I*> (1);   //only for 2-atomic molecules of the same kind
-	    hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_delay";
+	    hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_delay";  //only for 2-atomic molecules of the same kind
 	    htitle = "Energy_" + electron_long + "_2*_Energy_" + ion_long + "_vs_optical_delay"; 
-	    fEn_tot_delay[0] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "KER [eV]");
+	    fEn_tot_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "KER [eV]");
+
+	    hname = "En_" + electron_short + "_-_2*_En_" + ion_short + "_vs_delay"; //only for 2-atomic molecules of the same kind
+	    htitle = "Energy_" + electron_long + "_-_2*_Energy_" + ion_long + "_vs_optical_delay"; 
+	    fEn_diff_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "delay [bits]", "delta_En [eV]");
 	}
 	    
 	fPze_delay = std::vector<TH2I*> (mNumElec);
@@ -404,7 +407,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
  
 	if (mNumElec>0)
 	{ 
-	  hname = "Ang_Molec_Elec_vs_delay" + basename;
+	  hname = "Ang_Molec_Elec_vs_delay";
 	  htitle = "Angle of Electron to Molecule vs optical delay";
 	  fMolecElecAng_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_angle_bins, 0, 180, folder, "delay [bits]", "Angle [deg]");
 	}
@@ -513,15 +516,18 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	if (mNumElec>0)
 	{
-	  fEne_2Enr = std::vector<TH2I*> (1);  //only for 2-atomic molecules of the same kind
 	  hname = "En_" + electron_short + "_vs_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
 	  htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom";
-	  fEne_2Enr[0] = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV]");
+	  fEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV]");
 
-	  fEn_tot = std::vector<TH1I*> (1);  //only for 2-atomic molecules of the same kind
 	  hname = "En_" + electron_short + "_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
 	  htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom";
-	  fEn_tot[0] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");
+	  fEn_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");
+
+	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
+	  htitle = "Energy" + electron_long + " - KER " + ion_long + " neutral atom";
+	  fEn_diff = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "delta_En [eV]");  //only for 2-atomic molecules of the same kind
+
 
 	  hname = "Ang_Molec_Elec";
 	  htitle = "Emission Angle of Electron";
@@ -534,6 +540,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_Ang_Molec_Elec";
 	  htitle = "Total Energy vs Emission Angle of Electron";
 	  fEn_tot_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "KER [eV]");
+
+	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short + "_vs_Ang_Molec_Elec";
+	  htitle = "Difference of Energy vs Emission Angle of Electron";
+	  fEn_diff_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "Angle [deg]", "delta_En [eV]");
 
 	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_Theta_" + ion_short;
 	  htitle = "Total Energy vs Theta ion";
@@ -738,11 +748,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  hname = "PrPz_" + electron_short + "1";
 	  fcon_pre_pze = MakePolyCon(cname, ctitle, 5, xxvalues, yyvalues, hname, basefolder);
 
-	  fcon_en_tot = std::vector<TGo4WinCond*> (1);
+	  fcon_en_tot = std::vector<TGo4WinCond*> (1);   //only for 2-atomic molecules of the same kind
 	  cname = "c_En_tot";
 	  ctitle = "Condition on total Energy: Ee+2*Er";
 	  hname = "En_" + electron_short + "_2*_En_" + ion_short;
-	  fcon_en_tot[0] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);
+	  fcon_en_tot[0] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);  //only for 2-atomic molecules of the same kind
+
+	  cname = "c_En_diff";  //only for 2-atomic molecules of the same kind
+	  ctitle = "Condition on difference of Energy: Ee-2*Er";
+	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short;
+	  fcon_en_diff = MakeWinCon(cname, ctitle, -ion_hist_energy_max, ion_hist_energy_max, hname, basefolder);  //only for 2-atomic molecules of the same kind
 
 	  cname = "c_En_" + electron_short;
 	  hname = "En_" + electron_short + (Long_t)1;
@@ -1006,12 +1021,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 			  fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
 			  
-			  fEne_2Enr[0]->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
-			  fEn_tot[0]->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
-			  fEn_tot_delay[0]->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_diff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_tot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_diff_delay->Fill(fInput->Delay, mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fMolecElecAng->Fill(mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind
  			  fMolecElecAngOdial->Fill(mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind , (1/(sin((mMomMolec.Angle(mMomElec[0]))*3.141592654/180)))
 			  fEn_tot_MolecElecAng->Fill(mMomMolec.Angle(mMomElec[0]), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
+			  fEn_diff_MolecElecAng->Fill(mMomMolec.Angle(mMomElec[0]), mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fEn_tot_Thetai->Fill(mMomIon[0].Theta(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fEn_tot_Phii->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fDPhi_Pzr[0]->Fill(mMomIon[0].Z(), mMomElec[0].Phi() - mMomIon[0].Phi());  //only for 2-atomic molecules of the same kind
@@ -1080,9 +1098,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  else
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
