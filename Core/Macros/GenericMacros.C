@@ -132,7 +132,11 @@ void ratio1D(const char* histname, Double_t xmin1, Double_t xmax1, Double_t xmin
 			Int_t xminbin2 = hist->FindFixBin(xmin2);
 			Int_t xmaxbin2 = hist->FindFixBin(xmax2);
 			Double_t integral1 = hist->Integral(xminbin1, xmaxbin1);
-			Double_t integral2 = hist->Integral(xminbin2, xmaxbin2);
+			Double_t integral2 = hist->Integral(xminbin2, xmaxbin2);	
+			if (!integral1)
+				integral1 = 1e-4;
+			if (!integral2)
+				integral2 = 1e-4;
 			std::cout << "Histogram " << hist->GetName() << " from " << hist->GetBinLowEdge(xminbin1) << " to " << hist->GetBinLowEdge(xmaxbin1) + hist->GetBinWidth(xmaxbin1) << " has integral " << integral1 << std::endl << "\tand from " << hist->GetBinLowEdge(xminbin2) << " to " << hist->GetBinLowEdge(xmaxbin2) + hist->GetBinWidth(xmaxbin2) << " has integral " << integral2 << std::endl << "\tThe ratio is " << integral1/integral2 << " +/- " << integral1/integral2 * TMath::Sqrt(1/integral1 + 1/integral2 )  << std::endl;
 		}
 		
