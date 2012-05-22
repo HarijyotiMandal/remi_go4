@@ -45,6 +45,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TString	GetShortName() const	{ return mShortName; }	///< Returns short name of this particle used for object names
 		TString	GetLongName() const	{ return mLongName; }	///< Returns long name of this particle used for object description
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }	///< Returns numerical identifier of this particle
+		Double_t	GetMassAu() const	{ return mMass/mEMASS; } ///< Returns the mass of the associated particle in atomic units
 		
 		std::vector<TRemiParticle*> &	GetCalculatedParticles()	{ return mCalculatedParticles; }	///< Returns reference to vector of pointers to recently calculated particles
 		

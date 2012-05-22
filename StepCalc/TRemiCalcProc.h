@@ -95,6 +95,22 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
 		//@}
 		
+		/** \name Histograms for non-coincident ion species */
+		//@{
+		std::vector<TH1I*>	fHistIonDelay;	///< Delay spectrum
+		std::vector<TH2I*>	fHistIonEnergyDelay;	///< Energy vs. Delay
+		std::vector<TH1I*>	fHistIonIntensity;	///< Intensity dependence
+		std::vector<TH1I*>	fHistIonMinibunch;	///< Minibunch index spectrum
+		//@}
+		
+		/** \name Histograms for coincidence channels */
+		//@{
+		std::vector<TH1I*>	fHistCoinDelay;	///< Delay spectrum
+		std::vector<TH2I*>	fHistCoinKerDelay;	///< Energy vs. Delay
+		std::vector<TH1I*>	fHistCoinIntensity;	///< Intensity dependence
+		std::vector<TH1I*>	fHistCoinMinibunch;	///< Minibunch index spectrum
+		//@}
+		
 		/** \name Output handlers */
 		//@{
 		std::vector<TRemiCalcProcMomentum*>	fOutputMomCalc;	///< Links to those momentum handlers that are supposed to create output events
