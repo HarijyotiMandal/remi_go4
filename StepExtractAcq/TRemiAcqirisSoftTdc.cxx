@@ -974,14 +974,14 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 		if ( (Pulse->getIndex() < mNumPulseGraphs) || (Pulse->getIndex() < mNumPulsesOverlay) )
 		{
 			Double_t verticalGain = Pulse->getParentChannel()->getVertGain();
-			TRemiAcqirisPeak* ThisPeak;
+			TRemiAcqirisPeak* ThisPeak(0);
 			fBaseline->SetParameter(0, fParentChannel->getBaseline()*verticalGain);
 			T * Data = (T*) Pulse->getData();
 			
 			// Create graph of pulse
 			Int_t psize = Pulse->getLength();
 			Int_t pindex = Pulse->getIndex();
-			if (Pulse->getIndex() < mNumPulseGraphs)
+			if (pindex < mNumPulseGraphs)
 			{
 				fPulseGraph[pindex]->Set(psize);
 				for (Int_t i=0; i<psize; i++)
