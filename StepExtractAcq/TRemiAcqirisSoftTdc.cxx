@@ -410,9 +410,9 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Puls
 				com<T>(Peak, Pulse);
 
 				//--check the polarity--//
-				if (Data[Peak->getMaxPos()]-baseli == Peak->getMaximum())		//positive
+				if (Data[Peak->getMaxPos()] > baseli)		//positive
 					Peak->setPolarity(kPositive);
-				else if (Data[Peak->getMaxPos()]-baseli == -Peak->getMaximum())	//negative
+				else if (Data[Peak->getMaxPos()] < baseli)	//negative
 					Peak->setPolarity(kNegative);
 				else															//error: polarity found
 					Peak->setPolarity(kBad);				
