@@ -62,6 +62,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
 	mTdcBins2ns = fConfigFile->read ("unp_tdc_bin2ns", 1.);
+	mTdcChanPulser = fConfigFile-> read("unp_tdc_pulser", 0);
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 	
 	fieldname = basename + "hist_tof_min";
@@ -198,8 +199,8 @@ void TRemiUnpackProcTof::CalculateTof()
 */
 Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
-	if ( mUsePulser )
-		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiPulserTime) - fParaGlobal->to );
+	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
+		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
 	else 
 		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
 	

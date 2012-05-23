@@ -61,6 +61,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
 		Bool_t	mUsePulser;	///< Is a external pulser used as timing reference
+		Int_t	mTdcChanPulser;	///< No. of the TDC channel containing the pulser signal
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Float_t	mTdcBins2ns;	///< conversion factor from Tdc bins to nano seconds
 		
