@@ -320,6 +320,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  htitle = "radial transverse "  + electron_long + (i+1) + " momentum" + " vs_optical_delay";
 		  fPre_delay[i] = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "delay [bits]", "Pr [a.u.]");
 		}
+
+		hname = "Asym_Pz_" + ion_short + "_1_vs_delay" + basename;
+		htitle = "longitudinal_" + ion_long +  + "_1_momentum" + " vs_optical_delay";
+		fAsymPzi_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "delay [bits]", "Pz [a.u.]");
+
+		hname = "Asym_Pz_" + ion_short + "_1" + basename;
+		htitle = "longitudinal_" + ion_long +  + "_1_momentum";
+		fAsymPzi = MakeH1<TH1I> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz [a.u.]");
 	
 	}
 	
@@ -954,6 +962,15 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fcon_En_r[i]= MakeWinCon(cname, ctitle, ion_hist_energy_min, ion_hist_energy_max, hname, folder);
 	}
 
+	fcon_Pz_r = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  cname = "c_Pz_" + ion_short + (i+1);
+	  ctitle = "Condition longitudinal momentum " + ion_long + " " + (i+1);
+	  hname = "Pz_" + ion_short + (i+1) + basename;
+	  fcon_Pz_r[i]= MakeWinCon(cname, ctitle, z_min, z_max, hname, folder);
+	}
+
 	hname = "Theta_" + ion_short + "1" + basename;
 	fconTheta_i = MakeWinCon("c_Theta_i", "Theta of 1. ion",  0,  180, hname, folder);
 
@@ -1102,7 +1119,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 //		      for (j=0; j<mNumConDelayEn_e; j++)    
 //			      flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
 
-		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass)) * fconEn_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(IonMass)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass)) ) //  * flag_DelayEn_e * 
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(IonMass)) * fconEn_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(IonMass)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(IonMass)) ) //  * flag_DelayEn_e * 
 		  { 
 
 		//-----------------//
@@ -1161,6 +1178,10 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fEnr_delay[i]->Fill(fInput->Delay, mMomIon[i].Energy(IonMass));
 		    for (i=0; i<mNumIon; i++)
 		      fPzi_delay[i]->Fill(fInput->Delay, mMomIon[i].Z());
+
+		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), (mMomElec[0].Z() > 0) ? 1 : -1);
+		    fAsymPzi->Fill(mMomIon[0].Z(), (mMomElec[0].Z() > 0) ? 1 : -1);
+
 		    for (i=0; i<mNumIon; i++)
 		      fPri_delay[i]->Fill(fInput->Delay, mMomIon[i].Rho());
 		    for (i=0; i<mNumIon; i++)
@@ -1249,7 +1270,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	
 		else
 		{
-		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) )
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(IonMass)) * fconTheta_i->Test(mMomIon[0].Theta()) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) )
 		  { 
 // 		    for (i=0; i<mNumIon; i++)
 //		      fTofr_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);

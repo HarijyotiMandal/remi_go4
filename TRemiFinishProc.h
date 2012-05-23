@@ -63,6 +63,10 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
+
+		TH2I*			fAsymPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
+		TH1I*			fAsymPzi;	///< Histogram showing ion long. momentum
+
 		std::vector<TH2I*>	fPri_delay;	///< Histogram showing ion radial momentum versus optical delay
 		std::vector<TH2I*>	fTheta_e_delay;	///< Histogram showing electron angular distribution versus optical delay
 		std::vector<TH2I*>	fThetaSin_e_delay;	///< Histogram showing electron angular distribution versus optical delay
@@ -129,6 +133,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        std::vector<TGo4WinCond*> fcon_Px_e;		///< electron x-momentum condition 
 	        std::vector<TGo4WinCond*> fcon_Py_e;		///< electron y-momentum condition
 	        std::vector<TGo4WinCond*> fcon_Pz_e;		///< electron longitudinal momentum condition
+	        std::vector<TGo4WinCond*> fcon_Pz_r;		///< ion longitudinal momentum condition
 	        std::vector<TGo4WinCond*> fcon_En_e;		///< electron energy condition
 		std::vector<TGo4WinCond*> fcon_En_r;		///< ion energy condition
 		TGo4WinCond*	fconTheta_i;			///< Condition on Polar angle of 1.ion
