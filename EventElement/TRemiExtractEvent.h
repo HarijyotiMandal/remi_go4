@@ -31,7 +31,6 @@ class TRemiExtractEvent : public TRemiEventElement
 		
 		std::vector<Float_t>	 fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
 		std::vector< std::vector<Float_t> >	fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
-		Int_t fiPulserTime;	///< Proper time of the pulser
 		
 	private:
 		

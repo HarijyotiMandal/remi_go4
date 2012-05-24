@@ -13,8 +13,7 @@
 TRemiExtractEvent::TRemiExtractEvent()
 : TRemiEventElement(),
 fiADC(DEFAULT_NUM_ADC_CHAN),
-fiTDC(DEFAULT_NUM_TDC_CHAN),
-fiPulserTime(0)
+fiTDC(DEFAULT_NUM_TDC_CHAN)
 {
 }
 
@@ -24,8 +23,7 @@ fiPulserTime(0)
 TRemiExtractEvent::TRemiExtractEvent(const char* name)
 :TRemiEventElement(name),
 fiADC(DEFAULT_NUM_ADC_CHAN),
-fiTDC(DEFAULT_NUM_TDC_CHAN),
-fiPulserTime(0)
+fiTDC(DEFAULT_NUM_TDC_CHAN)
 {
 }
 
@@ -40,7 +38,6 @@ void TRemiExtractEvent::Clear()
 		fiADC[i] = -1;
 	for (UInt_t i=0; i<fiTDC.size(); i++)
 		fiTDC[i].clear();
-	fiPulserTime = 0;
 }
 
 /** 

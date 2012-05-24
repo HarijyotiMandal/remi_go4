@@ -51,7 +51,6 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		std::vector<TH1I*>	fTDCrawAll; ///< TDC raw data histograms for all hits
 		std::vector<TH1I*>	fTDChits;	///< Histogram showing no. if hits per event for each TDC channel
 		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
-		TH1I*	fCounter; ///< Counts the occurence of the pulser
 
 		TGo4WinCond*	fcon_tpulser;	///< Condition to set valid pulser time window
 
@@ -62,8 +61,6 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		Int_t mTdcGeoAddress;	///< GEO address of the TDC
 		Int_t mAdcGeoAddress;	///< GEO address of the ADC
 
-		Int_t	mTdcChanPulser;	///< No. of the TDC channel of the pulser
-		
 		Bool_t	mUseRandomizer;	///< Randomize values when writing to output ?
 		TRandom3 fRandom;	///< Random number generator
 
