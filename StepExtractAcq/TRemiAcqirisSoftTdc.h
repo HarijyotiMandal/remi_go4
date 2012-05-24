@@ -68,7 +68,7 @@ public:
 	template<class T> void findPeaks_CFD(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_HighR(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_RisE(TRemiAcqirisPuls *Pulse);
-	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling, Short_t polarity);
+	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, Int_t* xRising, T* yRising, Short_t lengthFalling, Int_t* xFalling, T* yFalling, Short_t polarity);
 	
 	template <typename T> void fwhm(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse);
 	template <typename T> void com(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse);
@@ -79,7 +79,7 @@ public:
 	Double_t evalNewtonPolynomial(Double_t * x,Double_t * coeff, Double_t X);
 	Double_t findXForGivenY(Double_t * x, Double_t * coeff, Double_t Y, Double_t Start);
 	
-	void linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y);
+	template <typename T> void linearRegression(Double_t &Slope, Double_t &Offset, Short_t nbrPoints, Int_t *x, T *y);
 	
 	void initWatchMode();
 	template<class T> void watchMode(TRemiAcqirisPuls *Pulse);

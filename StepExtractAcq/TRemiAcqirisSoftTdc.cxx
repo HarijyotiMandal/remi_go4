@@ -15,6 +15,7 @@
 #include "TMath.h"
 #include "TString.h"
 #include "TGraph.h"
+#include "TArrayI.h"
 
 #include "Riostream.h"
 
@@ -47,7 +48,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	
 	// create parameter
 	TString folder = basefolder + "/TDC";
-	paraname.Form ("Par Chan %i Acq Tdc", fParentChannel->getChannelNbr()+1);
+	paraname.Form ("Par Chan %i Acq Tdc ", fParentChannel->getChannelNbr()+1);
 	switch (mMethod)
 	{
 		case 1 :	// CoM
@@ -62,6 +63,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 			
 		case 3 :	// Rising Edge
 			paraname += "RisE";
+			fParaSoftTdc = MakeParam<TRemiAcqirisRisEParameter>(paraname, folder);
 			break;
 			
 		case 4 :	// SearchHighRes
@@ -299,7 +301,7 @@ void TRemiAcqirisSoftTdc::maximum(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Pulse)
  * 
  * getting a line that follows the form: y(x) = Slope * x + Offset--//
  */
-void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, Int_t nbrPoints, Double_t *x, Double_t *y)
+template <typename T> void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope, Double_t &Offset, Short_t nbrPoints, Int_t *x, T *y)
 {
 	Double_t MeanX = TMath::Mean(nbrPoints, x);
 	Double_t MeanY = TMath::Mean(nbrPoints, y);
@@ -357,6 +359,10 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 		case TRemiAcqirisSoftTdc::kCFD : 
 			findPeaks_CFD<T>(Pulse);
 			break;	
+			
+		case TRemiAcqirisSoftTdc::kRisingEdge :
+			findPeaks_RisE<T>(Pulse);
+			break;
 			
 		case TRemiAcqirisSoftTdc::kSearchHighRes : 
 			findPeaks_HighR<T>(Pulse);
@@ -630,11 +636,11 @@ template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pu
 	T* data; // Pointer to the data in the pulse
 	TArrayI xPoints; // Pointer to the list of correspondent xvalues
 	Int_t lengthXpoints = 0; // Length of current xPoints Lists
-	T* xRising (); // Pointer to the x-values of a rising edge
-	T* yRising (); // Pointer to the y-values of a rising edge
+	Int_t* xRising (0); // Pointer to the x-values of a rising edge
+	T* yRising (0); // Pointer to the y-values of a rising edge
 	Short_t polarity = 0;
 	Short_t polarityRising = 0; // Polarity of the current rising edge
-	Short_t noise = ( RisEParameter->Noise > 0 ) ? RisEParameter->Noise : fParentChannel->getNoise();
+	Short_t noise = ( RisEParameter->Noise >= 0 ) ? RisEParameter->Noise : fParentChannel->getNoise();
 	Short_t lengthRising = 2; // Length of the current rising edge
 	Short_t lengthFalling = 2; // Length of the current falling edge
 	Short_t lengthBetween = 2; // Current length between rising and falling edge
@@ -658,7 +664,7 @@ template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pu
 	{
 		if (polarity == 0) // no previous edge existant
 		{
-			polarity = TMath::Sign(data[i]-data[i-1]);
+			polarity = TMath::Sign(1, data[i]-data[i-1]);
 			if (inpeak) // We are in a peak, i.e. between a rising and a falling edge
 			{
 				lengthBetween++;
@@ -688,8 +694,8 @@ template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pu
 						if (lengthFalling >= RisEParameter->MinPointsRising) // set "falling" edge as new rising edge if it is long enough
 						{
 							lengthRising = lengthFalling;
-							xRising = &xPoints[i-lengthRising];
-							yRising = &data[i-lengthRising];
+							xRising = xPoints.fArray + (i-lengthRising);
+							yRising = data + (i-lengthRising);
 							lengthFalling = 2;
 							lengthBetween = 0;
 						}
@@ -713,14 +719,14 @@ template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pu
 					lengthBetween=0;
 					lengthFalling=2;
 					inpeak = kTRUE;
-					xRising = &xPoints[i-lengthRising];
-					yRising = &data[i-lengthRising];
+					xRising = xPoints.fArray + (i-lengthRising);
+					yRising = data + (i-lengthRising);
 					polarityRising = polarity;
 				}
 				else // Edge was too short, prepare to start a new one
 					lengthRising = 2; 
 			}
-			polarity = TMath::Sign(data[i]-data[i-1]); // Set new polarity
+			polarity = TMath::Sign(1, data[i]-data[i-1]); // Set new polarity
 		}
 		
 		// check if we are locked in a peak that has no propper falling edge
@@ -742,7 +748,7 @@ template <class T> void TRemiAcqirisSoftTdc::findPeaks_RisE(TRemiAcqirisPuls *Pu
  * \param lengthFalling length of falling edge
  * \param polarity designated polarity of the peak
  */
-template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, T* xRising, Int_t* yRising, Short_t lengthFalling, T* xFalling, Int_t* yFalling,  Short_t polarity)
+template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, Int_t* xRising, T* yRising, Short_t lengthFalling, Int_t* xFalling, T* yFalling, Short_t polarity)
 {
 	TRemiAcqirisPeak* Peak = Pulse->addPeak();
 	
