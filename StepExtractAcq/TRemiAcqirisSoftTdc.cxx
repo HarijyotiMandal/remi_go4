@@ -309,9 +309,9 @@ template <typename T> void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope
 	Double_t VarianceX = 0., CovarianceXY = 0., DeltaX=0;
 	for (Int_t i=0;i<nbrPoints;++i)
 	{
-		DeltaX = x[i] - MeanX;
+		DeltaX = static_cast<Double_t>(x[i]) - MeanX;
 		VarianceX += DeltaX * DeltaX;
-		CovarianceXY += DeltaX * (y[i] - MeanY);
+		CovarianceXY += DeltaX * (static_cast<Double_t>(y[i]) - MeanY);
 	}
 	
 	Slope = CovarianceXY / VarianceX;
@@ -755,12 +755,15 @@ template <class T> void TRemiAcqirisSoftTdc::calculatePeak_RisE (TRemiAcqirisPul
 	// set first and last point of the peak
 	Peak->setStartPos(xRising[0]);
 	Peak->setStopPos(xFalling[lengthFalling-1]);
+	Peak->setPolarity(polarity);
 	
 	// Find linear regression of rising edge
 	Double_t slopeRising = 0, offsetRising = 0, maxRising, minRising, Position;
 	linearRegression(slopeRising, offsetRising, lengthRising, xRising, yRising);
-	maxRising = offsetRising + static_cast<Double_t>(xRising[lengthRising-1]) * slopeRising;
-	minRising = offsetRising + static_cast<Double_t>(xRising[0]) * slopeRising;
+// 	maxRising = offsetRising + static_cast<Double_t>(xRising[lengthRising-1]) * slopeRising;
+// 	minRising = offsetRising + static_cast<Double_t>(xRising[0]) * slopeRising;
+ 	maxRising = static_cast<Double_t>(yRising[lengthRising-1]);
+ 	minRising = static_cast<Double_t>(yRising[0]);
 	Peak->setMaximum(maxRising);
 	Position = ( minRising + (maxRising - minRising)/2 - offsetRising) / slopeRising;
 	Peak->setPositionNs(Pulse->getTimestamp() + Position*fParentChannel->getSampDistNs());
