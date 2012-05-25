@@ -221,7 +221,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
-		folder = "Calc/Mom/" + fMomCalc[i].GetShortName();
+		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
 		
 		if (mUseDelay)
 		{
@@ -233,15 +233,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			htitle = "Energy vs. Delay for " + fMomCalc[i].GetLongName();
 			if (fMomCalc[i].GetMassAu()==1.)
 			{
-				binsname = basename + "electrons_hist_energy_bins";
-				minname = basename + "electrons_hist_energy_min";
-				maxname = basename + "electrons_hist_energy_max";
+				binsname = "calc_electrons_hist_energy_bins";
+				minname = "calc_electrons_hist_energy_min";
+				maxname = "calc_electrons_hist_energy_max";
 			}
 			else
 			{
-				binsname = basename + "ions_hist_energy_bins";
-				minname = basename + "ions_hist_energy_min";
-				maxname = basename + "ions_hist_energy_max";
+				binsname = "calc_ions_hist_energy_bins";
+				minname = "calc_ions_hist_energy_min";
+				maxname = "calc_ions_hist_energy_max";
 			}
 			fHistIonEnergyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)");
 		}
