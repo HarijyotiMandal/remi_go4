@@ -17,6 +17,7 @@
 
 class TRemiExtractEvent;
 class TRemiUnpackParameter;
+class TRemiRollingGraph;
 
 class ConfigFile;
 
@@ -74,7 +75,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 
 		TH1I*	fMcpHits;	///< No. of MCP hits per shot
-
+		TRemiRollingGraph*	fGraphMcpHits;	///< Rolling graph for online monitoring of the no. of Mcp hits
+		
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight
 		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
@@ -84,7 +86,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		Float_t mDelayValue;		///< Delay stage value
 		TH2I*	fDelayTofAll;		///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
-			
+		
 	
 		TRandom3	fRandom;	///< Random number generator
 		

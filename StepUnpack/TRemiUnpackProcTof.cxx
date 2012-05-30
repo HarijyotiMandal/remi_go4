@@ -11,6 +11,7 @@
 #include "Parameters/TRemiUnpackParameter.h"
 
 #include "../Core/Extern/ConfigFile.h"
+#include "../Core/RootMod/TRemiRollingGraph.h"
 
 #include "TGo4WinCond.h"
 
@@ -72,6 +73,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
+	fieldname = basename + "graph_hits_num_points";
+	Int_t rolling_graph_num = fConfigFile->read (fieldname.Data(), 10);
+	fieldname = basename + "graph_hits_num_average";
+	Int_t rolling_graph_average = fConfigFile->read(fieldname.Data(), 100);
+	
 	
 	//-------------------//
 	// Create Parameters //
@@ -116,6 +122,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	TString minname = basename + "hist_hits_min";
 	TString maxname = basename + "hist_hits_max";
 	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	// Rolling Graph for no. of MCP hits
+	folder = basefolder + "/" + mShortName + "/";
+	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
 	
 	// Neighbouring hits difference spectra
 	folder = basefolder + "/" + mShortName + "_all/det/diff";
@@ -223,6 +233,7 @@ void TRemiUnpackProcTof::TestTofCond()
 void TRemiUnpackProcTof::FillTofHistograms()
 {
 	fMcpHits->Fill(mNumTofHits);
+	fGraphMcpHits->Fill(mNumTofHits);
 	for (UInt_t i=0; i<mNumTofHits; i++)
 	{
 		fTofAll->Fill(mTof[i]);

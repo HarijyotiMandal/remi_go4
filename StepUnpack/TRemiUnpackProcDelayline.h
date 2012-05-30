@@ -18,6 +18,7 @@
 class TRemiDelaylineParameter;
 class TRemiReconstructParameter;
 class TRemiUnpackProcReconstruct;
+class TRemiRollingGraph;
 
 class ConfigFile;
 
@@ -93,6 +94,13 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TH1I*	fSortX2Mcp;	///< Plots X2 minus MCP signal
 		TH1I*	fSortY1Mcp;	///< Plots Y1 minus MCP signal
 		TH1I*	fSortY2Mcp;	///< Plots Y1 minus MCP signal
+		
+		TRemiRollingGraph*	fGraphX1Hits;	///< No. of X1 hits per shot
+		TRemiRollingGraph*	fGraphX2Hits;	///< No. of X2 hits per shot
+		TRemiRollingGraph*	fGraphY1Hits;	///< No. of Y1 hits per shot
+		TRemiRollingGraph*	fGraphY2Hits;	///< No. of Y2 hits per shot
+		TRemiRollingGraph*	fGraphSortedEvents;	///< No. sorted events
+		TGo4Picture*	fPictureRollingGraphs;	///< Picture with the rolling graphs
 		
 		// Reconstruction histograms
 		TH1I*	fRecoMcp;	///< Histograms to count reconstructed MCP signals
