@@ -8,6 +8,7 @@
 #include "TRemiIncludeFunctions.h"
 
 #include "TRemiBasicParameter.h"
+#include "RootMod/TRemiRollingGraph.h"
 
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
@@ -106,6 +107,30 @@ TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, TF1* funct
 	if (!graph)
 	{
 		graph = new TGraph (function);
+		graph->SetName(name);
+		graph->SetTitle(title);
+		if (folder.Length() != 0)
+			TGo4Analysis::Instance()->AddObject(graph, folder);
+		else
+			TGo4Analysis::Instance()->AddObject(graph);
+	}
+	return graph;
+}
+
+/**
+* \brief Function to make a Rolling Graph object (for monitoring of a value)
+* \param name Internal name of the graph
+* \param title Long name (description) of the graph
+* \param points Number of points to display
+* \param average Number of values to average over for each point in the graph
+* \param folder (optional) Folder to place the graph in the Go4 browser tree
+*/
+TRemiRollingGraph* TRemiIncludeFunctions::MakeRollingGraph(TString name, TString title, Int_t points, Int_t average, TString folder) const
+{
+	TRemiRollingGraph* graph = dynamic_cast<TRemiRollingGraph*> (TGo4Analysis::Instance()->GetObject( name ) );
+	if (!graph) 
+	{
+		graph = new TRemiRollingGraph (points, average);
 		graph->SetName(name);
 		graph->SetTitle(title);
 		if (folder.Length() != 0)

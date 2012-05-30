@@ -30,6 +30,7 @@
 
 
 class TRemiBasicParameter;
+class TRemiRollingGraph;
 class ConfigFile;
 class TGo4PolyCond;
 class TGo4Condition;
@@ -80,6 +81,7 @@ class TRemiIncludeFunctions
 		// TGraph make function
 		TGraph* MakeGraph(TString name, TString title, Int_t points=0, Double_t* xvalues=0, Double_t* yvalues=0, TString folder = "") const;
 		TGraph* MakeGraph(TString name, TString title, TF1* function, TString folder = "") const;
+		TRemiRollingGraph*	MakeRollingGraph (TString name, TString title, Int_t points=0, Int_t average = 1, TString folder = "") const;
 		
 		/** \name Funtions for Pictures */
 		//@{
