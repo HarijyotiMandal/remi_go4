@@ -161,6 +161,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	
 	
+	
+	
 	hname = "NewtonI_" + mShortName;
 	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
 	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
@@ -254,7 +256,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
-	
 }
 
 /**

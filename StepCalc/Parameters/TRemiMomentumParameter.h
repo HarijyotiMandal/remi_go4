@@ -48,7 +48,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		/** \brief Setting default values */
 		void Init()
 		{
-		        lincorshiftX = 0;
+		    lincorshiftX = 0;
 			lincorshiftY = 0;
 			scalePx=1.;
 			scalePy=1.;

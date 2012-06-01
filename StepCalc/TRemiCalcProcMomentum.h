@@ -64,15 +64,15 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*   fPtotalPlong; 	///< Histograms to show total vs. longitudinal momentum 
 		TH2I*   fPtotalPx; 	///< Histograms to show total vs. x momentum
 		TH2I*   fPtotalPy; 	///< Histograms to show total vs. y momentum
-		TH2I*	fPxPz;		///< Histograms to show Px vs Pz momentum
-		TH2I*	fPyPz;		///< Histograms to show Py vs Pz momentum
-		TH2I*	fPrPz;		///< Histograms to show Pr vs Pz momentum
+		TH2I*	fPxPz;			///< Histograms to show Px vs Pz momentum
+		TH2I*	fPyPz;			///< Histograms to show Py vs Pz momentum
+		TH2I*	fPrPz;			///< Histograms to show Pr vs Pz momentum
 		
-		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
-		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
-		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
+		TH1I*	fNewtonI;		///< Histograms to save number of Newton iterations
+		TH2I*	fRad_alpha;		///< Histogram visualising moved portion of cyclotron trajectory
+		TH1I*	fRadius;		///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
-		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
+		TH2I*	fXY_ConTof;		///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
 		TH2I*   fX_TOF;       	///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
 		TH2I*   fY_TOF;       	///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
@@ -81,8 +81,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
 		
 		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
-		TH2I*	fXY_ConRad;	///< XY position with radius condition
-		TH2I*	fXY_centering;	///< XY position with radius condition for centering
+		TH2I*	fXY_ConRad;			///< XY position with radius condition
+		TH2I*	fXY_centering;		///< XY position with radius condition for centering
 
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
