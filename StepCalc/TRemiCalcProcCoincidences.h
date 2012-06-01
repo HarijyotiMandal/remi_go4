@@ -124,6 +124,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistPx;	///< Spectra for X momentum of each particle
 		std::vector<TH1I*>	fHistPy;	///< Spectra for Y momentum of each particle
 		std::vector<TH1I*>	fHistPz;	///< Spectra for Z momentum of each particle
+		std::vector<TH1I*>	fHistPr;	///< Spectra for Pr = sqrt(Px^2 + Py^2) of each particle
 		std::vector<TH2I*>	fHistPxy;	///< Spectra showing XY-plane momentum projection
 		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
@@ -132,6 +133,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistPhi;	///< Spectra for the azimuthal angle of each particle
 		std::vector<TH1I*>	fHistTheta;	///< Spectra for the polar angle of each particle
 		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
+		
+		// Conditions
+		std::vector<TGo4WinCond*> fConHistEnergy;	///< Condition on the individual particle's energy
+		std::vector<TGo4WinCond*> fConHistPx;			///< Condition on Px momentum of each particle
+		std::vector<TGo4WinCond*> fConHistPy;			///< Condition on Py momentum of each particle
+		std::vector<TGo4WinCond*> fConHistPz;			///< Condition on Pz momentum of each particle
+		std::vector<TGo4WinCond*> fConHistPr;			///< Condition on Pr = sqrt(Px^2 + Py^2) momentum of each particle
 		//@}
 		
 		

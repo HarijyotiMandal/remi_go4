@@ -148,6 +148,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistPx = std::vector<TH1I*> (mNumParticles);
 	fHistPy = std::vector<TH1I*> (mNumParticles);
 	fHistPz = std::vector<TH1I*> (mNumParticles);
+	fHistPr = std::vector<TH1I*> (mNumParticles);
 	fHistPxy = std::vector<TH2I*> (mNumParticles);
 	fHistPxz = std::vector<TH2I*> (mNumParticles);
 	fHistPyz = std:: vector<TH2I*> (mNumParticles);
@@ -166,6 +167,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
+	
+
+	
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
@@ -185,6 +189,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		htitle = "Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPz[i] = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle);
+		
+		hname = "Pr_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "R momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Pr " + mParticleNames[i] + " (a.u.)";
+		fHistPr[i] = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle);
 		
 		hname = "Pyx_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Y vs. X momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -289,8 +298,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		htitle = "Kinetic energie release of " + mLongName + " vs Z momentum " + mParticleNames[i];
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
-		
-		
 	}
 
 	folder = basefolder + "/Coinc/" + mShortName;
@@ -323,6 +330,44 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	ctitle = "Condition for Z momentum conservation for " + mLongName;
 	hname = "PzSum_" + mShortName;
 	fConPzSum = MakeWinCon(cname, ctitle, hname, folder);
+	
+	
+	
+	fConHistEnergy = std::vector<TGo4WinCond*> (mNumParticles);
+	fConHistPx = std::vector<TGo4WinCond*> (mNumParticles);
+	fConHistPy = std::vector<TGo4WinCond*> (mNumParticles);
+	fConHistPz = std::vector<TGo4WinCond*> (mNumParticles);
+	fConHistPr = std::vector<TGo4WinCond*> (mNumParticles);
+
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Energy";
+		cname = "c_Energy_" + mParticleNames[i] + "_" + mShortName;
+		ctitle = "Condition on Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		fConHistEnergy[i] = MakeWinCon(cname, ctitle, fHistEnergy[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Mom";
+		cname = "c_Px_" + mParticleNames[i] + "VsPxOther_" + mShortName;
+		ctitle = "Condition on X momentum " + mParticleNames[i] + " vs. sum of other X momenta in " + mLongName + " coincidence";
+		fConHistPx[i] = MakeWinCon(cname, ctitle, fHistPx[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Mom";
+		cname = "c_Py_" + mParticleNames[i] + "VsPyOther_" + mShortName;
+		ctitle = "Condition on Y momentum " + mParticleNames[i] + " vs. sum of other Y momenta in " + mLongName + " coincidence";
+		fConHistPy[i] = MakeWinCon(cname, ctitle, fHistPy[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Mom";
+		cname = "c_Pz_" + mParticleNames[i] + "VsPzOther_" + mShortName;
+		ctitle = "Condition on Z momentum " + mParticleNames[i] + " vs. sum of other Z momenta in " + mLongName + " coincidence";
+		fConHistPz[i] = MakeWinCon(cname, ctitle, fHistPz[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Mom";
+		cname = "c_Pr_" + mParticleNames[i] + "VsPzOther_" + mShortName;
+		ctitle = "Condition on R momentum " + mParticleNames[i] + " vs. sum of other R momenta in " + mLongName + " coincidence";
+		fConHistPr[i] = MakeWinCon(cname, ctitle, fHistPr[i]->GetName(), folder);
+	}
+	
+	
 	
 	//-----------------//
 	// Create Pictures //
@@ -466,8 +511,20 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		for (UInt_t i=0; i<mNumParticles; i++)
 			mMomentumSum += (*fPartIts[i])->Mom();
 		
-		// Check momentum sum conditions
-		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+		//////////////////////////////////////
+		///< Check coincidence conditions
+		//////////////////////////////////////
+		Bool_t conditionsFlag = true;
+		for(UInt_t i = 0; i < mNumParticles; ++i)
+		{
+			conditionsFlag *= fConHistEnergy[i]->Test(  (*fPartIts[i])->Energy() );
+			conditionsFlag *= fConHistPx[i]->Test(  (*fPartIts[i])->Mom().X() );
+			conditionsFlag *= fConHistPy[i]->Test(  (*fPartIts[i])->Mom().Y() );
+			conditionsFlag *= fConHistPz[i]->Test(  (*fPartIts[i])->Mom().Z() );
+			conditionsFlag *= fConHistPr[i]->Test(TMath::Sqrt( (*fPartIts[i])->Mom().X()*(*fPartIts[i])->Mom().X() + (*fPartIts[i])->Mom().Y()*(*fPartIts[i])->Mom().Y()  ) );
+			
+		}
+		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && conditionsFlag)
 		{
 			TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 			for (UInt_t i=0; i<mNumParticles; i++)
@@ -561,6 +618,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X());
 			fHistPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z());
+			fHistPr[i]->Fill(TMath::Sqrt((*CoinIt)->GetParticle(i).Mom().X()*(*CoinIt)->GetParticle(i).Mom().X() + (*CoinIt)->GetParticle(i).Mom().Y()*(*CoinIt)->GetParticle(i).Mom().Y() ));
 			fHistPxy[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPxz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
