@@ -62,6 +62,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
 		//@}
 		
+		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+		
 		/** \name Input */
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event
