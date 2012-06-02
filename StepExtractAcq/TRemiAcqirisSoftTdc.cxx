@@ -391,6 +391,8 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Puls
 	Int_t startpos=-1;
 
 	Double_t threshold = dynamic_cast<TRemiAcqirisCoMParameter*>(fParaSoftTdc)->Threshold;
+	threshold /= fParentChannel->getVertGain();
+
 	Double_t baseli = fParentChannel->getBaseline(); // vorher Int_t
 
 	T * Data = (T*) Pulse->getData();
@@ -435,8 +437,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CoM(TRemiAcqirisPuls *Puls
 			}
 			//--if we haven't found a risingEdge before check if we have--//
 			if (!risingEdge)
-				if ((TMath::Abs(Data[i-3]-baseli) < TMath::Abs(Data[i-2]-baseli) + threshold) && 
-					(TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
+				if ((TMath::Abs(Data[i-2]-baseli) < TMath::Abs(Data[i-1]-baseli) + threshold) && 
 					(TMath::Abs(Data[i-1]-baseli) < TMath::Abs(Data[i  ]-baseli) + threshold)  )
 				
 						risingEdge=true;
