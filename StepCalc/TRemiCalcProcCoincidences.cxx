@@ -93,6 +93,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	MomMaxName = basename + Particle + "_hist_mom_max";
 	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
 	
+	TString MomBinsEle = basename + "electrons" + "_hist_mom_bins";
+	Int_t HistMomBinsEle = fConfigFile->read(MomBinsName.Data(), 100);
+	TString MomMinNameEle = basename + "electrons" + "_hist_mom_min";
+	Float_t HistMomMinEle = fConfigFile->read(MomMinName.Data(), -50.);
+	TString MomMaxNameEle = basename + "electrons" + "_hist_mom_max";
+	Float_t HistMomMaxEle = fConfigFile->read(MomMaxName.Data(), 50.);
+	
 	EnergyBinsName = basename + Particle + "_hist_energy_bins";
 	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
 	EnergyMinName = basename + Particle + "_hist_energy_min";
@@ -167,11 +174,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
+	fPx_vs_PxSum_minusPx = std::vector<TH2I*> (mNumParticles);
+	fPy_vs_PySum_minusPy = std::vector<TH2I*> (mNumParticles);
+	fPz_vs_PzSum_minusPz = std::vector<TH2I*> (mNumParticles);
+	fMFPAD_Pxz = std::vector<TH2I*> (mNumParticles); // Actually to much space allocated, but so what ;)
+	fMFPAD_Pxy = std::vector<TH2I*> (mNumParticles); // Actually to much space allocated, but so what ;)
+	fMFPAD_Pyz = std::vector<TH2I*> (mNumParticles); // Actually to much space allocated, but so what ;)
 	
 
 	
 	for (UInt_t i=0; i<mNumParticles; i++)
-	{
+ 	{
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
 		
 		// Momenta of each particle
@@ -218,6 +231,53 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energy (eV)");
 		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/momSum";
+		hname = "Px" + mParticleNames[i] + "_vs_PxSum_minus_Px" + mParticleNames[i] + "_" + mShortName;
+		htitle  = "P" + mParticleNames[i] + " vs. Px Sum of all OTHER particles in " + mShortName + " coincidence";
+		hxtitle = "Px sum of all other particles (a.u.)";
+		hytitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fPx_vs_PxSum_minusPx[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/momSum";
+		hname = "Py" + mParticleNames[i] + "_vs_PySum_minus_Pz" + mParticleNames[i] + "_" + mShortName;
+		htitle  = "Py" + mParticleNames[i] + " vs. Py Sum of all OTHER particles in " + mShortName + " coincidence";
+		hxtitle = "Py sum of all other particles (a.u.)";
+		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fPy_vs_PySum_minusPy[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/momSum";
+		hname = "Pz" + mParticleNames[i] + "_vs_PzSum_minus_Pz" + mParticleNames[i] + "_" + mShortName;
+		htitle  = "Pz" + mParticleNames[i] + " vs. Pz Sum of all OTHER particles in " + mShortName + " coincidence";
+		hxtitle = "Pz sum of all other particles (a.u.)";
+		hytitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fPz_vs_PzSum_minusPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		
+		// MFPAD
+		if(mParticleNames[i] != "ele")  /// \bug: Erstellt plots auch wenn in Koinzidenz keine Elektronen definiert sind.
+		{
+			folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/MFPAD";
+			hname = "MFPAD_Pz_Px_" + mShortName;
+			htitle  = "MFPAD Pz vs Px of electrons in " + mShortName + " coincidence";
+			hxtitle = "MFPAD Pz (a.u.)";
+			hytitle = "MFPAD Px (a.u.)";
+			fMFPAD_Pxz[i] = MakeH2<TH2I>(hname, htitle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, folder, hxtitle, hytitle); /// \bug Nimmt Ionen-Binning und Grenzen anstatt von Elektronen....
+			
+			folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/MFPAD";
+			hname = "MFPAD_Pz_Py_" + mShortName;
+			htitle  = "MFPAD Pz vs Py of electrons in " + mShortName + " coincidence";
+			hxtitle = "MFPAD Pz (a.u.)";
+			hytitle = "MFPAD Py (a.u.)";
+			fMFPAD_Pyz[i] = MakeH2<TH2I>(hname, htitle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, folder, hxtitle, hytitle);
+			
+			folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/MFPAD";
+			hname = "MFPAD_Px_Py_" + mShortName;
+			htitle  = "MFPAD Px vs Py of electrons in " + mShortName + " coincidence";
+			hxtitle = "MFPAD Px (a.u.)";
+			hytitle = "MFPAD Py (a.u.)";
+			fMFPAD_Pxy[i] = MakeH2<TH2I>(hname, htitle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, HistMomBinsEle, HistMomMinEle, HistMomMaxEle, folder, hxtitle, hytitle);
+		}
+		
 		folder += "/angles";
 		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
@@ -238,6 +298,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		{
 		    if (j != i)
 		    {
+				folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/angles";
 			    hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
 			    htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
 			    fHistMutualAngle[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
@@ -658,12 +719,41 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			
+			
+			//P sum plots filling
+			Double_t Pxsum = 0;
+			Double_t Pysum = 0;
+			Double_t Pzsum = 0;
+			for (UInt_t j=0; j<mNumParticles; j++)
+			{
+				if (i != j)
+				{
+					Pxsum = (*CoinIt)->GetParticle(j).Mom().X();
+					Pysum = (*CoinIt)->GetParticle(j).Mom().Y();
+					Pzsum = (*CoinIt)->GetParticle(j).Mom().Z();
+				}
+				
+				if( (*CoinIt)->GetParticle(j).GetMass() == 1 && (*CoinIt)->GetParticle(i).GetMass() != 1)
+				{
+					fMFPAD_Pxz[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().Z(), (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) +  (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+					fMFPAD_Pxy[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) +  (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()), (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) -  (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+					fMFPAD_Pyz[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().Z(), (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) -  (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+				}
+			}
+			fPx_vs_PxSum_minusPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), Pxsum);
+			fPy_vs_PySum_minusPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), Pysum);
+			fPz_vs_PzSum_minusPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), Pzsum);
+
+			
+			
 			// Mutual angle spectra
 			for (UInt_t j=0; j<mNumParticles; j++)
+			{
 				if (i != j)
 				{
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 				}
+			}
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());

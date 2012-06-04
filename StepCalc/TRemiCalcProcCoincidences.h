@@ -134,6 +134,14 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistTheta;	///< Spectra for the polar angle of each particle
 		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
 		
+		std::vector<TH2I*>	 fPx_vs_PxSum_minusPx;		///< X Momentum of particle i vs X Momentum sum of all particles minus z momentum of particle i
+		std::vector<TH2I*>	 fPy_vs_PySum_minusPy;		///< Y Momentum of particle i vs Y Momentum sum of all particles minus z momentum of particle i
+		std::vector<TH2I*>	 fPz_vs_PzSum_minusPz;		///< Z Momentum of particle i vs Z Momentum sum of all particles minus z momentum of particle i
+		
+		std::vector<TH2I*> fMFPAD_Pxz;				/// Molecular Frame Photoelectron Angular Distribution;
+		std::vector<TH2I*> fMFPAD_Pyz;				/// Molecular Frame Photoelectron Angular Distribution;
+		std::vector<TH2I*> fMFPAD_Pxy;				/// Molecular Frame Photoelectron Angular Distribution;
+		
 		// Conditions
 		std::vector<TGo4WinCond*> fConHistEnergy;	///< Condition on the individual particle's energy
 		std::vector<TGo4WinCond*> fConHistPx;			///< Condition on Px momentum of each particle
