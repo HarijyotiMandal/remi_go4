@@ -226,7 +226,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		
 		hname = "Theta_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Polar angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		fHistTheta[i] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder, "Theta (degrees)");
+		fHistTheta[i] = MakeH1<TH1I>(hname, htitle, HistThetaBins, -1.0, 1.0, folder, "Cos Theta");
 		
 		hname = "Spherical_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -235,12 +235,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		// Mutual angles
 		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
 		for (UInt_t j=0; j<mNumParticles; j++)
-			if (j != i)
-			{
-				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
-				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
-				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
-			}
+		{
+		    if (j != i)
+		    {
+			    hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
+			    htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
+			    fHistMutualAngle[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
+		    }
+		}
 		
 		// Spectra showing individual momentum components vs. sum
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
@@ -338,6 +340,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fConHistPy = std::vector<TGo4WinCond*> (mNumParticles);
 	fConHistPz = std::vector<TGo4WinCond*> (mNumParticles);
 	fConHistPr = std::vector<TGo4WinCond*> (mNumParticles);
+	fConPhi = std::vector<TGo4WinCond*> (mNumParticles);
+	fConTheta = std::vector<TGo4WinCond*> (mNumParticles);
 
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
@@ -365,6 +369,16 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 		cname = "c_Pr_" + mParticleNames[i] + "VsPzOther_" + mShortName;
 		ctitle = "Condition on R momentum " + mParticleNames[i] + " vs. sum of other R momenta in " + mLongName + " coincidence";
 		fConHistPr[i] = MakeWinCon(cname, ctitle, fHistPr[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Angle";
+		cname = "c_Phi_" + mParticleNames[i] + "_" + mShortName;
+		ctitle = "Condition Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		fConPhi[i] = MakeWinCon(cname, ctitle, fHistPhi[i]->GetName(), folder);
+		
+		folder = basefolder + "/Coinc/" + mShortName + "/" + "Angle";
+		cname = "c_Theta_" + mParticleNames[i] + "_" + mShortName;
+		ctitle = "Condition Polar angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		fConTheta[i] = MakeWinCon(cname, ctitle, fHistTheta[i]->GetName(), folder);
 	}
 	
 	
@@ -522,7 +536,8 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			conditionsFlag *= fConHistPy[i]->Test(  (*fPartIts[i])->Mom().Y() );
 			conditionsFlag *= fConHistPz[i]->Test(  (*fPartIts[i])->Mom().Z() );
 			conditionsFlag *= fConHistPr[i]->Test(TMath::Sqrt( (*fPartIts[i])->Mom().X()*(*fPartIts[i])->Mom().X() + (*fPartIts[i])->Mom().Y()*(*fPartIts[i])->Mom().Y()  ) );
-			
+			conditionsFlag *= fConPhi[i]->Test( (*fPartIts[i])->Mom().Phi() );
+			conditionsFlag *= fConTheta[i]->Test( (*fPartIts[i])->Mom().Theta() );			
 		}
 		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && conditionsFlag)
 		{
@@ -624,7 +639,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy());
 			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
-			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
+			fHistTheta[i]->Fill(  TMath::Cos( (*CoinIt)->GetParticle(i).Mom().Theta()/180*TMath::Pi() ) );
 			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Mom().Theta());
 			
 			// Momentum sum vs. individual particle

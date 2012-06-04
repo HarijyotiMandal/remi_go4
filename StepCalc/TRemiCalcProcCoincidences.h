@@ -140,6 +140,10 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TGo4WinCond*> fConHistPy;			///< Condition on Py momentum of each particle
 		std::vector<TGo4WinCond*> fConHistPz;			///< Condition on Pz momentum of each particle
 		std::vector<TGo4WinCond*> fConHistPr;			///< Condition on Pr = sqrt(Px^2 + Py^2) momentum of each particle
+		
+		std::vector<TGo4WinCond*> fConPhi;		///< Condition on Phi-angle of each particles
+		std::vector<TGo4WinCond*> fConTheta;		///< Condition on theta-angle of each particle
+		
 		//@}
 		
 		
