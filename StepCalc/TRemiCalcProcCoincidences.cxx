@@ -93,12 +93,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	MomMaxName = basename + Particle + "_hist_mom_max";
 	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
 	
-	TString MomBinsEle = basename + "electrons" + "_hist_mom_bins";
-	Int_t HistMomBinsEle = fConfigFile->read(MomBinsName.Data(), 100);
-	TString MomMinNameEle = basename + "electrons" + "_hist_mom_min";
-	Float_t HistMomMinEle = fConfigFile->read(MomMinName.Data(), -50.);
-	TString MomMaxNameEle = basename + "electrons" + "_hist_mom_max";
-	Float_t HistMomMaxEle = fConfigFile->read(MomMaxName.Data(), 50.);
+	TString MomBinsEle = basename + "electrons_hist_mom_bins";
+	Int_t HistMomBinsEle = fConfigFile->read(MomBinsEle.Data(), 100);
+	TString MomMinNameEle = basename + "electrons_hist_mom_min";
+	Float_t HistMomMinEle = fConfigFile->read(MomMinNameEle.Data(), -50.);
+	TString MomMaxNameEle = basename + "electrons_hist_mom_max";
+	Float_t HistMomMaxEle = fConfigFile->read(MomMaxNameEle.Data(), 50.);
 	
 	EnergyBinsName = basename + Particle + "_hist_energy_bins";
 	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
