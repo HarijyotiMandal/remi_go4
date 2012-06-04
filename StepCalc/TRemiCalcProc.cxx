@@ -224,16 +224,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	// counts vs delay
 	fCtsVsDelay = std::vector<TH1I*>(mNumCoincidenceChannels);
-	
 	for (int i=0; i<mNumCoincidenceChannels; i++)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
-
-
 		hname = (TString)"Cts_" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
 		htitle = (TString)"Counts vs. pump-probe delay in " + (TString)fCoincidenceHandler[i].GetLongName() + (TString)" coincidence ";
-		
-		
 		fCtsVsDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
 	}
 	
@@ -541,6 +536,20 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
 	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
+	
+	
+	fConCtsVsDelay = std::vector<TGo4WinCond*>(mNumCoincidenceChannels);
+	
+	for (int i=0; i<mNumCoincidenceChannels; i++)
+	{
+		folder = basefolder + "/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay";
+		cname = (TString)"c_Cts_" + (TString)"_vs_Delay_in_" + (TString)fCoincidenceHandler[i].GetShortName() + (TString)"_coincidence";
+		ctitle = (TString)"Condition Counts vs. pump-probe delay in " + (TString)fCoincidenceHandler[i].GetLongName() + (TString)" coincidence ";
+		fConCtsVsDelay[i] = MakeWinCon(cname, ctitle, fCtsVsDelay[i]->GetName(), folder);
+	}
+	
+	
 	
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
