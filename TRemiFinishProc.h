@@ -67,8 +67,10 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
 		TH1I*			fAsymPzi;		///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind, asymmetry
 		TH2I*			fAsymEne_2Enr;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
-		TH2I*			fAsymEndiffcorr_Entot;	///< Histogram correlated and anticorrelated energydifference vs total Energy, asymmetry
-		TH2I*			fAsymEndiffcorr_2Enr;	///< Histogram correlated and anticorrelated energydifference vs KER, asymmetry
+		TH1I*			fAsymEntot;		///< Histogram correlated and anticorrelated total energy, asymmetry
+		TH1I*			fAsymEndiff;		///< Histogram correlated and anticorrelated energy difference, asymmetry
+		TH1I*			fAsym2Enr;		///< Histogram correlated and anticorrelated KER, asymmetry
+
 
 		std::vector<TH2I*>	fPri_delay;		///< Histogram showing ion radial momentum versus optical delay
 //		std::vector<TH2I*>	fTheta_e_delay;		///< Histogram showing electron angular distribution versus optical delay
@@ -93,7 +95,6 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TH1I*	fEn_diff;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		TH2I*	fEne_2Enr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
-		TH2I*	fEn_tot_En_diff; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs KER of ion 1 and neutral atom minus energy electron 1 = 2 Er - Ee, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_ThetaCos_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	

@@ -447,14 +447,18 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "Asym_En_" + electron_short + "_1_vs_KER" + basename; //only for 2-atomic molecules of the same kind
 		htitle = "Asymmetry_vs_Energy_" + electron_long +  + "_1_" + " vs_KER"; //only for 2-atomic molecules of the same kind
 		fAsymEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
-
-		hname = "Asym_Endiffcorr_vs_Entot" + basename; //only for 2-atomic molecules of the same kind
-		htitle = "Asymmetry_vs_Energy_Difference_correlated_vs_Energy_total"; //only for 2-atomic molecules of the same kind
-		fAsymEndiffcorr_Entot = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "E_tot [eV]", "En_diff_corr [eV]");
-
-		hname = "Asym_Endiffcorr_vs_KER" + basename; //only for 2-atomic molecules of the same kind
-		htitle = "Asymmetry_vs_Energy_Difference_correlated_vs_KER"; //only for 2-atomic molecules of the same kind
-		fAsymEndiffcorr_2Enr = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "KER [eV]", "En_diff_corr [eV]");
+		
+		hname = "Asym_En_tot" + basename;
+		htitle = "Asymmetry_vs_total_energy";
+		fAsymEntot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_tot [eV]");
+		
+		hname = "Asym_En_diff" + basename;
+		htitle = "Asymmetry_vs_difference_energy";
+		fAsymEndiff = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_diff [eV]");
+		
+		hname = "Asym_2_Enr" + basename;
+		htitle = "Asymmetry_vs_2_*_Enr";
+		fAsym2Enr = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "KER [eV]");
 	}
 
 
@@ -608,10 +612,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Energy" + electron_long + " - KER " + ion_long + " neutral atom";  //only for 2-atomic molecules of the same kind
 		fEn_diff = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delta_En [eV]");
 
-		hname = "En_" + electron_short + "_+_2*_En_" + ion_short + "_vs_En_" + electron_short + "_-_2*_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
-		htitle = "Energy total vs Energy difference";  //only for 2-atomic molecules of the same kind
-		fEn_tot_En_diff = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_tot [eV]" ,"delta_En [eV]");
-	
 		hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_ThetaCos_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
 		htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom vs. Theta cosine corrected " + ion_long;  //only for 2-atomic molecules of the same kind
 		fEn_tot_ThetaCos_i = MakeH2<TH2I> (hname, htitle, ion_hist_angle_bins, -1, 1, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Cos(Angle)", "KER [eV]");
@@ -1381,7 +1381,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_diff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
-		    fEn_tot_En_diff->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_ThetaCos_i->Fill(TMath::Cos(mMomIon[0].Theta()*3.141592654/180), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Phi_i->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Pz_e->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), mMomElec[0].Z());  //only for 2-atomic molecules of the same kind
@@ -1418,9 +1417,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
 		    fAsymPzi->Fill(mMomIon[0].Z(), (mMomElec[0].Z() > 0) * mMomIon[0].Z() ? 1 : -1);
 		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), mMomIon[0].Energy(), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsymEndiffcorr_Entot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(), mMomElec[0].Energy() - 2 * mMomIon[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymEndiffcorr_2Enr->Fill(2 * mMomIon[0].Energy(), mMomElec[0].Energy() - 2 * mMomIon[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    
+		    fAsymEntot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
+		    fAsymEndiff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
+		    fAsym2Enr->Fill(2 * mMomIon[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
 		    
 		    fMFPAD_Px_e->Fill(TMath::Cos(mMomIon[0].Phi()*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin(mMomIon[0].Phi()*TMath::DegToRad())*mMomElec[0].Y());
 		    fMFPAD_Py_e->Fill(TMath::Cos(mMomIon[0].Phi()*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin(mMomIon[0].Phi()*TMath::DegToRad())*mMomElec[0].X());
