@@ -682,9 +682,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	basefolder = "Calc";
 	
 	
-	  hname = "TotEvts_to_calc_vs_delay";
-	  fcon_delay = MakeWinCon("c_Delay", "Total Counts vs. Delay", calc_hist_raw_adc_min, calc_hist_raw_adc_max, hname, basefolder);
+	hname = "TotEvts_to_calc_vs_delay";
+	fcon_delay = MakeWinCon("c_Delay", "Total Counts vs. Delay", calc_hist_raw_adc_min, calc_hist_raw_adc_max, hname, basefolder);
 	
+  
 	// Added 03.06.11 Sperl & A.F.
 	if(mNumIon > 1)
 	{
@@ -697,6 +698,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  TString hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
 	  fcon_ti1_ti2[0] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	}
+	
+	
+/*	Double_t xrvalues[5] = {calc_ions_hist_xy_min, calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_max, calc_ions_hist_xy_min};
+	Double_t yrvalues[5] = {calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_max, calc_ions_hist_xy_min, calc_ions_hist_xy_min};
+	hname = "XY" + ion_short + "_scaled";
+	fcon_XYr_scaled = MakePolyCon("Poly_XY_ion_1_scaled", "Polygon condition for ion 1 position XY", 5, xrvalues, yrvalues, hname, basefolder);*/
+	
 	
 	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
@@ -1098,9 +1106,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY )*/;
 			  else
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY ) */;
 			  
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
