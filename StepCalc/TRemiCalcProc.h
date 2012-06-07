@@ -86,10 +86,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH2I*> >	fRelMomentumAngle_Delay;	///< Angle between partile momenta
 		//@}
 		
-		
-			/** \name Energy related objects */
+		/** \name Asymmetry histograms*/
 		//@{
-		std::vector< std::vector<TH2I*> >	fEni_Enj;	///< Z momentum vs. delay. One for each particle
+		std::vector< std::vector<TH2F*> >	fAsym_Eni_Enj;		///< Asymmetry energy particle i vs energy particle j
+		//@}
+		
+		
+		/** \name Energy related objects */
+		//@{
+		std::vector< std::vector<TH2I*> >	fEni_Enj;	///< Energy particle i vs Energy particle j
 		//@}
 		
 		

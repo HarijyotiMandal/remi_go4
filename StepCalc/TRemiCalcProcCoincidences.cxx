@@ -598,7 +598,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			conditionsFlag *= fConHistPz[i]->Test(  (*fPartIts[i])->Mom().Z() );
 			conditionsFlag *= fConHistPr[i]->Test(TMath::Sqrt( (*fPartIts[i])->Mom().X()*(*fPartIts[i])->Mom().X() + (*fPartIts[i])->Mom().Y()*(*fPartIts[i])->Mom().Y()  ) );
 			conditionsFlag *= fConPhi[i]->Test( (*fPartIts[i])->Mom().Phi() );
-			conditionsFlag *= fConTheta[i]->Test( (*fPartIts[i])->Mom().Theta() );			
+			conditionsFlag *= fConTheta[i]->Test( TMath::Cos((*fPartIts[i])->Mom().Theta()/180*TMath::Pi()) );			
 		}
 		if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && conditionsFlag)
 		{
