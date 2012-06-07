@@ -64,12 +64,21 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
 
-		TH2I*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH1I*			fAsymdelay;		///< Delay, asymmetry
 		TH1I*			fAsymPzi;		///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind, asymmetry
-		TH2I*			fAsymEne_2Enr;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH2I*			fAsymPzi_Pze;		///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry
+		TH2I*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH1I*			fAsym2Enr;		///< Histogram correlated and anticorrelated KER, asymmetry
 		TH1I*			fAsymEntot;		///< Histogram correlated and anticorrelated total energy, asymmetry
 		TH1I*			fAsymEndiff;		///< Histogram correlated and anticorrelated energy difference, asymmetry
-		TH1I*			fAsym2Enr;		///< Histogram correlated and anticorrelated KER, asymmetry
+		TH2I*			fAsymEne_2Enr;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH2I*			fAsymPzi_2Enr;		///< Histogram showing ion long. momentum versus KER, asymmetry
+		TH2I*			fAsym2Enr_delay;	///< Histogram showing ion 2 * Energy (=KER) versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
+		TH2I*			fAsymEntot_delay;	///< Histogram correlated and anticorrelated total energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
+		TH2I*			fAsymEndiff_delay;	///< Histogram correlated and anticorrelated energy difference versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
+		TH2I*			fAsym_MFPAD_PxPy_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs y-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2I*			fAsym_MFPAD_PxPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2I*			fAsym_MFPAD_PyPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron y-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
 
 
 		std::vector<TH2I*>	fPri_delay;		///< Histogram showing ion radial momentum versus optical delay
@@ -154,6 +163,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        TH2I*      		fMFPAD_Pye_delay; 	///< Molecular frame - electron y-momentum vs delay
 
 
+
 		// all finish step conditions commented, since they don't affect all histograms at the same time
 
 		TGo4WinCond* fconCts_delay; 			///< cts vs delay condition
@@ -202,6 +212,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t calc_hist_raw_adc_bins; 	
 		
 		Double_t mIonMass;
+		Double_t mElectronCorrAngle;
 
 		ClassDef(TRemiFinishProc,1);
 };
