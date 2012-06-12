@@ -26,7 +26,7 @@
 * \brief Principal constructor, used by TRemiCalcFact
 */
 TRemiCalcProc::TRemiCalcProc(const char* name)
-		:TGo4EventProcessor(name), 
+		:TGo4EventProcessor(name),
 		TRemiIncludeFunctions(CALCCONFIG)
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle, binsname, minname, maxname;
@@ -36,13 +36,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
-	
+
 	mNumCoincidenceChannels = fConfigFile->read ("calc_num_coincidences", 1);
 
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
-	
+
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
-	
+
 	mUseDelay = fConfigFile->read("calc_use_delay", false);
 	mSymmetricDelay = fConfigFile->read ("calc_delay_symmetric", false);
 
@@ -53,7 +53,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
 	TString ion_long = fConfigFile->read<std::string> (fieldname.Data(), "recoil ion");
-	
+
 	fieldname = basename + "num_species";
 	mNumIonSpecies = fConfigFile->read (fieldname.Data(), 1);
 
@@ -63,14 +63,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t ion_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t ion_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
-	
+
 	fieldname = basename + "hist_xy_min";
 	Double_t ion_hist_xy_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_xy_max";
 	Double_t ion_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_xy_bins";
 	Int_t ion_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
-	
+
 	// Constants for electrons
 	basename = "calc_electrons_";
 
@@ -88,59 +88,62 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t electron_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t electron_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
-	
+
 	fieldname = basename + "hist_xy_min";
 	Double_t electron_hist_xy_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_xy_max";
 	Double_t electron_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_xy_bins";
 	Int_t electron_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
-	
+
 	// Constants for Output objects
 	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);
 	UInt_t NumOutputCoinc = fConfigFile->read("calc_output_num_coincidences", 0);
-	
+
 
 	//-------------------------------//
 	// Create input histograms first //
 	//-------------------------------//
-	
+
 	folder = basefolder + "/Input";
-	
+
 	hname = "Tof" + ion_short + "_input";
 	htitle = ion_long + " time-of-flight as come from Unpack step";
 	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
-	
+
 	hname = "XY" + ion_short + "_input";
 	htitle = ion_long + " position as come from Unpack step";
 	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
-	
+
 	hname = "Tof" + electron_short + "_input";
 	htitle = electron_long + " time-of-flight as come from Unpack step";
 	fTe_input = MakeH1<TH1I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof [ns]");
-	
+
 	hname = "XY" + electron_short + "_input";
 	htitle = electron_long + " position as come from Unpack step";
 	fXYe_input = MakeH2<TH2I> (hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
-	
-	
+
+	fIntensity_input = MakeH1<TH1I> ("Intensity_input", "Intensity value from Unpack step", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder);
+
+
+
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
-	
+
 	mParticles = std::vector<TRemiParticle> ();
-	
+
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
 		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "electrons", i, fTe_input);
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, "ions", i-mNumElec, fTr_input);
-	
+
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalc, i);
-	
+
 	// Output objects
 	TString SpeciesShortName, CoincChannelShortName;
 	UInt_t SpeciesIdendifier, CoincChannelIdentifier;
@@ -159,7 +162,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (MomCalcIt == fMomCalc.end())
 			std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
 	}
-	
+
 	for (UInt_t i=0; i<NumOutputCoinc; i++)
 	{
 		fieldname.Form("calc_output_coincidence_%i_shortname", i);
@@ -175,14 +178,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (CoincFinderIt == fCoincidenceHandler.end())
 			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
 	}
-	
-	
+
+
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 
 	folder = basefolder;
-	
+
 	// Delay shift parameter
 	if (mUseDelay)
 		fParaDelayShift = MakeBasicParam("Par Delay Shift", "Shifts the delay value to correct the zero position", folder);
@@ -197,28 +200,28 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-	
+
 	hname = "DelayP" + ion_short + "P" + ion_short + "Co";
 	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
 	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
-	
+
 	// Electron-Ion Coincidence histograms
 	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + ion_short + "Co";
 	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
 	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/2, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
-	
+
 	// Count histograms
 	folder = basefolder + "/Counts";
-	
+
 	hname = "TotalNum_Part";
 	htitle = "Total number of particles per event";
 	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
-	
+
 	hname = "TotalNum_Coinc";
 	htitle = "Total number of coincidences per event";
 	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
-	
+
 	// Non-coincident particle histograms
 	UShort_t NumParticles = mNumElec + mNumIonSpecies;
 	fHistIonDelay = std::vector<TH1I*> (NumParticles);
@@ -228,13 +231,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
 		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
-		
+
 		if (mUseDelay)
 		{
 			hname = "Delay_" + fMomCalc[i].GetShortName();
 			htitle = "Delay dependence for " + fMomCalc[i].GetLongName();
 			fHistIonDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
-			
+
 			hname = "EnergyDelay_" + fMomCalc[i].GetShortName();
 			htitle = "Energy vs. Delay for " + fMomCalc[i].GetLongName();
 			if (fMomCalc[i].GetMassAu()==1.)
@@ -251,16 +254,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			}
 			fHistIonEnergyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)");
 		}
-		
+
 		hname = "Intensity_" + fMomCalc[i].GetShortName();
 		htitle = "Intensity dependence for " + fMomCalc[i].GetLongName();
 		fHistIonIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
-		
+
 		hname = "MbIndex_" + fMomCalc[i].GetShortName();
 		htitle = "Minibunch index dependence for " + fMomCalc[i].GetLongName();
 		fHistIonMinibunch[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", folder, "Delay (fs)");
 	}
-	
+
 	// Coincidence channel histograms
 	fHistCoinDelay = std::vector<TH1I*> (mNumCoincidenceChannels);
 	fHistCoinKerDelay = std::vector<TH2I*> (mNumCoincidenceChannels);
@@ -269,27 +272,27 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	for (UInt_t i=0; i<mNumCoincidenceChannels; i++)
 	{
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
-		
+
 		if (mUseDelay)
 		{
 			hname = "Delay_" + fCoincidenceHandler[i].GetShortName();
 			htitle = "Delay dependence for " + fCoincidenceHandler[i].GetLongName();
 			fHistCoinDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
-			
+
 			hname = "KerDelay_" + fCoincidenceHandler[i].GetShortName();
 			htitle = "Kinetic energy Release vs. Delay for " + fCoincidenceHandler[i].GetLongName();
 			fHistCoinKerDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Delay (fs)", "KER (eV)");
 		}
-		
+
 		hname = "Intensity_" + fCoincidenceHandler[i].GetShortName();
 		htitle = "Intensity dependence for " + fCoincidenceHandler[i].GetLongName();
 		fHistCoinIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
-		
+
 		hname = "MbIndex_" + fCoincidenceHandler[i].GetShortName();
 		htitle = "Minibunch index dependence for " + fCoincidenceHandler[i].GetLongName();
 		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", folder, "Delay (fs)");
 	}
-	
+
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
 
@@ -304,12 +307,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
 	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
-	
+
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
-	
+
 }
 //***********************************************************
 TRemiCalcProc::TRemiCalcProc()
@@ -336,7 +339,7 @@ return cl->InheritsFrom(TRemiCalcEvent::Class());
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
-	
+
 	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
 
 	Bool_t valid = 0; // Have a valid output event?
@@ -353,14 +356,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		mNumElecHits = fInput->fiElectronHits.size();
 		mNumIonHits = fInput->fiIonHits.size();
-		
+
 		// make sure enough memory is allocated for particles and coincidences
 		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > mParticles.capacity())
 			mParticles.reserve(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec);
-		
+
 		if (static_cast<UShort_t>(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > mCoincidences.capacity())
 			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
-		
+
 		// Correct the delay value and symmetrize, if necessary
 		if (mUseDelay)
 		{
@@ -370,20 +373,22 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		else
 			mDelay = 0;
-		
+
 		// Input histograms
 		for (i=0; i<mNumIonHits; i++)
 		{
 			fTr_input->Fill(fInput->fiIonHits[i].Tof());
 			fXYr_input->Fill(fInput->fiIonHits[i].X(), fInput->fiIonHits[i].Y());
 		}
-		
+
 		for (i=0; i<mNumElecHits; i++)
 		{
 			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
 		}
-		
+		FillTo1DHist(fInput->fiIntensity, "Intensity_input", "Intensity value from Unpack step", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", "Calc/Input");
+		fIntensity_input->Fill(fInput->fiIntensity);
+
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
@@ -394,14 +399,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fDelayPiPiCo->Fill(mDelay);
 			}
 		}
-		
+
 		// Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=0; j<mNumElecHits; j++)
 			{
 				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
 			}
-		
+
 
 		//------------------------//
 		// calculation of momenta //
@@ -419,7 +424,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomCalc[i].Clear();
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiIonHits);
 			fMomCalc[i].FillMomentumHistograms();
-			
+
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
@@ -442,7 +447,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].Clear();
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
-			
+
 			// Showing two ways to loop through coincidences to create spectra
 			// 1st
 /*			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
@@ -465,7 +470,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fHistCoinMinibunch[i]->Fill(fInput->fiMinibunchIndex);
 			}
 		}
-		
+
 		// Fill number spectra
 		fNumTotalParticles->Fill(mParticles.size());
 		fNumTotalCoincidences->Fill(mCoincidences.size());
@@ -475,7 +480,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Write data to output event //
 		//----------------------------//
 		UInt_t OutputCounter = 0;
-		
+
 		// Loop through all momentum species selected for output
 		for (UInt_t i=0; i<fOutputMomCalc.size(); i++)
 		{
@@ -486,7 +491,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				OutputCounter++;
 			}
 		}
-		
+
 		// Loop through all coincidence channels selected for output
 		for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
 		{
@@ -500,12 +505,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		if (OutputCounter)
 			valid = kTRUE;       // events are not stored until kTRUE is set
-			
+
 	} //  if (inputevt->IsValid())
-	
+
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
-	
+
 	return valid;
 } // Calc Event Processor
 

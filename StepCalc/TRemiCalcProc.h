@@ -37,9 +37,9 @@ class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclu
 /**
  * \brief Main class running the Analysis step
  */
-class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
+class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 {
-      
+
 	public:
 		TRemiCalcProc() ;
 		TRemiCalcProc(const char * name);
@@ -47,30 +47,34 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* cl);
-	
+
 	private:
-		
+
+		/** \name Input histograms */
+		//@{
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
-	  
+		TH1I*	fIntensity_input;	///< Display intensity signal as it comes form Unpack step
+		//@}
+
 		/** \name Pipico related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
 		//@}
-		
+
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
-		
+
 		/** \name Input */
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event
 		UShort_t	mNumIonHits;	///< Actual number of ion hits
 		UShort_t	mNumElecHits;	///< Actual number of electron hits
 		//@}
-		
+
 		/** \name Output*/
 		//@{
 		TRemiCalcEvent		*fOutput; ///< Output event
@@ -83,20 +87,20 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		UShort_t	mNumIonSpecies;	///< No. of different ion species for momentum calculation
 		UShort_t	mNumElec;	///< No. of electrons (in terms of different energies ranges) for momentum calculation
 		//@}
-		
+
 		/** \name Coincidence handlers */
 		//@{
 		UShort_t	mNumCoincidenceChannels;	///< No. of coincidence channels to analyse
 		std::vector<TRemiCalcProcCoincidences>	fCoincidenceHandler;	///< Analyses coincidence channels
 		std::vector<TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
 		//@}
-		
+
 		/** \name Counter histograms */
 		//@{
 		TH1I*	fNumTotalParticles;	///< Histogram for total no. of particles
 		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
 		//@}
-		
+
 		/** \name Histograms for non-coincident ion species */
 		//@{
 		std::vector<TH1I*>	fHistIonDelay;	///< Delay spectrum
@@ -104,7 +108,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistIonIntensity;	///< Intensity dependence
 		std::vector<TH1I*>	fHistIonMinibunch;	///< Minibunch index spectrum
 		//@}
-		
+
 		/** \name Histograms for coincidence channels */
 		//@{
 		std::vector<TH1I*>	fHistCoinDelay;	///< Delay spectrum
@@ -112,13 +116,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistCoinIntensity;	///< Intensity dependence
 		std::vector<TH1I*>	fHistCoinMinibunch;	///< Minibunch index spectrum
 		//@}
-		
+
 		/** \name Output handlers */
 		//@{
 		std::vector<TRemiCalcProcMomentum*>	fOutputMomCalc;	///< Links to those momentum handlers that are supposed to create output events
 		std::vector<TRemiCalcProcCoincidences*>	fOutputCoincHandler;	///< Links to those coincidence handlers that are supposed to create output events
 		//@}
-		
+
 		/** \name Delay related objects */
 		//@{
 		Float_t	mDelay;	///< Value of Pump-probe delay
@@ -126,7 +130,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Bool_t	mUseDelay;		///< Switch if a delay has been used
 		Bool_t	mSymmetricDelay;	///< Switch if the delay is symmetric with respect to zero
 		//@}
-		
+
 
 	ClassDef(TRemiCalcProc,1);
 };
