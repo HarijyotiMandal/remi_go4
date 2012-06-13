@@ -180,7 +180,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 	fExport->AutoExport();
 	
 	// Renormalize Asymmetrie plots
-//	RenormalizeAsymPlots();
+	RenormalizeAsymPlots();
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
 	fUnpackEvent = 0;

@@ -486,7 +486,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 		hname = "Asym_En_diff_vs_delay" + basename;
 		htitle = "Asymmetry_vs_difference_Energy_vs_optical_delay";
-		fAsymEndiff_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "En_diff [eV]");
+		fAsymEndiff_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delay [bits]", "En_diff [eV]");
 	
 		hname = "Asym_MFPAD_PxPy_" + electron_short + basename;
 		htitle = "Asymmetry_in_MFPAD_vs_Px_vs_Py_" + electron_long;
