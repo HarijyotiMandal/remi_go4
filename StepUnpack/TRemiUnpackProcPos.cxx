@@ -65,6 +65,14 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tofdiff_bins";
 	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
+	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_max";
+	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_bins";
+	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
+	fieldname = basename + "hist_delay_pp_min";
+
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -108,9 +116,18 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 	
 	
+	// Delay dependent plots
+	if (mUseDelay)
+	{
+		folder = basefolder + "Delay";
+		hname = "DelayTof_ConPos_" + mShortName + "_all";
+		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
+		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+	}
+
 	
 	// Histograms showing differences between neighbouring hits
-	folder += "/det/diff";
+	folder = basefolder + "/" + mShortName + "_sort" + "/det/diff";
 	hname = "TofDiff_" + mShortName + "_sort";
 	htitle = "Time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fSortTofDiff = MakeH1<TH1I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, folder, "Tof 2 - Tof 1 [ns]");
@@ -161,7 +178,11 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
 		fSortR_Tof->Fill(HitsIt->Tof(), TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y()*HitsIt->Y() ));
 		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
+		{
 			fSortTofConPos->Fill(HitsIt->Tof());
+			if (mUseDelay)
+				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
+		}
 	}
 	
 	// Histograms with differences of neighbouring hits
