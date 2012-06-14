@@ -215,7 +215,7 @@ Int_t TRemiAnalysis::UserPreLoop()
 	// Load Root Macros
 	gROOT->ProcessLine(".L Core/Macros/ExportSettings.C");
 	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
-	gROOT->ProcessLine(".L Core/Macros/LutzAchimMoritz_010608.C");
+	gROOT->ProcessLine(".L Core/Macros/GenericMacros.C");
 	
 	// Init asymmetry plots
 	InitAsymPlots();

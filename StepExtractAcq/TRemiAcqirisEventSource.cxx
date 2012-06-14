@@ -254,19 +254,19 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
 		if (mAdcChanOffset != -1)
 			fOutput->fiADC[mAdcChanOffset] = fPeakStart.getPosition();
-		if (mAdcChanBunchId != -1)
-			fOutput->fiADC[mAdcChanBunchId] = (fAcqirisEvent.getBunchIdPresent()) ? fAcqirisEvent.getBunchID() : 0;
-		if (mAdcChanPpDelay != -1)
-			fOutput->fiADC[mAdcChanPpDelay] = (fAcqirisEvent.getPpDelayPresent()) ? fAcqirisEvent.getPPdelay() : 0;
+		if (fAcqirisEvent.getBunchIdPresent() && (mAdcChanBunchId != -1))
+			fOutput->fiADC[mAdcChanBunchId] = fAcqirisEvent.getBunchID();
+		if (fAcqirisEvent.getPpDelayPresent() && (mAdcChanPpDelay != -1))
+			fOutput->fiADC[mAdcChanPpDelay] = fAcqirisEvent.getPPdelay();
 			
-		if (mAdcChanStreakCam != -1)
-			fOutput->fiADC[mAdcChanStreakCam] = (fAcqirisEvent.getStreakCamPresent()) ? fAcqirisEvent.getStreakCam() : 0;
-		if (mAdcChanCrossCorr != -1)
-			fOutput->fiADC[mAdcChanCrossCorr] = (fAcqirisEvent.getCrossCorrPresent()) ? fAcqirisEvent.getCrossCorr() : 0;
-		if (mAdcChanBam != -1)
-			fOutput->fiADC[mAdcChanBam] = (fAcqirisEvent.getBamPresent()) ? fAcqirisEvent.getBam() : 0;	
-		if (mAdcChanStreakCamFast != -1)
-			fOutput->fiADC[mAdcChanStreakCamFast] = (fAcqirisEvent.getStreakCamFastPresent()) ? fAcqirisEvent.getStreakCamFast() : 0;		
+		if (fAcqirisEvent.getStreakCamPresent() && (mAdcChanStreakCam != -1))
+			fOutput->fiADC[mAdcChanStreakCam] = fAcqirisEvent.getStreakCam();
+		if (fAcqirisEvent.getCrossCorrPresent() && (mAdcChanCrossCorr != -1))
+			fOutput->fiADC[mAdcChanCrossCorr] = fAcqirisEvent.getCrossCorr();
+		if (fAcqirisEvent.getBamPresent() && (mAdcChanBam != -1))
+			fOutput->fiADC[mAdcChanBam] = fAcqirisEvent.getBam();	
+		if (fAcqirisEvent.getStreakCamFastPresent() && (mAdcChanStreakCamFast != -1))
+			fOutput->fiADC[mAdcChanStreakCamFast] = fAcqirisEvent.getStreakCamFast();		
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
 		// Fill ADC Histograms

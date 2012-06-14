@@ -231,11 +231,11 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
 	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
 	
-	hname = "SortedVield_" + mShortName;
+	hname = "SortedYield_" + mShortName;
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
-	binsname = basename + "hist_sortedvield_bins";
-	minname = basename + "hist_sortedvield_min";
-	maxname = basename + "hist_sortedvield_max";
+	binsname = basename + "hist_sortedyield_bins";
+	minname = basename + "hist_sortedyield_min";
+	maxname = basename + "hist_sortedyield_max";
 	fSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	folder = basefolder + "/" + mShortName + "_sort/det/check";
@@ -369,7 +369,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fconTsum_w = MakeWinCon(cname, ctitle, hist_tsum_min, hist_tsum_max, hname, folder);
 
 	// Condition for the delay line signal ranges
-	folder = basefolder + "/" + mShortName + "/Sort";
+	folder = basefolder + "/" + mShortName + "/SortCheck";
 	cname = "c_Sort_" + mUlabel + "1";
 	ctitle = "Window for allowed difference between " + mUlabel + "1 signal and MCP";
 	hname = "SortCheck_" + mUlabel + "1";

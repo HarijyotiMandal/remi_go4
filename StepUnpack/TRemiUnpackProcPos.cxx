@@ -75,6 +75,10 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " time-of-flight sorted hits";
 	fSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	
+	hname = "Tof_ConPos_" + mShortName + "_sort";
+	htitle = mLongName + " time-of-flight sorted hits with position condition";
+	fSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
 	hname = "XY_" + mShortName + "_sort";
 	htitle = mLongName + " position sorted hits";
 	fSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
@@ -87,7 +91,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " Y coordinate sorted hits ";
 	fSortY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
 	
-	hname = "SortXY_ct_" + mShortName + "_sort";
+	hname = "XY_ConTof_" + mShortName + "_sort";
 	htitle = mLongName + " position sorted hits with time-of-flight condition ";
 	fSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
@@ -124,6 +128,14 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 	
+	folder = "Unpack/" + mShortName + "/sorted";
+	hname = "XY_" + mShortName + "_sort";
+	cname = "cXY_" + mShortName + "_sort";
+	ctitle = mLongName + "Position condition sorted hits";
+	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
+	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
+	fSortConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
 	//----------------------------------//
 	// Create other objects and vectors //
 	//----------------------------------//
@@ -148,6 +160,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
 		fSortR_Tof->Fill(HitsIt->Tof(), TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y()*HitsIt->Y() ));
+		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
+			fSortTofConPos->Fill(HitsIt->Tof());
 	}
 	
 	// Histograms with differences of neighbouring hits

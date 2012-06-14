@@ -70,7 +70,9 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortYdiffTofDiff;	///< Plot showing y difference vs. Tof difference
 		//@}
 		
-		TGo4PolyCond*	fAllcon_pos;	///< Polygon conditions for the position
+		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
+		
+		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
