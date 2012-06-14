@@ -54,33 +54,33 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// out1:  output file name of first analysis step  (*.root)
 	// out2:  output file name of second analysis step (*.root)
 	cout << "**** TRemiAnalysis: Create" << endl;
-	
+
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
-	
+
 	// Read from config file which Extract step is used
 	fConfigFile = new ConfigFile(MAINCONFIG);
 	TString ExtractSourceText = fConfigFile->read<TString>("extract_source", "mbs");
-	
+
 	if (ExtractSourceText == TString("mbs"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractMbs step
 		// ----------------------------------------------------------------------------------------
 		TGo4StepFactory*	factory01 = new TGo4StepFactory("ExtractMbsFactory");
-		
+
 		factory01->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
 		factory01->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
-		
+
 		TGo4MbsFileParameter* source01 = new TGo4MbsFileParameter();
 		TGo4AnalysisStep* step01 = new TGo4AnalysisStep("ExMbs", factory01, source01, 0, 0);
-		
+
 		step01->SetSourceEnabled(kTRUE);
 		step01->SetStoreEnabled(kFALSE);
 		step01->SetProcessEnabled(kFALSE);
 		step01->SetErrorStopEnabled(kTRUE);
 		AddAnalysisStep(step01);
-		
+
 		mExtractSource = 0;
 	}
 	else if (ExtractSourceText == TString("acq_file"))
@@ -89,21 +89,21 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		// ExtractAcq step
 		// ----------------------------------------------------------------------------------------
 		TGo4StepFactory*	factory02 = new TGo4StepFactory("ExtractAcqFactory");
-		
+
 		factory02->DefUserEventSource("TRemiAcqirisFileEventSource");
 		factory02->DefInputEvent("AcqEvent","TRemiExtractEvent");
 		factory02->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
 		factory02->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
-		
+
 		TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
 		TGo4AnalysisStep* step02 = new TGo4AnalysisStep("ExAcq",factory02,source02,0,0);
-		
+
 		step02->SetSourceEnabled(kTRUE);
 		step02->SetStoreEnabled(kFALSE);
 		step02->SetProcessEnabled(kTRUE);
 		step02->SetErrorStopEnabled(kTRUE);
 		AddAnalysisStep(step02);
-		
+
 		mExtractSource = 1;
 	}
 	else if (ExtractSourceText == TString("acq_online"))
@@ -112,70 +112,70 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		// ExtractAcqRemote step
 		// ----------------------------------------------------------------------------------------
 		TGo4StepFactory*	factory03 = new TGo4StepFactory("ExtractAcqRFactory");
-		
+
 		factory03->DefUserEventSource("TRemiAcqirisSocketEventSource");
 		factory03->DefInputEvent("AcqEvent","TRemiExtractEvent");
 		factory03->DefEventProcessor("ExtractAcqRProc","TRemiExtractAcqProc");
 		factory03->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
-		
+
 		TGo4UserSourceParameter* source03 = new TGo4UserSourceParameter();
 		TGo4AnalysisStep* step03 = new TGo4AnalysisStep("ExAcqR",factory03,source03,0,0);
-		
+
 		step03->SetSourceEnabled(kTRUE);
 		step03->SetStoreEnabled(kFALSE);
 		step03->SetProcessEnabled(kFALSE);
 		step03->SetErrorStopEnabled(kTRUE);
 		AddAnalysisStep(step03);
-		
+
 		mExtractSource = 2;
 	}
-	
+
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
 	// ----------------------------------------------------------------------------------------
 	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
-	
+
 	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
 	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
 	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
-	
+
 	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,0,0,0);
-	
+
 	step1->SetSourceEnabled(kFALSE);
 	step1->SetStoreEnabled(kFALSE);
 	step1->SetProcessEnabled(kTRUE);
 	step1->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step1);
-	
+
 	// ----------------------------------------------------------------------------------------
 // Calc step - gets input from Unpack step
 // ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory2 = new TGo4StepFactory("CalcFactory");
-	
+
 	factory2->DefInputEvent("UnpackEvent","TRemiUnpackEvent");
 	factory2->DefEventProcessor("CalcProc","TRemiCalcProc");
 	factory2->DefOutputEvent("CalcEvent","TRemiCalcEvent");
-	
+
 	TGo4AnalysisStep* step2 = new TGo4AnalysisStep("Calc",factory2,0,0,0);
-	
+
 	step2->SetSourceEnabled(kFALSE);
 	step2->SetStoreEnabled(kFALSE);
 	step2->SetProcessEnabled(kTRUE);
 	step2->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step2);
-	
-	
+
+
 // ----------------------------------------------------------------------------------------
 // Finish step - gets input from Calc step
 // ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory3 = new TGo4StepFactory("FinishFactory");
-	
+
 	factory3->DefInputEvent("CalcEvent","TRemiCalcEvent");
 	factory3->DefEventProcessor("FinishProc","TRemiFinishProc");
 	factory3->DefOutputEvent("FinishEvent","TRemiFinishEvent");
-	
+
 	TGo4AnalysisStep* step3 = new TGo4AnalysisStep("Finish",factory3,0,0,0);
-	
+
 	step3->SetSourceEnabled(kFALSE);
 	step3->SetStoreEnabled(kFALSE);
 	step3->SetProcessEnabled(kTRUE);
@@ -208,18 +208,18 @@ Int_t TRemiAnalysis::UserPreLoop()
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
 	fEvents=0;
 	fLastEvent=0;
-	
+
 	// create histogram for UserEventFunc
 	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
-	
+
 	// Load Root Macros
 	gROOT->ProcessLine(".L Core/Macros/ExportSettings.C");
 	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
 	gROOT->ProcessLine(".L Core/Macros/GenericMacros.C");
-	
+
 	// Init asymmetry plots
 	InitAsymPlots();
-	
+
 	return 0;
 }
 //-----------------------------------------------------------
@@ -231,7 +231,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 	{
 		// we can check some properties of last event here:
 		//fMbsEvent->PrintEvent(); // header and data content
-	
+
 		// fileheader structure:
 		s_filhe* fileheader=fMbsEvent->GetMbsSourceHeader();
 		if(fileheader)
@@ -246,7 +246,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 			for(Int_t i=0; i<numlines;++i)
 				cout<<"\t\t"<<fileheader->s_strings[i].string << endl;
 		}
-	
+
 		// mbs buffer header structure:
 		s_bufhe* bufheader=fMbsEvent->GetMbsBufferHeader();
 		if(bufheader)
@@ -255,12 +255,12 @@ Int_t TRemiAnalysis::UserPostLoop()
 			cout <<"\tNumber: "<<bufheader->l_buf << endl;
 			cout << "\t\t\t + "<<bufheader->l_time[1] << " us"<<endl;
 		}
-	
+
 	}
-	
+
 	// Export Histograms
 	fExport->AutoExport();
-	
+
 	// Renormalize Asymmetrie plots
 	RenormalizeAsymPlots();
 
@@ -280,18 +280,18 @@ Int_t TRemiAnalysis::UserEventFunc()
 //// This function is called once for each event.
 	Int_t value = 0;
 	Int_t count = 0;
-	
+
 	if(fMbsEvent) value = fMbsEvent->GetDlen()/2+2; // total longwords
 	fSize->Fill(value); // fill histogram
 	fEvents++;
-	if(fEvents == 1 || IsNewInputFile()) 
+	if(fEvents == 1 || IsNewInputFile())
 	{
-		if(fMbsEvent) 
+		if(fMbsEvent)
 		{
 			count=fMbsEvent->GetCount();
 			cout << "\nFirst event #: " << count  << endl;
 			s_bufhe* bufheader=fMbsEvent->GetMbsBufferHeader();
-			if(bufheader) 
+			if(bufheader)
 			{
 				cout <<"First Buffer:"<<endl;
 				cout <<"\tNumber: "<<bufheader->l_buf << endl;
@@ -314,7 +314,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 				filename += ".C";
 				cout << "Looking for makro " << filename  << endl;
 				ifstream fFile(filename);
-				if(fFile) 
+				if(fFile)
 				{
 					fFile.close();
 					cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
@@ -355,7 +355,7 @@ void TRemiAnalysis::InitAsymPlots()
 }
 
 
-/** 
+/**
 * \brief Renormalizes assymmetry plots
 *
 * Renormalizes each bin in all existing asymmetry (those that contain the string "Asym" in their name) plots by dividing it by the saved sum of squared weights. Then each bin will contain a relative asymmetry defined as A- - A+ / (A- + A+) if it was filled with weights -1 and +1 for negative and positive incidents, respectively.
@@ -371,7 +371,7 @@ void TRemiAnalysis::RenormalizeAsymPlots()
 		hist = dynamic_cast<TH1*>(obj);
 		if (hist)
 		{
-			UInt_t NTotalBins = (hist->GetNbinsX() + 2) * ( hist->GetNbinsY() + (hist->GetNbinsY()>1) ? 2 : 0 ) * ( hist->GetNbinsZ() + (hist->GetNbinsZ()>1) ? 2 : 0 );
+			UInt_t NTotalBins = dynamic_cast<TArray*>(obj)->GetSize();
 			Double_t scalefactor;
 			for (UInt_t i=0; i<NTotalBins; i++)
 			{
