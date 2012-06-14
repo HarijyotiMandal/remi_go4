@@ -107,6 +107,10 @@ fRandom(0)
 	//-------------------//
 
 	fcon_tpulser = MakeWinCon(condname_tstart, "Time window for the pulser", hist_raw_tdc_min, hist_raw_tdc_max, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 }
 
 /**
@@ -263,6 +267,9 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	free (TDCEvent);
 	free (ADCEvent);
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
 	
 	return 1;
 }

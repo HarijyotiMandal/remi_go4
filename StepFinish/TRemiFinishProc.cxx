@@ -69,6 +69,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 	
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 }
 //***********************************************************
 TRemiFinishProc::TRemiFinishProc()
@@ -134,6 +137,10 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		fOutput->SetValid(kTRUE);       // events are not stored until kTRUE is set
 		
 	} //  if (fInput->IsValid())
-    return valid;
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
+	
+	return valid;
 } // Finish Processor
 

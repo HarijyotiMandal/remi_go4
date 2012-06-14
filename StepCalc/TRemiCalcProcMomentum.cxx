@@ -27,7 +27,7 @@
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
+	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -115,7 +115,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Create histograms //
 	//-------------------//
 
-	folder = basefolder + "/mom/" + mShortName ;
+	folder = basefolder + "/" + mShortName ;
 
 	hname = "Plong_" + mShortName;
 	htitle = "Longitudinal momentum " + mLongName;
@@ -133,7 +133,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Energy of " + mLongName;
 	fEnergy = MakeH1<TH1I>(hname, htitle, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Energy [eV]");
 
-	folder = basefolder + "/mom/" + mShortName + "/check";
+	folder += "/check";
 	
 	hname = "PtotalPz_" + mShortName;
 	htitle = "Total momentum vs. z momentum " + mLongName;
@@ -207,7 +207,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hytitle = "Rad_" + mShortName + " [mm]";
 	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
 	
-	folder = basefolder + "/mom/" + mShortName + "/check/energy";
+	folder = basefolder + "/" + mShortName + "/check/energy";
 	
 	hname = "EnergyPz_" + mShortName;
 	htitle = "Energy vs. z momentum " + mLongName;

@@ -50,6 +50,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		void SetTof(std::vector<Double_t> tof);
 		void SetDelayPP(Float_t delay); 
 		UInt_t GetNumTofHits();
+		
+		Bool_t TestTofCondition (Float_t Tof);
 
 	
 	protected :

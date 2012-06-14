@@ -155,6 +155,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		cout << "**** TRemiUnpackProc: conpar_online macro read!" << endl;
 	}
 	
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
+	
 } // end of constructor
 
 /**
@@ -244,9 +247,13 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
 	
-
-
 	
+		
+/// EXAMPLE: How to include tof and position conditions:
+/// if ( fRecoil->TestTofCondition(Hit_r[j]) )
+/// if ( fRecoil->TestPosCondition(Hit_r[j]) )
+
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 //                  write data to output event                       //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
@@ -284,6 +291,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	fOutput->SetValid(valid);
 	fOutputValid->Fill(valid);
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
 
   return valid;
 }

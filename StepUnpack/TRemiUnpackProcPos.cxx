@@ -280,15 +280,23 @@ void TRemiUnpackProcPos::GetHits(vector< TRemiDetectorHit >& Hits) const
 	
 }
 
-
-/**
- * \brief Returns position flags (depending on polygon conditions) of current event
- * 
- * This does not check if the position object itself has been "enabled".
- */
-void TRemiUnpackProcPos::GetCondPos(std::vector<Bool_t> &CondPos) const
-{ 
+/** 
+* \brief Tests if a hit fulfills the position condition
+*/
+Bool_t TRemiUnpackProcPos::TestPosCondition(TRemiDetectorHit& Hit)
+{
+	return fSortConPos->Test(Hit.X(), Hit.Y());
 }
+
+/** 
+* \brief Tests if a hit fulfills the time-of-flight condition
+*/
+Bool_t TRemiUnpackProcPos::TestTofCondition(TRemiDetectorHit& Hit)
+{
+	return fcon_TofAll->Test(Hit.Tof());
+}
+
+
 
 
 ClassImp(TRemiUnpackProcPos);

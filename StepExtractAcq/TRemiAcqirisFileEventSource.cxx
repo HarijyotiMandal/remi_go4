@@ -62,6 +62,8 @@ void TRemiAcqirisFileEventSource::Init()
 	// Open List file
 	OpenListFile();
 	
+	// Enable rescaling of Fill 'n' Go histograms
+	EnableRescaleFillToHist();
 	
 }
 
@@ -97,6 +99,9 @@ Bool_t TRemiAcqirisFileEventSource::BuildEvent(TGo4EventElement* dest)
 	// Extract data of one minibunch and copy it into the output event
 	if (mLMAfileActive && mEventHasData)
 		SingleShotEvent();
+	
+	// Disable rescaling of Fill 'n' Go histograms
+	DisableRescaleFillToHist();
 
 	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
 }
