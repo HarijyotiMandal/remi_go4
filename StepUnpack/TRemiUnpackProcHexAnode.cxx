@@ -222,7 +222,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	
 	binsname = basename + "hist_hits_bins";
 	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_mau";
+	maxname = basename + "hist_hits_max";
 	hname = "SortedEvents_" + mShortName;
 	htitle = "No. of sorted events " + mLongName + " detector";
 	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
@@ -235,14 +235,14 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
 	binsname = basename + "hist_sortedvield_bins";
 	minname = basename + "hist_sortedvield_min";
-	maxname = basename + "hist_sortedvield_mau";
+	maxname = basename + "hist_sortedvield_max";
 	fSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	folder = basefolder + "/" + mShortName + "_sort/det/check";
 	
 	binsname = basename + "hist_sortcheck_bins";
 	minname = basename + "hist_sortcheck_min";
-	maxname = basename + "hist_sortcheck_mau";
+	maxname = basename + "hist_sortcheck_max";
 	
 	hname = "SortCheck_" + mUlabel + "1";
 	htitle = mUlabel + "1 signal minus MCP signal " + mLongName + " detector";
@@ -409,12 +409,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	pname = "Overlap_" + mShortName;
 	ptitle = "Check overlap of hex-anode layers for " + mLongName;
 	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 1);
+	AddHistToPicture(fYuv_yuw, fPicOverlap, 0, 0);
+	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 1);
 	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 2);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 0);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 1);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 2);
+	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 0);
+	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 1);
+	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 2);
 	
 	// picture with Time Sums
 	pname = "TimeSums_" + mShortName;
@@ -626,7 +626,7 @@ void TRemiUnpackProcHexAnode::AddVWPosition(Float_t McpValue, Float_t V1Value, F
 {
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
 	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
-	TRemiXY XYvalues( CalculateXYfromUW(vvalue, wvalue) );
+	TRemiXY XYvalues( CalculateXYfromVW(vvalue, wvalue) );
 	
 	AddXYPosition(McpValue, XYvalues);
 	

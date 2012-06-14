@@ -7,6 +7,8 @@
 #ifndef TRemiANALYSIS_H
 #define TRemiANALYSIS_H
 
+#define MAINCONFIG "cMain.conf"
+
 #include "TRemiIncludeFunctions.h"
 
 #include "TGo4Analysis.h"
@@ -18,6 +20,7 @@ class TRemiCalcEvent;
 class TRemiFinishEvent;
 class TRemiHistExport;
 class TH1D;
+class ConfigFile;
 
 /**
  * \brief Main analysis class
@@ -45,8 +48,14 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t              fLastEvent;
 		TRemiHistExport    *fExport;
 		
+		ConfigFile	*fConfigFile;
+		Int_t mExtractSource;	///< Source of the Extract step: 0 - MBS, 1 - Acq_file, 2 - Acq_online
+		
+		
 		void	InitAsymPlots ();
 		void	RenormalizeAsymPlots ();
+		
+		
 	
 	ClassDef(TRemiAnalysis,1);
 };

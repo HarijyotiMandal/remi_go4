@@ -54,19 +54,21 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 		void Init();
 		Int_t OpenSocket();
 		Int_t CloseSocket();
+		
+		Int_t ReceiveDataDirect();
 
 		TMonitor*	fMonitor;	///< Monitor to wait for data
+		TSocket*	fReceiverSocket;	///< Socket to receive data
 		
 		Bool_t	GetEventFromBuffer ();
 		
 		void		RunWaitingProcesses ();
-		Int_t 	mWaitingProcessesThen;	///< Time reference for waiting processes checker
+		Long64_t 	mWaitingProcessesThen;	///< Time reference for waiting processes checker
 		
 		void 	CheckForReconnect ();
-		Int_t	mReconnectInterval;	///< Times between reconnect attempts
-		Int_t	mReconnectThen;	///< Time reference for reconnect checker
+		Long64_t	mReconnectInterval;	///< Times between reconnect attempts
+		Long64_t	mReconnectThen;	///< Time reference for reconnect checker
 		
-		TSocket* 	fSocket;	///< Socket that connects with the data source
 		TString 	mServerUrl;	///< name of Stream server
 		Bool_t 	mServerIsOpen;	///< Flag whether server connection is open
 		
