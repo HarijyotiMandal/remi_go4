@@ -68,7 +68,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Delay related objects */
 		//@{
 		std::vector<TH2I*>					fKerVsPpDelay;		///< total energy of all particles in coincidence vs delay
-		std::vector<TH1I*>					fCtsVsDelay;		///< counts vs delay
+		std::vector<TH1I*>					fCtsVsDelay;			///< counts vs delay
 		std::vector<TGo4WinCond*>			fConCtsVsDelay;		///< counts vs delay condition
 			
 		std::vector< std::vector<TH2I*> >	fPz_Delay;			///< Z momentum vs. delay. One for each particle
@@ -102,7 +102,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		
 		
-		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+		TH2I*	fPePiCo;								///< Ion-Electron coincidence plot
 		
 		/** \name Input */
 		//@{
