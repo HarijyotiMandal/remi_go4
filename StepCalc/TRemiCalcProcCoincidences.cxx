@@ -866,7 +866,6 @@ void TRemiCalcProcCoincidences::FillParticleNewtonPlots(Int_t Index, TRemiPartic
 	// Fill shifted and normalised plots
 	fHistNewtonNS[Index]->Fill(Shifted1.Z(), Shifted1.X());
 	fHistNewtonNS[Index]->Fill(Shifted2.Z(), Shifted2.X());
-	
 }
 
 

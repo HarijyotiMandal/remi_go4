@@ -28,9 +28,11 @@ class TRemiCalcEvent;
 class TRemiUnpackEvent;
 
 class TGo4PolyCond;
+class TGo4WinCond;
 
 class TH2I;
 class TH1I;
+
 
 class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 
@@ -89,6 +91,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Asymmetry histograms*/
 		//@{
 		std::vector< std::vector<TH2F*> >	fAsym_Eni_Enj;		///< Asymmetry energy particle i vs energy particle j
+		std::vector< std::vector<TH2D*> >	fAsym_En_Delay;	///< Asymmetry for Energy vs. delay. One for each particle
 		//@}
 		
 		
