@@ -708,6 +708,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		}
 		
+		// Electron-ion coincidence
+		for (i=0; i<mNumIonHits; i++)
+			for (UShort_t j=0; j<mNumElecHits; j++)
+			{
+				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
+			}
+		
 
 		//------------------------//
 		// calculation of momenta //

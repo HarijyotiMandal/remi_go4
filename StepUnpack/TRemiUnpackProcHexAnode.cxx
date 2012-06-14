@@ -570,7 +570,7 @@ void TRemiUnpackProcHexAnode::AddUVPosition(Float_t McpValue, Float_t U1Value, F
 {
 	Float_t uvalue = GetScaledUvalue ( U1Value - U2Value );
 	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
-	TRemiXY XYvalues( CalculateXYfromUW(uvalue, vvalue) );
+	TRemiXY XYvalues( CalculateXYfromUV(uvalue, vvalue) );
 	
 	AddXYPosition(McpValue, XYvalues);
 	

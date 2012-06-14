@@ -102,6 +102,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		
 		
+		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+		
 		/** \name Input */
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event

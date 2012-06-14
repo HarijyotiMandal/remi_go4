@@ -12,6 +12,7 @@
 #include "TRemiUnpackProcReconstruct.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../EventElement/TRemiExtractEvent.h"
+#include "../Core/RootMod/TRemiRollingGraph.h"
 
 #include "../Core/Extern/ConfigFile.h"
 
@@ -73,7 +74,12 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 
-
+	fieldname = basename + "graph_hits_num_points";
+	Int_t rolling_graph_num = fConfigFile->read (fieldname.Data(), 10);
+	fieldname = basename + "graph_hits_num_average";
+	Int_t rolling_graph_average = fConfigFile->read(fieldname.Data(), 100);
+	
+	
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
@@ -260,8 +266,22 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 		
-
-
+	// Rolling graphs
+	folder = basefolder + "/" + mShortName + "/";
+	fGraphX1Hits = MakeRollingGraph("CurrentX1Hits_" + mShortName, "No. of X1 Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	fGraphX2Hits = MakeRollingGraph("CurrentX2Hits_" + mShortName, "No. of X2 Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	fGraphY1Hits = MakeRollingGraph("CurrentY1Hits_" + mShortName, "No. of Y1 Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	fGraphY2Hits = MakeRollingGraph("CurrentY2Hits_" + mShortName, "No. of Y2 Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	fGraphSortedEvents = MakeRollingGraph("CurrentSortedEcents_" + mShortName, "Sorted events for " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	
+	fPictureRollingGraphs = MakePicture("CurrentCounts_" + mShortName, "Counts for " + mLongName + " detector", folder, 2, 3);
+	AddGraphToPicture(fGraphMcpHits, fPictureRollingGraphs, 0, 0);
+	AddGraphToPicture(fGraphX1Hits, fPictureRollingGraphs, 0, 1);
+	AddGraphToPicture(fGraphX2Hits, fPictureRollingGraphs, 0, 2);
+	AddGraphToPicture(fGraphY1Hits, fPictureRollingGraphs, 1, 0);
+	AddGraphToPicture(fGraphY2Hits, fPictureRollingGraphs, 1, 1);
+	AddGraphToPicture(fGraphSortedEvents, fPictureRollingGraphs, 1, 2);
+	
 	//-------------------//
 	// Create conditions //
 	//-------------------//
@@ -364,6 +384,10 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	fX2McpHits->Fill(mNumTofHits, VectorX2.size());
 	fY1McpHits->Fill(mNumTofHits, VectorY1.size());
 	fY2McpHits->Fill(mNumTofHits, VectorY2.size());
+	fGraphX1Hits->Fill(VectorX1.size());
+	fGraphX2Hits->Fill(VectorX2.size());
+	fGraphY1Hits->Fill(VectorY1.size());
+	fGraphY2Hits->Fill(VectorY2.size());
 	
 	mDetectorHits.clear();
 	std::vector<Float_t>::iterator x1It, x2It, y1It, y2It;
@@ -390,6 +414,7 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	}
 	
 	// Fill spectra showing sorting efficiency
+	fGraphSortedEvents->Fill(mDetectorHits.size());
 	fSortedEvents->Fill(mDetectorHits.size());
 	fSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
 	if (mNumTofHits)

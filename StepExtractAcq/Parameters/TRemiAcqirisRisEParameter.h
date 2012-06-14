@@ -17,7 +17,7 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 	
 	public:
 		TRemiAcqirisRisEParameter(): TGo4Parameter("TRemiAcqirisRisEParameter")	{ Init(); }
-		TRemiAcqirisRisEParameter(const char* name, const char* title): TGo4Parameter(name, title) { Init(); }
+		TRemiAcqirisRisEParameter(const char* name): TGo4Parameter(name) { Init(); }
 		virtual ~TRemiAcqirisRisEParameter() {}
 		
 		Short_t	MinPointsRising;	///< Minimum no. of points to define a rising edge
@@ -31,11 +31,11 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 		void Init()
 		{
 			
-			MinPointsRising = 4;
-			MinPointsFalling = 3;
+			MinPointsRising = 5;
+			MinPointsFalling = 4;
 			MaxPointsBetween = 20;
 			Fraction = .5;
-			Noise = -1;
+			Noise = 0;
 		}
 		
 

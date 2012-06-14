@@ -11,6 +11,7 @@
 #include "Parameters/TRemiUnpackParameter.h"
 
 #include "../Core/Extern/ConfigFile.h"
+#include "../Core/RootMod/TRemiRollingGraph.h"
 
 #include "TGo4WinCond.h"
 
@@ -62,6 +63,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
 	mTdcBins2ns = fConfigFile->read ("unp_tdc_bin2ns", 1.);
+	mTdcChanPulser = fConfigFile-> read("unp_tdc_pulser", 0);
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 	
 	fieldname = basename + "hist_tof_min";
@@ -70,6 +72,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	Double_t hist_tof_max = fConfigFile->read (fieldname.Data(), 1000.);
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
+	
+	fieldname = basename + "graph_hits_num_points";
+	Int_t rolling_graph_num = fConfigFile->read (fieldname.Data(), 10);
+	fieldname = basename + "graph_hits_num_average";
+	Int_t rolling_graph_average = fConfigFile->read(fieldname.Data(), 100);
 	
 	
 	//-------------------//
@@ -122,6 +129,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	TString minname = basename + "hist_hits_min";
 	TString maxname = basename + "hist_hits_max";
 	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	// Rolling Graph for no. of MCP hits
+	folder = basefolder + "/" + mShortName + "/";
+	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
 	
 	// Neighbouring hits difference spectra
 	folder = basefolder + "/" + mShortName + "_all/det/diff";
@@ -206,8 +217,8 @@ void TRemiUnpackProcTof::CalculateTof()
 */
 Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
-	if ( mUsePulser )
-		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiPulserTime) - fParaGlobal->to );
+	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
+		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
 	else 
 		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
 	
@@ -230,6 +241,7 @@ void TRemiUnpackProcTof::TestTofCond()
 void TRemiUnpackProcTof::FillTofHistograms()
 {
 	fMcpHits->Fill(mNumTofHits);
+	fGraphMcpHits->Fill(mNumTofHits);
 	for (UInt_t i=0; i<mNumTofHits; i++)
 	{
 		fTofAll->Fill(mTof[i]);

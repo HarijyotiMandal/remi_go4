@@ -53,8 +53,6 @@ fRandom(0)
 
 	TString condname_tstart = fConfigFile->read<std::string> ("ext_condname_tdc", "c_tpulser");
 
-	mTdcChanPulser = fConfigFile->read("ext_pulser_tdc", 0);
-	
 	mUseRandomizer = fConfigFile->read("ext_use_randomization", true);
 
 	//-------------------//
@@ -99,8 +97,6 @@ fRandom(0)
 		}
 	}
 
-	folder = basefolder + "/TDC";
-	fCounter = MakeH1<TH1I>("PulseCount", "Hit of the Pulser", 10, 0, 10, folder);
 
 	//-------------------//
 	// Create conditions //
@@ -255,15 +251,6 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 		fTDChits[i]->Fill(fOutput->fiTDC[i].size());
 	}
 	/***** END Sorting of TDC Multihit-Data END ******/
-
-	// Find the proper time of the pulser
-	i=0;
-	while(i<fOutput->fiTDC[mTdcChanPulser].size() && fcon_tpulser->Test(fOutput->fiTDC[mTdcChanPulser][i]))
-		i++;
-	if (i<1)
-		i=1;
-	fOutput->fiPulserTime = fOutput->fiTDC[mTdcChanPulser][i-1];
-	fCounter->Fill(i); // Fill puls counter histogram
 
 	free (TDCEvent);
 	free (ADCEvent);
