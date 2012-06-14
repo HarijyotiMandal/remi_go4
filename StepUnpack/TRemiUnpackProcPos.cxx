@@ -39,6 +39,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Read information from configuration file //
 	//------------------------------------------//
 	
+	fieldname = basename + "hist_delay_min";
+	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_max";
+	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_bins";
+	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
+
 	basename = basename + particle + "_";
 	
 	fieldname = basename + "use_hole";
@@ -65,13 +72,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tofdiff_bins";
 	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
 	
-	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
-	fieldname = basename + "hist_delay_max";
-	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
-	fieldname = basename + "hist_delay_bins";
-	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
-	fieldname = basename + "hist_delay_pp_min";
-
 	
 	//-------------------//
 	// Create histograms //
@@ -119,7 +119,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Delay dependent plots
 	if (mUseDelay)
 	{
-		folder = basefolder + "Delay";
+		folder = basefolder + "/Delay/" + mShortName;
 		hname = "DelayTof_ConPos_" + mShortName + "_all";
 		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
 		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
@@ -181,7 +181,11 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		{
 			fSortTofConPos->Fill(HitsIt->Tof());
 			if (mUseDelay)
-				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
+				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayPPValue);
+		}
+		if (fcon_TofAll->Test(HitsIt->Tof()))
+		{
+			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
 		}
 	}
 	

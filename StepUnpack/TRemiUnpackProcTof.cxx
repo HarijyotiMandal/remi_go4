@@ -45,12 +45,6 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	
 	fieldname = basename + "use_delay";
 	mUseDelay = fConfigFile->read (fieldname.Data(), false);
-	fieldname = basename + "hist_delay_min";
-	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
-	fieldname = basename + "hist_delay_max";
-	Double_t hist_delay_max = fConfigFile->read (fieldname.Data(), 100.);
-	fieldname = basename + "hist_delay_bins";
-	Int_t hist_delay_bins = fConfigFile->read (fieldname.Data(), 100);
 	fieldname = basename + "hist_delay_pp_min";
 	Double_t hist_delay_pp_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_delay_pp_max";
@@ -96,28 +90,27 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 
-		if (mUseDelay)
-		{
-			folder = basefolder + "/Delay";
-			
-			hname = "DelayPPTof_" + mShortName + "_all";
-			htitle = mLongName + "time-of-flight all hits vs. Pump-probe delay";
-			fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, hist_tof_bins/2, hist_tof_min, hist_tof_max, folder, "Delay [fs]", "Tof [ns]");
-			
-			hname = "DelayPP_ct_" + mShortName + "_all";
-			htitle = "Pump-probe delay with " + mLongName + " time-of-flight condition for all hits";
-			fDelayPPCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_pp_bins, hist_delay_pp_min, hist_delay_pp_max, folder, "Delay [fs]");
+	if (mUseDelay)
+	{
+		folder = basefolder + "/Delay/" + mShortName;
+	
+		hname = "DelayPPTof_" + mShortName + "_all";
+		htitle = mLongName + "time-of-flight all hits vs. Pump-probe delay";
+		fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, hist_tof_bins/2, hist_tof_min, hist_tof_max, folder, "Delay [fs]", "Tof [ns]");
 		
-			hname = "Tof_" + mShortName + "_all_early";
-			htitle = mLongName + " time-of-flight all hits IR early";
-			fTofAll_early = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-		
-			hname = "Tof_" + mShortName + "_all_late";
-			htitle = mLongName + " time-of-flight all hits IR late";
-			fTofAll_late = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-		
-		}
-			
+		hname = "DelayPP_ct_" + mShortName + "_all";
+		htitle = "Pump-probe delay with " + mLongName + " time-of-flight condition for all hits";
+		fDelayPPCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_pp_bins, hist_delay_pp_min, hist_delay_pp_max, folder, "Delay [fs]");
+	
+		hname = "Tof_" + mShortName + "_all_early";
+		htitle = mLongName + " time-of-flight all hits IR early";
+		fTofAll_early = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+		hname = "Tof_" + mShortName + "_all_late";
+		htitle = mLongName + " time-of-flight all hits IR late";
+		fTofAll_late = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+	}
 
 	
 	// Total counts spectra
