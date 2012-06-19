@@ -16,25 +16,20 @@
 /**
  * \brief Object class for TDC/ADC raw data
  */
-class TRemiExtractEvent : public TRemiEventElement
+class TRemiOneEvent : public TRemiEventElement
 {
 	public:
-		TRemiExtractEvent();
-		TRemiExtractEvent(const char* name);
+		TRemiOneEvent();
+		TRemiOneEvent(const char* name);
 	
-		~TRemiExtractEvent();
+		~TRemiOneEvent();
 		
 		void Clear();
-		void CheckSizes(Int_t numAdcChan, Int_t numTdcChan);
 		
-		void AddTdcHit(Int_t TdcChannel, Float_t data);
-		
-		std::vector<Float_t>	 fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
-		std::vector< std::vector<Float_t> >	fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
 		
 	private:
 		
-	ClassDef(TRemiExtractEvent, 1);
+	ClassDef(TRemiOneEvent, 1);
 };
 
 
