@@ -21,7 +21,7 @@
 #include "TRemiElasticParameter.h"
 #include "TRemiFdcsProcAlign.h"
 #include "TRemiFdcsProcCoulomb.h"
-#include "TRemiAnlEvent.h"
+#include "TRemiCalcEvent.h"
 #include "TRemiIncludeFunctions.h"
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
@@ -43,8 +43,10 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	public:
 		TRemiFdcsProc() ;
 		TRemiFdcsProc(const char* name);
-		void FdcsProcessor (TRemiFdcsEvent* target);
-		virtual ~TRemiFdcsProc() ;
+		virtual ~TRemiFdcsProc();
+		virtual Bool_t BuildEvent(TGo4EventElement* dest);
+		/** This method checks if event class is suited for the source */
+		virtual Bool_t CheckEventClass(TClass* fl);
 	
 	private:
 		void ElasticScattering (TRemiPxyz* pvec, Double_t &theta, Double_t &phi);

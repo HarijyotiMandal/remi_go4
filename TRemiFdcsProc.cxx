@@ -526,27 +526,33 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fCoulomb = new TRemiFdcsProcCoulomb (FdcsConfig);
 
 }
-//***********************************************************
+
 TRemiFdcsProc::TRemiFdcsProc()
 : TGo4EventProcessor("RemiFdcsProc"),fInput(0)
 {
 }
-//***********************************************************
+
 TRemiFdcsProc::~TRemiFdcsProc()
 {
 }
-//***********************************************************
 
+/**
+* \brief Check Event Class
+*/
+Bool_t TRemiCalcProc::CheckEventClass(TClass* fl)
+{
+return fl->InheritsFrom(TRemiFdcsEvent::Class());
+}
 
 /**
  * \brief Event processor
  *
  * This functions is called once for every event
  */
-void TRemiFdcsProc::FdcsProcessor (TRemiFdcsEvent* poutevt)
+Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 {
 
-	fInput  = (TRemiAnlEvent*) GetInputEvent();
+	fInput  = (TRemiCalcEvent*) GetInputEvent();
 
 	if (fInput->IsValid())
 	{

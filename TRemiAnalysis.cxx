@@ -139,7 +139,7 @@ Int_t TRemiAnalysis::UserPreLoop()
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
-	fAnlEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
+	fCalcEvent = dynamic_cast<TRemiAnlEvent*>    (GetOutputEvent("Analysis"));
 	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
 	fEvents=0;
 	fLastEvent=0;

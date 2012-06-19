@@ -1,12 +1,12 @@
-#include "TRemiAnlParameter.h"
+#include "TRemiCalcParameter.h"
 
 #include "Riostream.h"
 
 /**
  * \brief Default constructor
  */
-TRemiAnlParameter::TRemiAnlParameter() 
-	: TGo4Parameter("AnlParameter")
+TRemiCalcParameter::TRemiCalcParameter() 
+	: TGo4Parameter("CalcParameter")
 {
 	Init ();
 }
@@ -14,7 +14,7 @@ TRemiAnlParameter::TRemiAnlParameter()
 /**
  * \brief Constructor with name
  */
-TRemiAnlParameter::TRemiAnlParameter(const char* name)
+TRemiCalcParameter::TRemiCalcParameter(const char* name)
 	: TGo4Parameter (name)
 {
 	Init();
@@ -23,14 +23,14 @@ TRemiAnlParameter::TRemiAnlParameter(const char* name)
 /**
  * \brief Destructor
  */
-TRemiAnlParameter::~TRemiAnlParameter()
+TRemiCalcParameter::~TRemiCalcParameter()
 {
 }
 
 /**
  * \brief Set initial values to parameters
  */
-void TRemiAnlParameter::Init()
+void TRemiCalcParameter::Init()
 {
 	P_Proj = 1.;
 }
@@ -38,7 +38,7 @@ void TRemiAnlParameter::Init()
 /**
  * \brief Print parameter values
  */
-Int_t TRemiAnlParameter::PrintParameter(Text_t * n, Int_t) const
+Int_t TRemiCalcParameter::PrintParameter(Text_t * n, Int_t) const
 {
 	cout << "Parameter " << GetName()<<":" <<endl; 
 	cout << "P_Proj=" << P_Proj << endl;
@@ -48,13 +48,13 @@ Int_t TRemiAnlParameter::PrintParameter(Text_t * n, Int_t) const
 /**
  * \brief Update parameter object from user interface
  */
-Bool_t TRemiAnlParameter::UpdateFrom(TGo4Parameter *pp)
+Bool_t TRemiCalcParameter::UpdateFrom(TGo4Parameter *pp)
 {
-	if(pp->InheritsFrom("TRemiAnlParameter"))
+	if(pp->InheritsFrom("TRemiCalcParameter"))
 	{
-		TRemiAnlParameter * from;
-		from = (TRemiAnlParameter *) pp;
-		cout << "**** TRemiAnlParameter " << GetName() << " updated from auto save file" << endl;
+		TRemiCalcParameter * from;
+		from = (TRemiCalcParameter *) pp;
+		cout << "**** TRemiCalcParameter " << GetName() << " updated from auto save file" << endl;
 		P_Proj = from->P_Proj;
 	}
 	else
@@ -63,4 +63,4 @@ Bool_t TRemiAnlParameter::UpdateFrom(TGo4Parameter *pp)
 }
 
 
-ClassImp(TRemiAnlParameter);
+ClassImp(TRemiCalcParameter);

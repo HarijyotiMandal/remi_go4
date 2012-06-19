@@ -13,45 +13,45 @@
 //This software can be used under the license agreements as stated
 //in Go4License.txt file which is part of the distribution.
 //----------------------------------------------------------------
-#include "TRemiAnlEvent.h"
+#include "TRemiCalcEvent.h"
 
 #include "Riostream.h"
 
 #include "TGo4FileSource.h"
-#include "TRemiAnlProc.h"
+#include "TRemiCalcProc.h"
 
 //***********************************************************
-TRemiAnlEvent::TRemiAnlEvent() 
+TRemiCalcEvent::TRemiCalcEvent() 
   :TRemiEventElement(),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
-TRemiAnlEvent::TRemiAnlEvent(const char* name) 
+TRemiCalcEvent::TRemiCalcEvent(const char* name) 
   :TRemiEventElement(name),fxRemiCP(0),fxRemiFS(0)
 { 
 }
 //***********************************************************
-TRemiAnlEvent::~TRemiAnlEvent() 
+TRemiCalcEvent::~TRemiCalcEvent() 
 { 
 }
 //***********************************************************
 
 
 //-----------------------------------------------------------
-Int_t TRemiAnlEvent::Init()
+Int_t TRemiCalcEvent::Init()
 { 
 	// check for different source types
 	Int_t rev = 0;
 	Clear();
-	if(CheckEventSource("TRemiAnlProc"))
+	if(CheckEventSource("TRemiCalcProc"))
 	{
-		fxRemiCP = (TRemiAnlProc*)GetEventSource();
-		cout << "**** TRemiAnlEvent init for Analysis step"<< endl;
+		fxRemiCP = (TRemiCalcProc*)GetEventSource();
+		cout << "**** TRemiCalcEvent init for Analysis step"<< endl;
 	}
 	else if(CheckEventSource("TGo4FileSource"))
 	{ 
 		fxRemiFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** TRemiAnlEvent init for Fdcs step"<< endl;
+		cout << "**** TRemiCalcEvent init for Fdcs step"<< endl;
 	}
 	else     rev=1;
 	
@@ -61,18 +61,18 @@ Int_t TRemiAnlEvent::Init()
 
 }
 //-----------------------------------------------------------
-Int_t TRemiAnlEvent::Fill()
+Int_t TRemiCalcEvent::Fill()
 { 
 	// check for different source types
 	Int_t rev = 0;
 	Clear();
-	if(fxRemiCP)fxRemiCP->AnlProcessor(this);
+	if(fxRemiCP)fxRemiCP->CalcProcessor(this);
 	if(fxRemiFS)fxRemiFS->BuildEvent(this);
 	return rev;
 
 }
 //-----------------------------------------------------------
-void TRemiAnlEvent::Clear(Option_t *t)
+void TRemiCalcEvent::Clear(Option_t *t)
 { 
 //-----------------------------------------------------------
 void* destfield;

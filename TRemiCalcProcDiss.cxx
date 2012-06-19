@@ -1,60 +1,60 @@
-#include "TRemiAnlProcDiss.h"
+#include "TRemiCalcProcDiss.h"
 
 #include "TRandom3.h"
 
 /**
  * \brief Default constructor
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss()
+TRemiCalcProcDiss::TRemiCalcProcDiss()
 {
 }
 
 /**
  * \brief This constructor is used
- * \param AnlConf ConfigFile object from TRemiAnlProc
+ * \param CalcConf ConfigFile object from TRemiCalcProc
  * \param NameAdd Name addition that is added to histogram and folder names
  */
-TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemiIncludeFunctions("Anl.conf")
+TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile* CalcConf, TString NameAdd) : TRemiIncludeFunctions("Calc.conf")
 {
 	mNameAdd = NameAdd;
-	TString basefolder= "Anl", folder, hname, htitle, paraname, fieldname, basename;
+	TString basefolder= "Calc", folder, hname, htitle, paraname, fieldname, basename;
 	
 	//----------------//
 	// Read constants //
 	//----------------//
-	mNumElec = AnlConf->read("num_electrons", 2);
-	mNumIons = AnlConf->read("num_ions", 1);
+	mNumElec = CalcConf->read("num_electrons", 2);
+	mNumIons = CalcConf->read("num_ions", 1);
 	
-	Double_t hist_ptrans_max = AnlConf->read ("anl_ions_hist_ptrans_max", 5.);
-	Int_t hist_ptrans_bins = AnlConf->read ("anl_ions_hist_ptrans_bins", 100);
+	Double_t hist_ptrans_max = CalcConf->read ("anl_ions_hist_ptrans_max", 5.);
+	Int_t hist_ptrans_bins = CalcConf->read ("anl_ions_hist_ptrans_bins", 100);
 	
-	Double_t hist_plong_min = AnlConf->read ("anl_ions_hist_plong_min", 5.);
-	Double_t hist_plong_max = AnlConf->read ("anl_ions_hist_plong_max", 5.);
-	Int_t hist_plong_bins = AnlConf->read ("anl_ions_hist_plong_bins", 100);
+	Double_t hist_plong_min = CalcConf->read ("anl_ions_hist_plong_min", 5.);
+	Double_t hist_plong_max = CalcConf->read ("anl_ions_hist_plong_max", 5.);
+	Int_t hist_plong_bins = CalcConf->read ("anl_ions_hist_plong_bins", 100);
 	
-// 	Double_t hist_eplong_min = AnlConf->read ("anl_electrons_hist_plong_min", 5.);
-// 	Double_t hist_eplong_max = AnlConf->read ("anl_electrons_hist_plong_max", 5.);
-// 	Int_t hist_eplong_bins = AnlConf->read ("anl_electrons_hist_plong_bins", 100);
+// 	Double_t hist_eplong_min = CalcConf->read ("anl_electrons_hist_plong_min", 5.);
+// 	Double_t hist_eplong_max = CalcConf->read ("anl_electrons_hist_plong_max", 5.);
+// 	Int_t hist_eplong_bins = CalcConf->read ("anl_electrons_hist_plong_bins", 100);
 	
-	Double_t hist_ker_min = AnlConf->read ("anl_hist_ker_min", 0.);
-	Double_t hist_ker_max = AnlConf->read ("anl_hist_ker_max", 100.);
-	Int_t hist_ker_bins = AnlConf->read ("anl_hist_ker_bins", 100);
+	Double_t hist_ker_min = CalcConf->read ("anl_hist_ker_min", 0.);
+	Double_t hist_ker_max = CalcConf->read ("anl_hist_ker_max", 100.);
+	Int_t hist_ker_bins = CalcConf->read ("anl_hist_ker_bins", 100);
 	
-	Int_t hist_theta_bins = AnlConf->read ("anl_hist_theta_bins", 18);
+	Int_t hist_theta_bins = CalcConf->read ("anl_hist_theta_bins", 18);
 	
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
-	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
-	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	Double_t hist_esum_min = CalcConf->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = CalcConf->read ("anl_hist_esum_max", 250.);
+	Int_t hist_esum_bins = CalcConf->read ("anl_hist_esum_bins", 500);
 	
 	// Constants for momentum sum spectra
-	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.); 
-//	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
+	mHistPsumMax = CalcConf->read ("anl_hist_sum_ptrans_max", 1.); 
+//	Int_t hist_sum_ptrans_bins = CalcConf->read ("anl_hist_sum_ptrans_bins", 100);
 	
-	TString ion_short = AnlConf->read<TString> ("anl_ions_shortname", "I");
-	TString electron_short = AnlConf->read<TString> ("anl_electrons_shortname", "e");
+	TString ion_short = CalcConf->read<TString> ("anl_ions_shortname", "I");
+	TString electron_short = CalcConf->read<TString> ("anl_electrons_shortname", "e");
 	
-	TString parname_global = AnlConf->read<std::string>("anl_parname_global");
+	TString parname_global = CalcConf->read<std::string>("anl_parname_global");
 
 	//-----------------//
 	// Make Parameters //
@@ -65,7 +65,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 	paraname = "Par " + ion_short + " dissociation";
 	fParaDiss = MakeParam<TRemiDissociationParameter> (paraname, basefolder);
 	
-	fParaAnl = MakeParam<TRemiAnlParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread
+	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, basefolder); // Global parameter for Analysis step should already exist. In this case it is taken from the Analysis thread
 	
 	//-------------------//
 	// Create histograms //
@@ -155,8 +155,8 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 	// Create conditions //
 	//-------------------//
 	
-	fcon_ker = MakeWinCon("c_KER", "KER condition for theta mol", 0, hist_ptrans_max, "Ker", "Anl");
-	fcon_thetamol = MakeWinCon("c_ThetaMol", "condition for theta mol", 0, 180, "Theta_mol", "Anl");
+	fcon_ker = MakeWinCon("c_KER", "KER condition for theta mol", 0, hist_ptrans_max, "Ker", "Calc");
+	fcon_thetamol = MakeWinCon("c_ThetaMol", "condition for theta mol", 0, 180, "Theta_mol", "Calc");
 	TString cname, ctitle;
 	
 	fcon_en = std::vector<TGo4WinCond*> (mNumElec);
@@ -165,11 +165,11 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 		cname = "c_en" + electron_short + (i+1);
 		ctitle = "";
 		hname = "En_" + electron_short + (i+1);
-		fcon_en[i] = MakeWinCon(cname, ctitle, 0, 0, hname, "Anl");
+		fcon_en[i] = MakeWinCon(cname, ctitle, 0, 0, hname, "Calc");
 	}
 	
 	// Initialise Projectile vector
-	Po = TRemiPxyz (0, 0, fParaAnl->P_Proj, kTRUE);
+	Po = TRemiPxyz (0, 0, fParaCalc->P_Proj, kTRUE);
 	Pq = TRemiPxyz (kTRUE);
 	
 	// Initialise constants
@@ -177,7 +177,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 }
 
 
-TRemiAnlProcDiss::~TRemiAnlProcDiss()
+TRemiCalcProcDiss::~TRemiCalcProcDiss()
 {
 }
 
@@ -186,7 +186,7 @@ TRemiAnlProcDiss::~TRemiAnlProcDiss()
  * 
  * This effectively converts the measured recoil momentum into the molecular frame
  */
-void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vector<TRemiPxyz> Pe)
+void TRemiCalcProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vector<TRemiPxyz> Pe)
 {
 	Int_t i;
 
@@ -242,4 +242,4 @@ void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vecto
 	}
 }
 
-ClassImp(TRemiAnlProcDiss);
+ClassImp(TRemiCalcProcDiss);

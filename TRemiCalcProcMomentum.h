@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiAnlProcMomentum
+// C++ Interface: TRemiCalcProcMomentum
 //
 // Description: 
 //
@@ -26,12 +26,12 @@
 /**
  * \brief Main class to calculate a particle's momentum
 */
-class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
+class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle);
-		TRemiAnlProcMomentum();
-		~TRemiAnlProcMomentum();
+		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle);
+		TRemiCalcProcMomentum();
+		~TRemiCalcProcMomentum();
 		
 		void	SetInput (std::vector<Double_t> Tof, std::vector<TRemiXY> Pos);
 		
@@ -91,7 +91,7 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		Double_t	mCHARGE_ABS;	///< Absolute value of charge of current particle in SI
 		Double_t	mACCEL_DIRECTION;	///< Direction of acceleration
 	
-	ClassDef(TRemiAnlProcMomentum, 1);
+	ClassDef(TRemiCalcProcMomentum, 1);
 };
 
 #endif

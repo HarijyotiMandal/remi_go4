@@ -1,4 +1,4 @@
-#include "TRemiAnlProcMomentum.h"
+#include "TRemiCalcProcMomentum.h"
 
 #include "TMath.h"
 #include <algorithm>
@@ -6,12 +6,12 @@
 
 /**
  * \brief Principal constructor using configuration file
- * \param AnlConf ConfigFile object of the Analysis step
+ * \param CalcConf ConfigFile object of the Analysis step
  * \param Particle String to identify particle in configuration file
  */
-TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle)
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle)
 {
-	TString fieldname, basename="anl_", hname, htitle, folder, basefolder = "Anl", cname, ctitle, hxtitle, hytitle, paraname;
+	TString fieldname, basename="anl_", hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, paraname;
 	Long_t i;
 	
 	//------------------------------------------//
@@ -19,36 +19,36 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 	//------------------------------------------//
 	
 	fieldname = "num_" + Particle;
-	mNumHits = AnlConf->read (fieldname.Data(), 1);
+	mNumHits = CalcConf->read (fieldname.Data(), 1);
 
 	basename = basename + Particle + "_";
 	
 	fieldname = basename + "shortname";
-	mShortName = AnlConf->read (fieldname.Data(), TString(Particle(0, 3)));
+	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
 	fieldname = basename + "longname";
-	mLongName = AnlConf->read<std::string> (fieldname.Data(), Particle.Data());
+	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
 	
 	fieldname = basename + "hist_plong_min";
-	Double_t hist_plong_min = AnlConf->read(fieldname.Data(), -1.);
+	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t hist_plong_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_ptrans_max";
-	Double_t hist_ptrans_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
-	Int_t hist_ptrans_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_newton_bins";
-	Int_t hist_newton_bins = AnlConf->read(fieldname.Data(), 21);
+	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
 	
 	fieldname = basename + "hist_alpha_min";
-	Double_t hist_alpha_min = AnlConf->read (fieldname.Data(), 0.);
+	Double_t hist_alpha_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_alpha_max";
-	Double_t hist_alpha_max = AnlConf->read (fieldname.Data(), 1.);
+	Double_t hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_alpha_bins";
-	Int_t hist_alpha_bins = AnlConf->read (fieldname.Data(), 100);
+	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 
 	
 	//-----------------//
@@ -148,12 +148,12 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 /**
  * \brief Default constructor. Not to be used.
  */
-TRemiAnlProcMomentum::TRemiAnlProcMomentum()
+TRemiCalcProcMomentum::TRemiCalcProcMomentum()
 {
 }
 
 
-TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
+TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 {
 }
 
@@ -164,7 +164,7 @@ TRemiAnlProcMomentum::~TRemiAnlProcMomentum()
  * 
  * The size of both std::vectors must be at least the value specified by "num_hits" for the corresponding particle in the analysis step configure file
  */
-void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY> Pos)
+void TRemiCalcProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemiXY> Pos)
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -180,7 +180,7 @@ void TRemiAnlProcMomentum::SetInput(std::vector<Double_t> Tof, std::vector<TRemi
  * 
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used. 
  */
-void TRemiAnlProcMomentum::CalculateMomentum()
+void TRemiCalcProcMomentum::CalculateMomentum()
 {
 	// Variables used in Newton algorithm
 	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg;
@@ -266,7 +266,7 @@ void TRemiAnlProcMomentum::CalculateMomentum()
 /**
  * \brief Fills momentum related histograms
  */
-void TRemiAnlProcMomentum::FillMomentumHistograms()
+void TRemiCalcProcMomentum::FillMomentumHistograms()
 {
 	for (Int_t i=0; i<mNumHits; i++)
 	{
@@ -283,9 +283,9 @@ void TRemiAnlProcMomentum::FillMomentumHistograms()
 /**
  * \brief Returns a std::vector of the 3-D momenta for this kind of particle
  */
-std::vector<TRemiPxyz> TRemiAnlProcMomentum::GetMomentum()
+std::vector<TRemiPxyz> TRemiCalcProcMomentum::GetMomentum()
 {
 	return mMomentum;
 }
 
-ClassImp(TRemiAnlProcMomentum);
+ClassImp(TRemiCalcProcMomentum);

@@ -1,5 +1,5 @@
 //
-// C++ Interface: TRemiAnlParameter
+// C++ Interface: TRemiCalcParameter
 //
 // Description: 
 //
@@ -19,13 +19,13 @@
 /**
  * \brief Global parameter class for the Analysis step
 */
-class TRemiAnlParameter : public TGo4Parameter
+class TRemiCalcParameter : public TGo4Parameter
 {
 	public:
-		TRemiAnlParameter();
-		TRemiAnlParameter(const char* name);
+		TRemiCalcParameter();
+		TRemiCalcParameter(const char* name);
 		
-		~TRemiAnlParameter();
+		~TRemiCalcParameter();
 		
 		void Init();
 		Int_t PrintParameter(Text_t * n, Int_t) const;
@@ -33,7 +33,7 @@ class TRemiAnlParameter : public TGo4Parameter
 		
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile (in z-direction)
 	
-	ClassDef(TRemiAnlParameter, 1);
+	ClassDef(TRemiCalcParameter, 1);
 };
 
 #endif
