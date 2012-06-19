@@ -89,6 +89,8 @@ void TRemiFdcsProcCoulomb::Init (ConfigFile *FdcsConfig)
 	fMol_KER = std::vector< std::vector<TH2F*> > (mNumEn1);
 	fTheta_e1_KER = std::vector< std::vector<TH1F*> > (mNumEn1);
 	fTheta_e1_Mol = std::vector< std::vector<TH1F*> > (mNumEn1);
+	fQTheta = std::vector< std::vector<TH1F*> > (mNumEn1);
+	fQMag = std::vector< std::vector<TH1F*> > (mNumEn1);
 	
 	for(j=0; j<mNumEn1; j++)
 	{
@@ -98,6 +100,8 @@ void TRemiFdcsProcCoulomb::Init (ConfigFile *FdcsConfig)
 		fMol_KER[j] = std::vector<TH2F*> (mNumKer);
 		fTheta_e1_KER[j] = std::vector<TH1F*> (mNumKer);
 		fTheta_e1_Mol[j] = std::vector<TH1F*> (mNumKer);
+		fQTheta[j] = std::vector<TH1F*> (mNumKer);
+		fQMag[j] = std::vector<TH1F*> (mNumKer);
 		
 		folder = basefolder + "/mol/Ker";
 		for(i=0; i<mNumKer; i++)
@@ -112,11 +116,19 @@ void TRemiFdcsProcCoulomb::Init (ConfigFile *FdcsConfig)
 			
 			name = "C_e1_thetaK_"; name += j; name += i;
 			title = "Theta e1 in molecular frame "; title+= i;
-			fTheta_e1_KER[j][i] = MakeSinusoidalH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+			fTheta_e1_KER[j][i] = MakeSinusoidalH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder+"/e1");
 			
 			name = "C_e1M_thetaK_"; name += j; name += i;
 			title = "Theta e1 in molecular frame "; title+= i;
-			fTheta_e1_Mol[j][i] = MakeSinusoidalH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+			fTheta_e1_Mol[j][i] = MakeSinusoidalH1<TH1F> (name, title, hist_scat_bins, hist_scat_min, hist_scat_max, folder+"/e1");
+			
+			name = "C_q_thetaK_"; name += j; name += i;
+			title = "q Theta for different KER "; title+= i;
+			fQTheta[j][i] = MakeSinusoidalH1<TH1F> (name, title, "fdcs_hist_scat_bins", "fdcs_hist_scat_min", "fdcs_hist_scat_max", folder+"/q", "Theta q [deg.]");
+			
+			name = "C_q_magK_"; name += j; name += i;
+			title = "q magnitude for different KER "; title+= i;
+			fQMag[j][i] = MakeH1<TH1F> (name, title, "fdcs_hist_kk_bins", "fdcs_hist_kk_min", "fdcs_hist_kk_max", folder+"/q", "|q| [a.u.]");
 		}
 
 		folder = basefolder + "/mol/Scat";
@@ -290,7 +302,7 @@ void TRemiFdcsProcCoulomb::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxy
 	Pe1->RotateZ( -1*(Pq->Phi()) );
 	
 	// mometum transfer
-	*Pq = *Pini - *Pe1;
+	//*Pq = *Pini - *Pe1;
 	fQ->Fill(Pq->Length());
 	fQ_Theta->Fill(Pq->Theta());
 	fQ_KER->Fill(Pq->Length(), KER);
@@ -309,6 +321,8 @@ void TRemiFdcsProcCoulomb::AnalyseEvent(TRemiPxyz *Mol, TRemiPxyz *Pe1, TRemiPxy
 					fMol_KER[j][i]->Fill(Mol->Theta(), Mol->Phi());
 					if( fconar_theta_m->At(0)->Test(Mol->Theta()) )
 						fTheta_e1_Mol[j][i]->Fill(Pe1->Theta());
+					fQTheta[j][i]->Fill(Pq->Theta());
+					fQMag[j][i]->Fill(Pq->Length());
 				}
 			}
 			// molecula theta angle for different scattering angles

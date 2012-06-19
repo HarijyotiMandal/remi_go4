@@ -354,12 +354,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	pname = "Overlap_" + mShortName;
 	ptitle = "Check overlap of hex-anode layers for " + mLongName;
 	fPicOverlap = MakePicture(pname, ptitle, folder, 2, 3);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 0);
+	AddHistToPicture(fYuv_yuw, fPicOverlap, 0, 0);
 	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 1);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 2);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 0);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 1);
-	AddHistToPicture(fYvw_yuv, fPicOverlap, 1, 2);
+	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 2);
+	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 0);
+	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 1);
+	AddHistToPicture(fXuw_xvw, fPicOverlap, 1, 2);
 
 	// picture with Time Sums
 	pname = "TimeSums_" + mShortName;

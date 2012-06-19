@@ -64,6 +64,8 @@ class TRemiFdcsProcCoulomb : protected TRemiIncludeFunctions
 		std::vector< std::vector<TH1F*> >	fTheta_e1_KER;		///< 1st electron theta in molecular frame
 		std::vector< std::vector<TH1F*> >	fTheta_e1_Mol;		///< 1st electron theta in molecular frame
 		std::vector< std::vector<TH1F*> >	fTheta_Scat;		///< Molecular Theta for different scat angle
+		std::vector< std::vector<TH1F*> >	fQTheta;		///< Theta q for KER cond
+		std::vector< std::vector<TH1F*> >	fQMag;		///< Magitude q for KER cond
 		std::vector<TH1F*>	fThetaE1_Coulomb; ///< Angular dist. of 1st electron for aligned molecules
 		std::vector<TH1F*>	fEnE1_Coulomb; ///< Energy dist. of 1st electron for aligned molecules
 		std::vector<TH1F*>	fTheta_en;

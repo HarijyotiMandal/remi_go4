@@ -36,6 +36,7 @@
 #include "TRemiUnpackProcWaSAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 
+#include <algorithm>
 
 //***********************************************************
 TRemiUnpackProc::TRemiUnpackProc() :
@@ -185,6 +186,8 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	for (j=0; j<mNumIon; j++)
 		mPos_r[j] = new TRemiXY (kFALSE);
 	mTof_r = std::vector<Double_t> (mNumIon);
+	mTof_prev = std::vector<Double_t> (mNumIon);
+	mTof_dump = std::vector<Double_t> (mNumIon);
 	mCondPos_r = std::vector<Bool_t> (mNumIon);
 	mCondTof_r = std::vector<Bool_t> (mNumIon);
 	
@@ -233,7 +236,31 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		folder = basefolder + "/" + r_shortname + "1";
 		fTr_TAC = MakeH2<TH2I> ("Tof_Tac_r", "Tof vs. TAC for the recoil ion", r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, r_hist_tac_bins, r_hist_tac_min, r_hist_tac_max, folder, "TAC value (scaled)", "Tof - offsetTAC");
 	}
-
+	
+	//---- Ion-Ion coincidences -----//
+	folder = basefolder + "/coin/ion_ion";
+	if(mNumIon>1 && mUseCoinc){
+		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1diff", "Tof ion 2 - Tof ion 1", r_hist_tof_bins/2, -1000, 10000, folder);
+		fTr2Tr1sum = MakeH1<TH1I> ("Tr2Tr1sum", "Tof ion 2 + Tof ion 1", r_hist_tof_bins/2, 0, 100000, folder);
+		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, folder);
+		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, folder);
+		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 - Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, folder);
+		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, folder);
+		fXYr_poly_cond = MakeH2<TH2I> ("XYr_poly", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, folder, "X [mm]", "Y [mm]");
+		//---- triple coincidences ----//
+		folder = basefolder + "/coin/ion_ion/triple";
+		fTr1_Tr2_3 = MakeH2<TH2F> ("Tr1_Tr2_3", "Tr1 Tr2 coincidence - uncorr event", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr12d_Tr3 = MakeH2<TH2I> ("Tr12_Tr3_coinc", "Tr1+Tr2 Tr3 coincidence", "unp_ions_coinc_sum_bins", "unp_ions_coinc_sum_min", "unp_ions_coinc_sum_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_2 + ion_1 [ns]", "ToF ion_3 [ns]");
+		fTr13d_Tr2 = MakeH2<TH2I> ("Tr13_Tr2_coinc", "Tr1+Tr3 Tr2 coincidence", "unp_ions_coinc_sum_bins", "unp_ions_coinc_sum_min", "unp_ions_coinc_sum_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_3 + ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr23d_Tr1 = MakeH2<TH2I> ("Tr23_Tr1_coinc", "Tr2+Tr3 Tr1 coincidence", "unp_ions_coinc_sum_bins", "unp_ions_coinc_sum_min", "unp_ions_coinc_sum_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_2 + ion_3 [ns]", "ToF ion_2 [ns]");
+		fTr1_Tr2w3 = MakeH2<TH2F> ("Tr1_Tr2-w3", "Tr1 Tr2 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr1_Tr3w2 = MakeH2<TH2F> ("Tr1_Tr3-w2", "Tr1 Tr3 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTr2_Tr3w1 = MakeH2<TH2F> ("Tr2_Tr3-w1", "Tr2 Tr3 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", folder, "ToF ion_1 [ns]", "ToF ion_2 [ns]");
+		fTrdalitz = MakeH2<TH2I> ("Tr1dalitz", "Tr1 Tr2 coincidence", "unp_ions_dalitz_xbins", "unp_ions_dalitz_xmin", "unp_ions_dalitz_xmax", "unp_ions_dalitz_ybins", "unp_ions_dalitz_ymin", "unp_ions_dalitz_ymax", folder, "t1/Q", "(t3-t2)/Q*sqrt(3)");
+		fTrdalitz2 = MakeH2<TH2I> ("Tr1dalitz_2", "Tr1 Tr2 coincidence", "unp_ions_dalitz2_xbins", "unp_ions_dalitz2_xmin", "unp_ions_dalitz2_xmax", "unp_ions_dalitz2_ybins", "unp_ions_dalitz2_ymin", "unp_ions_dalitz2_ymax", folder, "(t2-t1)sqrt(3)/Q", "(2t3-t1-t2)/Q");
+	}
 
 	// Histograms combing electron and recoil ion
 	fTr1_Te1 = MakeH2<TH2I> ("Tr_Te1", "electron 1 ToF vs. recoil ion ToF", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion", "ToF e1" );
@@ -245,18 +272,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	fXr_Tr_triple = MakeH2<TH2I> ("Xr_Tr_triple", "Xr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "X ion [mm]");
 	fYr_Tr_triple = MakeH2<TH2I> ("Yr_Tr_triple", "Yr vs. Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_xy_bins/2, r_hist_xy_min, r_hist_xy_max, "Unpack/coin", "ToF ion [ns]", "Y ion [mm]");
 	fTr_triple = MakeH1<TH1I> ("Tr_triple", "Tr with triple coincidence", r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin");
-	// --------
-	if(mNumIon>1 && mUseCoinc){
-		fTr1_Tr2 = MakeH2<TH2I> ("Tr1_Tr2_coinc", "Tr1 Tr2 coincidence", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "Unpack/coin/ion_ion", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
-		fTr1_Tr2_ctd = MakeH2<TH2I> ("Tr1_Tr2_ctd", "Tr1 Tr2 coincidence with TOD diff cond", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "unp_ions_coinc_bins", "unp_ions_coinc_min", "unp_ions_coinc_max", "Unpack/coin/ion_ion", "ToF ion_1 [ns]", "ToF ion_2 [ns]");
-		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1diff", "Tof ion 2 - Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ion_ion");
-		fTr2Tr1sum = MakeH1<TH1I> ("Tr2Tr1sum", "Tof ion 2 + Tof ion 1", r_hist_tof_bins/2, 0, 100000, "Unpack/coin/ion_ion");
-		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ion_ion");
-		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, "Unpack/coin/ion_ion");
-		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 - Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ion_ion");
-		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, "Unpack/coin/ion_ion");
-		fXYr_poly_cond = MakeH2<TH2I> ("XYr_poly", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, "Unpack/coin/ion_ion", "X [mm]", "Y [mm]");
-	}
+	
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	fThreeEl_IonTOF = MakeH1<TH1I>("ThreeEl_IonTOF", "Ion TOF for 3 electrons", 1000, 0, 10000, "Unpack/coin");
@@ -320,6 +336,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	TRandom3 rnd(0),RND(0);
 	Double_t rnd_alpha, rnd_ker;
 	Int_t i, j;
+	Double_t Tr3sum, Tr3sum2, Tr0;
 
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
@@ -419,6 +436,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 	// Two ion coincidences
 	if(mNumIon>1 && mUseCoinc)
 	{	
+		Double_t scale = fParaCoinc->ScaleUC;
 		Double_t TOFplusD, TOFminusD, TOFplusS, TOFminusS;
 		Double_t mean = fParaCoinc->KERmean;
 		Double_t sigma = fParaCoinc->KERfwhm/2.3584;
@@ -436,10 +454,33 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 		if(mCondTof_r[0] && mCondTof_r[1])
 		{
 			fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+			fTr1_Tr2_3->Fill(mTof_r[0], mTof_r[1]);
+			if(mTof_prev[0]<mTof_r[0]) fTr1_Tr2_3->Fill(mTof_prev[0], mTof_r[0],scale);
+				else fTr1_Tr2_3->Fill(mTof_r[0], mTof_prev[0],scale);
 			if(fcon_tdiffr->Test(mTof_r[1]-mTof_r[0]))
 				fTr1_Tr2_ctd->Fill(mTof_r[0], mTof_r[1]);
-		}
-		if(fcon_tofr->Test(mTof_r[0]) && fcon_tofr->Test(mTof_r[1])){
+			if(mCondTof_r[2])
+			{
+				Tr0 = fParaCoinc->TOF0;
+				Tr3sum = mTof_r[0] + mTof_r[1] + mTof_r[2];
+				Tr3sum2 = (mTof_r[0]-Tr0)*(mTof_r[0]-Tr0) + (mTof_r[1]-Tr0)*(mTof_r[1]-Tr0) + (mTof_r[2]-Tr0)*(mTof_r[2]-Tr0);
+				fTr12d_Tr3->Fill(mTof_r[1]+mTof_r[0], mTof_r[2]);
+				fTr13d_Tr2->Fill(mTof_r[2]+mTof_r[0], mTof_r[1]);
+				fTr23d_Tr1->Fill(mTof_r[1]+mTof_r[2], mTof_r[0]);
+				fTr1_Tr2w3->Fill(mTof_r[0], mTof_r[1]);
+				if(mTof_prev[0]<mTof_r[0]) fTr1_Tr2w3->Fill(mTof_prev[0], mTof_r[0],scale);
+					else fTr1_Tr2w3->Fill(mTof_r[0], mTof_prev[0],scale);
+				fTr1_Tr3w2->Fill(mTof_r[0], mTof_r[2]);
+				if(mTof_prev[0]<mTof_r[0]) fTr1_Tr3w2->Fill(mTof_prev[0], mTof_r[0],scale);
+					else fTr1_Tr3w2->Fill(mTof_r[0], mTof_prev[0],scale);
+				fTr2_Tr3w1->Fill(mTof_r[1], mTof_r[2]);
+				if(mTof_prev[1]<mTof_r[1]) fTr2_Tr3w1->Fill(mTof_prev[1], mTof_r[1],scale);
+					else fTr2_Tr3w1->Fill(mTof_r[1], mTof_prev[1],scale);
+				mTof_dump = mTof_r;
+				random_shuffle (mTof_dump.begin(),mTof_dump.end());
+				fTrdalitz->Fill((2*mTof_r[1]*mTof_r[1] + mTof_r[0]*mTof_r[0])/Tr3sum2/TMath::Sqrt(3) , mTof_r[0]*mTof_r[0]/Tr3sum2);
+				fTrdalitz2->Fill((mTof_dump[0]-mTof_dump[1])*TMath::Sqrt(3)/Tr3sum, (2*mTof_dump[2]-mTof_dump[0]-mTof_dump[1])/Tr3sum);
+			}
 			fTr2Tr1->Fill(mTof_r[1]-mTof_r[0]);
 			fTr2Tr1sum->Fill(mTof_r[1]+mTof_r[0]);
 		}
@@ -449,6 +490,12 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 			fTr1poly->Fill(mTof_r[0]);
 			fTr2Tr1poly->Fill(mTof_r[1]-mTof_r[0]);
 		}
+		if(mCondTof_r[0])
+			mTof_prev[0] = mTof_r[0];
+		if(mCondTof_r[1])
+			mTof_prev[1] = mTof_r[1];
+		if(mCondTof_r[2])
+			mTof_prev[2] = mTof_r[2];
 	}
 	
 	
@@ -462,7 +509,7 @@ void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
 		{
 			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[0]);
 			fTe1Tr1_Te->Fill(mTof_r[0]-mTof_e[1], mTof_e[1]);
-			
+
 			// Triple coincidences
 			if (mCondTof_r[0] && mCondPos_r[0])
 				fXYr_triple->Fill(mPos_r[0]->X(), mPos_r[0]->Y());

@@ -309,7 +309,8 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		diag[i]->SetLineWidth(1);
 		fPi_Esum_Pic->Pic(0,i)->AddSpecialObject(diag[i],"same");
 	}
-
+	
+	
 	cout << "**** TRemiAnlProc: Created pictures" << endl;
 
 	//-------------------------//

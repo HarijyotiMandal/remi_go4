@@ -56,7 +56,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
-		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for ions
 		
 		Int_t mNumElec;	///< No. of Electrons
 		Int_t mNumIon;	///< No. of Ions
@@ -92,6 +92,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TRemiTacParameter        *fParaTac; ///< Parameter for TAC
 		TRemiCoincParameter			 *fParaCoinc; ///< Coincidence Parameter
 		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
+		std::vector<Double_t>	mTof_dump;	///< Time-of-flight dump of the ions
+		std::vector<Double_t>	mTof_prev;	///< Time-of-flight of the ions of previous event
 		std::vector<TRemiXY*>	mPos_r;	///< Position of the ions
 		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
 		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
@@ -108,17 +110,29 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I          *fTr1_Te1;
 		TH2I          *fTe1Tr1_Te1;
 		TH2I          *fTe1Tr1_Te;
-		TH2I          *fTr1_Tr2;			///< Ion hit_1/hit_2 coinc
-		TH2I					*fTr1_Tr2_ctd;	///< Ion hit_1/hit_2 coinc w/ TOF diff cond
-		TH1I					*fTr2Tr1;				///< Ion hit_2 - hit_1
-		TH1I					*fTr2Tr1sum;				///< Ion hit_2 + hit_1
-		TH1I					*fTr2Tr1poly;				///< Ion hit_2 - hit_1 w/ poly cond
-		TH1I					*fTr1poly;			///< Ion hit_1 with poly cond
-		TH1I					*fTr1polycal;			///< Ion hit_1 with poly cond - calculation
-		TH1I					*fTr2Tr1polycal;			///< Ion diff with poly cond - calculation
 		TH1I          *fOutputValid; ///< Count valid output events
 		TH1I          *fThreeEl_IonTOF;
 		TH2I		  		*fXYr_ThreeEl;
+	// ion coincidence
+		TH2I          *fTr1_Tr2;			///< Ion hit_1/hit_2 coinc
+		TH2I					*fTr1_Tr2_ctd;	///< Ion hit_1/hit_2 coinc w/ TOF diff cond
+		TH1I					*fTr2Tr1;				///< Ion hit_2 - hit_1
+		TH1I					*fTr2Tr1sum;		///< Ion hit_2 + hit_1
+		TH1I					*fTr2Tr1poly;		///< Ion hit_2 - hit_1 w/ poly cond
+		TH1I					*fTr1poly;			///< Ion hit_1 with poly cond
+		TH1I					*fTr1polycal;		///< Ion hit_1 with poly cond - calculation
+		TH1I					*fTr2Tr1polycal;			///< Ion diff with poly cond - calculation
+		// triple ions
+		TH2F					*fTr1_Tr2_3;		///< two ion coinc - uncorr event
+		TH2I					*fTr12d_Tr3;		///< Ion t_diff 1 and 2 vs 3
+		TH2I					*fTr13d_Tr2;		///< Ion t_diff 1 and 3 vs 2
+		TH2I					*fTr23d_Tr1;		///< Ion t_diff 2 and 3 vs 1
+		TH2F					*fTr1_Tr2w3;		///< Ion TOF 1 vs Ion TOF 2 w third ion
+		TH2F					*fTr1_Tr3w2;		///< Ion TOF 1 vs Ion TOF 3 w third ion
+		TH2F					*fTr2_Tr3w1;		///< Ion TOF 2 vs Ion TOF 3 w third ion
+		TH2I					*fTrdalitz;			///< dalitz plot
+		TH2I					*fTrdalitz2;		///< dalitz plot
+
 		
 		TGo4MbsEvent  *fInput;	///< Input event
 	

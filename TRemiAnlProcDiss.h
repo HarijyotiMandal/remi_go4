@@ -54,8 +54,12 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TH1I*	fPzi_sum; ///< ionic longitudinal momentum sum
 		TH1I*	fKer; ///< kinetic energy release
 		TH2I*	fKer_En1; ///< kinetic energy release vs electron 1 energy
+		TH2I*	fKer_En2; ///< kinetic energy release vs electron 2 energy
+		TH2I*	fKer_esum; ///< kinetic energy release vs electron energy sum
+		std::vector<TH1I*> fEn_wKER; ///< En w KER condition
 		TH1I*	fMolTheta; ///< molecular orientation
-		TH1I*	feTheta; ///< electron polar angle
+		std::vector<TH1I*>	feTheta; ///< electron polar angle
+		std::vector<TH1I*>  feThetaMol; ///< electron polar angle w theta_mol cond
 		TH1F*	fMolThetaW; ///< molecular orientation weighted
 		TH2F*	fKerTheta; ///< kinetic energy release vs ion theta
 		
@@ -74,6 +78,7 @@ class TRemiAnlProcDiss : protected TRemiIncludeFunctions
 		TString mNameAdd; ///< String to add to histogram names etc
 		
 		TGo4WinCond *fcon_ker; ///< KER condition for molecular orientation
+		TGo4WinCond *fcon_thetamol; ///< condition for molecular orientation
 		std::vector<TGo4WinCond*>	fcon_en;	///< Conditions on electron energies
 	
 	ClassDef(TRemiAnlProcDiss, 1);

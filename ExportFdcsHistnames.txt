@@ -1,3 +1,4 @@
 Copl_	Copl_	1	1
 Perp_	Perp_ 1	0
+Norm_	Norm_	1	0
 NormPhi_	NormPhi_	0	0

@@ -68,6 +68,8 @@ class TRemiAnlProcMomentum : protected TRemiIncludeFunctions
 		
 		std::vector<TH1I*>	fNewtonI;	///< Histograms to save number of Newton iterations
 		std::vector<TH2I*>	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		
+		std::vector<TGo4Picture*>	fMomPic;	///< Picture for momentum overview of particles
 
 		
 		Int_t	mNumHits;	///< Number of hits to consider

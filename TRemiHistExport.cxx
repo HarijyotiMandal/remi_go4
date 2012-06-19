@@ -62,11 +62,11 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 			xwidth = hist->GetXaxis()->GetBinWidth(i)/2;
 			for (j=1; j <= hist->GetNbinsY(); j++)
 				file_out << xcenter << separator << hist->GetYaxis()->GetBinCenter(j) << separator << hist->GetBinContent(i,j) << separator << xwidth << separator << hist->GetYaxis()->GetBinWidth(j)/2 << separator << hist->GetBinError(i,j) << endl;
-			if (j>1)
-			{
-				file_out << xcenter << separator << hist->GetYaxis()->GetBinCenter(1) << separator << hist->GetBinContent(i,1) << separator << xwidth << separator << hist->GetYaxis()->GetBinWidth(1)/2 << separator << hist->GetBinError(i,1) << endl;
-				file_out << endl; // produce a blank line after each set of Ybins for a certain Xbin
-			}
+// 			if (j>1)
+// 			{
+// 				file_out << xcenter << separator << hist->GetYaxis()->GetBinCenter(1) << separator << hist->GetBinContent(i,1) << separator << xwidth << separator << hist->GetYaxis()->GetBinWidth(1)/2 << separator << hist->GetBinError(i,1) << endl;
+// 				file_out << endl; // produce a blank line after each set of Ybins for a certain Xbin
+// 			}
 		}
 		if (i>1)
 			success=kTRUE;

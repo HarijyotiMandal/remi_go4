@@ -44,6 +44,8 @@ class TRemiCoincParameter : public TGo4Parameter
 		
 		Float_t KERmean; ///< Mean of KER dist
 		Float_t KERfwhm; ///< FWHM of KER dist
+		Double_t TOF0; ///< scale factor for uncorrelated events
+		Double_t ScaleUC; ///< scale factor for uncorrelated events
 	
 	ClassDef(TRemiCoincParameter,1);
 };

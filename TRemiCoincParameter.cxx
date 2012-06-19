@@ -42,6 +42,8 @@ void TRemiCoincParameter::Init()
 {
 	KERmean = 0;
 	KERfwhm = 1;
+	TOF0 = 9400;
+	ScaleUC = 1;
 }
 
 TRemiCoincParameter::~TRemiCoincParameter() 
@@ -55,6 +57,8 @@ Int_t TRemiCoincParameter::PrintParameter(Text_t * n, Int_t)
 	cout << "Parameter " << GetName() << ":" <<endl; 
 	cout << " KERmean" << KERmean << endl;
 	cout << " KERfwhm=" << KERfwhm << endl;
+	cout << " TOF 0=" << TOF0 << endl;
+	cout << " ScaleUC=" << ScaleUC << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -67,6 +71,8 @@ Bool_t TRemiCoincParameter::UpdateFrom(TGo4Parameter *pp)
 		cout << "**** TRemiCoincParameter " << GetName() << " updated from auto save file" << endl;
 		KERmean = from->KERmean;
 		KERfwhm = from->KERfwhm;
+		TOF0 = from->TOF0;
+		ScaleUC = from->ScaleUC;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;

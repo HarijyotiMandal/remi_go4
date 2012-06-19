@@ -8,8 +8,8 @@
 ################################################
 cut_style="$0"
 top_level="/mnt/data0/pflueger"
-sub_level="/argon100"
-which_cut="/3rd/"
+sub_level="/neon61"
+which_cut="/Ne1/"
 plt_style="$1"
 # ----------------------------------------------
 single_1=top_level.sub_level."/pzr_cuts".which_cut.cut_style."_cut/cut1/"
@@ -35,11 +35,11 @@ scale_15=2.3
 scale_18=1.4
 scale_23=1.7
 
-scale_18_15=0.95
+scale_18_15=0.9
 scale_15_23=1.1
-scale_18_23=0.7
+scale_18_23=0.8
 
-scale_15_18_23=0.65
+scale_15_18_23=0.60
 ################################################
 #                global styles                 #
 ################################################

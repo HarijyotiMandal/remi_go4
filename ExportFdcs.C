@@ -93,7 +93,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 	Text_t anglestring[50];
 	Text_t energystring[50];
 	Int_t MAXLINE = 500;
-	TString gpfilename, psfilename, gpcommand, pdffilename, condname;
+	TString filename, gpfilename, psfilename, gpcommand, pdffilename, condname;
 	
 	// read gnuplot template
 	ifstream in_gp ("FdcsPlotTemplate.gp");
@@ -139,6 +139,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 			for (Int_t hi=0; hi<histnames.size(); hi++) // loop over histograms
 			{
 				// prepare Gnuplot file
+				filename = folder + histnames[hi] + an + en;
 				gpfilename = folder + histnames[hi] + an + en + ".gp";
 				psfilename = folder + histnames[hi] + an + en + ".ps";
 				pdffilename = folder + histnames[hi] + an + en + ".pdf";
@@ -156,8 +157,10 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 				
 				// Specify output
 				out_gp << "reset" << endl;
+				out_gp << "set macros" << endl;
 				out_gp << "set terminal postscript landscape enhanced color" << endl;
-				out_gp << "set output \"" << psfilename << "\"" << endl << endl;;
+				out_gp << "filename = \'" << filename << "\'" << endl;
+				out_gp << "set output filename.\".ps\"" << endl << endl;;
 	
 				for (Int_t j=0; j<PlotTemplate.size(); j++)
 					out_gp << PlotTemplate[j] << endl;
@@ -201,7 +204,7 @@ Bool_t ExportFdcs(TString title, TString normaliser="00", TString folder="", TSt
 					out_gp << "# replot" << endl << endl;
 					out_gp << "# create pdf" << endl;
 					// /* Todo  This is only a temporary workaround
-					out_gp << "!ps2pdf " << psfilename << " " << pdffilename << endl;
+					out_gp << "! ps2pdf @filename.ps @filename.pdf" << endl;
 					i++;
 				}
 				

@@ -371,12 +371,13 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	//--------------------------//
 	//     Create pictures      //
 	//--------------------------//
-	fPzx_copl = std::vector<TGo4Picture*> (mNumScat);
+	fPzx_coplS = std::vector<TGo4Picture*> (mNumScat);
 	fPic_copl_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_perp_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_norm_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_norm_phi_S = std::vector<TGo4Picture*> (mNumScat);
 	fPic_perp_all_S = std::vector<TGo4Picture*> (mNumScat);
+	fPzx_coplE = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_copl_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_perp_E = std::vector<TGo4Picture*> (mNumEnE2);
 	fPic_norm_E = std::vector<TGo4Picture*> (mNumEnE2);
@@ -406,7 +407,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	{
 	  picname = "Pzx_S"; picname += i;
 	  pictitle = "Coplanar momentum picture for scattering angle S"; pictitle += i;
-	  fPzx_copl[i] = MakePicture(picname, pictitle, "Fdcs/2D_copl", (mNumEnE2-1)/3+1, 3);
+	  fPzx_coplS[i] = MakePicture(picname, pictitle, "Fdcs/2D_copl", (mNumEnE2-1)/3+1, 3);
 
 		picname = "Pcopl_S"; picname += i;
 		pictitle = "Coplanar FDCS for scattering angle S"; pictitle +=i;
@@ -430,7 +431,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 		for(j=0; j<mNumEnE2; j++) // the slots per picture according to the energy conditions of e2
 		{
-			AddHistToPicture(fPe_copl[i][j], fPzx_copl[i], j/3, j%3);
+			AddHistToPicture(fPe_copl[i][j], fPzx_coplS[i], j/3, j%3);
 			AddHistToPicture(fFdcs[i][j], fPic_copl_S[i], j/3, j%3);
 			AddHistToPicture(fPerp[i][j], fPic_perp_S[i], j/3, j%3);
 			AddHistToPicture(fNorm[i][j], fPic_norm_S[i], j/3, j%3);
@@ -440,13 +441,17 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 			{
 				TF1* temp = new TF1();
 				*temp = *fa1[m];
-				fPzx_copl[i]->Pic(j/3,j%3)->AddSpecialObject(temp,"same");
+				fPzx_coplS[i]->Pic(j/3,j%3)->AddSpecialObject(temp,"same");
 			}
 		}
 	}
 
 	for(i=0;i<mNumEnE2;i++)
 	{
+		picname = "Pzx_E"; picname += i;
+	  pictitle = "Coplanar momentum picture for ejection energy"; pictitle += i;
+	  fPzx_coplE[i] = MakePicture(picname, pictitle, "Fdcs/2D_copl", (mNumScat-1)/3+1, 3);
+		
 		picname = "Pcopl_E"; picname += i;
 		pictitle = "Coplanar FDCS for ejection energy E"; pictitle +=i;
 		fPic_copl_E[i] = MakePicture(picname, pictitle, "Fdcs/Copl", (mNumScat-1)/3+1, 3);
@@ -469,11 +474,21 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 		for(j=0;j<mNumScat;j++)
 		{
+			AddHistToPicture(fPe_copl[j][i], fPzx_coplE[i], j/3, j%3);
 			AddHistToPicture(fFdcs[j][i], fPic_copl_E[i], j/3, j%3);
 			AddHistToPicture(fPerp[j][i], fPic_perp_E[i], j/3, j%3);
 			AddHistToPicture(fNorm[j][i], fPic_norm_E[i], j/3, j%3);
 			AddHistToPicture(fNormPhi[j][i], fPic_norm_phi_E[i], j/3, j%3);
 			AddHistToPicture(fPe_plane[j][i], fPic_perp_all_E[i], j/3, j%3);
+			for(Int_t m=0;m<=hist_fdcs_bins+1;m++) // the lines for each histogram
+			{
+				TF1* temp = new TF1();
+				*temp = *fa1[m];
+				fPzx_coplE[i]->Pic(j/3,j%3)->AddSpecialObject(temp,"same");
+				fFdcs[j][i]->SetFillColor(46);
+				fPerp[j][i]->SetFillColor(38);
+				fNorm[j][i]->SetFillColor(29);
+			}
 		}
 	}
 
@@ -481,11 +496,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// momentum space overlay with energy e2 conditions
 	// displayed as arcs
 	fPzrTotPic = MakePicture("Pzr_overlay_e2","Pzr overlay with en_e2 conditions","Fdcs",1,1);
-	AddHistToPicture(fPzr_overl, fPzrTotPic, 0, 0);
+	AddHistToPicture(fPzr_estreu, fPzrTotPic, 0, 0);
 	ClearPicture(fPzrTotPic,0,0);
 	for(i=mNumEnE2-1;i>=0;i--)
 	{
-		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,180);
+		arc[i] = new TCrown(0,0,0.27*sqrt(fconar_en_e2->At(i)->GetXLow()),0.27*sqrt(fconar_en_e2->At(i)->GetXUp()),0,360);
 		arc[i]->SetFillStyle(3002);
 		arc[i]->SetFillColor(2+i);
 		arc[i]->SetLineStyle(1);

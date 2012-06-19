@@ -107,37 +107,56 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 	htitle = "Longituginal Ion momentum sum " + mNameAdd;
 	fPzi_sum = MakeH1<TH1I> (hname, htitle, 60, -20, 40, folder);
 	
-	hname = "KER" + mNameAdd;
+	hname = "Ker" + mNameAdd;
 	htitle = "Kinetic energy release " + mNameAdd;
-	fKer = MakeH1<TH1I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max, folder, "KER [eV]");
+	fKer = MakeH1<TH1I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max, folder + "/KER", "KER [eV]");
 	
 	hname = "KER_En1" + mNameAdd;
 	htitle = "Kinetic energy release vs electron 1 energy" + mNameAdd;
-	fKer_En1 = MakeH2<TH2I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max,hist_esum_bins, hist_esum_min, hist_esum_max, folder, "KER [eV]","En e1 [eV]");
+	fKer_En1 = MakeH2<TH2I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max,hist_esum_bins, hist_esum_min, hist_esum_max, folder + "/KER", "KER [eV]","En e1 [eV]");
 	
+	hname = "KER_En2" + mNameAdd;
+	htitle = "Kinetic energy release vs electron 1 energy" + mNameAdd;
+	fKer_En2 = MakeH2<TH2I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max,hist_esum_bins, hist_esum_min, hist_esum_max, folder + "/KER", "KER [eV]","En e2 [eV]");
 	
+	hname = "KER_esum" + mNameAdd;
+	htitle = "Kinetic energy release vs energy sum" + mNameAdd;
+	fKer_esum = MakeH2<TH2I> (hname, htitle, hist_ker_bins, hist_ker_min, hist_ker_max,hist_esum_bins, hist_esum_min, hist_esum_max, folder + "/KER", "KER [eV]","esum [eV]");
 	
 	hname = "Theta_mol" + mNameAdd;
 	htitle = "Theta angle of molecular axis " + mNameAdd;
-	fMolTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder, "Theta [deg.]");
+	fMolTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder + "/Theta", "Theta [deg.]");
 	
 	hname = "Theta_molW" + mNameAdd;
-	htitle = "Theta angle of molecular axis - weighted " + mNameAdd;
-	fMolThetaW = MakeH1<TH1F> (hname, htitle, hist_theta_bins/2, 0, 180, folder, "Theta [deg.]");
+	htitle = "Cos Theta angle of molecular axis - weighted " + mNameAdd;
+	fMolThetaW = MakeH1<TH1F> (hname, htitle, "anl_hist_cos_theta_bins", "anl_hist_cos_theta_min", "anl_hist_cos_theta_max", folder + "/Theta", "Cos(Theta)");
 	
 	hname = "KER_Theta" + mNameAdd;
 	htitle = "Kinetic energy release vs cos(ion theta)" + mNameAdd;
-	fKerTheta = MakeH2<TH2F> (hname, htitle, 200, -1, 1, hist_ker_bins, hist_ker_min, hist_ker_max, folder,"Cos(Theta)","KER [eV]");
+	fKerTheta = MakeH2<TH2F> (hname, htitle, "anl_hist_cos_theta_bins", "anl_hist_cos_theta_min", "anl_hist_cos_theta_max", "anl_hist_ker_bins", "anl_hist_ker_min", "anl_hist_ker_max", folder + "/KER","Cos(Theta)","KER [eV]");
 	
-	hname = "Theta_e" + mNameAdd;
-	htitle = "Theta angle of electron " + mNameAdd;
-	feTheta = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder, "Theta [deg.]");
-	
+	fEn_wKER = std::vector<TH1I*> (mNumElec);
+	feTheta = std::vector<TH1I*> (mNumElec);
+	feThetaMol = std::vector<TH1I*> (mNumElec);
+	for(Long_t i=0;i<mNumElec;i++){
+		hname = "En_KERcond" + mNameAdd + (i+1);
+		htitle = "electron 1 energy w KER condition" + mNameAdd;
+		fEn_wKER[i] = MakeH1<TH1I> (hname, htitle, hist_esum_bins, hist_esum_min, hist_esum_max, folder,"En [eV]");
+		
+		hname = "Theta_e" + mNameAdd  + (i+1);
+		htitle = "Theta angle of electron " + mNameAdd;
+		feTheta[i] = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder + "/Theta", "Theta [deg.]");
+		
+		hname = "Theta_e_mol" + mNameAdd + (i+1);
+		htitle = "Theta angle of electron " + mNameAdd;
+		feThetaMol[i] = MakeSinusoidalH1<TH1I> (hname, htitle, hist_theta_bins, 0, 180, folder + "/Theta", "Theta [deg.]");
+	}
 	//-------------------//
 	// Create conditions //
 	//-------------------//
 	
-	fcon_ker = MakeWinCon("c_KER", "KER condition for theta mol", 0, hist_ptrans_max, "KER", "Anl");
+	fcon_ker = MakeWinCon("c_KER", "KER condition for theta mol", 0, hist_ptrans_max, "Ker", "Anl");
+	fcon_thetamol = MakeWinCon("c_ThetaMol", "condition for theta mol", 0, 180, "Theta_mol", "Anl");
 	TString cname, ctitle;
 	
 	fcon_en = std::vector<TGo4WinCond*> (mNumElec);
@@ -154,7 +173,7 @@ TRemiAnlProcDiss::TRemiAnlProcDiss(ConfigFile* AnlConf, TString NameAdd) : TRemi
 	Pq = TRemiPxyz (kTRUE);
 	
 	// Initialise constants
-	mMASS_RATIO = static_cast<Double_t>(fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);
+	mMASS_RATIO = static_cast<Double_t>(fParaDiss->MOL_MASS - fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);
 }
 
 
@@ -185,29 +204,40 @@ void TRemiAnlProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vecto
 		Pzsum += Pr[i].Z();
 	}
 
-// 	Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
+	if(mNumIons==1)
+		Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
-	Double_t KER = 2*Pr[0].Energy(fParaMomIon->MASS);
+	Double_t KER = Pr[0].Energy(fParaMomIon->MASS);
 	Double_t Theta = Pr[0].Theta();
 	Double_t weight = 1/TMath::Abs(TMath::Sin(Theta*TMath::DegToRad()));
 	if(weight>20) weight=20;
 	// Fill some histograms
 	fPzi_sum->Fill(Pzsum);
-	if(fcon_en[0]->Test(Pe[0].Energy()))
-	{
-		fPz_i->Fill(Pr[0].Z());
-		fPxy_i->Fill(Pr[0].X(), Pr[0].Y());
-		fPlongPtrans_i->Fill(Pr[0].Z(), Pr[0].Rho());
-		fPion_esum->Fill(DissEsum, Pr[0].Length());
-		fPzrPze->Fill(Pr[0].Z(), Pe[0].Z());
-		fKer->Fill(KER);
-		fPion->Fill(Pr[0].Length());
-		fKer_En1->Fill(KER,Pe[0].Energy());
-		fKerTheta->Fill(TMath::Cos(TMath::DegToRad()*Theta),KER);
-		if(fcon_ker->Test(KER)){
-			fMolTheta->Fill(Theta);
-			fMolThetaW->Fill(Theta, weight);
-			feTheta->Fill(Pe[0].Theta());
+	
+	fPz_i->Fill(Pr[0].Z());
+	fPxy_i->Fill(Pr[0].X(), Pr[0].Y());
+	fPlongPtrans_i->Fill(Pr[0].Z(), Pr[0].Rho());
+	fPion_esum->Fill(DissEsum, Pr[0].Length());
+	fPzrPze->Fill(Pr[0].Z(), Pe[0].Z());
+	fKer->Fill(KER);
+	fPion->Fill(Pr[0].Length());
+	fKer_En1->Fill(KER,Pe[0].Energy());
+	fKer_En2->Fill(KER,Pe[1].Energy());
+	fKer_esum->Fill(KER,DissEsum);
+	fKerTheta->Fill(TMath::Cos(TMath::DegToRad()*Theta),KER);
+	if(fcon_ker->Test(KER)){
+		fMolTheta->Fill(Theta);
+		fMolThetaW->Fill(TMath::Cos(TMath::DegToRad()*Theta));
+		for(i=0;i<mNumElec;i++){
+			fEn_wKER[i]->Fill(Pe[i].Energy());
+			if(fcon_en[i]->Test(Pe[i].Energy()))
+			{
+				if(fcon_thetamol->Test(Pr[0].Theta()))
+				{
+					feThetaMol[i]->Fill(Pe[i].Theta());
+				}
+				feTheta[i]->Fill(Pr[0].Angle(Pe[i]));
+			}
 		}
 	}
 }

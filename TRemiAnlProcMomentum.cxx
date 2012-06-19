@@ -117,6 +117,20 @@ TRemiAnlProcMomentum::TRemiAnlProcMomentum(ConfigFile *AnlConf, TString Particle
 
 	}
 
+	fMomPic = std::vector<TGo4Picture*> (mNumHits);
+
+	TString picname;
+	for(Long_t i=0; i<mNumHits; i++)
+	{
+		picname = "Momentum_" + mShortName + (i+1);
+		fMomPic[i] = MakePicture(picname,"Momentum histograms","Analysis/Momenta",2,3);
+		AddHistToPicture(fPlong[i], fMomPic[i], 0, 0);
+		AddHistToPicture(fPxy[i], fMomPic[i], 0, 1);
+		AddHistToPicture(fPlongPtrans[i], fMomPic[i], 0, 2);
+		AddHistToPicture(fRad_alpha[i], fMomPic[i], 1, 0);
+		AddHistToPicture(fNewtonI[i], fMomPic[i], 1, 2);
+	}
+
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
