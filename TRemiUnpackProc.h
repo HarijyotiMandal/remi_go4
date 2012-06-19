@@ -42,6 +42,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		TGo4MbsEvent  *fInput;	///< Input event
+		TRemiUnpackEvent* fOutput; ///< Output event
 		
 		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
@@ -121,10 +123,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2F					*fTr2_Tr3w1;		///< Ion TOF 2 vs Ion TOF 3 w third ion
 		TH2I					*fTrdalitz;			///< dalitz plot
 		TH2I					*fTrdalitz2;		///< dalitz plot
-
-		
-		TGo4MbsEvent  *fInput;	///< Input event
-	
 	
 	ClassDef(TRemiUnpackProc,1);
 };

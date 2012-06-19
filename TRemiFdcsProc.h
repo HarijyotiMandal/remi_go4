@@ -97,7 +97,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumTheta; ///< No. of Theta bins in Perp plane map
 		Double_t theta_inc; ///< Theta increments
 		// --------------------------------------------------------------------------------------------------------------
-		TRemiAnlEvent		*fInput; ///< Input event
+		TRemiCalcEvent		*fInput; ///< Input event
 		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy
 		TGo4CondArray		*fconar_th_e1; ///< Condition array for scattering angle
 		TGo4CondArray		*fconar_polycut; ///< Condition array of polyconditions to select momentum space for each measurement

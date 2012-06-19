@@ -31,7 +31,6 @@ class TRemiFdcsEvent : public TRemiEventElement
        TRemiFdcsEvent(const char* name) ;
       virtual ~TRemiFdcsEvent();
       virtual Int_t Init();
-      virtual Int_t Fill();
       virtual void  Clear(Option_t *t="");  
 
    private:

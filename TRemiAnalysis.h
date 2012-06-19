@@ -17,12 +17,12 @@
 #include "TGo4EventElement.h"
 
 
-class TFile;
-class TH1D;
-class TGo4MbsEvent;
-class TRemiUnpackEvent;
-class TRemiCalcEvent;
-class TRemiFdcsEvent;
+// class TFile;
+// class TH1D;
+// class TGo4MbsEvent;
+// class TRemiUnpackEvent;
+// class TRemiCalcEvent;
+// class TRemiFdcsEvent;
 
 /**
  * \brief Main analysis class

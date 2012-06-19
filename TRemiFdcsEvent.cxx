@@ -52,18 +52,7 @@ Int_t TRemiFdcsEvent::Init()
    return rev;
 
 }
-//-----------------------------------------------------------
-Int_t TRemiFdcsEvent::Fill()
-{ 
-   // check for different source types
-   Int_t rev = 0;
-   Clear();
-   if(fxRemiCP)fxRemiCP->FdcsProcessor(this);
-   // This event is never used as input from file
-   //   if(fxRemiFS)fxe2eFS->BuildEvent(this);
-   return rev;
 
-}
 //-----------------------------------------------------------
 void TRemiFdcsEvent::Clear(Option_t *t)
 { 

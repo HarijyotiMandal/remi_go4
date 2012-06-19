@@ -60,21 +60,10 @@ Int_t TRemiCalcEvent::Init()
 	return rev;
 
 }
-//-----------------------------------------------------------
-Int_t TRemiCalcEvent::Fill()
-{ 
-	// check for different source types
-	Int_t rev = 0;
-	Clear();
-	if(fxRemiCP)fxRemiCP->CalcProcessor(this);
-	if(fxRemiFS)fxRemiFS->BuildEvent(this);
-	return rev;
 
-}
-//-----------------------------------------------------------
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
-//-----------------------------------------------------------
+
 void* destfield;
 	destfield = (void*) &fiFlage[0];
 	memset(destfield,0, sizeof(fiFlage)); 

@@ -66,20 +66,6 @@ Int_t TRemiUnpackEvent::Init()
 }
 
 /**
- * \brief Fill Event with data
- */
-Int_t TRemiUnpackEvent::Fill()
-{ 
-	Int_t rev=0;
-	Clear();
-	if(fxRemiEP)
-		fxRemiEP->UnpackProcessor(this);  // user event processing method
-	if(fxRemiFS)
-		fxRemiFS->BuildEvent(this); // method from framework to restore event from file
-	return rev;
-}
-
-/**
  * \brief Clear event contents
  */
 void  TRemiUnpackEvent::Clear(Option_t *t)

@@ -30,19 +30,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 	public:
 		TRemiUnpackEvent() ;
 		TRemiUnpackEvent(const char* name) ;
-		virtual ~TRemiUnpackEvent() ;
-		/**
-		* Method called by the event owner (analysis step) to fill the
-		* event element from the set event source. Event source can
-		* be the source of the analysis step (if this is a raw event) 
-		* or the event processor (if this is a reduced event).
-		*/
-		Int_t Fill();
-	
-		/**
-		* Method called by the event owner (analysis step) to clear the
-		* event element.
-		*/
+		virtual ~TRemiUnpackEvent();
 		void Clear(Option_t *t="");  
 		Int_t Init();  
 	

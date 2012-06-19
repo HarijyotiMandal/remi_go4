@@ -35,6 +35,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual Bool_t CheckEventClass(TClass* cl);
 	
 	private:
+		TRemiUnpackEvent  *fInput; ///< Input event
+		TRemiCalcEvent		*fOutput; ///< Output event
 		
 		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
 		TH1I*	fPz_sum;	///< Histogram for longitudinal momentum sum
@@ -94,8 +96,6 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
-      
-		TRemiUnpackEvent  *fInput; ///< Input event
 		
 		TGo4WinCond		*fcon_psum; ///< Condition on Z momentum sum
 		TGo4WinCond		*fcon_esum; ///< Condition on energy sum

@@ -56,32 +56,32 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	fExport = new TRemiHistExport("Par Auto HistExport");
 
 // ----------------------------------------------------------------------------------------
-// ExtractMbs step
+// Unpack step
 // ----------------------------------------------------------------------------------------
-	TGo4StepFactory*	factory0 = new TGo4StepFactory("ExtractMbsFactory");
+	TGo4StepFactory*	factory0 = new TGo4StepFactory("UnpackFactory");
 	
-	factory0->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
-	factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+	//factory0->DefInputEvent("ExtractEvent","TRemiExtractEvent");
+	factory0->DefEventProcessor("UnpackProc","TRemiUnpackProc");
+	factory0->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
 	
-	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
-	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("ExtractMbs", factory0, source0, 0, 0);
+	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("Unpack",factory0,0,0,0);
 	
 	step0->SetSourceEnabled(kTRUE);
 	step0->SetStoreEnabled(kFALSE);
 	step0->SetProcessEnabled(kTRUE);
 	step0->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step0);
-
-// ----------------------------------------------------------------------------------------
-// Unpack step
-// ----------------------------------------------------------------------------------------
-	TGo4StepFactory*	factory1 = new TGo4StepFactory("UnpackFactory");
 	
-	factory1->DefInputEvent("ExtractEvent","TRemiExtractEvent");
-	factory1->DefEventProcessor("UnpackProc","TRemiUnpackProc");
-	factory1->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
+// ----------------------------------------------------------------------------------------
+// Calc step - gets input from Unpack step
+// ----------------------------------------------------------------------------------------
+	TGo4StepFactory* factory1 = new TGo4StepFactory("CalcFactory");
 	
-	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Unpack",factory1,0,0,0);
+	factory1->DefInputEvent("UnpackEvent","TRemiUnpackEvent");
+	factory1->DefEventProcessor("CalcProc","TRemiCalcProc");
+	factory1->DefOutputEvent("CalcEvent","TRemiCalcEvent");
+	
+	TGo4AnalysisStep* step1 = new TGo4AnalysisStep("Calc",factory1,0,0,0);
 	
 	step1->SetSourceEnabled(kFALSE);
 	step1->SetStoreEnabled(kFALSE);
@@ -90,38 +90,21 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	AddAnalysisStep(step1);
 	
 // ----------------------------------------------------------------------------------------
-// Calc step - gets input from Unpack step
+// Fdcs step - gets input from Calc step
 // ----------------------------------------------------------------------------------------
-	TGo4StepFactory* factory2 = new TGo4StepFactory("CalcFactory");
+	TGo4StepFactory* factory2 = new TGo4StepFactory("FdcsFactory");
 	
-	factory2->DefInputEvent("UnpackEvent","TRemiUnpackEvent");
-	factory2->DefEventProcessor("CalcProc","TRemiCalcProc");
-	factory2->DefOutputEvent("CalcEvent","TRemiCalcEvent");
+	factory2->DefInputEvent("CalcEvent","TRemiCalcEvent");
+	factory2->DefEventProcessor("FdcsProc","TRemiFdcsProc");
+	factory2->DefOutputEvent("FdcsEvent","TRemiFdcsEvent");
 	
-	TGo4AnalysisStep* step2 = new TGo4AnalysisStep("Calc",factory2,0,0,0);
+	TGo4AnalysisStep* step2 = new TGo4AnalysisStep("Fdcs",factory2,0,0,0);
 	
 	step2->SetSourceEnabled(kFALSE);
 	step2->SetStoreEnabled(kFALSE);
 	step2->SetProcessEnabled(kTRUE);
 	step2->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step2);
-	
-// ----------------------------------------------------------------------------------------
-// Fdcs step - gets input from Calc step
-// ----------------------------------------------------------------------------------------
-	TGo4StepFactory* factory3 = new TGo4StepFactory("FdcsFactory");
-	
-	factory3->DefInputEvent("CalcEvent","TRemiCalcEvent");
-	factory3->DefEventProcessor("FdcsProc","TRemiFdcsProc");
-	factory3->DefOutputEvent("FdcsEvent","TRemiFdcsEvent");
-	
-	TGo4AnalysisStep* step3 = new TGo4AnalysisStep("Fdcs",factory3,0,0,0);
-	
-	step3->SetSourceEnabled(kFALSE);
-	step3->SetStoreEnabled(kFALSE);
-	step3->SetProcessEnabled(kTRUE);
-	step3->SetErrorStopEnabled(kTRUE);
-	AddAnalysisStep(step3);
 
 }
 

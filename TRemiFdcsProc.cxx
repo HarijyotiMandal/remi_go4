@@ -24,6 +24,7 @@
 #include "TCrown.h"
 #include "TArrow.h"
 #include "TF1.h"
+#include "TClass.h"
 
 #include "TGo4WinCond.h"
 #include "TGo4CondArray.h"
@@ -31,7 +32,7 @@
 #include "TGo4Picture.h"
 
 #include "TRemiFdcsEvent.h"
-#include "TRemiAnlEvent.h"
+#include "TRemiCalcEvent.h"
 #include "TRemiPxyz.h"
 #include "TRemiFdcsParameter.h"
 #include "TRemiElasticParameter.h"
@@ -539,9 +540,9 @@ TRemiFdcsProc::~TRemiFdcsProc()
 /**
 * \brief Check Event Class
 */
-Bool_t TRemiCalcProc::CheckEventClass(TClass* fl)
+Bool_t TRemiFdcsProc::CheckEventClass(TClass* fl)
 {
-return fl->InheritsFrom(TRemiFdcsEvent::Class());
+		return fl->InheritsFrom(TRemiFdcsEvent::Class());
 }
 
 /**
@@ -553,6 +554,7 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 {
 
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	Bool_t valid = 0;
 
 	if (fInput->IsValid())
 	{
@@ -831,12 +833,12 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 
 			}//if(fcon_polycut->Test(Pz_e[1],Pr_e[1]))
 
-			poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set
+			valid = kTRUE;       // events are not stored until kTRUE is set
 
 		} // only take triple coincidences
 
 	} //  if (fInput->IsValid())
-
+	return valid;
 } // Fdcs Processor
 
 /**

@@ -8,6 +8,7 @@
 #include "TRemiUnpackProc.h"
 
 #include "TRandom3.h"
+#include "TClass.h"
 
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcWaSAnode.h"
@@ -518,28 +519,26 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 		for(i=0; i<mNumElec; i++)
 		{
-			poutevt->fiFlage[i] = mFlagGood_e[i];
-			poutevt->fiXe[i] = mPos_e[i]->X();
-			poutevt->fiYe[i] = mPos_e[i]->Y();
-			poutevt->fiTe[i] = mTof_e[i];
+			fOutput->fiFlage[i] = mFlagGood_e[i];
+			fOutput->fiXe[i] = mPos_e[i]->X();
+			fOutput->fiYe[i] = mPos_e[i]->Y();
+			fOutput->fiTe[i] = mTof_e[i];
 		}
 		for(j=0; j<mNumIon; j++)
 		{
-			poutevt->fiFlagr[j] = mPos_r[j]->Enabled();
-			poutevt->fiXr[j] = mPos_r[j]->X();
-			poutevt->fiYr[j] = mPos_r[j]->Y();
-			poutevt->fiTr[j] = mTof_r[j];
+			fOutput->fiFlagr[j] = mPos_r[j]->Enabled();
+			fOutput->fiXr[j] = mPos_r[j]->X();
+			fOutput->fiYr[j] = mPos_r[j]->Y();
+			fOutput->fiTr[j] = mTof_r[j];
 		}
 		// validity of current event
-		poutevt->SetValid(kTRUE);
+		valid = kTRUE;
 		fOutputValid->Fill(1);
 	}else{
-		poutevt->SetValid(kFALSE);
+		valid = kFALSE;
 		fOutputValid->Fill(0);
 	}
-	
-//	delete fFunction;
-  return;
+  return valid;
 }
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
