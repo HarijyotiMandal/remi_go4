@@ -1,19 +1,5 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800)
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
-//----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
-#include "TRemiAnlProc.h"
+
+#include "TRemiCalcProc.h"
 
 #include "ConfigFile.h"
 
@@ -24,98 +10,99 @@
 #include "TGo4Picture.h"
 #include "TF1.h"
 
-//***********************************************************
-// this one is used in TRemiAnlFact
-TRemiAnlProc::TRemiAnlProc(const char* name)
-  :TGo4EventProcessor(name), TRemiIncludeFunctions("Anl.conf")
+/**
+* \brief Principal constructor, used by TRemiCalcFact
+*/
+TRemiCalcProc::TRemiCalcProc(const char* name)
+  :TGo4EventProcessor(name), TRemiIncludeFunctions("Calc.conf")
 {
-	TString basefolder = "Anl", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
+	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;
 
-	cout << "**** TRemiAnlProc: Create" << endl;
+	cout << "**** TRemiCalcProc: Create" << endl;
 
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
 
-	ConfigFile *AnlConf = new ConfigFile("Anl.conf");
+	ConfigFile *CalcConf = new ConfigFile("Calc.conf");
 
-	mNumIon = AnlConf->read ("num_ions", 1);
-	mNumElec = AnlConf->read ("num_electrons", 2);
+	mNumIon = CalcConf->read ("num_ions", 1);
+	mNumElec = CalcConf->read ("num_electrons", 2);
 
-	TString parname_global = AnlConf->read<std::string> ("anl_parname_global", "Par analysis global");
+	TString parname_global = CalcConf->read<std::string> ("anl_parname_global", "Par analysis global");
 
-	mUseDissociation = AnlConf->read ("use_dissociation", false);
-	mUseConparOnline = AnlConf->read ("read_conpar_online", false);
+	mUseDissociation = CalcConf->read ("use_dissociation", false);
+	mUseConparOnline = CalcConf->read ("read_conpar_online", false);
 
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = AnlConf->read ("anl_hist_esum_min", 0.);
-	Double_t hist_esum_max = AnlConf->read ("anl_hist_esum_max", 250.);
-	Int_t hist_esum_bins = AnlConf->read ("anl_hist_esum_bins", 500);
+	Double_t hist_esum_min = CalcConf->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = CalcConf->read ("anl_hist_esum_max", 250.);
+	Int_t hist_esum_bins = CalcConf->read ("anl_hist_esum_bins", 500);
 
 	// Constants for momentum sum spectra
-	Double_t hist_sum_plong_min = AnlConf->read ("anl_hist_sum_plong_min", -1.);
-	Double_t hist_sum_plong_max = AnlConf->read ("anl_hist_sum_plong_max", 1.);
-	Int_t hist_sum_plong_bins = AnlConf->read ("anl_hist_sum_plong_bins", 100);
+	Double_t hist_sum_plong_min = CalcConf->read ("anl_hist_sum_plong_min", -1.);
+	Double_t hist_sum_plong_max = CalcConf->read ("anl_hist_sum_plong_max", 1.);
+	Int_t hist_sum_plong_bins = CalcConf->read ("anl_hist_sum_plong_bins", 100);
 
-	mHistPsumMax = AnlConf->read ("anl_hist_sum_ptrans_max", 1.);
-	Int_t hist_sum_ptrans_bins = AnlConf->read ("anl_hist_sum_ptrans_bins", 100);
+	mHistPsumMax = CalcConf->read ("anl_hist_sum_ptrans_max", 1.);
+	Int_t hist_sum_ptrans_bins = CalcConf->read ("anl_hist_sum_ptrans_bins", 100);
 
 	// Constants for ion momentum spectra
 	basename = "anl_ions_";
 
 	fieldname = basename + "shortname";
-	TString ion_short = AnlConf->read<TString> (fieldname.Data(), "r");
+	TString ion_short = CalcConf->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
-	TString ion_long = AnlConf->read<std::string> (fieldname.Data(), "recoil ion");
+	TString ion_long = CalcConf->read<std::string> (fieldname.Data(), "recoil ion");
 
 	fieldname = basename + "hist_plong_min";
-	Double_t ion_hist_plong_min = AnlConf->read(fieldname.Data(), -1.);
+	Double_t ion_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t ion_hist_plong_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t ion_hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_ptrans_max";
-	Double_t ion_hist_ptrans_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
-	Int_t ion_hist_ptrans_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_tof_min";
-	Double_t ion_hist_tof_min = AnlConf->read(fieldname.Data(), 0.);
+	Double_t ion_hist_tof_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t ion_hist_tof_max = AnlConf->read(fieldname.Data(), 5000.);
+	Double_t ion_hist_tof_max = CalcConf->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t ion_hist_tof_bins = AnlConf->read(fieldname.Data(), 1000);
+	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
 
 	// Constants for electrons
 	basename = "anl_electrons_";
 
 	fieldname = basename + "shortname";
-	TString electron_short = AnlConf->read<TString> (fieldname.Data(), "e");
+	TString electron_short = CalcConf->read<TString> (fieldname.Data(), "e");
 	fieldname = basename + "longname";
-	TString electron_long = AnlConf->read<std::string> (fieldname.Data(), "electron");
+	TString electron_long = CalcConf->read<std::string> (fieldname.Data(), "electron");
 
 	fieldname = basename + "hist_plong_min";
-	Double_t electron_hist_plong_min = AnlConf->read(fieldname.Data(), -1.);
+	Double_t electron_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t electron_hist_plong_max = AnlConf->read(fieldname.Data(), 1.);
+	Double_t electron_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t electron_hist_plong_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t electron_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_energy_min";
-	Double_t electron_hist_energy_min = AnlConf->read(fieldname.Data(), 0.);
+	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
-	Double_t electron_hist_energy_max = AnlConf->read(fieldname.Data(), 200.);
+	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
 	fieldname = basename + "hist_energy_bins";
-	Int_t electron_hist_energy_bins = AnlConf->read(fieldname.Data(), 100);
+	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
 
 
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
 	//-----------------------------------------------------------------//
 	folder = basefolder;
-	fParaAnl = MakeParam<TRemiAnlParameter> (parname_global, folder);
+	fParaCalc = MakeParam<TRemiCalcParameter> (parname_global, folder);
 
 	paraname = "Par " + electron_short + " momentum";
 	fParaMomElec = MakeParam<TRemiMomentumParameter> (paraname, folder);
@@ -260,20 +247,20 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 
 
 
-	cout << "**** TRemiAnlProc: Created histograms" << endl;
+	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
 
   //------------------------//
   // Creation of conditions //
   //------------------------//
 
-	fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Anl");
-	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Anl");
+	fcon_psum= MakeWinCon("c_psum", "Condition momentum sum", hist_sum_plong_min, hist_sum_plong_max, "Pzsum", "Calc");
+	fcon_esum= MakeWinCon("c_esum", "Condition Energy sum", hist_esum_min, hist_esum_max, "E_sum", "Calc");
 	
 	Double_t pzvalues[11];
 	for (i=0; i<=10; i++)
 		pzvalues[i]=0;
-	fcon_res = MakeWinConArray("c_en_res", 5, pzvalues, pzvalues, "Pz_en", "Anl");
+	fcon_res = MakeWinConArray("c_en_res", 5, pzvalues, pzvalues, "Pz_en", "Calc");
 
 	TString cname, ctitle;
 	fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -282,10 +269,10 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 		cname = "c_en" + electron_short + (i+1);
 		ctitle = "Condition " + electron_long + " " + (i+1);
 		hname = "En_" + electron_short + (i+1);
-		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Anl");
+		fcon_ene[i] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, "Calc");
 	}
 
-	cout << "**** TRemiAnlProc: Created conditions" << endl;
+	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
 	//--------------------------//
 	//     Create pictures      //
@@ -311,7 +298,7 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 	}
 	
 	
-	cout << "**** TRemiAnlProc: Created pictures" << endl;
+	cout << "**** TRemiCalcProc: Created pictures" << endl;
 
 	//-------------------------//
 	// Create member objects //
@@ -336,30 +323,30 @@ TRemiAnlProc::TRemiAnlProc(const char* name)
 
 	mMomSum = new TRemiPxyz (kTRUE);
 	mMomSumElec = new TRemiPxyz (kTRUE);
-	mMomProj = new TRemiPxyz(0, 0, fParaAnl->P_Proj, kTRUE);
+	mMomProj = new TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
 
-	fMomElec = new TRemiAnlProcMomentum (AnlConf, "electrons");
-	fMomIon = new TRemiAnlProcMomentum (AnlConf, "ions");
+	fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
+	fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
 
 	// Create Dissociation handler if required
 	if (mUseDissociation)
-		fDissociation = new TRemiAnlProcDiss (AnlConf);
+		fDissociation = new TRemiCalcProcDiss (CalcConf);
 
 	// The following line can be uncommented to execute the parameter and condition setting macro conpar_online.C
 	if(mUseConparOnline)
 	{
 		gROOT->ProcessLine(".x conpar_online.C()");
-		cout << "**** TRemiAnlProc: conpar_online macro read!" << endl;
+		cout << "**** TRemiCalcProc: conpar_online macro read!" << endl;
 	}
 
 }
 //***********************************************************
-TRemiAnlProc::TRemiAnlProc()
-  : TGo4EventProcessor("RemiAnlProc"),fInput(0)
+TRemiCalcProc::TRemiCalcProc()
+  : TGo4EventProcessor("RemiCalcProc"),fInput(0)
 {
 }
 //***********************************************************
-TRemiAnlProc::~TRemiAnlProc()
+TRemiCalcProc::~TRemiCalcProc()
 {
 }
 
@@ -367,7 +354,7 @@ TRemiAnlProc::~TRemiAnlProc()
 // Start of the Event processor //
 //------------------------------//
 
-void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
+void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 
@@ -441,8 +428,8 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 		for (i=0; i<mNumElec; i++)
 		{
 			valid *= mMomElec[i].Enabled();
-			if( (fParaAnl->P_Proj) != 0 )
-				valid *= (mMomElec[i].Z() < fParaAnl->P_Proj);
+			if( (fParaCalc->P_Proj) != 0 )
+				valid *= (mMomElec[i].Z() < fParaCalc->P_Proj);
 		}
 		for (i=0; i<mNumIon; i++)
 		{
@@ -551,7 +538,7 @@ void TRemiAnlProc::AnlProcessor(TRemiAnlEvent* poutevt)
 
 		} // triple coincidences
 	} //  if (inputevt->IsValid())
-} // Anl Event Processor
+} // Calc Event Processor
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 

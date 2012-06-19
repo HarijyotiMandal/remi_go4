@@ -1,28 +1,14 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
-//----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
-#ifndef TRemiANLPROCESSOR_H
-#define TRemiANLPROCESSOR_H
 
-#include "TRemiAnlProcMomentum.h"
+#ifndef TRemiCALCPROCESSOR_H
+#define TRemiCALCPROCESSOR_H
+
+#include "TRemiCalcProcMomentum.h"
 #include "TRemiPxyz.h"
-#include "TRemiAnlProcDiss.h"
+#include "TRemiCalcProcDiss.h"
 #include "TRemiIncludeFunctions.h"
 #include "TRemiUnpackEvent.h"
-#include "TRemiAnlEvent.h"
-#include "TRemiAnlParameter.h"
+#include "TRemiCalcEvent.h"
+#include "TRemiCalcParameter.h"
 #include "TRemiMomentumParameter.h"
 
 #include "TGo4EventProcessor.h"
@@ -32,20 +18,20 @@
 
 #include <vector>
 
-class TRemiAnlEvent; // This declaration is unavoidable because of a loop inclusion between TRemiAnlProc and TRemiAnlEvent
+class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 
 /**
  * \brief Main class running the Analysis step
  */
-class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
+class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions 
 {
       
 	public:
-		TRemiAnlProc() ;
-		TRemiAnlProc(const char * name);
-		virtual ~TRemiAnlProc() ;
+		TRemiCalcProc() ;
+		TRemiCalcProc(const char * name);
+		virtual ~TRemiCalcProc() ;
 	
-		void AnlProcessor(TRemiAnlEvent* target);
+		void CalcProcessor(TRemiCalcEvent* target);
 	
 	private:
 		
@@ -99,12 +85,12 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<Double_t>	mTofIon;	///< Times-of-flight of the ions
 		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 	  
-		TRemiAnlProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
-		TRemiAnlProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
+		TRemiCalcProcMomentum*	fMomIon;	///< Object handling ion momentum calculation
+		TRemiCalcProcMomentum*	fMomElec;	///< Object handling electron momentum calculation
 		
-		TRemiAnlProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
+		TRemiCalcProcDiss*	fDissociation; ///< Object to calculated momentum from dissociation
 		
-		TRemiAnlParameter*	fParaAnl;	///< Global parameter for analysis step
+		TRemiCalcParameter*	fParaCalc;	///< Global parameter for analysis step
 		TRemiMomentumParameter*	fParaMomElec;	///< Electron momentum calculation parameter
 		TRemiMomentumParameter*	fParaMomIon;	///< Ion momentum calculation parameter
       
@@ -124,7 +110,7 @@ class TRemiAnlProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Double_t mHistPsumMax; ///< Maximum momentum value in transverse sum plots
 		
 
-	ClassDef(TRemiAnlProc,1);
+	ClassDef(TRemiCalcProc,1);
 };
 #endif //TRemiANLPROCESSOR_H
 
