@@ -1,0 +1,312 @@
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 2.0
+//
+//		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
+//----------------------------------------------------------------
+
+#include "TRemiUnpackProcTof.h"
+
+#include "../EventElement/TRemiExtractEvent.h"
+#include "Parameters/TRemiUnpackParameter.h"
+
+#include "../Core/Extern/ConfigFile.h"
+#include "../Core/RootMod/TRemiRollingGraph.h"
+
+#include "TGo4WinCond.h"
+
+#include "TH1.h"
+#include "TH2.h"
+
+/**
+ * \brief Default constructor. Not to be used!
+ * 
+ * Is used by objects of derived classes
+ */
+TRemiUnpackProcTof::TRemiUnpackProcTof()
+	: fRandom(0)
+{
+}
+
+/**
+ * \brief Constructor to build a object of this class using configuration file
+ */
+TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) : 
+	TRemiIncludeFunctions(UnpackConf),
+	fRandom(0)
+{
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
+
+	//------------------------------------------//
+	// Read information from configuration file //
+	//------------------------------------------//
+	
+	fieldname = basename + "use_pulser";
+	mUsePulser = fConfigFile->read (fieldname.Data(), true);
+	
+	fieldname = basename + "use_delay";
+	mUseDelay = fConfigFile->read (fieldname.Data(), false);
+	fieldname = basename + "hist_delay_pp_min";
+	Double_t hist_delay_pp_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_delay_pp_max";
+	Double_t hist_delay_pp_max = fConfigFile->read (fieldname.Data(), 100.);
+	fieldname = basename + "hist_delay_pp_bins";
+	Int_t hist_delay_pp_bins = fConfigFile->read (fieldname.Data(), 100);
+	
+	basename = basename + particle + "_";
+	
+	fieldname = basename + "shortname";
+	mShortName = fConfigFile->read (fieldname.Data(), TString(particle(0, 3)));
+	fieldname = basename + "longname";
+	mLongName = fConfigFile->read<std::string> (fieldname.Data(), particle.Data());
+	
+	fieldname = basename + "tdc_mcp";
+	mTdcChanMCP = fConfigFile->read (fieldname.Data(), 0);
+	mTdcBins2ns = fConfigFile->read ("unp_tdc_bin2ns", 1.);
+	mTdcChanPulser = fConfigFile-> read("unp_tdc_pulser", 0);
+	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
+	
+	fieldname = basename + "hist_tof_min";
+	Double_t hist_tof_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t hist_tof_max = fConfigFile->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t hist_tof_bins = fConfigFile->read (fieldname.Data(), 1000);
+	
+	fieldname = basename + "graph_hits_num_points";
+	Int_t rolling_graph_num = fConfigFile->read (fieldname.Data(), 10);
+	fieldname = basename + "graph_hits_num_average";
+	Int_t rolling_graph_average = fConfigFile->read(fieldname.Data(), 100);
+	
+	
+	//-------------------//
+	// Create Parameters //
+	//-------------------//
+	fParaGlobal = MakeParam<TRemiUnpackParameter> (parname_global, basefolder); // This parameter should usually already be created by TRemiUnpackProc. In this case, no new parameter will be created, but the existing parameter will be taken from the analysis thread
+	
+	
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+
+
+	folder = basefolder + "/" + mShortName + "_all";
+	hname = "Tof_" + mShortName + "_all";
+	htitle = mLongName + " time-of-flight all hits";
+	fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+
+
+
+	if (mUseDelay)
+	{
+		folder = basefolder + "/Delay/" + mShortName;
+	
+		hname = "DelayPPTof_" + mShortName + "_all";
+		htitle = mLongName + "time-of-flight all hits vs. Pump-probe delay";
+		fDelayPPTofAll = MakeH2<TH2I>(hname, htitle, hist_delay_pp_bins/2, hist_delay_pp_min, hist_delay_pp_max, hist_tof_bins/2, hist_tof_min, hist_tof_max, folder, "Delay [fs]", "Tof [ns]");
+		
+		hname = "DelayPP_ct_" + mShortName + "_all";
+		htitle = "Pump-probe delay with " + mLongName + " time-of-flight condition for all hits";
+		fDelayPPCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_pp_bins, hist_delay_pp_min, hist_delay_pp_max, folder, "Delay [fs]");
+	
+		hname = "Tof_" + mShortName + "_all_early";
+		htitle = mLongName + " time-of-flight all hits IR early";
+		fTofAll_early = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+		hname = "Tof_" + mShortName + "_all_late";
+		htitle = mLongName + " time-of-flight all hits IR late";
+		fTofAll_late = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+	}
+
+	
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+	
+	hname = "McpHits_" + mShortName;
+	htitle = "No. of MCP Hits " + mLongName + " detector";
+	TString binsname = basename + "hist_hits_bins";
+	TString minname = basename + "hist_hits_min";
+	TString maxname = basename + "hist_hits_max";
+	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	
+	// Rolling Graph for no. of MCP hits
+	folder = basefolder + "/" + mShortName + "/";
+	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+	
+	// Neighbouring hits difference spectra
+	folder = basefolder + "/" + mShortName + "_all/det/diff";
+	
+	hname = "TofDiff_" + mShortName + "_all";
+	htitle = "Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
+	binsname = basename + "hist_tofdiff_bins";
+	minname = basename + "hist_tofdiff_min";
+	maxname = basename + "hist_tofdiff_max";
+	fTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
+	
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+	
+	// Conditions for the particles' times-of-flight
+	
+	folder = basefolder + "/" + mShortName + "/all";
+	cname = "c_Tof_" + mShortName + "_all";
+	ctitle = mLongName + " Time-of-flight condition for all hits";
+	hname = "Tof_" + mShortName + "_all";
+	fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
+	
+	
+	//-----------------------//
+	// Create member vectors //
+	//-----------------------//
+	mTof = std::vector<Double_t>();
+	mFlagTofAll = std::vector<Bool_t>();
+}
+
+/**
+ * \brief Destructor
+ */
+TRemiUnpackProcTof::~TRemiUnpackProcTof()
+{
+}
+
+/**
+ * \brief Set the pointer to the current input object
+ */
+void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
+{
+	fRawData = Input;
+	mNumTofHits = fRawData->fiTDC[mTdcChanMCP].size();
+	mFlagTofAll.resize(mNumTofHits);
+	mTof.resize(mNumTofHits);
+}
+
+/** 
+ * \brief Set Delay value
+ */
+void TRemiUnpackProcTof::SetDelayPP(Float_t delay)
+{
+	mDelayPPValue = delay;
+}
+
+
+/**
+ * \brief return number of ToF hits
+ */
+UInt_t TRemiUnpackProcTof::GetNumTofHits()
+{
+	return mNumTofHits;
+}
+
+
+/**
+ * \brief calculate Tofs of current event
+ */
+void TRemiUnpackProcTof::CalculateTof()
+{
+	for (UInt_t i=0; i < mNumTofHits; i++)
+	{
+		mTof[i] = CalculateSingleTof (fRawData->fiTDC[mTdcChanMCP][i]);
+	}
+
+}
+
+/**
+* \brief calculates single Tof in current event
+*/
+Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
+{
+	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
+		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
+	else 
+		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
+	
+	
+}
+
+
+/**
+ * \brief Test time-of-flight window conditions
+ */
+void TRemiUnpackProcTof::TestTofCond()
+{
+	for (UInt_t i=0; i<mNumTofHits; i++)
+		mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
+}
+
+/**
+ * \brief Fill time-of-flight histograms
+ */
+void TRemiUnpackProcTof::FillTofHistograms()
+{
+	fMcpHits->Fill(mNumTofHits);
+	fGraphMcpHits->Fill(mNumTofHits);
+	for (UInt_t i=0; i<mNumTofHits; i++)
+	{
+		fTofAll->Fill(mTof[i]);
+		if (mUseDelay)
+		{
+			if (mDelayPPValue < 0)
+			{
+				fTofAll_early->Fill(mTof[i]);
+			}
+			
+			if (mDelayPPValue > 0)
+			{
+				fTofAll_late->Fill(mTof[i]);
+			}
+			
+			fDelayPPTofAll->Fill(mTof[i], mDelayPPValue);
+			
+				
+			if (mFlagTofAll[i])
+			{
+				fDelayPPCTofAll->Fill(mDelayPPValue);
+			}
+		}
+			
+
+	}
+	for (UInt_t i=1; i<mNumTofHits; i++)
+		fTofDiffAll->Fill(mTof[i]-mTof[i-1]);
+}
+
+/**
+ * \brief returns Tofs of current event
+ */
+void TRemiUnpackProcTof::GetTof(std::vector<Double_t> &Tof) const
+{
+	Tof.resize(mNumTofHits);
+	for (UInt_t i=0; i<mNumTofHits; i++)
+		Tof[i]=mTof[i];
+}
+
+/**
+ * \brief returns the vector of boolean values for the Time-of-flight condition flags
+ */
+void TRemiUnpackProcTof::GetCondTof(std::vector<Bool_t> &CondTof) const
+{
+	CondTof.resize(mNumTofHits);
+	for (UInt_t i=0; i<mNumTofHits; i++)
+		CondTof[i]=mFlagTofAll[i];
+}
+
+/**
+ * \brief Set the internal vector of time-of-flight values to a new value
+ */
+void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
+{
+	mTof = tof;
+}
+
+/**
+* \brief Test if a single Tof value fulfills the time-of-flight condition
+*/
+Bool_t TRemiUnpackProcTof::TestTofCondition(Float_t Tof)
+{
+	return fcon_TofAll->Test(Tof);
+}
+
+
+ClassImp(TRemiUnpackProcTof);
