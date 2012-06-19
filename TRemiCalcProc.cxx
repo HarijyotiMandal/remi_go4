@@ -354,7 +354,7 @@ TRemiCalcProc::~TRemiCalcProc()
 // Start of the Event processor //
 //------------------------------//
 
-void TRemiCalcProc::CalcProcessor(TRemiCalcEvent* poutevt)
+Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
 
