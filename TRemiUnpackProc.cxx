@@ -1,32 +1,9 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v3.00-0 (build 30000)
-//                      07-Nov-2005
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at EE department, GSI
-//---------------------------------------------------------------
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
 //
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
+//		This is the main processing file for the Unpack step
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
-//----------------------------------------------------------------
-
-//   TDC channel inputs :
-//   Event Trigger : good ion
-
-//   ch 0 : e-gun pulser
-//   ch 1 : e-det. DL-signal - u_left
-//   ch 2 : e-det. DL-signal - u_right
-//   ch 3 : e-det. DL-signal - v_left
-//   ch 4 : e-det. DL-signal - v_right
-//   ch 5 : e-det. DL-signal - w_left
-//   ch 6 : e-det. DL-signal - w_right
-//   ch 7 : e-det. MCP-signal
-
-//   ch 8 : ion-det. MCP-signal
 
 #include "TRemiUnpackProc.h"
 
@@ -50,13 +27,10 @@ TRemiUnpackProc::TRemiUnpackProc() :
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
    TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 {
-	
 	TGo4Log::LogfileEnable(kTRUE);
-	
 	cout << "**** TRemiUnpackProc: Create" << endl;
 	
 	// Definitions
-	
 	Long_t j;
 	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle;
 
@@ -315,7 +289,6 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	}
 
 } // end of constructor
-//***********************************************************
 
 /**
  * \brief Destructor
@@ -324,13 +297,19 @@ TRemiUnpackProc::~TRemiUnpackProc()
 {
 	delete (fExtractedEvent);
 }
-//***********************************************************
 
-//--------------------------//
-// Start of event processor //
-//--------------------------//
+/**
+ * \brief Check Event Class
+ */
+Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
+{
+   return ul->InheritsFrom(TRemiUnpackEvent::Class());
+}
 
-void TRemiUnpackProc::UnpackProcessor(TRemiUnpackEvent* poutevt)
+/**
+ * \brief Main event processing routine of the Unpack step
+ */
+Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
   
 	TRandom3 rnd(0),RND(0);
