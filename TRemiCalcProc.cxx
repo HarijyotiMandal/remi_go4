@@ -1,4 +1,10 @@
-
+//----------------------------------------------------------------
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 2.0
+//
+//		This version has been adapted for electron impact (e, 2e)
+//		experiments
+//----------------------------------------------------------------
 #include "TRemiCalcProc.h"
 
 #include "ConfigFile.h"
@@ -6,6 +12,7 @@
 #include "Riostream.h"
 #include "TMath.h"
 #include "TRandom3.h"
+#include "TRemiCalcEvent.h"
 #include "TClass.h"
 
 #include "TGo4Picture.h"
@@ -359,10 +366,9 @@ Bool_t TRemiCalcProc::CheckEventClass(TClass* cl)
    return cl->InheritsFrom(TRemiCalcEvent::Class());
 }
 
-//******************************//
-// Start of the Event processor //
-//------------------------------//
-
+/**
+ * \brief Main event processing routine of the Calc step
+ */
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();

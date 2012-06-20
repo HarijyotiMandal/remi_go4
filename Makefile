@@ -60,5 +60,6 @@ clean-bin::
 
 clean:: clean-bin
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
+	@echo "*** Cleaned $(EXUSERSRC_LIB) in $(PWD)"
 
 include $(GO4SYS)/Makefile.rules

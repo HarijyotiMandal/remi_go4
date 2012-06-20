@@ -1,17 +1,8 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This class defines the interface object between the Unpack and the Calculate step
 //----------------------------------------------------------------
 #ifndef TRemiEVENT_H
 #define TRemiEVENT_H
@@ -32,7 +23,6 @@ class TRemiUnpackEvent : public TRemiEventElement
 		TRemiUnpackEvent(const char* name) ;
 		virtual ~TRemiUnpackEvent();
 		void Clear(Option_t *t="");  
-		Int_t Init();  
 	
 		Int_t finum_elec;
 		Bool_t fiFlage[10];
@@ -45,8 +35,8 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Float_t fiYr[10];
 		Float_t fiTr[10];
 	private:
-		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
-		TGo4FileSource * fxRemiFS;  //! Don't put this to file
+// 		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
+// 		TGo4FileSource * fxRemiFS;  //! Don't put this to file
 	
 	ClassDef(TRemiUnpackEvent,2);         
 };

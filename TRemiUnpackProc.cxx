@@ -1,8 +1,9 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 1.3
+//		v. 2.0
 //
-//		This is the main processing file for the Unpack step
+//		This version has been adapted for electron impact (e, 2e)
+//		experiments
 //----------------------------------------------------------------
 
 #include "TRemiUnpackProc.h"
@@ -516,7 +517,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	if (valid && mCondPos_r[0] && mCondTof_r[0])  // only write true coincidences to event
 	{
-
 		for(i=0; i<mNumElec; i++)
 		{
 			fOutput->fiFlage[i] = mFlagGood_e[i];
