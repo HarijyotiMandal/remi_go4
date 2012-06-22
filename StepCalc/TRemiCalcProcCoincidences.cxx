@@ -326,6 +326,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	hname = "PzSum_" + mShortName;
 	fConPzSum = MakeWinCon(cname, ctitle, hname, folder);
 	
+	cname = "c_Ker_" + mShortName;
+	ctitle = "Condition on kinetic energy release for " + mLongName;
+	hname = fHistKer->GetName();
+	fConKer = MakeWinCon(cname, ctitle, hname, folder);
+	
 	//-----------------//
 	// Create Pictures //
 	//-----------------//
@@ -464,13 +469,17 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 	if (mNumParticles)
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
-			// Calculate momentum sum
+			// Calculate momentum sum and KER
 			mMomentumSum.Null();
+			Float_t Ker = 0;
 			for (UInt_t i=0; i<mNumParticles; i++)
+			{
 				mMomentumSum += (*fPartIts[i])->Mom();
+				Ker += (*fPartIts[i])->Energy();
+			}
 			
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) )
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) )
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)

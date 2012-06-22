@@ -78,6 +78,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4WinCond*	fConPxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fConPySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fConPzSum;	///< Z Momentum sum condition
+		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
 		//@}
 		
 		/** \name Spectra and picture showing momentum sums */
