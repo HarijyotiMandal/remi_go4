@@ -28,9 +28,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  */
-TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index): TRemiIncludeFunctions(CalcConf)
+TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index): TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName;
+	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName, Particle;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -65,13 +65,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 				mHaveSameSpecies = kTRUE;
 	}
 	
-	fieldname = basename + Particle + "_hist_phi_bins";
-	Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
-	fieldname = basename + Particle + "_hist_theta_bins";
-	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
 	fieldname = basename + "hist_num_bins";
 	Int_t HistNumBins = fConfigFile->read(fieldname.Data(), 50);
-	
+
 	SumBinsName = basename + "hist_psum_bins";
 	Int_t HistSumBins = fConfigFile->read(SumBinsName.Data(), 100);
 	SumMinName = basename + "hist_psum_min";
@@ -85,20 +81,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	Float_t HistESumMin = fConfigFile->read(SumMinName.Data(), -50.);
 	SumMaxName = basename + "hist_esum_max";
 	Float_t HistESumMax = fConfigFile->read(SumMaxName.Data(), 50.);
-	
-	MomBinsName = basename + Particle + "_hist_mom_bins";
-	Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
-	MomMinName = basename + Particle + "_hist_mom_min";
-	Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
-	MomMaxName = basename + Particle + "_hist_mom_max";
-	Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
-	
-	EnergyBinsName = basename + Particle + "_hist_energy_bins";
-	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
-	EnergyMinName = basename + Particle + "_hist_energy_min";
-	Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
-	EnergyMaxName = basename + Particle + "_hist_energy_max";
-	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 	
 	//-----------------------//
 	// Create member objects //
@@ -174,6 +156,31 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
+		// decide if we need spectra for electrons or ions
+		if (fMomentumCalculators[i]->GetMassAu() == 1.)
+			Particle = "electrons";
+		else 
+			Particle = "ions";
+		
+		fieldname = basename + Particle + "_hist_phi_bins";
+		Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
+		fieldname = basename + Particle + "_hist_theta_bins";
+		Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
+		
+		MomBinsName = basename + Particle + "_hist_mom_bins";
+		Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
+		MomMinName = basename + Particle + "_hist_mom_min";
+		Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
+		MomMaxName = basename + Particle + "_hist_mom_max";
+		Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
+		
+		EnergyBinsName = basename + Particle + "_hist_energy_bins";
+		Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
+		EnergyMinName = basename + Particle + "_hist_energy_min";
+		Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
+		EnergyMaxName = basename + Particle + "_hist_energy_max";
+		Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
+		
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
 		
 		// Momenta of each particle
@@ -375,6 +382,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	fPicKerVsMomenta = std::vector<TGo4Picture*> (mNumParticles);
 	for (UShort_t i=0; i<mNumParticles; i++)
 	{
+		// decide if we need spectra for electrons or ions
+		if (fMomentumCalculators[i]->GetMassAu() == 1.)
+			Particle = "electrons";
+		else 
+			Particle = "ions";
+		
+		MomMinName = basename + Particle + "_hist_mom_min";
+		Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
+		MomMaxName = basename + Particle + "_hist_mom_max";
+		Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
+		
 		AddHistToPicture(fHistPxSumVsPx[i], fPicPxSum, i/2, i%2);
 		AddLineToPicture(HistMomMin, 0, HistMomMax, 0, fPicPxSum, i/2, i%2);
 		AddHistToPicture(fHistPySumVsPy[i], fPicPySum, i/2, i%2);
@@ -441,7 +459,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	
 	// Init Newton plots if necessary
 	if (mNumParticles == 3)
-		InitNewtonPlots(HistMomBins, HistMomMin, HistMomMax, CalcConf);
+		InitNewtonPlots(CalcConf);
 }
 
 /**
@@ -619,15 +637,28 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 /**
 * \brief Init Histograms for Newton Plots of three-particle coincidences
 */
-void TRemiCalcProcCoincidences::InitNewtonPlots(Int_t HistMomBins, Double_t HistMomMin, Double_t HistMomMax, ConfigFile* CalcConf)
+void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 {
 	Double_t HistNewtonMin = CalcConf->read("calc_coinc_hist_newton_min", -2.);
 	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
 	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
 	
-	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton";
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
+		// Decide if we want electron or ion spectra
+		if ( (fMomentumCalculators[(i+1)%mNumParticles]->GetMassAu() == 1.) || (fMomentumCalculators[(i+2)%mNumParticles]->GetMassAu() == 1.) )
+			Particle = "electrons";
+		else 
+			Particle = "ions";
+		
+		MomBinsName = basename + Particle + "_hist_mom_bins";
+		Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
+		MomMinName = basename + Particle + "_hist_mom_min";
+		Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
+		MomMaxName = basename + Particle + "_hist_mom_max";
+		Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
+		
 		hname = "Newton_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = mParticleNames[i] + " direction";
