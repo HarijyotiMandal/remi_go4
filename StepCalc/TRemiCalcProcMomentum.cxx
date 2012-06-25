@@ -171,7 +171,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	hname = "Num_" + mShortName;
 	htitle = "Number of successful mometum conversations for " + mLongName;
-	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 	
 	hname = "XY_ConTof_" + mShortName;
 	htitle = "Position with Tof condition for " + mLongName + " input";

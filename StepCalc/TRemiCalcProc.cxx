@@ -142,7 +142,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mCoincidences = std::vector<TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, "ions", fMomCalc, i);
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
 	
 	// Output objects
 	TString SpeciesShortName, CoincChannelShortName;
@@ -220,11 +220,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "TotalNum_Part";
 
 	htitle = "Total number of particles per event";
-	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 	
 	hname = "TotalNum_Coinc";
 	htitle = "Total number of coincidences per event";
-	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 	
 	
 	//------------------------------------------------------//

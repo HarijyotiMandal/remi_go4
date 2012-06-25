@@ -33,7 +33,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {
 	public :
 		TRemiCalcProcCoincidences();
-		TRemiCalcProcCoincidences(ConfigFile* CalcConf, TString Particle, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index=0);
+		TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index=0);
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		
@@ -55,7 +55,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
 		Bool_t CheckUnique(std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
 		
-		void InitNewtonPlots(Int_t HistMomBins, Double_t HistMomMin, Double_t HistMomMax, ConfigFile* CalcConf);
+		void InitNewtonPlots(ConfigFile* CalcConf);
 		void FillCoincidenceNewtonPlots(TRemiCoincidence& ThreeParticles);
 		void FillParticleNewtonPlots(Int_t Index, TRemiParticle Fixed, TRemiParticle Plotted1, TRemiParticle Plotted2);
 		
@@ -79,6 +79,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4WinCond*	fConPxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fConPySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fConPzSum;	///< Z Momentum sum condition
+		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
 		//@}
 		
 		/** \name Spectra and picture showing momentum sums */
