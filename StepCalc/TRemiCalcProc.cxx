@@ -216,11 +216,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	hname = "TotalNum_Part";
 	htitle = "Total number of particles per event";
-	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	fNumTotalParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 
 	hname = "TotalNum_Coinc";
 	htitle = "Total number of coincidences per event";
-	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder);
+	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 
 	// Non-coincident particle histograms
 	UShort_t NumParticles = mNumElec + mNumIonSpecies;

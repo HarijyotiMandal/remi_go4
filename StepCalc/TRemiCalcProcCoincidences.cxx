@@ -303,7 +303,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, TStri
 	
 	hname = "NumCoinc_" + mShortName;
 	htitle = "No. of " + mLongName + " coincicendences per event";
-	fHistNumCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, 0, HistNumBins, folder );
+	fHistNumCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder );
 
 
 	//-------------------//
