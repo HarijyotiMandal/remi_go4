@@ -17,7 +17,6 @@
 
 class TRemiHexAnodeParameter;
 class TRemiReconstructParameter;
-class TRemiUnpackProcHexAnodeHole;
 class TRemiUnpackProcReconstruct;
 
 class TGo4WinCond;
@@ -78,7 +77,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
-		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		
 		/** \name Pictures and Spectra for layer overlap check */
 		//@{

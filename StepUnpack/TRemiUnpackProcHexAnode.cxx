@@ -9,7 +9,6 @@
 
 #include "Parameters/TRemiHexAnodeParameter.h"
 #include "Parameters/TRemiReconstructParameter.h"
-#include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcReconstruct.h"
 #include "../EventElement/TRemiExtractEvent.h"
 #include "../Core/Point/TRemiXY.h"
@@ -424,14 +423,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	AddCondToPicture(fconTsum_v, fPicTimeSums, 0, 1);
 	AddCondToPicture(fconTsum_w, fPicTimeSums, 0, 2);
 	
-	//-----------------------------//
-	// Initialise hole environment //
-	//-----------------------------//
-	if (mIsHole)
-	{
-		folder = basefolder + "/" + mShortName;
-// 		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHitsAll, mUlabel, mVlabel, mWlabel, folder);
-	}
 	
 	//---------------------------------//
 	// Initialise other member objects //
@@ -446,8 +437,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
  */
 TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
 {
-	if (mIsHole)
-		delete fHole;
 	if (mUseReconstruct)
 		delete fReconstruct;
 }
