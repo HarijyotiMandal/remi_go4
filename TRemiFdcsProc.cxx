@@ -64,6 +64,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
 	mNumPsi = FdcsConfig->read ("fdcs_num_psi_angles", 1);
 	mNumElec = FdcsConfig->read ("num_electrons", 2);
+	mNumIon = FdcsConfig->read ("num_ions", 1);
 	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
 	mUseAligned = FdcsConfig->read ("fdcs_use_aligned", false);
 	mUseCoulomb = FdcsConfig->read ("fdcs_use_coulomb", false);
@@ -554,6 +555,7 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 {
 
 	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	fInput->CheckSizes(mNumElec, mNumIon);
 	Bool_t valid = 0;
 
 	if (fInput->IsValid())

@@ -372,7 +372,9 @@ Bool_t TRemiCalcProc::CheckEventClass(TClass* cl)
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
+	fInput->CheckSizes(mNumElec, mNumIon);
 	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
+	fOutput->CheckSizes(mNumElec, mNumIon);
 	
 	Bool_t valid=kFALSE;
 

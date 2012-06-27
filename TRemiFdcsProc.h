@@ -92,6 +92,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumScat; ///< No. of scattering angle conditions
 		Int_t mNumEnE2; ///< No. of second electron energy conditions 
 		Int_t mNumElec; ///< No. of electrons
+		Int_t mNumIon; ///< No. of electrons
 		Int_t mNumPzrCuts; ///< No. of cuts through fPzr_overl
 		Int_t mNumPsi;	///< No. of Psi angle conditions
 		Int_t mNumTheta; ///< No. of Theta bins in Perp plane map
