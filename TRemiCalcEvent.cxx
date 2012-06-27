@@ -45,13 +45,14 @@ void TRemiCalcEvent::Clear(Option_t *t)
 		fiPxe[i] = 0;
 		fiPye[i] = 0;
 		fiPze[i] = 0;
+		fiRe[i] = 0;
 	}
 	for (i=0; i<finum_ion; i++)
 	{
 		fiFlagr[i] = 0;
 		fiPxr[i] = 0;
 		fiPyr[i] = 0;
-		fiPze[i] = 0;
+		fiPzr[i] = 0;
 	}
 }
 
@@ -67,6 +68,7 @@ void TRemiCalcEvent::CheckSizes ( Int_t numElec, Int_t numIon )
 		fiPxe.Set(finum_elec);
 		fiPye.Set(finum_elec);
 		fiPze.Set(finum_elec);
+		fiRe.Set(finum_elec);
 	}
 	if (finum_ion < numIon)
 	{
@@ -87,6 +89,7 @@ void TRemiCalcEvent::InitArrays()
 	fiPxe = TArrayF(finum_elec);
 	fiPye = TArrayF(finum_elec);
 	fiPze = TArrayF(finum_elec);
+	fiRe = TArrayF(finum_elec);
 	fiFlagr = TArrayC(finum_ion);
 	fiPxr = TArrayF(finum_ion);
 	fiPyr = TArrayF(finum_ion);
