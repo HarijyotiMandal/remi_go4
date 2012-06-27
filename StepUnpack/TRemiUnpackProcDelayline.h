@@ -55,10 +55,6 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		
 		Bool_t ReconstructDelaylineSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownList1, TGo4WinCond* UnknownConTimeSum, TGo4WinCond* UnKnownConSort1, TGo4WinCond* UnKnownConSort2, TRemiUnpackProcDelayline::eDelaylineReconstruct WhichReconstruct);
 		
-		void SwapEvents (Int_t hit1, Int_t hit2);
-		void SwapNumbers (Float_t &one, Float_t &two);
-		void SwapNumbers (Int_t &one, Int_t &two);
-		
 		TString mXlabel; /**< label for U layer in internal names */
 		TString mYlabel; /**< label for V layer in internal names */
 		

@@ -633,41 +633,4 @@ Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Floa
 
 
 
-/**
- * \brief Swaps two complete HexAnode events
- *
- * This is used in the hand-written bubble-sort algorithm in ReconstructRaw()
- */
-void TRemiUnpackProcDelayline::SwapEvents (Int_t hit1, Int_t hit2)
-{
-	SwapNumbers (fRawData->fiTDC[mTdcChanMCP][hit1], fRawData->fiTDC[mTdcChanMCP][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanX1][hit1], fRawData->fiTDC[mTdcChanX1][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanX2][hit1], fRawData->fiTDC[mTdcChanX2][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanY1][hit1], fRawData->fiTDC[mTdcChanY1][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanY2][hit1], fRawData->fiTDC[mTdcChanY2][hit2]);
-}
-
-/**
-* \brief Swaps two numbers
-*/
-void TRemiUnpackProcDelayline::SwapNumbers (Float_t &one, Float_t &two)
-{
-	Float_t temp;
-	temp = one;
-	one = two;
-	two = temp;
-}
-
-/**
-* \brief Swaps two numbers
-*/
-void TRemiUnpackProcDelayline::SwapNumbers (Int_t &one, Int_t &two)
-{
-	Int_t temp;
-	temp = one;
-	one = two;
-	two = temp;
-}
-
-
 ClassImp(TRemiUnpackProcDelayline);
