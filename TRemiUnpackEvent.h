@@ -10,7 +10,8 @@
 #include "TRemiEventElement.h"
 #include "TRemiUnpackProc.h"
 
-class TRemiUnpackProc; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
+#include "TArrayC.h"
+#include "TArrayF.h"
 
 
 /**
@@ -22,21 +23,21 @@ class TRemiUnpackEvent : public TRemiEventElement
 		TRemiUnpackEvent() ;
 		TRemiUnpackEvent(const char* name) ;
 		virtual ~TRemiUnpackEvent();
-		void Clear(Option_t *t="");  
+		void Clear(Option_t *t="");
+		void CheckSizes(Int_t numElec, Int_t numIon);
 	
 		Int_t finum_elec;
-		Bool_t fiFlage[10];
-		Float_t fiXe[10];
-		Float_t fiYe[10];
-		Float_t fiTe[10];
+		TArrayC fiFlage;
+		TArrayF fiXe;
+		TArrayF fiYe;
+		TArrayF fiTe;
 		Int_t finum_ion;
-		Bool_t fiFlagr[10];
-		Float_t fiXr[10];
-		Float_t fiYr[10];
-		Float_t fiTr[10];
+		TArrayC fiFlagr;
+		TArrayF fiXr;
+		TArrayF fiYr;
+		TArrayF fiTr;
 	private:
-// 		TRemiUnpackProc * fxRemiEP;  //! Don't put this to file
-// 		TGo4FileSource * fxRemiFS;  //! Don't put this to file
+		void InitArrays ();
 	
 	ClassDef(TRemiUnpackEvent,2);         
 };

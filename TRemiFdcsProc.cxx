@@ -570,7 +570,7 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 		for(i=0; i<mNumElec; i++)
 		{
 			Pe[i]->SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
-			Pe[i]->SetEnabled (fInput->fiFlage);
+			Pe[i]->SetEnabled (fInput->fiFlage[i]);
 			mRadiusE[i] = fInput->fiRe[i];
 			valid_inp *= Pe[i]->Enabled();
 		}

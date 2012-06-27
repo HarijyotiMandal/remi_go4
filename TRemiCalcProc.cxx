@@ -372,7 +372,9 @@ Bool_t TRemiCalcProc::CheckEventClass(TClass* cl)
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
 	fInput  = (TRemiUnpackEvent*) GetInputEvent();
-	Bool_t valid = kFALSE;
+	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
+	
+	Bool_t valid=kFALSE;
 
 	if (fInput->IsValid())
 	{
@@ -397,7 +399,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		for (i=0; i<mNumIon; i++)
 		{
-			if (fInput->fiFlagr)
+			if (fInput->fiFlagr[i])
 			{
 				mPosIon[i].Enable();
 				mPosIon[i].SetXY(fInput->fiXr[i], fInput->fiYr[i]);
@@ -439,7 +441,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//----------------------------------------//
 		
 		// check validity of particle coincindence
-		Bool_t valid=kTRUE;
+		valid=kTRUE;
 		for (i=0; i<mNumElec; i++)
 		{
 			valid *= mMomElec[i].Enabled();
@@ -547,8 +549,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->fiPzr[i] = mMomIon[i].Z();
 			}
 			if (fcon_esum->Test(energy_sum) && fcon_psum->Test(mMomSum->Z()))
+			{
 				valid = kTRUE;	// NOTE: events are not stored until kTRUE is set
-
+			}else{
+				valid = kFALSE;	// NOTE: events are not stored until kTRUE is set
+			}
+			fOutput->SetValid(valid);
 		} // triple coincidences
 	} //  if (inputevt->IsValid())
 	return valid;

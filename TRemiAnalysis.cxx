@@ -64,7 +64,8 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	factory0->DefEventProcessor("UnpackProc","TRemiUnpackProc");
 	factory0->DefOutputEvent("UnpackEvent","TRemiUnpackEvent");
 	
-	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("Unpack",factory0,0,0,0);
+	TGo4MbsFileParameter* source0 = new TGo4MbsFileParameter();
+	TGo4AnalysisStep* step0 = new TGo4AnalysisStep("Unpack",factory0,source0,0,0);
 	
 	step0->SetSourceEnabled(kTRUE);
 	step0->SetStoreEnabled(kFALSE);

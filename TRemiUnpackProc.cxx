@@ -15,6 +15,8 @@
 #include "TRemiUnpackProcWaSAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 
+#include "TRemiUnpackEvent.h"
+
 #include <algorithm>
 
 //***********************************************************
@@ -322,6 +324,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 	fInput = (TGo4MbsEvent* ) GetInputEvent();
 	
+	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
+	fOutput->CheckSizes(mNumElec, mNumIon);
+	
 	// Extract MBS data into arrays for TDC and ADC
 	fExtractor->Extract(fInput, fExtractedEvent);
 	
@@ -533,11 +538,14 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		}
 		// validity of current event
 		valid = kTRUE;
+		fOutput->SetValid(valid);
 		fOutputValid->Fill(1);
 	}else{
 		valid = kFALSE;
+		fOutput->SetValid(valid);
 		fOutputValid->Fill(0);
 	}
+	
   return valid;
 }
 

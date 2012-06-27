@@ -13,7 +13,6 @@
 #include "TGo4EventProcessor.h"
 
 #include "TRemiIncludeFunctions.h"
-#include "TRemiUnpackEvent.h"
 #include "TRemiUnpackProcExtract.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcHexAnodeHole.h"
@@ -24,8 +23,7 @@
 #include "TRemiCoincParameter.h"
 
 
-class TRemiUnpackEvent; // This declaration is unavoidable because of a loop inclusion between TRemiUnpackProc and TRemiUnpackEvent
-
+class TRemiUnpackEvent;
 
 /**
  * \brief Main object for the Unpack step

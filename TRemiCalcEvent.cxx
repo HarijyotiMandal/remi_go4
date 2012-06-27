@@ -1,17 +1,8 @@
-//---------------------------------------------------------------
-//        Go4 Release Package v2.8-0 (build 20800) 
-//                      23-Sep-2004
-//---------------------------------------------------------------
-//	 The GSI Online Offline Object Oriented (Go4) Project
-//	 Experiment Data Processing at DVEE department, GSI
-//---------------------------------------------------------------
-//
-//Copyright (C) 2000- Gesellschaft f. Schwerionenforschung, GSI
-//                    Planckstr. 1, 64291 Darmstadt, Germany
-//Contact:            http://go4.gsi.de
 //----------------------------------------------------------------
-//This software can be used under the license agreements as stated
-//in Go4License.txt file which is part of the distribution.
+//		GENERiC Analysis routine for reaction microscopes
+//		v. 1.3
+//
+//		This class defines the interface object between the Calc and the Fdcs step
 //----------------------------------------------------------------
 #include "TRemiCalcEvent.h"
 
@@ -20,70 +11,86 @@
 #include "TGo4FileSource.h"
 #include "TRemiCalcProc.h"
 
-//***********************************************************
+/** \brief Default constructor */
 TRemiCalcEvent::TRemiCalcEvent() 
-  :TRemiEventElement(),fxRemiCP(0),fxRemiFS(0)
+  :TRemiEventElement()
 { 
+	finum_elec = DEFAULT_NUM_ION;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
-//***********************************************************
+
+/** \brief Constructor with object name */
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
-  :TRemiEventElement(name),fxRemiCP(0),fxRemiFS(0)
+  :TRemiEventElement(name)
 { 
+	finum_elec = DEFAULT_NUM_ION;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
-//***********************************************************
+
 TRemiCalcEvent::~TRemiCalcEvent() 
 { 
 }
-//***********************************************************
 
-
-//-----------------------------------------------------------
-Int_t TRemiCalcEvent::Init()
-{ 
-	// check for different source types
-	Int_t rev = 0;
-	Clear();
-	if(CheckEventSource("TRemiCalcProc"))
-	{
-		fxRemiCP = (TRemiCalcProc*)GetEventSource();
-		cout << "**** TRemiCalcEvent init for Analysis step"<< endl;
-	}
-	else if(CheckEventSource("TGo4FileSource"))
-	{ 
-		fxRemiFS = (TGo4FileSource*)GetEventSource();
-		cout << "**** TRemiCalcEvent init for Fdcs step"<< endl;
-	}
-	else     rev=1;
-	
-		// check for macro file and run it if existing
-	RunMacro(fxRemiFS);
-	return rev;
-
-}
-
+/**
+* \brief Clear event contents
+*/
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
+	Int_t i;
+	for (i=0; i<finum_elec; i++)
+	{
+		fiFlage[i] = 0;
+		fiPxe[i] = 0;
+		fiPye[i] = 0;
+		fiPze[i] = 0;
+	}
+	for (i=0; i<finum_ion; i++)
+	{
+		fiFlagr[i] = 0;
+		fiPxr[i] = 0;
+		fiPyr[i] = 0;
+		fiPze[i] = 0;
+	}
+}
 
-void* destfield;
-	destfield = (void*) &fiFlage[0];
-	memset(destfield,0, sizeof(fiFlage)); 
-	destfield = (void*) &fiPxe[0];
-	memset(destfield,0, sizeof(fiPxe));
-	destfield = (void*) &fiPye[0];
-	memset(destfield,0, sizeof(fiPye)); 
-	destfield = (void*) &fiPze[0];
-	memset(destfield,0, sizeof(fiPze));
-	destfield = (void*) &fiRe[0];
-	memset(destfield,0, sizeof(fiRe));
-	destfield = (void*) &fiFlagr[0];
-	memset(destfield,0, sizeof(fiFlagr)); 
-	destfield = (void*) &fiPxr[0];
-	memset(destfield,0, sizeof(fiPxr));
-	destfield = (void*) &fiPyr[0];
-	memset(destfield,0, sizeof(fiPyr)); 
-	destfield = (void*) &fiPzr[0];
-	memset(destfield,0, sizeof(fiPzr)); 
+/** 
+* \brief Check sizes of data arrays
+*/
+void TRemiCalcEvent::CheckSizes ( Int_t numElec, Int_t numIon )
+{
+	if (finum_elec < numElec)
+	{
+		finum_elec = numElec;
+		fiFlage.Set(finum_elec);
+		fiPxe.Set(finum_elec);
+		fiPye.Set(finum_elec);
+		fiPze.Set(finum_elec);
+	}
+	if (finum_ion < numIon)
+	{
+		finum_ion = numIon;
+		fiFlagr.Set(finum_ion);
+		fiPxr.Set(finum_ion);
+		fiPyr.Set(finum_ion);
+		fiPzr.Set(finum_ion);
+	}
+}
 
+/**
+* \brief Initalise arrays
+*/
+void TRemiCalcEvent::InitArrays()
+{
+	fiFlage = TArrayC(finum_elec);
+	fiPxe = TArrayF(finum_elec);
+	fiPye = TArrayF(finum_elec);
+	fiPze = TArrayF(finum_elec);
+	fiFlagr = TArrayC(finum_ion);
+	fiPxr = TArrayF(finum_ion);
+	fiPyr = TArrayF(finum_ion);
+	fiPzr = TArrayF(finum_ion);
 }
 
 

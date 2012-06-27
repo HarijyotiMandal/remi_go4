@@ -7,83 +7,95 @@
 #include "TRemiUnpackEvent.h"
 
 #include "Riostream.h"
-// 
+
 #include "TGo4FileSource.h"
 #include "TRemiUnpackProc.h"
 
 
-//***********************************************************
+/** \brief Default constructor */
 TRemiUnpackEvent::TRemiUnpackEvent() 
   :TRemiEventElement()
-{ 
+{
+	finum_elec = DEFAULT_NUM_ION;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
-//***********************************************************
+
+/** \brief Constructor with object name */
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
   :TRemiEventElement(name)
 { 
+	finum_elec = DEFAULT_NUM_ION;
+	finum_ion = DEFAULT_NUM_ION;
+	InitArrays();
 }
-//***********************************************************
+
 TRemiUnpackEvent::~TRemiUnpackEvent() 
 { 
 }
-//***********************************************************
+
 
 /**
- * \brief Initialise Unpack Event
- */
-// Int_t TRemiUnpackEvent::Init()
-// { 
-// 	Int_t rev=0;
-// 	//cout << "+++ Init event" << endl;
-// 	Clear();
-// 	// is it used by Unpack step as output?
-// 	if(CheckEventSource("TRemiUnpackProc"))
-// 	{
-// 		fxRemiEP = (TRemiUnpackProc*)GetEventSource();
-// 		cout << "**** RemiUnpackEvent init for Unpack step"<< endl;
-// 	}
-// 	// or is it used from Analysis step as input
-// 	else if(CheckEventSource("TGo4FileSource"))
-// 	{
-// 		fxRemiFS = (TGo4FileSource*)GetEventSource();
-// 		cout << "**** RemiUnpackEvent init for Analysis step"<< endl;
-// 	}
-// 	else          
-// 		rev=1;
-// 	
-// 	// check for macro file and run it if existing
-// 	RunMacro(fxRemiFS);
-// 	return rev;
-// }
+* \brief Checks if internal arrays are large enough for communication with step processors
+* \param numElec Required electron number
+* \param numIon Required ion number
+*
+*/
+void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
+{
+	if (finum_elec < numElec)
+	{
+		finum_elec = numElec;
+		fiFlage.Set(finum_elec);
+		fiTe.Set(finum_elec);
+		fiXe.Set(finum_elec);
+		fiYe.Set(finum_elec);
+	}
+	if (finum_ion < numIon)
+	{
+		finum_ion = numIon;
+		fiFlagr.Set(finum_ion);
+		fiTr.Set(finum_ion);
+		fiXr.Set(finum_ion);
+		fiYr.Set(finum_ion);
+	}
+}
+
+/** 
+* \brief Init arrays
+*/
+void TRemiUnpackEvent::InitArrays()
+{
+	fiFlage = TArrayC(finum_elec);
+	fiTe = TArrayF(finum_elec);
+	fiXe = TArrayF(finum_elec);
+	fiYe = TArrayF(finum_elec);
+	fiFlagr = TArrayC(finum_ion);
+	fiTr = TArrayF(finum_ion);
+	fiXr = TArrayF(finum_ion);
+	fiYr = TArrayF(finum_ion);
+}
 
 /**
  * \brief Clear event contents
  */
 void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
-void* destfield;
-   //cout << "+++ event clear" << endl;
-   destfield = (void*) &finum_elec;
-   memset(destfield,0, sizeof(finum_elec)); 
-   destfield = (void*) &fiFlage[0];
-   memset(destfield,0, sizeof(fiFlage)); 
-   destfield = (void*) &fiXe[0];
-   memset(destfield,0, sizeof(fiXe)); 
-   destfield = (void*) &fiYe[0];
-   memset(destfield,0, sizeof(fiYe)); 
-   destfield = (void*) &fiTe[0];
-   memset(destfield,0, sizeof(fiTe)); 
-   destfield = (void*) &finum_ion;
-   memset(destfield,0, sizeof(finum_ion)); 
-   destfield = (void*) &fiFlagr[0];
-   memset(destfield,0, sizeof(fiFlagr[0])); 
-   destfield = (void*) &fiXr[0];
-   memset(destfield,0, sizeof(fiXr[0])); 
-   destfield = (void*) &fiYr[0];
-   memset(destfield,0, sizeof(fiYr[0])); 
-   destfield = (void*) &fiTr[0];
-   memset(destfield,0, sizeof(fiTr[0])); 
-   //cout << "+++ event clear" << endl;
+	Int_t i;
+	for (i=0; i<finum_elec; i++)
+	{
+		fiFlage[i] = 0;
+		fiTe[i] = 0;
+		fiXe[i] = 0;
+		fiYe[i] = 0;
+	}
+	for (i=0; i<finum_ion; i++)
+	{
+		fiFlagr[i] = 0;
+		fiTr[i] = 0;
+		fiXr[i] = 0;
+		fiYr[i] = 0;
+	}
 }
 
 
