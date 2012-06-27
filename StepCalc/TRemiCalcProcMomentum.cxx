@@ -313,6 +313,10 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				mNewParticle.SetTof( mNewParticle.Tof() - fParaMom->shiftT );
 				mNewParticle.SetX( (mNewParticle.X() - fParaMom->shiftX + fParaMom->lincorshiftX * mNewParticle.Tof()) * fParaMom->scaleX );
 				mNewParticle.SetY( (mNewParticle.Y() - fParaMom->shiftY + fParaMom->lincorshiftY * mNewParticle.Tof()) * fParaMom->scaleY );
+				
+				// Apply radius condition
+				if (!fConRad->Test(mNewParticle.Length()))
+					continue;
 
 			// Longitudinal momentum in au
 
@@ -414,11 +418,8 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		
 		// Centering histograms
 		fRadius->Fill( (*PartIt)->Length() );
-		if (fConRad->Test( (*PartIt)->Length() ) )
-		{
-			fXY_ConRad->Fill( (*PartIt)->X(), (*PartIt)->Y() );
-			fXY_centering->Fill( (*PartIt)->X(), (*PartIt)->Y() );
-		}
+		fXY_ConRad->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		fXY_centering->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 		
 		
 		NumParticles++;
