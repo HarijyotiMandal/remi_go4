@@ -8,6 +8,7 @@
 #include "TRemiCalcProcCoincidences.h"
 
 #include "TRemiCalcProcMomentum.h"
+#include "Parameters/TRemiMomentumParameter.h"
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
 
@@ -15,6 +16,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TMath.h"
 
 /** 
  * \brief Default constructor. Not to be used!
@@ -139,6 +141,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxy = std::vector<TH2I*> (mNumParticles);
 	fHistPxz = std::vector<TH2I*> (mNumParticles);
 	fHistPyz = std:: vector<TH2I*> (mNumParticles);
+	fHistPtranslong = std:: vector<TH2I*> (mNumParticles);
+	fHistRadAlpha = std:: vector<TH2I*> (mNumParticles);
 	fHistEnergy = std::vector<TH1I*> (mNumParticles);
 	fHistPhi = std::vector<TH1I*> (mNumParticles);
 	fHistTheta = std::vector<TH1I*> (mNumParticles);
@@ -181,6 +185,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		EnergyMaxName = basename + Particle + "_hist_energy_max";
 		Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 		
+		fieldname = basename + "hist_alpha_min";
+		Double_t HistAlphaMin = CalcConf->read (fieldname.Data(), 0.);
+		fieldname = basename + "hist_alpha_max";
+		Double_t HistAlphaMax = CalcConf->read (fieldname.Data(), 1.);
+		fieldname = basename + "hist_alpha_bins";
+		Int_t HistAlphaBins = CalcConf->read (fieldname.Data(), 100);
+		
+		fieldname = basename + "hist_xy_max";
+		Double_t HistXyMax = CalcConf->read (fieldname.Data(), 1.);
+		fieldname = basename + "hist_xy_bins";
+		Int_t HistXyBins = CalcConf->read (fieldname.Data(), 100);
+		
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
 		
 		// Momenta of each particle
@@ -216,6 +232,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
 		fHistPyz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "Ptransz_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Transverse vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Pr " + mParticleNames[i] + " (a.u.)";
+		fHistPtranslong[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins/2, 0., HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "RadAlpha_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Radius vs. time in units of cyclotron period " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Tof_" + mParticleNames[i] + " / T_c = alpha / (2 Pi)";
+		hytitle = "Radius " + mParticleNames[i] + " (mm)";
+		fHistRadAlpha[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
 		hname = "Energy_" + mParticleNames[i] + "_" + mShortName;
@@ -594,6 +622,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxy[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPxz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
+			fHistPtranslong[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
+			fHistRadAlpha[i]->Fill( ((*CoinIt)->GetParticle(i).Tof() * 1e-9 * 1.6e-19 * TMath::Abs(10-4 * fMomentumCalculators[i]->GetParameter()->MagneticField))/TMath::TwoPi() / 9.1e-31, (*CoinIt)->GetParticle(i).Length());
 			fHistEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy());
 			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
 			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());

@@ -127,6 +127,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPxy;	///< Spectra showing XY-plane momentum projection
 		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
+		std::vector<TH2I*>	fHistPtranslong;	///< Spectra showing Transverse vs. Z momentum
+		std::vector<TH2I*>	fHistRadAlpha;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TGo4Picture*>	fPicPartMom;	///< Combines all momentum spectra for one particle
 		std::vector<TH1I*>	fHistEnergy;	///< Spectra for the individual particle's energy
 		std::vector<TH1I*>	fHistPhi;	///< Spectra for the azimuthal angle of each particle
