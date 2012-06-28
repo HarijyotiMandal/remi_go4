@@ -344,6 +344,59 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fScalefactors = MakeH2<TH2I> (hname, htitle, bins, mScalefMin, mScalefMax, bins, mScalefMin, mScalefMax, folder, hxtitle, hytitle);
 	}
 	
+	if (mUseReconstruct)
+	{
+		// Reconstruction spectra
+		folder = basefolder + "/" + mShortName + "_sort/det/reco";
+		
+		binsname = basename + "hist_hits_bins";
+		minname = basename + "hist_hits_min";
+		maxname = basename + "hist_hits_max";
+		
+		hname = "RecoMcpSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		hname = "RecoMcp_" + mShortName;
+		htitle = "Reconstructed MCP signals " + mLongName;
+		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcpSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+		
+		hname = "RecoMcpSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		binsname = basename + "hist_hits_bins";
+		minname = basename + "hist_hits_min";
+		maxname = basename + "hist_hits_max";
+		
+		hname = "RecoDlineSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		hname = "RecoDline_" + mShortName;
+		htitle = "Reconstructed Delayline signals " + mLongName;
+		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDlineSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
+		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. Delayline hits", "No. sorted events");
+		
+		hname = "RecoDlineSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. Delayline events " + mLongName + " after Delayline reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	}
+	
+	
 	// Histograms to check for lost events
 	
 	//-------------------//
@@ -742,10 +795,103 @@ void TRemiUnpackProcHexAnode::AddXYPosition(Float_t McpValue, TRemiXY &XYvalues)
 	
 }
 
-
+/**
+* \brief Reconstruction routines applied before any position finding
+*/
 void TRemiUnpackProcHexAnode::Reconstruct()
 {
+	Int_t NumReconstruct = 0;
+	
+	// Reconstruct missing MCP signals
+	if (fParaReconst->useRecoMCP)
+		NumReconstruct += ReconstructMcpUVW();
+	
+	// Reconstruct missing delayline signals
+	if (fParaReconst->useRecoDelayline)
+		NumReconstruct += ReconstructHexAnode();
+	
+	// We may have to sort the detector hits now
+	if (NumReconstruct)
+		std::sort (mDetectorHits.begin(), mDetectorHits.end());
+	
+}
 
+/**
+* \brief Reconstruction of MCP signals from U, V and W layers
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(8); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), v1It, v2It, w1It, w2It;
+	Float_t	McpValueU, McpValueV, McpValueW;
+	Float_t toleranceUV = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_v->GetXUp() -fconTsum_v->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Float_t toleranceUW = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Float_t toleranceVW = ( fconTsum_v->GetXUp() - fconTsum_v->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		v1It=VectorV1.begin(), v2It=VectorV2.begin(); // Reset iterators for V
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1))  
+		{
+			w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+			while ( (RandomWalk & 0x4) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+			{
+				if ( (TMath::Abs(McpValueU - McpValueV) < toleranceUV) && (TMath::Abs(McpValueU - McpValueW) < toleranceUW)  && (TMath::Abs(McpValueV - McpValueW) < toleranceVW) ) 
+				{ 
+					// now we have found a MCP value satisfying all three layers
+					AddUVWPosition( (McpValueU + McpValueV + McpValueW)/3., *u1It, *u2It, *v1It, *v2It, *w1It, *w2It );
+					
+					// Erase used times from delay line and MCP hit vectors
+					u1It = VectorU1.erase(u1It);
+					u2It = VectorU2.erase(u2It);
+					v1It = VectorV1.erase(v1It);
+					v2It = VectorV2.erase(v2It);
+					w1It = VectorW1.erase(w1It);
+					w2It = VectorW2.erase(w2It);
+					if (RandomWalk & 0x1)
+						u2It = VectorU2.begin(); 
+					else 
+						u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					if (RandomWalk & 0x1)
+						v2It = VectorV2.begin(); 
+					else 
+						v1It = VectorV1.begin(); // reset second v iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+						FoundHit = kTRUE;
+					NumReconstruct++;
+					break; // break y loop, because first a new x hit has to be generated
+				}
+				else
+					(RandomWalk & 0x4) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+			}
+			if (FoundHit)
+				break;
+			else
+				(RandomWalk & 0x2) ? ++v2It : ++v1It; // If no suitable w hit was found for this u and v combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable y hit was found for this x combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcp->Fill(NumReconstruct);
+	fRecoMcpSorted->Fill(mDetectorHits.size());
+	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	
+	return NumReconstruct;
 }
 
 
