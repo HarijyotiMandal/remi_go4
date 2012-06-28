@@ -498,7 +498,7 @@ Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
 			{ 
 				// now we have found a MCP value satisfying both layers
-				AddPosition( (McpValueX + McpValueY)/.5, *x1It, *x2It, *y1It, *y2It );
+				AddPosition( (McpValueX + McpValueY)/2., *x1It, *x2It, *y1It, *y2It );
 				
 				// Erase used times from delay line and MCP hit vectors
 				x1It = VectorX1.erase(x1It);
