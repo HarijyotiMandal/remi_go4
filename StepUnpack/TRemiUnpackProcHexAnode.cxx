@@ -870,18 +870,18 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 						v1It = VectorV1.begin(); // reset second v iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
 						FoundHit = kTRUE;
 					NumReconstruct++;
-					break; // break y loop, because first a new x hit has to be generated
+					break; // break w loop, because first a new u and w hit have to be generated
 				}
 				else
 					(RandomWalk & 0x4) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
 			}
 			if (FoundHit)
-				break;
+				break; // if we had a hit also break v loop because first a new u hit has to be found
 			else
 				(RandomWalk & 0x2) ? ++v2It : ++v1It; // If no suitable w hit was found for this u and v combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
 		}
 		if (!FoundHit)
-			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable y hit was found for this x combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable v and w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
 	}
 	
 	// Fill some histograms
@@ -893,6 +893,189 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 	
 	return NumReconstruct;
 }
+
+/**
+* \brief Reconstruction of MCP signals from U and V signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUV()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), v1It, v2It;
+	Float_t	McpValueU, McpValueV;
+	Float_t tolerance = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_v->GetXUp() -fconTsum_v->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		v1It=VectorV1.begin(), v2It=VectorV2.begin(); // Reset iterators for V
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1))  
+		{
+			if (TMath::Abs(McpValueU - McpValueV) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddUVPosition( (McpValueU + McpValueV)/2., *u1It, *u2It, *v1It, *v2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				u1It = VectorU1.erase(u1It);
+				u2It = VectorU2.erase(u2It);
+				v1It = VectorV1.erase(v1It);
+				v2It = VectorV2.erase(v2It);
+				if (RandomWalk & 0x1)
+					u2It = VectorU2.begin(); 
+				else 
+					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break v loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++v2It : ++v1It; // If this second v value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable v hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcp->Fill(NumReconstruct);
+	fRecoMcpSorted->Fill(mDetectorHits.size());
+	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	
+	return NumReconstruct;
+}
+
+
+/**
+* \brief Reconstruction of MCP signals from U and W signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), w1It, w2It;
+	Float_t	McpValueU, McpValueW;
+	Float_t tolerance = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+		{
+			if (TMath::Abs(McpValueU - McpValueW) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddUWPosition( (McpValueU + McpValueW)/2., *u1It, *u2It, *w1It, *w2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				u1It = VectorU1.erase(u1It);
+				u2It = VectorU2.erase(u2It);
+				w1It = VectorW1.erase(w1It);
+				w2It = VectorW2.erase(w2It);
+				if (RandomWalk & 0x1)
+					u2It = VectorU2.begin(); 
+				else 
+					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break w loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcp->Fill(NumReconstruct);
+	fRecoMcpSorted->Fill(mDetectorHits.size());
+	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	
+	return NumReconstruct;
+}
+
+
+/**
+* \brief Reconstruction of MCP signals from U and W signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpVW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator v1It=VectorV1.begin(), v2It=VectorV2.begin(), w1It, w2It;
+	Float_t	McpValueV, McpValueW;
+	Float_t tolerance = ( fconTsum_v->GetXUp() - fconTsum_v->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1)) 
+	{
+		w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+		{
+			if (TMath::Abs(McpValueV - McpValueW) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddVWPosition( (McpValueV + McpValueW)/2., *v1It, *v2It, *w1It, *w2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				v1It = VectorV1.erase(v1It);
+				v2It = VectorV2.erase(v2It);
+				w1It = VectorW1.erase(w1It);
+				w2It = VectorW2.erase(w2It);
+				if (RandomWalk & 0x1)
+					v2It = VectorV2.begin(); 
+				else 
+					v1It = VectorV1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break w loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++v2It : ++v1It; // If no suitable w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcp->Fill(NumReconstruct);
+	fRecoMcpSorted->Fill(mDetectorHits.size());
+	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	
+	return NumReconstruct;
+}
+
 
 /** 
  * \brief Reconstruct missing delay signals on the Hex anode
