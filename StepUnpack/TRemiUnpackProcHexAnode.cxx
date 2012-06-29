@@ -502,7 +502,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 {
 	SortDetecor();
 	
-	if (mUseReconstruct);
+	if (mUseReconstruct)
 		Reconstruct();
 }
 
