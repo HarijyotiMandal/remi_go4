@@ -804,7 +804,12 @@ void TRemiUnpackProcHexAnode::Reconstruct()
 	
 	// Reconstruct missing MCP signals
 	if (fParaReconst->useRecoMCP)
+	{
 		NumReconstruct += ReconstructMcpUVW();
+		NumReconstruct += ReconstructMcpUV();
+		NumReconstruct += ReconstructMcpUW();
+		NumReconstruct += ReconstructMcpVW();
+	}
 	
 	// Reconstruct missing delayline signals
 	if (fParaReconst->useRecoDelayline)
