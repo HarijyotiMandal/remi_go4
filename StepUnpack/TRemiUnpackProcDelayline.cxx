@@ -549,19 +549,27 @@ Int_t TRemiUnpackProcDelayline::ReconstructDelayline()
 	while (McpIt != VectorMcp.end())
 	{
 		HaveReconstructed = kFALSE;
-		switch(fRandom.Integer(4))
+		switch(fRandom.Integer(4)) // Random choice where to start reconstruction. Note that for each choice we will always try to reconstruct from either x or y signal, but the order of trials will change
 		{
 			case 0:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
 				break;
 			case 1:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
 				break;
 			case 2:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
 				break;
 			case 3:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
 				break;
 			default:
 				break;
