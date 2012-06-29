@@ -810,7 +810,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	  for (i=0; i<mNumElec; i++)
 		mMomElec[i] = TRemiPxyz (kTRUE);
-	  mMomMolec = TRemiPxyz (mMomIon[0].X() - 0.5*mMomElec[0].X(), mMomIon[0].Y() - 0.5*mMomElec[0].Y(), mMomIon[0].Z() - 0.5*mMomElec[0].Z(), kTRUE);
 	}
 
 	mMomSum = TRemiPxyz (kTRUE);
@@ -930,6 +929,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomElec->GetMomentum(mMomElec);
 			fMomElec->GetPosition(mPosElec);
 			fMomElec->GetTime(mTofElec);
+	  
+			mMomMolec = TRemiPxyz (mMomIon[0].X() + 0.5*mMomElec[0].X(), mMomIon[0].Y() + 0.5*mMomElec[0].Y(), mMomIon[0].Z() + 0.5*mMomElec[0].Z(), kTRUE);
 			
 		  fRade_scaled->Fill(mPosElec[0].R());
 		}

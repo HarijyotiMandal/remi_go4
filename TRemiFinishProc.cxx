@@ -442,63 +442,71 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	{
 		hname = "Asym_delay" + basename;
 		htitle = "Asymmetry_vs_delay";
-		fAsymdelay = MakeH1<TH1I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
+		fAsymdelay = MakeH1<TH1D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
 
 		hname = "Asym_Pz_" + ion_short + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum";
-		fAsymPzi = MakeH1<TH1I> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz [a.u.]");
+		fAsymPzi = MakeH1<TH1D> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz [a.u.]");
 
 		hname = "Asym_Pz_" + ion_short + "_Pz_" + electron_short + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_vs_longitudinal_" + electron_long + "_momentum";
-		fAsymPzi_Pze = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
+		fAsymPzi_Pze = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
 
+		hname = "Asym_Pz_" + ion_short + "_Pz_" + electron_short + "_check_" + basename;
+		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_vs_longitudinal_" + electron_long + "_momentum_check";
+		fAsymPzi_Pze_check = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
+		
 		hname = "Asym_Pz_" + ion_short + "_vs_delay" + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum" + " vs_optical_delay";
-		fAsymPzi_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "delay [bits]", "Pz [a.u.]");
+		fAsymPzi_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "delay [bits]", "Pz [a.u.]");
 		
 		hname = "Asym_2_Enr" + basename;
 		htitle = "Asymmetry_vs_2_*_Enr";
-		fAsym2Enr = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "KER [eV]");
+		fAsym2Enr = MakeH1<TH1D> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "KER [eV]");
 
 		hname = "Asym_En_tot" + basename;
 		htitle = "Asymmetry_vs_total_energy";
-		fAsymEntot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_tot [eV]");
+		fAsymEntot = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_tot [eV]");
 		
 		hname = "Asym_En_diff" + basename;
 		htitle = "Asymmetry_vs_difference_energy";
-		fAsymEndiff = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_diff [eV]");
+		fAsymEndiff = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_diff [eV]");
 		
 		hname = "Asym_En_" + electron_short + "_vs_KER" + basename; //only for 2-atomic molecules of the same kind
-		htitle = "Asymmetry_vs_Energy_" + electron_long + " vs_KER"; //only for 2-atomic molecules of the same kind
-		fAsymEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
+		htitle = "Asymmetry_vs_Energy_" + electron_long + "_vs_KER"; //only for 2-atomic molecules of the same kind
+		fAsymEne_2Enr = MakeH2<TH2D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
 		
+		hname = "Asym_En_" + electron_short + "_vs_KER_restframe" + basename; //only for 2-atomic molecules of the same kind
+		htitle = "Asymmetry_vs_Energy_" + electron_long + "_vs_KER_restframe"; //only for 2-atomic molecules of the same kind
+		fAsymEne_2Enr_restframe = MakeH2<TH2D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
+
 		hname = "Asym_Pz_" + ion_short + "_vs_KER" + basename; //only for 2-atomic molecules of the same kind
 		htitle = "Asymmetry_vs_Pz_" + ion_long + " vs_KER"; //only for 2-atomic molecules of the same kind
-		fAsymPzi_2Enr = MakeH2<TH2I> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Pz_i [a.u.]", "KER [eV]");
+		fAsymPzi_2Enr = MakeH2<TH2D> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Pz_i [a.u.]", "KER [eV]");
 
 		hname = "Asym_2Enr_vs_delay" + basename;
 		htitle = "Asymmetry_vs_KER_vs_optical_delay";
-		fAsym2Enr_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "KER [eV]");
+		fAsym2Enr_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "KER [eV]");
 
 		hname = "Asym_En_tot_vs_delay" + basename;
 		htitle = "Asymmetry_vs_total_Energy_vs_optical_delay";
-		fAsymEntot_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "En_tot [eV]");
+		fAsymEntot_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "En_tot [eV]");
 
 		hname = "Asym_En_diff_vs_delay" + basename;
 		htitle = "Asymmetry_vs_difference_Energy_vs_optical_delay";
-		fAsymEndiff_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delay [bits]", "En_diff [eV]");
+		fAsymEndiff_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delay [bits]", "En_diff [eV]");
 	
 		hname = "Asym_MFPAD_PxPy_" + electron_short + basename;
 		htitle = "Asymmetry_in_MFPAD_vs_Px_vs_Py_" + electron_long;
-		fAsym_MFPAD_PxPy_e = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Px [a.u.]", "MFPAD_Py [a.u.]");
+		fAsym_MFPAD_PxPy_e = MakeH2<TH2D> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Px [a.u.]", "MFPAD_Py [a.u.]");
 
 		hname = "Asym_MFPAD_PxPz_" + electron_short + basename;
 		htitle = "Asymmetry_in_MFPAD_vs_Px_vs_Pz_" + electron_long;
-		fAsym_MFPAD_PxPz_e = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Pz [a.u.]", "MFPAD_Px [a.u.]");
+		fAsym_MFPAD_PxPz_e = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Pz [a.u.]", "MFPAD_Px [a.u.]");
 
 		hname = "Asym_MFPAD_PyPz_" + electron_short + basename;
 		htitle = "Asymmetry_in_MFPAD_vs_Py_vs_Pz_" + electron_long;
-		fAsym_MFPAD_PyPz_e = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Pz [a.u.]", "MFPAD_Py [a.u.]");
+		fAsym_MFPAD_PyPz_e = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Pz [a.u.]", "MFPAD_Py [a.u.]");
 	}
 
 
@@ -652,6 +660,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom";  //only for 2-atomic molecules of the same kind
 		fEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV]");
 
+		hname = "En_" + electron_short + "_vs_2*_En_" + ion_short + "_restframe" + basename;  //only for 2-atomic molecules of the same kind
+		htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom restframe";  //only for 2-atomic molecules of the same kind
+		fEne_2Enr_restframe = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV] restframe");
+		
 		hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_ThetaCos_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
 		htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom vs. Theta cosine corrected " + ion_long;  //only for 2-atomic molecules of the same kind
 		fEn_tot_ThetaCos_i = MakeH2<TH2I> (hname, htitle, ion_hist_angle_bins, -1, 1, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Cos(Angle)", "KER [eV]");
@@ -984,6 +996,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 // 	}
 
 
+	hname = "En_check_" + ion_short + basename;
+	htitle = "Energy_check_" + ion_long;
+	fEn_check_i = MakeH1<TH1I>(hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Energy [ev]", "check");
+
+	hname = "Pz_check_" + ion_short + basename;
+	htitle = "Longitudinal_momentum_check_" + ion_long;
+	fPz_check_i = MakeH1<TH1I>(hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "pz [au]", "check");
+
 	if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
 	{
 
@@ -1019,12 +1039,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fPtot_e[i] = MakeH1<TH1I>(hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Ptot [a.u.]", "counts");
 		}
 		
+	        hname = "En_check_" + electron_short + basename;
+		htitle = "Energy_check " + electron_long;
+		fEn_check_e = MakeH1<TH1I>(hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Energy [ev]", "check");
+		
 	}
 
 	fPx_i = std::vector<TH1I*> (mNumIon);
 	fPy_i = std::vector<TH1I*> (mNumIon);
 	fPz_i = std::vector<TH1I*> (mNumIon);
 	fPtot_i = std::vector<TH1I*> (mNumIon);
+
 
 	for(i=0; i<mNumIon; i++)
 	{
@@ -1130,6 +1155,33 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	hname = "Cts_vs_delay" + basename;
 	fconCts_delay = MakeWinCon("c_cts_vs_delay_fin", "Cts vs. delay", fin_hist_raw_adc_min, fin_hist_raw_adc_max, hname, folder);
 
+	fcon_Px_r = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  cname = "c_Px_" + ion_short + (i+1) + basename;
+	  ctitle = "Condition X momentum " + ion_long + " " + (i+1);
+	  hname = "Px_" + ion_short + (i+1) + basename;
+	  fcon_Px_r[i]= MakeWinCon(cname, ctitle, -ion_hist_pr_max, ion_hist_pr_max, hname, folder);
+	}
+	
+	fcon_Py_r = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  cname = "c_Py_" + ion_short + (i+1) + basename;
+	  ctitle = "Condition Y momentum " + ion_long + " " + (i+1);
+	  hname = "Py_" + ion_short + (i+1) + basename;
+	  fcon_Py_r[i]= MakeWinCon(cname, ctitle, -ion_hist_pr_max, ion_hist_pr_max, hname, folder);
+	}
+	
+	fcon_Pz_r = std::vector<TGo4WinCond*> (mNumIon);
+	for (i=0; i<mNumIon; i++)
+	{
+	  cname = "c_Pz_" + ion_short + (i+1) + basename;
+	  ctitle = "Condition longitudinal momentum " + ion_long + " " + (i+1);
+	  hname = "Pz_" + ion_short + (i+1) + basename;
+	  fcon_Pz_r[i]= MakeWinCon(cname, ctitle, ion_hist_pz_min, ion_hist_pz_max, hname, folder);
+	}
+
 	fcon_En_r = std::vector<TGo4WinCond*> (mNumIon);
 	for (i=0; i<mNumIon; i++)
 	{
@@ -1139,14 +1191,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fcon_En_r[i]= MakeWinCon(cname, ctitle, ion_hist_energy_min, ion_hist_energy_max, hname, folder);
 	}
 
-	fcon_Pz_r = std::vector<TGo4WinCond*> (mNumIon);
-	for (i=0; i<mNumIon; i++)
-	{
-	  cname = "c_Pz_" + ion_short + (i+1) + basename;
-	  ctitle = "Condition longitudinal momentum " + ion_long + " " + (i+1);
-	  hname = "Pz_" + ion_short + (i+1) + basename;
-	  fcon_Pz_r[i]= MakeWinCon(cname, ctitle, ion_hist_pz_min, ion_hist_pz_max, hname, folder);
-	}
 
 	hname = "ThetaCos_" + ion_short + "1" + basename;
 	fconThetaCos_i = MakeWinCon("c_ThetaCos_i_fin", "Theta of 1. ion", -1, 1, hname, folder);
@@ -1220,7 +1264,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mMomElec = std::vector<TRemiPxyz> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 		mMomElec[i] = TRemiPxyz (kTRUE);
-	mMomMolec = TRemiPxyz (mMomIon[0].X() - 0.5*mMomElec[0].X(), mMomIon[0].Y() - 0.5*mMomElec[0].Y(), mMomIon[0].Z() - 0.5*mMomElec[0].Z(), kTRUE);
 	}
 	mMomProj = TRemiPxyz (0, 0, fParaFinish->P_Proj, kTRUE);
 	
@@ -1268,12 +1311,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		
 		if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
 		{
-		for(i=0; i<mNumElec; i++)
-		{
+		  for(i=0; i<mNumElec; i++)
+		  {
 			mMomElec[i].SetXYZ (fInput->fiPxe[i], fInput->fiPye[i], fInput->fiPze[i]);
 			mMomElec[i].SetEnabled (fInput->fiFlage); // fiFlage[i] didn't change anything TODO: fiFlage oder fiFlage[i]
 //			mTofElec[i] = fInput->fiTe[i];
-		}
+		  }
 		}
 
 		// ions
@@ -1284,7 +1327,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			mMomIon[i].SetEnabled(fInput->fiFlagr[i]);
 		}
 		
-
+		if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
+		{		
+		  mMomMolec = TRemiPxyz (mMomIon[0].X() + 0.5*mMomElec[0].X(), mMomIon[0].Y() + 0.5*mMomElec[0].Y(), mMomIon[0].Z() + 0.5*mMomElec[0].Z(), kTRUE);
+		}
+		
+		
 		//-----------------//
 		// fin condition flags //
 		//-----------------//
@@ -1299,7 +1347,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 //		      for (j=0; j<mNumConDelayEn_e; j++)    
 //			      flag_DelayEn_e += fconAr_DelayEn_e[0]->At(j)->Test(fInput->Delay);
 
-		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(mIonMass)) * fconThetaCos_i->Test(TMath::Cos(mMomIon[0].Theta()*3.141592654/180)) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass)) * fconEn_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass)) * fconMolecElecAngleCos->Test(TMath::Cos(mMomMolec.Angle(mMomElec[0])*3.141592654/180)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(mIonMass)) ) //  * flag_DelayEn_e * 
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(mIonMass)) * fconThetaCos_i->Test(TMath::Cos(mMomIon[0].Theta()*3.141592654/180)) * fcon_Px_e[0]->Test(mMomElec[0].X()) * fcon_Py_e[0]->Test(mMomElec[0].Y()) * fcon_Pz_e[0]->Test(mMomElec[0].Z()) * fcon_Px_r[0]->Test(mMomIon[0].X())* fcon_Py_r[0]->Test(mMomIon[0].Y()) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) * fcon_En_e[0]->Test(mMomElec[0].Energy()) * fconEn_tot->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass)) * fconEn_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass)) * fconMolecElecAngleCos->Test(TMath::Cos(mMomMolec.Angle(mMomElec[0])*3.141592654/180)) * fconEne_2Enr->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(mIonMass)) ) //  * flag_DelayEn_e * 
 		  { 
 
 		//-----------------//
@@ -1420,6 +1468,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_diff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
+		    fEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass);  //only for 2-atomic molecules of the same kind
 		    fEn_tot_ThetaCos_i->Fill(TMath::Cos(mMomIon[0].Theta()*3.141592654/180), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Phi_i->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Pz_e->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), mMomElec[0].Z());  //only for 2-atomic molecules of the same kind
@@ -1436,7 +1485,11 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fPtot_e[i]->Fill( TMath::Sqrt( (mMomElec[i].Z() * mMomElec[i].Z()) + (mMomElec[i].Rho() * mMomElec[i].Rho())) );
 		    for (i=0; i<mNumElec; i++)
 		      fEne[i]->Fill(mMomElec[i].Energy());
-	
+		    
+		    fEn_check_i->Fill(mMomIon[0].Energy(mIonMass), ((mMomIon[0].Z() > 0) ? 1 : -1));
+		    fEn_check_e->Fill(mMomElec[0].Energy(), ((mMomElec[0].Z() > 0) ? 1 : -1));
+		    fPz_check_i->Fill(mMomIon[0].Z() + 0.5 * mMomElec[0].Z());
+		    
 		    for (i=0; i<mNumIon; i++)
 		      fPx_i[i]->Fill(mMomIon[i].X());
 		    for (i=0; i<mNumIon; i++)
@@ -1453,22 +1506,24 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 		    fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
 		    
-		    fAsymdelay->Fill(fInput->Delay, ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymPzi->Fill(mMomIon[0].Z(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymPzi_Pze->Fill(mMomElec[0].Z(), mMomIon[0].Z(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsym2Enr->Fill(2 * mMomIon[0].Energy(mIonMass), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymEntot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymEndiff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() > 0) ? 1 : -1));
-		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 2* mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsymPzi_2Enr->Fill(mMomIon[0].Z(),2 * mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsym2Enr_delay->Fill(fInput->Delay, 2 * mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsymEntot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsymEndiff_delay->Fill(fInput->Delay, mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsym_MFPAD_PxPy_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(),  TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsym_MFPAD_PxPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    fAsym_MFPAD_PyPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
-		    
+		    fAsymdelay->Fill(fInput->Delay, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi->Fill(mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi_Pze->Fill(mMomElec[0].Z(), mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi_Pze_check->Fill(mMomElec[0].Z(), mMomIon[0].Z(), (mMomElec[0].Z() * ( mMomIon[0].Z() + 0.5 * mMomElec[0].Z() ) > 0) ? 1 : -1);
+		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym2Enr->Fill(2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEntot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEndiff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z() > 0) ? 1 : -1));
+		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 2* mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi_2Enr->Fill(mMomIon[0].Z(),2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym2Enr_delay->Fill(fInput->Delay, 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEntot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEndiff_delay->Fill(fInput->Delay, mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym_MFPAD_PxPy_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(),  TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym_MFPAD_PxPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym_MFPAD_PyPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+	    
 		    fMFPAD_Px_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y());
 		    fMFPAD_Py_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X());
 		    fMFPAD_Px_i->Fill((TMath::Cos(mMomIon[0].Phi()*TMath::DegToRad())*mMomIon[0].X() + TMath::Sin(mMomIon[0].Phi()*TMath::DegToRad())*mMomIon[0].Y())/*, (1/mMomIon[0].Rho())*/);
@@ -1489,7 +1544,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	
 		else
 		{
-		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(mIonMass)) * fconThetaCos_i->Test(TMath::Cos(mMomIon[0].Theta()*3.141592654/180)) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) )
+		  if( fconCts_delay->Test(fInput->Delay) * fcon_En_r[0]->Test(mMomIon[0].Energy(mIonMass)) * fconThetaCos_i->Test(TMath::Cos(mMomIon[0].Theta()*3.141592654/180)) * fcon_Px_r[0]->Test(mMomIon[0].X()) * fcon_Py_r[0]->Test(mMomIon[0].Y()) * fcon_Pz_r[0]->Test(mMomIon[0].Z()) )
 		  { 
 // 		    for (i=0; i<mNumIon; i++)
 //		      fTofr_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);
@@ -1552,6 +1607,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fPtot_i[i]->Fill( TMath::Sqrt( (mMomIon[i].Z() * mMomIon[i].Z()) + (mMomIon[i].Rho() * mMomIon[i].Rho())) );
 		    for (i=0; i<mNumIon; i++)
 		      fEnr[i]->Fill(mMomIon[i].Energy(mIonMass));  // TODO: Enter mass of ion considered in finish step. Has to be automated!!!
+
+		    fEn_check_i->Fill(mMomIon[0].Energy(mIonMass), ((mMomIon[0].Z() > 0) ? 1 : -1));
+		    fPz_check_i->Fill(mMomIon[0].Z() + 0.5 * mMomElec[0].Z());
 		  }
 		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set 
 		}
