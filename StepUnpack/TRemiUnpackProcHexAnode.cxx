@@ -894,6 +894,16 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 	return NumReconstruct;
 }
 
+/** 
+ * \brief Reconstruct missing delay signals on the Hex anode
+ */
+Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
+{
+	Int_t NumReconstruct = 0;
+	return NumReconstruct;
+}
+
+
 
 /**
  * \brief Produces histogram to see distribution of best scale factors
