@@ -175,7 +175,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 	hname = "SortedEvents_" + mShortName;
 	htitle = "No. of sorted events " + mLongName + " detector";
-	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fSortedEvents = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
