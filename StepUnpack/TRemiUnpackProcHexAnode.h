@@ -176,21 +176,44 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 		//@}
 
+		/** \name Plots with differences between neighbouring particles */
+		//@{
+		TH2I*	fSortUdiffTofDiff;	///< Plot showing X difference vs. Tof difference
+		TH2I*	fSortVdiffTofDiff;	///< Plot showing y difference vs. Tof difference
+		TH2I*	fSortWdiffTofDiff;	///< Plot showing y difference vs. Tof difference
+		//@}
+	
 		/** \name Reconstruction objects */
 		//@{
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
+		Char_t	mNumReconstructSingleKnownU;
+		Char_t	mNumReconstructSingleKnownV;
+		Char_t	mNumReconstructSingleKnownW;
+		Char_t	mNumReconstructDoubleKnownU;
+		Char_t	mNumReconstructDoubleKnownV;
+		Char_t	mNumReconstructDoubleKnownW;
 		//@}
 		
 		/** \name Reconstruction histograms */
 		//@{
-		TH1I*	fRecoMcp;	///< Histograms to count reconstructed MCP signals
+		TH1I*	fRecoMcp;	///< Histograms to count total reconstructed MCP signals
+		TH1I*	fRecoMcpUV;	///< Histograms to count reconstructed MCP signals from U and V layer
+		TH1I*	fRecoMcpUW;	///< Histograms to count reconstructed MCP signals from U and W layer
+		TH1I*	fRecoMcpVW;	///< Histograms to count reconstructed MCP signals from V and W layer
+		TH1I*	fRecoMcpUVW;	///< Histograms to count reconstructed MCP signals from all three layers
 		TH1I*	fRecoMcpSorted;	///< Histogram counting number of hits after MCP reconstruction
 		TH2I*	fRecoMcpSortvsMcpHits;	///< No. of sorted events after MCP reconstruction vs. Mcp hits
 		TH1I*	fRecoMcpSortedYield;	///< Sorted Events yield after MCP reconstruction as a quotient
 		
-		TH1I*	fRecoDline;	///< Histograms to count reconstructed Delayline signals
+		TH1I*	fRecoDline;	///< Histograms to count total reconstructed Delayline signals
+		TH1I*	fRecoDlineSingleKnownU;	///< Histograms to count reconstructed single Delayline signals with known U hit
+		TH1I*	fRecoDlineSingleKnownV;	///< Histograms to count reconstructed single Delayline signals with known V hit
+		TH1I*	fRecoDlineSingleKnownW;	///< Histograms to count reconstructed single Delayline signals with known W hit
+		TH1I*	fRecoDlineDoubleKnownU;	///< Histograms to count reconstructed double Delayline signals with known U hit
+		TH1I*	fRecoDlineDoubleKnownV;	///< Histograms to count reconstructed double Delayline signals with known V hit
+		TH1I*	fRecoDlineDoubleKnownW;	///< Histograms to count reconstructed double Delayline signals with known W hit
 		TH1I*	fRecoDlineSorted;	///< Histogram counting number of hits after Delayline reconstruction
 		TH2I*	fRecoDlineSortvsMcpHits;	///< No. of sorted events after Delayline reconstruction vs. Mcp hits
 		TH1I*	fRecoDlineSortedYield;	///< Sorted Events yield after Delayline reconstruction as a quotient

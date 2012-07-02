@@ -76,6 +76,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 	
+	fieldname = basename + "hist_tofdiff_min";
+	Double_t hist_tofdiff_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_tofdiff_max";
+	Double_t hist_tofdiff_max = fConfigFile->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_tofdiff_bins";
+	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
+	
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 	
@@ -298,6 +305,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Histograms for layer overlay check
 	folder = basefolder + "/" + mShortName + "_sort/det/overlay";
 	
+#include "../../bcn/TRemiUnpackProcHexAnode.h"
 	hname = "Y" + mUlabel + mVlabel + "_Y" + mUlabel + mWlabel;
 	hxtitle = "y(" + mUlabel + mVlabel + ") - y(" + mUlabel + mWlabel + ") [mm]";
 	hytitle = "y(" + mUlabel + mWlabel + ") [mm]";
@@ -347,7 +355,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	if (mUseReconstruct)
 	{
 		// Reconstruction spectra
-		folder = basefolder + "/" + mShortName + "_sort/det/reco";
+		folder = basefolder + "/" + mShortName + "_sort/det/reco/mcp";
 		
 		binsname = basename + "hist_hits_bins";
 		minname = basename + "hist_hits_min";
@@ -358,8 +366,24 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
 		hname = "RecoMcp_" + mShortName;
-		htitle = "Reconstructed MCP signals " + mLongName;
+		htitle = "Reconstructed total MCP signals " + mLongName;
 		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp" + mUlabel + mVlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mVlabel + " layers";
+		fRecoMcpUV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp" + mUlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mWlabel + " layers";
+		fRecoMcpUW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp" + mVlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mVlabel + " and " + mWlabel + " layers";
+		fRecoMcpVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp" + mUlabel + mVlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from all three layers";
+		fRecoMcpUVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcpSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
@@ -372,6 +396,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		maxname = basename + "hist_sortedyield_max";
 		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
+		folder = basefolder + "/" + mShortName + "_sort/det/reco/Dline";
 		binsname = basename + "hist_hits_bins";
 		minname = basename + "hist_hits_min";
 		maxname = basename + "hist_hits_max";
@@ -383,6 +408,30 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		hname = "RecoDline_" + mShortName;
 		htitle = "Reconstructed Delayline signals " + mLongName;
 		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mUlabel + "Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mUlabel + " layer";
+		fRecoDlineSingleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mVlabel + "Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mVlabel + " layer";
+		fRecoDlineSingleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mWlabel + "Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mWlabel + " layer";
+		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mUlabel + "Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mUlabel + " layer";
+		fRecoDlineDoubleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mVlabel + "Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mVlabel + " layer";
+		fRecoDlineDoubleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline" + mWlabel + "Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mWlabel + " layer";
+		fRecoDlineDoubleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDlineSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
@@ -396,8 +445,20 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 	
+	// Histograms showing differences between neighbouring hits
+	folder = basefolder + "/" + mShortName + "_sort" + "/det/diff";
 	
-	// Histograms to check for lost events
+	hname = mUlabel + "diffVsTofDiff_" + mShortName + "_sort";
+	htitle = mUlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortUdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
+	
+	hname = mVlabel + "diffVsTofDiff_" + mShortName + "_sort";
+	htitle = mVlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortVdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
+	
+	hname = mWlabel + "diffVsTofDiff_" + mShortName + "_sort";
+	htitle = mWlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
+	fSortWdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 	
 	//-------------------//
 	// Create conditions //
@@ -809,6 +870,13 @@ void TRemiUnpackProcHexAnode::Reconstruct()
 		NumReconstruct += ReconstructMcpUV();
 		NumReconstruct += ReconstructMcpUW();
 		NumReconstruct += ReconstructMcpVW();
+		
+		// Fill some histograms
+		fRecoMcp->Fill(NumReconstruct);
+		fRecoMcpSorted->Fill(mDetectorHits.size());
+		fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+		if (mNumTofHits)
+			fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
 	}
 	
 	// Reconstruct missing delayline signals
@@ -890,11 +958,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 	}
 	
 	// Fill some histograms
-	fRecoMcp->Fill(NumReconstruct);
-	fRecoMcpSorted->Fill(mDetectorHits.size());
-	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
-	if (mNumTofHits)
-		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	fRecoMcpUVW->Fill(NumReconstruct);
 	
 	return NumReconstruct;
 }
@@ -950,11 +1014,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUV()
 	}
 	
 	// Fill some histograms
-	fRecoMcp->Fill(NumReconstruct);
-	fRecoMcpSorted->Fill(mDetectorHits.size());
-	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
-	if (mNumTofHits)
-		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	fRecoMcpUV->Fill(NumReconstruct);
 	
 	return NumReconstruct;
 }
@@ -1011,11 +1071,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUW()
 	}
 	
 	// Fill some histograms
-	fRecoMcp->Fill(NumReconstruct);
-	fRecoMcpSorted->Fill(mDetectorHits.size());
-	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
-	if (mNumTofHits)
-		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	fRecoMcpUW->Fill(NumReconstruct);
 	
 	return NumReconstruct;
 }
@@ -1072,11 +1128,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpVW()
 	}
 	
 	// Fill some histograms
-	fRecoMcp->Fill(NumReconstruct);
-	fRecoMcpSorted->Fill(mDetectorHits.size());
-	fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
-	if (mNumTofHits)
-		fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	fRecoMcpVW->Fill(NumReconstruct);
 	
 	return NumReconstruct;
 }
@@ -1097,6 +1149,12 @@ Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
 	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
 	
 	Int_t NumReconstruct = 0;
+	mNumReconstructSingleKnownU = 0;
+	mNumReconstructSingleKnownV = 0;
+	mNumReconstructSingleKnownW = 0;
+	mNumReconstructDoubleKnownU = 0;
+	mNumReconstructDoubleKnownV = 0;
+	mNumReconstructDoubleKnownW = 0;
 	Bool_t HaveReconstructed;
 	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
 	while (McpIt != VectorMcp.end())
@@ -1199,6 +1257,12 @@ Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
 	
 	// Fill some histograms
 	fRecoDline->Fill(NumReconstruct);
+	fRecoDlineSingleKnownU->Fill(mNumReconstructSingleKnownU);
+	fRecoDlineSingleKnownV->Fill(mNumReconstructSingleKnownV);
+	fRecoDlineSingleKnownW->Fill(mNumReconstructSingleKnownW);
+	fRecoDlineDoubleKnownU->Fill(mNumReconstructDoubleKnownU);
+	fRecoDlineDoubleKnownV->Fill(mNumReconstructDoubleKnownV);
+	fRecoDlineDoubleKnownW->Fill(mNumReconstructDoubleKnownW);
 	fRecoDlineSorted->Fill(mDetectorHits.size());
 	fRecoDlineSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
 	if (mNumTofHits)
@@ -1271,6 +1335,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownW++;
 							break;
 						case kU2:
 							switch (WhichReconstructB)
@@ -1287,6 +1352,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownW++;
 							break;
 						case kV1:
 							switch (WhichReconstructB)
@@ -1303,6 +1369,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownU++;
 							break;
 						case kV2:
 							switch (WhichReconstructB)
@@ -1319,6 +1386,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownU++;
 							break;
 						case kW1:
 							switch (WhichReconstructB)
@@ -1335,6 +1403,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownV++;
 							break;
 						case kW2:
 							switch (WhichReconstructB)
@@ -1351,6 +1420,7 @@ Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& 
 								default:
 									break;
 							}
+							mNumReconstructDoubleKnownV++;
 							break;
 						default:
 							break;
@@ -1385,10 +1455,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kV1:
 				case kV2: // Known layer is W
 					AddUWPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
 					break;
 				case kW1:
 				case kW2: // Known layer is V
 					AddUVPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownV++;
 					break;
 				default:
 					break;
@@ -1400,10 +1472,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kV1:
 				case kV2: // Known layer is W
 					AddUWPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
 					break;
 				case kW1:
 				case kW2: // Known layer is V
 					AddUVPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownV++;
 					break;
 				default:
 					break;
@@ -1415,10 +1489,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kW1:
 				case kW2: // Known layer is U
 					AddUVPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownU++;
 					break;
 				case kU1:
 				case kU2: // Known layer is W
 					AddVWPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
 					break;
 				default:
 					break;
@@ -1430,10 +1506,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kW1:
 				case kW2: // Known layer is U
 					AddUVPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownU++;
 					break;
 				case kU1:
 				case kU2: // Known layer is W
 					AddVWPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
 					break;
 				default:
 					break;
@@ -1445,10 +1523,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kU1:
 				case kU2: // Known layer is V
 					AddVWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownV++;
 					break;
 				case kV1:
 				case kV2: // Known layer is U
 					AddUWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownU++;
 					break;
 				default:
 					break;
@@ -1460,10 +1540,12 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 				case kU1:
 				case kU2: // Known layer is V
 					AddVWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownV++;
 					break;
 				case kV1:
 				case kV2: // Known layer is U
 					AddUWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownU++;
 					break;
 				default:
 					break;
