@@ -78,6 +78,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "graph_hits_num_average";
 	Int_t rolling_graph_average = fConfigFile->read(fieldname.Data(), 100);
 	
+	fieldname = basename + "hist_hits_bins";
+	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
+	
 	
 	//-------------------//
 	// Create Parameters //
@@ -118,10 +121,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	
 	hname = "McpHits_" + mShortName;
 	htitle = "No. of MCP Hits " + mLongName + " detector";
-	TString binsname = basename + "hist_hits_bins";
-	TString minname = basename + "hist_hits_min";
-	TString maxname = basename + "hist_hits_max";
-	fMcpHits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	// Rolling Graph for no. of MCP hits
 	folder = basefolder + "/" + mShortName + "/";
@@ -132,9 +132,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	
 	hname = "TofDiff_" + mShortName + "_all";
 	htitle = "Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
-	binsname = basename + "hist_tofdiff_bins";
-	minname = basename + "hist_tofdiff_min";
-	maxname = basename + "hist_tofdiff_max";
+	TString binsname = basename + "hist_tofdiff_bins";
+	TString minname = basename + "hist_tofdiff_min";
+	TString maxname = basename + "hist_tofdiff_max";
 	fTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
 	
 	//-------------------//

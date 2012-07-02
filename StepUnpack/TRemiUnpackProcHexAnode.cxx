@@ -76,6 +76,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 	
+	fieldname = basename + "hist_hits_bins";
+	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
+	
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 	
@@ -112,60 +115,56 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Create histograms //
 	//-------------------//
 	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
-	
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 	
 	hname = "U1Hits_" + mShortName;
 	htitle = "No. of U1 Hits " + mLongName + " detector";
-	fU1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fU1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "U2Hits_" + mShortName;
 	htitle = "No. of U2 Hits " + mLongName + " detector";
-	fU2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fU2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "V1Hits_" + mShortName;
 	htitle = "No. of V1 Hits " + mLongName + " detector";
-	fV1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fV1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "V2Hits_" + mShortName;
 	htitle = "No. of V2 Hits " + mLongName + " detector";
-	fV2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fV2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "W1Hits_" + mShortName;
 	htitle = "No. of W1 Hits " + mLongName + " detector";
-	fW1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fW1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "W2Hits_" + mShortName;
 	htitle = "No. of W2 Hits " + mLongName + " detector";
-	fW2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fW2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "U1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of U1 hits vs. MCP hits " + mLongName + " detector";
-	fU1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. U1 hits");
+	fU1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. U1 hits");
 	
 	hname = "U2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of U2 hits vs. MCP hits " + mLongName + " detector";
-	fU2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. U2 hits");
+	fU2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. U2 hits");
 	
 	hname = "V1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of V1 hits vs. MCP hits " + mLongName + " detector";
-	fV1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. V1 hits");
+	fV1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. V1 hits");
 	
 	hname = "V2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of V2 hits vs. MCP hits " + mLongName + " detector";
-	fV2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. V2 hits");
+	fV2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. V2 hits");
 	
 	hname = "W1HitsWsMcpHits_" + mShortName;
 	htitle = "No. of W1 hits vs. MCP hits " + mLongName + " detector";
-	fW1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. W1 hits");
+	fW1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. W1 hits");
 	
 	hname = "W2HitsWsMcpHits_" + mShortName;
 	htitle = "No. of W2 hits vs. MCP hits " + mLongName + " detector";
-	fW2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. W2 hits");
+	fW2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. W2 hits");
 	
 
 	// Time-sum spectra
@@ -219,16 +218,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// check histograms for sorting
 	folder = basefolder + "/" + mShortName + "_sort/det/counts";
 	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
 	hname = "SortedEvents_" + mShortName;
 	htitle = "No. of sorted events " + mLongName + " detector";
 	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
-	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
 	
 	hname = "SortedYield_" + mShortName;
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
@@ -349,37 +345,33 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		// Reconstruction spectra
 		folder = basefolder + "/" + mShortName + "_sort/det/reco/mcp";
 		
-		binsname = basename + "hist_hits_bins";
-		minname = basename + "hist_hits_min";
-		maxname = basename + "hist_hits_max";
-		
 		hname = "RecoMcp_" + mShortName;
 		htitle = "Reconstructed total MCP signals " + mLongName;
-		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcp = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcp_" + mUlabel + mVlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mVlabel + " layers";
-		fRecoMcpUV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcpUV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcp_" + mUlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mWlabel + " layers";
-		fRecoMcpUW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcpUW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcp_" + mVlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mVlabel + " and " + mWlabel + " layers";
-		fRecoMcpVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcpVW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcp_" + mUlabel + mVlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from all three layers";
-		fRecoMcpUVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcpUVW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcpSortedEvents_" + mShortName;
 		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
-		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 		
 		hname = "RecoMcpSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
-		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
 		
 		hname = "RecoMcpSortedYield_" + mShortName;
 		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
@@ -389,45 +381,42 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
 		folder = basefolder + "/" + mShortName + "_sort/det/reco/Dline";
-		binsname = basename + "hist_hits_bins";
-		minname = basename + "hist_hits_min";
-		maxname = basename + "hist_hits_max";
-		
+
 		hname = "RecoDline_" + mShortName;
 		htitle = "Reconstructed Delayline signals " + mLongName;
-		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDline = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mUlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mUlabel + " layer";
-		fRecoDlineSingleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineSingleKnownU = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mVlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mVlabel + " layer";
-		fRecoDlineSingleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineSingleKnownV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mWlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mWlabel + " layer";
-		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mUlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mUlabel + " layer";
-		fRecoDlineDoubleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineDoubleKnownU = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mVlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mVlabel + " layer";
-		fRecoDlineDoubleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineDoubleKnownV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mWlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mWlabel + " layer";
-		fRecoDlineDoubleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDlineDoubleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDlineSortedEvents_" + mShortName;
 		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
-		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 		
 		hname = "RecoDlineSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
-		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. Delayline hits", "No. sorted events");
+		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. Delayline hits", "No. sorted events");
 		
 		hname = "RecoDlineSortedYield_" + mShortName;
 		htitle = "No. of sorted events / No. Delayline events " + mLongName + " after Delayline reconstruction";
