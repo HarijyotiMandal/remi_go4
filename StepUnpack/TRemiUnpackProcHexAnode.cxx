@@ -360,29 +360,29 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		minname = basename + "hist_hits_min";
 		maxname = basename + "hist_hits_max";
 		
-		hname = "RecoMcpSortedEvents_" + mShortName;
-		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
-		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
-		
 		hname = "RecoMcp_" + mShortName;
 		htitle = "Reconstructed total MCP signals " + mLongName;
 		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoMcp" + mUlabel + mVlabel + "_" + mShortName;
+		hname = "RecoMcp_" + mUlabel + mVlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mVlabel + " layers";
 		fRecoMcpUV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoMcp" + mUlabel + mWlabel + "_" + mShortName;
+		hname = "RecoMcp_" + mUlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mWlabel + " layers";
 		fRecoMcpUW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoMcp" + mVlabel + mWlabel + "_" + mShortName;
+		hname = "RecoMcp_" + mVlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from " + mVlabel + " and " + mWlabel + " layers";
 		fRecoMcpVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoMcp" + mUlabel + mVlabel + mWlabel + "_" + mShortName;
+		hname = "RecoMcp_" + mUlabel + mVlabel + mWlabel + "_" + mShortName;
 		htitle =  mLongName + " MCP signals reconstructed from all three layers";
 		fRecoMcpUVW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcpSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
 		hname = "RecoMcpSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
@@ -400,37 +400,37 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		minname = basename + "hist_hits_min";
 		maxname = basename + "hist_hits_max";
 		
-		hname = "RecoDlineSortedEvents_" + mShortName;
-		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
-		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
-		
 		hname = "RecoDline_" + mShortName;
 		htitle = "Reconstructed Delayline signals " + mLongName;
 		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mUlabel + "Single_" + mShortName;
+		hname = "RecoDline_" + mUlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mUlabel + " layer";
 		fRecoDlineSingleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mVlabel + "Single_" + mShortName;
+		hname = "RecoDline_" + mVlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mVlabel + " layer";
 		fRecoDlineSingleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mWlabel + "Single_" + mShortName;
+		hname = "RecoDline_" + mWlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mWlabel + " layer";
 		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mUlabel + "Double_" + mShortName;
+		hname = "RecoDline_" + mUlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mUlabel + " layer";
 		fRecoDlineDoubleKnownU = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mVlabel + "Double_" + mShortName;
+		hname = "RecoDline_" + mVlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mVlabel + " layer";
 		fRecoDlineDoubleKnownV = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
 		
-		hname = "RecoDline" + mWlabel + "Double_" + mShortName;
+		hname = "RecoDline_" + mWlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mWlabel + " layer";
 		fRecoDlineDoubleKnownW = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDlineSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
 		hname = "RecoDlineSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
