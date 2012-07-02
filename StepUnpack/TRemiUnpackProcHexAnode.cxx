@@ -76,13 +76,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 	
-	fieldname = basename + "hist_tofdiff_min";
-	Double_t hist_tofdiff_min = fConfigFile->read (fieldname.Data(), 0.);
-	fieldname = basename + "hist_tofdiff_max";
-	Double_t hist_tofdiff_max = fConfigFile->read (fieldname.Data(), 1000.);
-	fieldname = basename + "hist_tofdiff_bins";
-	Int_t hist_tofdiff_bins = fConfigFile->read (fieldname.Data(), 1000);
-	
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 	
@@ -444,20 +437,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 	}
 	
-	// Histograms showing differences between neighbouring hits
-	folder = basefolder + "/" + mShortName + "_sort" + "/det/diff";
-	
-	hname = mUlabel + "diffVsTofDiff_" + mShortName + "_sort";
-	htitle = mUlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
-	fSortUdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
-	
-	hname = mVlabel + "diffVsTofDiff_" + mShortName + "_sort";
-	htitle = mVlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
-	fSortVdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
-	
-	hname = mWlabel + "diffVsTofDiff_" + mShortName + "_sort";
-	htitle = mWlabel + " differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
-	fSortWdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 	
 	//-------------------//
 	// Create conditions //

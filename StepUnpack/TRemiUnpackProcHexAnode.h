@@ -176,13 +176,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TGo4Picture*	fPicTimeSums;	///< Picture for Time Sums
 		//@}
 
-		/** \name Plots with differences between neighbouring particles */
-		//@{
-		TH2I*	fSortUdiffTofDiff;	///< Plot showing X difference vs. Tof difference
-		TH2I*	fSortVdiffTofDiff;	///< Plot showing y difference vs. Tof difference
-		TH2I*	fSortWdiffTofDiff;	///< Plot showing y difference vs. Tof difference
-		//@}
-	
 		/** \name Reconstruction objects */
 		//@{
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
