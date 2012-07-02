@@ -65,7 +65,9 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Int_t ReconstructMcpVW ();
 		Int_t ReconstructHexAnode ();
 		
-		Bool_t ReconstructHexAnodeSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnKnownAConSort1, TGo4WinCond* UnKnownAConSort2, std::vector< Float_t > &UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnKnownBConSort1, TGo4WinCond* UnKnownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstruct);
+		Bool_t ReconstructHexAnodeSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnKnownAConSort1, TGo4WinCond* UnKnownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, std::vector< Float_t > &UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnKnownBConSort1, TGo4WinCond* UnKnownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB);
+		void AddReconstructedHexanodeHit( std::vector<Float_t>::iterator &McpIt, std::vector<Float_t>::iterator &Known1It, std::vector<Float_t>::iterator &Known2It, std::vector<Float_t>::iterator &UnknownA1It, Float_t &NewValueA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB );
+		
 		
 		void FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue);
 		
