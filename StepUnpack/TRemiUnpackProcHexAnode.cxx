@@ -305,7 +305,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Histograms for layer overlay check
 	folder = basefolder + "/" + mShortName + "_sort/det/overlay";
 	
-#include "../../bcn/TRemiUnpackProcHexAnode.h"
 	hname = "Y" + mUlabel + mVlabel + "_Y" + mUlabel + mWlabel;
 	hxtitle = "y(" + mUlabel + mVlabel + ") - y(" + mUlabel + mWlabel + ") [mm]";
 	hytitle = "y(" + mUlabel + mWlabel + ") [mm]";
