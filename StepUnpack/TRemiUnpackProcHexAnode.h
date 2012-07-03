@@ -17,7 +17,6 @@
 
 class TRemiHexAnodeParameter;
 class TRemiReconstructParameter;
-class TRemiUnpackProcHexAnodeHole;
 class TRemiUnpackProcReconstruct;
 
 class TGo4WinCond;
@@ -43,6 +42,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		void SortDetecor();
 		
 	protected :
+		enum eHexAnodeReconstruct {kU1 = 1, kU2 = 2, kV1 = 3, kV2 = 4, kW1 = 5, kW2 = 6};
 		
 		void AddUVWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value);
 		void AddUVPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value);
@@ -59,6 +59,15 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TRemiXY	CalculateXYfromVW (Float_t Vvalue, Float_t Wvalue);
 		
 		void Reconstruct ();
+		Int_t ReconstructMcpUVW ();
+		Int_t ReconstructMcpUV ();
+		Int_t ReconstructMcpUW ();
+		Int_t ReconstructMcpVW ();
+		Int_t ReconstructHexAnode ();
+		
+		Bool_t ReconstructHexAnodeSingleHit (std::vector< Float_t > &KnownList1, std::vector< Float_t > &KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector<Float_t>::iterator &McpIt, std::vector< Float_t > &UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnKnownAConSort1, TGo4WinCond* UnKnownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, std::vector< Float_t > &UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnKnownBConSort1, TGo4WinCond* UnKnownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB);
+		void AddReconstructedHexanodeHit( std::vector<Float_t>::iterator &McpIt, std::vector<Float_t>::iterator &Known1It, std::vector<Float_t>::iterator &Known2It, std::vector<Float_t>::iterator &UnknownA1It, Float_t &NewValueA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB );
+		
 		
 		void FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue);
 		
@@ -78,7 +87,6 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		TRemiHexAnodeParameter* fParaPos; /**< User parameter for the position calculation */
 		
-		TRemiUnpackProcHexAnodeHole* fHole; /**< Object handling hole effects. Will only be initialised when mIsHole is true. */
 		
 		/** \name Pictures and Spectra for layer overlap check */
 		//@{
@@ -173,7 +181,37 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Bool_t	mUseReconstruct;	///< Saves if reconstruction is used for events
 		TRemiUnpackProcReconstruct*	fReconstruct;	///< Contains functions used for reconstruction
 		TRemiReconstructParameter*	fParaReconst;	///< Parameter object for reconstruction
+		Char_t	mNumReconstructSingleKnownU;
+		Char_t	mNumReconstructSingleKnownV;
+		Char_t	mNumReconstructSingleKnownW;
+		Char_t	mNumReconstructDoubleKnownU;
+		Char_t	mNumReconstructDoubleKnownV;
+		Char_t	mNumReconstructDoubleKnownW;
 		//@}
+		
+		/** \name Reconstruction histograms */
+		//@{
+		TH1I*	fRecoMcp;	///< Histograms to count total reconstructed MCP signals
+		TH1I*	fRecoMcpUV;	///< Histograms to count reconstructed MCP signals from U and V layer
+		TH1I*	fRecoMcpUW;	///< Histograms to count reconstructed MCP signals from U and W layer
+		TH1I*	fRecoMcpVW;	///< Histograms to count reconstructed MCP signals from V and W layer
+		TH1I*	fRecoMcpUVW;	///< Histograms to count reconstructed MCP signals from all three layers
+		TH1I*	fRecoMcpSorted;	///< Histogram counting number of hits after MCP reconstruction
+		TH2I*	fRecoMcpSortvsMcpHits;	///< No. of sorted events after MCP reconstruction vs. Mcp hits
+		TH1I*	fRecoMcpSortedYield;	///< Sorted Events yield after MCP reconstruction as a quotient
+		
+		TH1I*	fRecoDline;	///< Histograms to count total reconstructed Delayline signals
+		TH1I*	fRecoDlineSingleKnownU;	///< Histograms to count reconstructed single Delayline signals with known U hit
+		TH1I*	fRecoDlineSingleKnownV;	///< Histograms to count reconstructed single Delayline signals with known V hit
+		TH1I*	fRecoDlineSingleKnownW;	///< Histograms to count reconstructed single Delayline signals with known W hit
+		TH1I*	fRecoDlineDoubleKnownU;	///< Histograms to count reconstructed double Delayline signals with known U hit
+		TH1I*	fRecoDlineDoubleKnownV;	///< Histograms to count reconstructed double Delayline signals with known V hit
+		TH1I*	fRecoDlineDoubleKnownW;	///< Histograms to count reconstructed double Delayline signals with known W hit
+		TH1I*	fRecoDlineSorted;	///< Histogram counting number of hits after Delayline reconstruction
+		TH2I*	fRecoDlineSortvsMcpHits;	///< No. of sorted events after Delayline reconstruction vs. Mcp hits
+		TH1I*	fRecoDlineSortedYield;	///< Sorted Events yield after Delayline reconstruction as a quotient
+		//@}
+			
 
 };
 

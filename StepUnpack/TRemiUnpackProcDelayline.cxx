@@ -70,6 +70,9 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	Double_t hist_tsum_max = fConfigFile->read (fieldname.Data(), 20000.);
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
+	
+	fieldname = basename + "hist_hits_bins";
+	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
 
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
@@ -97,44 +100,40 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	// Create histograms //
 	//-------------------//
 
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
-
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 	
 	hname = "X1Hits_" + mShortName;
 	htitle = "No. of X1 Hits " + mLongName + " detector";
-	fX1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fX1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "X2Hits_" + mShortName;
 	htitle = "No. of X2 Hits " + mLongName + " detector";
-	fX2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fX2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "Y1Hits_" + mShortName;
 	htitle = "No. of Y1 Hits " + mLongName + " detector";
-	fY1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fY1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "Y2Hits_" + mShortName;
 	htitle = "No. of Y2 Hits " + mLongName + " detector";
-	fY2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fY2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "X1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of X1 hits vs. MCP hits " + mLongName + " detector";
-	fX1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. X1 hits");
+	fX1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. X1 hits");
 	
 	hname = "X2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of X2 hits vs. MCP hits " + mLongName + " detector";
-	fX2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. X2 hits");
+	fX2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. X2 hits");
 	
 	hname = "Y1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of Y1 hits vs. MCP hits " + mLongName + " detector";
-	fY1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. Y1 hits");
+	fY1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. Y1 hits");
 	
 	hname = "Y2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of Y2 hits vs. MCP hits " + mLongName + " detector";
-	fY2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. Y2 hits");
+	fY2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. Y2 hits");
 	
 	
 	// Time-sum spectra
@@ -174,16 +173,13 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	// check histograms for sorting
 	folder = basefolder + "/" + mShortName + "_sort/det/counts";
 	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
 	hname = "SortedEvents_" + mShortName;
 	htitle = "No. of sorted events " + mLongName + " detector";
-	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fSortedEvents = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
-	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. MCP hits", "No. sorted events");
 	
 	hname = "SortedYield_" + mShortName;
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
@@ -219,21 +215,17 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		// Reconstruction spectra
 		folder = basefolder + "/" + mShortName + "_sort/det/reco";
 		
-		binsname = basename + "hist_hits_bins";
-		minname = basename + "hist_hits_min";
-		maxname = basename + "hist_hits_max";
-		
 		hname = "RecoMcpSortedEvents_" + mShortName;
 		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
-		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 		
 		hname = "RecoMcp_" + mShortName;
 		htitle = "Reconstructed MCP signals " + mLongName;
-		fRecoMcp = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoMcp = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoMcpSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
-		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. MCP hits", "No. sorted events");
 		
 		hname = "RecoMcpSortedYield_" + mShortName;
 		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
@@ -242,21 +234,17 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		maxname = basename + "hist_sortedyield_max";
 		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
 		
-		binsname = basename + "hist_hits_bins";
-		minname = basename + "hist_hits_min";
-		maxname = basename + "hist_hits_max";
-		
 		hname = "RecoDlineSortedEvents_" + mShortName;
 		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
-		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 		
 		hname = "RecoDline_" + mShortName;
 		htitle = "Reconstructed Delayline signals " + mLongName;
-		fRecoDline = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder, "No. of reconstructed Hits");
+		fRecoDline = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDlineSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
-		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. Delayline hits", "No. sorted events");
+		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. Delayline hits", "No. sorted events");
 		
 		hname = "RecoDlineSortedYield_" + mShortName;
 		htitle = "No. of sorted events / No. Delayline events " + mLongName + " after Delayline reconstruction";
@@ -498,7 +486,7 @@ Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 			if (TMath::Abs(McpValueX - McpValueY) < tolerance) 
 			{ 
 				// now we have found a MCP value satisfying both layers
-				AddPosition( (McpValueX + McpValueY)/.5, *x1It, *x2It, *y1It, *y2It );
+				AddPosition( (McpValueX + McpValueY)/2., *x1It, *x2It, *y1It, *y2It );
 				
 				// Erase used times from delay line and MCP hit vectors
 				x1It = VectorX1.erase(x1It);
@@ -549,19 +537,27 @@ Int_t TRemiUnpackProcDelayline::ReconstructDelayline()
 	while (McpIt != VectorMcp.end())
 	{
 		HaveReconstructed = kFALSE;
-		switch(fRandom.Integer(4))
+		switch(fRandom.Integer(4)) // Random choice where to start reconstruction. Note that for each choice we will always try to reconstruct from either x or y signal, but the order of trials will change
 		{
 			case 0:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
 				break;
 			case 1:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
 				break;
 			case 2:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY2, fconTsum_y, fconSortY2, fconSortY1, kY1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
 				break;
 			case 3:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorX1, VectorX2, fconTsum_x, fconSortX1, fconSortX2, McpIt, VectorY1, fconTsum_y, fconSortY1, fconSortY2, kY2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX1, fconTsum_x, fconSortX1, fconSortX2, kX2);
 				break;
 			default:
 				break;
@@ -631,43 +627,6 @@ Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Floa
 		return kFALSE;
 }
 
-
-
-/**
- * \brief Swaps two complete HexAnode events
- *
- * This is used in the hand-written bubble-sort algorithm in ReconstructRaw()
- */
-void TRemiUnpackProcDelayline::SwapEvents (Int_t hit1, Int_t hit2)
-{
-	SwapNumbers (fRawData->fiTDC[mTdcChanMCP][hit1], fRawData->fiTDC[mTdcChanMCP][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanX1][hit1], fRawData->fiTDC[mTdcChanX1][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanX2][hit1], fRawData->fiTDC[mTdcChanX2][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanY1][hit1], fRawData->fiTDC[mTdcChanY1][hit2]);
-	SwapNumbers (fRawData->fiTDC[mTdcChanY2][hit1], fRawData->fiTDC[mTdcChanY2][hit2]);
-}
-
-/**
-* \brief Swaps two numbers
-*/
-void TRemiUnpackProcDelayline::SwapNumbers (Float_t &one, Float_t &two)
-{
-	Float_t temp;
-	temp = one;
-	one = two;
-	two = temp;
-}
-
-/**
-* \brief Swaps two numbers
-*/
-void TRemiUnpackProcDelayline::SwapNumbers (Int_t &one, Int_t &two)
-{
-	Int_t temp;
-	temp = one;
-	one = two;
-	two = temp;
-}
 
 
 ClassImp(TRemiUnpackProcDelayline);

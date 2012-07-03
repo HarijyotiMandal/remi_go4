@@ -63,7 +63,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  * \param ConSort1 Valid range window condition for first signal
  * \param ConSort2 Valid range window condition for second signal
  */
-Int_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
+Bool_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
 	List1It = std::lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
 	while ( (List1It != List1.end()) && (*List1It != McpValue + ConSort1->GetXUp()) )

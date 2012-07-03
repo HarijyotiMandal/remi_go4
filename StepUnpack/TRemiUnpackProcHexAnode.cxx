@@ -9,7 +9,6 @@
 
 #include "Parameters/TRemiHexAnodeParameter.h"
 #include "Parameters/TRemiReconstructParameter.h"
-#include "TRemiUnpackProcHexAnodeHole.h"
 #include "TRemiUnpackProcReconstruct.h"
 #include "../EventElement/TRemiExtractEvent.h"
 #include "../Core/Point/TRemiXY.h"
@@ -77,6 +76,9 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	fieldname = basename + "hist_tsum_bins";
 	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
 	
+	fieldname = basename + "hist_hits_bins";
+	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
+	
 	fieldname = basename + "use_reconstruct";
 	mUseReconstruct = fConfigFile->read (fieldname.Data(), false);
 	
@@ -113,60 +115,56 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// Create histograms //
 	//-------------------//
 	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
-	
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 	
 	hname = "U1Hits_" + mShortName;
 	htitle = "No. of U1 Hits " + mLongName + " detector";
-	fU1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fU1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "U2Hits_" + mShortName;
 	htitle = "No. of U2 Hits " + mLongName + " detector";
-	fU2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fU2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "V1Hits_" + mShortName;
 	htitle = "No. of V1 Hits " + mLongName + " detector";
-	fV1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fV1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "V2Hits_" + mShortName;
 	htitle = "No. of V2 Hits " + mLongName + " detector";
-	fV2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fV2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "W1Hits_" + mShortName;
 	htitle = "No. of W1 Hits " + mLongName + " detector";
-	fW1Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fW1Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "W2Hits_" + mShortName;
 	htitle = "No. of W2 Hits " + mLongName + " detector";
-	fW2Hits = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fW2Hits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "U1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of U1 hits vs. MCP hits " + mLongName + " detector";
-	fU1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. U1 hits");
+	fU1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. U1 hits");
 	
 	hname = "U2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of U2 hits vs. MCP hits " + mLongName + " detector";
-	fU2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. U2 hits");
+	fU2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. U2 hits");
 	
 	hname = "V1HitsVsMcpHits_" + mShortName;
 	htitle = "No. of V1 hits vs. MCP hits " + mLongName + " detector";
-	fV1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. V1 hits");
+	fV1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. V1 hits");
 	
 	hname = "V2HitsVsMcpHits_" + mShortName;
 	htitle = "No. of V2 hits vs. MCP hits " + mLongName + " detector";
-	fV2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. V2 hits");
+	fV2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. V2 hits");
 	
 	hname = "W1HitsWsMcpHits_" + mShortName;
 	htitle = "No. of W1 hits vs. MCP hits " + mLongName + " detector";
-	fW1McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. W1 hits");
+	fW1McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. W1 hits");
 	
 	hname = "W2HitsWsMcpHits_" + mShortName;
 	htitle = "No. of W2 hits vs. MCP hits " + mLongName + " detector";
-	fW2McpHits = MakeH2<TH2I> (hname, htitle, binsname, minname, maxname, binsname, minname, maxname, folder, "No. MCP hits", "No. W2 hits");
+	fW2McpHits = MakeH2<TH2I> (hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. W2 hits");
 	
 
 	// Time-sum spectra
@@ -220,16 +218,13 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	// check histograms for sorting
 	folder = basefolder + "/" + mShortName + "_sort/det/counts";
 	
-	binsname = basename + "hist_hits_bins";
-	minname = basename + "hist_hits_min";
-	maxname = basename + "hist_hits_max";
 	hname = "SortedEvents_" + mShortName;
 	htitle = "No. of sorted events " + mLongName + " detector";
-	fSortedEvents = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	fSortedEvents = MakeH1<TH1I>(hname, htitle,hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
-	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, binsname,  minname, maxname, binsname,  minname, maxname, folder, "No. MCP hits", "No. sorted events");
+	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
 	
 	hname = "SortedYield_" + mShortName;
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
@@ -345,7 +340,92 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fScalefactors = MakeH2<TH2I> (hname, htitle, bins, mScalefMin, mScalefMax, bins, mScalefMin, mScalefMax, folder, hxtitle, hytitle);
 	}
 	
-	// Histograms to check for lost events
+	if (mUseReconstruct)
+	{
+		// Reconstruction spectra
+		folder = basefolder + "/" + mShortName + "_sort/det/reco/mcp";
+		
+		hname = "RecoMcp_" + mShortName;
+		htitle = "Reconstructed total MCP signals " + mLongName;
+		fRecoMcp = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp_" + mUlabel + mVlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mVlabel + " layers";
+		fRecoMcpUV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp_" + mUlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mUlabel + " and " + mWlabel + " layers";
+		fRecoMcpUW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp_" + mVlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from " + mVlabel + " and " + mWlabel + " layers";
+		fRecoMcpVW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcp_" + mUlabel + mVlabel + mWlabel + "_" + mShortName;
+		htitle =  mLongName + " MCP signals reconstructed from all three layers";
+		fRecoMcpUVW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoMcpSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after MCP reconstruction";
+		fRecoMcpSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
+		
+		hname = "RecoMcpSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
+		
+		hname = "RecoMcpSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoMcpSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+		
+		folder = basefolder + "/" + mShortName + "_sort/det/reco/Dline";
+
+		hname = "RecoDline_" + mShortName;
+		htitle = "Reconstructed Delayline signals " + mLongName;
+		fRecoDline = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mUlabel + "_Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mUlabel + " layer";
+		fRecoDlineSingleKnownU = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mVlabel + "_Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mVlabel + " layer";
+		fRecoDlineSingleKnownV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mWlabel + "_Single_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mWlabel + " layer";
+		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mUlabel + "_Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mUlabel + " layer";
+		fRecoDlineDoubleKnownU = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mVlabel + "_Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mVlabel + " layer";
+		fRecoDlineDoubleKnownV = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDline_" + mWlabel + "_Double_" + mShortName;
+		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mWlabel + " layer";
+		fRecoDlineDoubleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
+		
+		hname = "RecoDlineSortedEvents_" + mShortName;
+		htitle = "No. of sorted events " + mLongName + " detector after Delayline reconstruction";
+		fRecoDlineSorted = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
+		
+		hname = "RecoDlineSortVsMcp_" + mShortName;
+		htitle = "No. sorted events vs No. Delayline hits " + mLongName + " after Delayline reconstruction";
+		fRecoDlineSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. Delayline hits", "No. sorted events");
+		
+		hname = "RecoDlineSortedYield_" + mShortName;
+		htitle = "No. of sorted events / No. Delayline events " + mLongName + " after Delayline reconstruction";
+		binsname = basename + "hist_sortedyield_bins";
+		minname = basename + "hist_sortedyield_min";
+		maxname = basename + "hist_sortedyield_max";
+		fRecoDlineSortedYield = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder);
+	}
+	
 	
 	//-------------------//
 	// Create conditions //
@@ -413,7 +493,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	AddHistToPicture(fYuw_yvw, fPicOverlap, 0, 1);
 	AddHistToPicture(fYvw_yuv, fPicOverlap, 0, 2);
 	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 0);
-	AddHistToPicture(fXuv_xuw, fPicOverlap, 1, 1);
+	AddHistToPicture(fXuw_xvw, fPicOverlap, 1, 1);
 	AddHistToPicture(fXvw_xuv, fPicOverlap, 1, 2);
 	
 	// picture with Time Sums
@@ -424,14 +504,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	AddCondToPicture(fconTsum_v, fPicTimeSums, 0, 1);
 	AddCondToPicture(fconTsum_w, fPicTimeSums, 0, 2);
 	
-	//-----------------------------//
-	// Initialise hole environment //
-	//-----------------------------//
-	if (mIsHole)
-	{
-		folder = basefolder + "/" + mShortName;
-// 		fHole = new TRemiUnpackProcHexAnodeHole(mShortName, mLongName, mNumHitsAll, mUlabel, mVlabel, mWlabel, folder);
-	}
 	
 	//---------------------------------//
 	// Initialise other member objects //
@@ -446,8 +518,6 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
  */
 TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
 {
-	if (mIsHole)
-		delete fHole;
 	if (mUseReconstruct)
 		delete fReconstruct;
 }
@@ -460,7 +530,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 {
 	SortDetecor();
 	
-	if (mUseReconstruct);
+	if (mUseReconstruct)
 		Reconstruct();
 }
 
@@ -753,12 +823,705 @@ void TRemiUnpackProcHexAnode::AddXYPosition(Float_t McpValue, TRemiXY &XYvalues)
 	
 }
 
-
+/**
+* \brief Reconstruction routines applied before any position finding
+*/
 void TRemiUnpackProcHexAnode::Reconstruct()
 {
-
+	Int_t NumReconstruct = 0;
+	
+	// Reconstruct missing MCP signals
+	if (fParaReconst->useRecoMCP)
+	{
+		NumReconstruct += ReconstructMcpUVW();
+		NumReconstruct += ReconstructMcpUV();
+		NumReconstruct += ReconstructMcpUW();
+		NumReconstruct += ReconstructMcpVW();
+		
+		// Fill some histograms
+		fRecoMcp->Fill(NumReconstruct);
+		fRecoMcpSorted->Fill(mDetectorHits.size());
+		fRecoMcpSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+		if (mNumTofHits)
+			fRecoMcpSortedYield->Fill(static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits));
+	}
+	
+	// Reconstruct missing delayline signals
+	if (fParaReconst->useRecoDelayline)
+		NumReconstruct += ReconstructHexAnode();
+	
+	// We may have to sort the detector hits now
+	if (NumReconstruct)
+		std::sort (mDetectorHits.begin(), mDetectorHits.end());
+	
 }
 
+/**
+* \brief Reconstruction of MCP signals from U, V and W layers
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(8); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), v1It, v2It, w1It, w2It;
+	Float_t	McpValueU, McpValueV, McpValueW;
+	Float_t toleranceUV = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_v->GetXUp() -fconTsum_v->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Float_t toleranceUW = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Float_t toleranceVW = ( fconTsum_v->GetXUp() - fconTsum_v->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		v1It=VectorV1.begin(), v2It=VectorV2.begin(); // Reset iterators for V
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1))  
+		{
+			w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+			while ( (RandomWalk & 0x4) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+			{
+				if ( (TMath::Abs(McpValueU - McpValueV) < toleranceUV) && (TMath::Abs(McpValueU - McpValueW) < toleranceUW)  && (TMath::Abs(McpValueV - McpValueW) < toleranceVW) ) 
+				{ 
+					// now we have found a MCP value satisfying all three layers
+					AddUVWPosition( (McpValueU + McpValueV + McpValueW)/3., *u1It, *u2It, *v1It, *v2It, *w1It, *w2It );
+					
+					// Erase used times from delay line and MCP hit vectors
+					u1It = VectorU1.erase(u1It);
+					u2It = VectorU2.erase(u2It);
+					v1It = VectorV1.erase(v1It);
+					v2It = VectorV2.erase(v2It);
+					w1It = VectorW1.erase(w1It);
+					w2It = VectorW2.erase(w2It);
+					if (RandomWalk & 0x1)
+						u2It = VectorU2.begin(); 
+					else 
+						u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					if (RandomWalk & 0x1)
+						v2It = VectorV2.begin(); 
+					else 
+						v1It = VectorV1.begin(); // reset second v iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+						FoundHit = kTRUE;
+					NumReconstruct++;
+					break; // break w loop, because first a new u and w hit have to be generated
+				}
+				else
+					(RandomWalk & 0x4) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+			}
+			if (FoundHit)
+				break; // if we had a hit also break v loop because first a new u hit has to be found
+			else
+				(RandomWalk & 0x2) ? ++v2It : ++v1It; // If no suitable w hit was found for this u and v combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable v and w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcpUVW->Fill(NumReconstruct);
+	
+	return NumReconstruct;
+}
+
+/**
+* \brief Reconstruction of MCP signals from U and V signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUV()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), v1It, v2It;
+	Float_t	McpValueU, McpValueV;
+	Float_t tolerance = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_v->GetXUp() -fconTsum_v->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		v1It=VectorV1.begin(), v2It=VectorV2.begin(); // Reset iterators for V
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1))  
+		{
+			if (TMath::Abs(McpValueU - McpValueV) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddUVPosition( (McpValueU + McpValueV)/2., *u1It, *u2It, *v1It, *v2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				u1It = VectorU1.erase(u1It);
+				u2It = VectorU2.erase(u2It);
+				v1It = VectorV1.erase(v1It);
+				v2It = VectorV2.erase(v2It);
+				if (RandomWalk & 0x1)
+					u2It = VectorU2.begin(); 
+				else 
+					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break v loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++v2It : ++v1It; // If this second v value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable v hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcpUV->Fill(NumReconstruct);
+	
+	return NumReconstruct;
+}
+
+
+/**
+* \brief Reconstruction of MCP signals from U and W signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpUW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator u1It=VectorU1.begin(), u2It=VectorU2.begin(), w1It, w2It;
+	Float_t	McpValueU, McpValueW;
+	Float_t tolerance = ( fconTsum_u->GetXUp() - fconTsum_u->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(u1It, u2It, McpValueU, VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2) : fReconstruct->RecoMCP(u2It, u1It, McpValueU, VectorU2, VectorU1, fconTsum_u, fconSortU2, fconSortU1)) 
+	{
+		w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+		{
+			if (TMath::Abs(McpValueU - McpValueW) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddUWPosition( (McpValueU + McpValueW)/2., *u1It, *u2It, *w1It, *w2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				u1It = VectorU1.erase(u1It);
+				u2It = VectorU2.erase(u2It);
+				w1It = VectorW1.erase(w1It);
+				w2It = VectorW2.erase(w2It);
+				if (RandomWalk & 0x1)
+					u2It = VectorU2.begin(); 
+				else 
+					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break w loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++u2It : ++u1It; // If no suitable w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcpUW->Fill(NumReconstruct);
+	
+	return NumReconstruct;
+}
+
+
+/**
+* \brief Reconstruction of MCP signals from V and W signal
+* \return Number of reconstructed MCP signals
+*/
+Int_t TRemiUnpackProcHexAnode::ReconstructMcpVW()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct=0;
+	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	
+	std::vector<Float_t>::iterator v1It=VectorV1.begin(), v2It=VectorV2.begin(), w1It, w2It;
+	Float_t	McpValueV, McpValueW;
+	Float_t tolerance = ( fconTsum_v->GetXUp() - fconTsum_v->GetXLow() + fconTsum_w->GetXUp() -fconTsum_w->GetXLow() ) / 4.;	// Tolerance is the maximum allowed deviation between the MCP values calculated with each wire
+	Bool_t	FoundHit;
+	while ( (RandomWalk & 0x1) ? fReconstruct->RecoMCP(v1It, v2It, McpValueV, VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2) : fReconstruct->RecoMCP(v2It, v1It, McpValueV, VectorV2, VectorV1, fconTsum_v, fconSortV2, fconSortV1)) 
+	{
+		w1It=VectorW1.begin(), w2It=VectorW2.begin(); // Reset iterators for W
+		FoundHit = kFALSE;
+		while ( (RandomWalk & 0x2) ? fReconstruct->RecoMCP(w1It, w2It, McpValueW, VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2) : fReconstruct->RecoMCP(w2It, w1It, McpValueW, VectorW2, VectorW1, fconTsum_w, fconSortW2, fconSortW1))  
+		{
+			if (TMath::Abs(McpValueV - McpValueW) < tolerance) 
+			{ 
+				// now we have found a MCP value satisfying both layers
+				AddVWPosition( (McpValueV + McpValueW)/2., *v1It, *v2It, *w1It, *w2It );
+				
+				// Erase used times from delay line and MCP hit vectors
+				v1It = VectorV1.erase(v1It);
+				v2It = VectorV2.erase(v2It);
+				w1It = VectorW1.erase(w1It);
+				w2It = VectorW2.erase(w2It);
+				if (RandomWalk & 0x1)
+					v2It = VectorV2.begin(); 
+				else 
+					v1It = VectorV1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
+					FoundHit = kTRUE;
+				NumReconstruct++;
+				break; // break w loop, because first a new u hit has to be generated
+			}
+			else
+				(RandomWalk & 0x2) ? ++w2It : ++w1It; // If this second w value does not fit, go to next. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+		}
+		if (!FoundHit)
+			(RandomWalk & 0x1) ? ++v2It : ++v1It; // If no suitable w hit was found for this u combination, go on to the next second hit. Note: always the iterator passed second to fReconstruct->RecoMCP has to be incremented
+	}
+	
+	// Fill some histograms
+	fRecoMcpVW->Fill(NumReconstruct);
+	
+	return NumReconstruct;
+}
+
+
+/** 
+ * \brief Reconstruct missing delay signals on the Hex anode
+ */
+Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
+{
+	// Create references to input vectors
+	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];
+	std::vector<Float_t> &VectorU1 = fRawData->fiTDC[mTdcChanU1];
+	std::vector<Float_t> &VectorU2 = fRawData->fiTDC[mTdcChanU2];
+	std::vector<Float_t> &VectorV1 = fRawData->fiTDC[mTdcChanV1];
+	std::vector<Float_t> &VectorV2 = fRawData->fiTDC[mTdcChanV2];
+	std::vector<Float_t> &VectorW1 = fRawData->fiTDC[mTdcChanW1];
+	std::vector<Float_t> &VectorW2 = fRawData->fiTDC[mTdcChanW2];
+	
+	Int_t NumReconstruct = 0;
+	mNumReconstructSingleKnownU = 0;
+	mNumReconstructSingleKnownV = 0;
+	mNumReconstructSingleKnownW = 0;
+	mNumReconstructDoubleKnownU = 0;
+	mNumReconstructDoubleKnownV = 0;
+	mNumReconstructDoubleKnownW = 0;
+	Bool_t HaveReconstructed;
+	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
+	while (McpIt != VectorMcp.end())
+	{
+		HaveReconstructed = kFALSE;
+		switch(fRandom.Integer(12)) // Random choice where to start reconstruction. Note that for each choice we will always try to reconstruct from either u, v or w signal, but the order of trials will change
+		{
+			case 0:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				break;
+			case 1:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				break;
+			case 2:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				break;
+			case 3:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				break;
+			case 4:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				break;
+			case 5:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				break;
+			case 6:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				break;
+			case 7:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				break;
+			case 8:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				break;
+			case 9:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				break;
+			case 10:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU2, fconTsum_u, fconSortU2, fconSortU1, kU1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV2, fconTsum_v, fconSortV2, fconSortV1, kV1);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW2, fconTsum_w, fconSortW2, fconSortW1, kW1);
+				break;
+			case 11:
+				HaveReconstructed = ReconstructHexAnodeSingleHit(VectorV1, VectorV2, fconTsum_v, fconSortV1, fconSortV2, McpIt, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorW1, VectorW2, fconTsum_w, fconSortW1, fconSortW2, McpIt, VectorU1, fconTsum_u, fconSortU1, fconSortU2, kU2, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2);
+				if (!HaveReconstructed)
+					HaveReconstructed = ReconstructHexAnodeSingleHit(VectorU1, VectorU2, fconTsum_u, fconSortU1, fconSortU2, McpIt, VectorV1, fconTsum_v, fconSortV1, fconSortV2, kV2, VectorW1, fconTsum_w, fconSortW1, fconSortW2, kW2);
+				break;
+			default:
+				break;
+		}		
+		if (!HaveReconstructed)
+			++McpIt; // go to next MCP hit
+			else
+				NumReconstruct++; // No need to increment MCP iterator in this case because this is already done when the hit was found
+	}
+	
+	// Fill some histograms
+	fRecoDline->Fill(NumReconstruct);
+	fRecoDlineSingleKnownU->Fill(mNumReconstructSingleKnownU);
+	fRecoDlineSingleKnownV->Fill(mNumReconstructSingleKnownV);
+	fRecoDlineSingleKnownW->Fill(mNumReconstructSingleKnownW);
+	fRecoDlineDoubleKnownU->Fill(mNumReconstructDoubleKnownU);
+	fRecoDlineDoubleKnownV->Fill(mNumReconstructDoubleKnownV);
+	fRecoDlineDoubleKnownW->Fill(mNumReconstructDoubleKnownW);
+	fRecoDlineSorted->Fill(mDetectorHits.size());
+	fRecoDlineSortvsMcpHits->Fill(mNumTofHits, mDetectorHits.size());
+	if (mNumTofHits)
+		fRecoDlineSortedYield->Fill( static_cast<Float_t>(mDetectorHits.size())/static_cast<Float_t>(mNumTofHits) );
+	
+	return NumReconstruct;
+}
+
+
+/**
+* \brief Reconstructs a delay line hit on one or two wires
+* \param KnownList1 First signal vector of known layer
+* \param KnownList2 Signal signal vector of known layer
+* \param KnownConTimeSum Time sum condition for known layer
+* \param KnownConSort1 Valid range window condition for first signal of known layer
+* \param KnownConSort2 Valid range window condition for second signal of known layer
+* \param McpValue Mcp value
+* \param UnknownAList1 One signal layer of unknown layer A
+* \param UnknownAConTimeSum Time sum condition of unknown layer A
+* \param UnknownAParaSort Sorting parameter of unknown layer A
+* \param UnknownAConSort1 Valid range window condition for first signal of unknown layer A
+* \param UnknownAConSort2 Valid range window condition for second signal of unknown layer A
+* \param WhichReconstructA Indicator which signal is being reconstructed in the first place (U1, U2, V1, V2, W1 or W2)
+* \param UnknownBList1 One signal layer of unknown layer B
+* \param UnknownBConTimeSum Time sum condition of unknown layer B
+* \param UnknownBParaSort Sorting parameter of unknown layer B
+* \param UnknownBConSort1 Valid range window condition for first signal of unknown layer B
+* \param UnknownBConSort2 Valid range window condition for second signal of unknown layer B
+* \param WhichReconstructB Indicator which signal is being reconstructed in the second place (U1, U2, V1, V2, W1 or W2)
+*/
+Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& KnownList1, vector< Float_t >& KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, vector< Float_t >::iterator& McpIt, vector< Float_t >& UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnknownAConSort1, TGo4WinCond* UnknownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, vector< Float_t >& UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnknownBConSort1, TGo4WinCond* UnknownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB)
+{
+	std::vector<Float_t>::iterator Known1It, Known2It, UnknownA1It, UnknownB1It;
+	Float_t NewValueA=0, NewValueB=0;
+	Char_t RandomWalk = fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire
+	if ( (RandomWalk) ? FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2) : FindSingleLayerEvent(Known2It, Known1It, KnownList2, KnownList1, *McpIt, KnownConTimeSum, KnownConSort2, KnownConSort1) )
+	{
+		// Bitmask encoding the results from the two unknown layers
+		Char_t Result = (fReconstruct->RecoDelayline(UnknownA1It, NewValueA, UnknownAList1, *McpIt, UnknownAConTimeSum, UnknownAConSort1, UnknownAConSort2)) + (fReconstruct->RecoDelayline(UnknownB1It, NewValueB, UnknownBList1, *McpIt, UnknownBConTimeSum, UnknownBConSort1, UnknownBConSort2)) * 2;
+		
+		if (Result)
+		{
+			switch (Result)
+			{
+				case 1: // only unknown layer A
+					AddReconstructedHexanodeHit(McpIt, Known1It, Known2It, UnknownA1It, NewValueA, WhichReconstructA, WhichReconstructB);
+					UnknownA1It = UnknownAList1.erase(UnknownA1It);
+					break;
+					
+				case 2: // only unknown layer B
+					AddReconstructedHexanodeHit(McpIt, Known1It, Known2It, UnknownB1It, NewValueB, WhichReconstructB, WhichReconstructA);
+					UnknownB1It = UnknownBList1.erase(UnknownB1It);
+					break;
+					
+				case 3: // both unknown layers
+					switch (WhichReconstructA)
+					{
+						case kU1:
+							switch (WhichReconstructB)
+							{
+								case kV1:
+									AddUVWPosition(*McpIt, NewValueA, *UnknownA1It, NewValueB, *UnknownB1It, *Known1It, *Known2It);
+									break;
+								case kV2:
+									AddUVWPosition(*McpIt, NewValueA, *UnknownA1It, *UnknownB1It, NewValueB, *Known1It, *Known2It);
+									break;
+								case kW1:
+								case kW2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownW++;
+							break;
+						case kU2:
+							switch (WhichReconstructB)
+							{
+								case kV1:
+									AddUVWPosition(*McpIt, *UnknownA1It, NewValueA, NewValueB, *UnknownB1It, *Known1It, *Known2It);
+									break;
+								case kV2:
+									AddUVWPosition(*McpIt, *UnknownA1It, NewValueA, *UnknownB1It, NewValueB, *Known1It, *Known2It);
+									break;
+								case kW1:
+								case kW2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownW++;
+							break;
+						case kV1:
+							switch (WhichReconstructB)
+							{
+								case kW1:
+									AddUVWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It, NewValueB, *UnknownB1It);
+									break;
+								case kW2:
+									AddUVWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It, *UnknownB1It, NewValueB);
+									break;
+								case kU1:
+								case kU2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownU++;
+							break;
+						case kV2:
+							switch (WhichReconstructB)
+							{
+								case kW1:
+									AddUVWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA, NewValueB, *UnknownB1It);
+									break;
+								case kW2:
+									AddUVWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA, *UnknownB1It, NewValueB);
+									break;
+								case kU1:
+								case kU2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownU++;
+							break;
+						case kW1:
+							switch (WhichReconstructB)
+							{
+								case kU1:
+									AddUVWPosition(*McpIt, NewValueB, *UnknownB1It, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+									break;
+								case kU2:
+									AddUVWPosition(*McpIt, *UnknownB1It, NewValueB, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+									break;
+								case kV1:
+								case kV2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownV++;
+							break;
+						case kW2:
+							switch (WhichReconstructB)
+							{
+								case kU1:
+									AddUVWPosition(*McpIt, NewValueB, *UnknownB1It, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+									break;
+								case kU2:
+									AddUVWPosition(*McpIt, *UnknownB1It, NewValueB, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+									break;
+								case kV1:
+								case kV2:
+									std::cout << "Invalid reconstruction" << std::endl;
+								default:
+									break;
+							}
+							mNumReconstructDoubleKnownV++;
+							break;
+						default:
+							break;
+					}
+					UnknownA1It = UnknownAList1.erase(UnknownA1It);
+					UnknownB1It = UnknownBList1.erase(UnknownB1It);
+					break;
+				default:
+					break;
+			}
+			
+			McpIt = fRawData->fiTDC[mTdcChanMCP].erase(McpIt);
+			Known1It = KnownList1.erase(Known1It);
+			Known2It = KnownList2.erase(Known2It);
+		return kTRUE;
+		}
+		else 
+			return kFALSE;
+	}
+	else 
+		return kFALSE;
+}
+
+
+void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>::iterator &McpIt, std::vector<Float_t>::iterator &Known1It, std::vector<Float_t>::iterator &Known2It, std::vector<Float_t>::iterator &UnknownA1It, Float_t &NewValueA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB ) 
+{
+	switch (WhichReconstructA)
+	{
+		case kU1:
+			switch (WhichReconstructB)
+			{
+				case kV1:
+				case kV2: // Known layer is W
+					AddUWPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
+					break;
+				case kW1:
+				case kW2: // Known layer is V
+					AddUVPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownV++;
+					break;
+				default:
+					break;
+			}
+			break;
+		case kU2:
+			switch (WhichReconstructB)
+			{
+				case kV1:
+				case kV2: // Known layer is W
+					AddUWPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
+					break;
+				case kW1:
+				case kW2: // Known layer is V
+					AddUVPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownV++;
+					break;
+				default:
+					break;
+			}
+			break;
+		case kV1:
+			switch (WhichReconstructB)
+			{
+				case kW1:
+				case kW2: // Known layer is U
+					AddUVPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownU++;
+					break;
+				case kU1:
+				case kU2: // Known layer is W
+					AddVWPosition(*McpIt, NewValueA, *UnknownA1It, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
+					break;
+				default:
+					break;
+			}
+			break;
+		case kV2:
+			switch (WhichReconstructB)
+			{
+				case kW1:
+				case kW2: // Known layer is U
+					AddUVPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownU++;
+					break;
+				case kU1:
+				case kU2: // Known layer is W
+					AddVWPosition(*McpIt, *UnknownA1It, NewValueA, *Known1It, *Known2It);
+					mNumReconstructSingleKnownW++;
+					break;
+				default:
+					break;
+			}
+			break;
+		case kW1:
+			switch (WhichReconstructB)
+			{
+				case kU1:
+				case kU2: // Known layer is V
+					AddVWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownV++;
+					break;
+				case kV1:
+				case kV2: // Known layer is U
+					AddUWPosition(*McpIt, *Known1It, *Known2It, NewValueA, *UnknownA1It);
+					mNumReconstructSingleKnownU++;
+					break;
+				default:
+					break;
+			}
+			break;
+		case kW2:
+			switch (WhichReconstructB)
+			{
+				case kU1:
+				case kU2: // Known layer is V
+					AddVWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownV++;
+					break;
+				case kV1:
+				case kV2: // Known layer is U
+					AddUWPosition(*McpIt, *Known1It, *Known2It, *UnknownA1It, NewValueA);
+					mNumReconstructSingleKnownU++;
+					break;
+				default:
+					break;
+			}
+			break;
+		default:
+			break;
+	}
+}
 
 /**
  * \brief Produces histogram to see distribution of best scale factors

@@ -48,9 +48,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	basename = basename + particle + "_";
 	
-	fieldname = basename + "use_hole";
-	mIsHole = fConfigFile->read (fieldname.Data(), false);
-	
 	fieldname = basename + "hist_xy_min";
 	Double_t hist_xy_min = fConfigFile->read (fieldname.Data(), -50);
 	fieldname = basename + "hist_xy_max";

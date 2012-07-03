@@ -49,8 +49,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		Bool_t TestTofCondition(TRemiDetectorHit &Hit);
 		
 	protected:
-		Bool_t mIsHole; ///< Detector has hole or not 
-		
 		// Histograms for sorted hits
 		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 
 		
