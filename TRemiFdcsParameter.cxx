@@ -52,6 +52,7 @@ void TRemiFdcsParameter::Init()
 	AlignedAxisTol = 10.;
 	OrientedAxisTol = 10.;
 	SmallTransMomentum = .5;
+	useCrossNorm = 0;
 }
 
 //***********************************************************
@@ -82,6 +83,7 @@ Int_t TRemiFdcsParameter::PrintParameter(Text_t * n, Int_t)
 	cout << " AlignedAxisTol=" << AlignedAxisTol << endl;
 	cout << " OrientedAxisTol=" << OrientedAxisTol << endl;
 	cout << " SmallTransMomentum=" << SmallTransMomentum << endl;
+	cout << " useCrossNorm=" << useCrossNorm << endl;
 	return 0;
 }
 //-----------------------------------------------------------
@@ -110,6 +112,7 @@ Bool_t TRemiFdcsParameter::UpdateFrom(TGo4Parameter *pp)
 		AlignedAxisTol = from->AlignedAxisTol;
 		OrientedAxisTol = from->OrientedAxisTol;
 		SmallTransMomentum = from->SmallTransMomentum;
+		useCrossNorm = from->useCrossNorm;
 	}
 	else
 		cout << "Wrong parameter object: " << pp->ClassName() << endl;

@@ -53,6 +53,7 @@ class TRemiFdcsParameter : public TGo4Parameter
 		Float_t	AlignedAxisTol;	///< [deg] Maximum off-axis angle for the aligned molecule
 		Float_t	OrientedAxisTol;	///< [deg] Maximum off-axis angle for the oriented molecule
 		Float_t SmallTransMomentum;	///< [a.u.] Boundary for "small" transverse momentum
+		Bool_t useCrossNorm; ///< use cross normalization
 		
 	ClassDef(TRemiFdcsParameter,1);
 };

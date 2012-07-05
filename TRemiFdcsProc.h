@@ -64,6 +64,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1F*		fPsi_all;	///< Angle between projectile beam and electron-electron plane
 		TH1F*		fNTheta;	///< Theta distribution for elastic scattering simulation
 		TH1F*		fNPhi;	///< Phi distribution for elastic scattering simulation
+		TH1F*		fCrossNorm; ///< Cross normalization factors
 		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
 		std::vector<TH1F*>		fPerpEn_e; ///< Energy of electrons
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
@@ -97,6 +98,8 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t mNumPsi;	///< No. of Psi angle conditions
 		Int_t mNumTheta; ///< No. of Theta bins in Perp plane map
 		Double_t theta_inc; ///< Theta increments
+		std::vector<Double_t> energy_width; ///< widths of energy conditions
+		std::vector<Double_t> scat_width;	///< width of scattering angle condition
 		// --------------------------------------------------------------------------------------------------------------
 		TRemiCalcEvent		*fInput; ///< Input event
 		TGo4CondArray		*fconar_en_e2; ///< condition array for second electron energy

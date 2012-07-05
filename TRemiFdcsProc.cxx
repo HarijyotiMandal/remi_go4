@@ -308,6 +308,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fEn_e[1] = MakeH1<TH1F> ("Ene_e2", "Energy second electron", hist_en2_bins, hist_en2_min, hist_en2_max, folder);
 	fScatE2 = MakeH2<TH2F> ("Scat_Ene_e2", "Energy e2 vs. scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "Scattering angle", "Energie e2");
 	fscale = MakeH1<TH1F> ("scale_app", "applied scale factors",8,-0.5,7.5,folder,"scale factor No.");
+	fCrossNorm = MakeH1<TH1F>("cross_norm_factor", "cross normalization factors",150,0,1.5,folder,"cross norm factor");
 	fPsi_all = MakeH1<TH1F> ("Psi", "Angle between electron-electron plane and projectile", hist_ktheta_bins, hist_ktheta_min, hist_ktheta_max, folder);
 
 	// special histograms
@@ -527,6 +528,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	if (mUseCoulomb)
 		fCoulomb = new TRemiFdcsProcCoulomb (FdcsConfig);
 
+	scat_width = std::vector<Double_t> (mNumScat);
+	energy_width = std::vector<Double_t> (mNumEnE2);
 }
 
 TRemiFdcsProc::TRemiFdcsProc()
@@ -563,6 +566,7 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 		Int_t i,k,l;
 		Int_t theta_ang;
 		Bool_t valid_inp = kTRUE;
+		Double_t scat_angle, cross_norm;
 
 		//-----------------//
 		// Get input event //
@@ -735,11 +739,26 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 					}
 					Pe[1]->RotateZ(90);
 
-
 					for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
 						for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies
 							if((fconar_th_e1->At(k))->Test(Pe[0]->Theta()) && (fconar_en_e2->At(l))->Test(Pe[1]->Energy()))
 							{
+								if(fParafdcs->useCrossNorm)
+								{
+									// cross normalization routine:
+									// every event is normalized to sin(scat_angle)
+									// and the widths of the scattering angle
+									// and ejection energy conditions
+									energy_width[l] = (fconar_en_e2->At(l))->GetXUp() - (fconar_en_e2->At(l))->GetXLow();
+									if(energy_width[l]==0) energy_width[l]=1.;
+									scat_width[k] = (fconar_th_e1->At(k))->GetXUp() - (fconar_th_e1->At(k))->GetXLow();
+									if(scat_width[k]==0) scat_width[k]=1.;
+									scat_angle = TMath::Sin((Pe[0]->Theta())*TMath::DegToRad());
+									if(scat_angle==0) scat_angle = 0.00001;
+									cross_norm = 1 / scat_angle / energy_width[l] / scat_width[k];
+									scale_current *= cross_norm;
+									fCrossNorm->Fill(scale_current);
+								}
 								// info histograms
 								fPxy_recoil[k][l]->Fill(Pr->X(),Pr->Y(), scale_current);
 								fPxz_recoil[k][l]->Fill(Pr->Z(),Pr->X(), scale_current);
