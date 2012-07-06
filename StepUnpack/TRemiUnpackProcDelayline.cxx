@@ -179,7 +179,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	
 	hname = "SortVsMcp_" + mShortName;
 	htitle = "No. sorted events vs No. MCP hits " + mLongName;
-	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. MCP hits", "No. sorted events");
+	fSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
 	
 	hname = "SortedYield_" + mShortName;
 	htitle = "No. of sorted events / No. MCP events " + mLongName;
@@ -225,7 +225,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 		
 		hname = "RecoMcpSortVsMcp_" + mShortName;
 		htitle = "No. sorted events vs No. MCP hits " + mLongName + " after MCP reconstruction";
-		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. MCP hits", "No. sorted events");
+		fRecoMcpSortvsMcpHits = MakeH2<TH2I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. MCP hits", "No. sorted events");
 		
 		hname = "RecoMcpSortedYield_" + mShortName;
 		htitle = "No. of sorted events / No. MCP events " + mLongName + " after MCP reconstruction";
