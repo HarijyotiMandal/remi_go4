@@ -26,9 +26,9 @@ class TRemiEventElement : public TGo4EventElement
 		TRemiEventElement();
 		TRemiEventElement(const char* name);
 		~TRemiEventElement();
+		void CheckMacro();
 		
 	protected:
-		void RunMacro(TGo4FileSource *rootfile) const;
 	
 	ClassDef(TRemiEventElement, 1);
 };

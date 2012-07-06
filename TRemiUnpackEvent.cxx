@@ -74,6 +74,7 @@ void TRemiUnpackEvent::InitArrays()
 	fiTr = TArrayF(finum_ion);
 	fiXr = TArrayF(finum_ion);
 	fiYr = TArrayF(finum_ion);
+	
 }
 
 /**

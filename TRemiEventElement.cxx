@@ -28,32 +28,35 @@ TRemiEventElement::~TRemiEventElement()
 }
 
 /**
- * \brief Runs a macro belonging to current root file event source
+ * \brief Checks existence and runs a macro belonging to current root file event source
  */
-void TRemiEventElement::RunMacro(TGo4FileSource *rootfile) const
+void TRemiEventElement::CheckMacro()
 {
-	if (rootfile)
+	if (CheckEventSource("TGo4FileSource"))
 	{
-		cout << "*** " << ClassName() << ": Input file is " << rootfile->GetActiveName() << endl;
-		TString filename = rootfile->GetActiveName();
-		Int_t a=-1,b;
-		do
+		TGo4FileSource* rootfile = (TGo4FileSource*)GetEventSource();
+		if (rootfile)
 		{
-			b = a; // b gets last value of a
-			a = filename.Index(".", b + 1); // start searching for next dot starting from last occurence
+			cout << "*** " << ClassName() << ": Input file is " << rootfile->GetActiveName() << endl;
+			TString filename = rootfile->GetActiveName();
+			Int_t a=-1,b;
+			do
+			{
+				b = a; // b gets last value of a
+				a = filename.Index(".", b + 1); // start searching for next dot starting from last occurence
+			}
+			while (a != -1);
+			filename.Resize(b); // truncate filename up to the last dot
+			filename += ".C";
+			ifstream fFile(filename);
+			if(fFile) 
+			{
+				fFile.close();
+				cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
+				TString command = ".x " + filename;
+				gROOT->ProcessLine(command);
+			}
 		}
-		while (a != -1);
-		filename.Resize(b); // truncate filename up to the last dot
-		filename += ".C";
-		ifstream fFile(filename);
-		if(fFile) 
-		{
-			fFile.close();
-			cout << "*** TRemiUnpackEvent: Found macro " << filename << endl;
-			TString command = ".x " + filename;
-			gROOT->ProcessLine(command);
-		}
-		
 	}
 }
 

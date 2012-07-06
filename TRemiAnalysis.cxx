@@ -121,14 +121,18 @@ Int_t TRemiAnalysis::UserPreLoop()
 {
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
-	fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("Unpack"));   // of step "Unpack"
-	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
-	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Analysis"));
-	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*>   (GetOutputEvent("Fdcs"));
+	fMbsEvent = dynamic_cast<TGo4MbsEvent*> (GetInputEvent("Unpack"));   // of step "Unpack"
+	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"));
+	fCalcEvent = dynamic_cast<TRemiCalcEvent*> (GetInputEvent("Fdcs"));
+	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*> (GetOutputEvent("Fdcs"));
+	// check for event source and run pre-existing macros
+	if(fUnpackEvent)
+		fUnpackEvent->CheckMacro();
+	if(fCalcEvent)
+		fCalcEvent->CheckMacro();
 	fEvents=0;
 	fLastEvent=0;
-	
-	
+
 	// create histogram for UserEventFunc
 	fSize = MakeH1<TH1D> ("Eventsize", "Event size [b]",160,1,160);
 	
