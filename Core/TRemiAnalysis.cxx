@@ -203,8 +203,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 	else if (mExtractSource == 2)
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcqR"));
 	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
-	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
-	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
+	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"));
+	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetInputEvent("Finish"));
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
 	
 	// Check for Parameter macros when reading Root files
