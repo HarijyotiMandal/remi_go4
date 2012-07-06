@@ -34,9 +34,11 @@ TRemiEventElement::~TRemiEventElement()
 }
 
 /**
- * \brief Runs a macro belonging to current root file event source
+ * \brief Checks if a parameter file for a Root-file exists and executes it if found
+ * 
+ * If you are working with intermediate .root-files saved between analysis steps you can define a parameter macro with the same name than the root file, but the file ending '.C' instead of '.root'. Therefore, this function is called upon initialisation of the analysis for each event object.
  */
-void TRemiEventElement::RunMacro()
+void TRemiEventElement::CheckForParameterMacro()
 {
 	if (CheckEventSource("TGo4FileSource"))
 	{

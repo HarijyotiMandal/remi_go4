@@ -206,9 +206,9 @@ Int_t TRemiAnalysis::UserPreLoop()
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetOutputEvent("Unpack"));
 	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetOutputEvent("Calculate"));
 	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
-	fExtractEvent->RunMacro();
-	fUnpackEvent->RunMacro();
-	fCalcEvent->RunMacro();
+	fExtractEvent->CheckForParameterMacro();
+	fUnpackEvent->CheckForParameterMacro();
+	fCalcEvent->CheckForParameterMacro();
 	fEvents=0;
 	fLastEvent=0;
 

@@ -23,7 +23,7 @@ class TRemiEventElement : public TGo4EventElement
 		TRemiEventElement(const char* name);
 		~TRemiEventElement();
 		
-		void RunMacro();
+		void CheckForParameterMacro();
 		
 	protected:
 	
