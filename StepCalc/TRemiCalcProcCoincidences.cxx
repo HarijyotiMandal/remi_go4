@@ -146,6 +146,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistXTof = std:: vector<TH2I*> (mNumParticles);
 	fHistYTof = std:: vector<TH2I*> (mNumParticles);
 	fHistEnergy = std::vector<TH1I*> (mNumParticles);
+	fHistKerVsEnergy = std::vector<TH2I*> (mNumParticles);
 	fHistPhi = std::vector<TH1I*> (mNumParticles);
 	fHistTheta = std::vector<TH1I*> (mNumParticles);
 	fHistShperical = std::vector<TH2I*> (mNumParticles);
@@ -160,6 +161,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
+	fHistEnergy2Particle = std::vector< std::vector<TH2I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// decide if we need spectra for electrons or ions
@@ -201,7 +203,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fieldname = basename + "hist_xy_bins";
 		Int_t HistXyBins = CalcConf->read (fieldname.Data(), 100);
 		
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/";
 		
 		// Momenta of each particle
 		hname = "Px_" + mParticleNames[i] + "_" + mShortName;
@@ -262,11 +264,43 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/energy";
+		
 		hname = "Energy_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistEnergy[i] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Energy (eV)");
 		
-		folder += "/angles";
+		hname = "KerVsEnergy_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Kinetic energy relase vs. " + mParticleNames[i] + " Kin. energy for " + mLongName + " coincidence";
+		hxtitle = "Energy " + mParticleNames[i] + " (eV)";
+		fHistKerVsEnergy[i] = MakeH2<TH2I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, "KER (eV)");
+		
+		fHistEnergy2Particle[i] = std::vector<TH2I*> (mNumParticles);
+		for (UInt_t j=0; j<mNumParticles; j++)
+			if (j != i)
+			{
+				// decide if we need spectra for electrons or ions
+				TString OtherParticle;
+				if (fMomentumCalculators[i]->GetMassAu() == 1.)
+					OtherParticle = "electrons";
+				else 
+					OtherParticle = "ions";
+				
+				fieldname = basename + OtherParticle + "_hist_energy_bins";
+				Int_t HistOtherEnergyBins = fConfigFile->read(fieldname.Data(), 100);
+				fieldname = basename + OtherParticle + "_hist_energy_min";
+				Float_t HistOtherEnergyMin = fConfigFile->read(fieldname.Data(), 0.);
+				fieldname = basename + OtherParticle + "_hist_energy_max";
+				Float_t HistOtherEnergyMax = fConfigFile->read(fieldname.Data(), 100.);
+
+				hname = "EnergyCorr_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
+				htitle  = "Energy correlation between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
+				hxtitle = "Energy " + mParticleNames[j] + " (eV)";
+				hytitle = "Energy " + mParticleNames[i] + " (eV)";
+				fHistEnergy2Particle[i][j] = MakeH2<TH2I>(hname, htitle, HistOtherEnergyBins, HistOtherEnergyMin, HistOtherEnergyMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+			}
+			
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/angles";
 		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -659,15 +693,17 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			
 			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Phi() - MomOther.Phi());
 			
+			fHistKerVsEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy(), (*CoinIt)->GetKer());
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			
-			// Mutual angle spectra
+			// Correlation spectra
 			for (UInt_t j=0; j<mNumParticles; j++)
 				if (i != j)
 				{
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 		}
 		// Kinetic energy release spectrum

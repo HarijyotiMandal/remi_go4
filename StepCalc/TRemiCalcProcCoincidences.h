@@ -113,6 +113,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		/** \name Spectra and pictures showing kinetic energie release vs. individual particles' momenta */
 		//@{
+		std::vector<TH2I*>	fHistKerVsEnergy;	///< Spectra showing KER vs. energy of each particle
 		std::vector<TH2I*>	fHistKerVsPx;	///< Spectra showing KER vs. X momentum of each particle
 		std::vector<TH2I*>	fHistKerVsPy;	///< Spectra showing KER vs. y momentum of each particle
 		std::vector<TH2I*>	fHistKerVsPz;	///< Spectra showing KER vs. Z momentum of each particle
@@ -138,9 +139,10 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistShperical;	///< Spectra for the solid angle distribution of each particle
 		//@}
 		
-		/** \name Spectra with angles between particles in coincidence */
+		/** \name Spectra with relations between particles in coincidence */
 		//@{
 		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
+		std::vector< std::vector<TH2I*> >	fHistEnergy2Particle;	///< Energy correlation spectrum between two particles
 		//@}
 		
 		/** \name Newton plots for three-particle coincidences */
