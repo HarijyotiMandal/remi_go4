@@ -25,7 +25,7 @@ public:
 	virtual ~TRemiAcqirisSoftAdc()		{}
 	void runAdc(TRemiAcqirisPuls *Pulse);
 
-	enum eMethod {kNone=0, kIntegral=1, kMaximum=2, kFirstTime=3};
+	enum eMethod {kNone=0, kIntegral=1, kMaximum=2, kFirstTime=3, kModulusIntegral=4};
 	enum eBits {k8Bit=8, k16Bit=16};
 // 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
 	
@@ -37,6 +37,7 @@ public:
 	template<class T> void Integral(TRemiAcqirisPuls *Pulse);
 	template<class T> void Maximum(TRemiAcqirisPuls *Pulse);
 	template<class T> void FirstTime(TRemiAcqirisPuls *Pulse);
+	template<class T> void ModulusIntegral(TRemiAcqirisPuls *Pulse);
 	
 	void initWatchMode();
 	template<class T> void watchMode(TRemiAcqirisPuls* Pulse);
