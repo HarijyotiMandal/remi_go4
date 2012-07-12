@@ -103,6 +103,10 @@ template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pul
 			FirstTime<T>(Pulse);
 			break;
 			
+		case TRemiAcqirisSoftAdc::kModulusIntegral : 
+			ModulusIntegral<T>(Pulse);
+			break;
+			
 		default :
 			break;	
 	}
