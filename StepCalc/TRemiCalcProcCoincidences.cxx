@@ -251,13 +251,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hytitle = "Radius " + mParticleNames[i] + " (mm)";
 		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
 		
-		hname = "XTof_" + mParticleNames[i] + "_" + mShortName;
+		hname = "X_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "X " + mParticleNames[i] + " (mm)";
 		fHistXTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
-		hname = "YTof_" + mParticleNames[i] + "_" + mShortName;
+		hname = "Y_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Y vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Y " + mParticleNames[i] + " (mm)";
