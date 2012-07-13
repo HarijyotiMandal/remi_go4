@@ -402,7 +402,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
 		}
-		FillTo1DHist(fInput->fiIntensity, "Intensity_input", "Intensity value from Unpack step", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", "Calc/Input");
 		fIntensity_input->Fill(fInput->fiIntensity);
 
 		// Coincidence histograms
