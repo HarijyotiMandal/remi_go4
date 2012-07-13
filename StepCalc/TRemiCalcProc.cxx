@@ -135,7 +135,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		hname.Form("Tof" + ion_short + "_ConIntens_%i", i);
 		htitle.Form(ion_long + " position as come from Unpack step with intensity condion %i", i);
-		fTr_inputConIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder);
+		fTr_inputConIntensity[i] = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder);
 	}
 
 
