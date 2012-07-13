@@ -14,6 +14,7 @@
 #include "../Core/Extern/ConfigFile.h"
 
 #include "TGo4PolyCond.h"
+#include "TGo4CondArray.h"
 
 #include "Riostream.h"
 #include "TMath.h"
@@ -45,6 +46,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	mUseDelay = fConfigFile->read("calc_use_delay", false);
 	mSymmetricDelay = fConfigFile->read ("calc_delay_symmetric", false);
+	
+	mNumConIntensity = fConfigFile->read("calc_num_intensity_conditions", 5);
 
 	// Constants for ions
 	basename = "calc_ions_";
@@ -123,7 +126,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = electron_long + " position as come from Unpack step";
 	fXYe_input = MakeH2<TH2I> (hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
+	folder = basefolder + "/Input/Intensity";
+	
 	fIntensity_input = MakeH1<TH1I> ("Intensity_input", "Intensity value from Unpack step", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder);
+	
+	fTr_inputConIntensity = std::vector<TH1I*> (mNumConIntensity);
+	for (UShort_t i=0; i<mNumConIntensity; i++)
+	{
+		hname.Form("Tof" + ion_short + "_ConIntens_%i", i);
+		htitle.Form(ion_long + " position as come from Unpack step with intensity condion %i", i);
+		fTr_inputConIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder);
+	}
 
 
 
@@ -307,6 +320,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
 	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
 	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
+	folder = basefolder;
+	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
 	cout << "**** TRemiCalcProc: Created conditions" << endl;
 
@@ -406,6 +422,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
 			}
+			
+		// Intensity conditions
+		for (i=0; i<mNumConIntensity; i++)
+			if ( fConArIntensity->At(i)->Test(fInput->fiIntensity) )
+				for (UShort_t j=0; j<mNumIonHits; j++)
+					fTr_inputConIntensity[i]->Fill(fInput->fiIonHits[j].Tof());
 
 
 		//------------------------//

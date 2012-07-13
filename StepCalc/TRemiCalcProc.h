@@ -28,6 +28,7 @@ class TRemiCalcEvent;
 class TRemiUnpackEvent;
 
 class TGo4PolyCond;
+class TGo4CondArray;
 
 class TH2I;
 class TH1I;
@@ -57,6 +58,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
 		TH1I*	fIntensity_input;	///< Display intensity signal as it comes form Unpack step
+		//@}
+		
+		/** \name Spectra with intensity condition */
+		//@{
+		TGo4CondArray*	fConArIntensity;	///< Array of conditions on intensity
+		UShort_t	mNumConIntensity;	///< No. of intensity conditions in array fConArIntensity
+		std::vector<TH1I*>	fTr_inputConIntensity;	///< Ion Time-of-flight plots for the intensity conditions
 		//@}
 
 		/** \name Pipico related objects */
