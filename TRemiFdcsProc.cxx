@@ -59,66 +59,67 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 
-	ConfigFile *FdcsConfig = new ConfigFile ("Fdcs.conf");
-	mNumScat = FdcsConfig->read ("fdcs_num_scattering_angles", 3);
-	mNumEnE2 = FdcsConfig->read ("fdcs_num_energies_e2", 9);
-	mNumPsi = FdcsConfig->read ("fdcs_num_psi_angles", 1);
-	mNumElec = FdcsConfig->read ("num_electrons", 2);
-	mNumIon = FdcsConfig->read ("num_ions", 1);
-	mNumPzrCuts = FdcsConfig->read ("fdcs_num_pzr_cuts", 5);
-	mUseAligned = FdcsConfig->read ("fdcs_use_aligned", false);
-	mUseCoulomb = FdcsConfig->read ("fdcs_use_coulomb", false);
-	mUseScale = FdcsConfig->read ("fdcs_use_scale", false);
+// 	ConfigFile *FdcsConf = new ConfigFile ("Fdcs.conf");
+	mNumScat = fConfigFile->read ("fdcs_num_scattering_angles", 3);
+	mNumEnE2 = fConfigFile->read ("fdcs_num_energies_e2", 9);
+	mNumPsi = fConfigFile->read ("fdcs_num_psi_angles", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 2);
+	mNumIon = fConfigFile->read ("num_ions", 1);
+	mNumPzrCuts = fConfigFile->read ("fdcs_num_pzr_cuts", 5);
+	mUseAligned = fConfigFile->read ("fdcs_use_aligned", false);
+	mUseCoulomb = fConfigFile->read ("fdcs_use_coulomb", false);
+	mUseScale = fConfigFile->read ("fdcs_use_scale", false);
+	mUseRndm = fConfigFile->read ("fdcs_use_test_rndm", false);
 
-	Double_t hist_fdcs_min = FdcsConfig->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
-	Double_t hist_fdcs_max = FdcsConfig->read ("fdcs_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
-	Int_t hist_fdcs_bins = FdcsConfig->read ("fdcs_hist_fdcs_bins", 36); // number of bins in a FDCS histogram
+	Double_t hist_fdcs_min = fConfigFile->read ("fdcs_hist_fdcs_min", 0.);	// minimum angle in a FDCS histogram
+	Double_t hist_fdcs_max = fConfigFile->read ("fdcs_hist_fdcs_max", 360.); // maximum angle in a FDCS histogram
+	Int_t hist_fdcs_bins = fConfigFile->read ("fdcs_hist_fdcs_bins", 36); // number of bins in a FDCS histogram
 
-	Double_t hist_fdcs3d_phimin = FdcsConfig->read ("fdcs_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_phimax = FdcsConfig->read ("fdcs_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_phibins = FdcsConfig->read ("fdcs_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
-	Double_t hist_fdcs3d_thetamin = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_thetamax = FdcsConfig->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_thetabins = FdcsConfig->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
-	Int_t hist_fdcs3d_perpbins = FdcsConfig->read ("fdcs_hist_fdcs3d_perpbins", 36); // number of theta bins in a FDCS perpendicular map
+	Double_t hist_fdcs3d_phimin = fConfigFile->read ("fdcs_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_phimax = fConfigFile->read ("fdcs_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_phibins = fConfigFile->read ("fdcs_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamin = fConfigFile->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamax = fConfigFile->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_thetabins = fConfigFile->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Int_t hist_fdcs3d_perpbins = fConfigFile->read ("fdcs_hist_fdcs3d_perpbins", 36); // number of theta bins in a FDCS perpendicular map
 	mNumTheta = hist_fdcs3d_perpbins;
 	theta_inc = 180/mNumTheta;
-	Int_t hist_fdcs3d_smoothing = FdcsConfig->read ("fdcs_hist_fdcs3d_smoothing", 0); // smoothing degree in FDCS 3D histograms
+	Int_t hist_fdcs3d_smoothing = fConfigFile->read ("fdcs_hist_fdcs3d_smoothing", 0); // smoothing degree in FDCS 3D histograms
 
-	Double_t hist_kk_min = FdcsConfig->read ("fdcs_hist_kk_min", 0.); // minimum momentum transfer to plot
-	Double_t hist_kk_max = FdcsConfig->read ("fdcs_hist_kk_max", 2.); // maximum momentum transfer to plot
-	Int_t hist_kk_bins = FdcsConfig->read ("fdcs_hist_kk_bins", 100); // No. bins for momentum transfer plots
+	Double_t hist_kk_min = fConfigFile->read ("fdcs_hist_kk_min", 0.); // minimum momentum transfer to plot
+	Double_t hist_kk_max = fConfigFile->read ("fdcs_hist_kk_max", 2.); // maximum momentum transfer to plot
+	Int_t hist_kk_bins = fConfigFile->read ("fdcs_hist_kk_bins", 100); // No. bins for momentum transfer plots
 
-	Double_t hist_ktheta_min = FdcsConfig->read ("fdcs_hist_ktheta_min", 0.); // minimum momentum transfer angle to plot
-	Double_t hist_ktheta_max = FdcsConfig->read ("fdcs_hist_ktheta_max", 2.); // maximum momentum transfer angle to plot
-	Int_t hist_ktheta_bins = FdcsConfig->read ("fdcs_hist_ktheta_bins", 100); // No. bins for momentum transfer angle plots
+	Double_t hist_ktheta_min = fConfigFile->read ("fdcs_hist_ktheta_min", 0.); // minimum momentum transfer angle to plot
+	Double_t hist_ktheta_max = fConfigFile->read ("fdcs_hist_ktheta_max", 2.); // maximum momentum transfer angle to plot
+	Int_t hist_ktheta_bins = fConfigFile->read ("fdcs_hist_ktheta_bins", 100); // No. bins for momentum transfer angle plots
 
-	Double_t hist_scat_min = FdcsConfig->read ("fdcs_hist_scat_min", 0.); // minimum scattering angle to plot
-	Double_t hist_scat_max = FdcsConfig->read ("fdcs_hist_scat_max", 45.); // maximum scattering angle to plot
-	Int_t hist_scat_bins = FdcsConfig->read ("fdcs_hist_scat_bins", 90); // number of bins in scattering angle histograms
+	Double_t hist_scat_min = fConfigFile->read ("fdcs_hist_scat_min", 0.); // minimum scattering angle to plot
+	Double_t hist_scat_max = fConfigFile->read ("fdcs_hist_scat_max", 45.); // maximum scattering angle to plot
+	Int_t hist_scat_bins = fConfigFile->read ("fdcs_hist_scat_bins", 90); // number of bins in scattering angle histograms
 
-	Double_t hist_en1_min = FdcsConfig->read ("fdcs_hist_en1_min", 0.); // minimum first electron energy to plot
-	Double_t hist_en1_max = FdcsConfig->read ("fdcs_hist_en1_max", 200.); // maximum first electron energy to plot
-	Int_t hist_en1_bins = FdcsConfig->read("fdcs_hist_en1_bins", 50); // number of bins in first electron energy histograms
+	Double_t hist_en1_min = fConfigFile->read ("fdcs_hist_en1_min", 0.); // minimum first electron energy to plot
+	Double_t hist_en1_max = fConfigFile->read ("fdcs_hist_en1_max", 200.); // maximum first electron energy to plot
+	Int_t hist_en1_bins = fConfigFile->read("fdcs_hist_en1_bins", 50); // number of bins in first electron energy histograms
 
-	Double_t hist_en2_min = FdcsConfig->read ("fdcs_hist_en2_min", 0.); // minimum second electron energy to plot
-	Double_t hist_en2_max = FdcsConfig->read ("fdcs_hist_en2_max", 30.); // maximum second electron energy to plot
-	Int_t hist_en2_bins = FdcsConfig->read ("fdcs_hist_en2_bins", 60); // number of bins in second electron energy histograms
+	Double_t hist_en2_min = fConfigFile->read ("fdcs_hist_en2_min", 0.); // minimum second electron energy to plot
+	Double_t hist_en2_max = fConfigFile->read ("fdcs_hist_en2_max", 30.); // maximum second electron energy to plot
+	Int_t hist_en2_bins = fConfigFile->read ("fdcs_hist_en2_bins", 60); // number of bins in second electron energy histograms
 
-	Double_t hist_pzr_zmin = FdcsConfig->read ("fdcs_hist_pzr_zmin", -1.5);
-	Double_t hist_pzr_zmax = FdcsConfig->read ("fdcs_hist_pzr_zmax", 1.5);
-	Int_t hist_pzr_zbins = FdcsConfig->read ("fdcs_hist_pzr_zbins", 300);
-	Double_t hist_pzr_rmin = FdcsConfig->read ("fdcs_hist_pzr_rmin", 0.);
-	Double_t hist_pzr_rmax = FdcsConfig->read ("fdcs_hist_pzr_rmax", 1.5);
-	Int_t hist_pzr_rbins = FdcsConfig->read ("fdcs_hist_pzr_rbins", 150);
+	Double_t hist_pzr_zmin = fConfigFile->read ("fdcs_hist_pzr_zmin", -1.5);
+	Double_t hist_pzr_zmax = fConfigFile->read ("fdcs_hist_pzr_zmax", 1.5);
+	Int_t hist_pzr_zbins = fConfigFile->read ("fdcs_hist_pzr_zbins", 300);
+	Double_t hist_pzr_rmin = fConfigFile->read ("fdcs_hist_pzr_rmin", 0.);
+	Double_t hist_pzr_rmax = fConfigFile->read ("fdcs_hist_pzr_rmax", 1.5);
+	Int_t hist_pzr_rbins = fConfigFile->read ("fdcs_hist_pzr_rbins", 150);
 
-	Double_t hist_recoil_min = FdcsConfig->read ("fdcs_hist_recoil_min", -3.);
-	Double_t hist_recoil_max = FdcsConfig->read ("fdcs_hist_recoil_max", 3.);
-	Int_t hist_recoil_bins = FdcsConfig->read ("fdcs_hist_recoil_bins", 100);
+	Double_t hist_recoil_min = fConfigFile->read ("fdcs_hist_recoil_min", -3.);
+	Double_t hist_recoil_max = fConfigFile->read ("fdcs_hist_recoil_max", 3.);
+	Int_t hist_recoil_bins = fConfigFile->read ("fdcs_hist_recoil_bins", 100);
 
-	Double_t hist_kick_min = FdcsConfig->read ("fdcs_hist_recoil_kick_min", -.5);
-	Double_t hist_kick_max = FdcsConfig->read ("fdcs_hist_recoil_kick_max", .5);
-	Int_t hist_kick_bins = FdcsConfig->read ("fdcs_hist_recoil_kick_bins", 50);
+	Double_t hist_kick_min = fConfigFile->read ("fdcs_hist_recoil_kick_min", -.5);
+	Double_t hist_kick_max = fConfigFile->read ("fdcs_hist_recoil_kick_max", .5);
+	Int_t hist_kick_bins = fConfigFile->read ("fdcs_hist_recoil_kick_bins", 50);
 
 	cout << "**** TRemiFdcsProc: Loaded configuration settings" << endl;
 
@@ -300,7 +301,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
-	fScat = MakeSinusoidalH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
 
 	fEn_e = std::vector<TH1F*> (mNumElec);
 
@@ -518,15 +519,19 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 	// Object for scaling
 	if (mUseScale)
-		fScaleCuts = new TRemiFdcsProcScale (FdcsConfig);
+		fScaleCuts = new TRemiFdcsProcScale (fConfigFile);
 
 	// Object for oriented molecules
 	if (mUseAligned)
-		fAligned = new TRemiFdcsProcAlign (FdcsConfig);
+		fAligned = new TRemiFdcsProcAlign (fConfigFile);
 	
 	// Object for oriented molecules
 	if (mUseCoulomb)
-		fCoulomb = new TRemiFdcsProcCoulomb (FdcsConfig);
+		fCoulomb = new TRemiFdcsProcCoulomb (fConfigFile);
+	
+	// Object for oriented molecules
+	if (mUseRndm)
+		fRndm = new TRemiFdcsProcRandom (fConfigFile);
 
 	scat_width = std::vector<Double_t> (mNumScat);
 	energy_width = std::vector<Double_t> (mNumEnE2);
@@ -584,6 +589,11 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 		// ion
 		Pr->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);
 		Pr->SetEnabled(fInput->fiFlagr[0]);
+		
+		// if active checks for isotropic distribution
+		// NOTE: this routine overwrites all input events
+		if(mUseRndm)
+			fRndm->RandomizeEvent(Pe);
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
 		//                calculate FDCS                           //

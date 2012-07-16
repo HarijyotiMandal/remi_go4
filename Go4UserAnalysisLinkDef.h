@@ -44,6 +44,7 @@
 #pragma link C++ class TRemiFdcsProcAlign+;
 #pragma link C++ class TRemiFdcsProcCoulomb+;
 #pragma link C++ class TRemiFdcsProcScale+;
+#pragma link C++ class TRemiFdcsProcRandom+;
 #pragma link C++ class TRemiBasicParameter+;
 #pragma link C++ class TRemiDelaylineParameter;
 #pragma link C++ class TRemiHexAnodeParameter+;

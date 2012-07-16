@@ -70,15 +70,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mMILLI = 1e-3;
 	mGS2T = 1e-4;
 	
-	// Constants of current particle
-	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
-	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
-	mCHARGE_ABS = TMath::Abs(mCHARGE);
-	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
-
-	// Constant for transverse momentum
-	mPtrans_const = mCHARGE_ABS * mMILLI / (2 * mAUP);
-	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -188,6 +179,15 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	
 	// Variables for transverse momentum
 	Float_t omega, alpha, pr, phi, b_field;
+	
+	// Constants of current particle
+	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
+	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
+	mCHARGE_ABS = TMath::Abs(mCHARGE);
+	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);
+
+	// Constant for transverse momentum
+	mPtrans_const = mCHARGE_ABS * mMILLI / (2 * mAUP);
 	
 	// Constants for Newton algorithm
 	Double_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);

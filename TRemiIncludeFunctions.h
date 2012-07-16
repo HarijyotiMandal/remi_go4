@@ -59,6 +59,9 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions();
 		TRemiIncludeFunctions(const char* config_name);
 		~TRemiIncludeFunctions();
+		static std::string ConfPrefix;
+		
+		void PrefixHandler(Int_t NumArgs, char** Args);
 	
 	protected:
 		
@@ -197,7 +200,7 @@ class TRemiIncludeFunctions
 
 	ClassDef(TRemiIncludeFunctions, 1);
 };
-	
+
 // Include file with the implementation of template functions
 #include "TRemiIncludeFunctions.inline.h"
 

@@ -10,6 +10,10 @@
 #include "TCutG.h"
 #include "TRandom3.h"
 
+
+// initialisation of static member
+std::string TRemiIncludeFunctions::ConfPrefix = "";
+
 /**
  * \brief Default constructor
  *
@@ -27,7 +31,7 @@ TRemiIncludeFunctions::TRemiIncludeFunctions()
 TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
 {
 	fHistoStore = std::vector<TH1*> ();
-	fConfigFile = new ConfigFile(config_name);
+	fConfigFile = new ConfigFile(ConfPrefix + config_name);
 }
 
 
@@ -35,6 +39,21 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 {
 	cout << "deleting TRemiIncludeFunctions Member" << endl;
 }
+
+/**
+ * \brief Function to handle config file name prefix
+ */
+void TRemiIncludeFunctions::PrefixHandler(Int_t NumArgs, char** Args)
+{
+	if(NumArgs<=1)
+	{
+		ConfPrefix = "";
+	}else{
+		ConfPrefix = std::string(Args[1]);
+		cout << "**** Config file prefix is: " << ConfPrefix << endl;
+	}
+}
+
 
 /**
  * \brief Function to make a basic one-value parameter object

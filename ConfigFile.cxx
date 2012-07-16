@@ -9,11 +9,19 @@ ConfigFile::ConfigFile( string filename, string delimiter,
 	: myDelimiter(delimiter), myComment(comment), mySentry(sentry)
 {
 	// Construct a ConfigFile, getting keys and values from given file
-	
 	std::ifstream in( filename.c_str() );
-	
-	if( !in ) throw file_not_found( filename ); 
-	
+	try
+	{
+		if( !in ) throw file_not_found( filename ); 
+	}
+	catch ( file_not_found param )
+	{
+		// if exeption is thrown, create empty file
+		// to avoid segfault
+		std::ofstream out( filename.c_str() );
+		out.close();
+		std::ifstream in( filename.c_str() );
+	}
 	in >> (*this);
 }
 

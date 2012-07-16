@@ -33,77 +33,77 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Load options and constants from configuration file //
 	//----------------------------------------------------//
 
-	ConfigFile *CalcConf = new ConfigFile("Calc.conf");
+// 	ConfigFile *CalcConf = new ConfigFile("Calc.conf");
 
-	mNumIon = CalcConf->read ("num_ions", 1);
-	mNumElec = CalcConf->read ("num_electrons", 2);
+	mNumIon = fConfigFile->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 2);
 
-	TString parname_global = CalcConf->read<std::string> ("anl_parname_global", "Par analysis global");
+	TString parname_global = fConfigFile->read<std::string> ("anl_parname_global", "Par analysis global");
 
-	mUseDissociation = CalcConf->read ("use_dissociation", false);
-	mUseConparOnline = CalcConf->read ("read_conpar_online", false);
+	mUseDissociation = fConfigFile->read ("use_dissociation", false);
+	mUseConparOnline = fConfigFile->read ("read_conpar_online", false);
 
 	// Constants for energy sum spectra
-	Double_t hist_esum_min = CalcConf->read ("anl_hist_esum_min", 0.);
-	Double_t hist_esum_max = CalcConf->read ("anl_hist_esum_max", 250.);
-	Int_t hist_esum_bins = CalcConf->read ("anl_hist_esum_bins", 500);
+	Double_t hist_esum_min = fConfigFile->read ("anl_hist_esum_min", 0.);
+	Double_t hist_esum_max = fConfigFile->read ("anl_hist_esum_max", 250.);
+	Int_t hist_esum_bins = fConfigFile->read ("anl_hist_esum_bins", 500);
 
 	// Constants for momentum sum spectra
-	Double_t hist_sum_plong_min = CalcConf->read ("anl_hist_sum_plong_min", -1.);
-	Double_t hist_sum_plong_max = CalcConf->read ("anl_hist_sum_plong_max", 1.);
-	Int_t hist_sum_plong_bins = CalcConf->read ("anl_hist_sum_plong_bins", 100);
+	Double_t hist_sum_plong_min = fConfigFile->read ("anl_hist_sum_plong_min", -1.);
+	Double_t hist_sum_plong_max = fConfigFile->read ("anl_hist_sum_plong_max", 1.);
+	Int_t hist_sum_plong_bins = fConfigFile->read ("anl_hist_sum_plong_bins", 100);
 
-	mHistPsumMax = CalcConf->read ("anl_hist_sum_ptrans_max", 1.);
-	Int_t hist_sum_ptrans_bins = CalcConf->read ("anl_hist_sum_ptrans_bins", 100);
+	mHistPsumMax = fConfigFile->read ("anl_hist_sum_ptrans_max", 1.);
+	Int_t hist_sum_ptrans_bins = fConfigFile->read ("anl_hist_sum_ptrans_bins", 100);
 
 	// Constants for ion momentum spectra
 	basename = "anl_ions_";
 
 	fieldname = basename + "shortname";
-	TString ion_short = CalcConf->read<TString> (fieldname.Data(), "r");
+	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
-	TString ion_long = CalcConf->read<std::string> (fieldname.Data(), "recoil ion");
+	TString ion_long = fConfigFile->read<std::string> (fieldname.Data(), "recoil ion");
 
 	fieldname = basename + "hist_plong_min";
-	Double_t ion_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
+	Double_t ion_hist_plong_min = fConfigFile->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t ion_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_plong_max = fConfigFile->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t ion_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_plong_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_ptrans_max";
-	Double_t ion_hist_ptrans_max = CalcConf->read(fieldname.Data(), 1.);
+	Double_t ion_hist_ptrans_max = fConfigFile->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_ptrans_bins";
-	Int_t ion_hist_ptrans_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t ion_hist_ptrans_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_tof_min";
-	Double_t ion_hist_tof_min = CalcConf->read(fieldname.Data(), 0.);
+	Double_t ion_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t ion_hist_tof_max = CalcConf->read(fieldname.Data(), 5000.);
+	Double_t ion_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t ion_hist_tof_bins = CalcConf->read(fieldname.Data(), 1000);
+	Int_t ion_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
 
 	// Constants for electrons
 	basename = "anl_electrons_";
 
 	fieldname = basename + "shortname";
-	TString electron_short = CalcConf->read<TString> (fieldname.Data(), "e");
+	TString electron_short = fConfigFile->read<TString> (fieldname.Data(), "e");
 	fieldname = basename + "longname";
-	TString electron_long = CalcConf->read<std::string> (fieldname.Data(), "electron");
+	TString electron_long = fConfigFile->read<std::string> (fieldname.Data(), "electron");
 
 	fieldname = basename + "hist_plong_min";
-	Double_t electron_hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
+	Double_t electron_hist_plong_min = fConfigFile->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_plong_max";
-	Double_t electron_hist_plong_max = CalcConf->read(fieldname.Data(), 1.);
+	Double_t electron_hist_plong_max = fConfigFile->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_plong_bins";
-	Int_t electron_hist_plong_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t electron_hist_plong_bins = fConfigFile->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_energy_min";
-	Double_t electron_hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	Double_t electron_hist_energy_min = fConfigFile->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
-	Double_t electron_hist_energy_max = CalcConf->read(fieldname.Data(), 200.);
+	Double_t electron_hist_energy_max = fConfigFile->read(fieldname.Data(), 200.);
 	fieldname = basename + "hist_energy_bins";
-	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+	Int_t electron_hist_energy_bins = fConfigFile->read(fieldname.Data(), 100);
 
 
 	//-----------------------------------------------------------------//
@@ -331,14 +331,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	mMomSum = new TRemiPxyz (kTRUE);
 	mMomSumElec = new TRemiPxyz (kTRUE);
-	mMomProj = new TRemiPxyz(0, 0, fParaCalc->P_Proj, kTRUE);
+	mMomProj = new TRemiPxyz(0, 0, 0, kTRUE);
 
-	fMomElec = new TRemiCalcProcMomentum (CalcConf, "electrons");
-	fMomIon = new TRemiCalcProcMomentum (CalcConf, "ions");
+	fMomElec = new TRemiCalcProcMomentum (fConfigFile, "electrons");
+	fMomIon = new TRemiCalcProcMomentum (fConfigFile, "ions");
 
 	// Create Dissociation handler if required
 	if (mUseDissociation)
-		fDissociation = new TRemiCalcProcDiss (CalcConf);
+		fDissociation = new TRemiCalcProcDiss (fConfigFile);
 
 	// The following line can be uncommented to execute the parameter and condition setting macro conpar_online.C
 	if(mUseConparOnline)
@@ -387,7 +387,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//-----------------//
 		// Read input data //
 		//-----------------//
-
+		//initialize projectile momentum
+		mMomProj->SetZ(fParaCalc->P_Proj);
+		
 		for(i=0; i<mNumElec; i++)
 		{
 			if (fInput->fiFlage[i])

@@ -26,6 +26,8 @@
 #include "TH2Fsmooth.h"
 #include "TRemiPxyz.h"
 
+#include "TRemiFdcsProcRandom.h"
+
 #include "TGo4EventProcessor.h"
 
 #include "TArrow.h"
@@ -132,6 +134,9 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		// --------------------------------------------------------------------------------------------------------------
 		bool	mUseCoulomb;	///< Do analysis for coulomb explosion
 		TRemiFdcsProcCoulomb *fCoulomb; ///< handles all spectra related to coulomb explosion
+		// --------------------------------------------------------------------------------------------------------------
+		bool	mUseRndm;	///< Do rndm distribution test
+		TRemiFdcsProcRandom *fRndm; ///< handles all spectra related to rndm distribution
 		// --------------------------------------------------------------------------------------------------------------
 		TRemiPxyz *Pr; ///< Ion momentum vector
 		std::vector <TRemiPxyz*> Pe; ///< Electron momentum vectors

@@ -43,57 +43,57 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	// Read information from config file //
 	//-----------------------------------//
 	
-	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
+// 	ConfigFile *UnpackConf = new ConfigFile("Unpack.conf");
 	
-	mNumIon = UnpackConf->read ("num_ions", 1);
-	mNumElec = UnpackConf->read ("num_electrons", 1);
+	mNumIon = fConfigFile->read ("num_ions", 1);
+	mNumElec = fConfigFile->read ("num_electrons", 1);
 	
-	mDetIon = UnpackConf->read<TString> ("unp_ions_dettype", "wedgeandstrip");
-	mDetElec = UnpackConf->read<TString> ("unp_electrons_dettype", "delayline");
+	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "wedgeandstrip");
+	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 	
-	mUseConparOnline = UnpackConf->read ("read_conpar_online", false);
+	mUseConparOnline = fConfigFile->read ("read_conpar_online", false);
 	
-	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
-	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
+	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
+	TString condname_tstart = fConfigFile->read<std::string> ("unp_condname_tdc", "c_tstart");
 	
-	TString e_shortname = UnpackConf->read<TString> ("unp_electrons_shortname", "e");
-	TString e_longname = UnpackConf->read<std::string> ("unp_electrons_longname", "Electron");
+	TString e_shortname = fConfigFile->read<TString> ("unp_electrons_shortname", "e");
+	TString e_longname = fConfigFile->read<std::string> ("unp_electrons_longname", "Electron");
 	
-	TString r_shortname = UnpackConf->read<TString> ("unp_ions_shortname", "r");
-	TString r_longname = UnpackConf->read<std::string> ("unp_ions_longname", "Recoil ion");
+	TString r_shortname = fConfigFile->read<TString> ("unp_ions_shortname", "r");
+	TString r_longname = fConfigFile->read<std::string> ("unp_ions_longname", "Recoil ion");
 	
-	Double_t e_hist_tof_min = UnpackConf->read ("unp_electrons_hist_tof_min", 0.);
-	Double_t e_hist_tof_max = UnpackConf->read ("unp_electrons_hist_tof_max", 200.);
-	Int_t e_hist_tof_bins = UnpackConf->read ("unp_electrons_hist_tof_bins", 1000);
+	Double_t e_hist_tof_min = fConfigFile->read ("unp_electrons_hist_tof_min", 0.);
+	Double_t e_hist_tof_max = fConfigFile->read ("unp_electrons_hist_tof_max", 200.);
+	Int_t e_hist_tof_bins = fConfigFile->read ("unp_electrons_hist_tof_bins", 1000);
 	
-	Double_t e_hist_xy_min = UnpackConf->read ("unp_electrons_hist_xy_min", -50.);
-	Double_t e_hist_xy_max = UnpackConf->read ("unp_electrons_hist_xy_max", 50.);
-	Int_t e_hist_xy_bins = UnpackConf->read ("unp_electrons_hist_xy_bins", 100);
+	Double_t e_hist_xy_min = fConfigFile->read ("unp_electrons_hist_xy_min", -50.);
+	Double_t e_hist_xy_max = fConfigFile->read ("unp_electrons_hist_xy_max", 50.);
+	Int_t e_hist_xy_bins = fConfigFile->read ("unp_electrons_hist_xy_bins", 100);
 	
-	Double_t e_hist_phi_min = UnpackConf->read ("unp_electrons_hist_phi_min", 0.);
-	Double_t e_hist_phi_max = UnpackConf->read ("unp_electrons_hist_phi_max", 360.);
-	Double_t e_hist_phi_bins = UnpackConf->read ("unp_electrons_hist_phi_bins", 180);
+	Double_t e_hist_phi_min = fConfigFile->read ("unp_electrons_hist_phi_min", 0.);
+	Double_t e_hist_phi_max = fConfigFile->read ("unp_electrons_hist_phi_max", 360.);
+	Double_t e_hist_phi_bins = fConfigFile->read ("unp_electrons_hist_phi_bins", 180);
 	
-	Double_t r_hist_tof_min = UnpackConf->read ("unp_ions_hist_tof_min", 0.);
-	Double_t r_hist_tof_max = UnpackConf->read ("unp_ions_hist_tof_max", 5000.);
-	Int_t r_hist_tof_bins = UnpackConf->read ("unp_ions_hist_tof_bins", 1000);
+	Double_t r_hist_tof_min = fConfigFile->read ("unp_ions_hist_tof_min", 0.);
+	Double_t r_hist_tof_max = fConfigFile->read ("unp_ions_hist_tof_max", 5000.);
+	Int_t r_hist_tof_bins = fConfigFile->read ("unp_ions_hist_tof_bins", 1000);
 	
-	Double_t r_hist_xy_min = UnpackConf->read ("unp_ions_hist_xy_min", -50.);
-	Double_t r_hist_xy_max = UnpackConf->read ("unp_ions_hist_xy_max", 50.);
-	Int_t r_hist_xy_bins = UnpackConf->read ("unp_ions_hist_xy_bins", 100);
+	Double_t r_hist_xy_min = fConfigFile->read ("unp_ions_hist_xy_min", -50.);
+	Double_t r_hist_xy_max = fConfigFile->read ("unp_ions_hist_xy_max", 50.);
+	Int_t r_hist_xy_bins = fConfigFile->read ("unp_ions_hist_xy_bins", 100);
 	
-	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
-	mUseCoinc = UnpackConf->read ("unp_ions_coincidence", false);
+	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
+	mUseCoinc = fConfigFile->read ("unp_ions_coincidence", false);
 	
 	Double_t r_hist_tac_min, r_hist_tac_max; Int_t r_hist_tac_bins;
 	if (mUseTac) 
 	{
-		mAdcChanTac = UnpackConf->read ("unp_ions_adc_tac", 3);
+		mAdcChanTac = fConfigFile->read ("unp_ions_adc_tac", 3);
 		
-		r_hist_tac_min = UnpackConf->read("unp_ions_hist_tac_min", 0.);
-		r_hist_tac_max = UnpackConf->read("unp_ions_hist_tac_max", 10000.);
+		r_hist_tac_min = fConfigFile->read("unp_ions_hist_tac_min", 0.);
+		r_hist_tac_max = fConfigFile->read("unp_ions_hist_tac_max", 10000.);
 		mTacRange = r_hist_tac_max - r_hist_tac_min;
-		r_hist_tac_bins = UnpackConf->read("unp_ions_hist_tac_bins", 1000);
+		r_hist_tac_bins = fConfigFile->read("unp_ions_hist_tac_bins", 1000);
 	}
 
 	
@@ -113,40 +113,40 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	//--------------------------------//
 	// Initialise objects and std::vectors //
 	//--------------------------------//
-	fExtractor = new TRemiUnpackProcExtract (UnpackConf);
-	fExtractedEvent = new TRemiExtracted (UnpackConf);
+	fExtractor = new TRemiUnpackProcExtract (fConfigFile);
+	fExtractedEvent = new TRemiExtracted (fConfigFile);
 	
 	// Electron detector object
 	if (mDetElec == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (UnpackConf, "electrons");
+		TRemiUnpackProcHexAnode* ElectronHex = new TRemiUnpackProcHexAnode (fConfigFile, "electrons");
 		fElectron = ElectronHex;
 	}
 	else if (mDetElec == "delayline")
 	{
-		TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (UnpackConf, "electrons");
+		TRemiUnpackProcDelayline* ElectronDel = new TRemiUnpackProcDelayline (fConfigFile, "electrons");
 		fElectron = ElectronDel;
 	}
 	else if (mDetElec == "wedgeandstrip")
 	{
-		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "electrons");
+		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
 		fElectron = ElectronWaS;
 	}
 	
 	// Ion detector object
 	if (mDetIon == "hexanode")
 	{
-		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (UnpackConf, "ions");
+		TRemiUnpackProcHexAnode* IonHex = new TRemiUnpackProcHexAnode (fConfigFile, "ions");
 		fRecoil = IonHex;
 	}
 	else if (mDetIon == "delayline")
 	{
-		TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (UnpackConf, "ions");
+		TRemiUnpackProcDelayline* IonDel = new TRemiUnpackProcDelayline (fConfigFile, "ions");
 		fRecoil = IonDel;
 	}
 	else if (mDetIon == "wedgeandstrip")
 	{
-		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (UnpackConf, "ions");
+		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
 		fRecoil = IonWaS;
 	}
 	

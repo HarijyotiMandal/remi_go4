@@ -46,12 +46,10 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
     fEvents(0),
     fLastEvent(0)
 {
-	// input: input file name (*.lmd)
-	// out1:  output file name of first analysis step  (*.root)
-	// out2:  output file name of second analysis step (*.root)
-	cout << "**** TRemiAnalysis: Create" << endl;
-	
-	
+	cout << "**** TRemiAnalysis: Create " << argv[0] << endl;
+	// Config file Prefix
+	PrefixHandler(argc, argv);
+
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
 
@@ -122,14 +120,11 @@ Int_t TRemiAnalysis::UserPreLoop()
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	fMbsEvent = dynamic_cast<TGo4MbsEvent*> (GetInputEvent("Unpack"));   // of step "Unpack"
-	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"));
-	fCalcEvent = dynamic_cast<TRemiCalcEvent*> (GetInputEvent("Fdcs"));
-	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*> (GetOutputEvent("Fdcs"));
-	// check for event source and run pre-existing macros
-	if(fUnpackEvent)
+	if((fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"))))
 		fUnpackEvent->CheckMacro();
-	if(fCalcEvent)
+	if((fCalcEvent = dynamic_cast<TRemiCalcEvent*> (GetInputEvent("Fdcs"))))
 		fCalcEvent->CheckMacro();
+	fFdcsEvent = dynamic_cast<TRemiFdcsEvent*> (GetOutputEvent("Fdcs"));
 	fEvents=0;
 	fLastEvent=0;
 
