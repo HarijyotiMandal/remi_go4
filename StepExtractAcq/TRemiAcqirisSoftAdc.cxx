@@ -103,6 +103,10 @@ template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pul
 			FirstTime<T>(Pulse);
 			break;
 			
+		case TRemiAcqirisSoftAdc::kModulusIntegral : 
+			ModulusIntegral<T>(Pulse);
+			break;
+			
 		default :
 			break;	
 	}
@@ -182,6 +186,34 @@ template<class T> void TRemiAcqirisSoftAdc::FirstTime(TRemiAcqirisPuls *Pulse)
 		TRemiAcqirisAdcPulse* NewAdcPulse = fParentChannel->addAdcPulse();
 		NewAdcPulse->setAdcValue(Pulse->getPeak(0)->getPosition());
 		NewAdcPulse->setTimestamp(Pulse->getTimestamp() + Pulse->getLength()/2*fParentChannel->getSampDistNs());
+	}
+}
+
+/**
+* \brief Calculates ADC value by integrating the modulus of the pulse
+* \param Pulse Pointer to current pulse trace
+* \tparam T Data type
+* \returns ADC value
+*/
+template<class T> void TRemiAcqirisSoftAdc::ModulusIntegral(TRemiAcqirisPuls *Pulse)
+{
+	Double_t gain = fParentChannel->getVertGain();
+	Double_t offset = fParentChannel->getOffset();
+	
+	T * Data = (T*) Pulse->getData();
+	Int_t length = Pulse->getLength();
+	if (length)
+	{
+		Double_t value = 0;
+		// Loop through pulse and sum up all values
+		for (Int_t j=0; j<length; ++j)
+			value += TMath::Abs((static_cast<Double_t>(Data[j]) * gain) - offset);
+		value /= static_cast<Double_t>(length);
+		
+		// Write to new AdcPulse object
+		TRemiAcqirisAdcPulse* NewAdcPulse = fParentChannel->addAdcPulse();
+		NewAdcPulse->setAdcValue(value);
+		NewAdcPulse->setTimestamp(Pulse->getTimestamp() + length/2*fParentChannel->getSampDistNs());
 	}
 }
 
