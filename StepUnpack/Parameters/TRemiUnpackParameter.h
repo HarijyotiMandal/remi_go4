@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.0
+//		v. 2.1
 //
 //		Global Parameter class for the Unpack step
 //----------------------------------------------------------------

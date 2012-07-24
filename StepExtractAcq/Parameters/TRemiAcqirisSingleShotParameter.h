@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.0
+//		v. 2.1
 //
 //		This describes the parameter object for the extraction of a single shot event
 //----------------------------------------------------------------
