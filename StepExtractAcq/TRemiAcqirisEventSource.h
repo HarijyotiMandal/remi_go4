@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.0
+//		v. 2.1
 //
 //		This class provides TDC and ADC raw data arrays from Acqiris data file
 //----------------------------------------------------------------
@@ -103,6 +103,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		std::vector<TH2I*>	fHistTdcMbHits;	///< Histogram showing the distribution of hits per minibunch for each channel
 		
 		std::vector<TH1I*>	fHistAdc;	///< Histogram showing ADC results
+		std::vector<TH2I*>	fHistAdcMinibunch;	///< Histogram showing ADC results
 		
 		TGo4WinCond*	fConTdcVeto;	///< Condition to veto hits from a certain time range
 		

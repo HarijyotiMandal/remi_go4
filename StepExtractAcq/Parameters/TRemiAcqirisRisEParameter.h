@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.0
+//		v. 2.1
 //
 //		This describes a parameter object for the risng-edge Soft TDC method
 //----------------------------------------------------------------

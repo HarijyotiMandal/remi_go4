@@ -1,6 +1,19 @@
-/** \mainpage Welcome to the GENERiC source code documentation
- *
- * Click on the buttons above to get information to classes, files etc. belonging to the project!
- *
- *
- */
+/** \mainpage GENERiC source code documentation
+
+\tableofcontents
+
+\section <steps> The analysis steps of GENERiC
+	\subsection <stepExtract>
+	
+	\subsection <stepUnpack>
+	
+	\subsection <stepCalc>
+	
+	\subsection <stepFinish>
+
+\section <useful> Useful functions
+
+\section <pointvector> Point vector classes
+
+
+*/
