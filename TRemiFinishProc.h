@@ -64,23 +64,30 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
 
-		TH1D*			fAsymdelay;		///< Delay, asymmetry
-		TH1D*			fAsymPzi;		///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind, asymmetry
 		TH2D*			fAsymPzi_Pze;		///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry
-		TH2D*			fAsymPzi_Pze_check;	///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry calcualted the old way
-		TH2D*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH2D*			fAsymPzi_Pze_check;	///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry calculated the old way
 		TH1D*			fAsym2Enr;		///< Histogram correlated and anticorrelated KER, asymmetry
 		TH1D*			fAsymEntot;		///< Histogram correlated and anticorrelated total energy, asymmetry
 		TH1D*			fAsymEndiff;		///< Histogram correlated and anticorrelated energy difference, asymmetry
 		TH2D*			fAsymEne_2Enr;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
-		TH2D*			fAsymEne_2Enr_restframe;	///< Histogram showing ion long. momentum versus optical delay, asymmetry
 		TH2D*			fAsymPzi_2Enr;		///< Histogram showing ion long. momentum versus KER, asymmetry
+		TH2D*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
 		TH2D*			fAsym2Enr_delay;	///< Histogram showing ion 2 * Energy (=KER) versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
 		TH2D*			fAsymEntot_delay;	///< Histogram correlated and anticorrelated total energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
 		TH2D*			fAsymEndiff_delay;	///< Histogram correlated and anticorrelated energy difference versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PxPy_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs y-momentum, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PxPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PyPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron y-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
+
+		TH1D*			fAsymdelay;			///< Delay, asymmetry
+		TH1D*			fAsymPzi_restframe;		///< Longitudinal momentum of ion 1, asymmetry
+		TH1D*			fAsymPze_restframe;		///< Longitudinal momentum of electron 1, asymmetry
+		TH1D*			fAsym2Enr_restframe;		///< Histogram correlated and anticorrelated KER, asymmetry
+		TH1D*			fAsymEne_restframe;		///< Histogram correlated and anticorrelated electron energy, asymmetry
+		TH1D*			fAsymEntot_restframe;		///< Histogram correlated and anticorrelated total energy, asymmetry
+		TH1D*			fAsymEndiff_restframe;		///< Histogram correlated and anticorrelated energy difference, asymmetry
+		TH2D*			fAsymEne_2Enr_restframe;	///< Histogram showing ion long. momentum versus optical delay, asymmetry
+		TH2D*			fAsymEne_delay;			///< Histogram correlated and anticorrelated electron energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PxPy_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs y-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PxPz_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PyPz_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron y-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
 
 
 		std::vector<TH2I*>	fPri_delay;		///< Histogram showing ion radial momentum versus optical delay
@@ -104,12 +111,16 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>	fEne;		///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;		///< Showing each ion's energy
 		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+//		TH1I*	fEeEr;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TH1I*	fEn_diff;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		TH2I*	fEne_2Enr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_ThetaCos_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	
+
 		TH2I*	fEne_2Enr_restframe; 		///< KER of ion 1 and neutral atom vs energy electron 1 in the ions restrfame, only for 2-atomic molecules of the same kind
+		TH1I*	fEn_tot_restframe;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
+		TH1I*	fEn_diff_restframe;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 
 
 		std::vector<TH2I*>	fPxPz_e;	///< Histograms to show X mom vs. longitudinal momentum

@@ -435,19 +435,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 	// Asymmetry spectra
-	folder = basefolder + "/Asymmetry and Asymmetry_delay_MFPAD";
+	folder = basefolder + "/Asymmetry_delay_MFPAD";
 	
 	
 	if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
 	{
-		hname = "Asym_delay" + basename;
-		htitle = "Asymmetry_vs_delay";
-		fAsymdelay = MakeH1<TH1D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
-
-		hname = "Asym_Pz_" + ion_short + basename;
-		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum";
-		fAsymPzi = MakeH1<TH1D> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz [a.u.]");
-
 		hname = "Asym_Pz_" + ion_short + "_Pz_" + electron_short + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_vs_longitudinal_" + electron_long + "_momentum";
 		fAsymPzi_Pze = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
@@ -455,11 +447,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "Asym_Pz_" + ion_short + "_Pz_" + electron_short + "_check_" + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_vs_longitudinal_" + electron_long + "_momentum_check";
 		fAsymPzi_Pze_check = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
-		
-		hname = "Asym_Pz_" + ion_short + "_vs_delay" + basename;
-		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum" + " vs_optical_delay";
-		fAsymPzi_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "delay [bits]", "Pz [a.u.]");
-		
+
 		hname = "Asym_2_Enr" + basename;
 		htitle = "Asymmetry_vs_2_*_Enr";
 		fAsym2Enr = MakeH1<TH1D> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "KER [eV]");
@@ -467,7 +455,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "Asym_En_tot" + basename;
 		htitle = "Asymmetry_vs_total_energy";
 		fAsymEntot = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_tot [eV]");
-		
+
 		hname = "Asym_En_diff" + basename;
 		htitle = "Asymmetry_vs_difference_energy";
 		fAsymEndiff = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_diff [eV]");
@@ -476,14 +464,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Asymmetry_vs_Energy_" + electron_long + "_vs_KER"; //only for 2-atomic molecules of the same kind
 		fAsymEne_2Enr = MakeH2<TH2D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
 		
-		hname = "Asym_En_" + electron_short + "_vs_KER_restframe" + basename; //only for 2-atomic molecules of the same kind
-		htitle = "Asymmetry_vs_Energy_" + electron_long + "_vs_KER_restframe"; //only for 2-atomic molecules of the same kind
-		fAsymEne_2Enr_restframe = MakeH2<TH2D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
-
 		hname = "Asym_Pz_" + ion_short + "_vs_KER" + basename; //only for 2-atomic molecules of the same kind
 		htitle = "Asymmetry_vs_Pz_" + ion_long + " vs_KER"; //only for 2-atomic molecules of the same kind
 		fAsymPzi_2Enr = MakeH2<TH2D> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Pz_i [a.u.]", "KER [eV]");
-
+		
+		hname = "Asym_Pz_" + ion_short + "_vs_delay" + basename;
+		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum" + " vs_optical_delay";
+		fAsymPzi_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "delay [bits]", "Pz [a.u.]");
+		
 		hname = "Asym_2Enr_vs_delay" + basename;
 		htitle = "Asymmetry_vs_KER_vs_optical_delay";
 		fAsym2Enr_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "KER [eV]");
@@ -495,7 +483,51 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "Asym_En_diff_vs_delay" + basename;
 		htitle = "Asymmetry_vs_difference_Energy_vs_optical_delay";
 		fAsymEndiff_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delay [bits]", "En_diff [eV]");
-	
+	}
+
+
+
+	// Asymmetry spectra
+	folder = basefolder + "/Asymmetry_delay_MFPAD in restframe";
+
+		if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
+	{
+		hname = "Asym_delay" + basename;
+		htitle = "Asymmetry_vs_delay";
+		fAsymdelay = MakeH1<TH1D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
+
+		hname = "Asym_Pz_restframe_" + ion_short + basename;
+		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_restframe";
+		fAsymPzi_restframe = MakeH1<TH1D> (hname, htitle, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz [a.u.]");
+
+		hname = "Asym_Pz_restframe_" + electron_short + basename;
+		htitle = "Asymmetry_vs_longitudinal_" + electron_long + "_momentum_restframe";
+		fAsymPze_restframe = MakeH1<TH1D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz [a.u.]");
+		
+		hname = "Asym_2_Enr_restframe" + basename;
+		htitle = "Asymmetry_vs_2_*_Enr_restframe";
+		fAsym2Enr_restframe = MakeH1<TH1D> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "KER [eV]");
+
+		hname = "Asym_Ene_restframe" + basename;
+		htitle = "Asymmetry_vs_Ene";
+		fAsymEne_restframe = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Ee [eV]");
+		
+		hname = "Asym_En_tot_restframe" + basename;
+		htitle = "Asymmetry_vs_total_energy_restframe";
+		fAsymEntot_restframe = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_tot [eV]");
+
+		hname = "Asym_En_diff_restframe" + basename;
+		htitle = "Asymmetry_vs_difference_energy_restframe";
+		fAsymEndiff_restframe = MakeH1<TH1D> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "En_diff [eV]");
+		
+		hname = "Asym_En_" + electron_short + "_vs_KER_restframe" + basename; //only for 2-atomic molecules of the same kind
+		htitle = "Asymmetry_vs_Energy_" + electron_long + "_vs_KER_restframe"; //only for 2-atomic molecules of the same kind
+		fAsymEne_2Enr_restframe = MakeH2<TH2D> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "En_e [eV]", "KER [eV]");
+
+		hname = "Asym_Ene_vs_delay" + basename;
+		htitle = "Asymmetry_vs_electron_Energy_vs_optical_delay";
+		fAsymEne_delay = MakeH2<TH2D> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "En_e [eV]");
+
 		hname = "Asym_MFPAD_PxPy_" + electron_short + basename;
 		htitle = "Asymmetry_in_MFPAD_vs_Px_vs_Py_" + electron_long;
 		fAsym_MFPAD_PxPy_e = MakeH2<TH2D> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Px [a.u.]", "MFPAD_Py [a.u.]");
@@ -508,6 +540,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Asymmetry_in_MFPAD_vs_Py_vs_Pz_" + electron_long;
 		fAsym_MFPAD_PyPz_e = MakeH2<TH2D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "MFPAD_Pz [a.u.]", "MFPAD_Py [a.u.]");
 	}
+	
 
 
 
@@ -651,6 +684,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "En_" + electron_short + "_2*_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
 		htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom";  //only for 2-atomic molecules of the same kind
 		fEn_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");
+
+/*		hname = "En_" + electron_short + "_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
+		htitle = "Energy" + electron_long + " Energy " + ion_long;  //only for 2-atomic molecules of the same kind
+		fEeEr = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");*/
 		
 		hname = "En_" + electron_short + "_-_2*_En_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
 		htitle = "Energy" + electron_long + " - KER " + ion_long + " neutral atom";  //only for 2-atomic molecules of the same kind
@@ -660,10 +697,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom";  //only for 2-atomic molecules of the same kind
 		fEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV]");
 
-		hname = "En_" + electron_short + "_vs_2*_En_" + ion_short + "_restframe" + basename;  //only for 2-atomic molecules of the same kind
-		htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom restframe";  //only for 2-atomic molecules of the same kind
-		fEne_2Enr_restframe = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV] restframe");
-		
 		hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_ThetaCos_" + ion_short + basename;  //only for 2-atomic molecules of the same kind
 		htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom vs. Theta cosine corrected " + ion_long;  //only for 2-atomic molecules of the same kind
 		fEn_tot_ThetaCos_i = MakeH2<TH2I> (hname, htitle, ion_hist_angle_bins, -1, 1, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Cos(Angle)", "KER [eV]");
@@ -1072,6 +1105,35 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 
+
+
+	// Energy and momentum spectra
+	folder = basefolder + "/energy and momentum in restframe";
+	
+	
+	if (mNumElec > 0)
+	{
+		hname = "En_" + electron_short + "_vs_2*_En_" + ion_short + "_restframe" + basename;  //only for 2-atomic molecules of the same kind
+		htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom restframe";  //only for 2-atomic molecules of the same kind
+		fEne_2Enr_restframe = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV] restframe");
+		
+		hname = "En_" + electron_short + "_2*_En_" + ion_short + "_restframe_" + basename;  //only for 2-atomic molecules of the same kind
+		htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom in restframe";  //only for 2-atomic molecules of the same kind
+		fEn_tot_restframe = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");
+
+		hname = "En_" + electron_short + "_-_2*_En_" + ion_short + "_restframe_" + basename;  //only for 2-atomic molecules of the same kind
+		htitle = "Energy" + electron_long + " - KER " + ion_long + " neutral atom in restframe";  //only for 2-atomic molecules of the same kind
+		fEn_diff_restframe = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, -electron_hist_energy_max, electron_hist_energy_max, folder, "delta_En [eV]");
+	}
+
+
+
+
+
+
+
+
+
 	// MFPAD - molecular frame photoelectrons angular distribution - histograms
 	folder = basefolder + "/MFPAD and MFPAD_delay";
 
@@ -1456,6 +1518,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 
 		    fCts_delay->Fill(fInput->Delay);
 
+		    
 //		    fMolecElecAngle_delay->Fill(fInput->Delay, mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind
 		    fMolecElecAngleCos_delay->Fill(fInput->Delay, TMath::Cos(mMomMolec.Angle(mMomElec[0])*3.141592654/180));  //only for 2-atomic molecules of the same kind
 //		    fEn_tot_MolecElecAngle->Fill(mMomMolec.Angle(mMomElec[0]), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
@@ -1465,10 +1528,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fMolecElecAngle->Fill(mMomMolec.Angle(mMomElec[0]));  //only for 2-atomic molecules of the same kind
 		    fMolecElecAngleCos->Fill(TMath::Cos(mMomMolec.Angle(mMomElec[0])*3.141592654/180));  //only for 2-atomic molecules of the same kind
 		
+
+		    
 		    fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
+//		    fEeEr->Fill(mMomElec[0].Energy() + mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_diff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
-		    fEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass);  //only for 2-atomic molecules of the same kind
 		    fEn_tot_ThetaCos_i->Fill(TMath::Cos(mMomIon[0].Theta()*3.141592654/180), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Phi_i->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass));  //only for 2-atomic molecules of the same kind
 		    fEn_tot_Pz_e->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), mMomElec[0].Z());  //only for 2-atomic molecules of the same kind
@@ -1505,21 +1570,32 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
 		    fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 		    fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+
+		    fEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass);  //only for 2-atomic molecules of the same kind
+		    fEn_tot_restframe->Fill(mMomElec[0].Energy() + 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass);  //only for 2-atomic molecules of the same kind
+		    fEn_diff_restframe->Fill(mMomElec[0].Energy() - 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass);  //only for 2-atomic molecules of the same kind
 		    
-		    fAsymdelay->Fill(fInput->Delay, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
-		    fAsymPzi->Fill(mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymPzi_Pze->Fill(mMomElec[0].Z(), mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymPzi_Pze_check->Fill(mMomElec[0].Z(), mMomIon[0].Z(), (mMomElec[0].Z() * ( mMomIon[0].Z() + 0.5 * mMomElec[0].Z() ) > 0) ? 1 : -1);
-		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym2Enr->Fill(2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEntot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEndiff->Fill(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), ((mMomElec[0].Z() > 0) ? 1 : -1) * ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z() > 0) ? 1 : -1));
-		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 2* mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
-		    fAsymEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5 * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5 * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5 * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5 * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 2* mMomIon[0].Energy(mIonMass), (mMomElec[0].Z() * mMomIon[0].Z() > 0) ? 1 : -1);
 		    fAsymPzi_2Enr->Fill(mMomIon[0].Z(),2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym2Enr_delay->Fill(fInput->Delay, 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEntot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEndiff_delay->Fill(fInput->Delay, mMomElec[0].Energy() - 2 * mMomIon[0].Energy(mIonMass), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+
+		    fAsymdelay->Fill(fInput->Delay, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPzi_restframe->Fill(mMomIon[0].Z() + 0.5  * mMomElec[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymPze_restframe->Fill(mMomElec[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsym2Enr_restframe->Fill( 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEne_restframe->Fill(mMomElec[0].Energy(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEntot_restframe->Fill(mMomElec[0].Energy() + 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEndiff_restframe->Fill(mMomElec[0].Energy() -  27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEne_2Enr_restframe->Fill(mMomElec[0].Energy(), 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEne_delay->Fill(fInput->Delay, mMomElec[0].Energy(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym_MFPAD_PxPy_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(),  TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym_MFPAD_PxPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym_MFPAD_PyPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
