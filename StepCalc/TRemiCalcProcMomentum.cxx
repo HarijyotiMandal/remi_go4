@@ -87,7 +87,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), 0.);
+	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), -0.);
 	fieldname = basename + "hist_xy_max";
 	Double_t hist_xy_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_xy_bins";
@@ -98,7 +98,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_tof_max";
 	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_tof_bins";
-	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 1.);
+	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
@@ -177,12 +177,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
 	fXY_centering = MakeH2<TH2I>(hname, htitle, 1, -1., 1., 1, -1., 1., folder, "X", "Y");
 	
-	hname = "X_TOF" + mShortName;
-	htitle = "X vs. TOF" + mLongName;
+	hname = "X_Tof_" + mShortName;
+	htitle = "X vs. Time of flight " + mLongName;
 	fX_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","X[mm]");
 
-	hname = "Y_TOF" + mShortName;
-	htitle = "Y vs. TOF" + mLongName;
+	hname = "Y_Tof_" + mShortName;
+	htitle = "Y vs. Time of flight " + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
 	
 	hname = "Rad_alpha_" + mShortName;

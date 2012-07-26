@@ -189,18 +189,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		EnergyMaxName = basename + Particle + "_hist_energy_max";
 		Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 		
-		fieldname = basename + "hist_alpha_min";
-		Double_t HistAlphaMin = CalcConf->read (fieldname.Data(), 0.);
-		fieldname = basename + "hist_alpha_max";
-		Double_t HistAlphaMax = CalcConf->read (fieldname.Data(), 1.);
-		fieldname = basename + "hist_alpha_bins";
-		Int_t HistAlphaBins = CalcConf->read (fieldname.Data(), 100);
+		fieldname = basename + Particle + "_hist_tof_min";
+		Double_t HistTofMin = CalcConf->read (fieldname.Data(), 0.);
+		fieldname = basename + Particle + "_hist_tof_max";
+		Double_t HistTofMax = CalcConf->read (fieldname.Data(), 1.);
+		fieldname = basename + Particle + "_hist_tof_bins";
+		Int_t HistTofBins = CalcConf->read (fieldname.Data(), 100);
 		
-		fieldname = basename + "hist_xy_min";
-		Double_t HistXyMin = CalcConf->read (fieldname.Data(), 1.);
-		fieldname = basename + "hist_xy_max";
+		fieldname = basename + Particle + "_hist_xy_min";
+		Double_t HistXyMin = CalcConf->read (fieldname.Data(), -1.);
+		fieldname = basename + Particle + "_hist_xy_max";
 		Double_t HistXyMax = CalcConf->read (fieldname.Data(), 1.);
-		fieldname = basename + "hist_xy_bins";
+		fieldname = basename + Particle + "_hist_xy_bins";
 		Int_t HistXyBins = CalcConf->read (fieldname.Data(), 100);
 		
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/";
@@ -249,19 +249,19 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		htitle = "Radius vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Radius " + mParticleNames[i] + " (mm)";
-		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
+		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
 		
 		hname = "X_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "X " + mParticleNames[i] + " (mm)";
-		fHistXTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
+		fHistXTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		hname = "Y_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Y vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Y " + mParticleNames[i] + " (mm)";
-		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
+		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/energy";
