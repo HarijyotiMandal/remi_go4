@@ -35,6 +35,49 @@ Bool_t SingleExportCutAscii ( TH1* hist, TString &filename, Int_t binary_end, TS
 }
 
 /**
+ * \brief Export Single Fdcs Histogram into ASCII file
+ */
+Bool_t Single3dExportAscii(TH1* hist, TString &filename, TString folder="", Double_t normalise=0., TString separator="\t") 
+{
+	Int_t i,j;
+	Double_t LatCenter, LatWidth;
+	Bool_t success=kFALSE;
+	Double_t normaliser;
+	filename = folder + filename + hist->GetName() + ".dat";
+	if (normalise==0.)
+		normaliser = 1;
+	else
+		normaliser = hist->GetMaximum();
+	if ( (normaliser!=0.) && (hist->GetDimension()==2) )
+	{
+		ofstream file_out(filename);
+		file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
+		file_out << "# Total counts: " << hist->Integral() << endl;
+		file_out << "# All values divided (normalised) by " << normaliser << " (Maximum bin content)" << endl << "#" << endl;
+		file_out << "# X" << separator << "Y" << separator << "Counts" << separator << "ErrorX" << separator << "ErrorY" << separator << "ErrorRadius" << endl;
+		for (i=1; i <= hist->GetNbinsY(); i++)
+		{
+// 			LatCenter = 90-(hist->GetXaxis()->GetBinCenter(i)); // conversion from "physical" spherical coordinates into gnuplot's geographic ones
+			LatWidth = hist->GetXaxis()->GetBinWidth(i)/2;
+			for (j=1; j <= hist->GetNbinsX(); j++)
+				file_out << hist->GetXaxis()->GetBinCenter(j) << separator << hist->GetYaxis()->GetBinCenter(i) << separator << hist->GetBinContent(j,i)/normaliser << separator << hist->GetXaxis()->GetBinWidth(j)/2 << separator << LatWidth << separator << hist->GetBinError(j,i)/normaliser << endl;
+			if (j>1)
+			{
+				file_out << hist->GetXaxis()->GetBinCenter(1) << separator << hist->GetYaxis()->GetBinCenter(i) << separator << hist->GetBinContent(j,1)/normaliser << separator << hist->GetXaxis()->GetBinWidth(1)/2 << separator << LatWidth << separator << hist->GetBinError(j,1)/normaliser << endl; // replot first row of block to close PM3d surfaces
+				file_out << endl; // produce a blank line after each set of Ybins for a certain Xbin
+			}
+		}
+		if (i>1)
+			success=kTRUE;
+		file_out.close();
+	}
+	if (success == kTRUE)
+		cout << "*** " << __FILE__ << ": Histogram " << hist->GetName() << " written to " << filename << endl;
+
+	return success;
+}
+
+/**
  * \brief Export function for Pzr_cut histograms
  *
  * This function exports the existing histograms in Fdcs/scale/radial and Fdcs/scale/horizontal and
@@ -50,7 +93,7 @@ Bool_t ExportCuts ( )
     TObject *obj;
     TString AsciiFilename="";
 		TString basename = "Pzr_cut";
-    TString search = basename + "*";
+    TString search;
 
     // read file with directory names
     vector<TString> dirnames ( 0 );
@@ -82,6 +125,7 @@ Bool_t ExportCuts ( )
 		folder = "Histograms/Fdcs/scale/radial/" + comblabels[j];
 		cout << folder << endl;
 		dir = dirnames[0] + dirnames[1] + combdirs[j];
+		search = basename + "*";
 		reset=kTRUE;
 		while ( obj = TGo4Analysis::Instance()->NextMatchingObject ( search, folder, reset ) )
 		{
@@ -106,8 +150,21 @@ Bool_t ExportCuts ( )
 				i++;
 			}
 		}
+		
+		// 2D coplanar
+		folder = "Histograms/Fdcs/scale/2D";
+		dir = dirnames[0];
+		search = "Pzr_overl*";
+		reset=kTRUE;
+		while( obj = TGo4Analysis::Instance()->NextMatchingObject ( search , folder, reset ) )
+		{
+			reset = kFALSE;
+			Single3dExportAscii ( ( TH1* ) obj, "", dir ) ;
+		}
 	}
+
+	
 	cout << "*** " << __FILE__ << ": Saved " << i << " histograms to files\n";
 	
-    return kTRUE;
+	return kTRUE;
 }
