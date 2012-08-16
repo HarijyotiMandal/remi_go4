@@ -167,6 +167,7 @@ TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile* CalcConf, TString NameAdd) : TR
 		hname = "En_" + electron_short + (i+1);
 		fcon_en[i] = MakeWinCon(cname, ctitle, 0, 0, hname, "Calc");
 	}
+
 	
 	// Initialise Projectile vector
 	Po = TRemiPxyz (0, 0, fParaCalc->P_Proj, kTRUE);

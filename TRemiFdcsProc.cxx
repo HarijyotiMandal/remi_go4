@@ -21,6 +21,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 #include "TCrown.h"
 #include "TArrow.h"
 #include "TF1.h"
@@ -295,6 +296,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// other histograms
 	folder = basefolder + "/other";
 	fKarte   = MakeH2<TH2F> ("Karte", "Energy e2 vs. momentum transfer", hist_kk_bins, hist_kk_min, hist_kk_max, hist_en2_bins, hist_en2_min, hist_en2_max, folder, "|q|", "En e2");
+	fFDCSall = MakeH3<TH3F> ("FDCSall", " ", hist_scat_bins, hist_scat_min, hist_scat_max, hist_en2_bins, hist_en2_min, hist_en2_max, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "scat. angle [deg.]", "E_e2 [eV]", "theta_e2 [deg.]");
 	fPxy_estreu = MakeH2<TH2F> ("Pxy_estreu", "Transverse electron momenta", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, folder, "Px e2", "Py e2");
 	fPzr_estreu = MakeH2<TH2F> ("Pzr_estreu", "Electron Momenta - scattering-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax , folder, "Pz e2", "Px e2");
 	fPzr_eperp = MakeH2<TH2F> ("Pzr_eperp", "Electron Momenta - perpendicular-plane", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, 2*hist_pzr_rbins, -hist_pzr_rmax, hist_pzr_rmax , folder, "Pz e2", "Px e2");
@@ -748,6 +750,8 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 						fPzr_eperp->Fill(Pe[1]->Z(), Pe[1]->X(), scale_current);
 					}
 					Pe[1]->RotateZ(90);
+					
+					fFDCSall->Fill(Pe[0]->Theta(),Pe[1]->Energy(),Pe[1]->Theta2Pi(), scale_current);
 
 					for(k=0;k<mNumScat;k++)   // go through conditions for scattering angles
 						for(l=0;(l<mNumEnE2);l++)  // go through conditions for energies

@@ -1483,4 +1483,40 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Doub
 		return kTRUE;
 }
 
+/**
+* \brief Checks if the borders and number of bins of a 3D hist have been changed by input
+* \param histo A 2D histogram
+* \param nbinsx New No. X of bins
+* \param xlow New X lower boundary
+* \param xup New X upper boundary
+* \param nbinsy New No. Y of bins
+* \param ylow New Y lower boundary
+* \param yup New Y upper boundary
+* \param nbinsz New No. Z of bins
+* \param zlow New Z lower boundary
+* \param zup New Z upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH3* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) ||
+		( histo->GetNbinsZ() != nbinsz ) ||
+		( histo->GetZaxis()->GetXmin() != zlow ) ||
+		( histo->GetZaxis()->GetXmax() != zup) ) 
+		{	// something has been changed
+	TGo4Analysis::Instance()->RemoveObject(histo->GetName());
+	return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
 ClassImp(TRemiIncludeFunctions);

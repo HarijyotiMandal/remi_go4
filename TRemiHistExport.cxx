@@ -41,7 +41,7 @@ Bool_t TRemiHistExport::SingleExportAscii(TH1* hist, TString &filename, TString 
 	Int_t i,j;
 	Double_t xcenter, xwidth;
 	Bool_t success=kFALSE;
-	filename = folder + hist->GetName() + ".dat";
+	filename = folder + "/" + hist->GetName() + ".dat";
 	ofstream file_out(filename);
 	file_out << "# Output " << hist->ClassName() << ": " << hist->GetName() << " (" << hist->GetTitle() << ")\n";
 	file_out << "# Total count: " << hist->Integral() << endl;
@@ -124,6 +124,22 @@ Bool_t TRemiHistExport::SingleExportGnuplot(TH1* hist, TString datafile, TString
 		command="set output \"" + filename + "\"";
 		gp << command.Data();
 		command="plot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w xyerrorbars";
+		gp << command.Data();
+//		command="";
+//		gp.cmd(command);
+		success=kTRUE;
+	}
+	else if (hist->GetDimension()==2)
+	{
+		command="set terminal postscript enhanced";
+		gp << command.Data();
+		command="set output \"" + filename + "\"";
+		gp << command.Data();
+		command="set pm3d map";
+		gp << command.Data();
+		command="set palette defined (1E-1 \"white\", 1 \"purple\", 2 \"blue\" , 3 \"green\", 4 \"yellow\", 5 \"red\")";
+		gp << command.Data();
+		command="splot \"" + datafile + "\" title \"" + hist->GetTitle() + "\" w image";
 		gp << command.Data();
 //		command="";
 //		gp.cmd(command);

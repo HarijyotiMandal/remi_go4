@@ -751,6 +751,44 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 	return CreateH2<HistoType>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 }
 
+/**
+* \brief Function to make general three-dimensional histograms with equidistant bins
+* \tparam HistoType has to be extended class of TH3
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param nbinsz No. of bins along \c z axis
+* \param zlow Lower boundary of first \c z bin (included)
+* \param zup Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+* 
+* This function only creates histograms with equidistant bins both in \c x and \c y direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::MakeH3 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup,  Int_t nbinsz, Double_t zlow, Double_t zup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
+{
+	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup)) )
+		return histo;
+	if (title.Length() != 0) 
+		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	else 
+		histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+	return histo;
+}
+
 /** 
 * \brief Reads a field value from current ConfigFile and checks if this is initialised
 * \tparam Type Datatype of field value

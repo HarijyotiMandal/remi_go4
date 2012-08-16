@@ -34,6 +34,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 #include "TF1.h"
 #include "TGraph.h"
 #include "TString.h"
@@ -160,6 +161,9 @@ class TRemiIncludeFunctions
 		template <class HistoType> HistoType* MakeSphericalH2 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		template <class HistoType> HistoType* MakeSphericalH2smooth (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, Int_t nsmooth=0, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+		
+		// 3D
+		template <class HistoType> HistoType* MakeH3 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
 		//@}
 		
 		ConfigFile* fConfigFile;	///< Config file object for this processor. Can be accessed in the step itself
@@ -172,6 +176,7 @@ class TRemiIncludeFunctions
 		void AddCondition (TGo4Condition* cond, TString folder) const;
 		Bool_t CheckUnchangedHist (TH1* hist, Int_t nbins, Double_t xlow, Double_t xup) const;
 		Bool_t CheckUnchangedHist (TH2* hist, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const;
+		Bool_t CheckUnchangedHist (TH3* hist, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup) const;
 		
 		/** \name Internal histogram creators for Fill 'n' Go functions */
 		//@{
