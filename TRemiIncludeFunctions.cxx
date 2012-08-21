@@ -31,7 +31,7 @@ TRemiIncludeFunctions::TRemiIncludeFunctions()
 TRemiIncludeFunctions::TRemiIncludeFunctions(const char* config_name)
 {
 	fHistoStore = std::vector<TH1*> ();
-	fConfigFile = new ConfigFile(ConfPrefix + config_name);
+	fConfigFile = new ConfigFile(config_name + ConfPrefix + ".conf");
 }
 
 
@@ -51,6 +51,7 @@ void TRemiIncludeFunctions::PrefixHandler(Int_t NumArgs, char** Args)
 	}else{
 		ConfPrefix = std::string(Args[1]);
 		cout << "**** Config file prefix is: " << ConfPrefix << endl;
+		ConfPrefix = "." + ConfPrefix;
 	}
 }
 

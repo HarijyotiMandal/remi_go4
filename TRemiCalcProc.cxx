@@ -22,7 +22,7 @@
 * \brief Principal constructor, used by TRemiCalcFact
 */
 TRemiCalcProc::TRemiCalcProc(const char* name)
-  :TGo4EventProcessor(name), TRemiIncludeFunctions("Calc.conf")
+  :TGo4EventProcessor(name), TRemiIncludeFunctions("Calc")
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname;
 	Long_t i;

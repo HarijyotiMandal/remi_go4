@@ -29,7 +29,7 @@ TRemiUnpackProc::TRemiUnpackProc() :
  * \brief Principal constructor, used in TRemiUnpackFact.cxx
  */
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
-   TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
+   TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack")
 {
 	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
