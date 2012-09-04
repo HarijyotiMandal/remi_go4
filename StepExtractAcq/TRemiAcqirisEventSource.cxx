@@ -229,18 +229,18 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	
 	// go through all possible output channels
 	for (UInt_t chan=0; chan<mNumTdcChan; chan++) // TDC channels
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) 
+		if ( ( mTdcSourceChannel[chan] < fAcqirisEvent.getNbrOfChannels() ) && (fAcqirisEvent.getUsedChannels() & (0x1<<mTdcSourceChannel[chan])) )
 		{
 			SourceChannel = fAcqirisEvent.getChannel(mTdcSourceChannel[chan]);
-			if  (SourceChannel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) 
+			if ( SourceChannel && (SourceChannel->getTdcMethod() != TRemiAcqirisSoftTdc::kNone) )
 				hitstdc += FillTdcChannel(chan, SourceChannel);
 		}
 	for (UInt_t chan=0; chan<mNumAdcChan; chan++) // ADC channels
 	{
-		if (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) 
+		if ( ( mAdcSourceChannel[chan] < fAcqirisEvent.getNbrOfChannels() ) && (fAcqirisEvent.getUsedChannels() & (0x1<<mAdcSourceChannel[chan])) )
 		{
 			SourceChannel = fAcqirisEvent.getChannel(mAdcSourceChannel[chan]);
-			if (SourceChannel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) 
+			if ( SourceChannel && (SourceChannel->getAdcMethod() != TRemiAcqirisSoftAdc::kNone) )
 				hitsadc += FillAdcChannel(chan, SourceChannel);
 		}
 	}
