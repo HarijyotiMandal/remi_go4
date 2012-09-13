@@ -82,6 +82,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		Int_t mAdcChanMbIndex; ///Mb-Index of single shot event
 		
 		TH1I*	fHistMbIndex;	///< Histogram of the Mb-Index of single shot event without any conditions
+		TH1I*	fHistMbIndexISort;	///< Histogram of the Mb-Index for sorted ions only
+		TH2I*	fHistMbIndexTofISort;	///< Mb-index vs. Tof for sorted ions
 	
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used

@@ -147,7 +147,13 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	
 	//Minibunches
-	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
+	Int_t HistMinibunchMax = fConfigFile->read("unp_hist_mbindex_max", 10);
+	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Minibunch index");
+	fHistMbIndexISort =	MakeH1<TH1I>("MbIndex_i_sort", "Minibunch index for each sorted ion", HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Minibunch index");
+	Int_t HistIonTofBins = fConfigFile->read("unp_ions_hist_tof_bins", 1000);
+	Double_t HistIonTofMin = fConfigFile->read("unp_ions_hist_tof_min", 0.);
+	Double_t HistIonTofMax = fConfigFile->read("unp_ions_hist_tof_max", 1000.);
+	fHistMbIndexTofISort = MakeH2<TH2I>("MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", HistIonTofBins, HistIonTofMin, HistIonTofMax, HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Tof (ns)", "Minibunch index");
 
 
 
@@ -275,8 +281,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 
 		}
-		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		fHistMbIndexISort->Fill(mMbIndex);
+		fHistMbIndexTofISort->Fill(mHit_r[j].Tof(), mMbIndex);
 		
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
