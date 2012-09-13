@@ -165,11 +165,11 @@ void TRemiAcqirisEventSource::InitGeneral()
 		
 		hname = "MinibunchChan"; hname += i;
 		htitle = "Total TDC events per minibunch for channel "; htitle += i;
-		fHistTdcMinibunch[i] = MakeH1<TH1I> (hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, folder);
+		fHistTdcMinibunch[i] = MakeH1<TH1I> (hname, htitle, hist_minibunch_max, -.5, hist_minibunch_max-.5, folder);
 		
 		hname.Form("MbHitsChan%i", i);
 		htitle.Form("TDC hits per minibunch for each event for channel %i", i);
-		fHistTdcMbHits[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, hist_tdchits_mb_max, 0 , hist_tdchits_mb_max, folder, "Minibunch index", "Hits per minibunch");
+		fHistTdcMbHits[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, -.5, hist_minibunch_max-.5, hist_tdchits_mb_max, -.5, hist_tdchits_mb_max-.5, folder, "Minibunch index", "Hits per minibunch");
 		
 		folder += "/Hits";
 		
@@ -193,7 +193,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 		
 		hname.Form("AdcChan%iMinibunch", i);
 		htitle.Form("Adc channel %i vs. minibunch index", i);
-		fHistAdcMinibunch[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, 0, hist_minibunch_max, hist_adc_bins, hist_adc_min, hist_adc_max, folder, "Minibunch index", "ADC value");
+		fHistAdcMinibunch[i] = MakeH2<TH2I>(hname, htitle, hist_minibunch_max, -.5, hist_minibunch_max-.5, hist_adc_bins, hist_adc_min, hist_adc_max, folder, "Minibunch index", "ADC value");
 	}
 	
 	//-------------------//
