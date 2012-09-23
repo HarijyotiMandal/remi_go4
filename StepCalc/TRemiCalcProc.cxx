@@ -814,7 +814,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
 						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()/180*TMath::Pi()));
 						
-						
+						fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 
 						for(unsigned int k  = 0; k < fCoincidenceHandler[i].GetNumParticles(); k++)
 						{
@@ -842,9 +842,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 // 							val /= (fEn_Delay[i][j]->GetBinContent(bin) + 1);
 // 							fAsym_En_Delay[i][j]->SetBinContent(bin, val);
 							fAsym_En_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy(), (angle < 90) ? 1 : -1);
-							
-							
-							fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 						}
 					}
 				}
