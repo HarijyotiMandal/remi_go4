@@ -58,10 +58,10 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	//----------------------//
 	
 	fRandom = TRandom3(0);
+	fFourierBack = TVirtualFFT::FFT(1, &mNumPoints, "C2CBACWARD");
 	fFourier = new TFFTComplex(mNumPoints, kFALSE);
 	fFourier->Init("ES", 1, 0);
 // 	fFourier = TVirtualFFT::FFT(1, &mNumPoints, "C2CFORWARD");
-	fFourierBack = TVirtualFFT::FFT(1, &mNumPoints, "C2CBACWARD");
 	
 	mFrequencyAxis = std::vector<Double_t>(mNumPoints);
 	mTimeAxis = std::vector<Double_t>(mNumPoints);
