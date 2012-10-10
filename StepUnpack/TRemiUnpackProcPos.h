@@ -75,6 +75,11 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH1I*	fSortTofConPosLate;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
 		
+		TH2I*	fSortDelayVsX;	///< Histogram for Delay vs. sorted X
+		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
+		TH2I*	fSortDelayVsR;	///< Histogram for Delay vs. sorted R
+		
+		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
 		Int_t mMbIndex;

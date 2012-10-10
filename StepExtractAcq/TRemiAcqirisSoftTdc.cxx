@@ -553,9 +553,9 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			TRemiAcqirisPeak * Peak = Pulse->addPeak();
 			Peak->setPositionNs(pos);
 			Peak->setPolarity(polarity);
-			startstop<T>(Peak, Pulse);
-			maximum<T>(Peak, Pulse);
-			fwhm<T>(Peak, Pulse);
+			//startstop<T>(Peak, Pulse);
+			//maximum<T>(Peak, Pulse);
+			//fwhm<T>(Peak, Pulse);
 
 			// to prevent the same Signal to be found twice increase the index i by the value of delay
 			i+=delay;

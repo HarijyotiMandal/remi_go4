@@ -115,8 +115,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistIonEnergyDelay;	///< Energy vs. Delay
 		std::vector<TH1I*>	fHistIonIntensity;	///< Intensity dependence
 		std::vector<TH1I*>	fHistIonMinibunch;	///< Minibunch index spectrum
+		std::vector<TH2I*>	fHistIonPxDelay;	///< Px vs. Delay
+		std::vector<TH2I*>	fHistIonPyDelay;	///< Py vs. Delay
+		std::vector<TH2I*>	fHistIonPzDelay;	///< Pz vs. Delay
 		//@}
-
+		
+		
 		/** \name Histograms for coincidence channels */
 		//@{
 		std::vector<TH1I*>	fHistCoinDelay;	///< Delay spectrum

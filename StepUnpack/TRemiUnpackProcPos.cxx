@@ -124,6 +124,21 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		hname = "DelayTof_ConPos_" + mShortName + "_all";
 		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
 		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+		
+		hname = "DelayX_" + mShortName + "_all";
+		htitle = "Delay vs. " + mLongName + "X all hits";
+		fSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
+		
+		hname = "DelayY_" + mShortName + "_all";
+		htitle = "Delay vs. " + mLongName + "Y all hits";
+		fSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
+		
+		hname = "DelayR_" + mShortName + "_all";
+		htitle = "Delay vs. " + mLongName + "R all hits";
+		fSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
+
+
+
 	}
 
 	
@@ -178,6 +193,9 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
 		fSortR_Tof->Fill(HitsIt->Tof(), TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y()*HitsIt->Y() ));
+		
+	
+
 		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
 		{
 			fSortTofConPos->Fill(HitsIt->Tof());
@@ -186,9 +204,18 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			if (mUseDelay)
 				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
 		}
-		if (fcon_TofAll->Test(HitsIt->Tof()))
+		
+		
+		if(mUseDelay)
 		{
-			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
+			if (fcon_TofAll->Test(HitsIt->Tof()))
+			{
+				fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
+				
+				fSortDelayVsX->Fill(HitsIt->X(),mDelayValue);
+				fSortDelayVsY->Fill(HitsIt->Y(),mDelayValue);
+				fSortDelayVsR->Fill(HitsIt->R(),mDelayValue);
+			}
 		}
 	}
 	

@@ -241,6 +241,13 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
 	
+	cname = "c_RadAlpha_" + mShortName;
+	ctitle = "Condition on RadAlpha plot " + mLongName;
+	hname = fRad_alpha->GetName();
+	//xvalues[5] = {hist_alpha_min, hist_alpha_min, hist_alpha_max, hist_alpha_max, hist_alpha_min};
+	//yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
+	fConRadAlpha = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	
 }
 
 /**
@@ -298,7 +305,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
 	{
-		if (fConTof->Test(HitsIt->Tof())) 
+		if ((fConTof->Test(HitsIt->Tof()))&&(fConRadAlpha->Test((HitsIt->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField)/TMath::TwoPi() / mMass), HitsIt->R()))) 
 		{
 			// Fill Position histogram with Tof condition
 			fXY_ConTof->Fill(HitsIt->X(), HitsIt->Y());
@@ -328,7 +335,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				}
 				else
 				{ // use Newton iteration
-					n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfilled
+					n_epsilon = n_tof_input * fParaMom->NewtonEpsilon; // threshold value at which the equation should be fulfille
 					n_pz = fParaMom->NewtonPo; // set momentum to start value;
 					n_arg = n_pz*n_pz + n_twomq;
 					n_sqrtarg = sqrt(n_arg);
@@ -420,6 +427,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fRadius->Fill( (*PartIt)->Length() );
 		fXY_ConRad->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 		fXY_centering->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		
 		
 		
 		NumParticles++;

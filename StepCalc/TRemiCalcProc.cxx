@@ -239,8 +239,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	UShort_t NumParticles = mNumElec + mNumIonSpecies;
 	fHistIonDelay = std::vector<TH1I*> (NumParticles);
 	fHistIonEnergyDelay = std::vector<TH2I*> (NumParticles);
+	fHistIonPxDelay = std::vector<TH2I*> (NumParticles);
+	fHistIonPyDelay = std::vector<TH2I*> (NumParticles);
+	fHistIonPzDelay = std::vector<TH2I*> (NumParticles);
 	fHistIonIntensity = std::vector<TH1I*> (NumParticles);
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
+	
+	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
 		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
@@ -266,6 +271,28 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				maxname = "calc_ions_hist_energy_max";
 			}
 			fHistIonEnergyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)");
+			
+			if (fMomCalc[i].GetMassAu()==1.)
+			{
+				binsname = "calc_electrons_hist_mom_bins";
+				minname = "calc_electrons_hist_mom_min";
+				maxname = "calc_electrons_hist_mom_max";
+			}
+			else
+			{
+				binsname = "calc_ions_hist_mom_bins";
+				minname = "calc_ions_hist_mom_min";
+				maxname = "calc_ions_hist_mom_max";
+			}
+			hname = "PxDelay_" + fMomCalc[i].GetShortName();
+			htitle = "Px vs. Delay for " + fMomCalc[i].GetLongName();
+			fHistIonPxDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Px (a.u.)");
+			hname = "PyDelay_" + fMomCalc[i].GetShortName();
+			htitle = "Py vs. Delay for " + fMomCalc[i].GetLongName();
+			fHistIonPyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Py (a.u.)");
+			hname = "PzDelay_" + fMomCalc[i].GetShortName();
+			htitle = "Pz vs. Delay for " + fMomCalc[i].GetLongName();
+			fHistIonPzDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Pz (a.u.)");
 		}
 
 		hname = "Intensity_" + fMomCalc[i].GetShortName();
@@ -438,6 +465,20 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomCalc[i].Clear();
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiElectronHits);
 			fMomCalc[i].FillMomentumHistograms();
+			
+			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
+			{
+				if (mUseDelay)
+				{
+					fHistIonDelay[i]->Fill(mDelay);
+					fHistIonEnergyDelay[i]->Fill(mDelay, (*ThisParticle)->GetEnergy());
+					fHistIonPxDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().X());
+					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
+					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
+				}
+				
+			}
+			
 		}
 
 		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
@@ -453,6 +494,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				{
 					fHistIonDelay[i]->Fill(mDelay);
 					fHistIonEnergyDelay[i]->Fill(mDelay, (*ThisParticle)->GetEnergy());
+					fHistIonPxDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().X());
+					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
+					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
 				}
 				fHistIonIntensity[i]->Fill(fInput->fiIntensity);
 				fHistIonMinibunch[i]->Fill(fInput->fiMinibunchIndex);
@@ -486,6 +530,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				{
 					fHistCoinDelay[i]->Fill(mDelay);
 					fHistCoinKerDelay[i]->Fill(mDelay, (*ThisCoincidence)->GetKer());
+					
 				}
 				fHistCoinIntensity[i]->Fill(fInput->fiIntensity);
 				fHistCoinMinibunch[i]->Fill(fInput->fiMinibunchIndex);
