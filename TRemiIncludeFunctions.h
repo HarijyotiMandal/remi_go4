@@ -61,6 +61,7 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions(const char* config_name);
 		~TRemiIncludeFunctions();
 		static std::string ConfPrefix;
+		std::string ConfigFileName;
 		
 		void PrefixHandler(Int_t NumArgs, char** Args);
 	

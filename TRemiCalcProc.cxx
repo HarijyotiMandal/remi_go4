@@ -146,23 +146,29 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	fPy_sum = MakeH1<TH1I> ("Py_sum", "Y-direction momentum sum", 2*hist_sum_ptrans_bins, -mHistPsumMax, mHistPsumMax, folder, "Sum(Py) [a.u.]");
 
-	hname = "Px_" + ion_short + "_" + electron_short + "sum";
+	hname = "Px_" + ion_short + "_" + electron_short + "psum";
 	htitle = "X-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
 	hxtitle = "Sum(Px_" + electron_short + ") [a.u.]";
 	hytitle = "Px_" + ion_short + " [a.u.]";
 	fPxr_Pxesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
 
-	hname = "Py_" + ion_short + "_" + electron_short + "sum";
+	hname = "Py_" + ion_short + "_" + electron_short + "psum";
 	htitle = "Y-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
 	hxtitle = "Sum(Py_" + electron_short + ") [a.u.]";
 	hytitle = "Py_" + ion_short + " [a.u.]";
 	fPyr_Pyesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, 2*ion_hist_ptrans_bins, -ion_hist_ptrans_max, ion_hist_ptrans_max, folder, hxtitle, hytitle);
 
-	hname = "Pz_" + ion_short + "_" + electron_short + "sum";
+	hname = "Pz_" + ion_short + "_" + electron_short + "psum";
 	htitle = "Z-direction: " + ion_long + " momentum vs. " + electron_long + " sum momentum";
 	hxtitle = "Sum(Pz_" + electron_short + ") [a.u.]";
 	hytitle = "Pz_" + ion_short + " [a.u.]";
 	fPzr_Pzesum = MakeH2<TH2I> (hname, htitle, 2*hist_sum_plong_bins, -mHistPsumMax, mHistPsumMax, ion_hist_plong_bins, ion_hist_plong_min, ion_hist_plong_max, folder, hxtitle, hytitle);
+	
+	hname = "TOF_" + ion_short + "_" + electron_short + "Esum";
+	htitle = "Z-direction: " + ion_long + " TOF vs. " + electron_long + " sum momentum";
+	hxtitle = "TOF_" + ion_short + " [ns]";
+	hytitle = "E_" + electron_short + " [eV]";
+	fTofr_Esum = MakeH2<TH2I> (hname, htitle, 2000, 0, 20000, hist_esum_bins, hist_esum_min, hist_esum_max, folder, hxtitle, hytitle);
 
 	// Energy spectra
 	folder = basefolder + "/energy";
@@ -382,7 +388,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	{
 
 		Int_t i;
-		Float_t energy_sum;
+		Float_t energy_sum, energy_dep;
 		
 		//-----------------//
 		// Read input data //
@@ -462,10 +468,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Sum of electron momenta and energy
 			mMomSumElec->SetXYZ(0,0,0);
 			energy_sum = 0;
+			energy_dep = 0;
 			for(i=0; i<mNumElec; i++)
 			{
 				*mMomSumElec += mMomElec[i];
 				energy_sum += mMomElec[i].Energy();
+				energy_dep = mMomProj->Energy() - energy_sum;
 			}
 			*mMomSumElec -= *mMomProj;
 			*mMomSum = *mMomSumElec + mMomIon[0]; // Sum of all momenta
@@ -480,6 +488,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fPxr_Pxesum->Fill(mMomSumElec->X(), mMomIon[0].X());
 			fPyr_Pyesum->Fill(mMomSumElec->Y(), mMomIon[0].Y());
 			fPzr_Pzesum->Fill(mMomSumElec->Z(), mMomIon[0].Z());
+			fTofr_Esum->Fill(mTofIon[0], energy_sum);
 
 			// Fill energy sum related histograms
 			if(fcon_psum->Test(mMomSum->Z()) && mNumElec>1)
