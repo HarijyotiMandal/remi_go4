@@ -97,6 +97,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	hname = "Tof_" + mShortName + "_all";
 	htitle = mLongName + " time-of-flight all hits";
 	fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	
+	hname = "Tof_fine" + mShortName + "_all";
+	htitle = mLongName + " time-of-flight all hits finer";
+	fTofAllfine = MakeH1<TH1D> (hname, htitle, 10000, 0, 500, folder, "[ns]");
+
 
 
 
@@ -237,6 +242,8 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	for (UInt_t i=0; i<mNumTofHits; i++)
 	{
 		fTofAll->Fill(mTof[i]);
+		fTofAllfine->Fill(mTof[i]);
+		
 		if (mUseDelay)
 		{
 			fDelayTofAll->Fill(mTof[i], mDelayValue);

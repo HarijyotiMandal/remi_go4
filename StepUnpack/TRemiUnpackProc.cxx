@@ -140,20 +140,14 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Creation of histograms  //
 	// ------------------------//
 	// Here special histograms for the unpack step can be created
-	// This is not necessary if Fill & Go is used for all histograms filled here
+	// This is not necessary if Fill & Go is used for al5l histograms filled here
 	
 
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	
 	//Minibunches
-	Int_t HistMinibunchMax = fConfigFile->read("unp_hist_mbindex_max", 10);
-	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Minibunch index");
-	fHistMbIndexISort =	MakeH1<TH1I>("MbIndex_i_sort", "Minibunch index for each sorted ion", HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Minibunch index");
-	Int_t HistIonTofBins = fConfigFile->read("unp_ions_hist_tof_bins", 1000);
-	Double_t HistIonTofMin = fConfigFile->read("unp_ions_hist_tof_min", 0.);
-	Double_t HistIonTofMax = fConfigFile->read("unp_ions_hist_tof_max", 1000.);
-	fHistMbIndexTofISort = MakeH2<TH2I>("MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", HistIonTofBins, HistIonTofMin, HistIonTofMax, HistMinibunchMax, -.5, HistMinibunchMax-.5, "Unpack/Minibunch", "Tof (ns)", "Minibunch index");
+	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
 
 
 
@@ -281,13 +275,23 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 
 		}
-		fHistMbIndexISort->Fill(mMbIndex);
-		fHistMbIndexTofISort->Fill(mHit_r[j].Tof(), mMbIndex);
+		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		
+		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort_fine", "Minibunch index vs. Tof for sorted ions fine", 10000, 0, 500, 100, -0.5, 99.5, "Unpack/Minibunch");
+	
 		
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
 /// if ( fRecoil->TestPosCondition(Hit_r[j]) )
 
+	}
+	
+	for (j=0; j<mHit_e.size(); j++)
+	{
+		FillTo2DHist(mHit_e[j].Tof(), mMbIndex, "MbIndexTof_e_sort", "Minibunch index vs. Tof for sorted electrons", "unp_electrons_hist_tof_bins", "unp_electrons_hist_tof_min", "unp_electrons_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		
+		
 	}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//

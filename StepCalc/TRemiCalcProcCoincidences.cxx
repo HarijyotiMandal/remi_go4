@@ -544,7 +544,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
  * \brief Clear internal values for next event
  */
 void TRemiCalcProcCoincidences::Clear()
-{
+{	
 	mFoundCoincidences.clear();
 }
 

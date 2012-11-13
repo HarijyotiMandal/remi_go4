@@ -11,6 +11,7 @@
 
 #include "../Core/Extern/ConfigFile.h"
 
+
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
 
@@ -104,6 +105,11 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " position sorted hits with time-of-flight condition ";
 	fSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
+	hname = "XY_ConTofPos_" + mShortName + "_sort";
+	htitle = mLongName + " position sorted hits with time-of-flight and position condition ";
+	fSortXY_ctp = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	
 	hname = "X_Tof_" + mShortName + "_sort";
 	htitle = mLongName + " X vs. time-of-flight sorted hits";
 	fSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
@@ -114,28 +120,55 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	
 	hname = "R_Tof_" + mShortName + "_sort";
 	htitle = mLongName + "Radius vs. time-of-flight sorted hits";
-	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
+	fSortR_Tof = MakeH2<TH2I>(hname, htitle, 5*hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
+	
+	hname = "R_mod_Phi_" + mShortName + "_sort";
+	htitle = mLongName + "Radius vs. azimutal angle sorted hits";
+	fSortR_Phi = MakeH2<TH2I>(hname, htitle, 1000, 0, 60, 360, 0, 360, folder, "R [mm]", "Phi [deg]");
+	
+	hname = "R_mod_" + mShortName + "_sort";
+	htitle = mLongName + "Radius modified sorted hits";
+	fSortR_mod = MakeH1<TH1I>(hname, htitle, 1000, 0, 60, folder, "R [mm]");
+	
+	hname = "R_angle_mod" + mShortName + "_sort";
+	htitle = mLongName + "Radius modified angle condition";
+	fSortR_angle_mod = MakeH1<TH1I>(hname, htitle, 1000, -60, 60, folder, "R [mm]");
+
+
+
 	
 	
 	// Delay dependent plots
 	if (mUseDelay)
+
 	{
 		folder = basefolder + "/Delay/" + mShortName;
 		hname = "DelayTof_ConPos_" + mShortName + "_all";
 		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
 		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 		
-		hname = "DelayX_" + mShortName + "_all";
+		hname = "DelayX_ConTofPos" + mShortName;
 		htitle = "Delay vs. " + mLongName + "X all hits";
-		fSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
+		fSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 		
-		hname = "DelayY_" + mShortName + "_all";
+		hname = "X_ConTofPos" + mShortName;
+		htitle = "X " + mLongName + "X all hits";
+		fSortX_conTofPos = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
+
+		
+		hname = "DelayY_ConTofPos" + mShortName;
 		htitle = "Delay vs. " + mLongName + "Y all hits";
-		fSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
+		fSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 		
-		hname = "DelayR_" + mShortName + "_all";
-		htitle = "Delay vs. " + mLongName + "R all hits";
-		fSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
+		hname = "DelayR_mod_ConTofPos" + mShortName;
+		htitle = "Delay vs. " + mLongName + "R mod all hits";
+		fSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
+		
+		hname = "DelayR_mod_ConTofPosAngle" + mShortName;
+		htitle = "Delay vs. " + mLongName + "R mod with angle condition all hits";
+		fSortDelayVsR_angle = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
+
+		
 
 
 
@@ -169,7 +202,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
 	fSortConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
 	
-	//----------------------------------//
+	
 	// Create other objects and vectors //
 	//----------------------------------//
 }
@@ -189,6 +222,10 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortTof->Fill(HitsIt->Tof());
 		fSortX->Fill(HitsIt->X());
 		fSortY->Fill(HitsIt->Y());
+		
+		double_t R_mod = TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y() * 1.0 *HitsIt->Y() * 1.0);  //1.04 ; 1.04
+		
+	
 		fSortXY->Fill(HitsIt->X(), HitsIt->Y());
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
@@ -212,10 +249,43 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			{
 				fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
 				
+				fSortR_Phi->Fill(R_mod ,HitsIt->Phi());
+				fSortR_mod->Fill(R_mod);
+				
+				if ( (HitsIt->Phi()<230) && (HitsIt->Phi()>130) )
+				{
+					fSortR_angle_mod->Fill(-R_mod);	
+					fSortDelayVsR_angle->Fill(-R_mod, mDelayValue);
+				}
+				
+				if ( (HitsIt->Phi()<50) && (HitsIt->Phi()>0) )
+				{
+					fSortR_angle_mod->Fill(R_mod);	
+					fSortDelayVsR_angle->Fill(R_mod, mDelayValue);
+				}
+				
+				if ( (HitsIt->Phi()<360) && (HitsIt->Phi()>310) )
+				{
+					fSortR_angle_mod->Fill(R_mod);
+					fSortDelayVsR_angle->Fill(R_mod, mDelayValue);
+				}
+				
+				
+				
+				
+				
+			  if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
+			  {
+			     fSortXY_ctp->Fill(HitsIt->X(), HitsIt->Y());
+			      
+				fSortX_conTofPos->Fill(HitsIt->X());
 				fSortDelayVsX->Fill(HitsIt->X(),mDelayValue);
 				fSortDelayVsY->Fill(HitsIt->Y(),mDelayValue);
-				fSortDelayVsR->Fill(HitsIt->R(),mDelayValue);
+				fSortDelayVsR->Fill(R_mod,mDelayValue);
+			  }
 			}
+			
+		
 		}
 	}
 	

@@ -222,7 +222,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + ion_short + "Co";
 	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
-	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/2, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
+	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
 
 	// Count histograms
 	folder = basefolder + "/Counts";
