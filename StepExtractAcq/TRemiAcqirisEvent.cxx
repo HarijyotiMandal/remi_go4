@@ -157,6 +157,8 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	*input >> mUsedChans;			//a bit pattern describing which channles are used
 	*input >> mNumChannels;		//nbrChannels
 	
+	//cout << mHorpos<< " "<< mNumBits << " " << mSampleInterval<< " " << mTriggerDelay<< " " << mTrigChan<< " " << mTrigLevel<< " " << mTrigSlope<< " " << mNumConPerCh<< " " << mChanCombUsedChans << " " <<mUsedChans << " " << mNumChannels<< endl;
+	
 	if (mNumChannels > fChannels.size())
 	{
 		UShort_t oldnum = fChannels.size();
