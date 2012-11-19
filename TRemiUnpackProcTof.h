@@ -43,6 +43,9 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TString	mShortName; //!< Is added to the internal name of all created analysis objects for this detector 
 		TString	mLongName; //!< Is added to the internal descripton of all created analysis objects for this detector 
 		
+		Bool_t mUseCoinc; ///< coincidence analysis flag from Unpack.conf
+		Bool_t mIonCoinc; ///< particle and coincidence flag
+		
 		Int_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
@@ -54,6 +57,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
 		TGo4WinCond	*fcon_tstart;	///< Global condition to identify a good TDC channel contents
 		std::vector <TGo4WinCond*>	fcon_Tof;	///< Time-of-flight conditions
+		std::vector <TGo4WinCond*>	fcon_Tof_red; ///< Time-of-flight conditions substraction
 		
 		std::vector<TH1I*> 	fTof;	//!< Basic histograms for time-of-flight 
 		

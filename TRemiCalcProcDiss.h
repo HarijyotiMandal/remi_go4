@@ -53,14 +53,14 @@ class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 		TH1I*	fPion; ///< ion momentum absolute
 		TH1I*	fPzi_sum; ///< ionic longitudinal momentum sum
 		TH1I*	fKer; ///< kinetic energy release
-		TH2I*	fKer_En1; ///< kinetic energy release vs electron 1 energy
+		std::vector<TH2I*>	fKer_En; ///< kinetic energy release vs electron energy
 		TH2I*	fKer_En2; ///< kinetic energy release vs electron 2 energy
 		TH2I*	fKer_esum; ///< kinetic energy release vs electron energy sum
-		std::vector<TH1I*> fEn_wKER; ///< En w KER condition
-		TH1I*	fMolTheta; ///< molecular orientation
-		std::vector<TH1I*>	feTheta; ///< electron polar angle
-		std::vector<TH1I*>  feThetaMol; ///< electron polar angle w theta_mol cond
-		TH1F*	fMolThetaW; ///< molecular orientation weighted
+		std::vector<TH1I*>	fMolTheta; ///< molecular orientation
+		std::vector< std::vector<TH1I*> >	fEn_wKER; ///< En w KER condition
+		std::vector< std::vector<TH1I*> >	feTheta; ///< electron polar angle
+		std::vector< std::vector<TH1I*> >	feThetaMol; ///< electron polar angle w theta_mol cond
+		std::vector<TH1F*>	fMolCosTheta; ///< molecular Cos theta
 		TH2F*	fKerTheta; ///< kinetic energy release vs ion theta
 		
 		TRemiPxyz	Po; ///< Projectile momentum
@@ -72,12 +72,14 @@ class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 		Double_t mMASS_RATIO; 		///< Ratio of the ion mass to the total molecule
 		Int_t mNumElec; 			///< No. of electrons
 		Int_t mNumIons; 			///< No. of ions
+		Int_t mNumKERcond;		///< No. of KER conditions
 		Double_t DissEsum;			///< Energy sum for number of electrons
 		Double_t Pzsum;				///< Ion longitudinal momentum sum
 		
 		TString mNameAdd; ///< String to add to histogram names etc
 		
-		TGo4WinCond *fcon_ker; ///< KER condition for molecular orientation
+		TGo4WinCond *fcon_przsum; ///< ion longitudinal momentum sum
+		TGo4CondArray *fcon_ker; ///< KER condition for molecular orientation
 		TGo4WinCond *fcon_thetamol; ///< condition for molecular orientation
 		std::vector<TGo4WinCond*>	fcon_en;	///< Conditions on electron energies
 	

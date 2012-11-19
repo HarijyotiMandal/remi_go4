@@ -84,6 +84,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 	
 	mUseTac = fConfigFile->read ("unp_ions_use_tac", false);
 	mUseCoinc = fConfigFile->read ("unp_ions_coincidence", false);
+	if(mUseCoinc && mNumIon==1) mNumIon = 2;
 	
 	Double_t r_hist_tac_min, r_hist_tac_max; Int_t r_hist_tac_bins;
 	if (mUseTac) 
@@ -223,9 +224,9 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 		fTr2Tr1 = MakeH1<TH1I> ("Tr2Tr1diff", "Tof ion 2 - Tof ion 1", r_hist_tof_bins/2, -1000, 10000, folder);
 		fTr2Tr1sum = MakeH1<TH1I> ("Tr2Tr1sum", "Tof ion 2 + Tof ion 1", r_hist_tof_bins/2, 0, 100000, folder);
 		fTr1poly = MakeH1<TH1I> ("Tr1_poly", "Tof ion 1 w poly cond", r_hist_tof_bins, 0, r_hist_tof_max, folder);
-		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, folder);
+// 		fTr1polycal = MakeH1<TH1I> ("Tr1_poly_cal", "Tof ion 1 calc", r_hist_tof_bins, 0, r_hist_tof_max, folder);
 		fTr2Tr1poly = MakeH1<TH1I> ("Tr2Tr1_poly", "Tof ion 2 - Tof ion 1 w poly cond", r_hist_tof_bins/2, -1000, 10000, folder);
-		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, folder);
+// 		fTr2Tr1polycal = MakeH1<TH1I> ("Tr2Tr1_poly_cal", "Tof ion 2 -  Tof ion 1", r_hist_tof_bins/2, -1000, 10000, folder);
 		fXYr_poly_cond = MakeH2<TH2I> ("XYr_poly", "XY recoil ion with triple coincidence", r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, r_hist_xy_bins, r_hist_xy_min, r_hist_xy_max, folder, "X [mm]", "Y [mm]");
 		//---- triple coincidences ----//
 		folder = basefolder + "/coin/ion_ion/triple";
@@ -423,20 +424,20 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	if(mNumIon>1 && mUseCoinc)
 	{	
 		Double_t scale = fParaCoinc->ScaleUC;
-		Double_t TOFplusD, TOFminusD, TOFplusS, TOFminusS;
-		Double_t mean = fParaCoinc->KERmean;
-		Double_t sigma = fParaCoinc->KERfwhm/2.3584;
-		Double_t AMU = 1.66E-27, CHARGE = 1.602E-19;
-		rnd_alpha = (((Double_t)rnd.Rndm())-.5)*2; 
-		rnd_ker = ((Double_t)RND.Gaus(mean,sigma));
-		TOFplusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
-		TOFminusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
-		TOFplusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
-		TOFminusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
-		fTr1polycal->Fill(TOFplusD);
-		fTr1polycal->Fill(TOFminusD);
-		fTr2Tr1polycal->Fill(TOFplusS-TOFminusD);
-		fTr2Tr1polycal->Fill(TOFminusS-TOFplusD);
+// 		Double_t TOFplusD, TOFminusD, TOFplusS, TOFminusS;
+// 		Double_t mean = fParaCoinc->KERmean;
+// 		Double_t sigma = fParaCoinc->KERfwhm/2.3584;
+// 		Double_t AMU = 1.66E-27, CHARGE = 1.602E-19;
+// 		rnd_alpha = (((Double_t)rnd.Rndm())-.5)*2; 
+// 		rnd_ker = ((Double_t)RND.Gaus(mean,sigma));
+// 		TOFplusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
+// 		TOFminusD = (2*.04*TMath::Sqrt(2*40.*AMU/(2*CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(2*CHARGE*64.6))/1E-9;
+// 		TOFplusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))+.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
+// 		TOFminusS = (2*.04*TMath::Sqrt(2*40.*AMU/(CHARGE*64.6))-.04*TMath::Sqrt(40.*AMU*rnd_ker*CHARGE)*rnd_alpha/(CHARGE*64.6))/1E-9;
+// 		fTr1polycal->Fill(TOFplusD);
+// 		fTr1polycal->Fill(TOFminusD);
+// 		fTr2Tr1polycal->Fill(TOFplusS-TOFminusD);
+// 		fTr2Tr1polycal->Fill(TOFminusS-TOFplusD);
 		if(mCondTof_r[0] && mCondTof_r[1])
 		{
 			fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);

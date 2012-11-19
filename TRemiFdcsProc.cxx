@@ -42,6 +42,8 @@
 
 #include "TRandom3.h"
 
+#include <algorithm>
+
 
 //***********************************************************
 /**
@@ -588,6 +590,8 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 			mRadiusE[i] = fInput->fiRe[i];
 			valid_inp *= Pe[i]->Enabled();
 		}
+		// sort electrons according to their momentum
+		sort (Pe.begin(), Pe.end());
 
 		// ion
 		Pr->SetXYZ(fInput->fiPxr[0], fInput->fiPyr[0], fInput->fiPzr[0]);

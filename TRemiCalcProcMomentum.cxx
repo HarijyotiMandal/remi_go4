@@ -257,9 +257,10 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 	}
 	
+	// NOTE: this method is transferred to the beginning of the FDCS step!
 	// Sort particles by energy
 	// Corresponding operator is defines in TRemiPxyz
-	sort (mMomentum.begin(), mMomentum.end());
+	// sort (mMomentum.begin(), mMomentum.end());
 	
 }
 

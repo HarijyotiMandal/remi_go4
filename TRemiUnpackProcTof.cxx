@@ -44,6 +44,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_tof_bins";
 	Int_t hist_tof_bins = UnpackConf->read (fieldname.Data(), 1000);
 	
+	mUseCoinc = UnpackConf->read ("unp_ions_coincidence", false);
+	mIonCoinc=0;
+	if(particle=="ions" && mUseCoinc) mIonCoinc = 1;
 	
 	//-------------------//
 	// Create Parameters //
@@ -73,6 +76,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	
 	// Conditions for the particles' times-of-flight
 	fcon_Tof = std::vector <TGo4WinCond*> (mNumHits);
+	if(mIonCoinc)
+		fcon_Tof_red = std::vector <TGo4WinCond*> (mNumHits);
 	for (Long_t i=0; i<mNumHits; i++)
 	{
 		folder = basefolder + "/" + mShortName + "/" + (i+1);
@@ -80,6 +85,13 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 		ctitle = mLongName + " Time-of-flight condition " + (i+1);
 		hname = "Tof_" + mShortName + (i+1);
 		fcon_Tof[i] = MakeWinCon(cname, ctitle, 0, 200, hname, folder);
+		if(mIonCoinc)
+		{ //NOTE: this conditions is utilized for ion coincidences to remove particle
+			// of a broader TOF condition
+			cname += "_red";
+			ctitle = mLongName + " Time-of-flight condition reduction " + (i+1);
+			fcon_Tof_red[i] = MakeWinCon(cname, ctitle, 0, 200, hname, folder);
+		}
 	}
 	
 	//-----------------------//
@@ -130,7 +142,14 @@ void TRemiUnpackProcTof::CalculateTof()
 void TRemiUnpackProcTof::TestTofCond()
 {
 	for (Int_t i=0; i<mNumHits; i++)
-		mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
+	{
+		if(mIonCoinc)
+		{	// XOR of two ion TOF conditions
+		mFlagTof[i] = ( (fcon_Tof[i]->Test(mTof[i]) && !(fcon_Tof_red[i]->Test(mTof[i]))) || (!(fcon_Tof[i]->Test(mTof[i])) && (fcon_Tof_red[i]->Test(mTof[i]))) );
+		}else{
+			mFlagTof[i] = fcon_Tof[i]->Test(mTof[i]);
+		}
+	}
 }
 
 /**

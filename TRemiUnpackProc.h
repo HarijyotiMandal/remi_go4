@@ -109,8 +109,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I					*fTr2Tr1sum;		///< Ion hit_2 + hit_1
 		TH1I					*fTr2Tr1poly;		///< Ion hit_2 - hit_1 w/ poly cond
 		TH1I					*fTr1poly;			///< Ion hit_1 with poly cond
-		TH1I					*fTr1polycal;		///< Ion hit_1 with poly cond - calculation
-		TH1I					*fTr2Tr1polycal;			///< Ion diff with poly cond - calculation
+// 		TH1I					*fTr1polycal;		///< Ion hit_1 with poly cond - calculation
+// 		TH1I					*fTr2Tr1polycal;			///< Ion diff with poly cond - calculation
 		// triple ions
 		TH2F					*fTr1_Tr2_3;		///< two ion coinc - uncorr event
 		TH2I					*fTr12d_Tr3;		///< Ion t_diff 1 and 2 vs 3
