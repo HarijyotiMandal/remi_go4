@@ -141,6 +141,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
 	// Histograms for each individual particle
+	fHistToF = std::vector<TH1I*> (mNumParticles);
 	fHistPx = std::vector<TH1I*> (mNumParticles);
 	fHistPy = std::vector<TH1I*> (mNumParticles);
 	fHistPz = std::vector<TH1I*> (mNumParticles);
@@ -202,6 +203,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
 		
 		// Momenta of each particle
+		
+		hname = "ToF_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Time-of-Flight " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "ToF " + mParticleNames[i] + "[ns]";
+		fHistToF[i] = MakeH1<TH1I>(hname, htitle, "calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max", folder, hxtitle);
+		
 		hname = "Px_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
@@ -407,6 +414,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	ctitle = "Condition for Z momentum conservation for " + mLongName;
 	hname = "PzSum_" + mShortName;
 	fConPzSum = MakeWinCon(cname, ctitle, hname, folder);
+		
 	
 	
 	fConHistEnergy = std::vector<TGo4WinCond*> (mNumParticles);
@@ -608,6 +616,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
 	}
 	
+
 	if (mNumParticles)
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
@@ -725,6 +734,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
 			// Individual particles' momenta
+			fHistToF[i]->Fill((*CoinIt)->GetParticle(i).Tof());
 			fHistPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X());
 			fHistPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z());
@@ -809,10 +819,19 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 	Double_t HistNewtonMin = CalcConf->read("calc_coinc_hist_newton_min", -2.);
 	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
 	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
+
 	
 	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
+
+	  
+		hname = "Theta-Chi" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Theta-Chi plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = "Chi: Angle between Mom(" + mParticleNames[i] + ") and Mom("+ mParticleNames[(i+1)%mNumParticles] +")-Mom("+ mParticleNames[(i+2)%mNumParticles]+ ")" ; ;
+		hytitle = "Theta: Angle between Mom(" + mParticleNames[(i+1)%mNumParticles] + ") and Mom(" + mParticleNames[(i+2)%mNumParticles] +")";
+		fHistThetaChi[i] = MakeH2<TH2I> (hname, htitle,  720, 0, 360, 720, 0, 360, folder, hxtitle, hytitle);
+
 		// Decide if we want electron or ion spectra
 		if ( (fMomentumCalculators[(i+1)%mNumParticles]->GetMassAu() == 1.) || (fMomentumCalculators[(i+2)%mNumParticles]->GetMassAu() == 1.) )
 			Particle = "electrons";
@@ -826,6 +845,7 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 		MomMaxName = basename + Particle + "_hist_mom_max";
 		Float_t HistMomMax = fConfigFile->read(MomMaxName.Data(), 50.);
 		
+
 		hname = "Newton_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = mParticleNames[i] + " direction";
@@ -884,6 +904,14 @@ void TRemiCalcProcCoincidences::FillParticleNewtonPlots(Int_t Index, TRemiPartic
 	Float_t phi1 = Plotted1.Mom().Phi();
 	Plotted1.Mom().RotateZ(-phi1);
 	Plotted2.Mom().RotateZ(-phi1);
+	
+	
+	//Create Chi, Theta plots:
+	mMomentumDifference = Plotted1.Mom() - Plotted2.Mom();
+	Float_t chi =  Fixed.Mom().Angle(mMomentumDifference);
+	Float_t theta = Plotted1.Mom().Angle( Plotted2.Mom() );
+	fHistThetaChi[Index]->Fill(chi, theta);
+		
 	
 	// Fill unnormalised and unshifted plots
 	fHistNewton[Index]->Fill(Plotted1.Mom().Z(), Plotted1.Mom().X());

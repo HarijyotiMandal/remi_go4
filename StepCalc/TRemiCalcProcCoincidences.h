@@ -74,12 +74,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<UInt_t>	mParticleIdentifiers;	///< Hash codes of the species' short names
 		//@}
 		
-		/** \name Momentum sum conditions */
+		/** \name Momentum sum and KER conditions */
 		//@{
 		TGo4WinCond*	fConPxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fConPySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fConPzSum;	///< Z Momentum sum condition
 		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
+
 		//@}
 		
 		/** \name Spectra and picture showing momentum sums */
@@ -122,6 +123,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		/** \name Spectra and pictures showing momenta of individual particles with coincidence condition */
 		//@{
+		std::vector<TH1I*>	fHistToF;	///< Spectra for ToF of each particle
 		std::vector<TH1I*>	fHistPx;	///< Spectra for X momentum of each particle
 		std::vector<TH1I*>	fHistPy;	///< Spectra for Y momentum of each particle
 		std::vector<TH1I*>	fHistPz;	///< Spectra for Z momentum of each particle
@@ -163,6 +165,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		/** \name Newton plots for three-particle coincidences */
 		//@{
+		
+		TH2I*	fHistThetaChi[3];	///< Theta-Chi plots: Angle between Mom(i) and Mom(j)-Mom(k) vs. Angle between Mom(j) and Mom(k) 
 		TH2I*	fHistNewton[3];	///< Newton plots without normalisation and shifting
 		TH2I*	fHistNewtonN[3];	///< Newton plots normalised to length of fixed particle's momentum
 		TH2I*	fHistNewtonS[3];	///< Newton plots with shift into centre of mass of plotted particles
@@ -172,6 +176,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
 		
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
+		TRemiPxyz	mMomentumDifference;	///< 3D Vector used for Chi-Theta Plots
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 		

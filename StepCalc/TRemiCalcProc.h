@@ -23,6 +23,8 @@
 
 #include <vector>
 
+#include "TRandom3.h"
+
 class TRemiCalcParameter;
 class TRemiCalcEvent;
 class TRemiUnpackEvent;
@@ -60,9 +62,17 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Pipico related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
+		TH2I*	fPiPiUnCo;	///< Ion-Ion false coincidence plot
 		TH2I*	fPiPiPiCo;	///< Ion-Ion+Ion coincidence plot
-		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
+		TH1I*	fTTCo;
+		TH1I*	fTTTCo;
+		TGo4PolyCond*	fConPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
+		TH1I*	fToFiPiPiCo;	///< ToF ion 1 with Pipico condition
+		TH1I*	fToFjPiPiCo;	///< ToF ion 2 with Pipico condition
+		TH1I*	fToFiPiPiUnCo;	///< ToF ion 1 (false coincidence) with Pipico condition
+		TH1I*	fToFjPiPiUnCo;	///< ToF ion 2 (false coincidence) with Pipico condition
+		double* tofOld;
 		//@}
 		
 		/** \name Delay related objects */
@@ -109,6 +119,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event
 		UShort_t	mNumIonHits;	///< Actual number of ion hits
+		UShort_t	mNumIonHitsOld; ///< Number of last events ion hits 
 		UShort_t	mNumElecHits;	///< Actual number of electron hits
 		//@}
 		
@@ -148,6 +159,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		Float_t	mDelayPP;	///< Value of Pump-probe delay
 		
+		/** \name Random numbers */  
+		TRandom3		fRandom; ///< Random number generator
 
 	ClassDef(TRemiCalcProc,1);
 };
