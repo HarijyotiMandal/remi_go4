@@ -1,6 +1,7 @@
 Manual for installing GSL libraries:
 
 1. Download:
+
 	Download GSL version  gsl-1.15.tar.gz (2011 May 06 22:18) from
 	ftp://ftp.gnu.org/gnu/gsl/
 
@@ -19,11 +20,32 @@ Manual for installing GSL libraries:
 	make install
 
 	after that. The default installation directory is /usr/local, therefore use of "sudo" might be necessary.
-	Copy the following files into yout TOF simulation folder with (replace TOFDIR accordingly):
+
+3. Modification of .bashrc
 
 	In the .bashrc export the directory where the gsl is installed (standard is: /usr/local/lib)
 	   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 	Alternatively, run .configure each time before you compile the code and run go4
+
+3. Modification of Go4 Linker commands
+	Go modify the file makelib.sh in your Go4 directory (for example /home/pcoerlin/bin/go4-4.5.4/build/makelib.sh):
+
+	Replace lines :
+	------
+  	echo $LD $SOFLAGS$LIBNAME.$FULLSUFIX $LDFLAGS $LIBOBJS -o $LIBNAME.$FULLSUFIX 
+
+   	$LD $SOFLAGS$LIBNAME.$FULLSUFIX $LDFLAGS $LIBOBJS \
+            -o $LIBDIR/$LIBNAME.$FULLSUFIX 
+	------
+	by
+	------
+  	echo $LD $SOFLAGS$LIBNAME.$FULLSUFIX $LDFLAGS $LIBOBJS -o $LIBNAME.$FULLSUFIX -lgsl -lgslcblas -lm
+
+   	$LD $SOFLAGS$LIBNAME.$FULLSUFIX $LDFLAGS $LIBOBJS \
+            -o $LIBDIR/$LIBNAME.$FULLSUFIX -lgsl -lgslcblas -lm
+	------
+
+	Probably not to most elegant way of doing it, but so far the only known method...
 
 
 
