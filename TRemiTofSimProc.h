@@ -105,6 +105,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiPxyz		mMomentumA;
 		TRemiPxyz		mMomentumB;
 		TRemiPxyz		mMomentumC;
+		TRemiPxyz		mMomentumAnew;
+		TRemiPxyz		mMomentumBnew;
+		TRemiPxyz		mMomentumCnew;
 		TRemiPxyz		mMomentumSum;
 		TRemiPxyz		mNewtonMomentumA;
 		TRemiPxyz		mNewtonMomentumB;
@@ -173,12 +176,20 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fHistXtof;
 		TH2I* fHistYtof;
 		TH2I* fHistXY;	
-		TH2I* fHistTofATofB;	
+		TH2I* fHistTofATofB;
+		TH2I* fHistTofATofB1;	
 		TH2I* fHistTofABTofC;	
-		TH2I* fNewtonPlot;
+		TH2I* fNewtonPlotA;
+		TH2I* fNewtonPlotB;
+		TH2I* fNewtonPlotC;
 		TH2I* fPsumXY;
 		TH2I* fPsumXZ;
 		TH2I* fPsumYZ;
+		TH1I* fPsumZ;
+		TH2I* fHistTofvsTau;
+		TH1I* fHistTauA;
+		TH1I* fHistTauB;
+		
 		
 		// Electron Hits
 		TH1I* fHistElectronTof;
@@ -191,6 +202,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fHistElectronPxPy;
 		TH2I* fHistElectronPxPz;
 		TH2I* fHistElectronPyPz;
+		TH2I* fHistElectronPxPyOriginal;
+		TH2I* fHistElectronPxPzOriginal;
+		TH2I* fHistElectronPyPzOriginal;
 		TH1I* fHistElectronEnergy;
 		TH2I* fHistElectronPzEn;
 		

@@ -49,12 +49,19 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fHistYtof = MakeH2<TH2I>("YvsTof", "Y vs time of flight", "tof_bins_coarse", "tof_min", "tof_max", "xy_bins", "xy_min", "xy_max", folder, "Tof [ns]", "Y [mm]");
 	fHistXY = MakeH2<TH2I>("XY", "XY detector position", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
 	fHistTofATofB = MakeH2<TH2I>("TofAvsTofB", "Ion A time of flight vs Ion B time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof A [ns]", "Tof B [ns]");
+	fHistTofATofB1 = MakeH2<TH2I>("TofAvsTofBMod", "Ion A time of flight vs ToFB*(TofB+ToFA)/(TofB-ToFA) of flight", "tof_bins_coarse_coarse", "tof_min", "tof_max_double", "tof_bins_coarse_coarse", "tof_min", "tof_max_double", folder, "Tof A [ns]", "Tof B [ns]");
 	fHistTofABTofC = MakeH2<TH2I>("TofA+BvsTofC", "Ion A time + Ion B time vs Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A + Tof B [ns]", "Tof C [ns]");
-	fNewtonPlot = MakeH2<TH2I>("Newton plot for triple decy", "Newton", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
+	fNewtonPlotA = MakeH2<TH2I>("Newton plot for triple decy ion A", "NewtonA", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
+	fNewtonPlotB = MakeH2<TH2I>("Newton plot for triple decy ion B", "NewtonB", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion B direction", "Momentum [a.u.]; Up ion C, Down ion A");
+	fNewtonPlotC = MakeH2<TH2I>("Newton plot for triple decy ion C", "NewtonC", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion C direction", "Momentum [a.u.]; Up ion A, Down ion B");
 	fPsumXY = MakeH2<TH2I>("PSum XY", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumY [a.u.]");
 	fPsumXZ = MakeH2<TH2I>("PSum XZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumZ [a.u.]");
 	fPsumYZ = MakeH2<TH2I>("PSum YZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumY [a.u.]", "PSumZ [a.u.]");
-	 
+	fPsumZ = MakeH1<TH1I>("PSum Z", "Pz1 + Pz2", "xy_bins", "xy_min", "xy_max",  folder, "PSumZ [a.u.]");
+	fHistTofvsTau = MakeH2<TH2I>("TofvsTau", "Ion A time of flight vs decay time of mother", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof [ns]", "Tau [ns]");
+	fHistTauA = MakeH1<TH1I>("Tau", "Decay time ion1", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
+	fHistTauB = MakeH1<TH1I>("Tau", "Decay time ion2", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
+	  
 	 
 	folder = "electrons/";
 	fHistElectronTof = MakeH1<TH1I>("ElTof", "Time of flight", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
@@ -64,15 +71,18 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fHistElectronRtof = MakeH2<TH2I>("ElRvsTof", "R vs time of flight", "tof_bins_coarse_electrons", "tof_min_electrons", "tof_max_electrons", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof [ns]", "R [mm]");
 	fHistElectronRTofOverTomega = MakeH2<TH2I>("ElRvsTofOverT_omega", "R vs Tof/T_omega", "tof_bins_coarse_electrons", "normalized_bins_min", "normalized_bins_max", "xy_bins_electrons", "xy_0", "xy_max", folder, "Tof/T_omega", "R [mm]");
 	fHistElectronXY = MakeH2<TH2I>("ElXY", "XY detector position", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "X [mm]", "Y [mm]");
-	fHistElectronPxPy = MakeH2<TH2I>("ElPxPx", "Reconstructed Px vs. Py", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Px [a.u.]", "Py [a.u.]");
-	fHistElectronPxPz = MakeH2<TH2I>("ElPxPz", "Reconstructed Px vs. Pz", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Px [a.u.]", "Pz [a.u.]");
-	fHistElectronPyPz = MakeH2<TH2I>("ElPyPz", "Reconstructed Py vs. Pz", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Py [a.u.]", "Pz [a.u.]");
-	fHistElectronEnergy = MakeH1<TH1I>("ElEn", "Reconstructed Energy", "xy_bins_electrons", "0", "xy_max", folder, "Energy [eV]");
-	fHistElectronPzEn = MakeH2<TH2I>("ElPzEn", "Reconstructed Pz vs. Energy", "xy_bins_electrons", "xy_min", "xy_max", "xy_bins_electrons", "xy_min", "xy_max", folder, "Pz [a.u.]", "Energy [eV]");
+	fHistElectronPxPy = MakeH2<TH2I>("ElPxPy", "Reconstructed Px vs. Py", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Py [a.u.]");
+	fHistElectronPxPz = MakeH2<TH2I>("ElPxPz", "Reconstructed Px vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Pz [a.u.]");
+	fHistElectronPyPz = MakeH2<TH2I>("ElPyPz", "Reconstructed Py vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Py [a.u.]", "Pz [a.u.]");
+	fHistElectronEnergy = MakeH1<TH1I>("ElEn", "Reconstructed Energy", "xy_bins_electrons", "En_min", "En_max", folder, "Energy [eV]");
+	fHistElectronPzEn = MakeH2<TH2I>("ElPzEn", "Reconstructed Pz vs. Energy", "xy_bins_electrons","Pxy_min", "Pxy_max",  "xy_bins_electrons", "En_min", "En_max", folder, "Pz [a.u.]", "Energy [eV]");
+	fHistElectronPxPyOriginal = MakeH2<TH2I>("ElPxPyOrig", "Input Px vs. Py", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Py [a.u.]");
+	fHistElectronPxPzOriginal = MakeH2<TH2I>("ElPxPzOrig", "Input Px vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Pz [a.u.]");
+	fHistElectronPyPzOriginal = MakeH2<TH2I>("ElPyPzOrig", "Input Py vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Py [a.u.]", "Pz [a.u.]");
 	
 	
 	folder = "test/";
-	fHistTest = MakeH1<TH1I>("Test", "test", "tof_bins_electrons", "tof_min_electrons", "tof_max_electrons", folder, "Tof [ns]");
+	fHistTest = MakeH1<TH1I>("Test", "test", "tof_bins", "tof_min", "tof_max", folder, "Tau [ns]");
 	fHist2dTest = MakeH2<TH2I>("2dTest", "test", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
 	fHistTofATofBCtest = MakeH2<TH2I>("TofAvsTofB+TofC", "Ion A time vs  Ion B + Ion C time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof A ", "Tof B [ns] + Tof C [ns]");
 	fHistTofBTofCAtest = MakeH2<TH2I>("TofBvsTofC+TofA", "Ion B time vs  Ion C + Ion A time of flight", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max_double", folder, "Tof B ", "Tof C [ns] + Tof A [ns]");
@@ -465,21 +475,27 @@ void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit)
   double r = TMath::Sqrt( ElectronHit.X() * ElectronHit.X() + ElectronHit.Y() * ElectronHit.Y() ) * 1.e-3; //radius from center in [m]
   double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
   double alpha = omega * ElectronHit.Tof() * 1.e-9;
-  int integer = static_cast<int>(alpha / (2. * TMath::Pi()));
-  double modulus = alpha - static_cast<double> ( integer ) * (2. * TMath::Pi());
-  
+  alpha = fmod(alpha, TMath::TwoPi());
+  //int integer = static_cast<int>(alpha / (2. * TMath::Pi()));
+ // double modulus = alpha - static_cast<double> ( integer ) * (2. * TMath::Pi());
+  double PHI = 0.;
   double momRad =  omega * mass * r / ( 2 * TMath::Abs( TMath::Sin( alpha / 2 ) ) );
-  double momTang = fParaSpect->AccelLength * fParaSpect->AccelLength / fParaSpect->Voltage * mass * mass / charge - 1./2. * mass * ElectronHit.Tof() * 1.e-9 *ElectronHit.Tof() * 1.e-9;
+  if(ElectronHit.Y() > 0) 
+   PHI = 360. / TMath::TwoPi() *  TMath::ATan ( ElectronHit.X() / ElectronHit.Y() );
+  else
+    PHI = 360. / TMath::TwoPi() *  TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + 180;
+  double momTang = fParaSpect->AccelLength * 0.01  / (ElectronHit.Tof() * 1.e-9) * mass -1./2. * fParaSpect->Voltage * charge * ElectronHit.Tof() * 1.e-9 /(fParaSpect->AccelLength * 0.01);
+  double phi = fmod( PHI * TMath::TwoPi() / 360. -  alpha / 2., TMath::TwoPi() );
+  double momX = momRad * TMath::Sin( phi );
+  double momY = momRad * TMath::Cos( phi );
   
-  double momX = momRad * TMath::Sin( TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + omega / 2. * ElectronHit.Tof() * 1.e-9 * modulus);
-  double momY = momRad * TMath::Cos( TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + omega / 2. * ElectronHit.Tof() * 1.e-9 * modulus);
-  
-  mMomentum.SetXYZ(momX * momentumSi, momY * momentumSi, momTang * momentumSi);
+  mMomentum.SetXYZ(momX / momentumSi, momY / momentumSi, momTang / momentumSi);
   
   fHistElectronPxPy->Fill(mMomentum.X(), mMomentum.Y() );
   fHistElectronPxPz->Fill(mMomentum.X(), mMomentum.Z() );
   fHistElectronPyPz->Fill(mMomentum.Y(), mMomentum.Z() );
-  fHistElectronEnergy->Fill( ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge );
+  double absMom = ( momX * momX + momY * momY +  momTang * momTang );
+  fHistElectronEnergy->Fill( absMom / ( 2. * mass) / charge );
   fHistElectronPzEn->Fill(mMomentum.Z(), ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge ) ;
   	  
 }
@@ -638,23 +654,82 @@ void TRemiTofSimProc::newtonPlot()
   double theta = mMomentumA.Theta();
   double phi = mMomentumA.Phi();
   
-  mMomentumA.RotateZ(-phi);
-  mMomentumA.RotateY(-theta);
-   
-  mMomentumB.RotateZ(-phi);
-  mMomentumB.RotateY(-theta);
-    
-  mMomentumC.RotateZ(-phi);
-  mMomentumC.RotateY(-theta);
-    
-  phi = mMomentumB.Phi();
+  mMomentumAnew = mMomentumA;
+  mMomentumBnew = mMomentumB;
+  mMomentumCnew = mMomentumC;
   
-  mMomentumB.RotateZ(-phi);
+  
+  mMomentumAnew.RotateZ(-phi);
+  mMomentumAnew.RotateY(-theta);
+   
+  mMomentumBnew.RotateZ(-phi);
+  mMomentumBnew.RotateY(-theta);
     
-  mMomentumC.RotateZ(-phi);
+  mMomentumCnew.RotateZ(-phi);
+  mMomentumCnew.RotateY(-theta);
+    
+  phi = mMomentumBnew.Phi();
+  
+  mMomentumBnew.RotateZ(-phi);
+    
+  mMomentumCnew.RotateZ(-phi);
  
-   fNewtonPlot->Fill(mMomentumB.Z(), TMath::Abs( mMomentumB.X() ));
-   fNewtonPlot->Fill(mMomentumC.Z(), - TMath::Abs( mMomentumC.X() ));
+   fNewtonPlotA->Fill(mMomentumBnew.Z(), TMath::Abs( mMomentumBnew.X() ));
+   fNewtonPlotA->Fill(mMomentumCnew.Z(), - TMath::Abs( mMomentumCnew.X() ));
+   
+   theta = mMomentumB.Theta();
+   phi = mMomentumB.Phi();
+   
+     
+  mMomentumAnew = mMomentumA;
+  mMomentumBnew = mMomentumB;
+  mMomentumCnew = mMomentumC;
+  
+  mMomentumBnew.RotateZ(-phi);
+  mMomentumBnew.RotateY(-theta);
+   
+  mMomentumCnew.RotateZ(-phi);
+  mMomentumCnew.RotateY(-theta);
+    
+  mMomentumAnew.RotateZ(-phi);
+  mMomentumAnew.RotateY(-theta);
+    
+  phi = mMomentumCnew.Phi();
+  
+  mMomentumCnew.RotateZ(-phi);
+    
+  mMomentumAnew.RotateZ(-phi);
+ 
+   fNewtonPlotB->Fill(mMomentumCnew.Z(), TMath::Abs( mMomentumCnew.X() ));
+   fNewtonPlotB->Fill(mMomentumAnew.Z(), - TMath::Abs( mMomentumAnew.X() ));
+   
+   
+   theta = mMomentumC.Theta();
+   phi = mMomentumC.Phi();
+   
+     
+  mMomentumAnew = mMomentumA;
+  mMomentumBnew = mMomentumB;
+  mMomentumCnew = mMomentumC;
+  
+  mMomentumCnew.RotateZ(-phi);
+  mMomentumCnew.RotateY(-theta);
+   
+  mMomentumAnew.RotateZ(-phi);
+  mMomentumAnew.RotateY(-theta);
+    
+  mMomentumBnew.RotateZ(-phi);
+  mMomentumBnew.RotateY(-theta);
+    
+  phi = mMomentumAnew.Phi();
+  
+  mMomentumAnew.RotateZ(-phi);
+    
+  mMomentumBnew.RotateZ(-phi);
+ 
+   fNewtonPlotC->Fill(mMomentumAnew.Z(), TMath::Abs( mMomentumAnew.X() ));
+   fNewtonPlotC->Fill(mMomentumBnew.Z(), - TMath::Abs( mMomentumBnew.X() ));
+	
 		
 }
 
@@ -753,6 +828,7 @@ void TRemiTofSimProc::SimulateDouble()
 	double mTheta; double mRho;
 	double mBeta[mNumDouble];
 	double mTofA; double mTofB;
+	double D;
 
 	const double protonMassAu = 1822.8884178, protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
 	
@@ -771,8 +847,18 @@ void TRemiTofSimProc::SimulateDouble()
  			//Calculate coulomb explosion momentum 
 			if(fDoublePara[i]->Distance != 0) //Distance = 0 is interpreted as infinite (!) distance!
 			{
+		
+			     if(fDoublePara[i]->Sigma!=0) 
+			     {
+			     	 D = fRandom.Gaus(fDoublePara[i]->Distance,fDoublePara[i]->Sigma);
+			     }
+			     else
+			     {
+			     	D = fDoublePara[i]->Distance;
+			     }
+   
 				mTheta = CalculateAnisotropy(fDoublePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi();
-				mRho = TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (fDoublePara[i]->Distance * ( 1. / (2.*protonMassAu*fDoubleParaIonA[i]->Mass) + 1. / (2.*protonMassAu*fDoubleParaIonB[i]->Mass) ) ) );
+				mRho = TMath::Sqrt( fDoubleParaIonA[i]->Charge * fDoubleParaIonB[i]->Charge / (D * ( 1. / (2.*protonMassAu*fDoubleParaIonA[i]->Mass) + 1. / (2.*protonMassAu*fDoubleParaIonB[i]->Mass) ) ) );
 				mCoulombMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , mTheta , mRho );
 				mCoulombMomentum.RotateY(-fDoublePara[i]->Theta);
 				mCoulombMomentum.RotateZ(-fDoublePara[i]->Phi);
@@ -804,16 +890,18 @@ void TRemiTofSimProc::SimulateDouble()
 			SimulateParticle(mTempHit,mMomentumB, fDoubleParaIonB[i]);
 			mTofB = mTempHit.Tof();
 			
-			// Fill spectra
-			FillSpectra(mTempHit);	
 			
 			if(mTofA <= mTofB)
 			{
 				fHistTofATofB->Fill(mTofA, mTofB);
+				fHistTauA->Fill(8.517e-9 * mTofA * mTofA * mTofA - 2.8160e-5 * mTofA * mTofA + 1.10389 * mTofA - 1247.44);
+				fHistTauB->Fill(-1.4e6 / ( 4704 - mTofB ) - 0.907898*mTofB + 5931 );
 			}
 			else
 			{
 				fHistTofATofB->Fill(mTofB, mTofA);
+				fHistTauA->Fill(8.517e-9 * mTofB * mTofB * mTofB - 2.8160e-5 * mTofB * mTofB + 1.10389 * mTofB - 1247.44);
+				fHistTauB->Fill(-1.4e6 / ( 4704 - mTofA ) - 0.907898*mTofA + 5931 );
 				
 			}
 		}
@@ -937,9 +1025,15 @@ void TRemiTofSimProc::SimulateTriple()
 			// Fill spectra
 			FillSpectra(mTempHit);	
 			
+			double angle1 = mMomentumA.Angle(mMomentumB);
+			double angle2 =  mMomentumA.Angle(mMomentumC);
+			double angle3 =  mMomentumB.Angle(mMomentumC);
+	//		double angle0 =  mMomentumA.Angle(mMomentumA);
+			
 			if(mTofA <= mTofB)
 			{
 				fHistTofATofB->Fill(mTofA, mTofB);
+				
 			}
 			else
 			{
@@ -967,20 +1061,42 @@ void TRemiTofSimProc::SimulateTriple()
 				
 			}
 			
+			if(mTofA <= mTofB + mTofC)
+			{
+				fHistTofABTofC->Fill(mTofA, mTofB + mTofC);
+				fHistTofATofBCtest->Fill(mTofA, mTofB + mTofC);
+			}
+			else
+			{
+				fHistTofABTofC->Fill(mTofB + mTofC, mTofA);
+				fHistTofATofBCtest->Fill(mTofB + mTofC, mTofA);
+				
+			}
+			
+			if(mTofB <= mTofC + mTofA)
+			{
+				fHistTofABTofC->Fill(mTofB, mTofC + mTofA);
+				fHistTofBTofCAtest->Fill(mTofB, mTofC + mTofA);
+			}
+			else
+			{
+				fHistTofABTofC->Fill(mTofC + mTofA, mTofB);
+				fHistTofBTofCAtest->Fill(mTofC + mTofA, mTofB);
+				
+			}
+			
 			if(mTofC <= mTofA + mTofB)
 			{
 				fHistTofABTofC->Fill(mTofC, mTofA + mTofB);
+				fHistTofCTofABtest->Fill(mTofC, mTofA + mTofB);
 			}
 			else
 			{
 				fHistTofABTofC->Fill(mTofA + mTofB, mTofC);
+				fHistTofCTofABtest->Fill(mTofA + mTofB, mTofC);
 				
 			}
-			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
-			
-			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
-			
-			fHistTofATofBCtest  -> Fill(mTofA, mTofB + mTofC);
+
 			
 			mMomentumSum  = mMomentumA + mMomentumB + mMomentumC;
 			
@@ -1015,6 +1131,7 @@ void TRemiTofSimProc::SimulateElectrons()
 				{
 				  energy = fParaElectron[i]->Energy;
 				}
+			//	mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360, 90., TMath::Sqrt(2*energy * energyEvToAu) );
 				mAnisotropMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , CalculateAnisotropy(fParaElectron[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi() , TMath::Sqrt(2*energy * energyEvToAu) );
 				mAnisotropMomentum.RotateY(-fParaElectron[i]->Theta);
 				mAnisotropMomentum.RotateZ(-fParaElectron[i]->Phi);
@@ -1026,7 +1143,10 @@ void TRemiTofSimProc::SimulateElectrons()
 			}
 			
 			//Total Momentum 
-			mMomentum =  mAnisotropMomentum;
+			mMomentum =  mAnisotropMomentum;  
+			fHistElectronPxPyOriginal->Fill(mMomentum.X(), mMomentum.Y() );
+			fHistElectronPxPzOriginal->Fill(mMomentum.X(), mMomentum.Z() );
+			fHistElectronPyPzOriginal->Fill(mMomentum.Y(), mMomentum.Z() );
 			  SimulateElectron(mTempElectronHit, mMomentum, fParaElectron[i]);
 			
 			// Fill spectra
@@ -1077,6 +1197,8 @@ void TRemiTofSimProc::SimulateDelayedSingle()
 			double mPosY= 0;
 			double mPosZ = 0;
 			double mDecayTime = 0;
+			
+			
 			mDecayTime = SimulateDecay(fDelayedSinglePara[i]->Halflife);
 			SimulateParticle(mTempHit, mMotherMomentum, fDelayedSingleIonMother[i]);
 			fHistTest->Fill(mDecayTime);
@@ -1142,7 +1264,23 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			double mPosY= 0;
 			double mPosZ = 0;
 			double mDecayTime = 0;
-			mDecayTime = SimulateDecay(fDelayedDoublePara[i]->Halflife);
+			
+			if(fDelayedDoublePara[i]->TimeFixed == 0)
+			{
+				mDecayTime = SimulateDecay(fDelayedDoublePara[i]->Halflife);
+			}
+			else
+			{
+				
+				mDecayTime = fDelayedDoublePara[i]->Time + fDelayedDoublePara[i]->Halflife;
+				if(mDecayTime > fDelayedDoublePara[i]->TimeMax)
+				{
+					mDecayTime = 0.;
+				}
+				 
+				fDelayedDoublePara[i]->Time = mDecayTime;
+			}	
+			
 			SimulateParticle(mTempHit, mMotherMomentum, fDelayedDoubleIonMother[i]);
 			fHistTest->Fill(mDecayTime);
 
@@ -1174,13 +1312,28 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			FillSpectra(mTempHit);	
 			}
 			
+			// Calcualete Pz of ion A:
+			
+      const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double massA = fDelayedDoubleIonA[i]->Mass * protonMass; double massB = fDelayedDoubleIonB[i]->Mass * protonMass;
+	double chargeA = fDelayedDoubleIonA[i]->Charge * elementaryCharge; double chargeB = fDelayedDoubleIonB[i]->Charge * elementaryCharge;
+	
+			double PzA = (fParaSpect->AccelLength * 0.01 * massA / ( mTofA * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeA / ( fParaSpect->AccelLength * 0.01 ) * ( mTofA * 1.e-9)) / momentumSi;
+			double PzB = (fParaSpect->AccelLength * 0.01 * massB /( mTofB * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeB / ( fParaSpect->AccelLength * 0.01 ) * ( mTofB * 1.e-9)) / momentumSi;
+			fPsumZ->Fill(PzA + PzB);
+			
+			fHistTofvsTau->Fill(mTofA,mDecayTime);
+					
+			
 			if(mTofA <= mTofB)
 			{
 				fHistTofATofB->Fill(mTofA, mTofB);
+				fHistTofATofB1->Fill(mTofA, mTofB-mTofA);
 			}
 			else
 			{
 				fHistTofATofB->Fill(mTofB, mTofA);
+				fHistTofATofB1->Fill(mTofA-mTofB, mTofA);
 				
 			}
 		}
