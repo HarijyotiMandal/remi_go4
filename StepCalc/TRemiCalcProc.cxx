@@ -233,20 +233,36 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
 	
 	hname = "ToFiP" + ion_short + "P" + ion_short + "Co";;
-	htitle = "Tof Ion i  Tof-Tof coincidence condition";
+	htitle = "Tof Ion i with Tof-Tof coincidence condition";
 	fToFiPiPiCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]");
 	
 	hname = "ToFjP" + ion_short + "P" + ion_short + "Co";;
-	htitle = "Tof Ion j  Tof-Tof coincidence condition";
+	htitle = "Tof Ion j with Tof-Tof coincidence condition";
 	fToFjPiPiCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 2 [ns]");
 	
+	hname = "TauiP" + ion_short + "P" + ion_short + "Co";;
+	htitle = "Decay time ion i with Tof-Tof coincidence condition";
+	fTauiPiPiCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]");
+	
+	hname = "TaujP" + ion_short + "P" + ion_short + "Co";;
+	htitle = "Decay time ion j with Tof-Tof coincidence condition";
+	fTaujPiPiCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 2 [ns]");
+	
 	hname = "ToFiP" + ion_short + "P" + ion_short + "UnCo";;
-	htitle = "Non-Correlated Tof Ion i with Tof-Tof coincidence condition";
+	htitle = "Non-Correlated Tof ion i with Tof-Tof coincidence condition";
 	fToFiPiPiUnCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]");
 	
 	hname = "ToFjP" + ion_short + "P" + ion_short + "UnCo";;
-	htitle = "Non-Correlated Tof Ion j with Tof-Tof coincidence condition";
+	htitle = "Non-Correlated Tof ion j with Tof-Tof coincidence condition";
 	fToFjPiPiUnCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 2 [ns]");
+	
+	hname = "TauiP" + ion_short + "P" + ion_short + "UnCo";;
+	htitle = "Non-Correlated decay time ion i with Tof-Tof coincidence condition";
+	fTauiPiPiUnCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]");
+	
+	hname = "TaujP" + ion_short + "P" + ion_short + "UnCo";;
+	htitle = "Non-Correlated decay time ion j with Tof-Tof coincidence condition";
+	fTaujPiPiUnCo = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 2 [ns]");
 	
 	
 	folder = basefolder + "/Counts";
@@ -778,6 +794,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fDelayPiPiCo->Fill(mDelayPP);
 				fToFiPiPiCo->Fill(fInput->fiIonHits[i].Tof());
 				fToFjPiPiCo->Fill(fInput->fiIonHits[j].Tof());
+				fTauiPiPiCo->Fill( 8.517e-9 * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() - 2.8160e-5 * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() + 1.10389 * fInput->fiIonHits[i].Tof() - 1247.44 );
+				fTaujPiPiCo->Fill( -1.4e6 / ( 4704 - fInput->fiIonHits[j].Tof() ) - 0.907898*fInput->fiIonHits[j].Tof() + 5931 );
+				
 			}
 		}
 		
@@ -799,6 +818,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				      {
 					      fToFiPiPiUnCo->Fill(fInput->fiIonHits[j].Tof());
 					      fToFjPiPiUnCo->Fill(tofOld[i]);
+					      fTauiPiPiUnCo->Fill( 8.517e-9 * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() - 2.8160e-5 * fInput->fiIonHits[i].Tof() * fInput->fiIonHits[i].Tof() + 1.10389 * fInput->fiIonHits[i].Tof() - 1247.44 );
+					      fTaujPiPiUnCo->Fill( -1.4e6 / ( 4704 - tofOld[i] ) - 0.907898* tofOld[i] + 5931 );
+					   					      
 				      }
 			      }
 			    else
@@ -809,6 +831,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				      {
 					      fToFiPiPiUnCo->Fill(tofOld[i]);
 					      fToFjPiPiUnCo->Fill(fInput->fiIonHits[j].Tof());
+					      fTauiPiPiUnCo->Fill( 8.517e-9 * tofOld[i] * tofOld[i] * tofOld[i] - 2.8160e-5 * tofOld[i] * tofOld[i] + 1.10389 * tofOld[i] - 1247.44 );
+					      fTaujPiPiUnCo->Fill( -1.4e6 / ( 4704 - fInput->fiIonHits[j].Tof() ) - 0.907898* fInput->fiIonHits[j].Tof() + 5931 );
 				      }
 			    }
 		  }

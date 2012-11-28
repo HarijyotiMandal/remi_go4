@@ -72,6 +72,10 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fToFjPiPiCo;	///< ToF ion 2 with Pipico condition
 		TH1I*	fToFiPiPiUnCo;	///< ToF ion 1 (false coincidence) with Pipico condition
 		TH1I*	fToFjPiPiUnCo;	///< ToF ion 2 (false coincidence) with Pipico condition
+		TH1I*	fTauiPiPiCo;	///< Decay time tau ion 1 with Pipico condition
+		TH1I*	fTaujPiPiCo;	///< Decay time tau  ion 2 with Pipico condition
+		TH1I*	fTauiPiPiUnCo;	///< Decay time tau  ion 1 (false coincidence) with Pipico condition
+		TH1I*	fTaujPiPiUnCo;	///< Decay time tau  ion 2 (false coincidence) with Pipico condition
 		double* tofOld;
 		//@}
 		
