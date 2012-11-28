@@ -59,8 +59,8 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fPsumYZ = MakeH2<TH2I>("PSum YZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumY [a.u.]", "PSumZ [a.u.]");
 	fPsumZ = MakeH1<TH1I>("PSum Z", "Pz1 + Pz2", "xy_bins", "xy_min", "xy_max",  folder, "PSumZ [a.u.]");
 	fHistTofvsTau = MakeH2<TH2I>("TofvsTau", "Ion A time of flight vs decay time of mother", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof [ns]", "Tau [ns]");
-	fHistTauA = MakeH1<TH1I>("Tau", "Decay time ion1", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
-	fHistTauB = MakeH1<TH1I>("Tau", "Decay time ion2", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
+	fHistTauA = MakeH1<TH1I>("TauA", "Decay time ionA", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
+	fHistTauB = MakeH1<TH1I>("TauB", "Decay time ionB", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
 	  
 	 
 	folder = "electrons/";
@@ -894,15 +894,10 @@ void TRemiTofSimProc::SimulateDouble()
 			if(mTofA <= mTofB)
 			{
 				fHistTofATofB->Fill(mTofA, mTofB);
-				fHistTauA->Fill(8.517e-9 * mTofA * mTofA * mTofA - 2.8160e-5 * mTofA * mTofA + 1.10389 * mTofA - 1247.44);
-				fHistTauB->Fill(-1.4e6 / ( 4704 - mTofB ) - 0.907898*mTofB + 5931 );
 			}
 			else
 			{
-				fHistTofATofB->Fill(mTofB, mTofA);
-				fHistTauA->Fill(8.517e-9 * mTofB * mTofB * mTofB - 2.8160e-5 * mTofB * mTofB + 1.10389 * mTofB - 1247.44);
-				fHistTauB->Fill(-1.4e6 / ( 4704 - mTofA ) - 0.907898*mTofA + 5931 );
-				
+				fHistTofATofB->Fill(mTofB, mTofA);				
 			}
 		}
 	}
@@ -1286,55 +1281,61 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 
 			if(mDecayTime >  mTempHit.Tof())
 			{
-			  FillSpectra(mTempHit);
+				FillSpectra(mTempHit);
 			}
 			else{
-			SimulateMother(mPosX,mPosY,mPosZ, mDecayTime, mMotherMomentum, fDelayedDoubleIonMother[i]);
+				SimulateMother(mPosX,mPosY,mPosZ, mDecayTime, mMotherMomentum, fDelayedDoubleIonMother[i]);
 			
-			//Apply momentum conservation for daughterA:
-			mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
-			mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
-			mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+				//Apply momentum conservation for daughterA:
+				mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+				mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+				mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
 			
-			mMomentum = mMomentum + mCoulombMomentum;
-			SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonA[i]);
-			mTofA = mTempHit.Tof();
-			// Fill spectra
-			FillSpectra(mTempHit);	
-			mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
-			mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
-			mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				mMomentum = mMomentum + mCoulombMomentum;
+				SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonA[i]);
+				mTofA = mTempHit.Tof();
+
+				// Fill spectra
+				FillSpectra(mTempHit);	
+				mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				fHistTofvsTau->Fill(mTofA,mDecayTime);
 			
-			mMomentum = mMomentum - mCoulombMomentum;
-			SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonB[i]);
-			mTofB = mTempHit.Tof();
-			// Fill spectra
-			FillSpectra(mTempHit);	
-			}
+				mMomentum = mMomentum - mCoulombMomentum;
+				SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonB[i]);
+				mTofB = mTempHit.Tof();
+				// Fill spectra
+				FillSpectra(mTempHit);	
 			
-			// Calcualete Pz of ion A:
 			
-      const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
-	double massA = fDelayedDoubleIonA[i]->Mass * protonMass; double massB = fDelayedDoubleIonB[i]->Mass * protonMass;
-	double chargeA = fDelayedDoubleIonA[i]->Charge * elementaryCharge; double chargeB = fDelayedDoubleIonB[i]->Charge * elementaryCharge;
+				// Calcualete Pz of ion A:
+			
+			      	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+				double massA = fDelayedDoubleIonA[i]->Mass * protonMass; double massB = fDelayedDoubleIonB[i]->Mass * protonMass;
+				double chargeA = fDelayedDoubleIonA[i]->Charge * elementaryCharge; double chargeB = fDelayedDoubleIonB[i]->Charge * elementaryCharge;
 	
-			double PzA = (fParaSpect->AccelLength * 0.01 * massA / ( mTofA * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeA / ( fParaSpect->AccelLength * 0.01 ) * ( mTofA * 1.e-9)) / momentumSi;
-			double PzB = (fParaSpect->AccelLength * 0.01 * massB /( mTofB * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeB / ( fParaSpect->AccelLength * 0.01 ) * ( mTofB * 1.e-9)) / momentumSi;
-			fPsumZ->Fill(PzA + PzB);
+				double PzA = (fParaSpect->AccelLength * 0.01 * massA / ( mTofA * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeA / ( fParaSpect->AccelLength * 0.01 ) * ( mTofA * 1.e-9)) / momentumSi;
+				double PzB = (fParaSpect->AccelLength * 0.01 * massB /( mTofB * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeB / ( fParaSpect->AccelLength * 0.01 ) * ( mTofB * 1.e-9)) / momentumSi;
+				fPsumZ->Fill(PzA + PzB);
 			
-			fHistTofvsTau->Fill(mTofA,mDecayTime);
+			
 					
 			
-			if(mTofA <= mTofB)
-			{
-				fHistTofATofB->Fill(mTofA, mTofB);
-				fHistTofATofB1->Fill(mTofA, mTofB-mTofA);
-			}
-			else
-			{
-				fHistTofATofB->Fill(mTofB, mTofA);
-				fHistTofATofB1->Fill(mTofA-mTofB, mTofA);
-				
+				if(mTofA <= mTofB)
+				{
+					fHistTofATofB->Fill(mTofA, mTofB);
+					fHistTofATofB1->Fill(mTofA, mTofB-mTofA);
+					fHistTauA->Fill(8.517e-9 * mTofA * mTofA * mTofA - 2.8160e-5 * mTofA * mTofA + 1.10389 * mTofA - 1247.44);
+					fHistTauB->Fill(-1.4e6 / ( 4704 - mTofB ) - 0.907898*mTofB + 5931 );
+				}
+				else
+				{
+					fHistTofATofB->Fill(mTofB, mTofA);
+					fHistTofATofB1->Fill(mTofA-mTofB, mTofA);
+					fHistTauA->Fill(8.517e-9 * mTofB * mTofB * mTofB - 2.8160e-5 * mTofB * mTofB + 1.10389 * mTofB - 1247.44);
+					fHistTauB->Fill(-1.4e6 / ( 4704 - mTofA ) - 0.907898*mTofA + 5931 );
+				}
 			}
 		}
 	}
