@@ -224,6 +224,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
 	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
 
+	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	htitle = electron_long + " Tof e1 +e2 vs. " + ion_long + " Tof";
+	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
+
+	
+
 	// Count histograms
 	folder = basefolder + "/Counts";
 
@@ -448,6 +455,24 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
 			}
+			
+		// Electron-Electron-ion coincidence
+		for (i=0; i<mNumIonHits; i++)
+			for (UShort_t j=0; j<mNumElecHits; j++)
+			{
+				for (UShort_t k=j+1; k<mNumElecHits; k++)
+				{
+					if (fInput->fiElectronHits[j].Tof() > 30 && fInput->fiElectronHits[j].Tof() < 90)
+					{
+						if(fInput->fiElectronHits[k].Tof() > 30 && fInput->fiElectronHits[k].Tof() < 90)
+						{	
+							fPePePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof() + fInput->fiElectronHits[k].Tof());
+						}
+					}
+				}	
+				
+			}
+
 			
 		// Intensity conditions
 		for (i=0; i<mNumConIntensity; i++)

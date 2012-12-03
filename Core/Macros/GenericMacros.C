@@ -1,5 +1,7 @@
 //--This file contains macros that were written by Achim Oliver Czasch & Lutz Foucar--//
 #include <Rtypes.h>
+//#include "../TRemiIncludeFunctions.inline.h"
+
 void help()
 {
 	cout<<"******Root macros written for use with the GENERiC code within Go4******"<<endl;
@@ -1564,7 +1566,7 @@ void Multiply_SINE_1D()
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void normiereHist_a_auf_b(TH1D *a,TH1D *b, const char* newname)
+void normiereHist_a_auf_b_alt(TH1D *a,TH1D *b, const char* newname)
 {
 	// �berpr�fe auf gleiche Anzahl an bins
 	if(a->GetNbinsX() != b->GetNbinsX())
@@ -1593,6 +1595,55 @@ void normiereHist_a_auf_b(TH1D *a,TH1D *b, const char* newname)
 	
 	return;
 }
+
+void normiereHist_a_auf_b(const char* name_a, const char* name_b, const char* newname)
+{
+	
+	Bool_t reset = kTRUE;
+	
+	//TString fullname_a = go4->FindItem(name_a);
+	//TString fullname_b = go4->FindItem(name_b);
+	
+	TH1D* a = dynamic_cast<TH1*> (go4->NextMatchingObject(name_a, "Histograms", reset));
+	TH1D* b = dynamic_cast<TH1*> (go4->NextMatchingObject(name_b, "Histograms", reset));
+	
+//	TH1D* a = dynamic_cast<TH1*> (go4->GetObject(name_a,"gROOT"));
+//	TH1D* b = dynamic_cast<TH1*> (go4->GetObject(name_b,"gROOT"));
+
+
+	// ï¿½berprï¿½fe auf gleiche Anzahl an bins
+	if(a->GetNbinsX() != b->GetNbinsX())
+	{
+		std::cout << "Histogramme muessen gleiche Anzahl an bins haben!" << std::endl;
+		return;
+	}
+	
+	//TH1D* h_neu = MakeH1<TH1D>(newname, newname,a->GetNbinsX(),a->GetXaxis()->GetXmin(),a->GetXaxis()->GetXmax(), "Makros", " ");
+	//FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		
+    TH1D* h_neu = new TH1D(newname,newname,a->GetNbinsX(),a->GetXaxis()->GetXmin(),a->GetXaxis()->GetXmax());
+    
+    go4->AddHistogram (h_neu, "Makro");
+
+	double temp;
+
+	for(int iBin=0; iBin < h_neu->GetNbinsX(); iBin++)
+	{
+		
+			if(b->GetBinContent(iBin)!=0)
+				temp = a->GetBinContent(iBin)/b->GetBinContent(iBin);
+			else
+				temp=0;
+		
+		h_neu->SetBinContent(iBin,temp);
+	}
+
+
+	
+	return;
+}
+
+
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void Divide(TH1D *hist1D, TH2D *hist2D, const char * name)

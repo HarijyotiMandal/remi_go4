@@ -20,6 +20,10 @@ class ConfigFile;
 
 class TH1I;
 class TH2I;
+class TH2D;
+
+class TGo4WinCond;
+class TGo4PolyCond;
 
 /**
  * \brief Abstract base class for all position-sensitive detector read-out classes
@@ -70,10 +74,15 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		//@}
 		
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
+		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
 		
 		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH1I*	fSortTofConPosLate;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
+		
+
+		TH2D*   fSortR_Tof_cond_Tof_Rad;
+		TH1I*   fSortR;
 		
 		TH2I*	fSortDelayVsX;	///< Histogram for Delay vs. sorted X
 		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
@@ -84,7 +93,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH1I*	fSortR_mod;
 		TH1I*	fSortR_angle_mod;
 		TH2I* 	fSortDelayVsR_angle;
-		
+		TH2I*	fSortDelayVsTofConRad;
+
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
 		Int_t mMbIndex;
