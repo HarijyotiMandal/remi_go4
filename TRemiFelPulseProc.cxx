@@ -33,9 +33,9 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	mNumPoints = fConfigFile->read("num_input_points", 10);
 	mAcOrder = fConfigFile->read("autocorrelation_order", 2);
 	input_points_frequency_diff = fConfigFile->read("input_points_frequency_diff", 1.) / HZ2EV;
-	input_points_frequency_center = fConfigFile->read("input_points_frequency_center", 0.) / HZ2EV;
+// 	input_points_frequency_center = fConfigFile->read("input_points_frequency_center", 0.) / HZ2EV;
 	input_points_time_center = fConfigFile->read("input_points_time_center", 0.);
-	input_points_time_diff = TMath::TwoPi() / ( mNumPoints * input_points_frequency_diff);
+	input_points_time_diff = 1 / ( mNumPoints * input_points_frequency_diff);
 	
 	mTauMin = fConfigFile->read("tau_min", -1);
 	mTauMax = fConfigFile->read("tau_max", 1);
@@ -58,10 +58,10 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	//----------------------//
 	
 	fRandom = TRandom3(0);
-	fFourierBack = TVirtualFFT::FFT(1, &mNumPoints, "C2CBACWARD");
-	fFourier = new TFFTComplex(mNumPoints, kFALSE);
-	fFourier->Init("ES", 1, 0);
-// 	fFourier = TVirtualFFT::FFT(1, &mNumPoints, "C2CFORWARD");
+	fFourierBack = TVirtualFFT::FFT(1, &mNumPoints, "C2CFORWARD");
+// 	fFourier = new TFFTComplex(mNumPoints, kFALSE);
+// 	fFourier->Init("ES", -1, 0);
+	fFourier = TVirtualFFT::FFT(1, &mNumPoints, "C2CBACKWARD");
 	
 	mFrequencyAxis = std::vector<Double_t>(mNumPoints);
 	mTimeAxis = std::vector<Double_t>(mNumPoints);
@@ -73,7 +73,7 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	mDelayedTimeFilter = std:: vector<Double_t>(mNumPoints);
 	for (Int_t i =0; i<mNumPoints; i++)
 	{
-		mFrequencyAxis[i] = (input_points_frequency_center + static_cast<Double_t>(i - mNumPoints/2) * input_points_frequency_diff) * HZ2EV;
+		mFrequencyAxis[i] = (static_cast<Double_t>(i) * input_points_frequency_diff) * HZ2EV;
 		mTimeAxis[i] = (input_points_time_center + static_cast<Double_t>(i - mNumPoints/2) * input_points_time_diff) / FEMTO;
 	}
 	

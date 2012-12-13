@@ -23,7 +23,6 @@
 #include "TGraph.h"
 #include "TH1.h"
 #include "TComplex.h"
-#include "TFFTComplex.h"
 #include "TVirtualFFT.h"
 #include "TRandom3.h"
 
@@ -51,7 +50,7 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		TRemiGaussParameter*	fParaTimeFilter;
 		TRemiDelayParameter*	fDelayParameter;
 		TRandom3	fRandom;
-		TFFTComplex*	fFourier;
+		TVirtualFFT*	fFourier;
 		TVirtualFFT*	fFourierBack;
 		
 		Int_t	mNumPoints;
