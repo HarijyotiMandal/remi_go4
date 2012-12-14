@@ -86,18 +86,18 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	AddGraphToPicture(fGraphInputCheck, fPicGraphs, 0, 0);
 	fPicGraphs->Pic(0, 0)->SetDrawOption("AL");
 	fPicGraphs->Pic(0, 0)->SetLineAtt(2, 1, 1);
-	fGraphSpectralFieldReal = MakeGraph("SField Real", "Real part of spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	fGraphSpectralFieldReal = MakeGraph("SField Real", "Real part of initial spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
 	AddGraphToPicture(fGraphSpectralFieldReal, fPicGraphs, 0, 1);
 	fPicGraphs->Pic(0, 1)->SetDrawOption("AL");
-	fGraphSpectralFieldImaginary = MakeGraph("SField Im", "Imaginary part of spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	fGraphSpectralFieldImaginary = MakeGraph("SField Im", "Imaginary part of initial spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
 	AddGraphToPicture(fGraphSpectralFieldImaginary, fPicGraphs, 0, 1);
 	fPicGraphs->Pic(0, 1)->SetDrawOption("AL");
 	fPicGraphs->Pic(0, 1)->SetLineAtt(2,1,1);
 	
-	fGraphTemporalFieldReal = MakeGraph("TField Real", "Real part of temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
+	fGraphTemporalFieldReal = MakeGraph("TField Real", "Real part of initial temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
 	AddGraphToPicture(fGraphTemporalFieldReal, fPicGraphs, 0, 2);
 	fPicGraphs->Pic(0, 2)->SetDrawOption("AL");
-	fGraphTemporalFieldImaginary = MakeGraph("TField Im", "Imaginary part of temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
+	fGraphTemporalFieldImaginary = MakeGraph("TField Im", "Imaginary part of initial temporal E-field", mNumPoints, &mTimeAxis[0], &mTimeFilter[0]);
 	AddGraphToPicture(fGraphTemporalFieldImaginary, fPicGraphs, 0, 2);
 	fPicGraphs->Pic(0, 2)->SetLineAtt(2,1,1);
 	fPicGraphs->Pic(0, 2)->SetDrawOption("AL");
@@ -105,12 +105,21 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	fGraphTimeFilter = MakeGraph("Time filter", "Time filter", mNumPoints);
 	AddGraphToPicture(fGraphTimeFilter, fPicGraphs, 1, 0);
 	fPicGraphs->Pic(1, 0)->SetDrawOption("AL");
-	fGraphTemporalIntensity = MakeGraph("Temporal Intensity", "Resulting temporal intensity", mNumPoints);
-	AddGraphToPicture(fGraphTemporalIntensity, fPicGraphs, 1, 1);
+	fGraphFinalTemporalIntensity = MakeGraph("TIntensity Final", "Resulting temporal intensity", mNumPoints);
+	AddGraphToPicture(fGraphFinalTemporalIntensity, fPicGraphs, 1, 1);
 	fPicGraphs->Pic(1, 1)->SetDrawOption("AL");
-	fGraphSpectralIntensity = MakeGraph("Spectral Intensity", "Resulting spectral intensity", mNumPoints);
-	AddGraphToPicture(fGraphSpectralIntensity, fPicGraphs, 1, 2);
+	fGraphFinalSpectralIntensity = MakeGraph("SIntensity Final", "Resulting spectral intensity", mNumPoints);
+	AddGraphToPicture(fGraphFinalSpectralIntensity, fPicGraphs, 1, 2);
 	fPicGraphs->Pic(1, 2)->SetDrawOption("AL");
+	
+	fGraphFinalSpectralFieldReal = MakeGraph("SField Final Real", "Real part of resulting spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	fGraphFinalSpectralFieldImaginary = MakeGraph("SField Final Im", "Imaginary part of resulting spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	fGraphFinalSpectralPhase= MakeGraph("SField Final Phase", "Phase of resulting spectral E-field", mNumPoints, &mFrequencyAxis[0], &mSpectralIntensity[0]);
+	
+	fGraphFinalTemporalFieldReal = MakeGraph("TField Final Real", "Real part of resulting temporal E-field", mNumPoints, &mTimeAxis[0], &mSpectralIntensity[0]);
+	fGraphFinalTemporalFieldImaginary = MakeGraph("TField Final Im", "Imaginary part of resulting temporal E-field", mNumPoints, &mTimeAxis[0], &mSpectralIntensity[0]);
+	fGraphFinalTemporalPhase= MakeGraph("TField Final Phase", "Phase of resulting temporal E-field", mNumPoints, &mTimeAxis[0], &mSpectralIntensity[0]);
+	fGraphFinalTemporalPhaseDiff= MakeGraph("TField Final PhaseDiff", "Differential phase of resulting temporal E-field", mNumPoints-1, &mTimeAxis[0], &mSpectralIntensity[0]);
 	
 	fHistSpectralIntensity = MakeH1<TH1F>("AvSpecIntensity", "Spectral intensity averaged over all shots", mNumPoints, (input_points_frequency_center - .5 * mNumPoints * input_points_frequency_diff) * HZ2EV, (input_points_frequency_center + .5 * mNumPoints * input_points_frequency_diff) * HZ2EV );
 	
@@ -185,7 +194,12 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 		fGraphTimeFilter->SetPoint(i, mTimeAxis[i], mTimeFilter[i]);
 		mDelayedTemporalEfield[i] = mDelayedTimeFilter[i] * mTemporalEfield[i];
 		mTemporalEfield[i] *= mTimeFilter[i]; // Apply time filter on fourier-transformed pulse
-		fGraphTemporalIntensity->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Rho2());
+		fGraphFinalTemporalIntensity->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Rho2());
+		fGraphFinalTemporalFieldReal->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Re());
+		fGraphFinalTemporalFieldImaginary->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Im());
+		fGraphFinalTemporalPhase->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Theta());
+		if (i) 
+		fGraphFinalTemporalPhaseDiff->SetPoint(i, mTimeAxis[i], fmod(mTemporalEfield[i].Theta() - mTemporalEfield[i-1].Theta() + TMath::TwoPi(), TMath::TwoPi()) );
 		fHistTemporalIntensity->Fill(mTimeAxis[i] + (fRandom.Rndm()-.5) * input_points_time_diff / FEMTO, mTemporalEfield[i].Rho2());
 		
 		fFourierBack->SetPointComplex(i, mTemporalEfield[i]);
@@ -201,7 +215,10 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 	{
 		fFourierBack->GetPointComplex(i, re, im);
 		mSpectralEfield[i] = TComplex(re, im);
-		fGraphSpectralIntensity->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Rho2());
+		fGraphFinalSpectralIntensity->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Rho2());
+		fGraphFinalSpectralFieldReal->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Re());
+		fGraphFinalSpectralFieldImaginary->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Im());
+		fGraphFinalSpectralPhase->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Theta());
 		fHistSpectralIntensity->Fill(mFrequencyAxis[i] + (fRandom.Rndm()-.5) * input_points_frequency_diff * HZ2EV, mSpectralEfield[i].Rho2());
 		
 	}

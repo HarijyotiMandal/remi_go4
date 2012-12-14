@@ -74,8 +74,15 @@ class TRemiFelPulseProc : public TGo4EventProcessor, public TRemiIncludeFunction
 		TGraph* fGraphTemporalFieldReal;
 		TGraph* fGraphTemporalFieldImaginary;
 		TGraph*	fGraphTimeFilter;
-		TGraph*	fGraphTemporalIntensity;
-		TGraph*	fGraphSpectralIntensity;
+		TGraph*	fGraphFinalTemporalIntensity;
+		TGraph* fGraphFinalTemporalFieldReal;
+		TGraph* fGraphFinalTemporalFieldImaginary;
+		TGraph* fGraphFinalTemporalPhase;
+		TGraph* fGraphFinalTemporalPhaseDiff;
+		TGraph*	fGraphFinalSpectralIntensity;
+		TGraph* fGraphFinalSpectralFieldReal;
+		TGraph* fGraphFinalSpectralFieldImaginary;
+		TGraph* fGraphFinalSpectralPhase;
 		TH1F*	fHistSpectralIntensity;
 		TH1F*	fHistTemporalIntensity;
 		
