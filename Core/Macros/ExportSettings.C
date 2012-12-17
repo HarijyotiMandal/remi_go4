@@ -83,7 +83,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 			win = dynamic_cast<TGo4WinCond*>(obj);
 			cName = win->GetName();
 			win->GetValues(dim, xl, xu, yl, yu);
-			file_out << "\tSetWindowCondition(\"" << cName << "\", " << xl << ", " << xu << ", " << !(win->IsEnabled()) << ", " << ( (!(win->FixedResult())) ^ (!(win->IsTrue())) ) << ");\n";
+			file_out << "\tSetWindowCondition(\"" << cName << "\", " << xl << ", " << xu << ", " << (win->IsEnabled()) ? 0 : win->FixedResult() << ", " << win->IsTrue() << ");\n";
 			cout << "*** " << cName << " was appended\n";
 		}// end window condition
 

@@ -12,7 +12,7 @@
 /**
  * \brief Extracts a Window condition object from the analysis and assigns new values to it if the object is found and correct
  */
-void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue, Bool_t return_true=kFALSE, Bool_t negate=kFALSE)
+void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightvalue, Short_t return_true=kFALSE, Bool_t negate=kFALSE)
 {
 	TGo4Condition* con;
 	TGo4WinCond*   win;
@@ -36,11 +36,13 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 	// return_true negate
 	// 				0				0			=> Condition works
 	//				1				0			=> Return always ture
+	//				-1				0			=> Return always false
 	//				0				1			=> Invert condition
-	//				1				1			=> Return always false
+	//				1				1			=> Return always true
+	//				-1				1			=> Return always false
 	win->Invert(negate);
-	if(return_true) win->Disable(!negate);
-		else win->Enable();
+	if(return_true) 
+		win->Disable(return_true);
 
 	cout << __FILE__ << ": Set window condition " << name << " to new values\n";
 }
