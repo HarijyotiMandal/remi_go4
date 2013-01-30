@@ -118,6 +118,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 			{
 				TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(*McpIt), 0, 0);
 				mDetectorHits.push_back(NewHit);
+				NewHit.SetIndex(mDetectorHits.size());
 				++McpIt;
 			}
 			fWasHits->Fill(mDetectorHits.size()); // merely an academic feature

@@ -572,24 +572,25 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fPartIts[i] = fPartBegins[i];
 		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
 	}
-	
-	if(mMissingPosition)
-	{
-// 		TRemiPxyz FirstParticle = (*fPartIts[0])->Mom();
-// 		TRemiPxyz NextParticle;
-		for (UInt_t i=1; i<mNumParticles; i++)
-		{
-// 			NextParticle = (*fPartIts[i])->Mom(); // NOTE: FIX THIS!!!
-// 			NextParticle.SetXYZ(-1*(FirstParticle.X()), -1*(FirstParticle.Y()), NextParticle.Z());
-// 			(*fPartIts[i])->Mom() = NextParticle;
-			(*fPartIts[i])->Mom().SetX( -1*((*fPartIts[0])->Mom().X()) );
-			(*fPartIts[i])->Mom().SetY( -1*((*fPartIts[0])->Mom().Y()) );
-		}
-	}
-	
+	Float_t XMOM=0., YMOM=0., ZMOM=0., XMOM1=0., YMOM1=0., ZMOM1=0.;
+
 	if (mNumParticles)
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
+			if(mMissingPosition)
+			{
+				XMOM1 = (*fPartIts[0])->Mom().X();
+				YMOM1 = (*fPartIts[0])->Mom().Y();
+				ZMOM1 = (*fPartIts[0])->Mom().Z();
+				for (UInt_t i=1; i<mNumParticles; i++)
+				{
+					(*fPartIts[i])->Mom().SetX( -1*((*fPartIts[0])->Mom().X()) );
+					(*fPartIts[i])->Mom().SetY( -1*((*fPartIts[0])->Mom().Y()) );
+					XMOM = (*fPartIts[i])->Mom().X();
+					YMOM = (*fPartIts[i])->Mom().Y();
+					ZMOM = (*fPartIts[i])->Mom().Z();
+				}
+			}
 			// Calculate momentum sum and KER
 			mMomentumSum.Null();
 			Float_t Ker = 0;
