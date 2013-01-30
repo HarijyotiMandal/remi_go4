@@ -11,6 +11,7 @@
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 #include "TRemiUnpackProcWaSAnode.h"
+#include "TRemiUnpackProcTofOnly.h"
 #include "TRemiUnpackProcDelay.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcTof.h"
@@ -98,6 +99,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
 		fElectron = ElectronWaS;
 	}
+	else if (mDetElec == "tofonly")
+	{
+		TRemiUnpackProcTofOnly* ElectronTof = new TRemiUnpackProcTofOnly (fConfigFile, "electrons");
+		fElectron = ElectronTof;
+	}
 	
 	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
 	
@@ -120,6 +126,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	{
 		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
 		fRecoil = IonWaS;
+	}
+	else if (mDetIon == "tofonly")
+	{
+		TRemiUnpackProcTofOnly* IonTof = new TRemiUnpackProcTofOnly (fConfigFile, "ions");
+		fRecoil = IonTof;
 	}
 	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
 	
