@@ -90,7 +90,7 @@ Bool_t TRemiCoincidence::operator==(const TRemiCoincidence& Coin2) const
 	UInt_t Equals = 0;
 	for (UInt_t i=0; i<mParticles.size(); i++)
 		for (UInt_t j=0; j<mParticles.size(); j++)
-			if (mParticles[i].GetIndex() == Coin2.mParticles[j].GetIndex())
+			if (mParticles[i].GetTof() == Coin2.mParticles[j].GetTof())
 			{
 				Equals++;
 				break; // Note: breaks only outer loop. This is desired here.

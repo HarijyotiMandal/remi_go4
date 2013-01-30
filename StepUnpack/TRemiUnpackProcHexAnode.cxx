@@ -396,7 +396,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		
 		hname = "RecoDline_" + mWlabel + "_Single_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a single layer with known " + mWlabel + " layer";
-		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, "No. of reconstructed Hits");
+		fRecoDlineSingleKnownW = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder, "No. of reconstructed Hits");
 		
 		hname = "RecoDline_" + mUlabel + "_Double_" + mShortName;
 		htitle = mLongName +" Delayline signals reconstructed on a double layer with known " + mUlabel + " layer";

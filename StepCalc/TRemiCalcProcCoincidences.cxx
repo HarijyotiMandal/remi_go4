@@ -206,10 +206,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		Double_t HistAlphaMax = CalcConf->read (fieldname.Data(), 1.);
 		fieldname = basename + Particle + "_hist_tof_bins";
 		Int_t HistAlphaBins = CalcConf->read (fieldname.Data(), 100);
+
+		fieldname = basename + Particle + "_hist_tof_min";
+		Double_t HistTofMin = CalcConf->read (fieldname.Data(), 0.);
+		fieldname = basename + Particle + "_hist_tof_max";
+		Double_t HistTofMax = CalcConf->read (fieldname.Data(), 1.);
+		fieldname = basename + Particle + "_hist_tof_bins";
+		Int_t HistTofBins = CalcConf->read (fieldname.Data(), 100);
 		
 		fieldname = basename + Particle + "_hist_xy_min";
 		Double_t HistXyMin = CalcConf->read (fieldname.Data(), 1.);
 		fieldname = basename + Particle + "_hist_xy_max";
+
 		Double_t HistXyMax = CalcConf->read (fieldname.Data(), 1.);
 		fieldname = basename + Particle + "_hist_xy_bins";
 		Int_t HistXyBins = CalcConf->read (fieldname.Data(), 100);
@@ -260,19 +268,19 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		htitle = "Radius vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Radius " + mParticleNames[i] + " (mm)";
-		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
+		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
 		
 		hname = "X_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "X " + mParticleNames[i] + " (mm)";
-		fHistXTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
+		fHistXTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		hname = "Y_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Y vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Y " + mParticleNames[i] + " (mm)";
-		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistAlphaBins, HistAlphaMin, HistAlphaMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
+		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/energy";
@@ -647,7 +655,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 	while (PartIts[Level] != fPartEnds[Level])
 	{
 		if ( (Level==0) || CheckUnique(PartIts, Level) ) 
-		{	// We have found the species we are looking for. 
+		{	// We have found a particle of the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
 			else
@@ -655,7 +663,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 				if (GetNextParticle(PartIts, Level+1))
 					return kTRUE; // Going back the whole recursion chain if a coincidence was found
 				else 
-					PartIts[Level+1] = fPartBegins[Level+1]; // have to reset next level iterator
+					PartIts[Level+1] = fPartBegins[Level+1]; // have to reset next level iterator because we will now continue searching with the next particle on the current level
 			}
 		}
 		// when we get to this point, no return has been made, so we have to increment current iterator
@@ -669,10 +677,10 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
  * \brief Checks uniqueness of a particle in a coincidence
  * \return False if the Particle at Level is already accessed by an iterator of smaller index
  */
-Bool_t TRemiCalcProcCoincidences::CheckUnique(vector< __gnu_cxx::__normal_iterator< TRemiParticle**, vector< TRemiParticle* > > >& PartIts, UInt_t Level)
+Bool_t TRemiCalcProcCoincidences::CheckUnique(std::vector< __gnu_cxx::__normal_iterator< TRemiParticle**, std::vector< TRemiParticle* > > >& PartIts, UInt_t Level)
 {
 	for (UInt_t i=0; i<Level; i++)
-		if ((*PartIts[Level])->GetIndex() == (*PartIts[i])->GetIndex())
+		if ((*PartIts[Level])->GetTof() == (*PartIts[i])->GetTof())
 			return kFALSE;
 	return kTRUE;
 }
