@@ -59,7 +59,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		mParticleNames[i] = fConfigFile->read<TString>(fieldname.Data(), "");
 		mParticleIdentifiers[i] = mParticleNames[i].Hash();
 		
-		// Check for repetition of one or more species
+		// Check for repetition of one or more species in the definition of the coincidence handler
 		for (UInt_t j=0; j<i; j++)
 			if (mParticleIdentifiers[i] == mParticleIdentifiers[j])
 				mHaveSameSpecies = kTRUE;
@@ -650,7 +650,8 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
 				NewCoincidence.SetMomentumSum(mMomentumSum);
 				NewCoincidence.CalculateKer();
-				// If we have a species more than once in the coincicendence we have to check if we have created a duplicate coincidence and discard this one
+				
+				// If we have a species more than once in the definition of this coincidence handler we have to check if we have created a duplicate coincidence and discard this one
 				if (mHaveSameSpecies)
 				{
 					Bool_t IsIdentical = kFALSE;
@@ -665,8 +666,9 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 						Coincidences.push_back(NewCoincidence);
 						mFoundCoincidences.push_back(&Coincidences.back());
 					}
+					// Note: If IsIdentical is true, nothing will be done!
 				}
-				else
+				else	// This handler is defined with distinct species
 				{
 					Coincidences.push_back(NewCoincidence);
 					mFoundCoincidences.push_back(&Coincidences.back());
@@ -688,7 +690,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 	while (PartIts[Level] != fPartEnds[Level])
 	{
 		if ( (Level==0) || CheckUnique(PartIts, Level) ) 
-		{	// We have found the species we are looking for. 
+		{	// We have found a particle of the species we are looking for. 
 			if (Level == mNumParticles-1)
 				return kTRUE; // Have reached deepest level of recursion, e.g. all particles have been found!
 			else
@@ -696,7 +698,7 @@ Bool_t TRemiCalcProcCoincidences::GetNextParticle(std::vector< std::vector<TRemi
 				if (GetNextParticle(PartIts, Level+1))
 					return kTRUE; // Going back the whole recursion chain if a coincidence was found
 				else 
-					PartIts[Level+1] = fPartBegins[Level+1]; // have to reset next level iterator
+					PartIts[Level+1] = fPartBegins[Level+1]; // have to reset next level iterator because we will now continue searching with the next particle on the current level
 			}
 		}
 		// when we get to this point, no return has been made, so we have to increment current iterator
