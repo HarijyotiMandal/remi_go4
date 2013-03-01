@@ -79,7 +79,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
 		
 		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
-		TGo4PolyCond*	fConRadAlpha;   ///< Condition on RadAlpha plot
+		
+		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
 		
 		TH2I*	fXY_ConRad;	///< XY position with radius condition
 		TH2I*	fXY_centering;	///< XY position with radius condition for centering

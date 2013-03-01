@@ -241,12 +241,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
 	
-	cname = "c_RadAlpha_" + mShortName;
-	ctitle = "Condition on RadAlpha plot " + mLongName;
-	hname = fRad_alpha->GetName();
-	//xvalues[5] = {hist_alpha_min, hist_alpha_min, hist_alpha_max, hist_alpha_max, hist_alpha_min};
-	//yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
-	fConRadAlpha = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	cname = "c_Energy_" + mShortName;
+	ctitle = "Condition on Energy of " + mLongName;
+	hname = fEnergy->GetName();
+	fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
 	
 }
 
@@ -305,7 +303,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
 	{
-		if ((fConTof->Test(HitsIt->Tof()))&&(fConRadAlpha->Test((HitsIt->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField)/TMath::TwoPi() / mMass), HitsIt->R()))) 
+		if ( fConTof->Test(HitsIt->Tof()) ) 
 		{
 			// Fill Position histogram with Tof condition
 			fXY_ConTof->Fill(HitsIt->X(), HitsIt->Y());
@@ -365,7 +363,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 					omega = mAbsCharge * b_field / mMass;	// Cyclotron angular frequency
 					alpha = mNewParticle.Tof() * mNANO * omega;	// moved angular portion of cyclotron trajectory
-					alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
+					alpha = fmod(alpha, static_cast<Float_t>(TMath::TwoPi()) ); // NOTE: Alpha is in radians
 					if (alpha == 0.) alpha = 0.001;
 					pr = PtransConst * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
 					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(mMass) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
@@ -383,9 +381,12 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
-					// Add new particle to list
-					Particles.push_back(mNewParticle);
-					mCalculatedParticles.push_back(&Particles.back());
+					// Check energy condition and add new particle to list
+					if (fConEnergy->Test(mNewParticle.Energy()))
+					{
+						Particles.push_back(mNewParticle);
+						mCalculatedParticles.push_back(&Particles.back());
+					}
 				}
 			}
 		}
