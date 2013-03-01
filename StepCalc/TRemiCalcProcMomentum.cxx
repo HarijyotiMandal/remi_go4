@@ -154,7 +154,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	folder += "/input";
 	
 	hname = "Num_" + mShortName;
-	htitle = "Number of successful mometum conversations for " + mLongName;
+	htitle = "Number of particles selected for momentum calculation as " + mLongName;
 	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 	
 	hname = "XY_ConTof_" + mShortName;
