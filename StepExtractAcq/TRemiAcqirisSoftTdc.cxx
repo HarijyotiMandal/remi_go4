@@ -903,7 +903,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		mNumPulsesOverlay = fConfigFile->read("acq_tdc_watchmode_num_pulses_overlay", 10);
 		
 		// Baseline function
-		fBaseline = new TF1 ("baseline", "[0]", -100, 100000);
+		fBaseline = new TF1 ("baseline", "[0]", -100, 1e6);
 		fBaseline->SetLineWidth(1);
 		
 		Int_t row, col;
@@ -995,7 +995,7 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 			{
 				fPulseGraph[pindex]->Set(psize);
 				for (Int_t i=0; i<psize; i++)
-					fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)), Data[i]*verticalGain);
+					fPulseGraph[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp()) + fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * static_cast<Float_t>(i), Data[i]*verticalGain);
 				
 				// Create peak markers
 				fPeakGraph[pindex]->Set(Pulse->getNbrPeaks());
@@ -1011,7 +1011,7 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 			{
 				fPulseGraphOv[pindex]->Set(psize);
 				for (Int_t i=0; i<psize; i++)
-					fPulseGraphOv[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * (fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() + i)) - Pulse->getPeak(0)->getPosition(), Data[i]*verticalGain);
+					fPulseGraphOv[pindex]->SetPoint(i, fParentChannel->getParentEvent()->getHorpos() + static_cast<Float_t>( Pulse->getTimestamp() ) + fParentChannel->getParentEvent()->getSampleInterval() * 1e9 * static_cast<Float_t>(i) - Pulse->getPeak(0)->getPosition(), Data[i]*verticalGain);
 			}
 			
 		}
