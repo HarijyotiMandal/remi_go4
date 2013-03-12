@@ -34,11 +34,57 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	mNumElectron = fConfigFile->read("num_electron", 1);
 	mNumDelayedSingle = fConfigFile->read("num_delayed_single", 1);
 	mNumDelayedDouble = fConfigFile->read("num_delayed_double", 1);
+	
+	
+	//---------------------------------//
+	// Read Tof to Tau conversion file //
+	//---------------------------------//
+	
+	    ifstream source;                    // build a read-Stream
 
+	    source.open("tofToTauConversion", ios_base::in);  // open data
+	    string line;
+	    mLinenumber = 0;
+	    while(getline(source, line))    //read stream line by line
+	    {
+		  mLinenumber ++;
+	    }
+	    source.close();
+
+	    
+	    mConversion = new double*[3];
+	    for(int i = 0; i < 3; ++i)
+	    mConversion[i] = new double[mLinenumber];
+	    int j=0;
+	    source.open("tofToTauConversion", ios_base::in);
+	    while(getline(source, line))    //read stream line by line
+	    {
+		istringstream in(line);     //make a stream for the line itself
+		in >> mConversion[0][j] >> mConversion[1][j] >> mConversion[2][j];      //now read the whitespace-separated floats
+	      j++;
+	      }
+	    source.close();
+
+	    mDeltaConversion = ( mConversion[0][mLinenumber-1] - mConversion[0][0] ) / ( mLinenumber - 1 );
 	
 	
 	TString folder;
 	
+	//-----------------------------------------//
+	// Create (and clear) Tof an hit Pos. file //
+	//-----------------------------------------//
+fstream filestr;
+				filestr.open ("ToFs.txt", fstream::in | fstream::out | fstream::trunc);
+				filestr.close();
+				
+				fstream filestr1;
+				filestr1.open ("Pos.txt", fstream::in | fstream::out | fstream::trunc);
+				filestr1.close();
+				
+				fstream filestr2;
+				filestr2.open ("Test.txt", fstream::in | fstream::out | fstream::trunc);
+				filestr2.close();
+
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -54,10 +100,10 @@ TRemiTofSimProc::TRemiTofSimProc(const char* name)
 	fNewtonPlotA = MakeH2<TH2I>("Newton plot for triple decy ion A", "NewtonA", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion A direction", "Momentum [a.u.]; Up ion B, Down ion C");
 	fNewtonPlotB = MakeH2<TH2I>("Newton plot for triple decy ion B", "NewtonB", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion B direction", "Momentum [a.u.]; Up ion C, Down ion A");
 	fNewtonPlotC = MakeH2<TH2I>("Newton plot for triple decy ion C", "NewtonC", "xy_mom_bins", "xy_mom_min", "xy_mom_max", "xy_mom_bins", "xy_mom_min", "xy_mom_max", folder, "Momentum [a.u.]; Ion C direction", "Momentum [a.u.]; Up ion A, Down ion B");
-	fPsumXY = MakeH2<TH2I>("PSum XY", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumY [a.u.]");
-	fPsumXZ = MakeH2<TH2I>("PSum XZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumX [a.u.]", "PSumZ [a.u.]");
-	fPsumYZ = MakeH2<TH2I>("PSum YZ", "PSum XY", "xy_bins", "xy_min", "xy_max", "xy_bins", "xy_min", "xy_max", folder, "PSumY [a.u.]", "PSumZ [a.u.]");
 	fPsumZ = MakeH1<TH1I>("PSum Z", "Pz1 + Pz2", "xy_bins", "xy_min", "xy_max",  folder, "PSumZ [a.u.]");
+	fPsumX = MakeH1<TH1I>("PSum X", "Pz1 + Pz2", "xy_bins", "xy_min", "xy_max",  folder, "PSumX [a.u.]");
+	fPsumY = MakeH1<TH1I>("PSum Y", "Pz1 + Pz2", "xy_bins", "xy_min", "xy_max",  folder, "PSumY [a.u.]");
+	fKER = MakeH1<TH1I>("KER", "KER", "KER_bins", "KER_min", "KER_max",  folder, "KER [eV]");
 	fHistTofvsTau = MakeH2<TH2I>("TofvsTau", "Ion A time of flight vs decay time of mother", "tof_bins_coarse", "tof_min", "tof_max", "tof_bins_coarse", "tof_min", "tof_max", folder, "Tof [ns]", "Tau [ns]");
 	fHistTauA = MakeH1<TH1I>("TauA", "Decay time ionA", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
 	fHistTauB = MakeH1<TH1I>("TauB", "Decay time ionB", "tof_bins", "tof_min", "tof_max", folder, "Tof [ns]");
@@ -292,10 +338,28 @@ void TRemiTofSimProc::SimulateParticle(TRemiDetectorHit& Hit, TRemiPxyz Momentum
 	
 }
 
+void TRemiTofSimProc::SimulateAccelLength(double &time, TRemiPxyz Momentum, TRemiIonParameter* ParaIon)
+{
+	
+	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double mass = ParaIon->Mass * protonMass;
+	double charge = ParaIon->Charge * elementaryCharge;
+	double momZ = Momentum.Z() * momentumSi ;
+
+	// Time-of-flight in [s]
+	time = mass * ( 2. * fParaSpect->AccelLength * 0.01 / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage ) ) );
+}
+
 double TRemiTofSimProc::SimulateDecay(double mHalflife)
 {
   if(mHalflife != 0.)
   {
+
+	// Possibility to add second decay channel with different half-life
+//	if (fRandom.Rndm()>0.2)
+//	{
+//		mHalflife = mHalflife / 5;
+//	}
       double lambda = TMath::Log(2.) / mHalflife;
       double random = 1. - fRandom.Rndm();
       double result = -1./lambda*TMath::Log( random );
@@ -329,20 +393,67 @@ void TRemiTofSimProc::SimulateDaughter(double X, double Y, double Z, double deca
 	double mass = ParaDaughter->Mass * protonMass;
 	double charge = ParaDaughter->Charge * elementaryCharge;
 	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi ,  momZ = Momentum.Z() * momentumSi ;
-	double time; 
+	double accelTime; double driftTime; 
+	double newMomentumZ;
 
 	// Time-of-flight in [s]
-	time = mass * ( 2. * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / (fParaSpect->AccelLength * 0.01)) ) );
+	accelTime = mass * ( 2. * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / ( momZ + TMath::Sqrt( momZ * momZ + 2. * mass * charge * fParaSpect->Voltage * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / (fParaSpect->AccelLength * 0.01)) ) );
+	
+	//newMomentumZ = momZ +  fParaSpect->Voltage * (fParaSpect->AccelLength * 0.01 - Z * 1e-3) / (fParaSpect->AccelLength * 0.01) * accelTime;
+	newMomentumZ = momZ +  TMath::Sqrt( 2 * mass * fParaSpect->Voltage * charge );
 
+	driftTime = (fParaSpect->DriftLength * 0.01) / ( newMomentumZ / mass ) ;
+
+	
 	//Total time in [ns]:
-	Hit.SetTof(time / 1.0e-9 + decayTime);
+	Hit.SetTof(accelTime / 1.0e-9 + driftTime / 1.0e-9 + decayTime);
 	
 	// Position in [mm]
-	Hit.SetXY(momX / mass * time * 1.0e3 + X, momY / mass * time * 1.0e3 +Y ); 
+	Hit.SetXY(momX / mass * ( Hit.Tof() - decayTime ) * 1e-9 * 1.0e3 + X, momY / mass * ( Hit.Tof() - decayTime ) * 1e-9 * 1.0e3 +Y ); 
 
   
 }
 
+
+void TRemiTofSimProc::SimulateMother2(double &X, double &Y, double &Z, double &time, double &accelTime, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother)
+{
+	
+	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double mass = ParaMother->Mass * protonMass;
+	double charge = ParaMother->Charge * elementaryCharge;
+	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi; 
+	
+	Z = 1.e3 * ( (fParaSpect->AccelLength * 0.01) + TMath::Sqrt( 2 * charge / mass * fParaSpect->Voltage ) * ( time  * 1.e-9 - accelTime ) ); //in mm
+	X = momX  / (mass) * time * 1.e-9 * 1.e3; //in mm
+	Y = momY  / (mass) * time * 1.e-9 * 1.e3; //in mm
+	double momentumAddition =  TMath::Sqrt( 2 * fParaSpect->Voltage * charge * mass ) / momentumSi; //mom in [a.u.]
+	Momentum.SetZ(Momentum.Z() + momentumAddition);
+}
+
+//only implemented for drift == 0!!!
+void TRemiTofSimProc::SimulateDaughter2(double X, double Y, double Z, double decayTime,TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter)
+{
+
+  	const double protonMass = 1.66053886e-27, elementaryCharge = 1.60217653e-19, momentumSi = 1.992851e-24; 
+	double mass = ParaDaughter->Mass * protonMass;
+	//double charge = ParaDaughter->Charge * elementaryCharge;
+	double momX = Momentum.X() * momentumSi,  momY = Momentum.Y() * momentumSi ,  momZ = Momentum.Z() * momentumSi ;
+	//double accelTime; 
+	double driftTime; 
+	//double newMomentumZ;
+
+	// Time-of-flight in [s]
+	driftTime = (fParaSpect->DriftLength * 0.01 + fParaSpect->AccelLength * 0.01 - Z  * 1e-3 ) / ( momZ / mass ) ;
+
+	
+	//Total time in [ns]:
+	Hit.SetTof(driftTime / 1.0e-9 + decayTime);
+	
+	// Position in [mm]
+	Hit.SetXY(momX / mass * ( driftTime) * 1.0e3 + X, momY / mass * ( driftTime ) * 1.0e3 +Y ); 
+
+  
+}
 
 void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron)
 {
@@ -891,6 +1002,9 @@ void TRemiTofSimProc::SimulateDouble()
 			mTofB = mTempHit.Tof();
 			
 			
+			FillSpectra(mTempHit);	
+			
+			
 			if(mTofA <= mTofB)
 			{
 				fHistTofATofB->Fill(mTofA, mTofB);
@@ -1095,9 +1209,9 @@ void TRemiTofSimProc::SimulateTriple()
 			
 			mMomentumSum  = mMomentumA + mMomentumB + mMomentumC;
 			
-			fPsumXY -> Fill(mMomentumSum.X(), mMomentumSum.Y() ) ;
-			fPsumXZ -> Fill(mMomentumSum.X(), mMomentumSum.Z() );
-			fPsumYZ ->  Fill(mMomentumSum.Y(), mMomentumSum.Z() );
+// 			fPsumXY -> Fill(mMomentumSum.X(), mMomentumSum.Y() ) ;
+// 			fPsumXZ -> Fill(mMomentumSum.X(), mMomentumSum.Z() );
+// 			fPsumYZ ->  Fill(mMomentumSum.Y(), mMomentumSum.Z() );
 					
 			newtonPlot();
 			
@@ -1221,8 +1335,11 @@ void TRemiTofSimProc::SimulateDelayedSingle()
 void TRemiTofSimProc::SimulateDelayedDouble()
 {
 	double mTheta; double mRho;
-	double mTofA; double mTofB;
+	double KER;
+	double mTofA; double mTofB; double mXA; double mXB; double mYA; double mYB;
 	double mBeta[mNumDelayedDouble]; const double protonMassAu = 1822.8884178, protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
+	double D;
+	
 	
 	for (Int_t i=0; i<mNumDelayedDouble; i++)
 	{
@@ -1239,9 +1356,21 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			//Calculate coulomb explosion momentum 
 			if(fDelayedDoublePara[i]->Distance != 0) //Distance = 0 is interpreted as infinite (!) distance!
 			{
+			  
+			     if(fDelayedDoublePara[i]->Sigma!=0) 
+			     {
+			     	 D = fRandom.Gaus(fDelayedDoublePara[i]->Distance,fDelayedDoublePara[i]->Sigma);
+			     }
+			     else
+			     {
+			     	D = fDelayedDoublePara[i]->Distance;
+			     }
+			     
 				mTheta = CalculateAnisotropy(fDelayedDoublePara[i]->Beta, mBeta[i], f1, fRandom.Rndm(), fRandom.Rndm()) * 180 / TMath::Pi();
-				mRho = TMath::Sqrt( fDelayedDoubleIonA[i]->Charge * fDelayedDoubleIonB[i]->Charge / (fDelayedDoublePara[i]->Distance * ( 1. / (2.*protonMassAu*fDelayedDoubleIonA[i]->Mass) + 1. / (2.*protonMassAu*fDelayedDoubleIonB[i]->Mass) ) ) );
+	//			mTheta = 0;
+				mRho = TMath::Sqrt( fDelayedDoubleIonA[i]->Charge * fDelayedDoubleIonB[i]->Charge / (D * ( 1. / (2.*protonMassAu*fDelayedDoubleIonA[i]->Mass) + 1. / (2.*protonMassAu*fDelayedDoubleIonB[i]->Mass) ) ) );
 				mCoulombMomentum.SetPhiThetaR( 180 - fRandom.Rndm() * 360 , mTheta , mRho );
+				//mCoulombMomentum.SetPhiThetaR( 0, mTheta , mRho );
 				mCoulombMomentum.RotateY(-fDelayedDoublePara[i]->Theta);
 				mCoulombMomentum.RotateZ(-fDelayedDoublePara[i]->Phi);
 			}
@@ -1249,8 +1378,16 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			{
 				mCoulombMomentum.SetXYZ(0.,0.,0.);
 			}
-	
-	
+				double KER = (mRho)*mRho * (1. / (2.*protonMassAu*fDelayedDoubleIonA[i]->Mass) + 1. / (2.*protonMassAu*fDelayedDoubleIonB[i]->Mass)) * 27.2114;
+			fKER->Fill(KER);
+
+			//ATTENTION ! ! ! ! 
+			//if (mCoulombMomentum.Z() > 0.0 )
+			//{
+			//	mCoulombMomentum.SetZ( mCoulombMomentum.Z() * (-1) );
+			//}
+
+
 			//Total Momentum 
 			mMotherMomentum = mBeamMomentum + mTempMomentum;
 			
@@ -1259,6 +1396,8 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			double mPosY= 0;
 			double mPosZ = 0;
 			double mDecayTime = 0;
+			double mAccelTime = 0;
+			double mMotherTof = 0;
 			
 			if(fDelayedDoublePara[i]->TimeFixed == 0)
 			{
@@ -1277,11 +1416,41 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			}	
 			
 			SimulateParticle(mTempHit, mMotherMomentum, fDelayedDoubleIonMother[i]);
+			mMotherTof = mTempHit.Tof();
+			
+			SimulateAccelLength(mAccelTime, mMotherMomentum, fDelayedDoubleIonMother[i]);
 			fHistTest->Fill(mDecayTime);
 
-			if(mDecayTime >  mTempHit.Tof())
+			if(mDecayTime >  mMotherTof)
 			{
 				FillSpectra(mTempHit);
+			}
+			else if( mDecayTime > mAccelTime / 1e-9 )
+			{
+				SimulateMother2(mPosX,mPosY,mPosZ, mDecayTime,  mAccelTime, mMotherMomentum, fDelayedDoubleIonMother[i]);	
+				
+				//Apply momentum conservation for daughterA:				
+				mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+				mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+				mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonA[i]->Mass);
+					
+				mMomentum = mMomentum + mCoulombMomentum;
+				SimulateDaughter2(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonA[i]);
+				mTofA = mTempHit.Tof();
+				
+				// Fill spectra
+				FillSpectra(mTempHit);	
+				mMomentum.SetX(mMotherMomentum.X()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				mMomentum.SetY(mMotherMomentum.Y()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				mMomentum.SetZ(mMotherMomentum.Z()/ fDelayedDoubleIonMother[i]->Mass * fDelayedDoubleIonB[i]->Mass);
+				fHistTofvsTau->Fill(mTofA,mDecayTime);
+			
+				mMomentum = mMomentum - mCoulombMomentum;
+				SimulateDaughter2(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonB[i]);
+				mTofB = mTempHit.Tof();
+				// Fill spectra
+				FillSpectra(mTempHit);	
+				
 			}
 			else{
 				SimulateMother(mPosX,mPosY,mPosZ, mDecayTime, mMotherMomentum, fDelayedDoubleIonMother[i]);
@@ -1294,6 +1463,8 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 				mMomentum = mMomentum + mCoulombMomentum;
 				SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonA[i]);
 				mTofA = mTempHit.Tof();
+				mXA= mTempHit.X();
+				mYA= mTempHit.Y();
 
 				// Fill spectra
 				FillSpectra(mTempHit);	
@@ -1305,9 +1476,14 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 				mMomentum = mMomentum - mCoulombMomentum;
 				SimulateDaughter(mPosX,mPosY,mPosZ, mDecayTime, mTempHit, mMomentum, fDelayedDoubleIonB[i]);
 				mTofB = mTempHit.Tof();
+				mXB= mTempHit.X();
+				mYB= mTempHit.Y();
 				// Fill spectra
 				FillSpectra(mTempHit);	
+			}
 			
+			if(mDecayTime <  mMotherTof)
+			{
 			
 				// Calcualete Pz of ion A:
 			
@@ -1318,23 +1494,67 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 				double PzA = (fParaSpect->AccelLength * 0.01 * massA / ( mTofA * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeA / ( fParaSpect->AccelLength * 0.01 ) * ( mTofA * 1.e-9)) / momentumSi;
 				double PzB = (fParaSpect->AccelLength * 0.01 * massB /( mTofB * 1.e-9) - 0.5 * fParaSpect->Voltage * chargeB / ( fParaSpect->AccelLength * 0.01 ) * ( mTofB * 1.e-9)) / momentumSi;
 				fPsumZ->Fill(PzA + PzB);
-			
-			
+				fPsumX->Fill(mXA*fDelayedDoubleIonA[i]->Mass + mXB*fDelayedDoubleIonB[i]->Mass);
+				fPsumY->Fill(mYA*fDelayedDoubleIonA[i]->Mass + mYB*fDelayedDoubleIonB[i]->Mass);
+				
+				 if( mTofA >  mConversion[1][0] &&  mTofA <  mConversion[1][mLinenumber-1])
+					{
+					//int index = floor( (mTofA -  mConversion[1][0]) / mDeltaConversion );
+					int index=0;
+					while(mTofA > mConversion[1][index] && index < mLinenumber)
+					{
+					  index ++;
+					}
+					index --;  
+					  
+					  
+					double TauA;
+					TauA = ( mTofA - mConversion[1][index] ) * ( mConversion[0][index + 1] - mConversion[0][index] ) / ( mConversion[1][index + 1] - mConversion[1][index] ) + mConversion[0][index];  
+					fHistTauA->Fill( TauA );
+					}
+				 if( mTofB <  mConversion[2][0] &&  mTofB >  mConversion[2][mLinenumber-1])
+					{
+					//int index = floor( (mTofB -  mConversion[2][0]) / mDeltaConversion );	
+					int index=0;
+					while(mTofB < mConversion[2][index] && index < mLinenumber)
+					{
+					  index ++;
+					}
+					index --;  
+					double TauB;
+					TauB = ( mTofB - mConversion[2][index] ) * ( mConversion[0][index + 1] - mConversion[0][index] ) / ( mConversion[2][index + 1] - mConversion[2][index] ) + mConversion[0][index];  
+					fHistTauB->Fill( TauB );					  
+					}
+						
+				double TofA = mTofA;
+				double TofB = mTofB;
+				fstream filestr;
+				filestr.open ("ToFs.txt", fstream::in | fstream::out | fstream::app);				
+				filestr<<TofA<<"		"<<TofB<<endl;
+				
+				filestr.close();
+				
+				fstream filestr1;
+				filestr1.open ("Pos.txt", fstream::in | fstream::out | fstream::app);				
+				filestr1<<mXA<<"		"<<mYA<<"		"<<mXB<<"		"<<mYB<<endl;
+				filestr1.close();
+				
+				fstream filestr2;
+				filestr2.open ("Test.txt", fstream::in | fstream::out | fstream::app);				
+				filestr2<<mDecayTime<<"		"<<mCoulombMomentum.Z()<<"		"<<KER<<endl;				
+				filestr2.close();
+				
 					
 			
 				if(mTofA <= mTofB)
 				{
 					fHistTofATofB->Fill(mTofA, mTofB);
 					fHistTofATofB1->Fill(mTofA, mTofB-mTofA);
-					fHistTauA->Fill(8.517e-9 * mTofA * mTofA * mTofA - 2.8160e-5 * mTofA * mTofA + 1.10389 * mTofA - 1247.44);
-					fHistTauB->Fill(-1.4e6 / ( 4704 - mTofB ) - 0.907898*mTofB + 5931 );
 				}
 				else
 				{
 					fHistTofATofB->Fill(mTofB, mTofA);
 					fHistTofATofB1->Fill(mTofA-mTofB, mTofA);
-					fHistTauA->Fill(8.517e-9 * mTofB * mTofB * mTofB - 2.8160e-5 * mTofB * mTofB + 1.10389 * mTofB - 1247.44);
-					fHistTauB->Fill(-1.4e6 / ( 4704 - mTofA ) - 0.907898*mTofA + 5931 );
 				}
 			}
 		}

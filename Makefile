@@ -13,8 +13,7 @@ DOOPTIMIZATION = false
 
 # Enter additional libraries needed for this project
 USER_LIB_DEP     = 
-GSL_LIB_DEP 	 = libgsl.so
-GSL_LIB_DEP1 	 = 
+GSL_LIB_DEP 	 = libgsl.so 
 
 ## normally should be like this for every module, but can be specific
 
@@ -62,7 +61,7 @@ endif
 all::  $(EXUSERSRC_LIB)
 
 $(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO)
-	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP)  $(GSL_LIB_DEP) "
+	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP)  $(USER_LIB_DEP) "
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
 	@$(ROOTCINTGO4) $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)

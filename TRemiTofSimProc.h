@@ -54,17 +54,26 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		~TRemiTofSimProc();
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */
-		virtual Bool_t CheckEventClass(TClass* ul);
+		virtual Bool_t CheckEventClass(TClass* ul);		
+		
 		
 	private :
+	  
+		double** mConversion;
+		int mLinenumber;
+		double mDeltaConversion;
 		TGo4MbsEvent*	fInput;
 		TRemiExtractEvent*	fOutput;
 		
-		void SimulateParticle(TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
 		
+		
+		void SimulateParticle(TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
+		void SimulateAccelLength(double &time, TRemiPxyz Momentum, TRemiIonParameter* ParaIon);
 		double SimulateDecay(double mHalflife);
 		void SimulateMother(double &X, double &Y, double &Z, double &time, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother);
+		void SimulateMother2(double &X, double &Y, double &Z, double &time, double &accelTime, TRemiPxyz &Momentum, TRemiIonParameter* ParaMother);
 		void SimulateDaughter(double X, double Y, double Z, double decayTime, TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter);
+		void SimulateDaughter2(double X, double Y, double Z, double decayTime,TRemiDetectorHit &Hit, TRemiPxyz Momentum, TRemiIonParameter* ParaDaughter);
 		
 		
 		void SimulateElectron(TRemiElectronHit &Hit, TRemiPxyz Momentum, TRemiElectronParameter* ParaElectron);
@@ -182,10 +191,10 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fNewtonPlotA;
 		TH2I* fNewtonPlotB;
 		TH2I* fNewtonPlotC;
-		TH2I* fPsumXY;
-		TH2I* fPsumXZ;
-		TH2I* fPsumYZ;
+		TH1I* fPsumX;
+		TH1I* fPsumY;
 		TH1I* fPsumZ;
+		TH1I* fKER;
 		TH2I* fHistTofvsTau;
 		TH1I* fHistTauA;
 		TH1I* fHistTauB;
