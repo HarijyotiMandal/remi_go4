@@ -129,6 +129,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistCoinKerDelay;	///< Energy vs. Delay
 		std::vector<TH1I*>	fHistCoinIntensity;	///< Intensity dependence
 		std::vector<TH1I*>	fHistCoinMinibunch;	///< Minibunch index spectrum
+		
+		std::vector< std::vector< TH2I* > >	fHistCoinEnergyDelay;	///< Energy of one particle vs. Delay
+		std::vector< std::vector< std::vector< TH2I* > > >	fHistCoinAngleDelay;	///< Angle between two particles vs. Delay
 		//@}
 
 		/** \name Output handlers */

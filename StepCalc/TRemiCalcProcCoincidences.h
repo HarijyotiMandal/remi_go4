@@ -48,6 +48,10 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		UInt_t GetIdentifier() const	{ return mIdentifier; }
 		UInt_t GetNumParticles() const	{ return mNumParticles; }
 		
+		TString GetParticleName(UInt_t index) const	{ return (index<mNumParticles) ? mParticleNames[index] : TString(); } 
+		
+		TRemiCalcProcMomentum* GetMomentumCalculator(UInt_t index) const	{ return (index<mNumParticles) ? fMomentumCalculators[index] : 0; }
+		
 		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
 		
 	private :
