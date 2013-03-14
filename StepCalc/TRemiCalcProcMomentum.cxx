@@ -103,6 +103,11 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
+	Double_t xPol = CalcConf->read ("calc_polarization_x", 0.);
+	Double_t yPol = CalcConf->read ("calc_polarization_y", 0.);
+	Double_t zPol = CalcConf->read ("calc_polarization_z", 0.);
+	mPolarizationAxis = TRemiPxyz (xPol, yPol, zPol);
+	
 	
 	//-----------------//
 	// Make Parameters //
@@ -132,6 +137,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "Energy_" + mShortName;
 	htitle = "Energy of " + mLongName;
 	fEnergy = MakeH1<TH1I>(hname, htitle, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Energy [eV]");
+
+	hname = "AnglePol_" + mShortName;
+	htitle = "Angle between" + mLongName + " and polarization axis";
+	fAnglePolarization = MakeSinusoidalH1<TH1I>(hname, htitle, "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder);
 
 	folder += "/check";
 	
@@ -245,6 +254,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	ctitle = "Condition on Energy of " + mLongName;
 	hname = fEnergy->GetName();
 	fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_AnglePol_" + mShortName;
+	ctitle = "Angle between Polarization and " + mLongName +  "condition";
+	fConAnglePol = MakeWinCon(cname, ctitle, fAnglePolarization->GetName(), folder);
 	
 }
 
@@ -382,7 +395,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
 					// Check energy condition and add new particle to list
-					if (fConEnergy->Test(mNewParticle.Energy()))
+					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
 					{
 						Particles.push_back(mNewParticle);
 						mCalculatedParticles.push_back(&Particles.back());
@@ -415,6 +428,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPtotalPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Mom().Length());
 		fPtotalPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Mom().Length());
 		fPtotalPy->Fill( (*PartIt)->Mom().Y(), (*PartIt)->Mom().Length()); 
+		fAnglePolarization->Fill( (*PartIt)->Mom().Angle(mPolarizationAxis) );
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );

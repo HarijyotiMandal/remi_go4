@@ -66,6 +66,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*   fPtotalPx; ///< Histograms to show total vs. x momentum
 		TH2I*   fPtotalPy; ///< Histograms to show total vs. y momentum  
 		
+		TH1I*	fAnglePolarization;	///< Histogram over the angle between the current momentum and the polarization axis
+		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
@@ -80,6 +82,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
 		
+		TGo4WinCond*	fConAnglePol;	///< Radius selection for centering plots
 		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
 		
 		TH2I*	fXY_ConRad;	///< XY position with radius condition
@@ -107,6 +110,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
 		
 		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
+		
+		TRemiPxyz	mPolarizationAxis;	///< Polarization vector
 	
 	ClassDef(TRemiCalcProcMomentum, 1);
 };
