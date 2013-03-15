@@ -138,27 +138,27 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	if (mUseDelay)
 
 	{
-		folder = basefolder + "/Delay/" + mShortName;
-		hname = "DelayTof_ConPos_" + mShortName + "_all";
-		htitle = "Delay vs. " + mLongName + "time-of-flight all hits";
+		folder = basefolder + "/" + mShortName + "_sort" + "/Delay";
+		hname = "DelayTof_ConPos_" + mShortName + "_sort";
+		htitle = "Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 		
-		hname = "DelayX_ConTofPos" + mShortName;
-		htitle = "Delay vs. " + mLongName + "X all hits";
+		hname = "DelayX_" + mShortName + "_sort";
+		htitle = "Delay vs. " + mLongName + "X sorted hits";
 		fSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 		
 		
-		hname = "DelayY_ConTofPos" + mShortName;
-		htitle = "Delay vs. " + mLongName + "Y all hits";
+		hname = "DelayY_" + mShortName + "_sort";
+		htitle = "Delay vs. " + mLongName + "Y sorted hits";
 		fSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 		
-		hname = "DelayR_mod_ConTofPos" + mShortName;
-		htitle = "Delay vs. " + mLongName + "R mod all hits";
+		hname = "DelayR_" + mShortName + "_sort";
+		htitle = "Delay vs. " + mLongName + "R sorted hits";
 		fSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
 		
-		hname = "DelayTof_ConRad_" + mShortName + "_all";
-		htitle = "Delay vs. " + mLongName + "time-of-flight";
+		hname = "DelayTof_ConRad_" + mShortName + "_sort";
+		htitle = "Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
