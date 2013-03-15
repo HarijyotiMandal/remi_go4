@@ -1,3 +1,4 @@
+
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 2.1
@@ -56,6 +57,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fieldname = basename + "hist_xy_bins";
 	Int_t hist_xy_bins = fConfigFile->read (fieldname.Data(), 200);
 	
+	fieldname = basename + "hist_phi_min";
+	Double_t hist_phi_min = fConfigFile->read (fieldname.Data(), 0.);
+	fieldname = basename + "hist_phi_max";
+	Double_t hist_phi_max = fConfigFile->read (fieldname.Data(), 1000.);
+	fieldname = basename + "hist_phi_bins";
+	Int_t hist_phi_bins = fConfigFile->read (fieldname.Data(), 1000);
+	
 	fieldname = basename + "hist_tof_min";
 	Double_t hist_tof_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
@@ -85,10 +93,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " time-of-flight sorted hits with position condition";
 	fSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 	
-	hname = "Tof_ConPosLate_" + mShortName + "_sort";
-	htitle = mLongName + " time-of-flight sorted hits with position condition without first 10 Mbs";
-	fSortTofConPosLate = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-	
 	hname = "XY_" + mShortName + "_sort";
 	htitle = mLongName + " position sorted hits";
 	fSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
@@ -111,11 +115,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + " position sorted hits with time-of-flight condition ";
 	fSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
-	hname = "XY_ConTofPos_" + mShortName + "_sort";
-	htitle = mLongName + " position sorted hits with time-of-flight and position condition ";
-	fSortXY_ctp = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	
 	hname = "X_Tof_" + mShortName + "_sort";
 	htitle = mLongName + " X vs. time-of-flight sorted hits";
 	fSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
@@ -126,29 +126,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	
 	hname = "R_Tof_" + mShortName + "_sort";
 	htitle = mLongName + "Radius vs. time-of-flight sorted hits";
-
 	fSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
-	hname = "R_mod_Phi_" + mShortName + "_sort";
-	htitle = mLongName + "Radius vs. azimutal angle sorted hits";
-	fSortR_Phi = MakeH2<TH2I>(hname, htitle, 1000, 0, 60, 360, 0, 360, folder, "R [mm]", "Phi [deg]");
+	hname = "Phi_R_" + mShortName + "_sort";
+	htitle = mLongName + "Azimutal angle vs. radius sorted hits";
+	fSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
 	
-
-	hname = "R_mod_" + mShortName + "_sort";
-	htitle = mLongName + "Radius modified sorted hits";
-	fSortR_mod = MakeH1<TH1I>(hname, htitle, 1000, 0, 60, folder, "R [mm]");
-	
-	hname = "R_angle_mod" + mShortName + "_sort";
-	htitle = mLongName + "Radius modified angle condition";
-	fSortR_angle_mod = MakeH1<TH1I>(hname, htitle, 1000, -60, 60, folder, "R [mm]");
-	
-	hname = "R_Tof_cond_Tof_Rad" + mShortName + "_sort";
-	htitle = mLongName + "Radius vs. time-of-flight sorted hits with Tof and Radius Condition";
-	fSortR_Tof_cond_Tof_Rad = MakeH2<TH2D>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
-
-
-
-
 	
 
 	// Delay dependent plots
@@ -165,10 +148,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		htitle = "Delay vs. " + mLongName + "X all hits";
 		fSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 		
-		hname = "X_ConTofPos" + mShortName;
-		htitle = "X " + mLongName + "X all hits";
-		fSortX_conTofPos = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
-
 		
 		hname = "DelayY_ConTofPos" + mShortName;
 		htitle = "Delay vs. " + mLongName + "Y all hits";
@@ -178,16 +157,9 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		htitle = "Delay vs. " + mLongName + "R mod all hits";
 		fSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
 		
-		hname = "DelayR_mod_ConTofPosAngle" + mShortName;
-		htitle = "Delay vs. " + mLongName + "R mod with angle condition all hits";
-		fSortDelayVsR_angle = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
-		
 		hname = "DelayTof_ConRad_" + mShortName + "_all";
 		htitle = "Delay vs. " + mLongName + "time-of-flight";
 		fSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
-
-
-		
 
 
 	}
@@ -246,84 +218,51 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortX->Fill(HitsIt->X());
 		fSortY->Fill(HitsIt->Y());
 
-		
 		fSortR->Fill(HitsIt->R());
+		fSortR_Phi->Fill(HitsIt->R() , HitsIt->Phi());
 		
-		double_t R_mod = TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y() * 1.0 *HitsIt->Y() * 1.0);  //1.04 ; 1.04
-
 		fSortXY->Fill(HitsIt->X(), HitsIt->Y());
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
-		fSortR_Tof->Fill(HitsIt->Tof(), TMath::Sqrt(HitsIt->X()*HitsIt->X() + HitsIt->Y()*HitsIt->Y() ));
+		fSortR_Tof->Fill(HitsIt->Tof(), HitsIt->R());
+		
+		
+		// Spectra with Delay
+		if(mUseDelay)
+		{
+			fSortDelayVsX->Fill(HitsIt->X(), mDelayValue);
+			fSortDelayVsY->Fill(HitsIt->Y(), mDelayValue);
+			fSortDelayVsR->Fill(HitsIt->R(), mDelayValue);
+		}
 
-		
-		
-			if (fConRad->Test(HitsIt->R()))
+		// Spectra with Tof condition
+		if (fcon_TofAll->Test(HitsIt->Tof()))
+		{
+			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
+			if (mUseDelay)
 			{
-				fSortR_Tof_cond_Tof_Rad->Fill(HitsIt->Tof(),HitsIt->R());
-				fSortDelayVsTofConRad->Fill(HitsIt->Tof(),mDelayValue);
-				
-			}	
-			
-		
+			}
+		}
 
+		// Spectra with Position condition
 		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
 		{
 			fSortTofConPos->Fill(HitsIt->Tof());
-			if (mMbIndex>=10)
-				fSortTofConPosLate->Fill(HitsIt->Tof());
 			if (mUseDelay)
-				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
-		}
-		
-		
-		if(mUseDelay)
-		{
-
-			if (fcon_TofAll->Test(HitsIt->Tof()))
 			{
-				
-				
-				fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
-				
-				fSortR_Phi->Fill(R_mod ,HitsIt->Phi());
-				fSortR_mod->Fill(R_mod);
-				
-				if ( (HitsIt->Phi()<230) && (HitsIt->Phi()>130) )
-				{
-					fSortR_angle_mod->Fill(-R_mod);	
-					fSortDelayVsR_angle->Fill(-R_mod, mDelayValue);
-				}
-				
-				if ( (HitsIt->Phi()<50) && (HitsIt->Phi()>0) )
-				{
-					fSortR_angle_mod->Fill(R_mod);	
-					fSortDelayVsR_angle->Fill(R_mod, mDelayValue);
-				}
-				
-				if ( (HitsIt->Phi()<360) && (HitsIt->Phi()>310) )
-				{
-					fSortR_angle_mod->Fill(R_mod);
-					fSortDelayVsR_angle->Fill(R_mod, mDelayValue);
-				}
-				
-				
-				
-				
-				
-			  if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
-			  {
-			     fSortXY_ctp->Fill(HitsIt->X(), HitsIt->Y());
-			      
-				fSortX_conTofPos->Fill(HitsIt->X());
-				fSortDelayVsX->Fill(HitsIt->X(),mDelayValue);
-				fSortDelayVsY->Fill(HitsIt->Y(),mDelayValue);
-				fSortDelayVsR->Fill(R_mod,mDelayValue);
-			  }
+				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
 			}
-			
-
 		}
+		
+		// Spectra with radius condition
+			if (fConRad->Test(HitsIt->R()))
+			{
+				if (mUseDelay)
+				{
+					fSortDelayVsTofConRad->Fill(HitsIt->Tof(),mDelayValue);
+				}
+			}	
+		
 	}
 	
 	// Histograms with differences of neighbouring hits

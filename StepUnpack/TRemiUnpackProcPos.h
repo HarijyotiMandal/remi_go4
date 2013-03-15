@@ -61,10 +61,12 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortXY;	///< Position spectra
 		TH1I*	fSortX;	///< X coordinate spectra
 		TH1I*	fSortY;	///< Y coordinate spectra
+		TH1I*   fSortR;	///< Radius of detector hit spectra
 		TH2I*	fSortXY_ct;	///< Position spectra with time-of-flight condition
 		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
 		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
-		TH2I*	fSortR_Tof;	///< Spectra showing Y vs. time-of-flight
+		TH2I*	fSortR_Tof;	///< Spectra showing radius vs. time-of-flight
+		TH2I*	fSortR_Phi;	///< Spectra showing detector hit radius vs. angle
 		
 		/** \name Plots with differences between neighbouring particles */
 		//@{
@@ -74,26 +76,15 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		//@}
 		
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
-		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
+		TGo4WinCond*	fConRad;	///< Radius condition
 		
 		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
-		TH1I*	fSortTofConPosLate;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
-		
-
-		TH2D*   fSortR_Tof_cond_Tof_Rad;
-		TH1I*   fSortR;
+		TH2I*	fSortDelayVsTofConRad;	///< Histogram for Delay vs. sorted time of flight with radius condition
 		
 		TH2I*	fSortDelayVsX;	///< Histogram for Delay vs. sorted X
 		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
 		TH2I*	fSortDelayVsR;	///< Histogram for Delay vs. sorted R
-		TH1I*	fSortX_conTofPos; 
-		TH2I* 	fSortXY_ctp;
-		TH2I*	fSortR_Phi;
-		TH1I*	fSortR_mod;
-		TH1I*	fSortR_angle_mod;
-		TH2I* 	fSortDelayVsR_angle;
-		TH2I*	fSortDelayVsTofConRad;
 
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
