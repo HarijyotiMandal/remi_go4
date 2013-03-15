@@ -87,7 +87,6 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		Float_t mDelayValue;		///< Delay stage value
 		TH2I*	fDelayTofAll;		///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
-		TH1D*	fTofAllfine;
 		
 	
 		TRandom3	fRandom;	///< Random number generator
