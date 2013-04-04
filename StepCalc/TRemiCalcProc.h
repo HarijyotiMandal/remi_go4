@@ -53,6 +53,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		virtual Bool_t CheckEventClass(TClass* cl);
 	
 	private:
+	  
+		double** mConversion;
+		int mLinenumber;
 		
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
@@ -62,20 +65,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Pipico related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-		TH2I*	fPiPiUnCo;	///< Ion-Ion false coincidence plot
 		TH2I*	fPiPiPiCo;	///< Ion-Ion+Ion coincidence plot
 		TH1I*	fTTCo;
 		TH1I*	fTTTCo;
 		TGo4PolyCond*	fConPiPiCo;	///< Polygon condition in the Pipico plot
 		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
-		TH1I*	fToFiPiPiCo;	///< ToF ion 1 with Pipico condition
-		TH1I*	fToFjPiPiCo;	///< ToF ion 2 with Pipico condition
-		TH1I*	fToFiPiPiUnCo;	///< ToF ion 1 (false coincidence) with Pipico condition
-		TH1I*	fToFjPiPiUnCo;	///< ToF ion 2 (false coincidence) with Pipico condition
-		TH1I*	fTauiPiPiCo;	///< Decay time tau ion 1 with Pipico condition
-		TH1I*	fTaujPiPiCo;	///< Decay time tau  ion 2 with Pipico condition
-		TH1I*	fTauiPiPiUnCo;	///< Decay time tau  ion 1 (false coincidence) with Pipico condition
-		TH1I*	fTaujPiPiUnCo;	///< Decay time tau  ion 2 (false coincidence) with Pipico condition
 		double* tofOld;
 		//@}
 		
