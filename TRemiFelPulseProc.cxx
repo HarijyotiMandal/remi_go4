@@ -121,7 +121,7 @@ TRemiFelPulseProc::TRemiFelPulseProc(const char* name)
 	fGraphFinalTemporalPhase= MakeGraph("TField Final Phase", "Phase of resulting temporal E-field", mNumPoints, &mTimeAxis[0], &mSpectralIntensity[0]);
 	fGraphFinalTemporalPhaseDiff= MakeGraph("TField Final PhaseDiff", "Differential phase of resulting temporal E-field", mNumPoints-1, &mTimeAxis[0], &mSpectralIntensity[0]);
 	
-	fHistSpectralIntensity = MakeH1<TH1F>("AvSpecIntensity", "Spectral intensity averaged over all shots", mNumPoints, (input_points_frequency_center - .5 * mNumPoints * input_points_frequency_diff) * HZ2EV, (input_points_frequency_center + .5 * mNumPoints * input_points_frequency_diff) * HZ2EV );
+	fHistSpectralIntensity = MakeH1<TH1F>("AvSpecIntensity", "Spectral intensity averaged over all shots", mNumPoints, 0., mNumPoints * input_points_frequency_diff * HZ2EV );
 	
 	fHistTemporalIntensity = MakeH1<TH1F>("AvTempIntensity", "Temporal intensity averaged over all shots", mNumPoints, (input_points_time_center - .5 * mNumPoints * input_points_time_diff) / FEMTO, (input_points_time_center + .5 * mNumPoints * input_points_time_diff) / FEMTO);
 	
@@ -152,9 +152,7 @@ Bool_t TRemiFelPulseProc::CheckEventClass(TClass* ul)
 
 
 /**
- * \brief Main processing function: Extract the raw data from the MBS event
- *
- * NOTE: This is not universal but the matched counterpart of the f_user.c program running on the MBS stream servers for reaction microscope data acquisition
+ * \brief Main processing function
  */
 Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 {
@@ -167,7 +165,7 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 	
 	for (Int_t i=0; i<mNumPoints; i++)
 	{
-		mSpectralIntensity[i] = fParaInput->Amplitude * TMath::Exp( -.5 * TMath::Power( (mFrequencyAxis[i] - fParaInput->Center ) / (fParaInput->Sigma ), 2)  );
+		mSpectralIntensity[i] = fParaInput->Amplitude * TMath::Exp( -.5 * TMath::Power( (mFrequencyAxis[i] - fParaInput->Center ) / fParaInput->Sigma , 2)  );
 		fGraphInput->SetPoint(i, mFrequencyAxis[i], mSpectralIntensity[i]);
 		phi = (fRandom.Rndm() - .5) * TMath::Pi() * 2;
 		mSpectralEfield[i] = TComplex::Exp(TComplex::I() * phi) * TMath::Sqrt(mSpectralIntensity[i]);
@@ -199,7 +197,7 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 		fGraphFinalTemporalFieldImaginary->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Im());
 		fGraphFinalTemporalPhase->SetPoint(i, mTimeAxis[i], mTemporalEfield[i].Theta());
 		if (i) 
-		fGraphFinalTemporalPhaseDiff->SetPoint(i, mTimeAxis[i], fmod(mTemporalEfield[i].Theta() - mTemporalEfield[i-1].Theta() + TMath::TwoPi(), TMath::TwoPi()) );
+			fGraphFinalTemporalPhaseDiff->SetPoint(i, mTimeAxis[i], fmod(mTemporalEfield[i].Theta() - mTemporalEfield[i-1].Theta() + TMath::TwoPi(), TMath::TwoPi()) );
 		fHistTemporalIntensity->Fill(mTimeAxis[i] + (fRandom.Rndm()-.5) * input_points_time_diff / FEMTO, mTemporalEfield[i].Rho2());
 		
 		fFourierBack->SetPointComplex(i, mTemporalEfield[i]);
@@ -218,7 +216,8 @@ Bool_t TRemiFelPulseProc::BuildEvent(TGo4EventElement* dest)
 		fGraphFinalSpectralIntensity->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Rho2());
 		fGraphFinalSpectralFieldReal->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Re());
 		fGraphFinalSpectralFieldImaginary->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Im());
-		fGraphFinalSpectralPhase->SetPoint(i, mFrequencyAxis[i], mSpectralEfield[i].Theta());
+		if (i>2)
+			fGraphFinalSpectralPhase->SetPoint(i, mFrequencyAxis[i-1], (mSpectralEfield[i-3].Theta() + mSpectralEfield[i-2].Theta() + mSpectralEfield[i-1].Theta() + mSpectralEfield[i].Theta())/4 );
 		fHistSpectralIntensity->Fill(mFrequencyAxis[i] + (fRandom.Rndm()-.5) * input_points_frequency_diff * HZ2EV, mSpectralEfield[i].Rho2());
 		
 	}
