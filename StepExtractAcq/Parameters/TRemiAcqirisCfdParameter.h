@@ -21,7 +21,7 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 		virtual ~TRemiAcqirisCfdParameter()	{}
 		
 		Float_t	Threshold;	///< CFD threshold
-		Float_t	Delay;	///< CFD internal delay
+		Int_t	Delay;	///< [Samples] CFD internal delay
 		Float_t	Fraction;	///< CFD fraction
 		Float_t	Walk;	///< CFD walk
 		
