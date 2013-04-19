@@ -52,8 +52,6 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		std::vector<TH1I*>	fTDChits;	///< Histogram showing no. if hits per event for each TDC channel
 		std::vector<TH1I*> fADCraw; ///< ADC raw data histograms
 
-		TGo4WinCond*	fcon_tpulser;	///< Condition to set valid pulser time window
-
 		UInt_t mNumTdcChan; ///< No. of TDC channels
 		UInt_t mNumTdcHits; ///< No. of TDC hits for histograms
 		UInt_t mNumAdcChan; ///< No. of ADC channels
