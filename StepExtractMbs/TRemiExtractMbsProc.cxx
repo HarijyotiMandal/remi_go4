@@ -98,11 +98,6 @@ fRandom(0)
 	}
 
 
-	//-------------------//
-	// Create conditions //
-	//-------------------//
-
-	fcon_tpulser = MakeWinCon(condname_tstart, "Time window for the pulser", hist_raw_tdc_min, hist_raw_tdc_max, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
@@ -141,7 +136,6 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	
 	Int_t value=0;
 	UInt_t	lwords, i, j, channel=0;
-	Int_t *pdata;
 	Int_t data;
 	
 	// ****** VME-Module declarations ******
@@ -168,9 +162,6 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	while((fSubevt = fInput->NextSubEvent()) != 0) // loop over subevents
 	{
-		// get pointer to data field
-		pdata = fSubevt->GetDataField();
-
 		// get number of 32bit words in the data field
 		lwords = fSubevt->GetIntLen();
 

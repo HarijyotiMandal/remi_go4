@@ -87,7 +87,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), 0.);
+	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), -0.);
 	fieldname = basename + "hist_xy_max";
 	Double_t hist_xy_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_xy_bins";
@@ -98,10 +98,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_tof_max";
 	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_tof_bins";
-	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 1.);
+	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
+	
+	Double_t xPol = CalcConf->read ("calc_polarization_x", 0.);
+	Double_t yPol = CalcConf->read ("calc_polarization_y", 0.);
+	Double_t zPol = CalcConf->read ("calc_polarization_z", 0.);
+	mPolarizationAxis = TRemiPxyz (xPol, yPol, zPol);
 	
 	
 	//-----------------//
@@ -132,6 +137,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "Energy_" + mShortName;
 	htitle = "Energy of " + mLongName;
 	fEnergy = MakeH1<TH1I>(hname, htitle, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "Energy [eV]");
+
+	hname = "AnglePol_" + mShortName;
+	htitle = "Angle between" + mLongName + " and polarization axis";
+	fAnglePolarization = MakeSinusoidalH1<TH1I>(hname, htitle, "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder);
 
 	folder += "/check";
 	
@@ -170,7 +179,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	folder += "/input";
 	
 	hname = "Num_" + mShortName;
-	htitle = "Number of successful mometum conversations for " + mLongName;
+	htitle = "Number of particles selected for momentum calculation as " + mLongName;
 	fNumParticles = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 	
 	hname = "XY_ConTof_" + mShortName;
@@ -193,12 +202,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
 	fXY_centering = MakeH2<TH2I>(hname, htitle, 1, -1., 1., 1, -1., 1., folder, "X", "Y");
 	
-	hname = "X_TOF" + mShortName;
-	htitle = "X vs. TOF" + mLongName;
+	hname = "X_Tof_" + mShortName;
+	htitle = "X vs. Time of flight " + mLongName;
 	fX_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","X[mm]");
 
-	hname = "Y_TOF" + mShortName;
-	htitle = "Y vs. TOF" + mLongName;
+	hname = "Y_Tof_" + mShortName;
+	htitle = "Y vs. Time of flight " + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
 	
 	hname = "Rad_alpha_" + mShortName;
@@ -256,6 +265,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
+	cname = "c_Energy_" + mShortName;
+	ctitle = "Condition on Energy of " + mLongName;
+	hname = fEnergy->GetName();
+	fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_AnglePol_" + mShortName;
+	ctitle = "Angle between Polarization and " + mLongName +  "condition";
+	fConAnglePol = MakeWinCon(cname, ctitle, fAnglePolarization->GetName(), folder);
+	
 }
 
 /**
@@ -313,7 +331,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 
 	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
 	{
-		if (fConTof->Test(HitsIt->Tof())) 
+		if ( fConTof->Test(HitsIt->Tof()) ) 
 		{
 			// Fill Position histogram with Tof condition
 			fXY_ConTof->Fill(HitsIt->X(), HitsIt->Y());
@@ -374,7 +392,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					b_field = TMath::Abs(mGS2T * fParaMom->MagneticField); // get absolute value of magnetic field in Tesla
 					omega = mAbsCharge * b_field / mMass;	// Cyclotron angular frequency
 					alpha = mNewParticle.Tof() * mNANO * omega;	// moved angular portion of cyclotron trajectory
-					alpha = fmod(alpha, TMath::TwoPi()); // NOTE: Alpha is in radians
+					alpha = fmod(alpha, static_cast<Float_t>(TMath::TwoPi()) ); // NOTE: Alpha is in radians
 					if (alpha == 0.) alpha = 0.001;
 					pr = PtransConst * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
 					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(mMass) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
@@ -392,9 +410,12 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
-					// Add new particle to list
-					Particles.push_back(mNewParticle);
-					mCalculatedParticles.push_back(&Particles.back());
+					// Check energy condition and add new particle to list
+					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
+					{
+						Particles.push_back(mNewParticle);
+						mCalculatedParticles.push_back(&Particles.back());
+					}
 				}
 			}
 		}
@@ -426,6 +447,8 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPxPz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().X());
 		fPyPz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
 		fPrPz->Fill((*PartIt)->Mom().Z(), sqrt((*PartIt)->Mom().Y()*(*PartIt)->Mom().Y()+(*PartIt)->Mom().X()*(*PartIt)->Mom().X()));
+
+		fAnglePolarization->Fill( (*PartIt)->Mom().Angle(mPolarizationAxis) );
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );

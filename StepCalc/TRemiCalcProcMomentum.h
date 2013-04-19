@@ -69,9 +69,11 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fPyPz;			///< Histograms to show Py vs Pz momentum
 		TH2I*	fPrPz;			///< Histograms to show Pr vs Pz momentum
 		
-		TH1I*	fNewtonI;		///< Histograms to save number of Newton iterations
-		TH2I*	fRad_alpha;		///< Histogram visualising moved portion of cyclotron trajectory
-		TH1I*	fRadius;		///< Histogram showing radius of particle on detector (after shifting and scaling)
+		TH1I*	fAnglePolarization;	///< Histogram over the angle between the current momentum and the polarization axis
+		
+		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
+		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;		///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
@@ -82,8 +84,12 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
 		
 		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
-		TH2I*	fXY_ConRad;			///< XY position with radius condition
-		TH2I*	fXY_centering;		///< XY position with radius condition for centering
+		
+		TGo4WinCond*	fConAnglePol;	///< Condition for the angle with the polarization axis
+		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
+		
+		TH2I*	fXY_ConRad;	///< XY position with radius condition
+		TH2I*	fXY_centering;	///< XY position with radius condition for centering
 
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
@@ -107,6 +113,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
 		
 		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
+		
+		TRemiPxyz	mPolarizationAxis;	///< Polarization vector
 	
 	ClassDef(TRemiCalcProcMomentum, 1);
 };
