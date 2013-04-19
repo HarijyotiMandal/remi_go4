@@ -86,9 +86,10 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 		htitle.Form("Peaks in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistRawPeaks = MakeH1<TH1I>(hname, htitle, "acq_hist_tdc_raw_bins", "acq_hist_tdc_raw_min", "acq_hist_tdc_raw_max", folder);
 		
+		Int_t HistTdchitsMax = fConfigFile->read("acq_hist_tdchits_max", 100);
 		hname.Form("Acq_Tdc_Hits_%02i", fParentChannel->getChannelNbr()+1);
 		htitle.Form("No. of Peaks in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistNumRawPeaks = MakeH1<TH1I>(hname, htitle, "acq_hist_tdchits_bins", "acq_hist_tdchits_min", "acq_hist_tdchits_max", folder);
+		fHistNumRawPeaks = MakeH1<TH1I>(hname, htitle, HistTdchitsMax, -.5, HistTdchitsMax-.5, folder);
 		
 	}
 
