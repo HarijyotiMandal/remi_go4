@@ -255,10 +255,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
-		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
-
 		if (mUseDelay)
 		{
+			folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/Delay/";
+
 			hname = "Delay_" + fMomCalc[i].GetShortName();
 			htitle = "Delay dependence for " + fMomCalc[i].GetLongName();
 			fHistIonDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
@@ -302,6 +302,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			fHistIonPzDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Pz (a.u.)");
 		}
 
+		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
+
 		hname = "Intensity_" + fMomCalc[i].GetShortName();
 		htitle = "Intensity dependence for " + fMomCalc[i].GetLongName();
 		fHistIonIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
@@ -320,10 +322,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistCoinAngleDelay = std::vector< std::vector<std::vector <TH2I*> > > (mNumCoincidenceChannels);
 	for (UInt_t i=0; i<mNumCoincidenceChannels; i++)
 	{
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
-
 		if (mUseDelay)
 		{
+			folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/";
+
 			hname = "Delay_" + fCoincidenceHandler[i].GetShortName();
 			htitle = "Delay dependence for " + fCoincidenceHandler[i].GetLongName();
 			fHistCoinDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
@@ -336,6 +338,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			fHistCoinAngleDelay[i] = std::vector< std::vector<TH2I*> > (fCoincidenceHandler[i].GetNumParticles());
 			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
 			{
+				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/Delay/";
+				
 				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
 				{
 					binsname = "calc_electrons_hist_energy_bins";
@@ -350,7 +354,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				}
 				hname = "EnergyDelay_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName();
 				htitle = "Energy vs. Delay for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence";
-				fHistCoinEnergyDelay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder + "/" +  fCoincidenceHandler[i].GetParticleName(j), "Delay (fs)", "Energy (eV)" );
+				fHistCoinEnergyDelay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)" );
 				
 				fHistCoinAngleDelay[i][j] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
 				for (UInt_t k=0; k<fCoincidenceHandler[i].GetNumParticles(); k++)
@@ -359,7 +363,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					{
 						hname = "AngleDelay_" + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) +"_" + fCoincidenceHandler[i].GetShortName();
 						htitle = "Angle between " + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence vs. Delay";
-						fHistCoinAngleDelay[i][j][k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder + "/" +  fCoincidenceHandler[i].GetParticleName(j), "Delay (fs)", "gamma (°)" );
+						fHistCoinAngleDelay[i][j][k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Angle (deg)" );
 					}
 				}
 				
@@ -367,6 +371,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			
 			
 		}
+
+		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
 
 		hname = "Intensity_" + fCoincidenceHandler[i].GetShortName();
 		htitle = "Intensity dependence for " + fCoincidenceHandler[i].GetLongName();
@@ -530,6 +536,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
+				
+				// Fill spectra with Delay
 				if (mUseDelay)
 				{
 					fHistIonDelay[i]->Fill(mDelay);
@@ -552,6 +560,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
+
+				
+				// Fill spectra with Delay
 				if (mUseDelay)
 				{
 					fHistIonDelay[i]->Fill(mDelay);

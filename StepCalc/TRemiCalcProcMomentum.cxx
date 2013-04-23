@@ -120,7 +120,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	// Create histograms //
 	//-------------------//
 
-	folder = basefolder + "/" + mShortName ;
+	folder = basefolder + "/" + mShortName + "/";
 
 	hname = "Plong_" + mShortName;
 	htitle = "Longitudinal momentum " + mLongName;
@@ -140,9 +140,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	hname = "AnglePol_" + mShortName;
 	htitle = "Angle between" + mLongName + " and polarization axis";
-	fAnglePolarization = MakeSinusoidalH1<TH1I>(hname, htitle, "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder);
+	fAnglePolarization = MakeSinusoidalH1<TH1I>(hname, htitle, hist_theta_bins, 0, 180, folder, "(deg)");
 
-	folder += "/check";
+	folder += "check/";
 	
 	hname = "PtotalPz_" + mShortName;
 	htitle = "Total momentum vs. z momentum " + mLongName;
@@ -160,7 +160,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
 	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
 	
-	folder += "/input";
+	folder += "input/";
 	
 	hname = "Num_" + mShortName;
 	htitle = "Number of particles selected for momentum calculation as " + mLongName;
