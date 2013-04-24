@@ -43,6 +43,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
+	Int_t HistMbIndexBins = fConfigFile->read("calc_hist_mbindex_bins", 30);
 
 	mUseDelay = fConfigFile->read("calc_use_delay", false);
 	mSymmetricDelay = fConfigFile->read ("calc_delay_symmetric", false);
@@ -310,7 +311,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 		hname = "MbIndex_" + fMomCalc[i].GetShortName();
 		htitle = "Minibunch index dependence for " + fMomCalc[i].GetLongName();
-		fHistIonMinibunch[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", folder, "Delay (fs)");
+		fHistIonMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Delay (fs)");
 	}
 
 	// Coincidence channel histograms
@@ -380,7 +381,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 		hname = "MbIndex_" + fCoincidenceHandler[i].GetShortName();
 		htitle = "Minibunch index dependence for " + fCoincidenceHandler[i].GetLongName();
-		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_mbindex_bins", "calc_hist_mbindex_min", "calc_hist_mbindex_max", folder, "Delay (fs)");
+		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Delay (fs)");
 	}
 
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
