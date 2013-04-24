@@ -11,6 +11,7 @@
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 #include "TRemiUnpackProcWaSAnode.h"
+#include "TRemiUnpackProcTofOnly.h"
 #include "TRemiUnpackProcDelay.h"
 #include "TRemiUnpackProcPos.h"
 #include "TRemiUnpackProcTof.h"
@@ -107,6 +108,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		TRemiUnpackProcWaSAnode* ElectronWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "electrons");
 		fElectron = ElectronWaS;
 	}
+	else if (mDetElec == "tofonly")
+	{
+		TRemiUnpackProcTofOnly* ElectronTof = new TRemiUnpackProcTofOnly (fConfigFile, "electrons");
+		fElectron = ElectronTof;
+	}
 	
 	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
 	
@@ -129,6 +135,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	{
 		TRemiUnpackProcWaSAnode* IonWaS = new TRemiUnpackProcWaSAnode (fConfigFile, "ions");
 		fRecoil = IonWaS;
+	}
+	else if (mDetIon == "tofonly")
+	{
+		TRemiUnpackProcTofOnly* IonTof = new TRemiUnpackProcTofOnly (fConfigFile, "ions");
+		fRecoil = IonTof;
 	}
 	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
 	
@@ -277,9 +288,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		}
 		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
 		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		
-		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort_fine", "Minibunch index vs. Tof for sorted ions fine", 10000, 0, 500, 100, -0.5, 99.5, "Unpack/Minibunch");
-	
 		
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
