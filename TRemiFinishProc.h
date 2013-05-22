@@ -50,7 +50,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 //		std::vector<TH2I*>	fTofr_delay;	///< Histogram showing ion tof versus optical delay
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
-		TH1I*			fMolecElecAngle;  ///< Emssion angle of first electron (with respect to molecule)
+//		TH1I*			fMolecElecAngle;  ///< Emssion angle of first electron (with respect to molecule)
 		TH1I*			fMolecElecAngleCos;  ///< Emssion angle of first electron (with respect to molecule) with sinosoidal correction
 //		TH2I*			fMolecElecAngle_delay;  ///< Emssion angle of first electron (with respect to molecule) versus delay
 		TH2I*			fMolecElecAngleCos_delay;  ///< Emssion angle of first electron (with respect to molecule) with sinosoidal correction versus delay
@@ -58,36 +58,34 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*			fEn_tot_MolecElecAngleCos;   ///< Total energy vs Emssion angle of first electron (with respect to molecule)
 //		TH2I*			fEn_diff_MolecElecAngle;   ///< Difference of energy vs Emssion angle of first electron (with respect to molecule)
 		TH2I*			fEn_diff_MolecElecAngleCos;   ///< Difference of energy vs Emssion angle of first electron (with respect to molecule)
+		TH2I*			fEne_MolecElecAngleCos;   ///< Electron energy vs Emssion angle of electron (with respect to molecule)
+		TH2I*			fKER_MolecElecAngleCos;   ///< KER vs Emssion angle of electron (with respect to molecule)
 		TH2I*			fEn_tot_delay;	///< Histogram showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind		
 		TH2I*			fEn_diff_delay;	///< Histogram showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		std::vector<TH2I*>	fPze_delay;	///< Histogram showing electron long. momentum versus optical delay
 		std::vector<TH2I*>	fPre_delay;	///< Histogram showing electron radial momentum versus optical delay
 		std::vector<TH2I*>	fPzi_delay;	///< Histogram showing ion long. momentum versus optical delay
 
+		TH1D*			fAsymPzi;		///< Longitudinal momentum of ion 1, asymmetry
+		TH1D*			fAsymPze;		///< Longitudinal momentum of electron 1, asymmetry
 		TH2D*			fAsymPzi_Pze;		///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry
-		TH2D*			fAsymPzi_Pze_check;	///< Histogram correlated and anticorrelated, ion long. momentum vs elctr. long. mom., asymmetry calculated the old way
+		TH2D*			fAsymPzi_2Enr;		///< Histogram showing ion long. momentum versus KER, asymmetry
 		TH1D*			fAsym2Enr;		///< Histogram correlated and anticorrelated KER, asymmetry
+		TH1D*			fAsymEne;		///< Histogram correlated and anticorrelated electron energy, asymmetry
 		TH1D*			fAsymEntot;		///< Histogram correlated and anticorrelated total energy, asymmetry
 		TH1D*			fAsymEndiff;		///< Histogram correlated and anticorrelated energy difference, asymmetry
-		TH2D*			fAsymEne_2Enr;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
-		TH2D*			fAsymPzi_2Enr;		///< Histogram showing ion long. momentum versus KER, asymmetry
+		TH2D*			fAsymEne_2Enr;		///< Histogram showing electron energy vs KER, asymmetry
+		TH2D*			fAsymEtot_KER;		///< Histogram showing KER vs Etot, asymmetry
+		TH2D*			fAsymEtot_Ene;		///< Histogram showing Ee vs Etot, asymmetry
+		TH1D*			fAsymdelay;		///< Delay, asymmetry
 		TH2D*			fAsymPzi_delay;		///< Histogram showing ion long. momentum versus optical delay, asymmetry
 		TH2D*			fAsym2Enr_delay;	///< Histogram showing ion 2 * Energy (=KER) versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsymEne_delay;		///< Histogram correlated and anticorrelated electron energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
 		TH2D*			fAsymEntot_delay;	///< Histogram correlated and anticorrelated total energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
 		TH2D*			fAsymEndiff_delay;	///< Histogram correlated and anticorrelated energy difference versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
-
-		TH1D*			fAsymdelay;			///< Delay, asymmetry
-		TH1D*			fAsymPzi_restframe;		///< Longitudinal momentum of ion 1, asymmetry
-		TH1D*			fAsymPze_restframe;		///< Longitudinal momentum of electron 1, asymmetry
-		TH1D*			fAsym2Enr_restframe;		///< Histogram correlated and anticorrelated KER, asymmetry
-		TH1D*			fAsymEne_restframe;		///< Histogram correlated and anticorrelated electron energy, asymmetry
-		TH1D*			fAsymEntot_restframe;		///< Histogram correlated and anticorrelated total energy, asymmetry
-		TH1D*			fAsymEndiff_restframe;		///< Histogram correlated and anticorrelated energy difference, asymmetry
-		TH2D*			fAsymEne_2Enr_restframe;	///< Histogram showing ion long. momentum versus optical delay, asymmetry
-		TH2D*			fAsymEne_delay;			///< Histogram correlated and anticorrelated electron energy versus optical delay, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PxPy_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs y-momentum, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PxPz_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
-		TH2D*			fAsym_MFPAD_PyPz_e;		///< Histogram correlated and anticorrelated, Molecular frame - electron y-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PxPy_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs y-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PxPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron x-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
+		TH2D*			fAsym_MFPAD_PyPz_e;	///< Histogram correlated and anticorrelated, Molecular frame - electron y-momentum vs z-momentum, only for 2-atomic molecules of the same kind, asymmetry
 
 
 		std::vector<TH2I*>	fPri_delay;		///< Histogram showing ion radial momentum versus optical delay
@@ -111,16 +109,14 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>	fEne;		///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;		///< Showing each ion's energy
 		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-//		TH1I*	fEeEr;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TH1I*	fEn_diff;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		TH2I*	fEne_2Enr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_ThetaCos_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	
 
-		TH2I*	fEne_2Enr_restframe; 		///< KER of ion 1 and neutral atom vs energy electron 1 in the ions restrfame, only for 2-atomic molecules of the same kind
-		TH1I*	fEn_tot_restframe;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
-		TH1I*	fEn_diff_restframe;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
+		TH2I*	fEn_tot_KER; 			///< KER of ion 1 and neutral atom vs total energy restframe, only for 2-atomic molecules of the same kind
+		TH2I*	fEn_tot_Ene; 			///< Energy of electron 1 vs total energy in restframe, only for 2-atomic molecules of the same kind
 
 
 		std::vector<TH2I*>	fPxPz_e;	///< Histograms to show X mom vs. longitudinal momentum
@@ -180,13 +176,27 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	        TH2I*      		fMFPAD_Pxe_delay; 	///< Molecular frame - electron x-momentum vs delay
 	        TH2I*      		fMFPAD_Pye_delay; 	///< Molecular frame - electron y-momentum vs delay
 
+	        TH2I*      		fMFPAD_Total_PxPy_e; 	///< Total Molecular frame - electron x-momentum vs y-momentum
+	        TH2I*      		fMFPAD_Total_PxPz_e; 	///< Total Molecular frame - electron y-momentum vs z-momentum
+	        TH2I*      		fMFPAD_Total_PyPz_e; 	///< Total Molecular frame - electron y-momentum vs z-momentum
+	        TH2I*      		fMFPAD_Total_PxPz_e_turnphi_e; 	///< Total Molecular frame - electron y-momentum vs z-momentum
+	        TH2I*      		fMFPAD_Total_PxPz_e_turnphi_e_sincorr; 	///< Total Molecular frame - electron y-momentum vs z-momentum
+	        
+		TH2I*	fEnr1_Enr2; 			///< Energy of ion 1 vs energy of ion 2, only for 2-atomic molecules of the same kind
+		TH2I*	fEcorr_Coulomb; 		///< Sum Energy of ion 1 and 2 vs energy of electron 1, only for 2-atomic molecules of the same kind
+		TH2I*	fSumEnr_delay; 			///< Sum Energy of ion 1 and 2 vs delay, only for 2-atomic molecules of the same kind
+		TH2I*	fDiffEnr_delay; 		///< Difference Energy of ion 1 and 2 vs delay, only for 2-atomic molecules of the same kind
+		TH2I*	fSumEnr_Ene_delay;		///< Sum Energy of ion 1, 2 and of electron 1 vs delay, only for 2-atomic molecules of the same kind
+
+
 
 
 		// all finish step conditions commented, since they don't affect all histograms at the same time
 
 		TGo4WinCond* fconCts_delay; 			///< cts vs delay condition
 
-	        std::vector<TGo4WinCond*> fcon_Px_e;		///< electron x-momentum condition 
+	        std::vector<TGo4WinCond*> fcon_Px_e;		///< electron x-momentum condition
+	        TGo4WinCond* fconMFPAD_Px_e;		///< electron x-momentum condition 	        
 	        std::vector<TGo4WinCond*> fcon_Py_e;		///< electron y-momentum condition
 	        std::vector<TGo4WinCond*> fcon_Pz_e;		///< electron longitudinal momentum condition
 	        std::vector<TGo4WinCond*> fcon_Px_r;		///< ion x-momentum condition 
@@ -202,6 +212,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4WinCond*	fconEn_tot;			///< Condition on KER of 1.ion and neutral plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TGo4WinCond*	fconEn_diff;			///< Condition on KER of 1.ion and neutral minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		TGo4PolyCond*	fconEne_2Enr; 			///< Poly-Condition on KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
+		TGo4PolyCond*   fconEne_MolecElecAngleCos;	///< Poly-Condition on Energy of electron 1 vs angle between molecule and electron, only for 2-atomic molecules of the same kind
 		TGo4WinCond*	fconMolecElecAngleCos; 		///< Condition on Emssion angle of first electron (with respect to molecule), only for 2-atomic molecules of the same kind
 
 		TRemiCalcEvent		*fInput; ///< Input event
@@ -231,8 +242,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t calc_hist_raw_adc_max; 	
 		Int_t calc_hist_raw_adc_bins; 	
 		
-		Double_t mIonMass;
+//		Double_t mIonMass;
 		Double_t mElectronCorrAngle;
+		Bool_t mPxPyPz;
 
 		ClassDef(TRemiFinishProc,1);
 };

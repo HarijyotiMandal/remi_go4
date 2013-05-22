@@ -18,7 +18,7 @@
 /**
  * \brief Parameter class for the Finish step
  *
- * It is rather empty at the beginning. You can add properties here as you modify the Finish step to ypur needs.
+ * It is rather empty at the beginning. You can add properties here as you modify the Finish step to your needs.
  */
 class TRemiFinishParameter : public TGo4Parameter
 {
@@ -33,6 +33,7 @@ class TRemiFinishParameter : public TGo4Parameter
 		// Type	name	///< Description
 
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile
+		Int_t Ion_mass; ///< [a.u.] mass of particle
 
 	ClassDef(TRemiFinishParameter,1);
 };
