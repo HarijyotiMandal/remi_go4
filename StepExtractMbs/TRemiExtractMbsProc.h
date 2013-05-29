@@ -63,6 +63,8 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 
 		Bool_t	mUseRandomizer;	///< Randomize values when writing to output ?
 		TRandom3 fRandom;	///< Random number generator
+		
+		void binRep(unsigned long value);
 
 	ClassDef(TRemiExtractMbsProc, 1);
 };

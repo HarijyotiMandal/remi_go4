@@ -179,11 +179,10 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 			adc_c=0;
 			tdc_c=0;
 			i = 0;
-			
 			for(i=0; (i<lwords) && (tdc_c<TDCEventMax) && (adc_c<ADCEventMax); i++) // loop over words
 			{
 				data = fSubevt->Data(i); // Get data for current position in the data field
-				GEOaddress = data >> 26; // Extract GEO address from current data
+				GEOaddress = data >> 27; // Extract GEO address from current data
 				if (GEOaddress == mTdcGeoAddress)
 				{
 					TDCEvent[tdc_c] = data;
@@ -225,8 +224,8 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	for(i = 0; i<tdc_c; i++)
 	{
-		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
-		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
+		value	=  TDCEvent[i]&0x1fffff;		// first 21 bit are data
+		channel = (TDCEvent[i]>>21)&0x1f; // next 5 bit are channelnumber
 
 		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) )
 		{
@@ -259,5 +258,20 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	DisableRescaleFillToHist();
 	
 	return 1;
+}
+
+/* used to print the 32 bit word of the TDC output buffer */
+void TRemiExtractMbsProc::binRep(unsigned long value){
+	const int SHIFT = 8 * sizeof( unsigned ) - 1;
+	const unsigned MASK = 1 << SHIFT;
+	for ( int i = 1; i <= SHIFT + 1; i++ ) 
+	{
+		cout << ( value & MASK ? '1' : '0' );
+		value <<= 1;
+
+		if ( (i == 5) || (i == 6) || (i == 11) )
+			cout << '|';
+	}
+	cout << endl;
 }
 
