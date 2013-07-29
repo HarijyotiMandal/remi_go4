@@ -163,6 +163,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsTheta = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	fPx_vs_PxSum_minusPx = std::vector<TH2I*> (mNumParticles);
 	fPy_vs_PySum_minusPy = std::vector<TH2I*> (mNumParticles);
@@ -382,6 +383,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		htitle = "Kinetic energie release of " + mLongName + " vs Z momentum " + mParticleNames[i];
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
+	
+		hname = "Ker_" + mShortName + "VsTheta_" + mParticleNames[i];
+		htitle = "Kinetic energie release of " + mLongName + " vs polar angle " + mParticleNames[i];
+		hxtitle = "Theta " + mParticleNames[i] + "[rad.]";
+		fHistKerVsTheta[i] = MakeH2<TH2I>(hname, htitle, HistThetaBins, -1.0, 1.0, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
+	
+		
 	}
 
 	folder = basefolder + "/Coinc/" + mShortName;
@@ -764,6 +772,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
+			fHistKerVsTheta[i]->Fill(TMath::Cos( (*CoinIt)->GetParticle(i).Mom().Theta()/180*TMath::Pi() ), (*CoinIt)->GetKer());
 			
 			
 			//P sum plots filling
