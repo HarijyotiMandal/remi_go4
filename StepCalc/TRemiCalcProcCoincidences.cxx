@@ -164,6 +164,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsTheta = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsPhi = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	fPx_vs_PxSum_minusPx = std::vector<TH2I*> (mNumParticles);
 	fPy_vs_PySum_minusPy = std::vector<TH2I*> (mNumParticles);
@@ -389,6 +390,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Theta " + mParticleNames[i] + "[rad.]";
 		fHistKerVsTheta[i] = MakeH2<TH2I>(hname, htitle, HistThetaBins, -1.0, 1.0, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 	
+		hname = "Ker_" + mShortName + "VsPhi_" + mParticleNames[i];
+		htitle = "Kinetic energie release of " + mLongName + " vs azimuthal angle " + mParticleNames[i];
+		hxtitle = "Phi " + mParticleNames[i] + "[rad.]";
+		fHistKerVsPhi[i] = MakeH2<TH2I>(hname, htitle, HistPhiBins, 0, 360, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
+	
 		
 	}
 
@@ -423,7 +429,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	hname = "PzSum_" + mShortName;
 	fConPzSum = MakeWinCon(cname, ctitle, hname, folder);
 		
-	
+	cname = "c_Ker_" + mShortName;
+	ctitle = "Condition on kinetic energy release for " + mLongName;
+	hname = fHistKer->GetName();
+	fConKer = MakeWinCon(cname, ctitle, hname, folder);
 	
 	fConHistEnergy = std::vector<TGo4WinCond*> (mNumParticles);
 	fConHistPx = std::vector<TGo4WinCond*> (mNumParticles);
@@ -472,11 +481,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	}
 	
 	
-	
-	cname = "c_Ker_" + mShortName;
-	ctitle = "Condition on kinetic energy release for " + mLongName;
-	hname = fHistKer->GetName();
-	fConKer = MakeWinCon(cname, ctitle, hname, folder);
+
 	
 	//-----------------//
 	// Create Pictures //
@@ -773,7 +778,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
 			fHistKerVsTheta[i]->Fill(TMath::Cos( (*CoinIt)->GetParticle(i).Mom().Theta()/180*TMath::Pi() ), (*CoinIt)->GetKer());
-			
+			fHistKerVsPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetKer());
+
 			
 			//P sum plots filling
 			Double_t Pxsum = 0;
