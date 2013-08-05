@@ -145,6 +145,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence vs. pz";
 	fHistKerVsPze = MakeH2<TH2I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, HistSumBins, HistSumMin, HistSumMax, folder, "Energy (eV)");
 	
+	hname = "Pz_coinc_" + mShortName;
+	htitle = "Pz " + mLongName + " coincidence vs. pz";
+	fHistPzCoinc = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "Pz (a.u.)", "Pz (a.u.)");
+	
+	hname = "TofDiff_" + mShortName;
+	htitle = "Tof difference " + mLongName;
+	fHistTofDiff = MakeH1<TH1I>(hname, htitle, "calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max", folder, "dTof [ns]");	
+	
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
 	fHistPy = std::vector<TH1I*> (mNumParticles);
@@ -200,12 +208,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		EnergyMaxName = basename + Particle + "_hist_energy_max";
 		Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 		
-		fieldname = basename + Particle + "_hist_tof_min";
-		Double_t HistAlphaMin = CalcConf->read (fieldname.Data(), 0.);
-		fieldname = basename + Particle + "_hist_tof_max";
-		Double_t HistAlphaMax = CalcConf->read (fieldname.Data(), 1.);
-		fieldname = basename + Particle + "_hist_tof_bins";
-		Int_t HistAlphaBins = CalcConf->read (fieldname.Data(), 100);
+// 		fieldname = basename + Particle + "_hist_tof_min";
+// 		Double_t HistAlphaMin = CalcConf->read (fieldname.Data(), 0.);
+// 		fieldname = basename + Particle + "_hist_tof_max";
+// 		Double_t HistAlphaMax = CalcConf->read (fieldname.Data(), 1.);
+// 		fieldname = basename + Particle + "_hist_tof_bins";
+// 		Int_t HistAlphaBins = CalcConf->read (fieldname.Data(), 100);
 
 		fieldname = basename + Particle + "_hist_tof_min";
 		Double_t HistTofMin = CalcConf->read (fieldname.Data(), 0.);
@@ -435,6 +443,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	hname = fHistKer->GetName();
 	fConKer = MakeWinCon(cname, ctitle, hname, folder);
 	
+	cname = "c_Tdiff_" + mShortName;
+	ctitle = "Condition on kinetic energy release for " + mLongName;
+	hname = fHistTofDiff->GetName();
+	fConTof = MakeWinCon(cname, ctitle, hname, folder);
+	
 	//-----------------//
 	// Create Pictures //
 	//-----------------//
@@ -580,23 +593,16 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fPartIts[i] = fPartBegins[i];
 		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
 	}
-	Float_t XMOM=0., YMOM=0., ZMOM=0., XMOM1=0., YMOM1=0., ZMOM1=0.;
 
 	if (mNumParticles)
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
 			if(mMissingPosition)
 			{
-				XMOM1 = (*fPartIts[0])->Mom().X();
-				YMOM1 = (*fPartIts[0])->Mom().Y();
-				ZMOM1 = (*fPartIts[0])->Mom().Z();
 				for (UInt_t i=1; i<mNumParticles; i++)
 				{
 					(*fPartIts[i])->Mom().SetX( -1*((*fPartIts[0])->Mom().X()) );
 					(*fPartIts[i])->Mom().SetY( -1*((*fPartIts[0])->Mom().Y()) );
-					XMOM = (*fPartIts[i])->Mom().X();
-					YMOM = (*fPartIts[i])->Mom().Y();
-					ZMOM = (*fPartIts[i])->Mom().Z();
 				}
 			}
 			// Calculate momentum sum and KER
@@ -609,8 +615,10 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 				Ker += (*fPartIts[i])->Energy();
 			}
 			
+			fHistTofDiff->Fill((*fPartIts[1])->Tof() - (*fPartIts[0])->Tof());
+			
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) )
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && fConTof->Test((*fPartIts[1])->Tof() - (*fPartIts[0])->Tof()))
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)
@@ -700,6 +708,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
+			for (UInt_t j=i+1; j<mNumParticles; j++)
+				fHistPzCoinc->Fill( (*CoinIt)->GetParticle(i).Mom().Z() , (*CoinIt)->GetParticle(j).Mom().Z() );
 			// Individual particles' momenta
 			fHistPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X());
 			fHistPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y());

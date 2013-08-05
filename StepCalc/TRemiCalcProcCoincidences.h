@@ -80,6 +80,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4WinCond*	fConPySum;	///< Y Momentum sum condition
 		TGo4WinCond*	fConPzSum;	///< Z Momentum sum condition
 		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
+		TGo4WinCond*	fConTof;	///< Tof difference condition
 		//@}
 		
 		/** \name Spectra and picture showing momentum sums */
@@ -90,6 +91,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
 		TH2I*	fHistKerVsPze;	///< Histogram for total KER vs. electron pz
+		TH2I*	fHistPzCoinc;	///< Histogram for pz/pz coincidence
+		TH1I*	fHistTofDiff;	///< Tof difference
 		//@}
 		
 		/** \name Spectra and pictures showing momentum sums vs. individual momentum components */
