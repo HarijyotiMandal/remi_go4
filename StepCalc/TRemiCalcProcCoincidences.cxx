@@ -151,7 +151,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	
 	hname = "TofDiff_" + mShortName;
 	htitle = "Tof difference " + mLongName;
-	fHistTofDiff = MakeH1<TH1I>(hname, htitle, "calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max", folder, "dTof [ns]");	
+	fHistTofDiff = MakeH1<TH1I>(hname, htitle, "calc_hist_tof_diff_bins", "calc_hist_tof_diff_min", "calc_hist_tof_diff_max", folder, "dTof [ns]");	
 	
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
