@@ -1,3 +1,6 @@
+#include <vector>
+#include <TVector3.h>
+#include <TH1.h>
 /**
  * \file
  * \brief Script to export normalised Fdcs histograms into Ascii files
@@ -48,7 +51,7 @@ Bool_t SingleFdcs3dExportAscii(TH1* hist, TString &filename, TString folder="", 
 }
 
 /**
- * \brief Export Single 3D Fdcs Histogram into Povray Mesh2 file
+ * \brief Export Single 2D Fdcs Histogram into Povray Mesh2 file
  */
 Bool_t SingleFdcs3dExportMesh2(TH1* hist, TString &filename, TString folder="", Double_t normalise=0., TString separator=",") 
 {
@@ -56,8 +59,9 @@ Bool_t SingleFdcs3dExportMesh2(TH1* hist, TString &filename, TString folder="", 
 	Long_t NumVertex;		// number of vertices
 	Long_t NumNormals; 	// number of normals
 	Long_t NumFaces;		// number of faces
-	long_t NumXbins, NumYbins;
-	Double_t LatCenter, LatWidth;
+	Long_t NumXbins, NumYbins, XRange, YRange, NumBins;
+	std::vector< TVector3 > Vertices;
+	std::vector< TVector3 > N1, N2, Normals;
 	Bool_t success=kFALSE;
 	Double_t normaliser;
 	filename = folder + filename + hist->GetName() + ".inc";
@@ -65,57 +69,75 @@ Bool_t SingleFdcs3dExportMesh2(TH1* hist, TString &filename, TString folder="", 
 		normaliser = 1;
 	else
 		normaliser = hist->GetMaximum();
-	NumVertex = (hist->GetNbinsX())*(hist->GetNbinsY());
-	NumFaces = 2*NumVertex;
+
 	NumXbins = hist->GetNbinsX();
 	NumYbins = hist->GetNbinsY();
+	NumBins = NumXbins*NumYbins;
+	NumVertex = NumBins;
+	NumNormals = NumVertex;
+	NumFaces = 2*NumVertex-2;
 	if ( (normaliser!=0.) && (hist->GetDimension()==2) )
 	{
+		Vertices = std::vector< TVector3 > (NumVertex);
 		ofstream file_out(filename);
 		// mesh2 vertex_vectors header
-		file_out << "#declare 3DFDCS=mesh2{\n";
 		file_out << "vertex_vectors{\n";
 		file_out << NumVertex;
-		for (i=1; i <= NumXbins; i++)// => phi
+		cout << "\t*** No. Vertices:\t" << NumVertex << endl;
+		for (i=1; i <= NumBins; i++)
 		{
-			for (j=1; j <= NumYbins; j++)// => theta
-			{
-				file_out << ",\n";
-				file_out << "<" << ( -1*(hist->GetBinContent(i,j)/normaliser)*TMath::Sin(hist->GetYaxis()->GetBinCenter(j)*TMath::DegToRad())*TMath::Sin(hist->GetXaxis()->GetBinCenter(j)*TMath::DegToRad()) )
-				<< separator
-				<< ( (hist->GetBinContent(i,j)/normaliser)*TMath::Sin(hist->GetYaxis()->GetBinCenter(j)*TMath::DegToRad())*TMath::Cos(hist->GetXaxis()->GetBinCenter(j)*TMath::DegToRad()) )
-				<< separator
-				<< ( (hist->GetBinContent(i,j)/normaliser)*TMath::Cos(hist->GetYaxis()->GetBinCenter(j)*TMath::DegToRad()) ) << ">";
-			}
+			Vertices[i].SetXYZ( (hist->GetBinContent(i)/normaliser)*TMath::Sin(hist->GetXaxis()->GetBinCenter(i)*TMath::DegToRad())*TMath::Cos(hist->GetYaxis()->GetBinCenter(j)*TMath::DegToRad()) ,
+			(hist->GetBinContent(i)/normaliser)*TMath::Sin(hist->GetXaxis()->GetBinCenter(i)*TMath::DegToRad())*TMath::Sin(hist->GetYaxis()->GetBinCenter(j)*TMath::DegToRad()) ,
+			(hist->GetBinContent(i)/normaliser)*TMath::Cos(hist->GetXaxis()->GetBinCenter(i)*TMath::DegToRad()) );
+			file_out << ",\n";
+			file_out << "<" << ( Vertices[i].X() )
+			<< separator
+			<< ( Vertices[i].Y() )
+			<< separator
+			<< ( Vertices[i].Z() ) << ">";
 		}
 		file_out << "}\n";
 		// mesh2 normal_vectors header
+		N1 = std::vector< TVector3 > (NumNormals);
+		N2 = std::vector< TVector3 > (NumNormals);
+		Normals = std::vector< TVector3 > (NumNormals);
 		file_out << "normal_vectors{\n";
 		file_out << NumNormals << ",\n";
-		// mesh2 face_indices header
+		cout << "\t*** No. Normals:\t" << NumNormals << endl;
+		for (j=1; j < NumNormals; j++)
+		{
+			TVector3 J1, J2, J3, J4;
+			J1 = Vertices[j-1]-Vertices[j];
+			J2 = Vertices[(j-1)%NumNormals]-Vertices[j];
+			J3 = Vertices[(j+1)%NumNormals]-Vertices[j];
+			J4 = Vertices[NumNormals-j]-Vertices[j];
+			N1[j] = J1.Cross(J2);
+			N2[j] = J3.Cross(J4);
+			Normals[j] = N1[j]+N2[j];
+		}
 		file_out << "}\n";
+		// mesh2 face_indices header
 		file_out << "face_indices{\n";
 		file_out << NumFaces;
-		for (i=1; i < NumXbins; i++)// => phi
+		cout << "\t*** No. Faces:\t" << NumFaces << endl;
+		for (j=2; j <= NumVertex ; j++)
 		{
-			for (j=2; j <= NumYbins; j++)// => theta
-			{	// left upper
-				file_out << ",\n";
-				file_out << "<"
-				<< ( (j%NumYbins)+((i-1)*NumYbins) )			// 2nd vertex in current column
-				<< separator
-				<< ( ((j%NumYbins)-1)+((i-1)*NumYbins) )	// 1st vertex in current column
-				<< separator
-				<< ( ((j%NumYbins) + NumYbins - 1)+((i-1)*NumYbins) ) << ">";	// 1st vertex in next column
-				// right lower
-				file_out << ",\n";
-				file_out << "<"
-				<< ( (j%NumYbins)+((i-1)*NumYbins) )	// 2nd vertex in current column
-				<< separator
-				<< ( ((j%NumYbins) + NumYbins - 1)+((i-1)*NumYbins) )	// 1st vertex in next column
-				<< separator
-				<< ( ((j%NumYbins) + NumYbins )+((i-1)*NumYbins) ) << ">";	// 2nd vertex in nex column
-			}
+			// left upper
+			file_out << ",\n";
+			file_out << "<"
+			<< ( j%NumVertex )			// principle vertex
+			<< separator
+			<< ( (j-1)%NumVertex )	// one above principle vertex
+			<< separator
+			<< ( ((j-1)+NumYbins)%NumVertex ) << ">";	// 1st vertex in next column
+			// right lower
+			file_out << ",\n";
+			file_out << "<"
+			<< ( j%NumVertex )								// principle vertex
+			<< separator
+			<< ( ((j-1)+NumYbins)%NumVertex )	// 1st vertex in next column
+			<< separator
+			<< ( ((j-1)+NumYbins+1)%NumVertex ) << ">";	// 2nd vertex in nex column
 		}
 		file_out << "}\n";
 		
@@ -137,14 +159,14 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 	Int_t i=0;
 	Bool_t reset=kTRUE;
 	TObject *obj;
-	TString AsciiFilename="";
+	TString AsciiFilename="", Mesh2Filename="";
 	Double_t normalise=0;
 	
 	// read file with histogram names
-	vector<TString> histnames (0);
-	vector<TString> views (0);
-	vector<TString> asciinames (0);
-	vector<Int_t> hist_use_normalise (0);
+	std::vector<TString> histnames (0);
+	std::vector<TString> views (0);
+	std::vector<TString> asciinames (0);
+	std::vector<Int_t> hist_use_normalise (0);
 	TString in,in2,in3;
 	Bool_t in4;
 	ifstream file_in ("ExportFdcs3dHistnames.txt");
@@ -168,7 +190,7 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 	
 	// read gnuplot template
 	ifstream in_gp ("Fdcs3dPlotTemplate.gp");
-	vector<TString> PlotTemplate (0);
+	std::vector<TString> PlotTemplate (0);
 	Text_t stin[500];
 	while (in_gp.getline(stin,MAXLINE))
 	{
@@ -247,7 +269,8 @@ Bool_t ExportFdcs3d(TString title, TString folder="", TString linestyle="010")
 				// Export Ascii
 				search = histnames[hi] + an + en;
 				AsciiFilename = "";
-				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcs3dExportAscii((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) && (SingleFdcs3dExportMesh2((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) )
+				Mesh2Filename = "";
+				if ( (obj = TGo4Analysis::Instance()->NextMatchingObject(search, "Histograms", reset)) && (obj->InheritsFrom("TH1") == kTRUE) && (SingleFdcs3dExportAscii((TH1*)obj, AsciiFilename, folder, 1) == kTRUE) && (SingleFdcs3dExportMesh2((TH1*)obj, Mesh2Filename, folder, 1) == kTRUE) )
 				{
 					out_gp << "splot \"" << AsciiFilename << "\" " << using_value << " notitle with pm3d" << endl;
 					out_gp << "# create pdf" << endl;

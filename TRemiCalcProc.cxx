@@ -212,6 +212,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = "Energy sum vs. Longitudinal momentum of " + electron_long + "s";
 	hxtitle = "Pz_" + electron_short + " [a.u.]";
 	fPz_en = MakeH2<TH2I> ("Pz_en", htitle, electron_hist_plong_bins, electron_hist_plong_min, electron_hist_plong_max, hist_esum_bins, hist_esum_min, hist_esum_max, folder, hxtitle, "E_sum [eV]");
+	
+	hname = "TOF_" + ion_short + "_" + electron_short + "Esum";
+	htitle = "Z-direction: " + ion_long + " TOF vs. " + electron_long + " sum momentum";
+	hxtitle = "TOF_" + ion_short + " [ns]";
+	hytitle = "E_" + electron_short + " [eV]";
+	fTofr_Esum = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, hist_esum_bins, hist_esum_min, hist_esum_max, folder, hxtitle, hytitle);
 
 	// Check histograms
 	folder = basefolder + "/check";

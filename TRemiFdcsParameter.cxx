@@ -52,7 +52,7 @@ void TRemiFdcsParameter::Init()
 	AlignedAxisTol = 10.;
 	OrientedAxisTol = 10.;
 	SmallTransMomentum = .5;
-	useCrossNorm = 0;
+	useCrossNorm = 1;
 }
 
 //***********************************************************

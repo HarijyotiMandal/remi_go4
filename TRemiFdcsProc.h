@@ -62,6 +62,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2F*		fPzr_overl; ///< Second electron momenta overlayed
 		TH1F*		fKk; ///< Magnitude of momentum transfer
 		TH1F*		fScat; ///< Scattering angle;
+		TH2F*		fScatPzion; ///< Scattering angle vs. ion longitudinal momentum
 		TH1F*		fscale; ///< Applied scale factors
 		TH1F*		fPsi_all;	///< Angle between projectile beam and electron-electron plane
 		TH1F*		fNTheta;	///< Theta distribution for elastic scattering simulation

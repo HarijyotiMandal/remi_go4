@@ -79,11 +79,11 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	Int_t hist_fdcs_bins = fConfigFile->read ("fdcs_hist_fdcs_bins", 36); // number of bins in a FDCS histogram
 
 	Double_t hist_fdcs3d_phimin = fConfigFile->read ("fdcs_hist_fdcs3d_phimin", 0.);	// minimum phi angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_phimax = fConfigFile->read ("fdcs_hist_fdcs3d_phimax", 180.); // maximum phi angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_phibins = fConfigFile->read ("fdcs_hist_fdcs3d_phibins", 18); // number of phi bins in a FDCS 3d histogram
+	Double_t hist_fdcs3d_phimax = fConfigFile->read ("fdcs_hist_fdcs3d_phimax", 360.); // maximum phi angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_phibins = fConfigFile->read ("fdcs_hist_fdcs3d_phibins", 36); // number of phi bins in a FDCS 3d histogram
 	Double_t hist_fdcs3d_thetamin = fConfigFile->read ("fdcs_hist_fdcs3d_thetamin", 0.);	// minimum theta angle in a FDCS 3d histogram
-	Double_t hist_fdcs3d_thetamax = fConfigFile->read ("fdcs_hist_fdcs3d_thetamax", 360.); // maximum theta angle in a FDCS 3d histogram
-	Int_t hist_fdcs3d_thetabins = fConfigFile->read ("fdcs_hist_fdcs3d_thetabins", 36); // number of theta bins in a FDCS 3d histogram
+	Double_t hist_fdcs3d_thetamax = fConfigFile->read ("fdcs_hist_fdcs3d_thetamax", 180.); // maximum theta angle in a FDCS 3d histogram
+	Int_t hist_fdcs3d_thetabins = fConfigFile->read ("fdcs_hist_fdcs3d_thetabins", 18); // number of theta bins in a FDCS 3d histogram
 	Int_t hist_fdcs3d_perpbins = fConfigFile->read ("fdcs_hist_fdcs3d_perpbins", 36); // number of theta bins in a FDCS perpendicular map
 	mNumTheta = hist_fdcs3d_perpbins;
 	theta_inc = 180/mNumTheta;
@@ -223,7 +223,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 			hname = "3dplot_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplot[i][j] = MakeSphericalH2<TH2F> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, folder, "Theta e2", "Phi e2");
+			f3dplot[i][j] = MakeSphericalH2<TH2F> (hname, htitle, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, folder, "Theta e2", "Phi e2");
 
 			hname = "3dplotOld_"; hname += i; hname += j;
 			htitle = "FDCS 3D, Scat "; htitle = htitle + i + ", En2 " + j;
@@ -231,7 +231,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 
 			hname = "3dplotS_"; hname += i; hname += j;
 			htitle = "FDCS 3D smoothed, Scat "; htitle = htitle + i + ", En2 " + j;
-			f3dplotS[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
+			f3dplotS[i][j] = MakeSphericalH2smooth<TH2Fsmooth> (hname, htitle, hist_fdcs3d_thetabins, hist_fdcs3d_thetamin, hist_fdcs3d_thetamax, hist_fdcs3d_phibins, hist_fdcs3d_phimin, hist_fdcs3d_phimax, hist_fdcs3d_smoothing, folder, "Theta e2", "Phi e2");
 
 			folder = basefolder + "/CS/S" + i + "/E" + j + "/info";
 
@@ -306,7 +306,8 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	fPzr_overl = MakeH2<TH2F> ("Pzr_overl", "Electron Momenta - overlayed", hist_pzr_zbins, hist_pzr_zmin, hist_pzr_zmax, hist_pzr_rbins, hist_pzr_rmin, hist_pzr_rmax, folder, "Pz e2", "Pr e2");
 	fKk = MakeH1<TH1F> ("Kk", "|q|", hist_kk_bins, hist_kk_min, hist_kk_max, folder);
 	fPhi_k   = MakeH1<TH1F> ("Phi_k", "Azimuthal-angle momentum-transfer",360,0,360, folder);
-	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder);
+	fScat = MakeH1<TH1F> ("Scat", "Scattering angle", hist_scat_bins, hist_scat_min, hist_scat_max, folder , "Scattering angle e1 [deg.]");
+	fScatPzion = MakeH2<TH2F> ("ScatPzion" , "Scattering angle projectile vs. ion longitudinal momentum" , "fdcs_hist_scat_bins", "fdcs_hist_scat_min", "fdcs_hist_scat_max" , "fdcs_hist_ion_bins" , "fdcs_hist_ion_min" , "fdcs_hist_ion_max" , folder , "Scattering angle e1 [deg.]", "Pz ion [a.u.]" );
 
 	fEn_e = std::vector<TH1F*> (mNumElec);
 
@@ -716,6 +717,15 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 // 				Double_t psi = 90 - TMath::Abs(mNormal->Angle(*mNormalScat)-90);
 				mNormal->RotateY(-90); // rotate normal vector in the frame where the normal vector of the scattering plane is in z direction
 				Double_t psi = 90 - mNormal->PhiSym();
+				
+				// cross normalization routine:
+				// every event is normalized to sin(scat_angle)
+				if(fParafdcs->useCrossNorm)
+				{
+					scat_angle = TMath::Sin((Pe[0]->Theta())*TMath::DegToRad());
+					if(scat_angle==0) scat_angle = 0.00001;
+					scale_current /= scat_angle;
+				}
 
 			// Run analysis for aligned molecule
 				if (mUseAligned)
@@ -729,6 +739,7 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 					fKarte->Fill(Pq->Length(), Pe[1]->Energy(), scale_current);
 					fKk->Fill(Pq->Length(), scale_current);
 					fScat->Fill(Pe[0]->Theta(), scale_current);
+					fScatPzion->Fill(Pe[0]->Theta(), Pr->Z(), scale_current);
 					fEn_e[0]->Fill(Pe[0]->Energy(), scale_current);
 					fEn_e[1]->Fill(Pe[1]->Energy(), scale_current);
 					// ----------------------------
@@ -740,8 +751,8 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 					fScatE2->Fill(Pe[0]->Theta(), Pe[1]->Energy(), scale_current);
 					fPzr_overl->Fill(Pe[1]->Z(),Pe[1]->Rho(), scale_current);
 					fPsi_all->Fill(psi, scale_current);
-
-
+					// ----------------------------
+					
 					// get events only in scattering-plane
 					if (Pe[1]->OutOfScatPlane() < fParafdcs->OutOfPlane)
 					{
@@ -765,16 +776,14 @@ Bool_t TRemiFdcsProc::BuildEvent(TGo4EventElement* dest)
 								if(fParafdcs->useCrossNorm)
 								{
 									// cross normalization routine:
-									// every event is normalized to sin(scat_angle)
-									// and the widths of the scattering angle
+									// every event is normalized to 
+									// the widths of the scattering angle
 									// and ejection energy conditions
 									energy_width[l] = (fconar_en_e2->At(l))->GetXUp() - (fconar_en_e2->At(l))->GetXLow();
 									if(energy_width[l]==0) energy_width[l]=1.;
 									scat_width[k] = (fconar_th_e1->At(k))->GetXUp() - (fconar_th_e1->At(k))->GetXLow();
 									if(scat_width[k]==0) scat_width[k]=1.;
-									scat_angle = TMath::Sin((Pe[0]->Theta())*TMath::DegToRad());
-									if(scat_angle==0) scat_angle = 0.00001;
-									cross_norm = 1 / scat_angle / energy_width[l] / scat_width[k];
+									cross_norm = 1 / energy_width[l] / scat_width[k];
 									scale_current *= cross_norm;
 									fCrossNorm->Fill(scale_current);
 								}

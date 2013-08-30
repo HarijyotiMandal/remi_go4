@@ -317,17 +317,17 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, 
 	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
 	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
 		return histo;
-	Double_t borders[nbinsx+1];
+	Double_t borders[nbinsy+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
 	if (title.Length() != 0) 
 		histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup);
 	else 
-		histo = new HistoType (name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup);
+		histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, borders);
 	if (xtitle.Length() == 0)
-		xtitle = "Theta";
+		xtitle = "Phi";
 	if (ytitle.Length() == 0)
-		ytitle = "Phi";
+		ytitle = "Theta";
 	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
 	return histo;
 }
@@ -365,13 +365,13 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2 (TString name, TString title, 
 	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
 	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup)) )
 		return histo;
-	Double_t borders[nbinsx+1];
+	Double_t borders[nbinsy+1];
 	if (CreateSinusoidalBins(borders, nbinsx, xlow, xup) == kFALSE)
 		return 0;
 	if (title.Length() != 0) 
-		histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup);
+		histo = new HistoType (name, title, nbinsx, borders, nbinsy, ylow, yup );
 	else 
-		histo = new HistoType (name, TString(name) + " histogram", nbinsx, borders, nbinsy, ylow, yup);
+		histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup , nbinsy, borders);
 	if (xtitle.Length() == 0)
 		xtitle = "Theta";
 	if (ytitle.Length() == 0)
