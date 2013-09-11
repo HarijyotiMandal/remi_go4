@@ -122,6 +122,15 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		Int_t adc_chan_opticaldelay_ref1;
 		Int_t adc_chan_opticaldelay_ref2;
 		Int_t adc_chan_opticaldelay_ref3;
+		Int_t adc_chan_opticaldelay_ref4;
+		Int_t adc_chan_opticaldelay_ref5;
+		Int_t adc_chan_opticaldelay_ref6;
+		Int_t adc_chan_opticaldelay_ref7;
+		Int_t adc_chan_opticaldelay_ref8;
+		Int_t adc_chan_opticaldelay_ref9;
+		Int_t adc_chan_opticaldelay_ref10;
+		Int_t adc_chan_opticaldelay_ref11;
+		Int_t adc_chan_opticaldelay_ref12;
 
 
 	ClassDef(TRemiUnpackProc,1);

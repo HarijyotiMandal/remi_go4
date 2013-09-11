@@ -87,9 +87,18 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	mUseTac = UnpackConf->read ("unp_ions_use_tac", false);
 
 	adc_chan_opticaldelay = UnpackConf->read("adc_chan_opticaldelay",1);    
-	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",3);   
-	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",5);
-	adc_chan_opticaldelay_ref3 = UnpackConf->read("adc_chan_opticaldelay_ref3",7);
+	adc_chan_opticaldelay_ref1 = UnpackConf->read("adc_chan_opticaldelay_ref1",1);   
+	adc_chan_opticaldelay_ref2 = UnpackConf->read("adc_chan_opticaldelay_ref2",2);
+	adc_chan_opticaldelay_ref3 = UnpackConf->read("adc_chan_opticaldelay_ref3",3);
+	adc_chan_opticaldelay_ref4 = UnpackConf->read("adc_chan_opticaldelay_ref4",4);   
+	adc_chan_opticaldelay_ref5 = UnpackConf->read("adc_chan_opticaldelay_ref5",5);
+	adc_chan_opticaldelay_ref6 = UnpackConf->read("adc_chan_opticaldelay_ref6",6);
+	adc_chan_opticaldelay_ref7 = UnpackConf->read("adc_chan_opticaldelay_ref7",7);   
+	adc_chan_opticaldelay_ref8 = UnpackConf->read("adc_chan_opticaldelay_ref8",8);
+	adc_chan_opticaldelay_ref9 = UnpackConf->read("adc_chan_opticaldelay_ref9",9);
+	adc_chan_opticaldelay_ref10 = UnpackConf->read("adc_chan_opticaldelay_ref10",10);   
+	adc_chan_opticaldelay_ref11 = UnpackConf->read("adc_chan_opticaldelay_ref11",11);
+	adc_chan_opticaldelay_ref12 = UnpackConf->read("adc_chan_opticaldelay_ref12",12);
 
 	fieldname = "unp_hist_raw_adc_min";
 	Int_t unp_hist_raw_adc_min = UnpackConf->read(fieldname.Data(), 0);	
@@ -556,6 +565,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
  		poutevt->Delay_ref1 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref1] ) + randomizer.Rndm() - 0.5 ;
 		poutevt->Delay_ref2 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref2] ) + randomizer.Rndm() - 0.5 ;
 		poutevt->Delay_ref3 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref3] ) + randomizer.Rndm() - 0.5 ;
+ 		poutevt->Delay_ref4 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref4] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref5 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref5] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref6 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref6] ) + randomizer.Rndm() - 0.5 ;
+ 		poutevt->Delay_ref7 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref7] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref8 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref8] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref9 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref9] ) + randomizer.Rndm() - 0.5 ;
+ 		poutevt->Delay_ref10 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref10] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref11 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref11] ) + randomizer.Rndm() - 0.5 ;
+		poutevt->Delay_ref12 = static_cast<Double_t>( fExtractedEvent->ADC[adc_chan_opticaldelay_ref12] ) + randomizer.Rndm() - 0.5 ;
 		  
 	}
 

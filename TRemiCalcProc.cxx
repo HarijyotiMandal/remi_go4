@@ -220,21 +220,29 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Time Delay Control
 	folder = basefolder + "/time";
 	
-	hname = "Interf1_vs_delay";
-	htitle = "Interferometer Channel 1 vs Delay"; 
-	fInterfero1_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+	hname = "Interf3_vs_delay";
+	htitle = "Interferometer Channel 3 vs Delay"; 
+	fInterf_Adc3_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "Interf2_vs_delay";
-	htitle = "Interferometer Channel 2 vs Delay"; 
-	fInterfero2_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+	hname = "Interf5_vs_delay";
+	htitle = "Interferometer Channel 5 vs Delay"; 
+	fInterf_Adc5_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "Interf1_vs_Interf2";
-	htitle = "Interferometer Channel 1 vs Channel 2"; 
-	fInterfero1_Interfero2 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+	hname = "Interf7_vs_delay";
+	htitle = "Interferometer Channel 7 vs Delay"; 
+	fInterf_Adc7_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "cpazsensor_vs_delay";
-	htitle = "Capazitive Sensor vs Delay"; 
-	fcapazsensor_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+	hname = "Interf9_vs_delay";
+	htitle = "Interferometer Channel 9 vs Delay"; 
+	fInterf_Adc9_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
+	hname = "Interf3_vs_Interf5";
+	htitle = "Interferometer Channel 3 vs Channel 5"; 
+	fInterf_Adc3_Interf_Adc5 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
+
+// 	hname = "cpazsensor_vs_delay";
+// 	htitle = "Capazitive Sensor vs Delay"; 
+// 	fcapazsensor_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
 	// Energy spectra
 	folder = basefolder + "/energy";
@@ -948,10 +956,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// dependent on optical delay
 
 		fTotEvtsCalcDelay->Fill(fInput->Delay);
-		fInterfero1_delay->Fill(fInput->Delay, fInput->Delay_ref1);
-		fInterfero2_delay->Fill(fInput->Delay, fInput->Delay_ref2);
-		fInterfero1_Interfero2->Fill(fInput->Delay_ref2, fInput->Delay_ref1);
-		fcapazsensor_delay->Fill(fInput->Delay, fInput->Delay_ref3);
+		fInterf_Adc3_delay->Fill(fInput->Delay, fInput->Delay_ref3);
+		fInterf_Adc5_delay->Fill(fInput->Delay, fInput->Delay_ref5);
+		fInterf_Adc7_delay->Fill(fInput->Delay, fInput->Delay_ref7);
+		fInterf_Adc9_delay->Fill(fInput->Delay, fInput->Delay_ref9);
+		fInterf_Adc3_Interf_Adc5->Fill(fInput->Delay_ref5, fInput->Delay_ref3);
+//		fcapazsensor_delay->Fill(fInput->Delay, fInput->Delay_ref7);
 
 		for (i=0; i<mNumElec; i++)
 		  fTofe_delay[i]->Fill(fInput->Delay, fInput->fiTe[i]);
@@ -1115,6 +1125,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
 			  poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
 			  poutevt->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
+			  poutevt->Delay_ref4 = static_cast<Double_t>( fInput->Delay_ref4 );
+			  poutevt->Delay_ref5 = static_cast<Double_t>( fInput->Delay_ref5 );
+			  poutevt->Delay_ref6 = static_cast<Double_t>( fInput->Delay_ref6 );
+			  poutevt->Delay_ref7 = static_cast<Double_t>( fInput->Delay_ref7 );
+			  poutevt->Delay_ref8 = static_cast<Double_t>( fInput->Delay_ref8 );
+			  poutevt->Delay_ref9 = static_cast<Double_t>( fInput->Delay_ref9 );
+			  poutevt->Delay_ref10 = static_cast<Double_t>( fInput->Delay_ref10 );
+			  poutevt->Delay_ref11 = static_cast<Double_t>( fInput->Delay_ref11 );
+			  poutevt->Delay_ref12 = static_cast<Double_t>( fInput->Delay_ref12 );
 
 			  poutevt->SetValid(valid);
 		  } // coincidences
@@ -1167,6 +1186,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
 			  poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
 			  poutevt->Delay_ref3 = static_cast<Double_t>( fInput->Delay_ref3 );
+			  poutevt->Delay_ref4 = static_cast<Double_t>( fInput->Delay_ref4 );
+			  poutevt->Delay_ref5 = static_cast<Double_t>( fInput->Delay_ref5 );
+			  poutevt->Delay_ref6 = static_cast<Double_t>( fInput->Delay_ref6 );
+			  poutevt->Delay_ref7 = static_cast<Double_t>( fInput->Delay_ref7 );
+			  poutevt->Delay_ref8 = static_cast<Double_t>( fInput->Delay_ref8 );
+			  poutevt->Delay_ref9 = static_cast<Double_t>( fInput->Delay_ref9 );
+			  poutevt->Delay_ref10 = static_cast<Double_t>( fInput->Delay_ref10 );
+			  poutevt->Delay_ref11 = static_cast<Double_t>( fInput->Delay_ref11 );
+			  poutevt->Delay_ref12 = static_cast<Double_t>( fInput->Delay_ref12 );
 
 			  poutevt->SetValid(valid);
 		  } // coincidences

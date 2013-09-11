@@ -37,6 +37,15 @@ class TRemiCalcEvent : public TRemiEventElement
 		Double_t Delay_ref1;
 		Double_t Delay_ref2;
 		Double_t Delay_ref3;
+		Double_t Delay_ref4;
+		Double_t Delay_ref5;
+		Double_t Delay_ref6;
+		Double_t Delay_ref7;
+		Double_t Delay_ref8;
+		Double_t Delay_ref9;
+		Double_t Delay_ref10;
+		Double_t Delay_ref11;
+		Double_t Delay_ref12;
 	
 	private:
 		// this object is streamed. Therefore pointers must be excluded!

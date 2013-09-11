@@ -69,10 +69,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fPhii_delay;	///< Histogram showing electron polar distribution versus optical delay
 		TH2I*			fMolecElecAng_delay;  ///< Emssion angle of first electron (with respect to molecule) versus molecule axis plottet against delay
 
-		TH2I*	fInterfero1_delay;	///< Histogram showing HeNe-Interferometer Channel1 vs Delay.
-		TH2I*	fInterfero2_delay;	///< Histogram showing HeNe-Interferometer Channel2 vs Delay.
-		TH2I*	fInterfero1_Interfero2;	///< Histogram showing HeNe-Interferometer Channel1 vs Channel2.
-		TH2I*	fcapazsensor_delay;	///< Histogram showing cpazitive Sensor vs Delay.
+		TH2I*	fInterf_Adc3_delay;		///< Histogram showing HeNe-Interferometer Channel 3 vs Delay.
+		TH2I*	fInterf_Adc5_delay;		///< Histogram showing HeNe-Interferometer Channel 5 vs Delay.
+		TH2I*	fInterf_Adc7_delay;		///< Histogram showing HeNe-Interferometer Channel 7 vs Delay.
+		TH2I*	fInterf_Adc9_delay;		///< Histogram showing HeNe-Interferometer Channel 9 vs Delay.
+		TH2I*	fInterf_Adc3_Interf_Adc5;	///< Histogram showing HeNe-Interferometer Channel 3 vs Channel 5.
+//		TH2I*	fcapazsensor_delay;	///< Histogram showing cpazitive Sensor vs Delay.
 
 		TH2I*	fPzi_Pze;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 
@@ -175,6 +177,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t adc_chan_opticaldelay_ref1;
 		Int_t adc_chan_opticaldelay_ref2;
 		Int_t adc_chan_opticaldelay_ref3;
+		Int_t adc_chan_opticaldelay_ref4;
+		Int_t adc_chan_opticaldelay_ref5;
+		Int_t adc_chan_opticaldelay_ref6;
+		Int_t adc_chan_opticaldelay_ref7;
+		Int_t adc_chan_opticaldelay_ref8;
+		Int_t adc_chan_opticaldelay_ref9;
+		Int_t adc_chan_opticaldelay_ref10;
+		Int_t adc_chan_opticaldelay_ref11;
+		Int_t adc_chan_opticaldelay_ref12;
 
 		Int_t calc_hist_raw_adc_min;
 		Int_t calc_hist_raw_adc_max;

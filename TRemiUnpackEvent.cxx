@@ -66,6 +66,24 @@ void  TRemiUnpackEvent::Clear(Option_t *t)
 	memset(destfield,0, sizeof(Delay_ref2));
 	destfield = (void*) &Delay_ref3;
 	memset(destfield,0, sizeof(Delay_ref3));
+	destfield = (void*) &Delay_ref4;
+	memset(destfield,0, sizeof(Delay_ref4));
+	destfield = (void*) &Delay_ref5;
+	memset(destfield,0, sizeof(Delay_ref5));
+	destfield = (void*) &Delay_ref6;
+	memset(destfield,0, sizeof(Delay_ref6));
+	destfield = (void*) &Delay_ref7;
+	memset(destfield,0, sizeof(Delay_ref7));
+	destfield = (void*) &Delay_ref8;
+	memset(destfield,0, sizeof(Delay_ref8));
+	destfield = (void*) &Delay_ref9;
+	memset(destfield,0, sizeof(Delay_ref9));
+	destfield = (void*) &Delay_ref10;
+	memset(destfield,0, sizeof(Delay_ref10));
+	destfield = (void*) &Delay_ref11;
+	memset(destfield,0, sizeof(Delay_ref11));
+	destfield = (void*) &Delay_ref12;
+	memset(destfield,0, sizeof(Delay_ref12));
 	//cout << "+++ event clear" << endl;
 }
 
