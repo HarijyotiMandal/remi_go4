@@ -6,6 +6,7 @@
 //----------------------------------------------------------------
 #ifndef TRemiANLPROCESSOR_H
 #define TRemiANLPROCESSOR_H
+
 #define CALCCONFIG "cCalc.conf"
 
 
