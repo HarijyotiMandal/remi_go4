@@ -553,11 +553,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
-				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 			else
 			{
-				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 		}
 	}
@@ -875,7 +875,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						
 						fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
 						fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
-						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()/180*TMath::Pi()));
+						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()));
 						
 						fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 
@@ -940,7 +940,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		}
 		
-		// Loop through all coincidence channels selected for outputzz
+		// Loop through all coincidence channels selected for output
 		for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
 		{
 			// Now loop through all actual events for the gicen channel
@@ -955,7 +955,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			valid = kTRUE;       // events are not stored until kTRUE is set
 			
 	} //  if (inputevt->IsValid())
-	
+	fOutput->SetValid(valid);
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
 	
