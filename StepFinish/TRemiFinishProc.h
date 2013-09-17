@@ -8,6 +8,7 @@
 #define TRemiFDCSPROCESSOR_H
 
 #define FINISHCONFIG "cFinish.conf"
+#define CALCCONFIG "cCalc.conf"
 
 
 #include "../Core/Point/TRemiPxyz.h"
@@ -22,6 +23,8 @@
 class TRemiFinishParameter;
 class TRemiFinishEvent;
 class TRemiCalcEvent;
+
+class ConfigFile;
 
 class TH1I;
 class TClass;
@@ -43,6 +46,28 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	private:
 		TRemiCalcEvent		*fInput; ///< Input event
 		TRemiFinishEvent	*fOutput; ///< Output event
+		
+
+		
+		int mNumSpecies;	///< numer of output particles defined in cCalc.conf
+		TString* mSpeciesShortName; ///< Short name to identify particle in internal object namespace
+		TString* mSpeciesLongName; ///< Long name of particle species used in Histograms
+		TString* mSpeciesType;  ///< Is particle an electron of ion?
+		UInt_t* mSpeciesIdentifier;  ///< Create Hash-Index from Shortname
+		
+		int mNumCoincidences; 	///< numer of output coincidences defined in cCalc.conf
+		TString* mCoincidencesShortName; ///< Short name to identify coincidences in internal object namespace
+		TString* mCoincidencesLongName; ///< Long name of coincidences used in Histograms
+		UInt_t* mCoincidencesIdentifier;  ///< Create Hash-Index from Shortname
+		int* mCoincidencesNumParticles; ///< No. of particles in given coincidence 
+		TString** mCoincidencesParticlesShortName; ///< Short names of particles in given coincidence 
+		TString** mCoincidencesParticlesLongName; ///< Long names of particles in given coincidence 
+		TString** mCoincidencesParticlesType;  ///< Is particle in coincidence an electron of ion?
+		UInt_t** mCoincidencesParticlesIdentifier;  ///< Create Hash-Index from Shortname of each particle in coincidence
+		
+		
+
+		
 	
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Finish step
 		
@@ -50,10 +75,31 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		//@{
 		TH1I*	fHistNumParticles;	///< Histogram showing the number of particles per event passed from Calc step
 		TH1I*	fHistNumCoincidences;	///< Histogram showing the number of coincidences per event passed from Calc step
+		
+		TH1I*	fHistTest;	///< Test Histogram
 		//@}
 		
 		/** \name Examples */
 		TH1F*	fHistAsymEleEnergy;	///< Example asymmetry plot vs. electron energy
+		
+		
+		/** \name Histograms of non-coincident particles */
+		//@}
+		std::vector<TH1I*>fHistPz;	///< Pz of Species
+		std::vector<TH1I*>fHistPx;	///< Pz of Species
+		std::vector<TH1I*>fHistPy;	///< Pz of Species
+		
+		/** \name Histograms of coincidences */
+		//@}
+		std::vector<TH1I*>fHistPzSum;	///< PzSum of coincidence
+		std::vector<TH1I*>fHistPxSum;	///< PxSum of coincidence
+		std::vector<TH1I*>fHistPySum;	///< PySum of coincidence
+		std::vector< std::vector<TH1I*> >fHistPzSingle;	///< Pz of particle in coincidence
+		std::vector< std::vector<TH1I*> >fHistPxSingle;	///< Px of particle in coincidence
+		std::vector< std::vector<TH1I*> >fHistPySingle;	///< Py of particle in coincidence
+
+	//	TH1I* fHistPz;
+
 	
 	
 		ClassDef(TRemiFinishProc,1);
