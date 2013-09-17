@@ -32,7 +32,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	//---------------------------------------//
 	
 		
-	// read particle and coincidence names from calc.conf
+	// read particle and coincidence names from cCalc.conf
  	ConfigFile CalcConf( "cCalc.conf" );	
 	
 	// non-coincident particles 
@@ -49,11 +49,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	for ( int i = 0; i < mNumSpecies; i++)
 	{	
+	  
+	  //read output particle properties shortnames from cCalc.conf and create hash-index from shortname
+	  
 	      basename="calc_output_species";
 	      fieldname.Form( basename + "_%i_shortname", i);
 	      mSpeciesShortName[i] = CalcConf.read (fieldname.Data(), "Species"+TString(i));
 	      mSpeciesIdentifier[i] = mSpeciesShortName[i].Hash();
 	      
+	 //Identify particles defined in calc step with hash-index of particles in calc-output shortname. 
+	 //Then copy long name and particle type from definition in calc step. 
+     
 	      for ( int j = 0; j < mNumCalcIonSpecies; j++)
 	      {
 		basename="calc_ions_species";
@@ -98,11 +104,16 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	for ( int i = 0; i < mNumCoincidences; i++)
 	{	
+	  
+	//read output coincidence properties shortnames from cCalc.conf and create hash-index from shortname
+
 	      basename="calc_output_coincidence";
 	      fieldname.Form( basename + "_%i_shortname", i);
 	      mCoincidencesShortName[i] = CalcConf.read (fieldname.Data(), "Coincidences"+TString(i));
 	      mCoincidencesIdentifier[i] = mCoincidencesShortName[i].Hash();  
 	      
+	 //Identify coincidences defined in calc step with hash-index of particles in calc-output shortname. 
+	 //Then copy long name as well as number of particles in coincidence from definition in calc step.
 	      for ( int j = 0; j < mNumCalcCoincidences; j++)
 	      {
 		basename="calc_coinc";
@@ -113,6 +124,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  mCoincidencesLongName[i] =  CalcConf.read (fieldname.Data(), "Coincidences"+TString(j));
 		  fieldname.Form(basename + "_%i_num_particles", j);
 		  mCoincidencesNumParticles[i] =  CalcConf.read (fieldname.Data(), 1);
+		  
+		  
+	//Create properties like shortname, longname, hash-index 	
+	//and particle type for all particles in every coincidence defines in calc-output
 		  
 	 	  mCoincidencesParticlesShortName[i] = new TString[mCoincidencesNumParticles[i]];
          	  mCoincidencesParticlesLongName[i] = new TString[mCoincidencesNumParticles[i]];
@@ -190,7 +205,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// create any histograms here. Please not that you have to define them in the .h file!
 	
 	
-	//Create histogreams of non-coincident particles from calc-step
+	//Create histogreams of non-coincident particles from calc-step output
 	fHistPz = std::vector<TH1I*>(mNumSpecies);
 	fHistPx = std::vector<TH1I*>(mNumSpecies);
 	fHistPy = std::vector<TH1I*>(mNumSpecies);
@@ -228,7 +243,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	}	
 			
 	
-	//Create histograms of coincidences from calc-step
+	//Create histograms of coincidences from calc-step output
 	fHistPzSum = std::vector<TH1I*>(mNumCoincidences);
 	fHistPxSum = std::vector<TH1I*>(mNumCoincidences);
 	fHistPySum = std::vector<TH1I*>(mNumCoincidences);
@@ -261,7 +276,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		htitle = "Py_sum_ "+ mCoincidencesLongName[i];
 		fHistPySum[i] = MakeH1<TH1I>(hname, htitle,  HistMomSumBins, HistMomSumMin, HistMomSumMax, folder, "Py_sum (a.u.)");
 		
-		
+		//Create histograms of single particles in coincidences from calc-step output		
 		fHistPzSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPxSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPySingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
