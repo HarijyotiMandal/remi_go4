@@ -26,6 +26,10 @@ class TRemiCalcEvent;
 
 class ConfigFile;
 
+class TGo4WinCond;
+class TGo4PolyCond;
+
+class TH2I;
 class TH1I;
 class TClass;
 
@@ -60,6 +64,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		string* mCoincidencesLongName; ///< Long name of coincidences used in Histograms
 		UInt_t* mCoincidencesIdentifier;  ///< Create Hash-Index from Shortname
 		int* mCoincidencesNumParticles; ///< No. of particles in given coincidence 
+		int* mCoincidencesNumIons; ///< No. of ions in given coincidence 
+		int* mCoincidencesNumElectrons; ///< No. of electrons in given coincidence 
 		TString** mCoincidencesParticlesShortName; ///< Short names of particles in given coincidence 
 		string** mCoincidencesParticlesLongName; ///< Long names of particles in given coincidence 
 		TString** mCoincidencesParticlesType;  ///< Is particle in coincidence an electron of ion?
@@ -90,6 +96,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>fHistPy;	///< Py of Species
 		std::vector<TH1I*>fHistEn;	///< Energy of Species
 		std::vector<TH1I*>fHistDelay;	///< Counts vs. Delay
+		//@}	
 		
 		/** \name Histograms of coincidences */
 		//@}
@@ -98,11 +105,47 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>fHistPySum;	///< PySum of coincidence
 		std::vector<TH1I*>fHistEtot;	///< Total energy of all particles in coincidence
 		std::vector<TH1I*>fHistKER;	///< Total energy of all IONS (KER) in coincidence
+		std::vector<TH2I*>fHistKERvsEeTot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH1I*>fHistDelayCoinc;	///< Counts in coincidence vs. Delay
+		std::vector<TH2I*>fHistKERvsDelay;	///< KER vs. Delay
+		std::vector<TH1I*>fHistDeltaPhi;	///< Delta Phi in a two particle Coincidence
+		//@}
+		
+		/** \name Histograms of single particle in coincidence */
+		//@}
+		//Mom and energy histograms
 		std::vector< std::vector<TH1I*> >fHistPzSingle;	///< Pz of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPxSingle;	///< Px of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPySingle;	///< Py of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistEnSingle;	///< Energy of particle in coincidence
+		
+		//Lab-frame angular distribution histograms
+		std::vector< std::vector<TH1I*> >fHistThetaSingle;	///< Theta of particle in coincidence
+		std::vector< std::vector<TH1I*> >fHistPhiSingle;	///< Phi of particle in coincidence
+		std::vector< std::vector<TH2I*> >fHistThetaVsPhiSingle;///< Theta vs. Phi of particle in coincidence
+		//@}
+		
+		
+		/** \name Momentum sum and KER conditions of coincidences */
+		//@{
+		std::vector<TGo4WinCond*> fConPzSum;///< PzSum Condition
+		std::vector<TGo4WinCond*> fConPxSum;///< PxSum condition
+		std::vector<TGo4WinCond*> fConPySum;///< PySum condition
+		std::vector<TGo4WinCond*> fConEtot; ///< Total energy condition
+		std::vector<TGo4PolyCond*> fConKERvsEeTot;	///< Condtion KER vs. total electron energy
+		std::vector<TGo4WinCond*> fConDelayCoinc; ///<  Delay Condition in coinc
+		
+		//@}
+		
+		/** \name Single particle conditions of coincidences */
+		//@{
+		std::vector< std::vector<TGo4WinCond*> > fConPzSingle;///< Pz condition of particle in coinc
+		std::vector< std::vector<TGo4WinCond*> > fConPxSingle;///< Px condition of particle in coinc
+		std::vector< std::vector<TGo4WinCond*> > fConPySingle;///< Py condition of particle in coinc
+		std::vector< std::vector<TGo4WinCond*> > fConEnSingle; ///< Energy of particle in coinc
+		std::vector< std::vector<TGo4WinCond*> > fConThetaSingle; ///< Energy of particle in coinc	
+		std::vector< std::vector<TGo4WinCond*> > fConPhiSingle; ///< Energy of particle in coinc		
+		//@}
 
 	//	TH1I* fHistPz;
 
