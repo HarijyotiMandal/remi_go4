@@ -929,6 +929,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//----------------------------//
 		UInt_t OutputCounter = 0;
 		
+		//Assign delay to output event
+		fOutput->fDelayValue = mDelayPP;
+		
 		// Loop through all momentum species selected for output
 		for (UInt_t i=0; i<fOutputMomCalc.size(); i++)
 		{

@@ -51,17 +51,17 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		
 		int mNumSpecies;	///< numer of output particles defined in cCalc.conf
 		TString* mSpeciesShortName; ///< Short name to identify particle in internal object namespace
-		TString* mSpeciesLongName; ///< Long name of particle species used in Histograms
+		string* mSpeciesLongName; ///< Long name of particle species used in Histograms
 		TString* mSpeciesType;  ///< Is particle an electron of ion?
 		UInt_t* mSpeciesIdentifier;  ///< Create Hash-Index from Shortname
 		
 		int mNumCoincidences; 	///< numer of output coincidences defined in cCalc.conf
 		TString* mCoincidencesShortName; ///< Short name to identify coincidences in internal object namespace
-		TString* mCoincidencesLongName; ///< Long name of coincidences used in Histograms
+		string* mCoincidencesLongName; ///< Long name of coincidences used in Histograms
 		UInt_t* mCoincidencesIdentifier;  ///< Create Hash-Index from Shortname
 		int* mCoincidencesNumParticles; ///< No. of particles in given coincidence 
 		TString** mCoincidencesParticlesShortName; ///< Short names of particles in given coincidence 
-		TString** mCoincidencesParticlesLongName; ///< Long names of particles in given coincidence 
+		string** mCoincidencesParticlesLongName; ///< Long names of particles in given coincidence 
 		TString** mCoincidencesParticlesType;  ///< Is particle in coincidence an electron of ion?
 		UInt_t** mCoincidencesParticlesIdentifier;  ///< Create Hash-Index from Shortname of each particle in coincidence
 		
@@ -86,17 +86,23 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		/** \name Histograms of non-coincident particles */
 		//@}
 		std::vector<TH1I*>fHistPz;	///< Pz of Species
-		std::vector<TH1I*>fHistPx;	///< Pz of Species
-		std::vector<TH1I*>fHistPy;	///< Pz of Species
+		std::vector<TH1I*>fHistPx;	///< Px of Species
+		std::vector<TH1I*>fHistPy;	///< Py of Species
+		std::vector<TH1I*>fHistEn;	///< Energy of Species
+		std::vector<TH1I*>fHistDelay;	///< Counts vs. Delay
 		
 		/** \name Histograms of coincidences */
 		//@}
 		std::vector<TH1I*>fHistPzSum;	///< PzSum of coincidence
 		std::vector<TH1I*>fHistPxSum;	///< PxSum of coincidence
 		std::vector<TH1I*>fHistPySum;	///< PySum of coincidence
+		std::vector<TH1I*>fHistEtot;	///< Total energy of all particles in coincidence
+		std::vector<TH1I*>fHistKER;	///< Total energy of all IONS (KER) in coincidence
+		std::vector<TH1I*>fHistDelayCoinc;	///< Counts in coincidence vs. Delay
 		std::vector< std::vector<TH1I*> >fHistPzSingle;	///< Pz of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPxSingle;	///< Px of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPySingle;	///< Py of particle in coincidence
+		std::vector< std::vector<TH1I*> >fHistEnSingle;	///< Energy of particle in coincidence
 
 	//	TH1I* fHistPz;
 
