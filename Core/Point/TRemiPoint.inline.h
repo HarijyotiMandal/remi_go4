@@ -8,6 +8,7 @@
 #define SPOINT_INLINE_H
 
 #include "TRemiPoint.h"
+#include <cstring>
 
 /**
  * \brief Default constructor

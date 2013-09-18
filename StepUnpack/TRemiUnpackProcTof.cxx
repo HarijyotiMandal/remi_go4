@@ -209,10 +209,9 @@ void TRemiUnpackProcTof::CalculateTof()
 Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
 	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
-		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
+		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].back()) - fParaGlobal->to );
 	else 
 		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
-	
 	
 }
 
@@ -246,8 +245,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 				fDelayCTofAll->Fill(mDelayValue);
 			}
 		}
-			
-
+	
 	}
 	for (UInt_t i=1; i<mNumTofHits; i++)
 		fTofDiffAll->Fill(mTof[i]-mTof[i-1]);

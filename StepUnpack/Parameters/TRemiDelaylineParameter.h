@@ -35,11 +35,11 @@ class TRemiDelaylineParameter : public TGo4Parameter
 		void Init()
 		{
 			scaleX=1;
-			scaleY=1;
+			scaleY=0.97;
 			xo=0;
 			yo=0;
 			phi=0;
-			size_raw=5600;
+			size_raw=9850;
 			size_mm=80;
 		}
 

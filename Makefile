@@ -8,7 +8,7 @@ include $(GO4SYS)/Makefile.config
 DOOPTIMIZATION = false
 
 # Enter additional libraries needed for this project
-USER_LIB_DEP     = $(ROOTLIBPATH)/libFFTW.$(DllSuf)
+#USER_LIB_DEP     = $(ROOTLIBPATH)/libFFTW.$(DllSuf)
 
 ## normally should be like this for every module, but can be specific
 

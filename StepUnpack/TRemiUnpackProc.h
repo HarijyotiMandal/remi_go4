@@ -24,6 +24,7 @@
 #include <vector>
 
 class TRemiUnpackParameter;
+class TRemiCEPParameter;
 class TRemiUnpackProcPos;
 class TRemiUnpackProcDelay;
 class TRemiUnpackEvent;
@@ -52,6 +53,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 	private:
 		TRemiUnpackParameter*	fParaUnpack; ///< Global parameter settings for the Unpack step
+		TRemiCEPParameter*	fParaCEP; ///< Global parameter settings for the Unpack step
 		
 		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
 		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
@@ -65,6 +67,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	
 	// Ion related objects
 		std::vector<TRemiDetectorHit>	mHit_r;	///< Position of the ions
+		std::vector<Double_t>		mTof_r; ///< Ion Tof without position
 		
 	// Delay related objects
 		TRemiUnpackProcDelay* fDelay;	///< Handles calibration of Delay stage signal
@@ -84,7 +87,26 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fHistMbIndex;	///< Histogram of the Mb-Index of single shot event without any conditions
 		TH1I*	fHistMbIndexISort;	///< Histogram of the Mb-Index for sorted ions only
 		TH2I*	fHistMbIndexTofISort;	///< Mb-index vs. Tof for sorted ions
-	
+
+	// Coincidence histogramms
+
+		
+		TH2F*	fei_coinc;	///< Histogram for seing the phase potato
+
+
+	// CEP Histogramms
+
+		
+		TH2F*	fPhasePotato;	///< Histogram for seing the phase potato
+		TH1F*	fCEPPhase;	///< Histogram for seing the phase potato	
+		Double_t	mPhase_x;	///< CEP x coordinate
+		Double_t	mPhase_y;	///< CEP y coordinate		
+		Double_t	mAdcChanPhaseX; 
+		Double_t	mAdcChanPhaseY;
+		Double_t	CEPphase;  ///< CEP Phase
+
+
+
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal

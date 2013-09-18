@@ -10,8 +10,10 @@
 #define MAINCONFIG "cMain.conf"
 
 #include "TRemiIncludeFunctions.h"
+#include "../StepCalc/TRemiCalcProcMomentum.h"
 
 #include "TGo4Analysis.h"
+#include <vector>
 
 class TFile;
 class TRemiExtractEvent;
@@ -35,6 +37,9 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		virtual Int_t UserPreLoop();
 		virtual Int_t UserEventFunc();
 		virtual Int_t UserPostLoop();
+		TObject *BensHisto;
+		string	parEstim;
+
 	private:      
 		TFile              *fUserFile;
 		TGo4MbsEvent       *fMbsEvent;

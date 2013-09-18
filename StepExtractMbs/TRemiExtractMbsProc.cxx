@@ -102,6 +102,9 @@ fRandom(0)
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
 	
+	fcon_tcounts = MakeWinCon("pulser_number", "Number of pulsers", 0, 10, "PulseCount", "Unpack/TDC"); // Look at the number of pulser counts, if this number is =1, there can be issues with the saving of the data 
+
+
 }
 
 /**
@@ -207,10 +210,15 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	}
 
 	// Fill ADC histograms
-	for (i=0; i<mNumAdcChan;i++)
+	for (i=0; i<2;i++) //  what was used before : i<mNumAdcChan;i++)
 	{
 		fADCraw[i]->Fill(fOutput->fiADC[i]); // Fill ADC histograms
 	}
+
+
+
+
+
 
 	/***** Sorting of TDC Multihit-Data**********/
 
@@ -243,12 +251,19 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	}
 	/***** END Sorting of TDC Multihit-Data END ******/
 
+
+
 	free (TDCEvent);
 	free (ADCEvent);
-	
+	fOutput->SetValid(0);
+	if (fcon_tcounts->Test(i))
+	{
+	fOutput->SetValid(1);
+	}
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
 	
 	return 1;
+		
 }
 

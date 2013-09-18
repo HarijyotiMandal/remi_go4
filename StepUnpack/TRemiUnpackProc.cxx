@@ -8,6 +8,7 @@
 #include "TRemiUnpackProc.h"
 
 #include "Parameters/TRemiUnpackParameter.h"
+#include "Parameters/TRemiCEPParameter.h"
 #include "TRemiUnpackProcHexAnode.h"
 #include "TRemiUnpackProcDelayline.h"
 #include "TRemiUnpackProcWaSAnode.h"
@@ -39,7 +40,6 @@ TRemiUnpackProc::TRemiUnpackProc() :
 TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 {
-	TGo4Log::LogfileEnable(kTRUE);
 	cout << "**** TRemiUnpackProc: Create" << endl;
 
 	// Definitions
@@ -63,15 +63,22 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	TString r_shortname = fConfigFile->read<TString> ("unp_ions_shortname", "r");
 	TString r_longname = fConfigFile->read<std::string> ("unp_ions_longname", "Recoil ion");
 
+
+	Double_t e_hist_coinc_min = fConfigFile->read ("unp_coinc_electrons_hist_tof_min", -50.);
+	Double_t e_hist_coinc_max = fConfigFile->read ("unp_coinc_electrons_hist_tof_max", 50.);
+	Int_t e_hist_coinc_bins = fConfigFile->read ("unp_coinc_electrons_hist_tof_bins", 100);
+	Double_t i_hist_coinc_min = fConfigFile->read ("unp_coinc_ions_hist_tof_min", -50.);
+	Double_t i_hist_coinc_max = fConfigFile->read ("unp_coinc_ions_hist_tof_max", 50.);
+	Int_t i_hist_coinc_bins = fConfigFile->read ("unp_coinc_ions_hist_tof_bins", 100);
+
+
+
+
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
 	
-	//Minibunch Channel
-	
-	mAdcChanMbIndex = fConfigFile->read("unp_adc_chan_mbindex", 0);
-	
-	// Intensity
-	mUseIntensity = fConfigFile->read("unp_use_intensity", false);
-	mAdcChanIntensity = fConfigFile->read("unp_adc_chan_intensity", -1);
+	// CEP
+	mAdcChanPhaseX = fConfigFile->read ("unp_phase_adc_x", 0);
+	mAdcChanPhaseY = fConfigFile->read ("unp_phase_adc_y", 1);
 
 
 	
@@ -82,6 +89,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//------------------------//
 
 	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
+
+	fParaCEP = MakeParam<TRemiCEPParameter>("Par phase potato", "Unpack/CEP");
 
 	cout << "**** TRemiUnpackProc: Created Parameter" << endl;
 	
@@ -119,6 +128,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	// Recoil ion hit vector
 	mHit_r = std::vector<TRemiDetectorHit> ();
+	mTof_r = std::vector<Double_t> ();
 	
 	// Ion detector object
 	if (mDetIon == "hexanode")
@@ -157,8 +167,19 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// other Histograms
 	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
 	
-	//Minibunches
-	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
+
+		// ---- histograms for the ions/electrons coincidence ----- //
+
+		folder = basefolder + "/coincidence";  // make a folder for coincidence
+		hname = "coincidence_TOF"; 
+		htitle = " coincidence_TOF with ion Tof condition";
+		fei_coinc = MakeH2<TH2F> (hname, htitle, i_hist_coinc_bins, i_hist_coinc_min, i_hist_coinc_max, e_hist_coinc_bins, e_hist_coinc_min, e_hist_coinc_max, folder, "ion_TOF [ns]", "electron_TOF");
+
+
+	
+	//CEP Histgramms
+	fPhasePotato = MakeH2<TH2F>("PhasePotato", "Phase Potato", 600, -2000, 2000, 600, -2000, 2000, "Unpack/CEP");
+	fCEPPhase = MakeH1<TH1F>("CEPPhase", "CEP Phase Distribution", 800, -4, 4,"Unpack/CEP");
 
 
 
@@ -212,6 +233,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 	fInput = (TRemiExtractEvent* ) GetInputEvent();
 
+	if (fInput->IsValid())
+	{
+
 	// Calculate Delay, if used
 	if (mUseDelay)
 	{
@@ -256,6 +280,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fRecoil->CalculateTof();
 	fRecoil->TestTofCond();
 	fRecoil->FillTofHistograms();
+	fRecoil->GetTof(mTof_r);
 
 	// Position
 	fRecoil->CalculatePosition();
@@ -268,36 +293,36 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
 
-	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
-	fHistMbIndex->Fill(mMbIndex);
+
+
+	//CE Phase vectors
+ 
+	mPhase_x = fInput->fiADC[mAdcChanPhaseX]-fParaCEP->x_shift;
+	mPhase_y = fInput->fiADC[mAdcChanPhaseY]-fParaCEP->y_shift; 
+	mPhase_x = mPhase_x*fParaCEP->scaleX;
+	mPhase_y = mPhase_y*fParaCEP->scaleY;
+
 	
-	FillTo1DHist(mMbIndex, "Test", "Test Test", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Folder");
-
-	// Fill histograms for all sorted ion hits
-	for (j=0; j<mHit_r.size(); j++)
-	{
-
-
-		if (mMbIndex <10)
-		{
-			FillTo1DHist(mHit_r[j].Tof(), "NewTofMB", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Folder");
-
-//			FillTo2DHist(mHit_r[j].Tof(), mDelay, "NewTofvsDelay", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max","unp_ions_hist_""", "Folder");
+	CEPphase=atan2(mPhase_x,mPhase_y);
+	
+	fPhasePotato->Fill(mPhase_x,mPhase_y);
+	fCEPPhase->Fill(CEPphase);
 
 
-		}
-		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		for(UInt_t i=0; i<mHit_e.size(); i++)
+			{ 
+				for(UInt_t j=0; j<mTof_r.size(); j++)
+					{
+					fei_coinc->Fill(mTof_r[i],mHit_e[j].Tof());
+					}	
+			}
+
+
 		
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
 /// if ( fRecoil->TestPosCondition(Hit_r[j]) )
 
-	}
-	
-	for (j=0; j<mHit_e.size(); j++)
-	{
-		FillTo2DHist(mHit_e[j].Tof(), mMbIndex, "MbIndexTof_e_sort", "Minibunch index vs. Tof for sorted electrons", "unp_electrons_hist_tof_bins", "unp_electrons_hist_tof_min", "unp_electrons_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
 		
 		
 	}
@@ -312,7 +337,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Here set condition for event to be transferred to next step
 	// Current setting is: at least one ion hit has to be found in this event 
 
-	if (mHit_r.size())
+	if (mTof_r.size())
 		valid = kTRUE;
 	
 	if (valid)
@@ -321,15 +346,13 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fOutput->AddElectron(mHit_e[i]);
 		}
-		for(UInt_t j=0; j<mHit_r.size(); j++)
+		for(UInt_t j=0; j<mTof_r.size(); j++)
 		{
 			fOutput->AddIon(mHit_r[j]);
 		}
 		fOutput->fiDelay = mDelay;
-		
-		if (mUseIntensity)
-			fOutput->fiIntensity = fInput->fiADC[mAdcChanIntensity];
-		fOutput->fiMinibunchIndex = mMbIndex;
+		fOutput->fiCEP = CEPphase;
+
 	}
 	
 	fOutput->SetValid(valid);
@@ -339,6 +362,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	DisableRescaleFillToHist();
 
   return valid;
+
 }
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------

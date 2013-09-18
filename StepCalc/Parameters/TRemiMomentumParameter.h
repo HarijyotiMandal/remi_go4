@@ -32,7 +32,9 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
-		Float_t rotatePhi;	///< Rotate final momentum by azimuthal angle phi
+		Float_t rotateMomX; ///< momentum rotation around X axis
+		Float_t rotateMomY; ///< momentum rotation around Y axis
+		Float_t rotateMomZ; ///< momentum rotation around Z axis
 		Float_t shiftVx; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftVy; ///< [a.u.] shift in velocity space in y-direction
 		Float_t scaleEn; ///< scaling factor for the particle energy
@@ -48,12 +50,14 @@ class TRemiMomentumParameter : public TGo4Parameter
 		/** \brief Setting default values */
 		void Init()
 		{
+			rotateMomX = 0;
+			rotateMomY = 0;
+			rotateMomZ = 0;
 		        lincorshiftX = 0;
 			lincorshiftY = 0;
 			scalePx=1.;
 			scalePy=1.;
 			scalePz=1.;
-			rotatePhi=0.;
 			scaleX=1.;
 			scaleY=1.;
 			scaleT = 1.;
@@ -76,11 +80,6 @@ class TRemiMomentumParameter : public TGo4Parameter
 };
 
 #endif //SPARPI_H
-
-
-
-
-
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 

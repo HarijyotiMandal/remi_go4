@@ -27,13 +27,34 @@
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
-	
+
+	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname, EnergyBinsName, EnergyMinName, EnergyMaxName;
+
+//----------------------------------------------------------step 1---------------------------------------------
+//declare the parameters used in the histoz as string variables------------------------------------------------
+	TString MomBinsName, MomMinName, MomMaxName;
+//-------------------------------------------------------------------------------------------------------------
+
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
 
 	basename = basename + Particle + "_";
+
+//----------------------------------------------------------step 2----------------------------------------------
+//readout the Bins, Min and Max values from config file---------------------------------------------------------
+
+	Int_t HistMomBins = 1000;
+	Float_t HistMomMin = -6;
+	Float_t HistMomMax = 6;
+//--------------------------------------------------------------------------------------------------------------
+
+	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
+
+	EnergyBinsName = basename + Particle + "_hist_energy_bins";
+	EnergyMinName = basename + Particle + "_hist_energy_min";
+	EnergyMaxName = basename + Particle + "_hist_energy_max";
+
 	
 	fieldname = basename + "massfactor";
 	mMassMultiplier = fConfigFile->read(fieldname.Data(), 1.);
@@ -49,6 +70,16 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mMass = CalcConf->read (fieldname.Data(), 1.);
 	fieldname.Form( basename + "species_%i_charge", Index);
 	mCharge = CalcConf->read (fieldname.Data(), 1.);
+	plotcoeff=mCharge;
+
+	fieldname.Form( basename + "species_%i_specy", Index);
+	specy = CalcConf->read (fieldname.Data(), Particle);
+//	specy = CalcConf->read (fieldname.Data(), TString(Particle(0, 3))+TString(Index));
+
+	fieldname = "/media/2E5BA29B35F736D7/Data_2013/2013/current_data_txt/data_" +  mShortName  + ".txt";//
+	pFile = fopen(fieldname.Data(),"w");
+//	fprintf(pFile,"Plong of ion CEP ; Hit ; event number \n");
+	
 	
 	//< Convert mass and charge to SI units
 	mMass = mEMASS * mMass * mMassMultiplier;
@@ -64,6 +95,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	Double_t hist_mom_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_mom_bins";
 	Int_t hist_mom_bins = CalcConf->read(fieldname.Data(), 100);
+
+	fieldname = basename + "hist_momtrans_min";
+	Double_t hist_momtrans_min = CalcConf->read(fieldname.Data(), -1.);
+	fieldname = basename + "hist_momtrans_max";
+	Double_t hist_momtrans_max = CalcConf->read(fieldname.Data(), 1.);
+	fieldname = basename + "hist_momtrans_bins";
+	Int_t hist_momtrans_bins = CalcConf->read(fieldname.Data(), 100);
+
 
 	fieldname = basename + "hist_energy_min";
 	Double_t hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
@@ -100,7 +139,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fieldname = basename + "hist_tof_bins";
 	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
 	
-	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
 	Double_t xPol = CalcConf->read ("calc_polarization_x", 0.);
@@ -112,9 +150,16 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
-	folder = basefolder;
+
+
+	folder = basefolder + "_" + specy;
+
 	paraname = "Par " + mShortName + " momentum";
-	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
+	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder); //The same parameter for the same specy particle
+
+	//paraname = "Par " + specy + " momentum";
+	//fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
+
 
 	//-------------------//
 	// Create histograms //
@@ -124,15 +169,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	hname = "Plong_" + mShortName;
 	htitle = "Longitudinal momentum " + mLongName;
-	fPlong = MakeH1<TH1I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_z [a.u.]");
+	fPlong = MakeH1<TH1I>(hname, htitle, hist_mom_bins/plotcoeff/plotcoeff, hist_mom_min*plotcoeff, hist_mom_max*plotcoeff, folder, "P_z [a.u.]");
 
 	hname = "Ptrans_" + mShortName;
 	htitle = "Transverse momentum " + mLongName ;
-	fPxy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_y [a.u.]");
+	fPxy = MakeH2<TH2I>(hname, htitle, hist_momtrans_bins, hist_momtrans_min, hist_momtrans_max, hist_momtrans_bins, hist_momtrans_min, hist_momtrans_max, folder, "P_x [a.u.]", "P_y [a.u.]");
 
 	hname = "PlongPtrans_" + mShortName;
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
-	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins/2, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
+	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_momtrans_bins, 0, hist_momtrans_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 
 	hname = "Energy_" + mShortName;
 	htitle = "Energy of " + mLongName;
@@ -160,6 +205,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
 	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
 	
+
+	hname = "ftofPtrans_" + mShortName;
+	htitle = "Transverse (radial) momentum vs. tof " + mLongName;
+	ftofPtrans = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_momtrans_bins, 0, hist_momtrans_max, folder, "Tof [ns]", "P_r [a.u.]");
+
+
 	folder += "input/";
 	
 	hname = "Num_" + mShortName;
@@ -170,6 +221,23 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Position with Tof condition for " + mLongName + " input";
 	fXY_ConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
+	hname = "X_VS_Tof_" + mShortName;
+	htitle = " X Position VS Tof for " + mLongName + " input";
+	fX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder,  "tof [ns]", "X [mm]");
+	
+	hname = "Y_VS_Tof_" + mShortName;
+	htitle = " Y Position VS Tof for " + mLongName + " input";
+	fY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder,  "tof [ns]", "Y [mm]");
+
+	hname = "radius_VS_Tof_" + mShortName;
+	htitle = " radius VS Tof for " + mLongName + " input";
+	frad_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, 0, hist_xy_max, folder,  "tof [ns]", "Radius [mm]");
+
+
+	hname = "NewtonI_" + mShortName;
+	htitle = "Newton iterations to get " + mLongName + " longitudinal momentum";
+	fNewtonI = MakeH1<TH1I> (hname, htitle, hist_newton_bins, 0, hist_newton_bins-1, folder);
+
 	hname = "XY_shifted_" + mShortName;
 	htitle = "Position after shifting and scaling for " + mLongName + " input";
 	fXY_shifted = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
@@ -194,6 +262,57 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Y vs. Time of flight " + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
 	
+//----------------------------------------------------------step 3----------------------------------------------
+//declare the histoz and give them a name-----------------------------------------------------------------------
+		hname = "Px_" + mShortName;
+		htitle = "X momentum " + mLongName;
+		hxtitle = "Px (a.u.)";
+		fHistPx = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle);
+		
+		hname = "Py_" + mShortName;
+		htitle = "Y momentum " + mLongName;
+		hxtitle = "Py (a.u.)";
+		fHistPy = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle);
+		
+		hname = "Pz_" + mShortName;
+		htitle = "Z momentum" + mLongName;
+		hxtitle = "Pz (a.u.)";
+		fHistPz = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle);
+		
+		hname = "Pyx_" + mShortName;
+		htitle = "Y vs. X momentum" + mLongName;
+		hxtitle = "Px (a.u.)";
+		hytitle = "Py (a.u.)";
+		fHistPxy = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "Pxz_" + mShortName;
+		htitle = "X vs. Z momentum " + mLongName;
+		hxtitle = "Pz (a.u.)";
+		hytitle = "Px (a.u.)";
+		fHistPxz = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "Pyz_" + mShortName;
+		htitle = "Y vs. Z momentum " + mLongName;
+		hxtitle = "Pz (a.u.)";
+		hytitle = "Py (a.u.)";
+		fHistPyz = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+
+		hname = "Phi_" + mShortName;
+		htitle = "Azimuthal angle " + mLongName;
+		fHistPhi = MakeH1<TH1I>(hname, htitle, 700, 0, 360, folder, "Phi (degrees)");
+//---------------------------------------------------------------------------------------------------------------------	
+
+
+	hname = "Theta_" + mShortName;
+	htitle = "Polar angle_" + mLongName;
+	fHistTheta = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder, "Theta (degrees)");
+
+	hname = "Ptrans_Vs_Plong_" + mShortName;
+	htitle = "Pattern of Ptrans VS Plong" + mLongName ;
+	hxtitle = "Plong (a.u.)";
+	hytitle = "Ptrans (a.u.)";
+	fHist3Dmom = MakeH2<TH2I>(hname, htitle, 1000, -2, 2, 1000, 0, 2, folder, hxtitle, hytitle);
+
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
 	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
@@ -268,7 +387,6 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum()
 {
 }
 
-
 TRemiCalcProcMomentum::~TRemiCalcProcMomentum()
 {
 }
@@ -280,7 +398,6 @@ void TRemiCalcProcMomentum::Clear()
 {
 	mCalculatedParticles.clear();
 }
-
 
 /**
  * \brief Calculates momentum
@@ -312,18 +429,17 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 		n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMass / mNANO / mAUP);
 		n_twomq = 2 * TMath::Abs(fParaMom->u) * static_cast<Float_t> (mMass * mAbsCharge / (mAUP*mAUP) );
 	}
-
-
-	for(std::vector<TRemiDetectorHit>::iterator HitsIt = Hits.begin(); HitsIt != Hits.end(); ++HitsIt)
+	
+	for (UInt_t i=0; i<Hits.size(); i++)
 	{
-		if ( fConTof->Test(HitsIt->Tof()) ) 
+		if (fConTof->Test(Hits[i].Tof())) 
 		{
 			// Fill Position histogram with Tof condition
-			fXY_ConTof->Fill(HitsIt->X(), HitsIt->Y());
+			fXY_ConTof->Fill(Hits[i].X(), Hits[i].Y());
 			
-			if (fConPos->Test(HitsIt->X(), HitsIt->Y()))
+			if (fConPos->Test(Hits[i].X(), Hits[i].Y()))
 			{
-				mNewParticle = *HitsIt;
+				mNewParticle = Hits[i];
 				mNewParticle.SetIdentifier(mIdentifier);
 				mNewParticle.SetMass(mMass / mEMASS);
 				
@@ -359,9 +475,9 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 						n_i++;
 						n_arg = n_pz*n_pz + n_twomq;
 						n_sqrtarg = sqrt(n_arg);
-						n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mAccelDirection * n_pz + n_sqrtarg ); // value of the funktion tof at current pz
+						n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mAccelDirection * n_pz + n_sqrtarg ); // value of the function tof at current pz
 					}
-					fNewtonI->Fill(n_i); // iterations spectrum
+	//				fNewtonI->Fill(n_i); // iterations spectrum
 				}
 
 			// Transverse momentum in au
@@ -380,7 +496,6 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					if (alpha == 0.) alpha = 0.001;
 					pr = PtransConst * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
 					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(mMass) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
-
 				}
 				mNewParticle.Mom().SetRhoPhiZ(pr, phi, n_pz);
 				
@@ -392,7 +507,9 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					// Final scaling of momenta
 					scalePall = TMath::Sqrt(fParaMom->scaleEn);
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
-					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
+					mNewParticle.Mom().RotateZ(fParaMom->rotateMomZ);
+					mNewParticle.Mom().RotateX(fParaMom->rotateMomX);
+					mNewParticle.Mom().RotateY(fParaMom->rotateMomY);
 					
 					// Check energy condition and add new particle to list
 					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
@@ -404,12 +521,12 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 			}
 		}
 	}
-
 }
 
 /**
- * \brief Fills momentum related histograms
+ * \brief Fills momentum related histograms (electrons)
  */
+
 void TRemiCalcProcMomentum::FillMomentumHistograms()
 {
 	Int_t NumParticles = 0;
@@ -418,6 +535,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlong->Fill((*PartIt)->Mom().Z());
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		ftofPtrans->Fill((*PartIt)->Tof(), (*PartIt)->Mom().Rho());
 		fEnergy->Fill( (*PartIt)->Energy() );
 		fEnergyPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Energy());
 		fEnergyPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Energy());
@@ -432,23 +550,93 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
-		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		fHistTheta->Fill((*PartIt)->Mom().Theta());
+		fHist3Dmom->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+
+//----------------------------------------------------------step4----------------------------------------------
+//fill the histoz-----------------------------------------------------------------------------------------------		
+		fHistPx->Fill((*PartIt)->Mom().X());
+		fHistPy->Fill((*PartIt)->Mom().Y());
+		fHistPz->Fill((*PartIt)->Mom().Z());
 		
+		fHistPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		fHistPxz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().X());
+		fHistPyz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
+
+		fHistPhi->Fill((*PartIt)->Mom().Phi());
+//--------------------------------------------------------------------------------------------------------------
+	
+		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		fX_Tof->Fill( (*PartIt)->Tof(), (*PartIt)->X() );
+		fY_Tof->Fill( (*PartIt)->Tof(), (*PartIt)->Y() );
+		frad_Tof->Fill( (*PartIt)->Tof(), sqrt((*PartIt)->Y()*(*PartIt)->Y()+(*PartIt)->X()*(*PartIt)->X()) );
+		// check histograms for LinCor correction of electron wiggles
+		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
+		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
+
+		//	fprintf(pFile,"%.3f	%.3f	%.3f	%.3f	\n", (*PartIt)->Mom().X(), (*PartIt)->Mom().Y(), (*PartIt)->Mom().Z(), (*PartIt)->Mom().Energy());
+		
+	}
+	fNumParticles->Fill(NumParticles);
+}
+
+
+/**
+ * \brief Fills momentum related histograms (ions)
+ */
+void TRemiCalcProcMomentum::FillMomentumHistograms2(Float_t CEP, Int_t counter)
+{
+	Int_t NumParticles = 0;
+	for (std::vector<TRemiParticle*>::iterator PartIt = mCalculatedParticles.begin(), End = mCalculatedParticles.end(); PartIt != End; ++PartIt)
+	{
+		fPlong->Fill((*PartIt)->Mom().Z());
+		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		ftofPtrans->Fill((*PartIt)->Tof(), (*PartIt)->Mom().Rho());
+  	        fPtotalPlong->Fill( (*PartIt)->Mom().Length(),(*PartIt)->Mom().Z()); 
+		
+		// Also fill some check histograms with the scaled and shifted position values
+		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
+
+//----------------------------------------------------------step5----------------------------------------------
+//fill the histoz-----------------------------------------------------------------------------------------------		
+		fHistPx->Fill((*PartIt)->Mom().X());
+		fHistPy->Fill((*PartIt)->Mom().Y());
+		fHistPz->Fill((*PartIt)->Mom().Z());
+
+		fHistPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		fHistPxz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().X());
+		fHistPyz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
+
+		fHistPhi->Fill((*PartIt)->Mom().Phi());
+//--------------------------------------------------------------------------------------------------------------
+
+		fHistTheta->Fill((*PartIt)->Mom().Theta());
+		fHist3Dmom->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		
+
+		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		fX_Tof->Fill( (*PartIt)->Tof(), (*PartIt)->X() );
+		fY_Tof->Fill( (*PartIt)->Tof(), (*PartIt)->Y() );
+		frad_Tof->Fill( (*PartIt)->Tof(), sqrt((*PartIt)->Y()*(*PartIt)->Y()+(*PartIt)->X()*(*PartIt)->X()) );
 		// check histograms for LinCor correction of electron wiggles
 		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
 		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
 		
+		//fprintf(pFile,"%.3f	%i  \n", (*PartIt)->Mom().Z(), counter);
+
 		// Centering histograms
 		fRadius->Fill( (*PartIt)->Length() );
 		fXY_ConRad->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 		fXY_centering->Fill( (*PartIt)->X(), (*PartIt)->Y() );
-		
+
 		
 		
 		NumParticles++;
 	}
 	fNumParticles->Fill(NumParticles);
 }
+
 
 
 

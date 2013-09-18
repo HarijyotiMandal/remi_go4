@@ -77,7 +77,7 @@ class TRemiIncludeFunctions
 		
 		// Parameter make function
 		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "") const;
-		
+
 		// TGraph make function
 		TGraph* MakeGraph(TString name, TString title, Int_t points=0, Double_t* xvalues=0, Double_t* yvalues=0, TString folder = "") const;
 		TGraph* MakeGraph(TString name, TString title, TF1* function, TString folder = "") const;
@@ -169,7 +169,9 @@ class TRemiIncludeFunctions
 	private:
 		TString MakeName(TString name, TString folder = "") const;
 		Bool_t CreateSinusoidalBins (Double_t *borders, Int_t nbins, Double_t xlow, Double_t xup) const;
+	public:
 		void AddHistogram (TH1* histo, TString folder = "", TString xtitle = "", TString ytitle = "", TString ztitle = "") const;
+	private:
 		void AddCondition (TGo4Condition* cond, TString folder) const;
 		Bool_t CheckUnchangedHist (TH1* hist, Int_t nbins, Double_t xlow, Double_t xup) const;
 		Bool_t CheckUnchangedHist (TH2* hist, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup) const;

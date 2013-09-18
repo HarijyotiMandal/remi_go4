@@ -16,7 +16,10 @@
 #include "../Core/Point/TRemiParticle.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/Point/TRemiCoincidence.h"
-
+#include "Parameters/TRemiMomentumParameter.h"
+#include "TNamed.h"
+#include "TGo4Fitter.h"
+#include "TGo4FitModelGauss1.h" 
 #include "TGo4EventProcessor.h"
 
 #include "TString.h"
@@ -44,10 +47,28 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	public:
 		TRemiCalcProc() ;
 		TRemiCalcProc(const char * name);
-		virtual ~TRemiCalcProc() ;
+		virtual ~TRemiCalcProc();
+		TGo4Fitter CreateFitter(TString histo);
+		Double_t EstimateDa(Double_t fpWidth, Double_t fionWidth, Double_t fpDWidth, Double_t fpDa);
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* cl);
+		Int_t pCounter, sCounter, ecount, icount, scount, mcount, pXcount, pYcount;
+		TH2 *myHisto;
+		TNamed *myhisto;
+		Double_t ionPos, ionWidth, pWidth, pAccel, elePos, sumPos;
+		Double_t pDWidth, Da, pDa, fpDa;
+		bool aCalib;
+		Int_t flag, flag0, flag1, flag2, flag3, flag4, flag5;
+		Int_t mX1, mY1, mZ1, pX1, X1, X2,pY1, pZ1;
+		Int_t mX2, mY2, mZ2, pX2, pY2, pZ2, DX, DY, DDX;
+		Double_t maxValue1[11], maxValue2[11];
+		Int_t maxBinX1[11], maxBinY1[11], maxBinX2[11] ,maxBinY2[11];
+		Double_t SmaxBinXw1, SmaxBinXw2, SmaxValue1, SmaxValue2, SmaxBinYw1, SmaxBinYw2;
+		Int_t mX1avg, mX2avg, pY1avg, pY2avg, index;
+		TString ion_name, ele_name, coinc_name;		
+		
+		TRemiCalcParameter*	fParaCalc;
 
 	private:
 
@@ -57,25 +78,14 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
-		TH1I*	fIntensity_input;	///< Display intensity signal as it comes form Unpack step
 		//@}
 		
-		/** \name Spectra with intensity condition */
+		/** \name Coincidence related objects */
 		//@{
-		TGo4CondArray*	fConArIntensity;	///< Array of conditions on intensity
-		UShort_t	mNumConIntensity;	///< No. of intensity conditions in array fConArIntensity
-		std::vector<TH1I*>	fTr_inputConIntensity;	///< Ion Time-of-flight plots for the intensity conditions
-		//@}
-
-		/** \name Pipico related objects */
-		//@{
-		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
-		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
-		//@}
-
+		TH2I*	fPePe;	///< electron-electron coincidence plot
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+		//@}
 
 		
 		/** \name Input */
@@ -111,28 +121,24 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fNumTotalCoincidences;	///< Histogram for total no. of coincidences
 		//@}
 
-		/** \name Histograms for non-coincident ion species */
+				/** \name Evolution */
 		//@{
-		std::vector<TH1I*>	fHistIonDelay;	///< Delay spectrum
-		std::vector<TH2I*>	fHistIonEnergyDelay;	///< Energy vs. Delay
-		std::vector<TH1I*>	fHistIonIntensity;	///< Intensity dependence
-		std::vector<TH1I*>	fHistIonMinibunch;	///< Minibunch index spectrum
-		std::vector<TH2I*>	fHistIonPxDelay;	///< Px vs. Delay
-		std::vector<TH2I*>	fHistIonPyDelay;	///< Py vs. Delay
-		std::vector<TH2I*>	fHistIonPzDelay;	///< Pz vs. Delay
+		TH2I*	fcounts1;	///< Histogram for evolution of tof ion1
+		TH2I*	fcounts2;	///< Histogram for evolution of tof ion2
+		TH2I*	fcounts3;	///< Histogram for evolution of tof electron1
+		TH2I*	fcounts4;	///< Histogram for evolution of tof electron2
 		//@}
+
+	
 		
-		
-		/** \name Histograms for coincidence channels */
-		//@{
-		std::vector<TH1I*>	fHistCoinDelay;	///< Delay spectrum
-		std::vector<TH2I*>	fHistCoinKerDelay;	///< Energy vs. Delay
-		std::vector<TH1I*>	fHistCoinIntensity;	///< Intensity dependence
-		std::vector<TH1I*>	fHistCoinMinibunch;	///< Minibunch index spectrum
-		
-		std::vector< std::vector< TH2I* > >	fHistCoinEnergyDelay;	///< Energy of one particle vs. Delay
-		std::vector< std::vector< std::vector< TH2I* > > >	fHistCoinAngleDelay;	///< Angle between two particles vs. Delay
-		//@}
+		Int_t counter;
+		Int_t counterslow;
+		Int_t ion_step;
+
+		Float_t	CEPphase;	///< Value of Pump-probe delay
+
+
+//		FILE * pFile1; // write data in an external file
 
 		/** \name Output handlers */
 		//@{

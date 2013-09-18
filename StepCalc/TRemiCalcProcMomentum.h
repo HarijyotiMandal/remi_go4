@@ -39,6 +39,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		void	Clear();
 		void	CalculateMomentum (std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits);
 		void	FillMomentumHistograms ();
+		void	FillMomentumHistograms2 (Float_t CEP, Int_t counter);
 		
 		TRemiMomentumParameter*	GetParameter ()	{ return fParaMom; }	///< Returns Parameter object of momentum calculator
 		
@@ -48,12 +49,16 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		Double_t	GetMassAu() const	{ return mMass/mEMASS; } ///< Returns the mass of the associated particle in atomic units
 		
 		std::vector<TRemiParticle*> &	GetCalculatedParticles()	{ return mCalculatedParticles; }	///< Returns reference to vector of pointers to recently calculated particles
+		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH1I*	fPlong;	///< Histograms for longitudinal momentum
+		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
+		TH2I*	fX_Tof;		///< X Position VS tof check histogram with applied Tof condition		
+		TH2I*	fY_Tof;		///< Y Position VS tof check histogram with applied Tof condition
 		
 	protected:
-		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
-		
-		TH1I*	fPlong;	///< Histograms for longitudinal momentum
+			
 		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
+		TH2I*	ftofPtrans;	///< Histograms to show transverse vs. tof
 		TH2I*	fPxy;	///< Histograms to show XY momentum
 		TH1I*	fEnergy;	///< Histogram to show energy
 		TH2I*   fEnergyPlong; ///< Histograms to show energy vs. longitudinal momentum 
@@ -69,20 +74,37 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fAnglePolarization;	///< Histogram over the angle between the current momentum and the polarization axis
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
-		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
+	
+		TH2I*	frad_Tof;	///< radius VS tof check histogram with applied Tof condition	
 		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
 		TH2I*   fX_TOF;       ///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
 		TH2I*   fY_TOF;       ///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
 		
+		TH1I*   fHistTheta;    ///< Theta of all detected particles
+		TH2I*	fHist3Dmom;    ///< Histogram of Ptrans vs Plong for all electrons
+
+//----------------------------------------------------------step 6----------------------------------------------
+//declare the histoz and give them a name-----------------------------------------------------------------------
+		TH1I*	fHistPx;
+		TH1I*	fHistPy;
+		TH1I*	fHistPz;
+
+		TH2I*	fHistPxy;
+		TH2I*	fHistPxz;
+		TH2I*	fHistPyz;
+
+		TH1I*	fHistPhi;
+//--------------------------------------------------------------------------------------------------------------		
+
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
 		
 		TGo4WinCond*	fConRad;	///< Radius selection for centering plots
 		
-		TGo4WinCond*	fConAnglePol;	///< Radius selection for centering plots
+		TGo4WinCond*	fConAnglePol;	///< Condition for the angle with the polarization axis
 		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
 		
 		TH2I*	fXY_ConRad;	///< XY position with radius condition
@@ -96,7 +118,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TRemiParticle	mNewParticle;	///< Temporary particle object used for new calculation
 		
 		// Constants for this particle
+		TString	specy;	///< Name to identify particle for calculation of momentum
 		Double_t mCharge;	///< Charge value in SI
+		Double_t plotcoeff;	///< Coefficient for the plot of the long plot 
 		Double_t mAbsCharge;	///< Absolute charge value in SI
 		Double_t mMass;	///< Mass value in SI
 		Int_t mAccelDirection;	///< Acceleration direction
@@ -108,6 +132,10 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		static const Double_t	mNANO = 1e-9;	///< Alias for 1e-9
 		static const Double_t	mMILLI = 1e-3;	///< Alias for 1e-3
 		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
+
+		
+		FILE * pFile; // write data in an external file
+
 		
 		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
 		

@@ -16,14 +16,23 @@
 #include "TGo4AnalysisStep.h"
 #include "TGo4StepFactory.h"
 #include "Go4EventServer.h"
+#include "TGo4Fitter.h"
+#include "TGo4FitMinuit.h"
+#include "TGo4FitModelGauss1.h"
+#include "TGo4FitModelGauss2.h"
+#include "TROOT.h"
+#include "TCanvas.h"
+#include "TPad.h"
+#include "TGo4ExportManager.h"
 
 #include "TH1D.h"
+#include "TH2D.h"
 #include "TString.h"
 #include "Riostream.h"
 
 
 //***********************************************************
-TRemiAnalysis::TRemiAnalysis() :
+TRemiAnalysis::TRemiAnalysis(): 
 	TGo4Analysis(),
 	fUserFile(0),
 	fMbsEvent(0),
@@ -164,8 +173,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	step2->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step2);
 
-
-// ----------------------------------------------------------------------------------------
+	// ----------------------------------------------------------------------------------------
 // Finish step - gets input from Calc step
 // ----------------------------------------------------------------------------------------
 	TGo4StepFactory* factory3 = new TGo4StepFactory("FinishFactory");
@@ -181,7 +189,6 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	step3->SetProcessEnabled(kTRUE);
 	step3->SetErrorStopEnabled(kTRUE);
 	AddAnalysisStep(step3);
-
 }
 
 //***********************************************************
@@ -231,11 +238,14 @@ Int_t TRemiAnalysis::UserPreLoop()
 
 	return 0;
 }
+
 //-----------------------------------------------------------
 Int_t TRemiAnalysis::UserPostLoop()
 {
+
 	cout << "**** TRemiAnalysis: PostLoop" << endl;
 	cout << "Last event: " << fLastEvent << " Total events: " << fEvents << endl;
+
 	if(fMbsEvent)
 	{
 		// we can check some properties of last event here:
@@ -253,8 +263,9 @@ Int_t TRemiAnalysis::UserPostLoop()
 			cout <<"\tComments: "<<endl;
 			Int_t numlines=fileheader->filhe_lines;
 			for(Int_t i=0; i<numlines;++i)
-				cout<<"\t\t"<<fileheader->s_strings[i].string << endl;
+			cout<<"\t\t"<<fileheader->s_strings[i].string << endl;
 		}
+		cout << endl << "How can we acces these things here?" << endl;
 
 		// mbs buffer header structure:
 		s_bufhe* bufheader=fMbsEvent->GetMbsBufferHeader();
@@ -264,8 +275,18 @@ Int_t TRemiAnalysis::UserPostLoop()
 			cout <<"\tNumber: "<<bufheader->l_buf << endl;
 			cout << "\t\t\t + "<<bufheader->l_time[1] << " us"<<endl;
 		}
-
 	}
+	cout << endl << "end of analysis" << endl;
+
+//--------------------------------------------Export .hdat files --------------------------------------
+// To export the .hdat file of a histogram, insert the name of the histogram in the GetObject() method.
+
+	TGo4ExportManager * expo = new TGo4ExportManager("myexpo");
+	BensHisto = (TObject *) GetObject("Pyx_ele1");
+
+	expo->Export(BensHisto,GO4EX_ASCII);
+
+//-----------------------------------------------------------------------------------------------------
 
 	// Export Histograms
 	fExport->AutoExport();

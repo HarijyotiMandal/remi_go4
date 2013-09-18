@@ -67,6 +67,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 				mHaveSameSpecies = kTRUE;
 	}
 	
+
+	fieldname = basename + Particle + "_hist_phi_bins";
+	Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
+	fieldname = basename + Particle + "_hist_theta_bins";
+	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
 	fieldname = basename + "hist_num_bins";
 	Int_t HistNumBins = fConfigFile->read(fieldname.Data(), 50);
 
@@ -84,10 +89,30 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	SumMaxName = basename + "hist_esum_max";
 	Float_t HistESumMax = fConfigFile->read(SumMaxName.Data(), 50.);
 	
+	EnergyBinsName = basename + Particle + "_hist_energy_bins";
+	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
+	EnergyMinName = basename + Particle + "_hist_energy_min";
+	Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
+	EnergyMaxName = basename + Particle + "_hist_energy_max";
+	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
+
+
+	fieldname = "/media/2E5BA29B35F736D7/Data_2013/2013/03_March/20130319/Ar_70fs/data_" +  coincbasename  + ".txt";
+	//pFile = fopen(fieldname.Data(),"w");
+	//fprintf(pFile,"Plong of ion Plong of electron Py of electron Px of electron CEP ; Hit ; event number \n");
+	
+	
+
+	
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
 	
+	fPartIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
+	fPartBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
+	fPartEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
+	mFoundCoincidences = std::vector<TRemiCoincidence*> ();
+
 	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
 	std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
 	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
@@ -141,7 +166,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxy = std::vector<TH2I*> (mNumParticles);
 	fHistPxz = std::vector<TH2I*> (mNumParticles);
 	fHistPyz = std:: vector<TH2I*> (mNumParticles);
-	fHistPtranslong = std:: vector<TH2I*> (mNumParticles);
 	fHistRadTof = std:: vector<TH2I*> (mNumParticles);
 	fHistXTof = std:: vector<TH2I*> (mNumParticles);
 	fHistYTof = std:: vector<TH2I*> (mNumParticles);
@@ -150,9 +174,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPhi = std::vector<TH1I*> (mNumParticles);
 	fHistTheta = std::vector<TH1I*> (mNumParticles);
 	fHistShperical = std::vector<TH2I*> (mNumParticles);
+	fHist3Dmom = std::vector<TH2I*> (mNumParticles);
+	fHistradiusmom = std::vector<TH2I*> (mNumParticles);
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistPzSumVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistPzel2VsPzel1 = std::vector<TH2I*> (mNumParticles);
+	fHistPzel2VsPzel11hit = std::vector<TH2I*> (mNumParticles);
+	fHistPzel2VsPzel11hitsym = std::vector<TH2I*> (mNumParticles);
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
@@ -239,12 +268,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
 		fHistPyz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 		
-		hname = "Ptransz_" + mParticleNames[i] + "_" + mShortName;
-		htitle = "Transverse vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
-		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		hytitle = "Pr " + mParticleNames[i] + " (a.u.)";
-		fHistPtranslong[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins/2, 0., HistMomMax, folder, hxtitle, hytitle);
-		
 		hname = "RadTof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Radius vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
@@ -298,6 +321,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 				hxtitle = "Energy " + mParticleNames[j] + " (eV)";
 				hytitle = "Energy " + mParticleNames[i] + " (eV)";
 				fHistEnergy2Particle[i][j] = MakeH2<TH2I>(hname, htitle, HistOtherEnergyBins, HistOtherEnergyMin, HistOtherEnergyMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+				
+				//NOTE: Here you can add momentum=momentum correlation plots between two particles in a n-particle coincide, just analoguous to fHistEnergy2Particle
 			}
 			
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/angles";
@@ -314,6 +339,20 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistShperical[i] = MakeSphericalH2<TH2I>(hname, htitle, HistPhiBins/4, 0, 360, HistThetaBins/4, 0, 180, folder, "Phi (degrees)", "Theta (degrees)");
 		
+		hname = "Ptrans_Vs_Plong" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Pattern of Ptrans VS Plong" + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Plong " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Ptrans " + mParticleNames[i] + " (a.u.)";
+		fHist3Dmom[i] = MakeH2<TH2I>(hname, htitle, 1260, -3, 3, 1260, 0, 5, folder, hxtitle, hytitle);
+		
+		hname = "radius_Vs_Plong" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Pattern of Ptrans VS Plong" + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Plong " + mParticleNames[i] + " (a.u.)";
+		hytitle = "radius " + mParticleNames[i] + " (mm)";
+		fHistradiusmom[i] = MakeH2<TH2I>(hname, htitle, 1000, -1, 1, 1000, 0, 40, folder, hxtitle, hytitle);
+		
+
+
 		// Mutual angles
 		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
 		for (UInt_t j=0; j<mNumParticles; j++)
@@ -342,6 +381,26 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzSumVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PzSum (a.u.)");
 		
+		//graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot)
+		hname = "Correlation Graph" + mShortName + "case of" + mParticleNames[i];
+		htitle = "Correlation plot : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPzel2VsPzel1[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+
+		//graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "Correlation Graph (1 Hit)" + mShortName + "case of" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPzel2VsPzel11hit[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+
+		//symmetrized graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "Symmetrized Correlation Graph (1 Hit) " + mShortName + "case of" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPzel2VsPzel11hitsym[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+
+
+
 		hname = "Px_" + mParticleNames[i] + "VsPxOther_" + mShortName;
 		htitle = "X momentum " + mParticleNames[i] + " vs. sum of other X momenta in " + mLongName + " coincidence";
 		hxtitle = "PxSum - Px " + mParticleNames[i] + " (a.u.)";
@@ -362,7 +421,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		
 		hname = "DeltaPhi_" + mParticleNames[i] + mShortName;
 		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " conincidence";
-		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, 360, -360, 360, folder, "P_long [a.u.]" , "DeltaPhi [degree]");
+		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, 200, 30, 130, 1360, -360, 720, folder, "Tof [ns]" , "DeltaPhi [degree]");
 		
 		// Spectra showing Kinetic energy release vs. individual particles' momenta
 		hytitle = "KER (eV)";
@@ -385,6 +444,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	}
 
 	folder = basefolder + "/Coinc/" + mShortName;
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------
+// 	hname = "Plong_ele1_vs_ele2_" + mShortName;
+// 	htitle = "Longtitudinal momentum ele1_vs_ele2" +mLongName;
+// 	fPlong_e1_vs_e2_Hist = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Plong_ele1 (a.u.)", "Plong_ele2 (a.u.)");
+// 	
+// 	hname = "Ptrans_ele1_vs_ele2_" + mShortName;
+// 	htitle = "Transverse momentum ele1_vs_ele2" +mLongName;
+// 	fPtrans_e1_vs_e2_Hist = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Ptrans_ele1 (a.u.)", "Ptrans_ele2 (a.u.)");
+//----------------------------------------------------------------------------------------------------------------------------------kkaleris, 14-05-2013
+	//NOTE: See line 331, asenft 2013-09-06
 	
 	hname = "NumCoinc_" + mShortName;
 	htitle = "No. of " + mLongName + " coincicendences per event";
@@ -560,8 +630,8 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fPartBegins[i] = fMomentumCalculators[i]->GetCalculatedParticles().begin();
 		fPartIts[i] = fPartBegins[i];
 		fPartEnds[i] = fMomentumCalculators[i]->GetCalculatedParticles().end();
-	}
-	
+	}	
+
 	if (mNumParticles)
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
@@ -653,18 +723,23 @@ Bool_t TRemiCalcProcCoincidences::CheckUnique(std::vector< __gnu_cxx::__normal_i
 }
 
 
-void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
+void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t counter)
 {
 	Int_t NumCoincidences = 0; // Count number of coincidences for the current channel
-	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the conincidence
+	Float_t a= 0.0;  // variable for plotting the correlation plot
+	Float_t b= 0.0;  // variable for plotting the correlation plot
+	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the coincidence
 	for (std::vector<TRemiCoincidence*>::iterator CoinIt = mFoundCoincidences.begin(); CoinIt != mFoundCoincidences.end(); ++CoinIt) // iterate through all coincidences recently found by this handler
 	{
 		// Momentum sums
 		fHistPxSum->Fill((*CoinIt)->GetMomentumSum().X());
 		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
 		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
-		
-		
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+		fPlong_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(2).Mom().Z());
+		fPtrans_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Rho(),(*CoinIt)->GetParticle(2).Mom().Rho());
+//----------------------------------------------------------------------------------------------------------------------------------------------kkaleris 14-05-2013		
+
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
 			// Individual particles' momenta
@@ -674,7 +749,6 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxy[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPxz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
-			fHistPtranslong[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
 			fHistRadTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Length());
 			fHistXTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).X());
 			fHistYTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Y());
@@ -682,23 +756,28 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
 			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
 			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Mom().Theta());
+			fHist3Dmom[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
+			fHistradiusmom[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), sqrt((*CoinIt)->GetParticle(i).X()*(*CoinIt)->GetParticle(i).X()+(*CoinIt)->GetParticle(i).Y()*(*CoinIt)->GetParticle(i).Y()));
 			
 			// Momentum sum vs. individual particle
 			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());
 			fHistPySumVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetMomentumSum().Y());
 			fHistPzSumVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetMomentumSum().Z());
+			fHistPzel2VsPzel1[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), -(*CoinIt)->GetMomentumSum().Z());		
 			
 			MomOther = (*CoinIt)->GetMomentumSum() - (*CoinIt)->GetParticle(i).Mom();
 			fHistPxVsOther[i]->Fill(MomOther.X(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyVsOther[i]->Fill(MomOther.Y(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPzVsOther[i]->Fill(MomOther.Z(), (*CoinIt)->GetParticle(i).Mom().Z());
 			
-			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Phi() - MomOther.Phi());
+			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Phi() + MomOther.Phi());
 			
 			fHistKerVsEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy(), (*CoinIt)->GetKer());
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
+
+
 			
 			// Correlation spectra
 			for (UInt_t j=0; j<mNumParticles; j++)
@@ -708,15 +787,30 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 		}
+
+	//fprintf(pFile,"%.3f	%.3f	%.3f	%.3f	%.3f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().X(), (*CoinIt)->GetParticle(1).Mom().Y(), CEP, counter);
+			//fprintf(pFile,"%.2f	%.2f	%.2f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(), CEP, counter);
+//			fprintf(pFile,"%.3f	%.3f	%.3f	\n", (*CoinIt)->GetParticle(1).Mom().Z(),sqrt((*CoinIt)->GetParticle(1).Mom().X()*(*CoinIt)->GetParticle(1).Mom().X()+(*CoinIt)->GetParticle(1).Mom().Y()*(*CoinIt)->GetParticle(1).Mom().Y()), CEP);
+
+
+
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
+		a= (*CoinIt)->GetParticle(1).Mom().Z();
+		b= -(*CoinIt)->GetMomentumSum().Z();
 		
 		if (mNumParticles == 3)
 			FillCoincidenceNewtonPlots(*(*CoinIt));
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
-	
+
+	if (NumCoincidences==1)
+	{
+	fHistPzel2VsPzel11hit[1]->Fill(a, b);
+	fHistPzel2VsPzel11hitsym[1]->Fill(a, b);
+	fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);
+	}	
 }
 
 

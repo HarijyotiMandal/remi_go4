@@ -41,7 +41,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences);
 		
-		void FillCoincidenceHistograms();
+		void FillCoincidenceHistograms(Float_t CEPphase,Int_t counter);
 		
 		TString	GetLongName() const	{ return mLongName; }
 		TString GetShortName() const	{ return mShortName; }
@@ -53,6 +53,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TRemiCalcProcMomentum* GetMomentumCalculator(UInt_t index) const	{ return (index<mNumParticles) ? fMomentumCalculators[index] : 0; }
 		
 		std::vector<TRemiCoincidence*> &	GetFoundCoincidences()	{ return mFoundCoincidences; }
+		TH1I*	fHistPzSum;	///< Histogram for longitudinal momentum sum
 		
 	private :
 		Bool_t GetNextParticle (std::vector< std::vector<TRemiParticle*>::iterator > &PartIts, UInt_t Level);
@@ -87,11 +88,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		/** \name Spectra and picture showing momentum sums */
 		//@{
-		TH1I*	fHistPzSum;	///< Histogram for longitudinal momentum sum
+
 		TH1I*	fHistPxSum;	///< Histogram for x-momentum sum
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
+		TH2I*	fPlong_e1_vs_e2_Hist; ///< Histogram for longtitudinal momentum of ele2 vs ele1
+		TH2I*	fPtrans_e1_vs_e2_Hist; ///< Histogram for transvers momentum of ele2 vs ele1
 		//@}
 		
 		/** \name Spectra and pictures showing momentum sums vs. individual momentum components */
@@ -107,6 +110,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4Picture*	fPicPyVsOther;	///< Picture showing the spectra of Y momenta vs. some of other Y momenta
 		std::vector<TGo4Picture*>	fPicPartSumY;	///< Picture showing y momentum sum related information for each particle
 		std::vector<TH2I*>	fHistPzSumVsPz;	/// Spectra showing spectra of the Z momentum sum vs. Z momentum components
+		std::vector<TH2I*>	fHistPzel2VsPzel1;/// Spectra showing correlation plot
+		std::vector<TH2I*>	fHistPzel2VsPzel11hit;/// Spectra showing correlation plot but only when 1 electron is detected
+		std::vector<TH2I*>	fHistPzel2VsPzel11hitsym;/// Spectra showing symmetrized correlation plot but only when 1 electron is detected
 		TGo4Picture*	fPicPzSum;	///< Picture showing spectra of the Z momentum sum vs. Z momentum components of the particles
 		std::vector<TH2I*>	fHistPzVsOther;	///< Spectra showing the Z momentum of one particle vs the sum of other particles in the coincidence
 		TGo4Picture*	fPicPzVsOther;	///< Picture showing the spectra of Z momenta vs. some of other Z momenta
@@ -132,7 +138,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPxy;	///< Spectra showing XY-plane momentum projection
 		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
-		std::vector<TH2I*>	fHistPtranslong;	///< Spectra showing Transverse vs. Z momentum
+		std::vector<TH2I*>	fHist3Dmom;	///< Spectra showing Z/trans-plane momentum projection
+		std::vector<TH2I*>	fHistradiusmom;	///< Spectra showing Zmomentum VS the radius projection
 		std::vector<TH2I*>	fHistRadTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TH2I*>	fHistXTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TH2I*>	fHistYTof;	///< Spectra showing Radius on the detector vs. Time of flight
@@ -171,6 +178,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector< std::vector<TRemiParticle*>::iterator >	fPartBegins;	///< Vector keeping the iterators to the begin of each Particle vector
 		std::vector< std::vector<TRemiParticle*>::iterator >	fPartEnds;	///< Vector keeping the iterators to the end of each Particle vector
 		//@}
+
+
+//		FILE * pFile; // write data in an external file
 		
 		std::vector<TRemiCoincidence*>	mFoundCoincidences;	///< Vector of pointers to the coincidences found by this handler
 		

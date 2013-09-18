@@ -65,7 +65,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Creation of conditions //
 	// ---------------------- //
 	
-	// Create any conditions here. Please not that you have to define them in the .h file!
+	// Create any conditions here. Please note that you have to define them in the .h file!
 	
 	cout << "**** TRemiFinishProc: Created Conditions" << endl;
 	
@@ -99,6 +99,7 @@ Bool_t TRemiFinishProc::CheckEventClass(TClass* fl)
  */
 Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 {
+
 	Bool_t valid=0; // Have a valid output event?
 	
 	fInput  = (TRemiCalcEvent*) GetInputEvent();

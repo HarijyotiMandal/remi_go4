@@ -7,6 +7,8 @@
 #include "Riostream.h"
 #include "Rtypes.h"
 
+#include <cstring>
+
 
 class TRemiAcqirisBuffer : public TRemiAcqirisIO
 {

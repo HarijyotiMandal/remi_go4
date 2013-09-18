@@ -67,9 +67,9 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	fieldname = basename + "hist_tsum_min";
 	Double_t hist_tsum_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tsum_max";
-	Double_t hist_tsum_max = fConfigFile->read (fieldname.Data(), 20000.);
+	Double_t hist_tsum_max = fConfigFile->read (fieldname.Data(), 6000.);
 	fieldname = basename + "hist_tsum_bins";
-	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 5000);
+	Int_t hist_tsum_bins = fConfigFile->read (fieldname.Data(), 3000);
 	
 	fieldname = basename + "hist_hits_bins";
 	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
@@ -308,6 +308,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	hname = "SortCheck_" + mYlabel + "2";
 	fconSortY2 = MakeWinCon(cname, ctitle, hname, folder);
 	
+
+
 	//-----------------//
 	// Create pictures //
 	//-----------------//
@@ -321,6 +323,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
 	AddCondToPicture(fconTsum_y, fPicTimeSums, 0, 1);
 	
 	
+
+
 	//---------------------------------//
 	// Initialise other member objects //
 	//---------------------------------//
