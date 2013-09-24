@@ -51,7 +51,7 @@ fRandom(0)
 	Double_t hist_raw_adc_max = fConfigFile->read ("ext_hist_raw_adc_max", 1<<21);
 	Int_t hist_raw_adc_bins = fConfigFile->read ("ext_hist_raw_adc_bins", 1<<12);
 
-	TString condname_tstart = fConfigFile->read<std::string> ("ext_condname_tdc", "c_tpulser");
+	TString condname_tstart = fConfigFile->read<std::string> ("ext_condname_tdc", "c_tstart");
 
 	mUseRandomizer = fConfigFile->read("ext_use_randomization", true);
 
@@ -97,6 +97,11 @@ fRandom(0)
 		}
 	}
 
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+
+	fconTdcWindow = MakeWinCon(condname_tstart, "Time window for the TDC", hist_raw_tdc_min, hist_raw_tdc_max, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 
 	// Enable rescaling of Fill 'n' Go histograms
@@ -226,7 +231,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 		value	=  TDCEvent[i]&0x1fffff;   		// first 21 bit are data
 		channel = (TDCEvent[i]>>21)&0x1f; 		// next 5 bit are channelnumber
 
-		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) )
+		if((channel < mNumTdcChan) && (value < (1<<21)) && (value >= 0) && fconTdcWindow->Test(value) )
 		{
 			fOutput->AddTdcHit(channel, static_cast<Float_t>(value) + ( mUseRandomizer ? static_cast<Float_t>(fRandom.Rndm() - .5) : 0.) );
 		}

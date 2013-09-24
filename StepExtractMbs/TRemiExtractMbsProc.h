@@ -61,6 +61,8 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 
 		Bool_t	mUseRandomizer;	///< Randomize values when writing to output ?
 		TRandom3 fRandom;	///< Random number generator
+		
+		TGo4WinCond*	fconTdcWindow;	///< Condition to set valid TDC time window
 
 	ClassDef(TRemiExtractMbsProc, 1);
 };
