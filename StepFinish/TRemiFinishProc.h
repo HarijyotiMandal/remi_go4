@@ -13,6 +13,7 @@
 
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
+#include "../../../bin/go4-4.5.4/include/TGo4CondArray.h"
 
 #include "TGo4EventProcessor.h"
 
@@ -28,6 +29,7 @@ class ConfigFile;
 
 class TGo4WinCond;
 class TGo4PolyCond;
+class TGo4CondArray;
 
 class TH2I;
 class TH1I;
@@ -123,6 +125,37 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TH1I*> >fHistThetaSingle;	///< Theta of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPhiSingle;	///< Phi of particle in coincidence
 		std::vector< std::vector<TH2I*> >fHistThetaVsPhiSingle;///< Theta vs. Phi of particle in coincidence
+		
+		//Molecular frame photoelectron angular dist (MFPAD) histograms (for perpendicular transitions)
+		std::vector< std::vector<TH2I*> >fHistMFPADzxPer;///< MFPAD in xz of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADxyPer;///< MFPAD in xy of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADyzPer;///< MFPAD in yz of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADthetaPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADphiPer;///< MFPAD phi of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEePer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsDelayPer;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsEePer;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsKERPer;///< MFPAD phi of electron in coincidence vs delay
+		
+		
+		//Molecular frame photoelectron angular dist (MFPAD) histograms (for parallel transitions)
+		std::vector< std::vector<TH2I*> >fHistMFPADzxPar;///< MFPAD in xz of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADxyPar;///< MFPAD in xy of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADyzPar;///< MFPAD in yz of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADthetaPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADphiPar;///< MFPAD phi of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEePar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsDelayPar;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsEePar;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsKERPar;///< MFPAD phi of electron in coincidence vs delay
+		
+		
+		//Vs. Sum Histograms
+		std::vector< std::vector<TH2I*> >fHistDeltaPhiVsPz;	///< Delta Phi in a two particle Coincidence
 		//@}
 		
 		
@@ -142,6 +175,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TGo4WinCond*> > fConPzSingle;///< Pz condition of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConPxSingle;///< Px condition of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConPySingle;///< Py condition of particle in coinc
+		std::vector< std::vector<TGo4CondArray*> > fConArrayEnSingle;
 		std::vector< std::vector<TGo4WinCond*> > fConEnSingle; ///< Energy of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConThetaSingle; ///< Energy of particle in coinc	
 		std::vector< std::vector<TGo4WinCond*> > fConPhiSingle; ///< Energy of particle in coinc		

@@ -12,6 +12,7 @@
 
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
+#include "TGo4CondArray.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -47,29 +48,53 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	// non-coincident particles 
 	TString fieldname, alternativeFieldname, basename, cname, ctitle, hxtitle, hytitle, paraname;
+	TString FinInput;
+	Bool_t Input;
 	
 	int mNumCalcIonSpecies = CalcConf.read ("calc_ions_num_species", 1);
 	int mNumCalcEleSpecies = CalcConf.read ("calc_electrons_num_species", 1);
 	
-	mNumSpecies = CalcConf.read ("calc_output_num_species", 1);
+	//check if input species are defines in cFinish.conf
+	FinInput = "fin_input_num_species" ;
+	Input= fConfigFile->keyExists(FinInput.Data());
+	//read number of input species from cFinish.conf
+	if(Input)	
+	  mNumSpecies = fConfigFile->read ("fin_input_num_species", 1);	
+	//read number of output coincidence from cCalc.conf if fin_input does not exist
+	else
+	  mNumSpecies = CalcConf.read ("calc_output_num_species", 1);
+	
 	mSpeciesShortName = new TString[mNumSpecies];
 	mSpeciesLongName = new string[mNumSpecies];		
 	mSpeciesIdentifier = new UInt_t[mNumSpecies];
 	mSpeciesType = new TString[mNumSpecies];
 	
-	fieldname = "calc_ions_species_1_longname";
-	string test = CalcConf.read<std::string>(fieldname.Data());
-	cout << test;
 	
 	for ( int i = 0; i < mNumSpecies; i++)
 	{	
 	  
-	  //read output particle properties shortnames from cCalc.conf and create hash-index from shortname
+	  //read input species properties shortnames from cFinish.conf and create hash-index from shortname
+	  if(Input)	
+	  {
+	    basename="fin_input_species";
+	  fieldname.Form( basename + "_%i_shortname", i);
+	  mSpeciesShortName[i] = fConfigFile->read (fieldname.Data(), "Species"+TString(i));
+	  mSpeciesIdentifier[i] = mSpeciesShortName[i].Hash();
+	  }
+	  //read output species properties shortnames from cCalc.conf
+	  //and create hash-index from shortname if fin_input does not exist
+	  else
+	  {
+	  basename="calc_output_species";	  
+	  fieldname.Form( basename + "_%i_shortname", i);
+	  mSpeciesShortName[i] = CalcConf.read (fieldname.Data(), "Species"+TString(i));
+	  mSpeciesIdentifier[i] = mSpeciesShortName[i].Hash();
+	  }
 	  
-	      basename="calc_output_species";
-	      fieldname.Form( basename + "_%i_shortname", i);
-	      mSpeciesShortName[i] = CalcConf.read (fieldname.Data(), "Species"+TString(i));
-	      mSpeciesIdentifier[i] = mSpeciesShortName[i].Hash();
+// 	  basename="calc_output_species";
+// 	  fieldname.Form( basename + "_%i_shortname", i);
+// 	  mSpeciesShortName[i] = CalcConf.read (fieldname.Data(), "Species"+TString(i));
+// 	  mSpeciesIdentifier[i] = mSpeciesShortName[i].Hash();
 	      
 	 //Identify particles defined in calc step with hash-index of particles in calc-output shortname. 
 	 //Then copy long name and particle type from definition in calc step. 
@@ -108,7 +133,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	int mNumCalcCoincidences = CalcConf.read ("calc_num_coincidences", 1);
 	
-	mNumCoincidences = CalcConf.read ("calc_output_num_coincidences", 1);
+	//check if input coincidences are defines in cFinish.conf
+	FinInput = "fin_input_num_coincidences" ;
+	Input= fConfigFile->keyExists(FinInput.Data());
+	//read number of input coincidence from cFinish.conf
+	if(Input)	
+	  mNumCoincidences = fConfigFile->read ("fin_input_num_coincidences", 1);
+	//read number of output coincidence from cCalc.conf if fin_input does not exist
+	else
+	  mNumCoincidences = CalcConf.read ("calc_output_num_coincidences", 1);
+	
+// 	mNumCoincidences = CalcConf.read ("calc_output_num_coincidences", 1);
 	mCoincidencesShortName = new TString[mNumCoincidences];
 	mCoincidencesLongName = new string[mNumCoincidences];	
 	mCoincidencesIdentifier = new UInt_t[mNumCoincidences];
@@ -127,12 +162,28 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	for ( int i = 0; i < mNumCoincidences; i++)
 	{	
 	  
-	//read output coincidence properties shortnames from cCalc.conf and create hash-index from shortname
+	//read input coincidence properties shortnames from cFinish.conf and create hash-index from shortname
+	if(Input)	
+	{
+	  basename="fin_input_coincidence";
+	fieldname.Form( basename + "_%i_shortname", i);
+	mCoincidencesShortName[i] = fConfigFile->read (fieldname.Data(), "Coinc"+TString(i));
+	mCoincidencesIdentifier[i] = mCoincidencesShortName[i].Hash();
+	}
+	//read output coincidence properties shortnames from cCalc.conf
+	//and create hash-index from shortname if fin_input does not exist
+	else
+	{
+	basename="calc_output_coincidence";	  
+	fieldname.Form( basename + "_%i_shortname", i);
+	mCoincidencesShortName[i] = CalcConf.read (fieldname.Data(), "Coinc"+TString(i));
+	mCoincidencesIdentifier[i] = mCoincidencesShortName[i].Hash();
+	}
 
-	      basename="calc_output_coincidence";
-	      fieldname.Form( basename + "_%i_shortname", i);
-	      mCoincidencesShortName[i] = CalcConf.read (fieldname.Data(), "Coincidences"+TString(i));
-	      mCoincidencesIdentifier[i] = mCoincidencesShortName[i].Hash();  
+// 	      basename="calc_output_coincidence";
+// 	      fieldname.Form( basename + "_%i_shortname", i);
+// 	      mCoincidencesShortName[i] = CalcConf.read (fieldname.Data(), "Coincidences"+TString(i));
+// 	      mCoincidencesIdentifier[i] = mCoincidencesShortName[i].Hash();  
 	      
 	 //Identify coincidences defined in calc step with hash-index of particles in calc-output shortname. 
 	 //Then copy long name as well as number of particles in coincidence from definition in calc step.
@@ -313,6 +364,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
  	fHistDelayCoinc = std::vector<TH1I*>(mNumCoincidences);
  	fHistKERvsDelay = std::vector<TH2I*>(mNumCoincidences);
 	
+	//Create histograms of single particle in coinc.
     	fHistPzSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPxSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPySingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
@@ -320,6 +372,35 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     	fHistThetaSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPhiSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
  	fHistThetaVsPhiSingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+	
+	//MFPAD for perpendicular transitions
+ 	fHistMFPADzxPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADxyPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADyzPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaPer = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistMFPADphiPer = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsDelayPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsEePer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsKERPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsDelayPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsEePer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsKERPer = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+	
+	//MFPAD for parallel transitions
+ 	fHistMFPADzxPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADxyPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADyzPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaPar = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistMFPADphiPar = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsDelayPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsEePar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADthetaVsKERPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsDelayPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsEePar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistMFPADphiVsKERPar = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+	
+	//Create histograms of single particle vs. sum property	
+    	fHistDeltaPhiVsPz = std::vector< std::vector<TH2I*> >(mNumCoincidences);
 	
 	
 	for ( int i = 0; i < mNumCoincidences; i++)
@@ -426,6 +507,35 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fHistThetaSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPhiSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistThetaVsPhiSingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		
+		//MFPAD for perpendicular transitions		
+		fHistMFPADzxPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADxyPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADyzPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaPer[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiPer[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsDelayPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsEePer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsKERPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsDelayPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsEePer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsKERPer[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		
+		//MFPAD for parallel transitions		
+		fHistMFPADzxPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADxyPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADyzPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaPar[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiPar[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsDelayPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsEePar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADthetaVsKERPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsDelayPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsEePar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistMFPADphiVsKERPar[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		
+		//Create histograms of single particle vs. sum property
+		fHistDeltaPhiVsPz[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 
 		for ( int j = 0; j < mCoincidencesNumParticles[i]; j++)
 		{
@@ -470,19 +580,19 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/mom/";
 			  
 		  hname = "Pz_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Pz "+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Pz "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistPzSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, "Pz (a.u.)");
 	
 		  hname = "Px_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Px "+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Px "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistPxSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, "Px (a.u.)");
 		  
 		  hname = "Py_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Py "+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Py "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistPySingle[i][j] = MakeH1<TH1I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, folder, "Py (a.u.)");
 	
 		  hname = "En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Energy "+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Energy "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistEnSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "En (eV)");
 	
 		  
@@ -490,16 +600,99 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/angle/";
 
 		  hname = "Theta_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Theta in labframe"+ mCoincidencesParticlesLongName[i][j];
-		  fHistThetaSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Theta [rad]");
+		  htitle = "Theta in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistThetaSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Cos(Theta)");
 		  
 		  hname = "Phi_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Phi in labframe"+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Phi in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistPhiSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, folder, "Phi [deg]");
 		  
 		  hname = "Theta_vs_phi_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-		  htitle = "Theta vs. Phi in labframe"+ mCoincidencesParticlesLongName[i][j];
+		  htitle = "Theta vs. Phi in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistThetaVsPhiSingle[i][j] = MakeH2<TH2I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Phi (deg)", "Theta (rad)");
+	
+		  //MFPADS only make sense for 2-particle coinc consisting of 1 ele and 1 ion. 
+		  //Histo is only created for electron.
+		  if(mCoincidencesNumIons[i] ==1 && mCoincidencesNumElectrons[i] == 1 && mCoincidencesParticlesType[i][j] == "ele")
+		  {
+		    folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/MFPAD_perpendicular/";
+
+		    hname = "MFPADzxPer_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD zx momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADzxPer[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_z (a.u.)", "P_x (a.u.)");
+		    
+		    hname = "MFPADxyPer_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD xy momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADxyPer[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_x (a.u.)", "P_y (a.u.)");
+		    
+		    hname = "MFPADyzPer_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD yz momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADyzPer[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_y (a.u.)", "P_z (a.u.)");
+		  
+		    hname = "MFPADthetaPer_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaPer[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Cos(Theta)");
+		 
+		    hname = "MFPADphiPer_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD phi of ele mom"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i] + ". 0Deg is parallel to z.";
+		    fHistMFPADphiPer[i][j] = MakeH1<TH1I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, folder, "Phi [deg]");
+		  
+		    hname = "MFPADthetaPer_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsDelayPer[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Pump-drobe-delay (fs)", "Cos(Theta)");
+		 
+		    hname = "MFPADthetaPer_vs_Ee_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom vs. electron energy of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsEePer[i][j] = MakeH2<TH2I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "E_e [eV]", "Cos(Theta)");
+		 
+		    hname = "MFPADthetaPer_vs_KER_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom vs. ion energy of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsKERPer[i][j] = MakeH2<TH2I>(hname, htitle, 100, 0, 4, HistThetaBins, HistThetaMin, HistThetaMax, folder, "KER [eV]", "Cos(Theta)");
+		 
+		    
+		    
+		    folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/MFPAD_parallel/";
+
+		    hname = "MFPADzxPar_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD zx momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADzxPar[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_z (a.u.)", "P_x (a.u.)");
+		    
+		    hname = "MFPADxyPar_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD xy momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADxyPar[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_x (a.u.)", "P_y (a.u.)");
+		    
+		    hname = "MFPADyzPar_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD yz momenta of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADyzPar[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "P_y (a.u.)", "P_z (a.u.)");
+		  
+		    hname = "MFPADthetaPar_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaPar[i][j] = MakeH1<TH1I>(hname, htitle, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Cos(Theta)");
+		 
+		    hname = "MFPADphiPar_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD phi of ele mom"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADphiPar[i][j] = MakeH1<TH1I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, folder, "Phi [deg]");
+		  
+		    hname = "MFPADthetaPar_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsDelayPar[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Pump-drobe-delay (fs)", "Cos(Theta)");
+		 
+		    hname = "MFPADthetaPar_vs_Ee_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom vs. electron energy of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsEePar[i][j] = MakeH2<TH2I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "E_e [eV]", "Cos(Theta)");
+		 
+		    hname = "MFPADthetaPar_vs_KER_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		    htitle = "MFPAD theta between molecular axis and ele mom vs. ion energy of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		    fHistMFPADthetaVsKERPar[i][j] = MakeH2<TH2I>(hname, htitle, 100, 0, 4, HistThetaBins, HistThetaMin, HistThetaMax, folder, "KER [eV]", "Cos(Theta)");
+		 
+		  }
+		  
+		  //vs sum histograms
+		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/vsSum/";
+		  
+		  hname = "DeltaPhi_vs_Pz_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		  htitle = "DeltaPhi vs. Pz of "+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistDeltaPhiVsPz[i][j] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax,  HistPhiBins, -HistPhiMax, HistPhiMax, folder, "Pz (a.u.)", "Phi (deg)");
 	
 		}
 		
@@ -528,6 +721,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fConPzSingle = std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConPxSingle = std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConPySingle = std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
+	fConArrayEnSingle = std::vector< std::vector<TGo4CondArray*> > (mNumCoincidences);
 	fConEnSingle = std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConThetaSingle =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConPhiSingle =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
@@ -592,6 +786,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fConPzSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConPxSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConPySingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
+	  fConArrayEnSingle[i] = std::vector<TGo4CondArray*> (mCoincidencesNumParticles[i]);
 	  fConEnSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConThetaSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConPhiSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
@@ -618,12 +813,20 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	    hname = "Py_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    fConPySingle[i][j] = MakeWinCon(cname, ctitle, hname, folder);
 	    
+	    cname = "c_Array_en_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+	    ctitle = "Array condition on energy of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
+	    hname = "En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+	    fConArrayEnSingle[i][j] = MakeWinConArray(cname, 5, hname, folder);
+	    
+	    
 	    cname = "c_En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    ctitle = "Condition on energy of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
 	    hname = "En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    fConEnSingle[i][j] = MakeWinCon(cname, ctitle, hname, folder);
 
 	    //Lab-frame angular distribution related conditions
+	    	    folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/angle/";
+	    
 	    cname = "c_Theta_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    ctitle = "Condition on Theta of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
 	    hname = "Theta_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
@@ -713,14 +916,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	  // Loop through all coincident particles passed from Calc step //
 	  //-------------------------------------------------------------//
 	  
-	  
- 	  Float_t mKER;
- 	  Float_t mEeTot;
-	  Float_t mPhi[2];
-	  //Variable for momentum sum and energy
-	  Float_t PzSum, PxSum, PySum, Etot;
-	  //Variable for single particle momentum and energy
-	  Float_t PzSingle, PxSingle, PySingle, EnSingle, ThetaSingle, PhiSingle;
+
 	  
 	  //Loop through all coincidences
 	  for (UInt_t i=0; i<fInput->fCoincidences.size(); i++)
@@ -731,17 +927,31 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	    {
 	      if (fInput->fCoincidences[i].GetIdentifier() == mCoincidencesIdentifier[j])
 	      {
+		
+			  
+	      //Variable for momentum sum and energy
+	      Float_t PzSum, PxSum, PySum, Etot, mKER =0, mEeTot = 0;
+	      //Variable for single particle momentum and energy
+	      Float_t PzSingle[mCoincidencesNumParticles[j]];
+	      Float_t PxSingle[mCoincidencesNumParticles[j]];
+	      Float_t PySingle[mCoincidencesNumParticles[j]];
+	      Float_t EnSingle[mCoincidencesNumParticles[j]];
+	      //Variable for single Angle
+// 	      Float_t mPhi[2];
+	      Float_t ThetaSingle[mCoincidencesNumParticles[j]];
+	      Float_t PhiSingle[mCoincidencesNumParticles[j]];
+	      
+
+	      
 				
 	      Bool_t coincConditionsFlag = true;	
 	      Bool_t singleConditionsFlag = true;	
+	      Bool_t arrayConditionsFlag = false;	
 	      Bool_t delayConditionsFlag = true;
 	      
 	      delayConditionsFlag*= fConDelayCoinc[j]->Test(  fInput->fDelayValue  );
 
-	
-	      mKER = 0;
-	      mEeTot = 0;
-	      mPhi[0] = 0; mPhi[1]=0;
+	      
     
 	 //Loop through all particles in each coincidence	
 		for (UInt_t k = 0; k < fInput->fCoincidences[i].GetSize(); k++)
@@ -754,21 +964,27 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    {
 		      
 		      //calculate single particle momentum and energy
-		      PzSingle = fInput->fCoincidences[i].GetParticle(k).Mom().Z();
-		      PxSingle = fInput->fCoincidences[i].GetParticle(k).Mom().Y();
-		      PySingle = fInput->fCoincidences[i].GetParticle(k).Mom().Y();
-		      EnSingle = fInput->fCoincidences[i].GetParticle(k).Energy();
-		      ThetaSingle = TMath::Cos( fInput->fCoincidences[i].GetParticle(k).Mom().Theta() /180*TMath::Pi() ); //cos of theta angle
-		      PhiSingle =  fInput->fCoincidences[i].GetParticle(k).Mom().Phi() ;
+		      PzSingle[l] = fInput->fCoincidences[i].GetParticle(k).Mom().Z();
+		      PxSingle[l] = fInput->fCoincidences[i].GetParticle(k).Mom().X();
+		      PySingle[l] = fInput->fCoincidences[i].GetParticle(k).Mom().Y();
+		      EnSingle[l] = fInput->fCoincidences[i].GetParticle(k).Energy();
+		      ThetaSingle[l] = TMath::Cos( fInput->fCoincidences[i].GetParticle(k).Mom().Theta() *TMath::DegToRad() ); //cos of theta angle
+		      PhiSingle[l] =  fInput->fCoincidences[i].GetParticle(k).Mom().Phi() ;
 		      
 		      //test conditions that are applied to single particle momentum and energy
 		      singleConditionsFlag = true;
-		      singleConditionsFlag*= fConPzSingle[j][l]->Test( PzSingle );
-		      singleConditionsFlag*= fConPxSingle[j][l]->Test( PxSingle );
-		      singleConditionsFlag*= fConPySingle[j][l]->Test( PySingle );
-		      singleConditionsFlag*= fConEnSingle[j][l]->Test( EnSingle );
-		      singleConditionsFlag*= fConThetaSingle[j][l]->Test( ThetaSingle );
-		      singleConditionsFlag*= fConPhiSingle[j][l]->Test( PhiSingle );
+		      arrayConditionsFlag = false;
+		      singleConditionsFlag*= fConPzSingle[j][l]->Test( PzSingle[l] );
+		      singleConditionsFlag*= fConPxSingle[j][l]->Test( PxSingle[l] );
+		      singleConditionsFlag*= fConPySingle[j][l]->Test( PySingle[l] );
+		      for(int array=0; array<5; array++)
+		      {
+			arrayConditionsFlag+= fConArrayEnSingle[j][l]->At(array)->Test( EnSingle[l] );
+		      }
+		      singleConditionsFlag*=arrayConditionsFlag;
+		      singleConditionsFlag*= fConEnSingle[j][l]->Test( EnSingle[l] );
+		      singleConditionsFlag*= fConThetaSingle[j][l]->Test( ThetaSingle[l] );
+		      singleConditionsFlag*= fConPhiSingle[j][l]->Test( PhiSingle[l] );
 		      
 		      //coincidence Conditions should only be fulfilled if all single condtitions are true
 		      coincConditionsFlag*=singleConditionsFlag;
@@ -776,13 +992,13 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      //Fill single particle momentum and energy histograms if all conditions are true
 		      if (delayConditionsFlag && singleConditionsFlag)
 		      {
-			fHistPzSingle[j][l]->Fill( PzSingle );
-			fHistPxSingle[j][l]->Fill( PxSingle );
-			fHistPySingle[j][l]->Fill( PySingle );
-			fHistEnSingle[j][l]->Fill( EnSingle );
-			fHistThetaSingle[j][l]->Fill( ThetaSingle );
-			fHistPhiSingle[j][l]->Fill( PhiSingle );
-			fHistThetaVsPhiSingle[j][l]->Fill( PhiSingle, ThetaSingle );
+			fHistPzSingle[j][l]->Fill( PzSingle[l] );
+			fHistPxSingle[j][l]->Fill( PxSingle[l] );
+			fHistPySingle[j][l]->Fill( PySingle[l] );
+			fHistEnSingle[j][l]->Fill( EnSingle[l] );
+			fHistThetaSingle[j][l]->Fill( ThetaSingle[l] );
+			fHistPhiSingle[j][l]->Fill( PhiSingle[l] );
+			fHistThetaVsPhiSingle[j][l]->Fill( PhiSingle[l], ThetaSingle[l] );
 			
 		      }
 		      
@@ -798,11 +1014,11 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			mEeTot = mEeTot + fInput->fCoincidences[i].GetParticle(k).Energy() ; //EeTot is sum of all E_e
 		      }	
 		      
-		      //fill phi for delta-phi-histogram
-		      if (mCoincidencesNumParticles[j] == 2 )
-		      {
-			mPhi[l] = PhiSingle ;
-		      }	
+// 		      //fill phi for delta-phi-histogram
+// 		      if (mCoincidencesNumParticles[j] == 2 )
+// 		      {
+// 			mPhi[l] = PhiSingle ;
+// 		      }	
 		      
 		      
 		    }
@@ -835,9 +1051,13 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  fHistPySum[j]->Fill( PySum );
 		  fHistEtot[j]->Fill( Etot );  //Total kin. Energy in coincidence
 		  
+		  
 		  if (mCoincidencesNumParticles[j] == 2 )
 		  {
-		    fHistDeltaPhi[j]->Fill( mPhi[0] - mPhi[1] );  //Delta Phi in coincidence
+		    fHistDeltaPhi[j]->Fill( PhiSingle[0] - PhiSingle[1] );  //Delta Phi in coincidence
+		    fHistDeltaPhiVsPz[j][0]->Fill( PzSingle[0],  PhiSingle[0] - PhiSingle[1]);
+		    fHistDeltaPhiVsPz[j][1]->Fill( PzSingle[1],  PhiSingle[0] - PhiSingle[1]);
+		    
 		  }
 		  
 		  //Fill delay related Histograms
@@ -855,6 +1075,49 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  if (mCoincidencesNumIons[j] >0 && mCoincidencesNumElectrons[j] >0 )
 		  {
 		    fHistKERvsEeTot[j]->Fill(mEeTot, mKER); // KER vs. Ee_tot
+		  }
+		  
+		  //Fill histograms which exist only when exactly one ion AND one electron are involved		
+		  if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1)
+		  {
+		    int ele=0, ion=1;
+		    
+		    if (mCoincidencesParticlesType[j][1] == "ele")
+		    {
+		     ele=1; ion=0;
+		    }
+		    
+		    //Variable for electron momentum in molecular frame
+		    Float_t PzMF = PzSingle[ele];
+		    Float_t PxMF = PxSingle[ele] * TMath::Cos(PhiSingle[ion]*TMath::DegToRad()) +  PySingle[ele]*TMath::Sin(PhiSingle[ion]*TMath::DegToRad()) ;
+		    Float_t PyMF = PySingle[ele] * TMath::Cos(PhiSingle[ion]*TMath::DegToRad()) -  PxSingle[ele]*TMath::Sin(PhiSingle[ion]*TMath::DegToRad() );
+		    Float_t CosTheta = PxMF/TMath::Sqrt(PzMF*PzMF + PxMF*PxMF + PyMF*PyMF);
+		    Float_t Phi =  TMath::ATan( PyMF / PzMF )*TMath::RadToDeg();
+		    if (PzMF<0)
+		      Phi = 180 - Phi;
+		    if (PzMF>0 && PyMF<0 )
+		      Phi = Phi +360;
+ 		    
+		    fHistMFPADzxPer[j][ele]->Fill(   PzMF, PxMF );
+		    fHistMFPADxyPer[j][ele]->Fill( PxMF, PyMF );
+		    fHistMFPADyzPer[j][ele]->Fill( PyMF,  PzMF);
+		    fHistMFPADthetaPer[j][ele]->Fill( CosTheta );
+		    fHistMFPADphiPer[j][ele]->Fill( Phi );
+		    fHistMFPADthetaVsDelayPer[j][ele]->Fill(fInput->fDelayValue, CosTheta );
+		    fHistMFPADthetaVsEePer[j][ele]->Fill(EnSingle[ele], CosTheta );
+		    fHistMFPADthetaVsKERPer[j][ele]->Fill(EnSingle[ion], CosTheta );
+
+
+		      //As realized in attoLab code (is working)
+// 		    fMFPAD_PxPy_e->Fill(TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y(),  TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X());		    
+// 		    fMFPAD_PxPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X() + TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y());		    
+// 		    fMFPAD_PyPz_e->Fill(mMomElec[0].Z(), TMath::Cos((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].Y() - TMath::Sin((mMomIon[0].Phi() + mElectronCorrAngle)*TMath::DegToRad())*mMomElec[0].X());		    
+		  
+		      //As realized in attoFlash code (not known if it is working)
+// 		      	fMFPAD_Pxz[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().Z(), (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) +  (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+// 			fMFPAD_Pxy[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) +  (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()), (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) -  (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+// 			fMFPAD_Pyz[i]->Fill( (*CoinIt)->GetParticle(j).GetMomentum().Z(), (*CoinIt)->GetParticle(j).GetMomentum().Y()*TMath::Cos((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) -  (*CoinIt)->GetParticle(j).GetMomentum().X()*TMath::Sin((*CoinIt)->GetParticle(i).GetMomentum().Phi()/180*TMath::Pi()) );
+			
 		  }
 		}
 		
