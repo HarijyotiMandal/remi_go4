@@ -55,7 +55,6 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 		UInt_t mNumTdcChan; ///< No. of TDC channels
 		UInt_t mNumTdcHits; ///< No. of TDC hits for histograms
 		UInt_t mNumAdcChan; ///< No. of ADC channels
-		TGo4WinCond*	fcon_tcounts;	///< Condition to set valid number of counted pulsers
 
 		Int_t mTdcGeoAddress;	///< GEO address of the TDC
 		Int_t mAdcGeoAddress;	///< GEO address of the ADC
