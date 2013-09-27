@@ -346,7 +346,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fOutput->AddElectron(mHit_e[i]);
 		}
-		for(UInt_t j=0; j<mTof_r.size(); j++)
+		for(UInt_t j=0; j<mHit_r.size(); j++)
 		{
 			fOutput->AddIon(mHit_r[j]);
 		}
