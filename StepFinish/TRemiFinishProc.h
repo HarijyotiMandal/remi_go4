@@ -108,6 +108,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>fHistEtot;	///< Total energy of all particles in coincidence
 		std::vector<TH1I*>fHistKER;	///< Total energy of all IONS (KER) in coincidence
 		std::vector<TH2I*>fHistKERvsEeTot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
+		std::vector<TH2I*>fHistKERvsEtot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
+		std::vector<TH2I*>fHistEeTotvsEtot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH1I*>fHistDelayCoinc;	///< Counts in coincidence vs. Delay
 		std::vector<TH2I*>fHistKERvsDelay;	///< KER vs. Delay
 		std::vector<TH1I*>fHistDeltaPhi;	///< Delta Phi in a two particle Coincidence
@@ -126,34 +128,57 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TH1I*> >fHistPhiSingle;	///< Phi of particle in coincidence
 		std::vector< std::vector<TH2I*> >fHistThetaVsPhiSingle;///< Theta vs. Phi of particle in coincidence
 		
+		
+		std::vector< std::vector<TH1I*> >fHistMFPADIonthetaPer;///< Theta of ion for perpendicular MFPADs (can be used as condition)
 		//Molecular frame photoelectron angular dist (MFPAD) histograms (for perpendicular transitions)
 		std::vector< std::vector<TH2I*> >fHistMFPADzxPer;///< MFPAD in xz of electron in coincidence
 		std::vector< std::vector<TH2I*> >fHistMFPADxyPer;///< MFPAD in xy of electron in coincidence
-		std::vector< std::vector<TH2I*> >fHistMFPADyzPer;///< MFPAD in yz of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADzyPer;///< MFPAD in yz of electron in coincidence
 		std::vector< std::vector<TH1I*> >fHistMFPADthetaPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
 		std::vector< std::vector<TH1I*> >fHistMFPADphiPer;///< MFPAD phi of electron in coincidence
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEePer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERPer;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2D*> >fHistMFPADthetaKerVsEePer;///< MFPAD KER vs Ee filled by 1 if |cos(theta)|>0.5, -1 else
 		std::vector< std::vector<TH2I*> >fHistMFPADphiVsDelayPer;///< MFPAD phi of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADphiVsEePer;///< MFPAD phi of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADphiVsKERPer;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2D*> >fHistMFPADphiKerVsEePer;///< MFPAD KER vs Ee filled by 1 if |phi-180|>135 || |phi-180|<45, -1 else
+		
+		// irreguläre MFPADs (weitere Drehung um theta_ion, dann liegen alle p_ion in x-achse (und nicht in xz-Ebene)
+		std::vector< std::vector<TH2I*> >fHistMFPADzxPerIrreg;///< MFPAD in xz of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADxyPerIrreg;///< MFPAD in xy of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADzyPerIrreg;///< MFPAD in yz of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADthetaPerIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADphiPerIrreg;///< MFPAD phi of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayPerIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEePerIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERPerIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2D*> >fHistMFPADthetaKerVsEePerIrreg;///< MFPAD KER vs Ee filled by 1 if |cos(theta)|>0.5, -1 else
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsDelayPerIrreg;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsEePerIrreg;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADphiVsKERPerIrreg;///< MFPAD phi of electron in coincidence vs delay
+		std::vector< std::vector<TH2D*> >fHistMFPADphiKerVsEePerIrreg;///< MFPAD KER vs Ee filled by 1 if |phi-180|>135 || |phi-180|<45, -1 else
 		
 		
+		
+		std::vector< std::vector<TH1I*> >fHistMFPADIonthetaPar;///< Theta of ion for parallel MFPADs (can be used as condition)
 		//Molecular frame photoelectron angular dist (MFPAD) histograms (for parallel transitions)
-		std::vector< std::vector<TH2I*> >fHistMFPADzxPar;///< MFPAD in xz of electron in coincidence
-		std::vector< std::vector<TH2I*> >fHistMFPADxyPar;///< MFPAD in xy of electron in coincidence
-		std::vector< std::vector<TH2I*> >fHistMFPADyzPar;///< MFPAD in yz of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADzrPar;///< MFPAD in z vs. R of electron in coincidence
 		std::vector< std::vector<TH1I*> >fHistMFPADthetaPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
-		std::vector< std::vector<TH1I*> >fHistMFPADphiPar;///< MFPAD phi of electron in coincidence
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEePar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
 		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERPar;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
-		std::vector< std::vector<TH2I*> >fHistMFPADphiVsDelayPar;///< MFPAD phi of electron in coincidence vs delay
-		std::vector< std::vector<TH2I*> >fHistMFPADphiVsEePar;///< MFPAD phi of electron in coincidence vs delay
-		std::vector< std::vector<TH2I*> >fHistMFPADphiVsKERPar;///< MFPAD phi of electron in coincidence vs delay
-		
-		
+		std::vector< std::vector<TH2D*> >fHistMFPADthetaKerVsEePar;///< MFPAD KER vs Ee filled by 1 if |cos(theta)|>0.5, -1 else
+
+		// irreguläre MFPADs (Drehung um theta_ion und phi_ion, dann liegen alle p_ion in z-achse (und nicht in Konus um z-Achse)
+		std::vector< std::vector<TH2I*> >fHistMFPADzrParIrreg;///< MFPAD in z vs. R of electron in coincidence
+		std::vector< std::vector<TH1I*> >fHistMFPADthetaParIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsDelayParIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsEeParIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2I*> >fHistMFPADthetaVsKERParIrreg;///< MFPAD theta (between mom and molecular axis) of electron in coincidence vs delay
+		std::vector< std::vector<TH2D*> >fHistMFPADthetaKerVsEeParIrreg;///< MFPAD KER vs Ee filled by 1 if |cos(theta)|>0.5, -1 else
+	
 		//Vs. Sum Histograms
 		std::vector< std::vector<TH2I*> >fHistDeltaPhiVsPz;	///< Delta Phi in a two particle Coincidence
 		//@}
@@ -178,7 +203,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TGo4CondArray*> > fConArrayEnSingle;
 		std::vector< std::vector<TGo4WinCond*> > fConEnSingle; ///< Energy of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConThetaSingle; ///< Energy of particle in coinc	
-		std::vector< std::vector<TGo4WinCond*> > fConPhiSingle; ///< Energy of particle in coinc		
+		std::vector< std::vector<TGo4WinCond*> > fConPhiSingle; ///< Energy of particle in coinc	
+		std::vector< std::vector<TGo4WinCond*> > fConMFPADIonthetaPer; ///< Theta of ion for perpendicular MFPADs	
+		std::vector< std::vector<TGo4WinCond*> > fConMFPADIonthetaPar; ///< Theta of ion for parallel MFPADs				
 		//@}
 
 	//	TH1I* fHistPz;

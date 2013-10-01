@@ -204,6 +204,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
+	hname = "P" + electron_short + "P" + electron_short + "Co";
+	htitle = electron_short + " Tof 2 vs. Tof 1";
+	fPePeCo = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+	
 
 // 	hname = "P" + ion_short + "P" + ion_short + "UnCo";
 // 	htitle = "Non-Correlated " + ion_long + " Tof 2 vs. Tof 1";
@@ -774,6 +778,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
+			for (UShort_t j=i+1; j<mNumElecHits; j++)
+			{
+			  fPePeCo->Fill(fInput->fiElectronHits[i].Tof(), fInput->fiElectronHits[j].Tof());
+			}
+			
+			
 		}
 		
 		// Coincidence histograms
