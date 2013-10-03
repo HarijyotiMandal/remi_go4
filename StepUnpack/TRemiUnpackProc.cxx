@@ -65,6 +65,19 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
 	
+// // 	Not working, reason unknown
+// 	//Read interferometer and delay constants
+// 	TString interf_min_name = "unp_hist_interf_min";
+// 	Float_t unpack_hist_interf_min = fConfigFile->read(interf_min_name.Data(), 0.);
+// 	TString interf_max_name = "unp_hist_interf_max";
+// 	Float_t unpack_hist_interf_max = fConfigFile->read(interf_max_name.Data(), 4096.);
+// 	TString interf_bins_name = "unp_hist_interf_bins";
+// 	Int_t unpack_hist_interf_bins = fConfigFile->read(interf_bins_name.Data(), 1024);
+// 	
+// 	Double_t unpack_hist_delay_pp_min = fConfigFile->read("unp_hist_delay_pp_min", 0.);
+// 	Double_t unpack_hist_delay_pp_max = fConfigFile->read("unp_hist_delay_pp_max", 4096.);
+// 	Int_t unpack_hist_delay_pp_bins = fConfigFile->read("unp_hist_delay_pp_bins", 1024);
+	
 	
 	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
 	
@@ -152,6 +165,21 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	
 	//Time dependence histograms
+	
+	// Interferometer Histograms
+	folder = basefolder + "/Interferometer/";
+	hname = "piInterf1_vs_delay_unpack";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "unp_hist_interf_bins" , "unp_hist_interf_min", "unp_hist_interf_max", folder, "delay [fs]", "bits");
+
+	hname = "piInterf2_vs_delay_unpack";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf2_delay = MakeH2<TH2I> (hname, htitle, "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "unp_hist_interf_bins" , "unp_hist_interf_min", "unp_hist_interf_max", folder, "delay [fs]", "bits");
+
+	hname = "testInterf_vs_delay_unpack";
+	htitle = "In Chamber interferometer vs Delay"; 
+	fTestInterf_delay = MakeH2<TH2I> (hname, htitle, "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "unp_hist_interf_bins" , "unp_hist_interf_min", "unp_hist_interf_max", folder, "delay [fs]", "bits");
+
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
@@ -167,7 +195,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	}
 	
 	// Enable rescaling of Fill 'n' Go histograms
-	EnableRescaleFillToHist();
+// 	EnableRescaleFillToHist();
 	
 } // end of constructor
 
@@ -210,6 +238,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		fDelay->CalculateDelay();
 		mDelayPP = fDelay->GetDelayPP();
 	}
+		
 	
 	//-------------------------------//
 	// Get information for electrons //
@@ -258,7 +287,18 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
 	
+		// Read Interferometer values and write to histograms
 	
+	mAdcHeNeInterf1 = fConfigFile->read("unp_adc_chan_hene_interf1", 3);
+	mHeNeInterf1 =  fInput->fiADC[mAdcHeNeInterf1];	
+	mAdcHeNeInterf2 = fConfigFile->read("unp_adc_chan_hene_interf2", 5);
+	mHeNeInterf2 =  fInput->fiADC[mAdcHeNeInterf2];	
+	mAdcTestInterf = fConfigFile->read("unp_adc_chan_test_interf", 9);
+	mTestInterf =  fInput->fiADC[mAdcTestInterf];	
+	
+	fHeNeInterf1_delay->Fill( mDelayPP , mHeNeInterf1);
+	fHeNeInterf2_delay->Fill( mDelayPP , mHeNeInterf2);
+	fTestInterf_delay->Fill( mDelayPP , mTestInterf);
 		
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )

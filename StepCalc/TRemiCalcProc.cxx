@@ -50,6 +50,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
 
+	//Constants for ADC channels
+	fieldname = "calc_hist_adc_min";
+	Double_t calc_hist_raw_adc_min = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "calc_hist_adc_max";
+	Double_t calc_hist_raw_adc_max = fConfigFile->read(fieldname.Data(), 4096);
+	fieldname = "calc_hist_adc_bins";
+	Int_t calc_hist_raw_adc_bins = fConfigFile->read(fieldname.Data(), 1024);
+	
 	// Constants for ions
 	basename = "calc_ions_";
 
@@ -197,6 +205,22 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+	
+	// Interferometer histograms
+	
+	folder = basefolder + "/Interferometer";
+	hname = "piInterf1_vs_delay_calc";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [fs]", "bits");
+
+	hname = "piInterf2_vs_delay_calc";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf2_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [fs]", "bits");
+
+	hname = "testInterf_vs_delay_calc";
+	htitle = "In Chamber interferometer vs Delay"; 
+	fTestInterf_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [fs]", "bits");
+
 
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/P" + ion_short + "P" + ion_short;
@@ -785,6 +809,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			
 			
 		}
+		
+		// Interferometer histograms
+		
+		fHeNeInterf1_delay->Fill(mDelayPP, fInput->fiHeNeInterf1);
+		fHeNeInterf2_delay->Fill(mDelayPP, fInput->fiHeNeInterf2);
+		fTestInterf_delay->Fill(mDelayPP, fInput->fiTestInterf);
+		
 		
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)

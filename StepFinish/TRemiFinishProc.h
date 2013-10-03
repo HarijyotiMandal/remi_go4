@@ -109,6 +109,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH1I*>fHistKER;	///< Total energy of all IONS (KER) in coincidence
 		std::vector<TH2I*>fHistKERvsEeTot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH2I*>fHistKERvsEtot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
+		std::vector<TH2I*>fHistKERvsEtotCorrected;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH2I*>fHistEeTotvsEtot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH1I*>fHistDelayCoinc;	///< Counts in coincidence vs. Delay
 		std::vector<TH2I*>fHistKERvsDelay;	///< KER vs. Delay
@@ -181,6 +182,12 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 		//Vs. Sum Histograms
 		std::vector< std::vector<TH2I*> >fHistDeltaPhiVsPz;	///< Delta Phi in a two particle Coincidence
+		
+		// Asymmetry plots
+		std::vector< std::vector<TH1*> >fHistAsym;///< MFPAD in z vs. R of electron in coincidence
+		std::vector<TH2D* >fHistAsymKERvsEe;///< MFPAD in z vs. R of electron in coincidence
+		
+		
 		//@}
 		
 		

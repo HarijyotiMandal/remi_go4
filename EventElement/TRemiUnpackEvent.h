@@ -40,6 +40,9 @@ class TRemiUnpackEvent : public TRemiEventElement
 		std::vector<TRemiDetectorHit>	fiIonHits;	///< Stores ion detector hits
 		std::vector<TRemiDetectorHit>	fiElectronHits;	///< Stores electron detector hits
 		Float_t	fiDelayPP;	///< Pump-probe delay value
+		Float_t	fiHeNeInterf1;	///< HeNe Interferometer value
+		Float_t	fiHeNeInterf2;	///< HeNe Interferometer value
+		Float_t	fiTestInterf;	///< Test Interferometer value
 		
 	private:
 	

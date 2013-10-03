@@ -64,6 +64,14 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 	  
 		/** \name Pipico related objects */
 		//@{
+	  
+		TH2I* fHeNeInterf1_delay; ///< HeNe Interferometer 1
+		TH2I* fHeNeInterf2_delay; ///< HeNe Interferometer 2
+		TH2I* fTestInterf_delay; ///< Testinterferometer 
+		//@}
+	  
+		/** \name Pipico related objects */
+		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
 		TH2I*	fPiPiPiCo;	///< Ion-Ion+Ion coincidence plot
 		TH2I*	fPePeCo;	///< Ion-Ion coincidence plot

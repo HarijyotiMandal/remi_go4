@@ -359,12 +359,16 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
  	fHistKER = std::vector<TH1I*>(mNumCoincidences);
  	fHistKERvsEeTot = std::vector<TH2I*>(mNumCoincidences);
  	fHistKERvsEtot = std::vector<TH2I*>(mNumCoincidences);
+ 	fHistKERvsEtotCorrected = std::vector<TH2I*>(mNumCoincidences);
  	fHistEeTotvsEtot = std::vector<TH2I*>(mNumCoincidences);
 	
  	fHistDeltaPhi = std::vector<TH1I*>(mNumCoincidences);
 	
  	fHistDelayCoinc = std::vector<TH1I*>(mNumCoincidences);
  	fHistKERvsDelay = std::vector<TH2I*>(mNumCoincidences);
+	
+	//Asymmetry histograms 
+	fHistAsymKERvsEe = std::vector<TH2D* >(mNumCoincidences);
 	
 	//Create histograms of single particle in coinc.
     	fHistPzSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
@@ -424,6 +428,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
  	fHistMFPADthetaVsEeParIrreg = std::vector< std::vector<TH2I*> >(mNumCoincidences);
  	fHistMFPADthetaVsKERParIrreg = std::vector< std::vector<TH2I*> >(mNumCoincidences);
 	fHistMFPADthetaKerVsEeParIrreg = std::vector< std::vector<TH2D*> >(mNumCoincidences);
+	
 	
 	//Create histograms of single particle vs. sum property	
     	fHistDeltaPhiVsPz = std::vector< std::vector<TH2I*> >(mNumCoincidences);
@@ -513,6 +518,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  htitle = "KER vs. total energy of all particles "+ mCoincidencesLongName[i];
 		  fHistKERvsEtot[i] = MakeH2<TH2I>(hname, htitle, HistEtotBins, HistEtotMin, HistEtotMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "E_e tot (eV)", "KER (eV)");	
 		  
+		  hname = "KERvsETotCorrected_fin_" + mCoincidencesShortName[i];
+		  htitle = "KER vs. total energy corrected of all particles "+ mCoincidencesLongName[i];
+		  fHistKERvsEtotCorrected[i] = MakeH2<TH2I>(hname, htitle, HistEtotBins, HistEtotMin, HistEtotMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "E_e tot (eV)", "KER (eV)");	
+		  
 		  hname = "EeTotvsEtot_fin_" + mCoincidencesShortName[i];
 		  htitle = "Total energy of electrons vs. total energy of all particles  "+ mCoincidencesLongName[i];
 		  fHistEeTotvsEtot[i] = MakeH2<TH2I>(hname, htitle, HistEtotBins, HistEtotMin, HistEtotMax, HistEtotBins, HistEtotMin, HistEtotMax, folder, "E_e tot (eV)", "KER (eV)");	
@@ -532,7 +541,15 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fHistKERvsDelay[i] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Pump-probe-delay (fs)", "KER (eV)");	
 		}
 		
-		
+		//Asymmetry histograms
+		if(mCoincidencesNumIons[i] ==1 && mCoincidencesNumElectrons[i] == 1)
+		  {
+		    folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/asymmetry/";
+		    hname = "AsymmetryKER_vs_Ee_fin_" + mCoincidencesShortName[i];
+		    htitle = "Asymmetry in KER vs. energy ele of " + mCoincidencesLongName[i];
+		    fHistAsymKERvsEe[i] = MakeH2<TH2D>(hname, htitle, HistEtotBins, HistEtotMin, HistEtotMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder,  "Ee [eV]", "KER [eV]");
+		 
+		  }
 		
 		//Create histograms of single particles in coincidences from calc-step output		
 		fHistPzSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
@@ -592,7 +609,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fHistMFPADthetaVsEeParIrreg[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 		fHistMFPADthetaVsKERParIrreg[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 		fHistMFPADthetaKerVsEeParIrreg[i] = std::vector<TH2D*>(mCoincidencesNumParticles[i]);
-		
+				
 		//Create histograms of single particle vs. sum property
 		fHistDeltaPhiVsPz[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 
@@ -677,6 +694,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  htitle = "Theta vs. Phi in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistThetaVsPhiSingle[i][j] = MakeH2<TH2I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Phi (deg)", "Theta (rad)");
 	
+
+		  
 		  //MFPADS only make sense for 2-particle coinc consisting of 1 ele and 1 ion. 
 		  //Histo is only created for electron.
 		  if(mCoincidencesNumIons[i] ==1 && mCoincidencesNumElectrons[i] == 1 && mCoincidencesParticlesType[i][j] == "ele")
@@ -860,6 +879,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		 
 		    
 		  }
+		  
+	
 		  
 		  //vs sum histograms
 		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/vsSum/";
@@ -1133,6 +1154,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	      //Variable for single particle momentum and energy
 	      Float_t EnSingle[mCoincidencesNumParticles[j]];
 	      TRemiPxyz PSingle[mCoincidencesNumParticles[j]];
+	      Float_t MassSingle[mCoincidencesNumParticles[j]];
 
 				
 	      Bool_t coincConditionsFlag = true;	
@@ -1157,6 +1179,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      //calculate single particle momentum and energy
 		      EnSingle[l] = fInput->fCoincidences[i].GetParticle(k).Energy();
 		      PSingle[l] =fInput->fCoincidences[i].GetParticle(k).Mom();
+		      MassSingle[l] =fInput->fCoincidences[i].GetParticle(k).GetMass();
 		      
 		      //test conditions that are applied to single particle momentum and energy
 		      singleConditionsFlag*= fConPzSingle[j][l]->Test( PSingle[l].Z() );
@@ -1262,6 +1285,22 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  {
 		    fHistKERvsEeTot[j]->Fill(mEeTot, mKER); // KER vs. Ee_tot
 		    fHistKERvsEtot[j]->Fill( Etot, mKER); // KER vs. E_tot
+		    
+		    if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1)
+		    {
+		      int ele=0, ion=1;
+		      
+		      if (mCoincidencesParticlesType[j][1] == "ele")
+		      {
+		      ele=1; ion=0;
+		      }
+		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
+		      double mKERcorrected = Pmolec.Energy(MassSingle[ion]);
+		      
+		      fHistKERvsEtotCorrected[j]->Fill( mKERcorrected +  mEeTot, mKERcorrected); // KER vs. E_tot
+		      
+		    }
+		    
 		    fHistEeTotvsEtot[j]->Fill( Etot, mEeTot); // Ee_tot vs. E_tot
 		  }
 		  
@@ -1428,6 +1467,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fHistMFPADthetaKerVsEeParIrreg[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
 		    }
 		    
+		    
+		    //Asymmetry plots
+// 		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
+		    Float_t CosTheta  = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
+		    fHistAsymKERvsEe[j]->Fill(EnSingle[ion], EnSingle[ele],  ((CosTheta) < 0) ? 1 : -1);
 		  }
 		}
 		

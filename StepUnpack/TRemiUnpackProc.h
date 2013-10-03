@@ -75,6 +75,14 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TRemiUnpackProcDelay* fDelay;	///< Handles calibration of Delay stage signal
 		Bool_t	mUseDelay;	///< Is a delay stage employed?
 		Float_t mDelayPP;	///< Value of the pump-probe delay
+		
+	// Interferometer related objects
+		Int_t mAdcHeNeInterf1;	///< ADC Channel of the first HeNe interferometer 
+		Float_t mHeNeInterf1;	///< Value of the first HeNe interferometer 
+		Int_t mAdcHeNeInterf2;	///< ADC Channel of the second HeNe interferometer 
+		Float_t mHeNeInterf2;	///< Value of the second HeNe interferometer 
+		Int_t mAdcTestInterf;	///< ADC Channel of the in chamber interferometer 
+		Float_t mTestInterf;	///< Value of the in chamber interferometer 
 
 	// other objects
 		
@@ -85,6 +93,11 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 
 	//Time dependence histograms
+	
+	// Interferometer related histograms
+	TH2I* fHeNeInterf1_delay; ///< Display HeNe interferometer 1 value vs. delay
+	TH2I* fHeNeInterf2_delay; ///< Display HeNe interferometer 2 value vs. delay
+	TH2I* fTestInterf_delay; ///< Display test interferometer value vs. delay
 	
 	
 	// Delay dependent histograms
