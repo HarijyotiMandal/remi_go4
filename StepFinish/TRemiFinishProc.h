@@ -13,7 +13,8 @@
 
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
-#include "../../../bin/go4-4.5.4/include/TGo4CondArray.h"
+// #include "../../../bin/go4-4.5.4/include/TGo4CondArray.h"
+#include "../include/TGo4CondArray.h"
 
 #include "TGo4EventProcessor.h"
 

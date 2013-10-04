@@ -168,11 +168,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	// Interferometer Histograms
 	folder = basefolder + "/Interferometer/";
-	hname = "piInterf1_vs_delay_unpack";
+	hname = "HeNEInterf1_vs_delay_unpack";
 	htitle = "PI Interf vs Delay"; 
 	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "unp_hist_interf_bins" , "unp_hist_interf_min", "unp_hist_interf_max", folder, "delay [fs]", "bits");
 
-	hname = "piInterf2_vs_delay_unpack";
+	hname = "HeNeInterf2_vs_delay_unpack";
 	htitle = "PI Interf vs Delay"; 
 	fHeNeInterf2_delay = MakeH2<TH2I> (hname, htitle, "unp_hist_delay_pp_bins", "unp_hist_delay_pp_min", "unp_hist_delay_pp_max", "unp_hist_interf_bins" , "unp_hist_interf_min", "unp_hist_interf_max", folder, "delay [fs]", "bits");
 
@@ -337,7 +337,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->AddIon(mHit_r[j]);
 		}
 		fOutput->fiDelayPP = mDelayPP;
-
+		fOutput->fiHeNeInterf1 = mHeNeInterf1;
+		fOutput->fiHeNeInterf2 = mHeNeInterf2;
+		fOutput->fiTestInterf = mTestInterf;
 	}
 	
 	fOutput->SetValid(valid);

@@ -25,6 +25,7 @@ class TRemiDelayParameter : public TGo4Parameter
 		Float_t Fullrange_raw;	///< full scan range in ADC raw bins
 		Float_t	Fullrange_fs;	///< [fs] full scan range in fs
 		Float_t	Offset;	///< [fs] Zero point offset
+		Float_t Shift; ///< [fs] Delay shift, does the same as "Offset" but is meant to be used to correct drifts.
 		
 	private:
 		void Init()
@@ -32,6 +33,7 @@ class TRemiDelayParameter : public TGo4Parameter
 			Fullrange_raw = 1000;
 			Fullrange_fs = 1000;
 			Offset = 0;
+			Shift = 0;
 		}
 	
 	ClassDef(TRemiDelayParameter,1);
