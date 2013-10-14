@@ -50,6 +50,9 @@ void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
 void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
 	fiDelayPP = 0;
+	fiHeNeInterf1 = 0;
+	fiHeNeInterf2 = 0;
+	fiTestInterf = 0;
 	fiIonHits.clear();
 	fiElectronHits.clear();
 }

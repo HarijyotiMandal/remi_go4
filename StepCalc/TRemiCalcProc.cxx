@@ -50,6 +50,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
 
+	
 	// Constants for ions
 	basename = "calc_ions_";
 
@@ -99,6 +100,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t electron_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_xy_bins";
 	Int_t electron_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
+	
+	
+	//Constants for ADC channels
+	fieldname = "calc_hist_adc_min";
+	Double_t calc_hist_raw_adc_min = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "calc_hist_adc_max";
+	Double_t calc_hist_raw_adc_max = fConfigFile->read(fieldname.Data(), 4096);
+	fieldname = "calc_hist_adc_bins";
+	Int_t calc_hist_raw_adc_bins = fConfigFile->read(fieldname.Data(), 1024);
 	
 	// Constants for Output objects
 	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);
@@ -197,12 +207,32 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
+	
+	// Interferometer histograms
+	
+	folder = basefolder + "/Interferometer";
+	hname = "HeNeInterf1_vs_delay_calc";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [fs]", "bits");
+
+	hname = "HeNEInterf2_vs_delay_calc";
+	htitle = "PI Interf vs Delay"; 
+	fHeNeInterf2_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_adc_bins" , "calc_hist_adc_min", "calc_hist_adc_max", folder, "delay [fs]", "bits");
+
+	hname = "testInterf_vs_delay_calc";
+	htitle = "In Chamber interferometer vs Delay"; 
+	fTestInterf_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_adc_bins" , "calc_hist_adc_min", "calc_hist_adc_max", folder, "delay [fs]", "bits");
+
 
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/P" + ion_short + "P" + ion_short;
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+	
+	hname = "P" + electron_short + "P" + electron_short + "Co";
+	htitle = electron_short + " Tof 2 vs. Tof 1";
+	fPePeCo = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
 
 // 	hname = "P" + ion_short + "P" + ion_short + "UnCo";
@@ -553,11 +583,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
-			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 			else
 			{
-			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 		}
 	}
@@ -774,7 +804,20 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
+			for (UShort_t j=i+1; j<mNumElecHits; j++)
+			{
+			  fPePeCo->Fill(fInput->fiElectronHits[i].Tof(), fInput->fiElectronHits[j].Tof());
+			}
+			
+			
 		}
+		
+		// Interferometer histograms
+		
+		fHeNeInterf1_delay->Fill(mDelayPP, fInput->fiHeNeInterf1);
+		fHeNeInterf2_delay->Fill(mDelayPP, fInput->fiHeNeInterf2);
+		fTestInterf_delay->Fill(mDelayPP, fInput->fiTestInterf);
+		
 		
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)
@@ -875,7 +918,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						
 						fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
 						fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
-						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()));
+						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()/180*TMath::Pi()));
 						
 						fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 
@@ -929,6 +972,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		//----------------------------//
 		UInt_t OutputCounter = 0;
 		
+		//Assign delay to output event
+		fOutput->fDelayValue = mDelayPP;
+		
 		// Loop through all momentum species selected for output
 		for (UInt_t i=0; i<fOutputMomCalc.size(); i++)
 		{
@@ -940,7 +986,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		}
 		
-		// Loop through all coincidence channels selected for outputzz
+		// Loop through all coincidence channels selected for output
 		for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
 		{
 			// Now loop through all actual events for the gicen channel
@@ -955,7 +1001,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			valid = kTRUE;       // events are not stored until kTRUE is set
 			
 	} //  if (inputevt->IsValid())
-	
+	fOutput->SetValid(valid);
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
 	
