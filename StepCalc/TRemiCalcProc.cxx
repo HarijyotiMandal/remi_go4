@@ -102,7 +102,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Int_t electron_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
 	
 	
-	//Constants for ADC channels
+	//Constants for ADC channels (does not work for some reason)
 	fieldname = "calc_hist_adc_min";
 	Double_t calc_hist_raw_adc_min = fConfigFile->read(fieldname.Data(), 0);
 	fieldname = "calc_hist_adc_max";
@@ -213,7 +213,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder + "/Interferometer";
 	hname = "HeNeInterf1_vs_delay_calc";
 	htitle = "PI Interf vs Delay"; 
-	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "delay [fs]", "bits");
+	fHeNeInterf1_delay = MakeH2<TH2I> (hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_adc_bins" , "calc_hist_adc_min", "calc_hist_adc_max", folder, "delay [fs]", "bits");
 
 	hname = "HeNEInterf2_vs_delay_calc";
 	htitle = "PI Interf vs Delay"; 
@@ -583,11 +583,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			
 			if(fCoincidenceHandler[i].GetParticleName(j) == (TString)"ele")
 			{
-				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 			else
 			{
-				fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_theta_bins", "calc_electrons_hist_theta_min", "calc_electrons_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
+			fTheta_Delay[i][j] = MakeH2<TH2F>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Delay (fs)", "Cos Angle Theta");
 			}
 		}
 	}
@@ -918,7 +918,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						
 						fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
 						fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
-						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()/180*TMath::Pi()));
+						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()));
 						
 						fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 
