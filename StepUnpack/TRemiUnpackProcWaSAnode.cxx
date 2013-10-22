@@ -90,9 +90,9 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	
 	// Create pattern
 	pattern=
-			(fRawData->fiADC[mAdcChanWe]>0 && fRawData->fiADC[mAdcChanWe]<3840 ? 0x1 : 0) +
-			(fRawData->fiADC[mAdcChanSt]>0 && fRawData->fiADC[mAdcChanSt]<3840 ? 0x2 : 0) +
-			(fRawData->fiADC[mAdcChanMe]>0 && fRawData->fiADC[mAdcChanMe]<3840 ? 0x4 : 0);
+			(fRawData->fiADC[mAdcChanWe]>fParaPos->ADCoffset && fRawData->fiADC[mAdcChanWe]<3840 ? 0x1 : 0) +
+			(fRawData->fiADC[mAdcChanSt]>fParaPos->ADCoffset && fRawData->fiADC[mAdcChanSt]<3840 ? 0x2 : 0) +
+			(fRawData->fiADC[mAdcChanMe]>fParaPos->ADCoffset && fRawData->fiADC[mAdcChanMe]<3840 ? 0x4 : 0);
 	if( pattern==7 ) flag_pos = kTRUE;
 	fPattern->Fill(pattern);
 	

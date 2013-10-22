@@ -56,6 +56,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
 		TH1I* fHite_input; ///< Number of electron hits from Unpack Step
 		TH1I* fHiti_input; ///< Number of ion hits from Unpack Step
+		TH1I*	fTestEnergy;
 	  
 		/** \name Pipico related objects */
 		//@{
@@ -65,6 +66,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		//@}
 		
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+		std::vector<TRemiPxyz> momElec;
 		
 		/** \name Input */
 		//@{

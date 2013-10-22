@@ -128,7 +128,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = ion_long + " hits as come from Unpack step";
 	fHiti_input = MakeH1<TH1I> (hname, htitle, 15, 0, 15, folder, "No. of Hits");
 	
-	
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
@@ -180,7 +179,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (CoincFinderIt == fCoincidenceHandler.end())
 			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
 	}
-	
+	momElec = std::vector<TRemiPxyz> (mNumElec);
 	
 	//-----------------------------------------------------------------//
 	// Creation of parameters (check if restored from auto save file): //
@@ -352,7 +351,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		}
 
-
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
@@ -362,17 +360,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
 			
-			// Showing two ways to loop through coincidences to create spectra
-			// 1st
-/*			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
-			{
-			}*/
-			// 2nd
-/*			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
-			{
-			}*/
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
+
 			}
 		}
 		

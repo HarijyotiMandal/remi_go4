@@ -54,8 +54,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fieldname = coincbasename + "missing_position";
 	mMissingPosition = fConfigFile->read (fieldname.Data(), false);
 	
+	fieldname = coincbasename + "electron_correlation";
+	mElectronCorrelation = fConfigFile->read (fieldname.Data(), false);
+	
 	mHaveSameSpecies = kFALSE;
 	
+	//----------------------------------------------------------------------
+	// identify particles in coincidence channel
+	// - particle names are extracted and hash is written to mParticleIdentifiers[i]
 	mParticleNames = std::vector<TString> (mNumParticles);
 	mParticleIdentifiers = std::vector<UInt_t> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
@@ -68,6 +74,19 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		for (UInt_t j=0; j<i; j++)
 			if (mParticleIdentifiers[i] == mParticleIdentifiers[j])
 				mHaveSameSpecies = kTRUE;
+	}
+	//----------------------------------------------------------------------
+	
+	fieldname = "calc_electrons_num_species";
+	mNumElectrons = fConfigFile->read (fieldname.Data(), 0);
+	
+	mElectrons = std::vector<TString> (mNumElectrons);
+	mElectronIdentifiers = std::vector<UInt_t> (mNumElectrons);
+	for (UInt_t i=0; i<mNumElectrons; i++)
+	{
+		fieldname.Form("calc_electrons_species_%i_shortname", i);
+		mElectrons[i] = fConfigFile->read<TString>(fieldname.Data(), "");
+		mElectronIdentifiers[i] = mElectrons[i].Hash();
 	}
 	
 	fieldname = basename + "_hist_num_bins";
@@ -94,8 +113,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
-	
 	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
+	fElecMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
 	std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
 	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
 	{
@@ -114,10 +133,26 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		}
 	}
 	
+	for (std::vector<UInt_t>::iterator ThisEIdentifier = mElectronIdentifiers.begin(); ThisEIdentifier != mElectronIdentifiers.end(); ++ThisEIdentifier)
+	{
+		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
+		{
+			if (ThisMomCalc->GetIdentifier() == *ThisEIdentifier) 
+			{
+				fElecMomentumCalculators.push_back(&(*ThisMomCalc));
+				break;
+			}
+		}
+	}
+
 	fPartIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	mFoundCoincidences = std::vector<TRemiCoincidence*> ();
+	
+	fElectronBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumElectrons);
+	fElectronEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumElectrons);
+	fElectronIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumElectrons);
 	
 	//-------------------//
 	// Create histograms //
@@ -141,10 +176,26 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
-	hname = "KER_vs_Pze_" + mShortName;
-	htitle = "Kin. energy release for " + mLongName + " coincidence vs. pz";
-	fHistKerVsPze = MakeH2<TH2I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, HistSumBins, HistSumMin, HistSumMax, folder, "Energy (eV)");
-	
+	if (mElectronCorrelation)
+	{
+		fHistKerVsEne = std::vector<TH2I*> (mNumElectrons);
+		fHistEleHits = std::vector<TH1I*> (mNumElectrons);
+		fHistEleEnergy = std::vector<TH1I*> (mNumElectrons);
+		for (UInt_t i=0; i<mNumElectrons; i++)
+		{
+			hname = "KER_vs_E_" + mElectrons[i] + "_" + mShortName;
+			htitle = "Kin. energy release for " + mLongName + " coincidence vs. E_e" + mElectrons[i];
+			fHistKerVsEne[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "KER (eV)", mElectrons[i] + " Energy (eV)");
+			
+			hname = "Energy_" + mElectrons[i] + "_" + mShortName;
+			htitle = "Energy for " + mElectrons[i] + " in " + mLongName;
+			fHistEleEnergy[i] = MakeH1<TH1I>(hname, htitle, "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Energy " + mElectrons[i] + " (eV)");
+			
+			hname = "NumHits_" + mElectrons[i] + "_" + mShortName;
+			htitle = "Number of Hits for " + mElectrons[i] + " in " + mLongName;
+			fHistEleHits[i] = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
+		}
+	}
 	hname = "Pz_coinc_" + mShortName;
 	htitle = "Pz " + mLongName + " coincidence vs. pz";
 	fHistPzCoinc = MakeH2<TH2I>(hname, htitle, "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "Pz (a.u.)", "Pz (a.u.)");
@@ -166,6 +217,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistYTof = std:: vector<TH2I*> (mNumParticles);
 	fHistEnergy = std::vector<TH1I*> (mNumParticles);
 	fHistKerVsEnergy = std::vector<TH2I*> (mNumParticles);
+	fHistKerVsTheta = std::vector<TH2I*> (mNumParticles);
 	fHistPhi = std::vector<TH1I*> (mNumParticles);
 	fHistTheta = std::vector<TH1I*> (mNumParticles);
 	fHistShperical = std::vector<TH2I*> (mNumParticles);
@@ -336,6 +388,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hname = "Theta_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Polar angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		fHistTheta[i] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder, "Theta (degrees)");
+		
+		hname = "KerVsTheta_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Kinetic energy relase vs. " + mParticleNames[i] + " Theta " + mLongName + " coincidence";
+		hytitle = "Theta " + mParticleNames[i] + " (deg.)";
+		fHistKerVsTheta[i] = MakeSphericalH2<TH2I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, HistThetaBins, 0, 180, folder, "KER (eV)", hytitle);
 		
 		hname = "Spherical_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Solid angle emission pattern " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -739,6 +796,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistDeltaPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Phi() - MomOther.Phi());
 			
 			fHistKerVsEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy(), (*CoinIt)->GetKer());
+			fHistKerVsTheta[i]->Fill((*CoinIt)->GetKer(), (*CoinIt)->GetParticle(i).Mom().Theta());
 			fHistKerVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetKer());
 			fHistKerVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetKer());
 			fHistKerVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetKer());
@@ -753,14 +811,22 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
-		NumCoincidences++;
-		
-		if (mNumParticles == 3)
+		if ( mNumElectrons && mElectronCorrelation )
 		{
-			fHistKerVsPze->Fill( (*CoinIt)->GetKer() , (*CoinIt)->GetParticle(0).Mom().Z() );
-			fHistKerVsPze->Fill( (*CoinIt)->GetKer() , (*CoinIt)->GetParticle(1).Mom().Z() );
-			FillCoincidenceNewtonPlots(*(*CoinIt));
+			for (UInt_t j=0; j<mNumElectrons; j++)
+			{
+				fElectronBegins[j] = fElecMomentumCalculators[j]->GetCalculatedParticles().begin();
+				fElectronIts[j] = fElectronBegins[j];
+				fElectronEnds[j] = fElecMomentumCalculators[j]->GetCalculatedParticles().end();
+				if ( (*fElectronIts[j])->GetMass() == 1.)
+				{
+					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), (*fElectronIts[j])->Energy() );
+					fHistEleEnergy[j]->Fill((*fElectronIts[j])->Energy());
+				}
+			}
 		}
+		
+		NumCoincidences++;
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
 	

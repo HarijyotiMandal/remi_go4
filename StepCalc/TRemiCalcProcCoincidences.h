@@ -72,6 +72,17 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TString>	mParticleNames;	///< Short names of the different species in this channel
 		std::vector<UInt_t>	mParticleIdentifiers;	///< Hash codes of the species' short names
 		Bool_t	mMissingPosition;	///< Missing position information flag of a coincidence particle
+		Bool_t  mElectronCorrelation;	///< Correlate with electron?
+		//@}
+		
+		/** \name Test declarations for non-coincident particles */
+		//@{
+		UInt_t	mNumElectrons;	///< Number of electrons
+		std::vector<TString>	mElectrons;	///< Short names of the different electrons in the analysis
+		std::vector<UInt_t>	mElectronIdentifiers;	///< Hash codes of electrons' short names
+		std::vector< std::vector<TRemiParticle*>::iterator > fElectronIts;
+		std::vector< std::vector<TRemiParticle*>::iterator > fElectronBegins;
+		std::vector< std::vector<TRemiParticle*>::iterator > fElectronEnds;
 		//@}
 		
 		/** \name Momentum sum conditions */
@@ -90,7 +101,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
-		TH2I*	fHistKerVsPze;	///< Histogram for total KER vs. electron pz
+		std::vector<TH2I*>	fHistKerVsEne;	///< Histogram for total KER vs. electron energy
+		std::vector<TH1I*>	fHistEleEnergy;	///< Histogram for electron energy
+		std::vector<TH1I*>	fHistEleHits;	///< Hist for electron hits
 		TH2I*	fHistPzCoinc;	///< Histogram for pz/pz coincidence
 		TH1I*	fHistTofDiff;	///< Tof difference
 		//@}
@@ -119,6 +132,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		/** \name Spectra and pictures showing kinetic energie release vs. individual particles' momenta */
 		//@{
 		std::vector<TH2I*>	fHistKerVsEnergy;	///< Spectra showing KER vs. energy of each particle
+		std::vector<TH2I*>	fHistKerVsTheta;	///< Spectra showing KER vs. theta of each particle
 		std::vector<TH2I*>	fHistKerVsPx;	///< Spectra showing KER vs. X momentum of each particle
 		std::vector<TH2I*>	fHistKerVsPy;	///< Spectra showing KER vs. y momentum of each particle
 		std::vector<TH2I*>	fHistKerVsPz;	///< Spectra showing KER vs. Z momentum of each particle
@@ -166,6 +180,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 		
 		std::vector<TRemiCalcProcMomentum*>	fMomentumCalculators;	///< Pointers to the momentum calculators of the constituent particles
+		std::vector<TRemiCalcProcMomentum*>	fElecMomentumCalculators;	///< Pointers to the momentum calculators of the electrons
 		
 		/** \name Iterators for the coincidence finding */
 		//@{

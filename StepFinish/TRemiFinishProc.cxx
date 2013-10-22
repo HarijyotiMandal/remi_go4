@@ -23,7 +23,7 @@
 TRemiFinishProc::TRemiFinishProc(const char* name)
 		:TGo4EventProcessor(name), TRemiIncludeFunctions(FINISHCONFIG)
 {
-	TString hname, htitle, folder, basefolder = "Fin";
+	TString hname, htitle, folder, subfolder, basefolder = "Fin";
 	
 	cout << "**** TRemiFinishProc: Create" << endl;
 	
@@ -47,7 +47,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	//------------------------//
 	// Creation of Histograms //
 	//------------------------//
-	
 	folder = basefolder + "/numbers";
 	
 	fHistNumParticles = MakeH1<TH1I>("NumParticles", "Number of particles per Event", "fin_hist_numbers_max", "null", "fin_hist_numbers_max", folder);

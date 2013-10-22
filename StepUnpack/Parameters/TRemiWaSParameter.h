@@ -22,6 +22,7 @@ class TRemiWaSParameter : public TGo4Parameter
 		virtual ~TRemiWaSParameter() {}
 		
 		Float_t ADCscale[3]; ///< Scaling factors for the electrodes Wedge, Strip and Meander
+		Float_t ADCoffset;	///< lower boundary for ADC values
 		Float_t scalex; ///< Scales X coordinate
 		Float_t scaley; ///< Scales Y coordinate
 		Float_t phi; ///< Angle to rotate image
@@ -41,6 +42,7 @@ class TRemiWaSParameter : public TGo4Parameter
 			ADCscale[0]=1;
 			ADCscale[1]=1;
 			ADCscale[2]=1;
+			ADCoffset = 0;
 			scalex=1;
 			scaley=1;
 			phi = 85.000000;
