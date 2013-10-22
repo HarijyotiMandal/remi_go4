@@ -79,13 +79,17 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPzi_Pze;	///< Histogram showing ion long. momentum vs elctr. long. mom.
 
 		TH2I*	fTofi1_Tofi2;	///< Histogram showing ion1 ToF vs ion2 ToF.
+		TH1I*	fTofi_sum;	///< Histogram showing ion1 ToF plus ion2 ToF.		
 		TH2I*	fZoomTofi1_Tofi2; ///< Histogram showing zoomed ion1 ToF vs ion2 ToF.	
+		TH2I*	fTofe1_Tofe2;  ///< Histogram showing TOF of electron 1 versus  TOF of electron 2
 
 		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
 		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
 		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
 		TH1I*	fPzSum_i_e;	///< Histogram for longitudinal momentum sum of ion plus electron
 		TH2I*	fXYe_scaled;	///< Histogram showing electron position after scaling and shifting
+		TH2I*	fXTofe_scaled;	///< Histogram showing electron X position vs ToF after scaling and shifting
+		TH2I*	fYTofe_scaled;	///< Histogram showing electron Y position vs ToF after scaling and shifting
 		TH1I*	fRade_scaled;		///< Histogram showing electron radial position after scaling and shifting
 		TGo4Picture* fMaskEne; ///< Mask for Histogram for alignment ease
 		TGo4Picture* fMaskEnr; ///< Mask for Histogram for alignment ease
@@ -94,6 +98,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TGo4Picture* fMaskPzi_Pze; ///< Mask for Histogram for alignment ease
 		TH2I*	fXYr_input;	///< Display ion position picture as it comes from Unpack step
 		TH2I*	fXYr_scaled;	///< Histogram showing ion position after scaling and shifting
+		TH2I*	fXTofr_scaled;	///< Histogram showing ion X position vs ToF after scaling and shifting
+		TH2I*	fYTofr_scaled;	///< Histogram showing ion Y position vs ToF after scaling and shifting
 		TH1I*	fTr_input;	///< Display ion time-of-flight as it comes from Unpack step
 		std::vector<TH1I*>	fEne;	///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;	///< Showing each ion's energy
@@ -140,6 +146,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		TGo4WinCond*			fcon_delay; 	///< Condition on delay
 		std::vector<TGo4PolyCond*>	fcon_ti1_ti2;	///< Poly-Condition on ToF of ion 1 vs ToF of ion 2
+		TGo4WinCond*			fcon_tofi_sum; 	///< Condition on tof sum of ion 1 and ion 2
 		TGo4WinCond*			fcon_pzsum; 	///< Condition on Z momentum sum
 		TGo4WinCond*			fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*			fcon_PySum;	///< Y Momentum sum condition

@@ -46,10 +46,14 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
         private:
 		
 		TH1I* fCts_delay;	///< Histogram showing Event counts versus optical delay
+
+//		Versuch Tof Elec in Fin step
 //		std::vector<TH2I*>	fTofe_delay;	///< Histogram showing electron tof versus optical delay
 //		std::vector<TH2I*>	fTofr_delay;	///< Histogram showing ion tof versus optical delay
+
 		std::vector<TH2I*>	fEne_delay;	///< Histogram showing electron Energy versus optical delay
 		std::vector<TH2I*>	fEnr_delay;	///< Histogram showing ion Energy versus optical delay
+		TH2I*			fEne_tot_delay;	///< Histogram showing energy of 1.electron plus energy of 2.electron
 //		TH1I*			fMolecElecAngle;  ///< Emssion angle of first electron (with respect to molecule)
 		TH1I*			fMolecElecAngleCos;  ///< Emssion angle of first electron (with respect to molecule) with sinosoidal correction
 //		TH2I*			fMolecElecAngle_delay;  ///< Emssion angle of first electron (with respect to molecule) versus delay
@@ -74,7 +78,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1D*			fAsymEne;		///< Histogram correlated and anticorrelated electron energy, asymmetry
 		TH1D*			fAsymEntot;		///< Histogram correlated and anticorrelated total energy, asymmetry
 		TH1D*			fAsymEndiff;		///< Histogram correlated and anticorrelated energy difference, asymmetry
-		TH2D*			fAsymEne_2Enr;		///< Histogram showing electron energy vs KER, asymmetry
+		TH2D*			fAsymEncorr;		///< Histogram showing electron energy vs KER, asymmetry
 		TH2D*			fAsymEtot_KER;		///< Histogram showing KER vs Etot, asymmetry
 		TH2D*			fAsymEtot_Ene;		///< Histogram showing Ee vs Etot, asymmetry
 		TH1D*			fAsymdelay;		///< Delay, asymmetry
@@ -99,18 +103,32 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>	fThetaCos_i_delay;	///< Histogram showing ion angular distribution with cosine correction versus optical delay
 //		std::vector<TH2I*>	fThetaSinOdial_i_delay;	///< Histogram showing ion angular distribution versus optical delay
 		std::vector<TH2I*>	fPhi_i_delay;		///< Histogram showing ion angular distribution versus optical delay		
-		TH2I*	fPzi_Pze;	///< Histogram showing ion long. momentum vs elctr. long. mom.
-		TH2I*	fPxi_Pxe;	///< Histogram showing ion X momentum vs elctr. X mom.
-		TH2I*	fPyi_Pye;	///< Histogram showing ion Y momentum vs elctr. Y mom.
-		TH2I*	fPri_Pre;	///< Histogram showing ion trans. momentum vs elctr. trans. mom.
+		
+		std::vector<TH2I*>	fPzi_Pze;			///< Histogram showing ion long. momentum vs electr. long. mom.
+		std::vector<TH2I*>	fPxi_Pxe;			///< Histogram showing ion X momentum vs electr. X mom.
+		std::vector<TH2I*>	fPyi_Pye;			///< Histogram showing ion Y momentum vs electr. Y mom.
+		std::vector<TH2I*>	fPri_Pre;			///< Histogram showing ion trans. momentum vs electr. trans. mom.
+		TH2I*			fPze1_Pze2;			///< Histogram showing electron 1 long. momentum vs electron 2 long. mom.
+		TH2I*			fPre1_Pre2;			///< Histogram showing electron 1 long. momentum vs electron 2 long. mom.		
+		TH1I*			fEne_tot;			///< Histogram showing electron 1 energy plus electron 2 energy
+		TH2I*			fEne1_Ene2;			///< Histogram showing electron 1 energy vs electron 2 energy
+		TH2I*			fThetaCos_e1_ThetaCos_e2;	///< Histogram showing electron 1 angle theta vs electron 2 angle theta
+		TH2I*			fPhi_e1_Phi_e2;			///< Histogram showing electron 1 angle phi vs electron 2 angle phi
+		TH1D*			fPzi_Pze1_Pze2_sum;		///< Histogram showing longitudinal momentum sum of ion 1, electron 1 and electron 2
 
+		TH2I*			fPze1_Pze2_reconstr;			///< Histogram showing electron 1 long. momentum vs electron 2 long. mom. which has been reconstructed from the doubly charged ion
+		TH2I*			fPre1_Pre2_reconstr;			///< Histogram showing electron 1 long. momentum vs electron 2 long. mom. which has been reconstructed from the doubly charged ion		
+		TH2I*			fThetaCos_e1_ThetaCos_e2_reconstr;	///< Histogram showing electron 1 angle theta vs electron 2 angle theta which has been reconstructed from the doubly charged ion
+		TH2I*			fPhi_e1_Phi_e2_reconstr;		///< Histogram showing electron 1 angle phi vs electron 2 angle phi which has been reconstructed from the doubly charged ion
+
+		
 		TGo4Picture* fMaskPzi_Pze; ///< Mask for Histogram for alignment ease
 
 		std::vector<TH1I*>	fEne;		///< Showing each electron's energy
 		std::vector<TH1I*>	fEnr;		///< Showing each ion's energy
 		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TH1I*	fEn_diff;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
-		TH2I*	fEne_2Enr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
+		TH2I*	fEn_corr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_ThetaCos_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	
@@ -227,7 +245,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		Int_t mNumElec;	///< No. of electrons
 		Int_t mNumIon;	///< No. of ions
-		
+
+//		Versuch Tof Elec in Fin step
 //		std::vector<Double_t>	mTofElec;	///< Times-of-flight of the electrons
 
 		TRemiFinishParameter *fParaFinish; ///< Parameter Object for Fin step
@@ -236,6 +255,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector <TRemiPxyz> mMomIon; ///< Ion momentum vectors
 		std::vector <TRemiPxyz> mMomElec; ///< Electron momentum vectors
 		TRemiPxyz mMomMolec; ///< H2 Molecule momentum vectors
+		TRemiPxyz mMomElec2reconstr; ///< 2nd electron momentum vectors, if momentum of second electron has to be reconstructed from ion and 1st electron momenta
 		TRemiPxyz mMomProj; ///< Initial momentum vector of the projectile;
 
 		Int_t calc_hist_raw_adc_min;	

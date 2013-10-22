@@ -39,6 +39,8 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t scalePz; ///< scaling factor for z momentum
 		Float_t shiftV_x; ///< [a.u.] shift in velocity space in x-direction
 		Float_t shiftV_y; ///< [a.u.] shift in velocity space in y-direction
+		Float_t LincorshiftX; ///< shift linear in ToF in position space in x-direction
+		Float_t LincorshiftY; ///< shift linear in ToF in position space in y-direction		
 		Float_t scaleEn; ///< scaling factor for the particle energy
 		Float_t MagneticField;	///< [Gs] applied magnetic field. Use correct sign! 
 		Float_t u; ///< [V] acceleration voltage. Use correct sign! 

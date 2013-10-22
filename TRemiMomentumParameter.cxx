@@ -38,6 +38,8 @@ void TRemiMomentumParameter::Init()
 	shiftY = 0.;
 	shiftV_x = 0.;
 	shiftV_y = 0.;
+	LincorshiftX = 0;
+	LincorshiftY = 0;
 	scaleEn = 1.;
 	MinRadius = 0.;
 	MagneticField = 0.;

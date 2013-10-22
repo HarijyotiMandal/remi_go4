@@ -572,7 +572,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 	  hname = "XY" + electron_short + "_scaled";
 	  htitle = electron_long + " position after scaling and shifing";
-	  fXYe_scaled = MakeH2<TH2I> (hname, htitle, calc_electrons_hist_xy_bins,  calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	  fXYe_scaled = MakeH2<TH2I> (hname, htitle, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "X [mm]", "Y [mm]");
 	
 
 	  //** This adds lines and circles to the above Histogram (eases up alignment)
@@ -588,9 +588,18 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  AddTF1LineToPicture(-20, 0, 20, 0, fMaskXYe_scaled);
 	  //** End of MakePicture environment
 	
+	  hname = "X_ToF" + electron_short + "_scaled";
+	  htitle = electron_long + " position X vs ToF after scaling and shifing";
+	  fXTofe_scaled = MakeH2<TH2I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	  
+	  hname = "Y_ToF" + electron_short + "_scaled";
+	  htitle = electron_long + " position Y vs ToF after scaling and shifing";
+	  fYTofe_scaled = MakeH2<TH2I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, calc_electrons_hist_xy_bins, calc_electrons_hist_xy_min, calc_electrons_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	
 	  hname = "Rad" + electron_short + "_scaled";
 	  htitle = electron_long + " radial position after scaling and shifing";
 	  fRade_scaled = MakeH1<TH1I> (hname, htitle, calc_electrons_hist_xy_bins, 0, calc_electrons_hist_xy_max, folder, "Radius [mm]", "Counts");
+	  
 	}
 
 	folder = basefolder + "/check-i";
@@ -616,6 +625,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	AddTF1LineToPicture(-40, 0, 40, 0, fMaskXYr_scaled);
 	AddTF1LineToPicture(0, -40, 0, 40, fMaskXYr_scaled);
 	//** End of MakePicture environment
+
+	hname = "X_ToF" + ion_short + "_scaled";
+	htitle = ion_long + " position X vs ToF after scaling and shifing";
+	fXTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+
+	hname = "Y_Tof" + ion_short + "_scaled";
+	htitle = ion_long + " position Y vs ToF after scaling and shifing";
+	fYTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+
 
 
 
@@ -657,18 +675,31 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  fDPhi_Pzr[0] = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, calc_hist_angle_bins, -360, 360, folder, "Pzi [a.u.]", "Phi [deg]");
 	}
 
-
-	hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
-	htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
-	fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
-	
-	hname = "ZoomToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
-	htitle = "zoomed Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
-	fZoomTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
-
-	if(mNumElec > 0)  // Obsolete if mNumElec = 0. Sperl & A.F. 31.05.11
+	if(mNumIon > 1)
 	{
+	  hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	  htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	  fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToF_i2 [ns]");
 
+	  hname = "ToF_" + ion_short + "1" + "_+_ToF_" + ion_short + "2";
+	  htitle = "Time of Flight of " + ion_long + "2" + " plus " + "ToF of " + ion_long + "1";
+	  fTofi_sum = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 + Tof_i2 [ns]");
+	
+	  hname = "ZoomToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	  htitle = "zoomed Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	  fZoomTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
+	}
+	
+	if(mNumElec == 2)
+	{
+	  hname = "ToF_" + electron_short + "1" + "_ToF_" + electron_short + "2";
+	  htitle = "Time of Flight of " + electron_long + "2" + " vs " + "ToF of " + electron_long + "1";
+	  fTofe1_Tofe2 = MakeH2<TH2I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "ToF_e1 [ns]", "ToFe2 [ns]");
+	}
+	
+	
+	if(mNumElec > 0)
+	{
 	  //** This adds lines and circles to the above Histogram (eases up alignment)
 	  hname = "Mask_" + hname;
 	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
@@ -705,6 +736,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  Double_t yvalues[5] = {-ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, -ion_hist_tof_min, -ion_hist_tof_min};
 	  TString hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
 	  fcon_ti1_ti2[0] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+
+	  hname = "ToF_" + ion_short + "1" + "_+_ToF_" + ion_short + "2";
+	  fcon_tofi_sum = MakeWinCon("c_ToFi1_+_ToFi2", "Condition for ToF i1 plus ToF i2", ion_hist_tof_min, 2 * ion_hist_tof_max, hname, basefolder);	  
 	}
 	
 	
@@ -901,15 +935,30 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Input histograms
 		fTr_input->Fill(mTofIon[0]);
 		fXYr_input->Fill(mPosIon[0].X(), mPosIon[0].Y());
-		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY );
+		fXYr_scaled->Fill( (mPosIon[0].X() - fParaMomIon->shiftX + fParaMomIon->LincorshiftX * mTofIon[0]) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY + fParaMomIon->LincorshiftY * mTofIon[0]) * fParaMomIon->scaleY );
+		fXTofr_scaled->Fill( mTofIon[0] - fParaMomIon->shiftT, (mPosIon[0].X() - fParaMomIon->shiftX + fParaMomIon->LincorshiftX * mTofIon[0]) * fParaMomIon->scaleX );
+		fYTofr_scaled->Fill( mTofIon[0] - fParaMomIon->shiftT, (mPosIon[0].Y() - fParaMomIon->shiftY + fParaMomIon->LincorshiftY * mTofIon[0]) * fParaMomIon->scaleY );
+		
+		
 		if(mNumElec > 0)
 		{
-		  fXYe_scaled->Fill( (mPosElec[0].X() - fParaMomElec->shiftX) * fParaMomElec->scaleX, (mPosElec[0].Y() - fParaMomElec->shiftY) * fParaMomElec->scaleY );
+		  fXYe_scaled->Fill( (mPosElec[0].X() - fParaMomElec->shiftX + fParaMomElec->LincorshiftX * mTofElec[0]) * fParaMomElec->scaleX, (mPosElec[0].Y() - fParaMomElec->shiftY + fParaMomElec->LincorshiftX * mTofElec[0]) * fParaMomElec->scaleY );
+		  fXTofe_scaled->Fill( mTofElec[0] - fParaMomElec->shiftT, (mPosElec[0].X() - fParaMomElec->shiftX + fParaMomElec->LincorshiftX * mTofElec[0]) * fParaMomElec->scaleX );
+		  fYTofe_scaled->Fill( mTofElec[0] - fParaMomElec->shiftT, (mPosElec[0].Y() - fParaMomElec->shiftY + fParaMomElec->LincorshiftY * mTofElec[0]) * fParaMomElec->scaleY );
 		}
-//KS 27.05.2011	coincidences as transferred from Unpack step		
-		fTofi1_Tofi2->Fill(fInput->fiTofIon[0], fInput->fiTofIon[1]);
-		fZoomTofi1_Tofi2->Fill(fInput->fiTofIon[0]-ion_hist_zoom_tof_center, fInput->fiTofIon[1]-ion_hist_zoom_tof_center);		
-//end
+
+		if(mNumIon > 1)
+		{
+		  fTofi1_Tofi2->Fill(fInput->fiTofIon[0], fInput->fiTofIon[1]);
+		  fTofi_sum->Fill(fInput->fiTofIon[0] + fInput->fiTofIon[1]);
+		  fZoomTofi1_Tofi2->Fill(fInput->fiTofIon[0]-ion_hist_zoom_tof_center, fInput->fiTofIon[1]-ion_hist_zoom_tof_center);
+		}
+		
+		if(mNumElec == 2)
+		{
+		  fTofe1_Tofe2->Fill(fInput->fiTe[0], fInput->fiTe[1]);		
+		}
+//end			
 
 		//******** Following seczion became obsolet through lines and circles in Picture environment
 		//		Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2;
@@ -1117,7 +1166,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY )*/;
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_tofi_sum->Test(fInput->fiTofIon[0] + fInput->fiTofIon[1])  * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY )*/;
 			  else
 			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY ) */;
 			  
@@ -1177,7 +1226,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid =  fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]);	// Sperl & A.F. 03.06.11
+			    valid = fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_tofi_sum->Test(fInput->fiTofIon[0] + fInput->fiTofIon[1]) ;
 			  else			// A.F. 04.06.11
 			    valid = kTRUE;
 			  

@@ -354,7 +354,7 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	// Constants for Newton algorithm
 	Double_t n_dm = fParaMom->drift * static_cast<Float_t> (mMASS / mNANO / mAUP);
 	Double_t n_twoam = 2 * fParaMom->accel * static_cast<Float_t> (mMASS / mNANO / mAUP);
-	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> (mMASS * mCHARGE / (mAUP*mAUP) );
+	Double_t n_twomq = 2 * fParaMom->u * static_cast<Float_t> ((mMASS) * mCHARGE / (mAUP*mAUP) );
 
 
 	for(UInt_t i=0; i<mNumHits; i++)
@@ -395,7 +395,7 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 
 		// Transverse momentum in au
 
-			mPos[i].SetXY ( (mPos[i].X() - fParaMom->shiftX) * fParaMom->scaleX, (mPos[i].Y() - fParaMom->shiftY) * fParaMom->scaleY ); // First shift, than scale position according to parameters
+			mPos[i].SetXY ( (mPos[i].X() - fParaMom->shiftX + fParaMom->LincorshiftX * mTof[i]) * fParaMom->scaleX, (mPos[i].Y() - fParaMom->shiftY + fParaMom->LincorshiftY * mTof[i]) * fParaMom->scaleY ); // First shift, than scale position according to parameters
 			if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 			{
 				pr = mPos[i].R() / mTof[i] * static_cast<Float_t>( mMILLI * mMASS / (mNANO * mAUP) );
