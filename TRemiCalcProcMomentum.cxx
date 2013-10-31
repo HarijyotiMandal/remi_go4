@@ -125,7 +125,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	fRad_alpha = std::vector <TH2I*> (mNumHits);
 	for (i=0; i<mNumHits; i++)
 	{
-		folder = basefolder + "/mom/" + mShortName + (i+1);
+		folder = basefolder + "/Ion_Electron/" + mShortName + (i+1);
 
 		hname = "CoarsePz_" + mShortName + (i+1); 
 		htitle = "Coarse Longitudinal momentum " + mLongName + " " + (i+1);

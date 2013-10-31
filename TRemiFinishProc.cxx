@@ -229,123 +229,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	// create any histograms here. Please note that you have to define them in the .h file!
 
-	//coincidence histograms
 
-	folder = basefolder + "/Coincidence/Energy_Momentum";
-	basename = "_fin";
-	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Energy_Momentum" << endl;
-	
-	if(mNumElec > 0)		// Added to treat case: mNumElec = 0. Sperl & A.F. 01.06.11
-	{
-	  
-	  fPzi_Pze = std::vector<TH2I*> (mNumElec);
-	  for (i=0; i<mNumElec; i++)
-	  {
-	    hname = "Pz_" + ion_short + "1_vs_Pz_" + electron_short + (i+1) + basename;
-	    htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long + (i+1);
-	    fPzi_Pze[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
-	  }
-	
-	  fPxi_Pxe = std::vector<TH2I*> (mNumElec);
-	  for (i=0; i<mNumElec; i++)
-	  {
-	    hname = "Px_" + ion_short + "1_vs_Px_" + electron_short + (i+1) + basename;
-	    htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long + (i+1);
-	    fPxi_Pxe[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
-	  }
-	  
-	  fPyi_Pye = std::vector<TH2I*> (mNumElec);
-	  for (i=0; i<mNumElec; i++)
-	  {	  
-	    hname = "Py_" + ion_short + "1_vs_Py_" + electron_short + (i+1) + basename;
-	    htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long + (i+1);
-	    fPyi_Pye[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
-	  }
-	  
-	  fPri_Pre = std::vector<TH2I*> (mNumElec);
-	  for (i=0; i<mNumElec; i++)
-	  {	  
-	    hname = "Pr_" + ion_short + "1_vs_Pr_" + electron_short + (i+1) + basename;
-	    htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long + (i+1);
-	    fPri_Pre[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, ion_hist_pr_bins, 0, ion_hist_pr_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
-	  }
-	  
-	  if(mNumElec > 1)
-	  {	  
-	    hname = "Pz_" + electron_short + "1_vs_Pz_" + electron_short + "2" + basename;
-	    htitle = "longitudinal momentum of " + electron_long + " 1 vs " + "long. mom. of " + electron_long + " 2";
-	    fPze1_Pze2 = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_e1 [a.u.]", "Pz_e2 [a.u.]");
+	// Histograms single charged particles (for Ions and/or Electrons)
 
-	    hname = "Pr_" + electron_short + "1_vs_Pr_" + electron_short + "2" + basename;
-	    htitle = "transversal momentum of " + electron_long + " 1 vs " + "trans. mom. of " + electron_long + " 2";
-	    fPre1_Pre2 = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "Pr_e1 [a.u.]", "Pr_e2 [a.u.]");
-
-	    hname = "En_" + electron_short + "_tot" + basename;
-	    htitle = "Energy of " + electron_long + " 1 plus " + "energy of " + electron_long + " 2";
-	    fEne_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_e1 + En_e2 [eV]");
-	    
-	    hname = "En_" + electron_short + "1_vs_En_" + electron_short + "2" + basename;
-	    htitle = "Energy of " + electron_long + " 1 vs " + "energy of " + electron_long + " 2";
-	    fEne1_Ene2 = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_e1 [eV]", "En_e2 [eV]");
-	  
-	    hname = "ThetaCos_" + electron_short + "1_vs_ThetaCos_" + electron_short + "2" + basename;
-	    htitle = "Cosine theta of " + electron_long + " 1 vs " + "cos theta of " + electron_long + " 2";
-	    fThetaCos_e1_ThetaCos_e2 = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, -1, 1, electron_hist_angle_bins, -1, 1, folder, "Cos(Theta)_e1", "Cos(Theta)_e2");
-
-	    hname = "Phi_" + electron_short + "1_vs_Phi_" + electron_short + "2" + basename;
-	    htitle = "Phi of " + electron_long + " 1 vs " + "phi of " + electron_long + " 2";
-	    fPhi_e1_Phi_e2 = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, 0, 360, electron_hist_angle_bins, 0, 360, folder, "Phi_e1 [Deg]", "Phi_e2 [Deg]");
-
-	    hname = "Pz_" + ion_short + "1_+_Pz_" + electron_short + "1_+_Pz_" + electron_short + "2" + basename;
-	    htitle = "Pz of " + ion_long + " 1 + Pz of " + electron_long + " 1 + Pz of " + electron_long + " 2";
-	    fPzi_Pze1_Pze2_sum = MakeH1<TH1D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_i1 + Pz_e1 + Pz_e2 [a.u.]");
-	  }	  
-
-	folder = basefolder + "/Coincidence/Reconstructed";
-	basename = "_fin";
-	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Reconstructed" << endl;
-	
-	    hname = "Pz_" + electron_short + "1_vs_Pz_" + electron_short + "2_reconstr" + basename;
-	    htitle = "longitudinal momentum of " + electron_long + " 1 vs " + "long. mom. of " + electron_long + " 2 reconstructed from Ion";
-	    fPze1_Pze2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_e1 [a.u.]", "Pz_e2 [a.u.]");
-
-	    hname = "Pr_" + electron_short + "1_vs_Pr_" + electron_short + "2_reconstr" + basename;
-	    htitle = "transversal momentum of " + electron_long + " 1 vs " + "trans. mom. of " + electron_long + " 2 reconstructed from Ion";
-	    fPre1_Pre2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "Pr_e1 [a.u.]", "Pr_e2 [a.u.]");
-	  
-	    hname = "ThetaCos_" + electron_short + "1_vs_ThetaCos_" + electron_short + "2_reconstr" + basename;
-	    htitle = "Cosine theta of " + electron_long + " 1 vs " + "cos theta of " + electron_long + " 2 reconstructed from Ion";
-	    fThetaCos_e1_ThetaCos_e2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, -1, 1, electron_hist_angle_bins, -1, 1, folder, "Cos(Theta)_e1", "Cos(Theta)_e2");
-
-	    hname = "Phi_" + electron_short + "1_vs_Phi_" + electron_short + "2_reconstr" + basename;
-	    htitle = "Phi of " + electron_long + " 1 vs " + "phi of " + electron_long + " 2 reconstructed from Ion";
-	    fPhi_e1_Phi_e2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, 0, 360, electron_hist_angle_bins, 0, 360, folder, "Phi_e1 [Deg]", "Phi_e2 [Deg]");
-	  
-	folder = basefolder + "/Coincidence/Delay";
-	basename = "_fin";
-	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Delay" << endl;	    
-	    
-	if(mNumElec > 1)
-	{
-	  hname = "En_" + electron_short + "_tot_vs_delay" + basename;
-	  htitle = "Energy " + electron_long + "1 plus Energy " + electron_long + "2 vs_optical_delay";
-	  fEne_tot_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee1 + Ee2 [eV]");
-	}	  
-	  
-
-/*	  //** This adds lines and circles to the above Histogram (eases up alignment)
-	  hname = "Mask_" + hname;
-	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
-	  fMaskPzi_Pze = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-	  ClearPicture(fMaskPzi_Pze);
-	  AddHistToPicture(fPzi_Pze, fMaskPzi_Pze, 0, 0);
-	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPzi_Pze);*/
-	}
-	//** End of MakePicture environment
-
-
-
-	// Diagrams dependent on optical delay
 	folder = basefolder + "/Ion_Electron/Delay";
 	basename = "_fin";
 	cout << "**** TRemiFinishProc: Folder set to /Fin/Ion_Electron/Delay" << endl;
@@ -356,7 +242,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fCts_delay = MakeH1<TH1I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, folder, "delay [bits]");
 
 
-	  if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
+	  if(mNumElec > 0)
 	  {
 
 		fEne_delay = std::vector<TH2I*> (mNumElec);
@@ -436,7 +322,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  }
 
 
-	  if(mNumElec > 0)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
+	  if(mNumElec > 0)
 	  {
 
 // 		fTheta_e_delay = std::vector<TH2I*> (mNumElec);
@@ -1041,14 +927,131 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 
+	//coincidence histograms
+
+	folder = basefolder + "/Coincidence/Delay";
+	basename = "_fin";
+	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Delay" << endl;	    
+	    
+	if(mNumElec > 1)
+	{
+	  hname = "Etot_elec_vs_delay" + basename;
+	  htitle = "Energy " + electron_long + "1 plus Energy " + electron_long + "2 vs_optical_delay";
+	  fEne_tot_delay = MakeH2<TH2I> (hname, htitle, fin_hist_raw_adc_bins, fin_hist_raw_adc_min, fin_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Ee1 + Ee2 [eV]");
+	}	  
+	  
+
+	folder = basefolder + "/Coincidence/Energy_Momentum";
+	basename = "_fin";
+	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Energy_Momentum" << endl;
+	
+	if(mNumElec > 0)		// Added to treat case: mNumElec = 0. Sperl & A.F. 01.06.11
+	{
+	  
+	  fPzi_Pze = std::vector<TH2I*> (mNumElec);
+	  for (i=0; i<mNumElec; i++)
+	  {
+	    hname = "Pz_" + ion_short + "1_vs_Pz_" + electron_short + (i+1) + basename;
+	    htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long + (i+1);
+	    fPzi_Pze[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
+	  }
+	
+	  fPxi_Pxe = std::vector<TH2I*> (mNumElec);
+	  for (i=0; i<mNumElec; i++)
+	  {
+	    hname = "Px_" + ion_short + "1_vs_Px_" + electron_short + (i+1) + basename;
+	    htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long + (i+1);
+	    fPxi_Pxe[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
+	  }
+	  
+	  fPyi_Pye = std::vector<TH2I*> (mNumElec);
+	  for (i=0; i<mNumElec; i++)
+	  {	  
+	    hname = "Py_" + ion_short + "1_vs_Py_" + electron_short + (i+1) + basename;
+	    htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long + (i+1);
+	    fPyi_Pye[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
+	  }
+	  
+	  fPri_Pre = std::vector<TH2I*> (mNumElec);
+	  for (i=0; i<mNumElec; i++)
+	  {	  
+	    hname = "Pr_" + ion_short + "1_vs_Pr_" + electron_short + (i+1) + basename;
+	    htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long + (i+1);
+	    fPri_Pre[i] = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, ion_hist_pr_bins, 0, ion_hist_pr_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
+	  }
+	  
+	  if(mNumElec > 1)
+	  {	  
+	    hname = "Pz_" + electron_short + "1_vs_Pz_" + electron_short + "2" + basename;
+	    htitle = "longitudinal momentum of " + electron_long + " 1 vs " + "long. mom. of " + electron_long + " 2";
+	    fPze1_Pze2 = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_e1 [a.u.]", "Pz_e2 [a.u.]");
+
+	    hname = "Pr_" + electron_short + "1_vs_Pr_" + electron_short + "2" + basename;
+	    htitle = "transversal momentum of " + electron_long + " 1 vs " + "trans. mom. of " + electron_long + " 2";
+	    fPre1_Pre2 = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "Pr_e1 [a.u.]", "Pr_e2 [a.u.]");
+
+	    hname = "Etot_elec" + basename;
+	    htitle = "Energy of " + electron_long + " 1 plus " + "energy of " + electron_long + " 2";
+	    fEne_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_e1 + En_e2 [eV]");
+	    
+	    hname = "En_" + electron_short + "1_vs_En_" + electron_short + "2" + basename;
+	    htitle = "Energy of " + electron_long + " 1 vs " + "energy of " + electron_long + " 2";
+	    fEne1_Ene2 = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "En_e1 [eV]", "En_e2 [eV]");
+	  
+	    hname = "ThetaCos_" + electron_short + "1_vs_ThetaCos_" + electron_short + "2" + basename;
+	    htitle = "Cosine theta of " + electron_long + " 1 vs " + "cos theta of " + electron_long + " 2";
+	    fThetaCos_e1_ThetaCos_e2 = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, -1, 1, electron_hist_angle_bins, -1, 1, folder, "Cos(Theta)_e1", "Cos(Theta)_e2");
+
+	    hname = "Phi_" + electron_short + "1_vs_Phi_" + electron_short + "2" + basename;
+	    htitle = "Phi of " + electron_long + " 1 vs " + "phi of " + electron_long + " 2";
+	    fPhi_e1_Phi_e2 = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, 0, 360, electron_hist_angle_bins, 0, 360, folder, "Phi_e1 [Deg]", "Phi_e2 [Deg]");
+
+	    hname = "Pz_" + ion_short + "1_+_Pz_" + electron_short + "1_+_Pz_" + electron_short + "2" + basename;
+	    htitle = "Pz of " + ion_long + " 1 + Pz of " + electron_long + " 1 + Pz of " + electron_long + " 2";
+	    fPzi_Pze1_Pze2_sum = MakeH1<TH1D> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_i1 + Pz_e1 + Pz_e2 [a.u.]");
+	  }	  
+
+	folder = basefolder + "/Coincidence/Reconstructed";
+	basename = "_fin";
+	cout << "**** TRemiFinishProc: Folder set to /Fin/Coincidence/Reconstructed" << endl;
+	
+	    hname = "Pz_" + electron_short + "1_vs_Pz_" + electron_short + "2_reconstr" + basename;
+	    htitle = "longitudinal momentum of " + electron_long + " 1 vs " + "long. mom. of " + electron_long + " 2 reconstructed from Ion";
+	    fPze1_Pze2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Pz_e1 [a.u.]", "Pz_e2 [a.u.]");
+
+	    hname = "Pr_" + electron_short + "1_vs_Pr_" + electron_short + "2_reconstr" + basename;
+	    htitle = "transversal momentum of " + electron_long + " 1 vs " + "trans. mom. of " + electron_long + " 2 reconstructed from Ion";
+	    fPre1_Pre2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "Pr_e1 [a.u.]", "Pr_e2 [a.u.]");
+	  
+	    hname = "ThetaCos_" + electron_short + "1_vs_ThetaCos_" + electron_short + "2_reconstr" + basename;
+	    htitle = "Cosine theta of " + electron_long + " 1 vs " + "cos theta of " + electron_long + " 2 reconstructed from Ion";
+	    fThetaCos_e1_ThetaCos_e2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, -1, 1, electron_hist_angle_bins, -1, 1, folder, "Cos(Theta)_e1", "Cos(Theta)_e2");
+
+	    hname = "Phi_" + electron_short + "1_vs_Phi_" + electron_short + "2_reconstr" + basename;
+	    htitle = "Phi of " + electron_long + " 1 vs " + "phi of " + electron_long + " 2 reconstructed from Ion";
+	    fPhi_e1_Phi_e2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, 0, 360, electron_hist_angle_bins, 0, 360, folder, "Phi_e1 [Deg]", "Phi_e2 [Deg]");
+	  
+
+/*	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	  fMaskPzi_Pze = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskPzi_Pze);
+	  AddHistToPicture(fPzi_Pze, fMaskPzi_Pze, 0, 0);
+	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPzi_Pze);*/
+	}
+	//** End of MakePicture environment
+
+
+
 
 	  //only for 2-atomic homonuclear molecules
 	  if (mNumElec > 0)
 	  {
 
-	  folder = basefolder + "/Molecules_homonuclear/Delay";
+	  folder = basefolder + "/Molecules_Homonuclear/Delay";
 	  basename = "_fin";
-	  cout << "**** TRemiFinishProc: Folder set to /Fin/Molecules_homonuclear/Delay" << endl;
+	  cout << "**** TRemiFinishProc: Folder set to /Fin/Molecules_Homonuclear/Delay" << endl;
 
 // 	    	hname = "Angle_Molec_Elec_vs_delay" + basename;
 // 	    	htitle = "Emission Angle of Electron vs optical delay";
@@ -1068,7 +1071,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	
 	    
-	  folder = basefolder + "/Molecules_homonuclear/Energy_Momentum";
+	  folder = basefolder + "/Molecules_Homonuclear/Energy_Momentum";
 	  
 		hname = "Etot" + basename;
 		htitle = "Energy " + electron_long + " KER " + ion_long + " neutral atom";
@@ -1141,7 +1144,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 
 	  // Asymmetry spectra
-	  folder = basefolder + "/Molecules_homonuclear/Asymmetry";
+	  folder = basefolder + "/Molecules_Homonuclear/Asymmetry";
 	
 		hname = "Asym_Pz_" + ion_short + basename;
 		htitle = "Asymmetry_vs_longitudinal_" + ion_long + "_momentum_restframe";
@@ -1225,7 +1228,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 		
 		
-	  folder = basefolder + "/Molecules_homonuclear/MFPAD";
+	  folder = basefolder + "/Molecules_Homonuclear/MFPAD";
 	  
 		hname = "MFPAD_Px_" + electron_short + "_1"+ basename;
 		htitle = "MFPAD X momentum " + electron_long + " 1";
@@ -1307,7 +1310,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	  if(mNumIon == 2)
 	  {
-	    folder = basefolder + "/Molecules_homonuclear/Coulomb_Explosion";
+	    folder = basefolder + "/Molecules_Homonuclear/Coulomb_Explosion";
 
 	    hname = "En_" + ion_short + "_1_vs_En_" + ion_short + "_2" + basename;
 	    htitle = "Energy " + ion_long + " 1 vs. Energy " + ion_long + " 2";

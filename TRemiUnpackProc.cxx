@@ -283,7 +283,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 		  fXYr_e[j] = MakeH2<TH2I> (hname, htitle, "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", "unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max", folder);
 	  }
 	}
-// KS 16.05.2011
+
+
         fTof_delay_r = std::vector<TH2I*> (mNumIon);
         for (j=0; j<mNumIon; j++)
         {
@@ -301,7 +302,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
                 htitle = r_longname + " zoomed time-of-flight vs optical Delay " + (j+1);
                 fZoomTof_delay_r[j] = MakeH2<TH2I> (hname, htitle, unp_hist_raw_adc_bins, unp_hist_raw_adc_min, unp_hist_raw_adc_max, r_hist_zoom_tof_bins, r_hist_zoom_tof_min, r_hist_zoom_tof_max, folder, "delay [bits]", "[ns]");
         }
-// end
+
 
 	if(mNumElec > 0)	// If mNumElec = 0, these plots have to be emty anyway. A.F. 31.05.11
 	{
@@ -309,17 +310,22 @@ TGo4EventProcessor(name), TRemiIncludeFunctions("Unpack.conf")
 	  hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "1";
 	  htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "1";
 	  fTr1_Te1 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e1 [ns]" );
+	}
 
+	if(mNumElec > 1)	// Added to resolve problems with mNumElec = 0; Sperl & A.F. 31.05.11
+	{
 	  hname = "T"; hname = hname + r_shortname + "1_T" + e_shortname + "2";
 	  htitle = "ToF "; htitle = htitle + e_longname + "1 vs. ToF " + r_longname + "2";
 	  fTr1_Te2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, e_hist_tof_bins/2, e_hist_tof_min, e_hist_tof_max, "Unpack/coin", "ToF recoil ion [ns]", "ToF e2 [ns]");
 	}
 
 	// Histograms combining different hits of the same particle
-	hname = "T"; hname = hname + r_shortname + "1_T" + r_shortname + "2";
-	htitle = "ToF "; htitle = htitle + r_longname + "2 vs. ToF " + r_longname + "1";
-	fTr1_Tr2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF ion #1 [ns]", "ToF ion #2 [ns]");
-	
+	if(mNumIon > 1)
+	{
+	  hname = "T"; hname = hname + r_shortname + "1_T" + r_shortname + "2";
+	  htitle = "ToF "; htitle = htitle + r_longname + "2 vs. ToF " + r_longname + "1";
+	  fTr1_Tr2 = MakeH2<TH2I> (hname, htitle, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, r_hist_tof_bins/2, r_hist_tof_min, r_hist_tof_max, "Unpack/coin", "ToF ion #1 [ns]", "ToF ion #2 [ns]");
+	}	
 	
 	
 	
@@ -493,15 +499,17 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		  fTr1_Te1->Fill(mTof_r[0], mTof_e[0]);
 	}
 	
-	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0; Sperl & A.F. 31.05.11
+	if(mNumElec > 1)
 	{
 	  if(mFlagGood_e[1])	
 		  fTr1_Te2->Fill(mTof_r[0], mTof_e[1]);
 	}
 	
 	// Fill Histograms to relate ion2 and ion1 time of flights	
-		fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
-		
+	if(mNumIon > 1)
+	{		
+	  fTr1_Tr2->Fill(mTof_r[0], mTof_r[1]);
+	}	
 		
 
 		

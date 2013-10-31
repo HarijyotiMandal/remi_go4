@@ -38,20 +38,22 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		
 	protected:
 
-		TH2I*	fPz_Pzsum;	///< Histogram for longitudinal momentum ion vs. sum
-		TH1I*	fPz_sum;	///< Histogram for longitudinal momentum sum
-		TH2I*	fPx_Pxsum;	///< Histogram for x-momentum ion vs. sum
-		TH1I*	fPx_sum;	///< Histogram for x-momentum sum
-		TH2I*	fPy_Pysum;	///< Histogram for y-momentum ion vs. sum
-		TH1I*	fPy_sum;	///< Histogram for y-momentum sum
-		TH2I*	fPxr_Pxesum;	///< Histogram for ion calibration x-direction
-		TH2I*	fPyr_Pyesum;	///< Histogram for ion calibration y-direction
-		TH2I*	fPzr_Pzesum;	///< Histogram for ion calibration z-direction
-		TH1I*	fE_sum;	///< Histogram showing energy sum
-		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
-		TH2I*	fEn_pz;	///< Histogram for calibration of electron longitudinal momentum
-		TH2I*	fEn_px;	///< Histogram showing energy sum vs. electron x momentum
-		TH2I*	fEn_py;	///< Histogram showing energy sum vs. electron y momentum
+		TH1I*	fPz_sum;			///< Histogram for longitudinal momentum sum
+		TH1I*	fPx_sum;			///< Histogram for x-momentum sum
+		TH1I*	fPy_sum;			///< Histogram for y-momentum sum
+		TH2I*	fPz_Pzsum;			///< Histogram for longitudinal momentum ion vs. sum
+		TH2I*	fPx_Pxsum;			///< Histogram for x-momentum ion vs. sum
+		TH2I*	fPy_Pysum;			///< Histogram for y-momentum ion vs. sum
+		TH2I*	fPzr_Pzesum;			///< Histogram for ion calibration z-direction
+		TH2I*	fPxr_Pxesum;			///< Histogram for ion calibration x-direction
+		TH2I*	fPyr_Pyesum;			///< Histogram for ion calibration y-direction
+		TH1I*	fE_esum;			///< Histogram showing electron energy sum
+		std::vector<TH2I*>	fEn_Pz;		///< Histogram for calibration of electron longitudinal momentum
+		std::vector<TH2I*>	fEn_Px;		///< Histogram for calibration of electron longitudinal momentum
+		std::vector<TH2I*>	fEn_Py;		///< Histogram for calibration of electron longitudinal momentum
+		TH2I*	fEn_esum_Pz;			///< Histogram showing energy sum vs. electron x momentum
+		TH2I*	fEn_esum_Px;			///< Histogram showing energy sum vs. electron x momentum
+		TH2I*	fEn_esum_Py;			///< Histogram showing energy sum vs. electron y momentum
 		
 		/** \name Pictures */
 		//@{
@@ -65,9 +67,9 @@ class TRemiCalcProcSumSpectra : public TRemiIncludeFunctions
 		
 		/** \name Conditions */
 		//@{
+		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		TGo4WinCond*	fcon_PxSum;	///< X Momentum sum condition
 		TGo4WinCond*	fcon_PySum;	///< Y Momentum sum condition
-		TGo4WinCond*	fcon_PzSum;	///< Z Momentum sum condition
 		//@}
 
 	

@@ -47,33 +47,33 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		virtual Bool_t CheckEventClass(TClass* ul);
 
 	private:
-		TRemiUnpackParameter*	fParaGlobal; ///< Global parameter settings for the Unpack step
+		TRemiUnpackParameter*	fParaGlobal; 	///< Global parameter settings for the Unpack step
 
-		TRemiUnpackProcExtract* fExtractor; ///< Extracts raw data from MBS store
-		TRemiUnpackProcPos* fElectron; ///< Produces time-of-flight and position for electrons
-		TRemiUnpackProcPos* fRecoil; ///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcExtract* fExtractor; 	///< Extracts raw data from MBS store
+		TRemiUnpackProcPos* fElectron; 		///< Produces time-of-flight and position for electrons
+		TRemiUnpackProcPos* fRecoil; 		///< Produces time-of-flight and position for electrons
 
-		Int_t mNumElec;	///< No. of Electrons
-		Int_t mNumIon;	///< No. of Ions
+		Int_t mNumElec;		///< No. of Electrons
+		Int_t mNumIon;		///< No. of Ions
 
 		TString mDetElec;	///< Type of electron detector
 		TString mDetIon;	///< Type of ion detector
 
 		Bool_t	mUseTac;	///< Boolean to activate usage of a time-to-amplitude converter for ion time-of-flight
 
-		TRemiExtracted* fExtractedEvent; ///< Contains extracted raw data
+		TRemiExtracted* fExtractedEvent; 	///< Contains extracted raw data
 
 
 // KS 16.05.2011
-                std::vector<TH2I*>      fTof_delay_e;     //!< Basic histograms for time-of-flight vs optical delay
+                std::vector<TH2I*>      fTof_delay_e;     	//!< Basic histograms for time-of-flight vs optical delay
 
-                std::vector<TH2I*>      fZoomTof_delay_e; //!< Zoomed Basic histograms for time-of-flight vs optical delay
-                std::vector<TH2I*>      fTof_delay_r;     //!< Basic histograms for time-of-flight vs optical delay
+                std::vector<TH2I*>      fZoomTof_delay_e; 	//!< Zoomed Basic histograms for time-of-flight vs optical delay
+                std::vector<TH2I*>      fTof_delay_r;     	//!< Basic histograms for time-of-flight vs optical delay
 
-                std::vector<TH2I*>      fZoomTof_delay_r; //!< Zoomed Basic histograms for time-of-flight vs optical delay
+                std::vector<TH2I*>      fZoomTof_delay_r; 	//!< Zoomed Basic histograms for time-of-flight vs optical delay
 
-		TRemiTofRelatedParameter* fParaTofRel_delay_e; //!< parameter class for tof related stuff
-		TRemiTofRelatedParameter* fParaTofRel_delay_r; //!< parameter class for tof related stuff
+		TRemiTofRelatedParameter* fParaTofRel_delay_e; 	//!< parameter class for tof related stuff
+		TRemiTofRelatedParameter* fParaTofRel_delay_r; 	//!< parameter class for tof related stuff
 
 // end
 
@@ -84,28 +84,28 @@ class TRemiUnpackProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 
 	// electron related objects
-		std::vector <TH1I*>	fRade;	///< Histograms for the electron radii
-		std::vector <TH2I*>	fXYe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH1I*>	fTofe_ctr;	///< Histogram to show electron where ion fulfils ToF condition
-		std::vector <TH2I*>	fRadet;	///< Histograms showing electron radius vs. ToF ("wiggle spectra")
+		std::vector <TH1I*>	fRade;			///< Histograms for the electron radii
+		std::vector <TH2I*>	fXYe_ctr;		///< Histogram to show electron where ion fulfils ToF condition
+		std::vector <TH1I*>	fTofe_ctr;		///< Histogram to show electron where ion fulfils ToF condition
+		std::vector <TH2I*>	fRadet;			///< Histograms showing electron radius vs. ToF ("wiggle spectra")
 
 		std::vector<TGo4WinCond*>	fcon_rade;	///< Conditions for the electron radii
 
-		std::vector<Double_t>	mTof_e;	///< Time-of-flight of the electrons
-		std::vector<TRemiXY>	mPos_e;	///< Position of the electrons
-		std::vector<Bool_t>	mCondTof_e;	///< Is Electron ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_e;	///< Is Electron position condition fulfilled?
-		std::vector<Bool_t>	mFlagGood_e;	///< Flag for valid coincidence
+		std::vector<Double_t>	mTof_e;			///< Time-of-flight of the electrons
+		std::vector<TRemiXY>	mPos_e;			///< Position of the electrons
+		std::vector<Bool_t>	mCondTof_e;		///< Is Electron ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_e;		///< Is Electron position condition fulfilled?
+		std::vector<Bool_t>	mFlagGood_e;		///< Flag for valid coincidence
 
 	// Ion related objects
-		TRemiUnpackProcTac*	fTac;	///< Handling the calculation of a Time-of-Flight with TAC
+		TRemiUnpackProcTac*	fTac;			///< Handling the calculation of a Time-of-Flight with TAC
 
-		std::vector<Double_t>	mTof_r;	///< Time-of-flight of the ions
-		std::vector<TRemiXY>	mPos_r;	///< Position of the ions
-		std::vector<Bool_t>	mCondTof_r;	///< Is Ion ToF condition fulfilled?
-		std::vector<Bool_t>	mCondPos_r;	///< Is Ion position condition fulfilled?
+		std::vector<Double_t>	mTof_r;			///< Time-of-flight of the ions
+		std::vector<TRemiXY>	mPos_r;			///< Position of the ions
+		std::vector<Bool_t>	mCondTof_r;		///< Is Ion ToF condition fulfilled?
+		std::vector<Bool_t>	mCondPos_r;		///< Is Ion position condition fulfilled?
 
-		std::vector<TH2I*>	fXYr_e;	///< Histogram for Ion position when an electron is detected
+		std::vector<TH2I*>	fXYr_e;			///< Histogram for Ion position when an electron is detected
 
 	// other objects
 

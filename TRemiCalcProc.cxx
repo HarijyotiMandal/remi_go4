@@ -213,42 +213,17 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	paraname = "Par " + ion_short + " momentum";
 	fParaMomIon = MakeParam<TRemiMomentumParameter> (paraname, folder);
 
+	
+	
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
 
-	// Time Delay Control
-	folder = basefolder + "/time";
-	
-	hname = "Interf3_vs_delay";
-	htitle = "Interferometer Channel 3 vs Delay"; 
-	fInterf_Adc3_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "Interf5_vs_delay";
-	htitle = "Interferometer Channel 5 vs Delay"; 
-	fInterf_Adc5_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
-
-	hname = "Interf7_vs_delay";
-	htitle = "Interferometer Channel 7 vs Delay"; 
-	fInterf_Adc7_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
-
-	hname = "Interf9_vs_delay";
-	htitle = "Interferometer Channel 9 vs Delay"; 
-	fInterf_Adc9_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
-
-	hname = "Interf3_vs_Interf5";
-	htitle = "Interferometer Channel 3 vs Channel 5"; 
-	fInterf_Adc3_Interf_Adc5 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
-
-// 	hname = "cpazsensor_vs_delay";
-// 	htitle = "Capazitive Sensor vs Delay"; 
-// 	fcapazsensor_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
-
-	// Energy spectra
-	folder = basefolder + "/energy";
 
 	// Diagrams dependent on optical delay
-	folder = basefolder + "/delay";
+	folder = basefolder + "/Ion_Electron/Delay";
 
 
 	hname = "TotEvts_to_calc_vs_delay";
@@ -302,18 +277,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  htitle = "Energy " + ion_long + (i+1) + " vs_optical_delay";
 	  fEni_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "delay [bits]", "Er [eV]");
 	}
-	
-	if (mNumElec>0)
-	{  
-	    hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_delay";  //only for 2-atomic molecules of the same kind
-	    htitle = "Energy_" + electron_long + "_2*_Energy_" + ion_long + "_vs_optical_delay"; 
-	    fEn_tot_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "KER [eV]");
 
-	    hname = "En_" + electron_short + "_-_2*_En_" + ion_short + "_vs_delay"; //only for 2-atomic molecules of the same kind
-	    htitle = "Energy_" + electron_long + "_-_2*_Energy_" + ion_long + "_vs_optical_delay"; 
-	    fEn_diff_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "delay [bits]", "delta_En [eV]");
-	}
-	    
 	fPze_delay = std::vector<TH2I*> (mNumElec);
 	for (i=0; i<mNumElec; i++)
 	{
@@ -413,17 +377,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  fPhii_delay[i] = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_angle_bins, 0, 360, folder, "delay [bits]", "Phi [Deg]");
 	}
  
-	if (mNumElec>0)
-	{ 
-	  hname = "Ang_Molec_Elec_vs_delay";
-	  htitle = "Angle of Electron to Molecule vs optical delay";
-	  fMolecElecAng_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_angle_bins, 0, 180, folder, "delay [bits]", "Angle [deg]");
-	}
 
 
 
-	// Energy spectra
-	folder = basefolder + "/energy";
+	// Ion and Electron Energy spectra
+	folder = basefolder + "/Ion_Electron/Energy";
 
 	if (mNumElec>0)
 	{
@@ -522,44 +480,144 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		//** End of MakePicture environment
 	}
 
+
+	
+
+
+	// momentum sum and coincidence histograms
+	folder = basefolder + "/Coincidence/Momentum_Energy";
+	
+	if(mNumElec > 0)
+	{
+// 	  hname = "PzSum_" + ion_short + "plus_PzSum_" + electron_short;
+// 	  htitle = "longitudinal momentum sum of 1st " + ion_long + " plus " +"1st " + electron_long;
+// 	  fPzSum_i_e = MakeH1<TH1I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Sum(Pz) [a.u.]", "Counts");
+
+	  hname = "Pz_" + ion_short + "1_Pz_" + electron_short + "1";
+	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long + " 1";
+	  fPzi_Pze = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e1 [a.u.]", "Pz_i1 [a.u.]");
+
+	  hname = "Px_" + ion_short + "1_Px_" + electron_short + "1";
+	  htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long + " 1";
+	  fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Px_e1 [a.u.]", "Px_i1 [a.u.]");
+
+	  hname = "Py_" + ion_short + "1_Py_" + electron_short + "1";
+	  htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long + " 1";
+	  fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Py_e1 [a.u.]", "Py_i1 [a.u.]");
+
+	  hname = "Pr_" + ion_short + "1_Pr_" + electron_short + "1";
+	  htitle = "transverse momentum of " + ion_long + " 1 vs " + "trans. mom. of " + electron_long + " 1";
+	  fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, ion_hist_pr_bins, 0, ion_hist_pr_max, folder, "Pr_e1 [a.u.]", "Pr_i1 [a.u.]");
+	
+	  hname = "DeltaPhi_vs_Pz_" + ion_short + "1";
+	  htitle = "Delta Phi of " + electron_long + " 1 and " + ion_long + " 1 vs. long momentum " + ion_long + " 1";
+	  fDPhi_Pzr = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, calc_hist_angle_bins, -360, 360, folder, "Pz_i1 [a.u.]", "Delta Phi [deg]");
+	}
+
+
+	folder = basefolder + "/Coincidence/ToF";
+	  
+	if(mNumIon > 1)
+	{
+	  hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	  htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	  fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToF_i2 [ns]");
+
+	  hname = "ToF_" + ion_short + "1" + "_+_ToF_" + ion_short + "2";
+	  htitle = "Time of Flight of " + ion_long + "2" + " plus " + "ToF of " + ion_long + "1";
+	  fTofi_sum = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 + Tof_i2 [ns]");
+	
+	  hname = "ZoomToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
+	  htitle = "zoomed Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
+	  fZoomTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
+	}
+	
+	if(mNumElec > 1)
+	{
+	  hname = "ToF_" + electron_short + "1" + "_ToF_" + electron_short + "2";
+	  htitle = "Time of Flight of " + electron_long + "2" + " vs " + "ToF of " + electron_long + "1";
+	  fTofe1_Tofe2 = MakeH2<TH2I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "ToF_e1 [ns]", "ToFe2 [ns]");
+	}
+	
+	
+	if(mNumElec > 0)
+	{
+	  //** This adds lines and circles to the above Histogram (eases up alignment)
+	  hname = "Mask_" + hname;
+	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
+	  fMaskPzi_Pze = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	  ClearPicture(fMaskPzi_Pze);
+	  AddHistToPicture(fPzi_Pze, fMaskPzi_Pze, 0, 0);
+	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPzi_Pze);
+
+	  //** End of MakePicture environment
+	}
+
+
+
+
+
+
+
+	folder = basefolder + "/Molecules_Homonuclear/Delay";
+	
+	if (mNumElec>0)
+	{  
+	  hname = "Etot_vs_delay";  //only for 2-atomic molecules of the same kind
+	  htitle = "Energy_" + electron_long + "_2*_Energy_" + ion_long + "_vs_optical_delay"; 
+	  fEn_tot_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "delay [bits]", "Etot [eV]");
+
+	  hname = "Ediff_vs_delay"; //only for 2-atomic molecules of the same kind
+	  htitle = "Energy_" + electron_long + "_-_2*_Energy_" + ion_long + "_vs_optical_delay"; 
+	  fEn_diff_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "delay [bits]", "Ediff [eV]");
+
+	  hname = "Ang_Molec_Elec_vs_delay"; //only for 2-atomic molecules of the same kind
+	  htitle = "Angle of Electron to Molecule vs optical delay";
+	  fMolecElecAng_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_angle_bins, 0, 180, folder, "delay [bits]", "Angle [deg]");
+	}
+
+
+
+
+	folder = basefolder + "/Molecules_Homonuclear/Energy_Momentum";
+	
 	if (mNumElec>0)
 	{
-	  hname = "En_" + electron_short + "_vs_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
+	  hname = "Etot";  //only for 2-atomic molecules of the same kind
+	  htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom";
+	  fEn_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Etot [eV]");
+
+	  hname = "Ecorr";  //only for 2-atomic molecules of the same kind
 	  htitle = "Energy " + electron_long + " vs. KER " + ion_long + " neutral atom";
 	  fEne_2Enr = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Ee [eV]", "KER [eV]");
 
-	  hname = "En_" + electron_short + "_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
-	  htitle = "Energy" + electron_long + " KER " + ion_long + " neutral atom";
-	  fEn_tot = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "KER [eV]");
-
-	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short;  //only for 2-atomic molecules of the same kind
+	  hname = "Ediff";  //only for 2-atomic molecules of the same kind
 	  htitle = "Energy" + electron_long + " - KER " + ion_long + " neutral atom";
-	  fEn_diff = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "delta_En [eV]");  //only for 2-atomic molecules of the same kind
+	  fEn_diff = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "Ediff [eV]");  //only for 2-atomic molecules of the same kind
 
-
-	  hname = "Ang_Molec_Elec";
+	  hname = "Ang_Molec_Elec";  //only for 2-atomic molecules of the same kind
 	  htitle = "Emission Angle of Electron";
 	  fMolecElecAng = MakeH1<TH1I> (hname, htitle, calc_hist_angle_bins, 0, 180, folder, "Angle [deg]");
 
-    	  hname = "Ang_Molec_Elec_Odial";
+    	  hname = "Ang_Molec_Elec_Odial";  //only for 2-atomic molecules of the same kind
 	  htitle = "Emission Angle of Electron Odial";
 	  fMolecElecAngOdial = MakeSinusoidalH1<TH1I> (hname, htitle, calc_hist_angle_bins, 0, 180, folder, "Angle [deg]");
 	  
-	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_Ang_Molec_Elec";
+	  hname = "Etot_vs_Ang_Molec_Elec";  //only for 2-atomic molecules of the same kind
 	  htitle = "Total Energy vs Emission Angle of Electron";
-	  fEn_tot_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "KER [eV]");
+	  fEn_tot_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "Etot [eV]");
 
-	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short + "_vs_Ang_Molec_Elec";
+	  hname = "Ediff_vs_Ang_Molec_Elec";  //only for 2-atomic molecules of the same kind
 	  htitle = "Difference of Energy vs Emission Angle of Electron";
-	  fEn_diff_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "Angle [deg]", "delta_En [eV]");
+	  fEn_diff_MolecElecAng = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, ion_hist_energy_bins, -ion_hist_energy_max, ion_hist_energy_max, folder, "Angle [deg]", "Ediff [eV]");
 
-	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_Theta_" + ion_short;
+	  hname = "Etot_vs_Theta_" + ion_short + "1";  //only for 2-atomic molecules of the same kind
 	  htitle = "Total Energy vs Theta ion";
-	  fEn_tot_Thetai = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "KER [eV]");
+	  fEn_tot_Thetai = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 180, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "Etot [eV]");
 	  
-	  hname = "En_" + electron_short + "_2*_En_" + ion_short + "_vs_Phi_" + ion_short;
+	  hname = "Etot_vs_Phi_" + ion_short + "1";  //only for 2-atomic molecules of the same kind
 	  htitle = "Total Energy vs Phi ion";
-	  fEn_tot_Phii = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 360, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "KER [eV]");
+	  fEn_tot_Phii = MakeH2<TH2I> (hname, htitle, calc_hist_angle_bins, 0, 360, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder, "Angle [deg]", "Etot [eV]");
 	}
 	  
 
@@ -567,7 +625,41 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 
 	// Check histograms
-	folder = basefolder + "/check-e";
+	
+	folder = basefolder + "/Check_Unpack/Ions";
+
+	hname = "Tof" + ion_short + "_input";
+	htitle = ion_long + " time-of-flight as come from Unpack step";
+	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+
+	hname = "XY" + ion_short + "_input";
+	htitle = ion_long + " position as come from Unpack step";
+	fXYr_input = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
+
+	hname = "XY" + ion_short + "_scaled";
+	htitle = ion_long + " position after scaling and shifing";
+	fXYr_scaled = MakeH2<TH2I> (hname, htitle, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	//** This adds lines and circles to the above Histogram (eases up alignment)
+	hname = "Mask_" + hname;
+	htitle = ion_long + " position after scaling and shifing";
+	fMaskXYr_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
+	ClearPicture(fMaskXYr_scaled);
+	AddHistToPicture(fXYr_scaled, fMaskXYr_scaled, 0, 0);
+	AddTF1LineToPicture(-40, 0, 40, 0, fMaskXYr_scaled);
+	AddTF1LineToPicture(0, -40, 0, 40, fMaskXYr_scaled);
+	//** End of MakePicture environment
+
+	hname = "X_ToF" + ion_short + "_scaled";
+	htitle = ion_long + " position X vs ToF after scaling and shifing";
+	fXTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+
+	hname = "Y_Tof" + ion_short + "_scaled";
+	htitle = ion_long + " position Y vs ToF after scaling and shifing";
+	fYTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+
+	
+	folder = basefolder + "/Check_Unpack/Electrons";
 	if(mNumElec > 0)  // Obsolete if mNumElec = 0. Sperl & A.F. 31.05.11
 	{
 	  hname = "XY" + electron_short + "_scaled";
@@ -602,117 +694,44 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  
 	}
 
-	folder = basefolder + "/check-i";
 
-	hname = "Tof" + ion_short + "_input";
-	htitle = ion_long + " time-of-flight as come from Unpack step";
-	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+	// Time Delay Control histograms
+	
+	folder = basefolder + "/Interferometer";
+	
+	hname = "Interf3_vs_delay";
+	htitle = "Interferometer Channel 3 vs Delay"; 
+	fInterf_Adc3_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "XY" + ion_short + "_input";
-	htitle = ion_long + " position as come from Unpack step";
-	fXYr_input = MakeH2<TH2I> (hname, htitle, 200, -50, 50, 200, -50, 50, folder, "X [mm]", "Y [mm]");
+	hname = "Interf5_vs_delay";
+	htitle = "Interferometer Channel 5 vs Delay"; 
+	fInterf_Adc5_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "XY" + ion_short + "_scaled";
-	htitle = ion_long + " position after scaling and shifing";
-	fXYr_scaled = MakeH2<TH2I> (hname, htitle, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	hname = "Interf7_vs_delay";
+	htitle = "Interferometer Channel 7 vs Delay"; 
+	fInterf_Adc7_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	//** This adds lines and circles to the above Histogram (eases up alignment)
-	hname = "Mask_" + hname;
-	htitle = ion_long + " position after scaling and shifing";
-	fMaskXYr_scaled = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-	ClearPicture(fMaskXYr_scaled);
-	AddHistToPicture(fXYr_scaled, fMaskXYr_scaled, 0, 0);
-	AddTF1LineToPicture(-40, 0, 40, 0, fMaskXYr_scaled);
-	AddTF1LineToPicture(0, -40, 0, 40, fMaskXYr_scaled);
-	//** End of MakePicture environment
+	hname = "Interf9_vs_delay";
+	htitle = "Interferometer Channel 9 vs Delay"; 
+	fInterf_Adc9_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "X_ToF" + ion_short + "_scaled";
-	htitle = ion_long + " position X vs ToF after scaling and shifing";
-	fXTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
+	hname = "Interf3_vs_Interf5";
+	htitle = "Interferometer Channel 3 vs Channel 5"; 
+	fInterf_Adc3_Interf_Adc5 = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
-	hname = "Y_Tof" + ion_short + "_scaled";
-	htitle = ion_long + " position Y vs ToF after scaling and shifing";
-	fYTofr_scaled = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, calc_ions_hist_xy_bins, calc_ions_hist_xy_min, calc_ions_hist_xy_max, folder, "Tof [ns]", "Y [mm]");
-
+// 	hname = "cpazsensor_vs_delay";
+// 	htitle = "Capazitive Sensor vs Delay"; 
+// 	fcapazsensor_delay = MakeH2<TH2I> (hname, htitle, calc_hist_raw_adc_bins, calc_hist_raw_adc_min, calc_hist_raw_adc_max, calc_hist_raw_adc_bins , calc_hist_raw_adc_min, calc_hist_raw_adc_max, folder, "bits", "bits");
 
 
 
 	cout << "**** TRemiCalcProc: Created histograms" << endl;
 
-	//sum histograms
-
-	folder = basefolder + "/mom/sum";
-	if(mNumElec > 0)  // Obsolete if mNumElec = 0. Sperl & A.F. 31.05.11
-	{
-	  hname = "PzSum_" + ion_short + "plus_PzSum_" + electron_short;
-	  htitle = "longitudinal momentum sum of 1st " + ion_long + " plus " +"1st " + electron_long;
-	  hytitle = "counts";
-	  fPzSum_i_e = MakeH1<TH1I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, folder, "Sum(Pz) [a.u.]", hytitle);
-
-	  //coincidence histograms
-
-	  folder = basefolder + "/mom/coin";
-
-	  hname = "Pz_" + ion_short + "_Pz_" + electron_short;
-	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
-	  fPzi_Pze = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, ion_hist_pz_bins, ion_hist_pz_min, ion_hist_pz_max, folder, "Pz_e [a.u.]", "Pz_i [a.u.]");
-
-	  hname = "Px_" + ion_short + "_Px_" + electron_short;
-	  htitle = "X momentum of " + ion_long + " vs " + "X mom. of " + electron_long;
-	  fPxi_Pxe = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Px_e [a.u.]", "Px_i [a.u.]");
-
-	  hname = "Py_" + ion_short + "_Py_" + electron_short;
-	  htitle = "Y momentum of " + ion_long + " vs " + "Y mom. of " + electron_long;
-	  fPyi_Pye = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, ion_hist_pr_bins, -ion_hist_pr_max, ion_hist_pr_max, folder, "Py_e [a.u.]", "Py_i [a.u.]");
-
-	  hname = "Pr_" + ion_short + "_Pr_" + electron_short;
-	  htitle = "transverse momentum of " + ion_long + " vs " + "trans. mom. of " + electron_long;
-	  fPri_Pre = MakeH2<TH2I> (hname, htitle, electron_hist_pr_bins, 0, electron_hist_pr_max, ion_hist_pr_bins, 0, ion_hist_pr_max, folder, "Pr_e [a.u.]", "Pr_i [a.u.]");
-	
-	  fDPhi_Pzr = std::vector<TH2I*> (1);  //only for 2-atomic molecules of the same kind
-	  hname = "DeltaPhi_vs_Pz" + ion_short;  //only for 2-atomic molecules of the same kind
-	  htitle = "Delta Phi of " + electron_long + " and " + ion_long + " vs. long momentum " + ion_long;
-	  fDPhi_Pzr[0] = MakeH2<TH2I> (hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, calc_hist_angle_bins, -360, 360, folder, "Pzi [a.u.]", "Phi [deg]");
-	}
-
-	if(mNumIon > 1)
-	{
-	  hname = "ToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
-	  htitle = "Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
-	  fTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 [ns]", "ToF_i2 [ns]");
-
-	  hname = "ToF_" + ion_short + "1" + "_+_ToF_" + ion_short + "2";
-	  htitle = "Time of Flight of " + ion_long + "2" + " plus " + "ToF of " + ion_long + "1";
-	  fTofi_sum = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "ToF_i1 + Tof_i2 [ns]");
-	
-	  hname = "ZoomToF_" + ion_short + "1" + "_ToF_" + ion_short + "2";
-	  htitle = "zoomed Time of Flight of " + ion_long + "#2" + " vs " + "ToF of " + ion_long + "#1";
-	  fZoomTofi1_Tofi2 = MakeH2<TH2I> (hname, htitle, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, ion_hist_zoom_tof_bins, ion_hist_zoom_tof_min, ion_hist_zoom_tof_max, folder, "ToF_i1 [ns]", "ToFi2 [ns]");
-	}
-	
-	if(mNumElec == 2)
-	{
-	  hname = "ToF_" + electron_short + "1" + "_ToF_" + electron_short + "2";
-	  htitle = "Time of Flight of " + electron_long + "2" + " vs " + "ToF of " + electron_long + "1";
-	  fTofe1_Tofe2 = MakeH2<TH2I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "ToF_e1 [ns]", "ToFe2 [ns]");
-	}
 	
 	
-	if(mNumElec > 0)
-	{
-	  //** This adds lines and circles to the above Histogram (eases up alignment)
-	  hname = "Mask_" + hname;
-	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
-	  fMaskPzi_Pze = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
-	  ClearPicture(fMaskPzi_Pze);
-	  AddHistToPicture(fPzi_Pze, fMaskPzi_Pze, 0, 0);
-	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPzi_Pze);
-
-	  //** End of MakePicture environment
-	}
-
-
-
+	
+	
+	
 
 	//------------------------//
 	// Creation of conditions //
@@ -748,13 +767,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fcon_XYr_scaled = MakePolyCon("Poly_XY_ion_1_scaled", "Polygon condition for ion 1 position XY", 5, xrvalues, yrvalues, hname, basefolder);*/
 	
 	
-	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
+	if(mNumElec > 0)
 	{
-	  hname = "PzSum_" + ion_short + "plus_PzSum_" + electron_short;
-	  fcon_pzsum = MakeWinCon("c_Pzsum", "Condition 1st. e+i momentum sum", electron_hist_pz_min, electron_hist_pz_max, hname, basefolder);
-	  fcon_PxSum= MakeWinCon("c_PxSum", "Condition X momentum sum", hist_sum_pr_min, hist_sum_pr_max, "Pxsum", basefolder);
-	  fcon_PySum= MakeWinCon("c_PySum", "Condition Y momentum sum", hist_sum_pr_min, hist_sum_pr_max, "Pysum", basefolder);
-	  fcon_PzSum= MakeWinCon("c_PzSum", "Condition Z momentum sum", hist_sum_pz_min, hist_sum_pz_max, "Pzsum", basefolder);
+//	  hname = "PzSum_" + ion_short + "plus_PzSum_" + electron_short;
+//	  fcon_pzsum = MakeWinCon("c_Pzsum", "Condition 1st. e+i momentum sum", electron_hist_pz_min, electron_hist_pz_max, hname, basefolder);
+	  fcon_PxSum = MakeWinCon("c_PxSum", "Condition X momentum sum of ion 1 and electron 1 (not of all charged particles yet)", hist_sum_pr_min, hist_sum_pr_max, "Pxsum", basefolder);
+	  fcon_PySum = MakeWinCon("c_PySum", "Condition Y momentum sum of ion 1 and electron 1 (not of all charged particles yet)", hist_sum_pr_min, hist_sum_pr_max, "Pysum", basefolder);
+	  fcon_PzSum = MakeWinCon("c_PzSum", "Condition Z momentum sum of ion 1 and electron 1 (not of all charged particles yet)", hist_sum_pz_min, hist_sum_pz_max, "Pzsum", basefolder);
 	}
 	  TString cname, ctitle;
 	  fcon_ene = std::vector<TGo4WinCond*> (mNumElec);
@@ -783,13 +802,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	if(mNumElec > 0)	// Added to resolve problems with mNumElec = 0. Sperl & A.F. 31.05.11
 	{
-	  fcon_ene_2enr = std::vector<TGo4PolyCond*>(1);
+
+	  fcon_en_tot = std::vector<TGo4WinCond*> (1);  //only for 2-atomic molecules of the same kind
+	  cname = "c_En_tot";
+	  ctitle = "Condition on total Energy: Ee+2*Er";
+	  hname = "Etot";
+	  fcon_en_tot[0] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);  //only for 2-atomic molecules of the same kind
+
+	  fcon_ene_2enr = std::vector<TGo4PolyCond*>(1);  //only for 2-atomic molecules of the same kind
 	  cname = "Poly_"; cname = cname + "En_e_vs_2_En_i";
 	  ctitle = "Polygon condition for "; ctitle = ctitle +  "Energy of i1 and neutral atom vs. Energy of electron";
 	  Double_t xvalues[5] = {electron_hist_energy_min, electron_hist_energy_min, electron_hist_energy_max, electron_hist_energy_max, electron_hist_energy_min};
 	  Double_t yvalues[5] = {ion_hist_energy_min, ion_hist_energy_max, ion_hist_energy_max, ion_hist_energy_min, ion_hist_energy_min};
-	  hname = "En_" + electron_short + "_vs_2*_En_" + ion_short;
+	  hname = "Ecorr";
 	  fcon_ene_2enr[0] = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, basefolder);
+
+	  cname = "c_En_diff";  //only for 2-atomic molecules of the same kind
+	  ctitle = "Condition on difference of Energy: Ee-2*Er";
+	  hname = "Ediff";
+	  fcon_en_diff = MakeWinCon(cname, ctitle, -ion_hist_energy_max, ion_hist_energy_max, hname, basefolder);
 
 	  cname = "Poly_"; cname = cname + "Pr_e_vs_Pz_e";
 	  ctitle = "Polygon condition for transversal momentum vs. longtudinal momentum of e1";
@@ -797,17 +828,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	  Double_t yyvalues[5] = {0, electron_hist_pr_max, electron_hist_pr_max, 0, 0};
 	  hname = "PrPz_" + electron_short + "1";
 	  fcon_pre_pze = MakePolyCon(cname, ctitle, 5, xxvalues, yyvalues, hname, basefolder);
-
-	  fcon_en_tot = std::vector<TGo4WinCond*> (1);   //only for 2-atomic molecules of the same kind
-	  cname = "c_En_tot";
-	  ctitle = "Condition on total Energy: Ee+2*Er";
-	  hname = "En_" + electron_short + "_2*_En_" + ion_short;
-	  fcon_en_tot[0] = MakeWinCon(cname, ctitle, electron_hist_energy_min, electron_hist_energy_max, hname, basefolder);  //only for 2-atomic molecules of the same kind
-
-	  cname = "c_En_diff";  //only for 2-atomic molecules of the same kind
-	  ctitle = "Condition on difference of Energy: Ee-2*Er";
-	  hname = "En_" + electron_short + "_-_2*_En_" + ion_short;
-	  fcon_en_diff = MakeWinCon(cname, ctitle, -ion_hist_energy_max, ion_hist_energy_max, hname, basefolder);  //only for 2-atomic molecules of the same kind
 
 	  cname = "c_En_" + electron_short;
 	  hname = "En_" + electron_short + (Long_t)1;
@@ -954,7 +974,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		  fZoomTofi1_Tofi2->Fill(fInput->fiTofIon[0]-ion_hist_zoom_tof_center, fInput->fiTofIon[1]-ion_hist_zoom_tof_center);
 		}
 		
-		if(mNumElec == 2)
+		if(mNumElec > 1)
 		{
 		  fTofe1_Tofe2->Fill(fInput->fiTe[0], fInput->fiTe[1]);		
 		}
@@ -1081,13 +1101,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 			  // Fill Momentum sum spectra
 			  fSumSpectra->FillMomentumSumSpectra(mMomSumElec, mMomSum, mMomIon[0]);
-			  fPzSum_i_e->Fill(mMomIon[0].Z() + mMomElec[0].Z());
+//			  fPzSum_i_e->Fill(mMomIon[0].Z() + mMomElec[0].Z());
 
 
 			  fPzi_Pze->Fill(mMomElec[0].Z(),  mMomIon[0].Z());
 			  fPxi_Pxe->Fill(mMomElec[0].X(),  mMomIon[0].X());
 			  fPyi_Pye->Fill(mMomElec[0].Y(),  mMomIon[0].Y());
 			  fPri_Pre->Fill(mMomElec[0].Rho(),  mMomIon[0].Rho());
+			  fDPhi_Pzr->Fill(mMomIon[0].Z(), mMomElec[0].Phi() - mMomIon[0].Phi());
 			  
 			  fEne_2Enr->Fill(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fEn_tot->Fill(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
@@ -1100,7 +1121,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  fEn_diff_MolecElecAng->Fill(mMomMolec.Angle(mMomElec[0]), mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fEn_tot_Thetai->Fill(mMomIon[0].Theta(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
 			  fEn_tot_Phii->Fill(mMomIon[0].Phi(), mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS));  //only for 2-atomic molecules of the same kind
-			  fDPhi_Pzr[0]->Fill(mMomIon[0].Z(), mMomElec[0].Phi() - mMomIon[0].Phi());  //only for 2-atomic molecules of the same kind
 			  
 			  //******** following section has become obsolte ->MakePicture
 			  //			Double_t randomhelp=((Float_t)gRandom->Rndm()-0.5)*2*mHistPsumMax; // creates a random number between -mHistPsumMax and mHistPsumMax
@@ -1166,10 +1186,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			  // Here all conditions are combined as Boolean expression
 			  // Only if valid is true (eg all conditions are fulfilled), the output event will be filled
 			  if(mNumIon > 1)	// A.F. 04.06.11: Poly-Cond can only be used if mNumIon > 1.
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_tofi_sum->Test(fInput->fiTofIon[0] + fInput->fiTofIon[1])  * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY )*/;
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ti1_ti2[0]->Test(fInput->fiTofIon[0], fInput->fiTofIon[1]) * fcon_tofi_sum->Test(fInput->fiTofIon[0] + fInput->fiTofIon[1])  * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY ) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z())*/;
 			  else
-			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY ) */;
-			  
+			    valid = fcon_delay->Test(fInput->Delay) * flag_PrPz_e * fcon_pre_pze->Test(mMomElec[0].Z(), mMomElec[0].Rho()) * fcon_ene[0]->Test(mMomElec[0].Energy()) * fcon_Rade_scaled->Test(mPosElec[0].R()) * fcon_enr[0]->Test(mMomIon[0].Energy(fParaMomIon->MASS)) * flag_En_e * flag_DelayEn_e * fcon_PzSum->Test(mMomElec[0].Z() + mMomIon[0].Z()) * fcon_PxSum->Test(mMomElec[0].X() + mMomIon[0].X()) * fcon_PySum->Test(mMomElec[0].Y() + mMomIon[0].Y()) * fcon_ene_2enr[0]->Test(mMomElec[0].Energy(), 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_tot[0]->Test(mMomElec[0].Energy() + 2 * mMomIon[0].Energy(fParaMomIon->MASS)) * fcon_en_diff->Test(mMomElec[0].Energy() - 2 * mMomIon[0].Energy(fParaMomIon->MASS)) /* * fcon_XYr_scaled->Test( (mPosIon[0].X() - fParaMomIon->shiftX) * fParaMomIon->scaleX, (mPosIon[0].Y() - fParaMomIon->shiftY) * fParaMomIon->scaleY ) * fcon_pzsum->Test(mMomElec[0].Z() + mMomIon[0].Z()) */;
+			  //TODO: c_Pzsum, c_Pxsum, c_Pysum only include ion 1 and electron 1
 			  poutevt->Delay = static_cast<Double_t>( fInput->Delay );
 			  poutevt->Delay_ref1 = static_cast<Double_t>( fInput->Delay_ref1 );
 			  poutevt->Delay_ref2 = static_cast<Double_t>( fInput->Delay_ref2 );
