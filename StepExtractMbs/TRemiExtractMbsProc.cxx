@@ -93,7 +93,7 @@ fRandom(0)
 		{
 			hname.Form("Tdc_%i_%i", i, j+1);
 			htitle.Form("Tdc channel %i hit %i", i, j+1);
-			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdchits_bins", "ext_hist_tdchits_min", "ext_hist_tdchits_max", folder);
+			fTDCraw[i][j] = MakeH1<TH1I> (hname, htitle, "ext_hist_tdc_bins", "ext_hist_tdc_min", "ext_hist_tdc_max", folder);
 		}
 	}
 
@@ -101,7 +101,7 @@ fRandom(0)
 	// Create conditions //
 	//-------------------//
 
-	fconTdcWindow = MakeWinCon(condname_tstart, "Time window for the TDC", hist_raw_tdc_min, hist_raw_tdc_max, "Tdc_0_1", "Unpack/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
+	fconTdcWindow = MakeWinCon(condname_tstart, "Time window for the TDC", hist_raw_tdc_min, hist_raw_tdc_max, "TdcChan0", basefolder + "/TDC"); // takes the tstart condition formerly created in TRemiUnpackProc or creates a new condition if it is not existing
 
 
 	// Enable rescaling of Fill 'n' Go histograms
