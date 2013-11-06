@@ -209,7 +209,7 @@ void TRemiUnpackProcTof::CalculateTof()
 Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
 	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
-		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].back()) - fParaGlobal->to );
+		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
 	else 
 		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
 	
