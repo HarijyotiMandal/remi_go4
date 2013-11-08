@@ -246,8 +246,9 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	// Fill TDC histograms
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		for (j=0; (j<fOutput->fiTDC[i].size()) && (j<mNumTdcHits); j++)
+		for (j=0; j<fOutput->fiTDC[i].size(); j++)
 		{
+		
 			fTDCraw[i][j]->Fill(fOutput->fiTDC[i][j]);
 			fTDCrawAll[i]->Fill(fOutput->fiTDC[i][j]);
 		}

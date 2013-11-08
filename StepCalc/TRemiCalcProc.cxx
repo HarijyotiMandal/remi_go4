@@ -316,7 +316,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fcounts4 = MakeH2<TH2I> (hname, htitle, counts_hist_bins, counts_hist_min, counts_hist_max, windowelectron2_counts_bins, windowelectron2_counts_min, windowelectron2_counts_max, folder, "time (counts)", "TOF [ns]");
 
 
-	// Electron-Ion Coincidence histograms
+	// Coincidence histograms
+	folder = basefolder + "/P" + ion_short + "P" + ion_short;
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	
 	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + ion_short + "Co";
 	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
@@ -463,6 +469,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 
 		// Coincidence histograms
+		for (i=0; i<mNumIonHits; i++)
+			for (UShort_t j=i+1; j<mNumIonHits; j++)
+		{
+			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
+		}
+
 
 		// Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
