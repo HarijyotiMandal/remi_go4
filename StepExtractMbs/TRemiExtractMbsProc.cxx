@@ -248,8 +248,8 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	{
 		for (j=0; j<fOutput->fiTDC[i].size(); j++)
 		{
-		
-			fTDCraw[i][j]->Fill(fOutput->fiTDC[i][j]);
+			if (j<fTDCraw[i].size())
+				fTDCraw[i][j]->Fill(fOutput->fiTDC[i][j]);
 			fTDCrawAll[i]->Fill(fOutput->fiTDC[i][j]);
 		}
 		fTDChits[i]->Fill(fOutput->fiTDC[i].size());
