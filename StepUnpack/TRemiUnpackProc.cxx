@@ -342,15 +342,22 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	if (valid)
 	{
+		valid = kFALSE; // valid is reset to false and will stay false in the case that no hit fulfills a Tof condition. then no event is to be saved.
 		for(UInt_t i=0; i<mHit_e.size(); i++)
 		{
 			if (fElectron->TestTofCondition(mHit_e[i]))
+			{
+				valid = kTRUE;
 				fOutput->AddElectron(mHit_e[i]);
+			}
 		}
 		for(UInt_t j=0; j<mHit_r.size(); j++)
 		{
 			if (fRecoil->TestTofCondition(mHit_r[j]))
+			{
+				valid = kTRUE;
 				fOutput->AddIon(mHit_r[j]);
+			}
 		}
 		fOutput->fiDelay = mDelay;
 		fOutput->fiCEP = CEPphase;
