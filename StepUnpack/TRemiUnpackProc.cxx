@@ -344,12 +344,12 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	{
 		for(UInt_t i=0; i<mHit_e.size(); i++)
 		{
-			if (fElectron->TestTofCondition(mHit_e[i].Tof()))
+			if (fElectron->TestTofCondition(mHit_e[i]))
 				fOutput->AddElectron(mHit_e[i]);
 		}
 		for(UInt_t j=0; j<mHit_r.size(); j++)
 		{
-			if (fRecoil->TestTofCondition(mHit_r[j].Tof()))
+			if (fRecoil->TestTofCondition(mHit_r[j]))
 				fOutput->AddIon(mHit_r[j]);
 		}
 		fOutput->fiDelay = mDelay;
