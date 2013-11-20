@@ -57,6 +57,7 @@ class TRemiUnpackProcTof : protected TRemiIncludeFunctions
 		
 		UInt_t	mNumHits;	///< No. of hits to be considered for this detector
 		Int_t	mTdcChanMCP;	///< No. of the TDC channel containing this particle's MCP signal
+		Bool_t	mDumpMultiHits;	///< Throw away events were more particles are detected than defined
 		Double_t	mTdcBins2ns;	///< Conversion factor of Tdc bins to nanoseconds
 		
 		std::vector<Double_t> mTof; //!< Current time-of-flight

@@ -40,6 +40,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle)
 	mNumHits = UnpackConf->read (fieldname.Data(), 1);
 	fieldname = basename + "tdc_mcp";
 	mTdcChanMCP = UnpackConf->read (fieldname.Data(), 0);
+	fieldname = basename + "use_dump_multi_hits";
+	mDumpMultiHits = UnpackConf->read (fieldname.Data(), false);
 	mTdcBins2ns = UnpackConf->read ("unp_tdc_bin2ns", 1.);
 	TString parname_global = UnpackConf->read<std::string> ("unp_parname_global", "Par unpack global");
 	TString condname_tstart = UnpackConf->read<std::string> ("unp_condname_tdc", "c_tstart");
@@ -143,9 +145,17 @@ void TRemiUnpackProcTof::CalculateTof()
 {
 	TRandom3 random(0);
 	
-	for (UInt_t i=0; i<mNumHits; i++)
+	
+	//test if more ions are detected than expected, if yes, throw away the event (all tofs at -1)!!!
+	Float_t hit_time = -1;
+	if (mDumpMultiHits)
 	{
-		if (fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]) && fcon_tstart->Test(fRawData->PulserTime))
+	  hit_time = (static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][mNumHits] - fRawData->PulserTime));
+	}
+	
+	for (UInt_t i=0; i<mNumHits; i++)
+	{		
+		if (hit_time < 0. && fcon_tstart->Test(fRawData->TDC[mTdcChanMCP][i]) && fcon_tstart->Test(fRawData->PulserTime))
 		{
 			mTof[i] = mTdcBins2ns * (static_cast<Float_t>(fRawData->TDC[mTdcChanMCP][i] - fRawData->PulserTime) +  static_cast<Float_t>(random.Rndm()) - 0.5) - fParaGlobal->to;
 		}
