@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.1
+//		v. 2.2
 //
 //		Pseudo-detector type to processor pure time information
 //----------------------------------------------------------------

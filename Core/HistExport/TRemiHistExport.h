@@ -1,6 +1,6 @@
 //----------------------------------------------------------------
 //		GENERiC Analysis routine for reaction microscopes
-//		v. 2.1
+//		v. 2.2
 //
 //		Class that handles automatic export of Histograms to Ascii or Images via Gnuplot
 //----------------------------------------------------------------
