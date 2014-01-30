@@ -69,11 +69,15 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		int* mCoincidencesNumParticles; ///< No. of particles in given coincidence 
 		int* mCoincidencesNumIons; ///< No. of ions in given coincidence 
 		int* mCoincidencesNumElectrons; ///< No. of electrons in given coincidence 
+		int* mCoincidencesNumNeutrals; ///< No. of electrons in given coincidence 
 		TString** mCoincidencesParticlesShortName; ///< Short names of particles in given coincidence 
 		string** mCoincidencesParticlesLongName; ///< Long names of particles in given coincidence 
 		TString** mCoincidencesParticlesType;  ///< Is particle in coincidence an electron of ion?
 		UInt_t** mCoincidencesParticlesIdentifier;  ///< Create Hash-Index from Shortname of each particle in coincidence
-		
+		TString** mCoincidencesNeutralsShortName; ///< Short names of neutrals in given coincidence 
+		string** mCoincidencesNeutralsLongName; ///< Long names of neutrals in given coincidence 
+		UInt_t** mCoincidencesNeutralsIdentifier;  ///< Create Hash-Index from Shortname of each neutrals in coincidence
+		UInt_t** mCoincidencesNeutralsMass;  ///< Mass of each neutrals in coincidence
 		
 
 		

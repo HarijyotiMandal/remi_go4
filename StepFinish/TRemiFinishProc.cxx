@@ -42,6 +42,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 	
+	cout << "Line 45"  << endl;
 		
 	// read particle and coincidence names from cCalc.conf
  	ConfigFile CalcConf( "cCalc.conf" );	
@@ -53,6 +54,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	int mNumCalcIonSpecies = CalcConf.read ("calc_ions_num_species", 1);
 	int mNumCalcEleSpecies = CalcConf.read ("calc_electrons_num_species", 1);
+	int mNumCalcNeutralSpecies = CalcConf.read ("calc_neutrals_num_species", 0);
 	
 	//check if input species are defines in cFinish.conf
 	FinInput = "fin_input_num_species" ;
@@ -68,6 +70,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mSpeciesLongName = new string[mNumSpecies];		
 	mSpeciesIdentifier = new UInt_t[mNumSpecies];
 	mSpeciesType = new TString[mNumSpecies];
+	
+	
+	
+	cout << "Line 76"  << endl;
 	
 	
 	for ( int i = 0; i < mNumSpecies; i++)
@@ -123,12 +129,13 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  mSpeciesLongName[i] =  CalcConf.read <std::string>(fieldname.Data(), alternativeFieldname.Data() );
 		  mSpeciesType[i] = "ele";
 		}	
-	      }
-	      
+	      }    
 	      
 	}
 	    
 	    
+	
+	cout << "Line 138"  << endl;
 	// coincidences
 	
 	int mNumCalcCoincidences = CalcConf.read ("calc_num_coincidences", 1);
@@ -155,8 +162,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mCoincidencesParticlesIdentifier = new UInt_t*[mNumCoincidences];
 	mCoincidencesParticlesType = new TString*[mNumCoincidences];
 	
-
-	
+	mCoincidencesNeutralsShortName = new TString*[mNumCoincidences];	
+	mCoincidencesNeutralsLongName = new string*[mNumCoincidences];
+	mCoincidencesNeutralsIdentifier = new UInt_t*[mNumCoincidences];
+	mCoincidencesNeutralsMass = new UInt_t*[mNumCoincidences];
 	
 	
 	for ( int i = 0; i < mNumCoincidences; i++)
@@ -198,8 +207,12 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  mCoincidencesLongName[i] = CalcConf.read <std::string>(fieldname.Data(), alternativeFieldname.Data() );
 		  fieldname.Form(basename + "_%i_num_particles", j);
 		  mCoincidencesNumParticles[i] =  CalcConf.read (fieldname.Data(), 1);
+		  fieldname.Form(basename + "_%i_num_neutrals", j);
+		  mCoincidencesNumNeutrals[i] =  CalcConf.read (fieldname.Data(), 0);
 		  
 		  
+		  
+	cout << "Line 213"  << endl;
 	//Create properties like shortname, longname, hash-index 	
 	//and particle type for all particles in every coincidence defines in calc-output
 		  
@@ -211,6 +224,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  mCoincidencesNumIons[i] = 0;
 		  mCoincidencesNumElectrons[i] = 0;
 		  
+		  //Search for charged (and detected) particles
 		  for ( int k = 0; k < mCoincidencesNumParticles[i]; k++)
 		  {
 		   fieldname.Form(basename + "_%i_particle", j);
@@ -242,10 +256,53 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		      mCoincidencesParticlesType[i][k] = "ele";
 		      mCoincidencesNumElectrons[i] = mCoincidencesNumElectrons[i] + 1;
 		    }
-		   }
+		   }		   
+		  }
+	  
+		  		  
+		  
+	cout << "Line 264"  << endl;
+		  //Create properties like shortname, longname, hash-index 	
+		  // for all neutrals in every coincidence defined in calc-output
+	 	  mCoincidencesNeutralsShortName[i] = new TString[mCoincidencesNumNeutrals[i]];
+         	  mCoincidencesNeutralsLongName[i] = new string[mCoincidencesNumNeutrals[i]];
+		  mCoincidencesNeutralsIdentifier[i]= new UInt_t[mCoincidencesNumNeutrals[i]];
+		  mCoincidencesNeutralsMass[i]= new UInt_t[mCoincidencesNumNeutrals[i]];
+		 
+		  //Search for neutral (and NOT detected) particles	  
+	cout << "NumNeutrals="<<mCoincidencesNumNeutrals[i]  << endl;
+	cout << "NumNeutrals Calc="<<mNumCalcNeutralSpecies<< endl;
+	
+		  for ( int k = 0; k < mCoincidencesNumNeutrals[i]; k++)
+		  {
+		   fieldname.Form(basename + "_%i_neutral", j);
+		   fieldname.Form(fieldname + "_%i_shortname", k);
+		    mCoincidencesNeutralsShortName[i][k] = CalcConf.read (fieldname.Data(), "CoincidencesNeutrals"+TString(k));
+	            mCoincidencesNeutralsIdentifier[i][k] = mCoincidencesNeutralsShortName[i][k].Hash();  
+	cout << "Line 281, k=" <<k<< endl;	    
+		    for ( int l = 0; l < mNumCalcNeutralSpecies; l++)
+		    {
+		      cout << "Line 284, l=" <<l<< endl;
+		      fieldname.Form("calc_neutrals_species_%i_shortname", l);
+			if ( mCoincidencesNeutralsIdentifier[i][k] == CalcConf.read (fieldname.Data(), "Species"+TString(j)).Hash() )
+			{
+			  fieldname.Form("calc_neutrals_species_%i_longname", l);
+			  alternativeFieldname.Form("Neutral %i", l);
+			  mCoincidencesNeutralsLongName[i][k] = CalcConf.read <std::string>(fieldname.Data(), alternativeFieldname.Data() );
+			  
+			  fieldname.Form("calc_neutrals_species_%i_mass", l);
+			  mCoincidencesNeutralsMass[i][k] = CalcConf.read (fieldname.Data(), 1);
+	cout << "MassNeutral coinc=" << i << "mass = "<< mCoincidencesNeutralsMass[i][k] <<endl;
+
+			}
+		    }
+	
+		   
 		   
 		  }
 
+		  
+	cout << "Line 299"  << endl;
 		}	
 	      }
 	}
@@ -1155,6 +1212,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 	      Float_t EnSingle[mCoincidencesNumParticles[j]];
 	      TRemiPxyz PSingle[mCoincidencesNumParticles[j]];
 	      Float_t MassSingle[mCoincidencesNumParticles[j]];
+	      
+	      //Float_t mMassNeutral = 1;
+	      Float_t MassNeutral[mCoincidencesNumNeutrals[j]];
 
 				
 	      Bool_t coincConditionsFlag = true;	
@@ -1200,6 +1260,14 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    }
 		  }
 		  
+		  
+		  // Identify neutrals in input coincidences by their hash-index
+		    for (int l = 0; l < mCoincidencesNumNeutrals[j]; l++)
+		    {
+			MassNeutral[l] =  mCoincidencesNeutralsMass[j][l];
+		    }
+		  
+		  
 		}	
 		
 		  
@@ -1224,7 +1292,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      //fill variables for ion-histograms (for example KER)
 		      if (mCoincidencesParticlesType[j][l] == "ion" )
 		      {
-			mKER = mKER + EnSingle[l] ; //KER is sum of all E_ion
+			  mKER = mKER + EnSingle[l] ; //KER is sum of all E_ion			
 		      }		
 		      
 		      //fill variables for electron-histograms
@@ -1232,14 +1300,22 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      {			
 			mEeTot = mEeTot + EnSingle[l] ; //EeTot is sum of all E_e
 		      }	
-		      
+      
 		  }
 		  
 		
 	      //Calculate momentum sums or total energy
 	      PSum =  fInput->fCoincidences[i].GetMomentumSum();
-// 	      Etot =  fInput->fCoincidences[i].GetKer();
-	      Etot =  2* mKER +  mEeTot; // For dissociation into charged an neutral particle
+	      
+ 	      Etot =  fInput->fCoincidences[i].GetKer();
+	      
+	      // Define ETOT and KER if one neutral is involved
+	      if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumNeutrals[j] == 1 )
+	      {	
+		mKER = mKER * ( 1+ MassSingle[0] / MassNeutral[0] ); //In this case previously mKER was energy single
+		Etot = mKER +  mEeTot; // For dissociation into charged an neutral particle
+	      }	      
+	      
 	      
 	      coincConditionsFlag *= fConPzSum[j]->Test( PSum.Z() );	
 	      coincConditionsFlag *= fConPxSum[j]->Test( PSum.X() );	
@@ -1304,8 +1380,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fHistEeTotvsEtot[j]->Fill( Etot, mEeTot); // Ee_tot vs. E_tot
 		  }
 		  
-		  //Fill histograms which exist only when exactly one ion AND one electron are involved		
-		  if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1)
+		  //Fill histograms which exist only when exactly one ion AND one electron are involved
+		  Bool_t neutralDissociation = mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1 && mCoincidencesNumNeutrals[j] <= 1 ;
+		  
+//		  Bool_t neutralDissociation = mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1 && mCoincidencesNumNeutrals[j] == 1
+		  
+		  if ( neutralDissociation )
 		  {
 		    int ele=0, ion=1; Float_t nu = 0;
 		    
@@ -1314,25 +1394,33 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		     ele=1; ion=0;
 		    }
 		    
+		    TRemiPxyz Pmolec; 
+		    Float_t KERmolec;
+		    //Calculate Ion Momentum in molecular frame. If no neutral is defined, homonuclear molecules are assumed
+		    if (mCoincidencesNumNeutrals[j] == 1 && MassNeutral[0] != 0.)
+		    {
+		       Pmolec = PSingle[ion] + PSingle[ele]* ( MassSingle[ion] / ( MassSingle[ion] + MassNeutral[0] ) ); //only valid for linear molecules!
+		       KERmolec = EnSingle[ion] * ( 1 + MassSingle[ion] / MassNeutral[0] );
+		    }
+		    else
+		    {
+		       Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonuclear molecules!
+		       KERmolec = EnSingle[ion] * 2;
+		    }
+		       
+		      
 		    // Perpendicular MFPADs
- 		    Bool_t perpendicular_condition = fConMFPADIonthetaPer[j][ele]->Test( TMath::Cos( PSingle[ion].Theta() *TMath::DegToRad() ) );
+ 		    Bool_t perpendicular_condition = fConMFPADIonthetaPer[j][ele]->Test( TMath::Cos( Pmolec.Theta() *TMath::DegToRad() ) );
 
 		    if(perpendicular_condition )
 		    {	    
 	  
-		      fHistMFPADIonthetaPer[j][ele]-> Fill( TMath::Cos( PSingle[ion].Theta() *TMath::DegToRad() ) );
+		      fHistMFPADIonthetaPer[j][ele]-> Fill( TMath::Cos( Pmolec.Theta() *TMath::DegToRad() ) );
 		      //Variable for electron momentum in molecular frame
-		      Float_t PxMF = PSingle[ele].X() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) +  PSingle[ele].Y()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad()) ;
-		      Float_t PyMF = PSingle[ele].Y() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) -  PSingle[ele].X()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad() );
-		      Float_t PzMF = PSingle[ele].Z();
-		      
-		    // Check if rotation angles are correct (PyMFion should be zero)
-    // 		    Float_t PxMFion = PSingle[ion].X() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) +  PSingle[ion].Y()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad()) ;
-    // 		    Float_t PyMFion = PSingle[ion].Y() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) -  PSingle[ion].X()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad() );
-    // 		    Float_t PzMFion = PSingle[ion].Z();
-		      
-		      
-		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
+		      Float_t PxMF = PSingle[ele].X() * TMath::Cos(Pmolec.Phi()*TMath::DegToRad()) +  PSingle[ele].Y()*TMath::Sin(Pmolec.Phi()*TMath::DegToRad()) ;
+		      Float_t PyMF = PSingle[ele].Y() * TMath::Cos(Pmolec.Phi()*TMath::DegToRad()) -  PSingle[ele].X()*TMath::Sin(Pmolec.Phi()*TMath::DegToRad() );
+		      Float_t PzMF = PSingle[ele].Z();	      
+
 		      Float_t CosTheta = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
 		      Float_t Phi =  TMath::ATan( PyMF / PzMF )*TMath::RadToDeg();
 		      if (PzMF<0)
@@ -1347,32 +1435,26 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fHistMFPADphiPer[j][ele]->Fill( Phi );
 		      fHistMFPADthetaVsDelayPer[j][ele]->Fill(fInput->fDelayValue, CosTheta );
 		      fHistMFPADthetaVsEePer[j][ele]->Fill(EnSingle[ele], CosTheta );
-		      fHistMFPADthetaVsKERPer[j][ele]->Fill(EnSingle[ion], CosTheta );
+		      fHistMFPADthetaVsKERPer[j][ele]->Fill(KERmolec, CosTheta );
 		      fHistMFPADphiVsDelayPer[j][ele]->Fill(fInput->fDelayValue, Phi );
 		      fHistMFPADphiVsEePer[j][ele]->Fill(EnSingle[ele], Phi );
-		      fHistMFPADphiVsKERPer[j][ele]->Fill(EnSingle[ion], Phi );
+		      fHistMFPADphiVsKERPer[j][ele]->Fill(KERmolec, Phi );
 		      nu = -1;
 		      if (TMath::Abs(CosTheta) > 0.5 )
 			nu = 1;
 		      
-		      fHistMFPADthetaKerVsEePer[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADthetaKerVsEePer[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		      
 		      nu = -1;
 		      if (TMath::Abs(Phi-180) > 135 ||  TMath::Abs(Phi-180) < 45 )
 			nu = 1;
 		      
-		      fHistMFPADphiKerVsEePer[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADphiKerVsEePer[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		      
 		      //perform irregular MFPAD (rotate by theta_i to place all ions in x-Axis   
-		      Float_t PxMFirreg = PxMF * TMath::Cos(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad()) + PzMF * TMath::Sin(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad());
+		      Float_t PxMFirreg = PxMF * TMath::Cos(( 90 - Pmolec.Theta() ) * TMath::DegToRad()) + PzMF * TMath::Sin(( 90 - Pmolec.Theta() ) * TMath::DegToRad());
 		      Float_t PyMFirreg = PyMF;
-		      Float_t PzMFirreg = PzMF * TMath::Cos(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad()) - PxMF * TMath::Sin(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad());
-		      
-		      
-		      // Check if rotation angles are correct (PyMFirregIon and PzMFirregIon should be zero)
-  // 		    Float_t PxMFirregIon = PxMFion * TMath::Cos(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad()) + PzMFion * TMath::Sin(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad());
-  // 		    Float_t PyMFirregIon = PyMFion;
-  // 		    Float_t PzMFirregIon = PzMFion * TMath::Cos(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad()) - PxMFion * TMath::Sin(( 90 - PSingle[ion].Theta() ) * TMath::DegToRad());
+		      Float_t PzMFirreg = PzMF * TMath::Cos(( 90 - Pmolec.Theta() ) * TMath::DegToRad()) - PxMF * TMath::Sin(( 90 - Pmolec.Theta() ) * TMath::DegToRad());
 		      
 		      Float_t PhiIrreg =  TMath::ATan( PyMFirreg / PzMFirreg )*TMath::RadToDeg();
 		      if (PzMFirreg<0)
@@ -1387,92 +1469,80 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fHistMFPADphiPerIrreg[j][ele]->Fill( PhiIrreg );
 		      fHistMFPADthetaVsDelayPerIrreg[j][ele]->Fill(fInput->fDelayValue, CosTheta );
 		      fHistMFPADthetaVsEePerIrreg[j][ele]->Fill(EnSingle[ele], CosTheta );
-		      fHistMFPADthetaVsKERPerIrreg[j][ele]->Fill(EnSingle[ion], CosTheta );
+		      fHistMFPADthetaVsKERPerIrreg[j][ele]->Fill(KERmolec, CosTheta );
 		      fHistMFPADphiVsDelayPerIrreg[j][ele]->Fill(fInput->fDelayValue, PhiIrreg );
 		      fHistMFPADphiVsEePerIrreg[j][ele]->Fill(EnSingle[ele], PhiIrreg );
-		      fHistMFPADphiVsKERPerIrreg[j][ele]->Fill(EnSingle[ion], PhiIrreg );
+		      fHistMFPADphiVsKERPerIrreg[j][ele]->Fill(KERmolec, PhiIrreg );
 		      
 		      nu = -1;
 		      if (TMath::Abs(CosTheta) > 0.5 )
 			nu = 1;
 		      
-		      fHistMFPADthetaKerVsEePerIrreg[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADthetaKerVsEePerIrreg[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		      
 		      nu = -1;
 		      if (TMath::Abs(PhiIrreg-180) > 135 ||  TMath::Abs(PhiIrreg-180) < 45 )
 			nu = 1;
 		      
-		      fHistMFPADphiKerVsEePerIrreg[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADphiKerVsEePerIrreg[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		    }
 		      
-		    Bool_t parallel_condition = fConMFPADIonthetaPar[j][ele]->Test( TMath::Cos( PSingle[ion].Theta() *TMath::DegToRad() ) );
+		    Bool_t parallel_condition = fConMFPADIonthetaPar[j][ele]->Test( TMath::Cos( Pmolec.Theta() *TMath::DegToRad() ) );
 
 		    if(parallel_condition )
 		    {
-		    fHistMFPADIonthetaPar[j][ele]-> Fill( TMath::Cos( PSingle[ion].Theta() *TMath::DegToRad() ) );
+		    fHistMFPADIonthetaPar[j][ele]-> Fill( TMath::Cos( Pmolec.Theta() *TMath::DegToRad() ) );
 
 		      // Parralel MFPADs		      
-		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
+// 		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
 		      Float_t CosTheta  = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
 		      
 		      fHistMFPADzrPar[j][ele]->Fill(  PSingle[ele].Z(), TMath::Sqrt( PSingle[ele].X()*PSingle[ele].X() + PSingle[ele].Y()*PSingle[ele].Y() ) );
 		      fHistMFPADthetaPar[j][ele]->Fill( CosTheta );
 		      fHistMFPADthetaVsDelayPar[j][ele]->Fill(fInput->fDelayValue, CosTheta );
 		      fHistMFPADthetaVsEePar[j][ele]->Fill(EnSingle[ele], CosTheta );
-		      fHistMFPADthetaVsKERPar[j][ele]->Fill(EnSingle[ion], CosTheta );	    
+		      fHistMFPADthetaVsKERPar[j][ele]->Fill(KERmolec, CosTheta );	    
 				      
 		      nu = -1;
 		      if (TMath::Abs(CosTheta) > 0.5 )
 			nu = 1;
 		      
-		      fHistMFPADthetaKerVsEePar[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADthetaKerVsEePar[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		      
 		      
 		      //perform irregular MFPAD (rotate by phi_i and then theta_i to place all ions in x-Axis)  
-		      Float_t PxMFparIrreg = PSingle[ele].X() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) +  PSingle[ele].Y()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad()) ;
-		      Float_t PyMFparIrreg = PSingle[ele].Y() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) -  PSingle[ele].X()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad() );
+		      Float_t PxMFparIrreg = PSingle[ele].X() * TMath::Cos(Pmolec.Phi()*TMath::DegToRad()) +  PSingle[ele].Y()*TMath::Sin(Pmolec.Phi()*TMath::DegToRad()) ;
+		      Float_t PyMFparIrreg = PSingle[ele].Y() * TMath::Cos(Pmolec.Phi()*TMath::DegToRad()) -  PSingle[ele].X()*TMath::Sin(Pmolec.Phi()*TMath::DegToRad() );
 		      Float_t PzMFparIrreg = PSingle[ele].Z();	
-			
-  // 		    Float_t PxMFparIrregIon = PSingle[ion].X() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) +  PSingle[ion].Y()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad()) ;
-  // 		    Float_t PyMFparIrregIon = PSingle[ion].Y() * TMath::Cos(PSingle[ion].Phi()*TMath::DegToRad()) -  PSingle[ion].X()*TMath::Sin(PSingle[ion].Phi()*TMath::DegToRad() );
-  // 		    Float_t PzMFparIrregIon = PSingle[ion].Z();
 		      
 		      Float_t PxMFtemp = PxMFparIrreg;
 		      Float_t PyMFtemp = PyMFparIrreg;
 		      Float_t PzMFtemp = PzMFparIrreg;
 		      
-  // 		    Float_t PxMFtempIon = PxMFparIrregIon;
-  // 		    Float_t PyMFtempIon = PyMFparIrregIon;
-  // 		    Float_t PzMFtempIon = PzMFparIrregIon;
-		      
-		      PxMFparIrreg = PxMFtemp * TMath::Cos(( - PSingle[ion].Theta() ) * TMath::DegToRad()) + PzMFtemp * TMath::Sin(( - PSingle[ion].Theta() ) * TMath::DegToRad());
+		      PxMFparIrreg = PxMFtemp * TMath::Cos(( - Pmolec.Theta() ) * TMath::DegToRad()) + PzMFtemp * TMath::Sin(( - Pmolec.Theta() ) * TMath::DegToRad());
 		      PyMFparIrreg = PyMFtemp;
-		      PzMFparIrreg = PzMFtemp * TMath::Cos(( - PSingle[ion].Theta() ) * TMath::DegToRad()) - PxMFtemp * TMath::Sin(( - PSingle[ion].Theta() ) * TMath::DegToRad());
-			
-  // 		    PxMFparIrregIon = PxMFtempIon * TMath::Cos(( - PSingle[ion].Theta() ) * TMath::DegToRad()) + PzMFtempIon * TMath::Sin(( - PSingle[ion].Theta() ) * TMath::DegToRad());
-  // 		    PyMFparIrregIon = PyMFtempIon;
-  // 		    PzMFparIrregIon = PzMFtempIon * TMath::Cos(( - PSingle[ion].Theta() ) * TMath::DegToRad()) - PxMFtempIon * TMath::Sin(( - PSingle[ion].Theta() ) * TMath::DegToRad());
-		      
+		      PzMFparIrreg = PzMFtemp * TMath::Cos(( - Pmolec.Theta() ) * TMath::DegToRad()) - PxMFtemp * TMath::Sin(( - Pmolec.Theta() ) * TMath::DegToRad());
+		   
 		      fHistMFPADzrParIrreg[j][ele]->Fill(   PzMFparIrreg, TMath::Sqrt( PxMFparIrreg*PxMFparIrreg + PyMFparIrreg*PyMFparIrreg ) );
 		      fHistMFPADthetaParIrreg[j][ele]->Fill( CosTheta );
 		      fHistMFPADthetaVsDelayParIrreg[j][ele]->Fill(fInput->fDelayValue, CosTheta );
 		      fHistMFPADthetaVsEeParIrreg[j][ele]->Fill(EnSingle[ele], CosTheta );
-		      fHistMFPADthetaVsKERParIrreg[j][ele]->Fill(EnSingle[ion], CosTheta );
+		      fHistMFPADthetaVsKERParIrreg[j][ele]->Fill(KERmolec, CosTheta );
 		      
 		      
 		      nu = -1;
 		      if (TMath::Abs(CosTheta) > 0.5 )
 			nu = 1;
 		      
-		      fHistMFPADthetaKerVsEeParIrreg[j][ele]->Fill( EnSingle[ele], EnSingle[ion], nu);
+		      fHistMFPADthetaKerVsEeParIrreg[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
 		    }
 		    
 		    
 		    //Asymmetry plots
 // 		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
-		    TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
+// 		    TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
 		    Float_t CosTheta  = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
-		    fHistAsymKERvsEe[j]->Fill(EnSingle[ion], EnSingle[ele],  ((CosTheta) < 0) ? 1 : -1);
+		    fHistAsymKERvsEe[j]->Fill(KERmolec, EnSingle[ele],  ((CosTheta) < 0) ? 1 : -1);
 		  }
 		}
 		
