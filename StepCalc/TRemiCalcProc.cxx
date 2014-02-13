@@ -612,10 +612,11 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			if (icount == 0) {cout << endl << "...starting voltage calibrations";}
 			icount++;
 			
-			TGo4Fitter myFitter("Fitter", TGo4Fitter::ff_ML_Poisson,kTRUE);
+			TGo4Fitter myFitter("Fitter", TGo4Fitter::ff_ML_Poisson, kTRUE);
 			TGo4FitModelGauss1 * myModel = new TGo4FitModelGauss1("gauss",0.,4.,0);
+
 			myhisto = GetObject("Plong_" + ion_name);
-			myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, -6,6);
+			myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, iHistMomMin,iHistMomMax);
 			myFitter.AddModel("data", (TGo4FitModel *)myModel);
 			myFitter.DoActions();
 
@@ -623,39 +624,44 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			myModel->GetWidth(0,ionWidth);
 			cout << endl << icount << ": Ion position = " << ionPos;
 
-			if(TMath::Abs(ionPos)>fParaCalc->imomAccuracy){fMomCalc[1].fParaMom->u = fMomCalc[1].fParaMom->u + fParaCalc->ionPosFactor*ionPos;}
+			if(TMath::Abs(ionPos)>fParaCalc->imomAccuracy){fMomCalc[1].fParaMom->accel = fMomCalc[1].fParaMom->accel - fParaCalc->ionPosFactor*ionPos;}
 			else{cout << endl << "ion momentum calibration complete!"; flag1 = 1;}
 
 //			TH1 * fitted = (TH1*)myFitter.CreateDrawObject("Plong_Ar1+_fitted","data",kTRUE);
 //			TRemiIncludeFunctions::AddHistogram(fitted,folder,x,y,z);
 		
-			fCoincidenceHandler[0].fHistPzSum->Reset();
 			fMomCalc[1].fPlong->Reset();
+			fCoincidenceHandler[0].fHistPzSum->Reset();
 			
 		}
 		
 		if (flag2 == 0)
 		{
 			
-			ecount++;
+			ecount++; 
 			
 			TGo4Fitter myFitter("Fitter", TGo4Fitter::ff_ML_Poisson,kTRUE);
 			TGo4FitModelGauss1 * myModel = new TGo4FitModelGauss1("gauss",0.,4.,0);
 			myhisto = GetObject("Plong_" + ele_name);
-			myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, -6,6);
+			myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, -2.0,2.0);
 			myFitter.AddModel("data", (TGo4FitModel *)myModel);
 			myFitter.DoActions();
 			myModel->GetPosition(0,elePos);
+			myModel->GetWidth(0,eleWidth);
 			cout << endl << ecount << ": Electron position = " << elePos;
+			cout << endl << ecount << ": Electron width = " << eleWidth;
 			
 			
-			if(TMath::Abs(elePos)>=fParaCalc->emomAccuracy){fMomCalc[0].fParaMom->u = fMomCalc[0].fParaMom->u - fParaCalc->elePosFactor*elePos;}
+			if(TMath::Abs(elePos)>=fParaCalc->emomAccuracy){fMomCalc[0].fParaMom->accel = fMomCalc[0].fParaMom->accel + fParaCalc->elePosFactor*elePos;}
 			else {cout << endl << "electron momentum calibration complete!"; flag2 = 1;}
 			
 //			TH1 * fitted = (TH1*)myFitter.CreateDrawObject("Plong_ele1_fitted","data",kTRUE);
 //			TRemiIncludeFunctions::AddHistogram(fitted,folder,x,y,z);
 			
 			fMomCalc[0].fPlong->Reset();
+			fMomCalc[0].fRad_alpha->Reset();
+			fMomCalc[0].fX_Tof->Reset();
+			fMomCalc[0].fY_Tof->Reset();
 			fCoincidenceHandler[0].fHistPzSum->Reset();
 
 		}
@@ -663,7 +669,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		pCounter = 0;
 	}
 
-	if (fParaCalc->sumCalib == true && flag3 == 0 && ((flag1==1&&flag2==1)||fParaCalc->sumCalib == false) && sCounter == fParaCalc->sumBlockSize)
+	if (fParaCalc->sumCalib == true && flag3 == 0 && (flag1==1 && flag2==1) && sCounter == fParaCalc->sumBlockSize)
+
 	{
 		if (scount == 0) {cout << endl << "...starting momentum sum adjustment";}
 		scount++;
@@ -671,19 +678,24 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		TGo4Fitter myFitter("Fitter", TGo4Fitter::ff_ML_Poisson,kTRUE);
 		TGo4FitModelGauss1 * myModel = new TGo4FitModelGauss1("gauss",0.,0.4,0);
 		myhisto = GetObject("PzSum_" + coinc_name);
-		myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, -6,6);
+		myFitter.AddH1("data",(TH1 *)myhisto, kFALSE, -0.5,0.5);
 		myFitter.AddModel("data", (TGo4FitModel *)myModel);
 		myFitter.DoActions();
 		myModel->GetPosition(0,sumPos);
 		cout << endl << scount << ": Sum position = " << sumPos;
+		cout << endl << scount << ": Sum width = " << sumWidth;
 
-		if(TMath::Abs(sumPos)>fParaCalc->smomAccuracy){fMomCalc[0].fParaMom->u = fMomCalc[0].fParaMom->u - (fParaCalc->sumPosFactor)*sumPos;}
+		if(TMath::Abs(sumPos)>fParaCalc->smomAccuracy){fMomCalc[1].fParaMom->accel = fMomCalc[1].fParaMom->accel - fParaCalc->sumPosFactor*sumPos;} //changing ion momentum distribution
 		else{cout << endl << "momentum sum calibration complete!" << endl; flag3 = 1;}
 
 //		TH1 * fitted = (TH1*)myFitter.CreateDrawObject("PzSum_fitted","data",kTRUE);
 //		TRemiIncludeFunctions::AddHistogram(fitted,folder,x,y,z);
 		
+		fMomCalc[1].fPlong->Reset();
 		fMomCalc[0].fPlong->Reset();
+		fMomCalc[0].fRad_alpha->Reset();
+		fMomCalc[0].fX_Tof->Reset();
+		fMomCalc[0].fY_Tof->Reset();
 		fCoincidenceHandler[0].fHistPzSum->Reset();	
 		pCounter = 0;
 		sCounter = 0;

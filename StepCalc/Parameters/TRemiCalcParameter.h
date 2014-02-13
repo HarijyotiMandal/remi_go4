@@ -43,10 +43,10 @@ class TRemiCalcParameter : public TGo4Parameter
 		/** \brief Setting default values */
 		void Init()
 		{
-			momCalib = true;
-			sumCalib = true;
-			magnCalib = true;
-			posCalib = true;
+			momCalib = false;
+			sumCalib = false;
+			magnCalib = false;
+			posCalib = false;
 			momBlockSize = 20000;
 			sumBlockSize = 100000;
 			magnBlockSize = 60000;

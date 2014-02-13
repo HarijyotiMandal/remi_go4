@@ -205,7 +205,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
 		
 		MomBinsName = basename + Particle + "_hist_mom_bins";
-		Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
+		//Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
+		Int_t HistMomBins = 1500;						//this is selected so that all momentum plots have a pixel size of 1500.
 		MomMinName = basename + Particle + "_hist_mom_min";
 		Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
 		MomMaxName = basename + Particle + "_hist_mom_max";
@@ -736,8 +737,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
 		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-		fPlong_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(2).Mom().Z());
-		fPtrans_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Rho(),(*CoinIt)->GetParticle(2).Mom().Rho());
+		//fPlong_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(2).Mom().Z());
+		//fPtrans_e1_vs_e2_Hist->Fill((*CoinIt)->GetParticle(1).Mom().Rho(),(*CoinIt)->GetParticle(2).Mom().Rho());
 //----------------------------------------------------------------------------------------------------------------------------------------------kkaleris 14-05-2013		
 
 		for (UInt_t i=0; i<mNumParticles; i++)
@@ -805,12 +806,12 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
 
-	if (NumCoincidences==1)
+	/*if (NumCoincidences==1)
 	{
 	fHistPzel2VsPzel11hit[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);
-	}	
+	}*/
 }
 
 

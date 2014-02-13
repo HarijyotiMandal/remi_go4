@@ -56,7 +56,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t pCounter, sCounter, ecount, icount, scount, mcount, pXcount, pYcount;
 		TH2 *myHisto;
 		TNamed *myhisto;
-		Double_t ionPos, ionWidth, pWidth, pAccel, elePos, sumPos;
+		Double_t ionPos, ionWidth, pWidth, pAccel, elePos, eleWidth, sumPos, sumWidth;
 		Double_t pDWidth, Da, pDa, fpDa;
 		bool aCalib;
 		Int_t flag, flag0, flag1, flag2, flag3, flag4, flag5;
@@ -66,7 +66,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Int_t maxBinX1[11], maxBinY1[11], maxBinX2[11] ,maxBinY2[11];
 		Double_t SmaxBinXw1, SmaxBinXw2, SmaxValue1, SmaxValue2, SmaxBinYw1, SmaxBinYw2;
 		Int_t mX1avg, mX2avg, pY1avg, pY2avg, index;
-		TString ion_name, ele_name, coinc_name;		
+		TString ion_name, ele_name, coinc_name;	
+		Int_t iHistMomBins, eHistMomBins, hist_alpha_bins;
+		Float_t iHistMomMin, iHistMomMax, eHistMomMin, eHistMomMax, hist_alpha_min, hist_alpha_max, XfirstNode;	
 		
 		TRemiCalcParameter*	fParaCalc;
 
