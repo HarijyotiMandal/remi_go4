@@ -104,11 +104,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	//Constants for ADC channels (does not work for some reason)
 	fieldname = "calc_hist_adc_min";
-	Double_t calc_hist_raw_adc_min = fConfigFile->read(fieldname.Data(), 0);
+// 	Double_t calc_hist_raw_adc_min = fConfigFile->read(fieldname.Data(), 0);
 	fieldname = "calc_hist_adc_max";
-	Double_t calc_hist_raw_adc_max = fConfigFile->read(fieldname.Data(), 4096);
+// 	Double_t calc_hist_raw_adc_max = fConfigFile->read(fieldname.Data(), 4096);
 	fieldname = "calc_hist_adc_bins";
-	Int_t calc_hist_raw_adc_bins = fConfigFile->read(fieldname.Data(), 1024);
+// 	Int_t calc_hist_raw_adc_bins = fConfigFile->read(fieldname.Data(), 1024);
 	
 	// Constants for Output objects
 	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);

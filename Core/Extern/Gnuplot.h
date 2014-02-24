@@ -89,7 +89,7 @@ class Gnuplot
 		Gnuplot(bool checkForX11 = false);
 
   // destructor: needed to delete temporary files
-		~Gnuplot();
+		virtual ~Gnuplot();
 
   // send a command to gnuplot
 		Gnuplot& cmd(const std::string &cmdstr);

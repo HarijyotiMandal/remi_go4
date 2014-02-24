@@ -224,7 +224,7 @@ Bool_t TRemiUnpackProc::CheckEventClass(TClass* ul)
 Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 {
 
-	UInt_t j;
+// 	UInt_t j;
 
 	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
 
@@ -320,7 +320,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	std::vector<Bool_t> CondTof(fRecoil->GetNumTofHits());
 	fRecoil->GetCondTof(CondTof);
 	
-	for(int i = 0; i < fRecoil->GetNumTofHits(); i++)
+	for(unsigned int i = 0; i < fRecoil->GetNumTofHits(); i++)
 	{
 		valid *= CondTof[i];
 	}

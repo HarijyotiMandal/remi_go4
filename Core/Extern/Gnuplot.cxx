@@ -235,7 +235,7 @@ Gnuplot& Gnuplot::operator<<(const std::string &cmdstr)
 //
 void Gnuplot::init(bool checkForX11)
 {
-	bool didCheck;
+// 	bool didCheck;
 
 #if defined(unix) || defined(__unix) || defined(__unix__)  // check DISPLAY variable
 	if (getenv("DISPLAY") == NULL)   {
