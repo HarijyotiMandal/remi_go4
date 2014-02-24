@@ -28,6 +28,7 @@ void TRemiFinishParameter::Init()
 {
 	P_Proj=0;
 	Ion_mass=1836;
+	// Ion_charge=1;
 }
 
 //***********************************************************

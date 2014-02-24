@@ -33,7 +33,8 @@ class TRemiFinishParameter : public TGo4Parameter
 		// Type	name	///< Description
 
 		Float_t	P_Proj;	///< [a.u.] Momentum of the projectile
-		Int_t Ion_mass; ///< [a.u.] mass of particle
+		Int_t Ion_mass; ///< [a.u.] mass of ion
+		// Int_t Ion_charge; ///< [a.u.] charge of ion
 
 	ClassDef(TRemiFinishParameter,1);
 };

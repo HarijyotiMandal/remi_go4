@@ -112,6 +112,8 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*			fPre1_Pre2;			///< Histogram showing electron 1 long. momentum vs electron 2 long. mom.		
 		TH1I*			fEne_tot;			///< Histogram showing electron 1 energy plus electron 2 energy
 		TH2I*			fEne1_Ene2;			///< Histogram showing electron 1 energy vs electron 2 energy
+		TH2I*			fEne_tot_Ene1;			///< Histogram showing electron 1 energy + electron 2 energy vs + electron 1 energy
+		TH2I*			fEne_tot_Ene2;			///< Histogram showing electron 1 energy + electron 2 energy vs + electron 2 energy
 		TH2I*			fThetaCos_e1_ThetaCos_e2;	///< Histogram showing electron 1 angle theta vs electron 2 angle theta
 		TH2I*			fPhi_e1_Phi_e2;			///< Histogram showing electron 1 angle phi vs electron 2 angle phi
 		TH1D*			fPzi_Pze1_Pze2_sum;		///< Histogram showing longitudinal momentum sum of ion 1, electron 1 and electron 2
@@ -233,14 +235,17 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TGo4PolyCond*   fconEne_MolecElecAngleCos;	///< Poly-Condition on Energy of electron 1 vs angle between molecule and electron, only for 2-atomic molecules of the same kind
 		TGo4WinCond*	fconMolecElecAngleCos; 		///< Condition on Emssion angle of first electron (with respect to molecule), only for 2-atomic molecules of the same kind
 
-		TRemiCalcEvent		*fInput; ///< Input event
-		TRemiFinishEvent	*poutevt; ///< Output event
-		TGo4Picture*            fMaskEneFin; ///< Energy mask for fin
-		TGo4Picture* 		fMaskEnrFin; ///< Mask for Histogram for alignment ease
+		TGo4CondArray*	fconAr_Delay_fin;	///< Condition array for the delay
+		Int_t mNumConDelayFin;			///< Number of conditions in the condition array for the delay
+
+		TRemiCalcEvent		*fInput; 	///< Input event
+		TRemiFinishEvent	*poutevt; 	///< Output event
+		TGo4Picture*            fMaskEneFin; 	///< Energy mask for fin
+		TGo4Picture* 		fMaskEnrFin; 	///< Mask for Histogram for alignment ease
   
-		TGo4Picture* fMaskSinCorrPrPz; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskPxPz; ///< Mask for Histogram for alignment ease
-		TGo4Picture* fMaskPyPz; ///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskSinCorrPrPz; 	///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPxPz; 	///< Mask for Histogram for alignment ease
+		TGo4Picture* fMaskPyPz; 	///< Mask for Histogram for alignment ease
 
 
 		Int_t mNumElec;	///< No. of electrons
