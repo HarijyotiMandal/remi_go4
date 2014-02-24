@@ -79,9 +79,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	// Constants for energy sum spectra
 	fieldname = basename + "hist_sum_esum_min";
-	Double_t hist_esum_min = CalcConf->read(fieldname.Data(), 0);
+// 	Double_t hist_esum_min = CalcConf->read(fieldname.Data(), 0);
 	fieldname = basename + "hist_sum_esum_max";
-	Double_t hist_esum_max = CalcConf->read(fieldname.Data(), 250);
+// 	Double_t hist_esum_max = CalcConf->read(fieldname.Data(), 250);
 
 	// Constants for momentum sum spectra
 	fieldname = basename + "hist_sum_pz_min";
@@ -156,7 +156,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Int_t electron_hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_pz_bins";
-	Int_t hist_pz_bins = CalcConf->read(fieldname.Data(), 100);
+// 	Int_t hist_pz_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_pz" + "_min";
 	Double_t electron_hist_pz_min = CalcConf->read(fieldname.Data(), -2);
@@ -185,8 +185,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = basename + "hist_zoom_tof_center";
 	electron_hist_zoom_tof_center = CalcConf->read(fieldname.Data(), 150);
 
-	fieldname = basename + "helper_circle_radius";
-	Double_t help_circ_rad = CalcConf->read(fieldname.Data(), 30);
+ 	fieldname = basename + "helper_circle_radius";
+// 	Double_t help_circ_rad = CalcConf->read(fieldname.Data(), 30);
 	
 	fieldname = basename + "hist_angle_bins";
 	Double_t electron_hist_angle_bins = CalcConf->read (fieldname.Data(), 210);

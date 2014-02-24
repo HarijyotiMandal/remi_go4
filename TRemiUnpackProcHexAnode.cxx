@@ -662,7 +662,7 @@ void TRemiUnpackProcHexAnode::ReconstructRaw ()
 	if (fParaReconst->useTsumCheckHitsDoubleMCP)
 	{
 		Int_t timesumsresult;
-		for (Int_t i=1; i<mNumHits; i++) // start from second hit
+		for (Int_t i=1; (unsigned int)i<mNumHits; i++) // start from second hit
 		{
 			timesumsresult = static_cast<Int_t>(mFlag_Tsum_u[i]) + static_cast<Int_t>(mFlag_Tsum_v[i]) + static_cast<Int_t>(mFlag_Tsum_w[i]);
 			

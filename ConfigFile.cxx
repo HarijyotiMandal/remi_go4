@@ -24,6 +24,11 @@ ConfigFile::ConfigFile()
 	// Construct a ConfigFile without a file; empty
 }
 
+ConfigFile::~ConfigFile()
+{
+	//Default destructor
+}
+
 
 void ConfigFile::remove( const string& key )
 {

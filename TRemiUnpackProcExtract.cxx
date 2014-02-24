@@ -98,7 +98,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 
 	Int_t value=0, channel=0;
 	Int_t lwords,i,j,k, test, temp;
-	Int_t *pdata;
+// 	Int_t *pdata;
 	Int_t hit[mNumTdcChan];
 	Int_t data;
 	
@@ -125,7 +125,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 	while((fSubevt = Input->NextSubEvent()) != 0) // loop over subevents
 	{
 		// get pointer to data field
-		pdata = fSubevt->GetDataField();
+// 		pdata = fSubevt->GetDataField();
 
 		// get number of 32bit words in the data field
 		lwords = fSubevt->GetIntLen();

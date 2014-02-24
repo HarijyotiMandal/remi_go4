@@ -49,7 +49,7 @@ class TRemiIncludeFunctions
 	public:
 		TRemiIncludeFunctions();
 		TRemiIncludeFunctions(const char* config_name);
-		~TRemiIncludeFunctions();
+		virtual ~TRemiIncludeFunctions();
 	
 	protected:
 		

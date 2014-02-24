@@ -55,11 +55,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Int_t fin_hist_raw_adc_bins = FinishConf->read(fieldname.Data(), 4096); 	
 
 	fieldname = basename + "electrons_hist_tof_min";
-	Int_t electron_hist_tof_min = FinishConf->read(fieldname.Data(), 0);	
+// 	Int_t electron_hist_tof_min = FinishConf->read(fieldname.Data(), 0);	
 	fieldname = basename + "electrons_hist_tof_max";
-	Int_t electron_hist_tof_max = FinishConf->read(fieldname.Data(), 200); 	
+// 	Int_t electron_hist_tof_max = FinishConf->read(fieldname.Data(), 200); 	
 	fieldname = basename + "electrons_hist_tof_bins";
-	Int_t electron_hist_tof_bins = FinishConf->read(fieldname.Data(), 200); 
+// 	Int_t electron_hist_tof_bins = FinishConf->read(fieldname.Data(), 200); 
 
 	// Number of single conditions in delay condition array
 	fieldname = "fin_num_delay_cond";
@@ -85,36 +85,36 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Constants for ion XY-Histogramm values
 	
 	fieldname = basename + "ions_" + "hist_xy_min";
-	Double_t fin_ions_hist_xy_min = FinishConf->read (fieldname.Data() , -50);
+// 	Double_t fin_ions_hist_xy_min = FinishConf->read (fieldname.Data() , -50);
 	fieldname = basename + "ions_" + "hist_xy_max";
-	Double_t fin_ions_hist_xy_max = FinishConf->read (fieldname.Data(), 50);
+// 	Double_t fin_ions_hist_xy_max = FinishConf->read (fieldname.Data(), 50);
 	fieldname = basename + "ions_" + "hist_xy_bins";
-	Int_t fin_ions_hist_xy_bins = FinishConf->read (fieldname.Data(), 200);    
+// 	Int_t fin_ions_hist_xy_bins = FinishConf->read (fieldname.Data(), 200);    
 	
 
 	// Constants for electron XY-Histogramm values
 
 	fieldname = basename + "electrons_" + "hist_xy_min";
-	Double_t fin_electrons_hist_xy_min = FinishConf->read (fieldname.Data(), -50);
+// 	Double_t fin_electrons_hist_xy_min = FinishConf->read (fieldname.Data(), -50);
 	fieldname = basename + "electrons_" + "hist_xy_max";
-	Double_t fin_electrons_hist_xy_max = FinishConf->read (fieldname.Data(), 50);
+// 	Double_t fin_electrons_hist_xy_max = FinishConf->read (fieldname.Data(), 50);
 	fieldname = basename + "electrons_" + "hist_xy_bins";
-	Int_t fin_electrons_hist_xy_bins = FinishConf->read (fieldname.Data(), 200);
+// 	Int_t fin_electrons_hist_xy_bins = FinishConf->read (fieldname.Data(), 200);
 	
 
 	// Constants for energy sum spectra
 
 	fieldname = basename + "hist_esum_min";
-	Double_t hist_esum_min = FinishConf->read (fieldname.Data(), 0.);
+// 	Double_t hist_esum_min = FinishConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_esum_max";
-	Double_t hist_esum_max = FinishConf->read (fieldname.Data(), 250.);
+// 	Double_t hist_esum_max = FinishConf->read (fieldname.Data(), 250.);
 	
 	// Constants for momentum sum spectra
 
 	fieldname = basename + "hist_sum_pz_min";
-	Double_t hist_sum_pz_min = FinishConf->read (fieldname.Data(), -1.);
+// 	Double_t hist_sum_pz_min = FinishConf->read (fieldname.Data(), -1.);
 	fieldname = basename + "hist_sum_pz_max";
-	Double_t hist_sum_pz_max = FinishConf->read (fieldname.Data(), 1.);
+// 	Double_t hist_sum_pz_max = FinishConf->read (fieldname.Data(), 1.);
 	
 	
 	// Constants for ion momentum spectra
@@ -149,11 +149,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Double_t ion_hist_angle_bins = FinishConf->read(fieldname.Data(), 210);
 	
 	fieldname = basename + "hist_tof_min";
-	Double_t ion_hist_tof_min = FinishConf->read(fieldname.Data(), 0.);
+// 	Double_t ion_hist_tof_min = FinishConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t ion_hist_tof_max = FinishConf->read(fieldname.Data(), 5000.);
+// 	Double_t ion_hist_tof_max = FinishConf->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_tof_bins";
-	Int_t ion_hist_tof_bins = FinishConf->read(fieldname.Data(), 1000);
+// 	Int_t ion_hist_tof_bins = FinishConf->read(fieldname.Data(), 1000);
 	
 	// Constants for electrons
 	basename = "finish_";
@@ -172,7 +172,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Int_t electron_hist_energy_bins = FinishConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_pz_bins";
-	Int_t hist_pz_bins = FinishConf->read(fieldname.Data(), 100);
+// 	Int_t hist_pz_bins = FinishConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_pz" + "_min";
 	Double_t electron_hist_pz_min = FinishConf->read(fieldname.Data(), -2);
@@ -190,7 +190,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	Double_t electron_hist_angle_bins = FinishConf->read(fieldname.Data(), 210);
 	
 	fieldname = basename + "_num_DelayEn_cond";
-	Double_t mNumConDelayEn_e = FinishConf->read(fieldname.Data(), 1);
+// 	Double_t mNumConDelayEn_e = FinishConf->read(fieldname.Data(), 1);
 
 	// General constants
 	basename = "finish_";
@@ -424,7 +424,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "En_" + electron_short + (i+1) + basename;
 		htitle = "Energy " + electron_long + " " + (i+1);
 		fEne[i] = MakeH1<TH1I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, folder);
-		//** This adds lines and circles to the above Histogram (eases up alignment)
+		// This adds lines and circles to the above Histogram (eases up alignment) //
 		hname = "Mask_" + hname;
 		htitle = "Energy " + electron_long + (i+1);
 		fMaskEneFin = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -479,7 +479,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		hname = "En_" + ion_short + (i+1) + basename;
 		htitle = "Energy " + ion_long + " " + (i+1);
 		fEnr[i] = MakeH1<TH1I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder);
-		//** This adds lines and circles to the above Histogram (eases up alignment)
+		// This adds lines and circles to the above Histogram (eases up alignment)
 		hname = "Mask_" + hname;
 		htitle = "Energy " + ion_long + (i+1);
 		fMaskEnrFin = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -535,7 +535,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fPxPz_e[i] = MakeH2<TH2I>(hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, 2*electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "P_z [a.u.]", "P_x [a.u.]");
 		}
 
-	    //** This adds lines and circles to the above Histogram (eases up alignment)
+	    // This adds lines and circles to the above Histogram (eases up alignment)
 		  hname = "Mask_" + hname;
 		  htitle = electron_long + " X momentum vs. longitudinal momentum ";
 		  fMaskPxPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -563,7 +563,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskPxPz);
 		  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPxPz);
 		  AddTF1LineToPicture(-2, -2, 2, 2, fMaskPxPz);
-	    //** End of MakePicture environment
+	    // End of MakePicture environment
 	  }
 	
 
@@ -580,7 +580,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fPyPz_e[i] = MakeH2<TH2I>(hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, 2*electron_hist_pr_bins, -electron_hist_pr_max, electron_hist_pr_max, folder, "P_z [a.u.]", "P_y [a.u.]");
 		}
 
-		  //** This adds lines and circles to the above Histogram (eases up alignment)
+		  // This adds lines and circles to the above Histogram (eases up alignment)
 		  hname = "Mask_" + hname;
 		  htitle = electron_long + " Y momentum vs. longitudinal momentum ";
 		  fMaskPyPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -608,7 +608,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  AddTF1LineToPicture(-2, -1.5, 2, 1.5, fMaskPyPz);
 		  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPyPz);
 		  AddTF1LineToPicture(-2, -2, 2, 2, fMaskPyPz);
-		  //** End of MakePicture environment
+		  // End of MakePicture environment
 	
 
 		fPxPy_e = std::vector<TH2I*> (mNumElec);
@@ -635,7 +635,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fSinCorrPrPz_e[i] = MakeH2<TH2D>(hname, htitle, electron_hist_pz_bins, electron_hist_pz_min, electron_hist_pz_max, 2*electron_hist_pr_bins, 0, electron_hist_pr_max, folder, "P_z [a.u.]", "P_r [a.u.]");
 		}
 
-		  //** This adds lines and circles to the above Histogram (eases up alignment)
+		  // This adds lines and circles to the above Histogram (eases up alignment)
 		  hname = "Mask_" + hname;
 		  htitle = electron_long + " sin-corrected Transverse (radial) momentum vs. longitudinal momentum ";
 		  fMaskSinCorrPrPz = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -654,7 +654,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  AddArcToPicture(0, 0, 1.375,  0, 180,fMaskSinCorrPrPz);
 		  AddArcToPicture(0, 0, 1.5, 0, 180, fMaskSinCorrPrPz);
 		  AddTF1LineToPicture(0, 0, 0, 1.5, fMaskSinCorrPrPz);
-		  //** End of MakePicture environment
+		  // End of MakePicture environment
 	  }
 
 
@@ -1043,7 +1043,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	    fPhi_e1_Phi_e2_reconstr = MakeH2<TH2I> (hname, htitle, electron_hist_angle_bins, 0, 360, electron_hist_angle_bins, 0, 360, folder, "Phi_e1 [Deg]", "Phi_e2 [Deg]");
 	  
 
-/*	  //** This adds lines and circles to the above Histogram (eases up alignment)
+/*	  // This adds lines and circles to the above Histogram (eases up alignment)
 	  hname = "Mask_" + hname;
 	  htitle = "longitudinal momentum of " + ion_long + " vs " + "long. mom. of " + electron_long;
 	  fMaskPzi_Pze = MakePicture(hname, htitle, folder, 1, 1); ///< has to be defined in .h as TGo4Picture*
@@ -1051,7 +1051,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  AddHistToPicture(fPzi_Pze, fMaskPzi_Pze, 0, 0);
 	  AddTF1LineToPicture(-2, 2, 2, -2, fMaskPzi_Pze);*/
 	}
-	//** End of MakePicture environment
+	// End of MakePicture environment
 
 
 
