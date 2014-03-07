@@ -918,7 +918,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 						
 						fToF_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).Tof());
 						fPhi_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetMomentum().Phi());
-						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos((*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()));
+						fTheta_Delay[i][j]->Fill(mDelayPP, TMath::Cos( (*ThisCoincidence)->GetParticle(j).GetMomentum().Theta()  /180*TMath::Pi() ) );
 						
 						fEn_Delay[i][j]->Fill(mDelayPP, (*ThisCoincidence)->GetParticle(j).GetEnergy());
 
