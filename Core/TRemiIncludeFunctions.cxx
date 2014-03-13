@@ -15,6 +15,18 @@
 #include "TGo4WinCond.h"
 #include "TGo4Picture.h"
 
+
+//Bug-fix for newer Go4 Versions
+#ifndef kWINDOW
+#define kWINDOW kGO4CONDWINDOW
+#endif
+
+#ifndef kPOLYGON
+#define kPOLYGON kGO4CONDPOLYGON
+#endif
+//
+
+
 #include "TCutG.h"
 #include "TRandom3.h"
 #include "TF1.h"
