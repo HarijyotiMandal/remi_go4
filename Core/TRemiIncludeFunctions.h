@@ -21,6 +21,15 @@
 #define DEFAULT_NUM_TDC_HITS 1
 
 
+#ifndef kWINDOW
+#define kWINDOW kGO4CONDWINDOW
+#endif
+
+#ifndef kPOLYGON
+#define kPOLYGON kGO4CONDPOLYGON
+#endif
+
+
 #include "TGo4AnalysisImp.h"
 
 #include "TString.h"
