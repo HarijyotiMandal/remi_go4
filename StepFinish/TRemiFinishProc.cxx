@@ -162,6 +162,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mCoincidencesParticlesIdentifier = new UInt_t*[mNumCoincidences];
 	mCoincidencesParticlesType = new TString*[mNumCoincidences];
 	
+	mCoincidencesNumNeutrals = new int[mNumCoincidences];	
 	mCoincidencesNeutralsShortName = new TString*[mNumCoincidences];	
 	mCoincidencesNeutralsLongName = new string*[mNumCoincidences];
 	mCoincidencesNeutralsIdentifier = new UInt_t*[mNumCoincidences];
@@ -1264,7 +1265,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  // Identify neutrals in input coincidences by their hash-index
 		    for (int l = 0; l < mCoincidencesNumNeutrals[j]; l++)
 		    {
-			MassNeutral[l] =  mCoincidencesNeutralsMass[j][l];
+			MassNeutral[l] =  mCoincidencesNeutralsMass[j][l] * 1822.89 ;
 		    }
 		  
 		  
@@ -1303,20 +1304,50 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
       
 		  }
 		  
+		  
+		  
+		    //Calculate momentum sums or total energy
+		    PSum =  fInput->fCoincidences[i].GetMomentumSum();
+		    
+		    //Etot =  mKER + mEeTot; // This DOES NOT take electron recoil into account
+		    Etot =  fInput->fCoincidences[i].GetKer();   // This DOES take electron recoil into account
+		  
+		    // Define ETOT and KER if one neutral and NO electron is involved
+		  if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumNeutrals[j] == 1  && mCoincidencesNumElectrons[j] == 0)
+		  {	
+		    mKER = mKER * ( 1+ MassSingle[0] / MassNeutral[0] ); //In this case previously mKER was energy single
+		    Etot = mKER +  mEeTot; // For dissociation into charged an neutral particle
+		  }	      
+	      
+		  
+		  // Correct KER if electron AND ion (and neutral) are detected
+		  Bool_t neutralDissociation = mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1 && mCoincidencesNumNeutrals[j] <= 1 ;
+		  if ( neutralDissociation )
+		  {
+		      int ele=0, ion=1;
+		      
+		      if (mCoincidencesParticlesType[j][1] == "ele")
+		      {
+		      ele=1; ion=0;
+		      }
+		      
+		      TRemiPxyz Pmolec; 
+		      //Calculate Ion Momentum in molecular frame. If no neutral is defined, homonuclear molecules are assumed
+		      if (mCoincidencesNumNeutrals[j] == 1 && MassNeutral[0] != 0.)
+		      {
+			Pmolec = PSingle[ion] + PSingle[ele]* ( MassSingle[ion] / ( MassSingle[ion] + MassNeutral[0] ) ); //only valid for linear molecules!
+			mKER = Pmolec.Energy(MassSingle[ion]) * ( 1 + MassSingle[ion] / MassNeutral[0] );
+		      }
+		      else
+		      {
+			Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonuclear molecules!
+			mKER = Pmolec.Energy(MassSingle[ion]) * 2;
+		      }
+		      Etot = mKER +  mEeTot;
+		  }
 		
-	      //Calculate momentum sums or total energy
-	      PSum =  fInput->fCoincidences[i].GetMomentumSum();
 	      
- 	      Etot =  fInput->fCoincidences[i].GetKer();
-	      
-	      // Define ETOT and KER if one neutral is involved
-	      if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumNeutrals[j] == 1 )
-	      {	
-		mKER = mKER * ( 1+ MassSingle[0] / MassNeutral[0] ); //In this case previously mKER was energy single
-		Etot = mKER +  mEeTot; // For dissociation into charged an neutral particle
-	      }	      
-	      
-	      
+     
 	      coincConditionsFlag *= fConPzSum[j]->Test( PSum.Z() );	
 	      coincConditionsFlag *= fConPxSum[j]->Test( PSum.X() );	
 	      coincConditionsFlag *= fConPySum[j]->Test( PSum.Y() );	
@@ -1348,6 +1379,9 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  //Fill delay related Histograms
 		  fHistDelayCoinc[j]->Fill( fInput->fDelayValue );
 		  
+		  
+		
+		  
 		  //Fill histograms which exist only when at least one ion is involved
 		  if (mCoincidencesNumIons[j] >0)
 		  {
@@ -1355,36 +1389,15 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fHistKERvsDelay[j]->Fill( fInput->fDelayValue, mKER);//KER vs Delay
 		  }
 		  
-		  
 		  //Fill histograms which exist only when at least one ion AND one electron are involved		
 		  if (mCoincidencesNumIons[j] >0 && mCoincidencesNumElectrons[j] >0 )
 		  {
 		    fHistKERvsEeTot[j]->Fill(mEeTot, mKER); // KER vs. Ee_tot
-		    fHistKERvsEtot[j]->Fill( Etot, mKER); // KER vs. E_tot
-		    
-		    if (mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1)
-		    {
-		      int ele=0, ion=1;
-		      
-		      if (mCoincidencesParticlesType[j][1] == "ele")
-		      {
-		      ele=1; ion=0;
-		      }
-		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
-		      double mKERcorrected = Pmolec.Energy(MassSingle[ion]);
-		      
-		      fHistKERvsEtotCorrected[j]->Fill( mKERcorrected +  mEeTot, mKERcorrected); // KER vs. E_tot
-		      
-		    }
-		    
+		    fHistKERvsEtot[j]->Fill( Etot, mKER ); // KER vs. E_tot
 		    fHistEeTotvsEtot[j]->Fill( Etot, mEeTot); // Ee_tot vs. E_tot
 		  }
 		  
-		  //Fill histograms which exist only when exactly one ion AND one electron are involved
-		  Bool_t neutralDissociation = mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1 && mCoincidencesNumNeutrals[j] <= 1 ;
-		  
-//		  Bool_t neutralDissociation = mCoincidencesNumIons[j] == 1 && mCoincidencesNumElectrons[j] == 1 && mCoincidencesNumNeutrals[j] == 1
-		  
+		  //Fill histograms which exist only when exactly one ion AND one electron are involved		  		  
 		  if ( neutralDissociation )
 		  {
 		    int ele=0, ion=1; Float_t nu = 0;
@@ -1422,6 +1435,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      Float_t PzMF = PSingle[ele].Z();	      
 
 		      Float_t CosTheta = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
+		      
+		      /*
 		      Float_t Phi =  TMath::ATan( PyMF / PzMF )*TMath::RadToDeg();
 		      if (PzMF<0)
 			Phi = 180 - Phi;
@@ -1450,6 +1465,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			nu = 1;
 		      
 		      fHistMFPADphiKerVsEePer[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
+		      
+		      */
 		      
 		      //perform irregular MFPAD (rotate by theta_i to place all ions in x-Axis   
 		      Float_t PxMFirreg = PxMF * TMath::Cos(( 90 - Pmolec.Theta() ) * TMath::DegToRad()) + PzMF * TMath::Sin(( 90 - Pmolec.Theta() ) * TMath::DegToRad());
@@ -1497,6 +1514,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 // 		      TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
 		      Float_t CosTheta  = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
 		      
+		      /*
 		      fHistMFPADzrPar[j][ele]->Fill(  PSingle[ele].Z(), TMath::Sqrt( PSingle[ele].X()*PSingle[ele].X() + PSingle[ele].Y()*PSingle[ele].Y() ) );
 		      fHistMFPADthetaPar[j][ele]->Fill( CosTheta );
 		      fHistMFPADthetaVsDelayPar[j][ele]->Fill(fInput->fDelayValue, CosTheta );
@@ -1508,7 +1526,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			nu = 1;
 		      
 		      fHistMFPADthetaKerVsEePar[j][ele]->Fill( EnSingle[ele], KERmolec, nu);
-		      
+		      */
 		      
 		      //perform irregular MFPAD (rotate by phi_i and then theta_i to place all ions in x-Axis)  
 		      Float_t PxMFparIrreg = PSingle[ele].X() * TMath::Cos(Pmolec.Phi()*TMath::DegToRad()) +  PSingle[ele].Y()*TMath::Sin(Pmolec.Phi()*TMath::DegToRad()) ;
@@ -1542,7 +1560,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 // 		    fAsymEne_2Enr->Fill(mMomElec[0].Energy(), 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 // 		    TRemiPxyz Pmolec = PSingle[ion] + PSingle[ele]*0.5; //only valid for homonulcear molecules!
 		    Float_t CosTheta  = TMath::Cos( PSingle[ele].Angle(Pmolec) *TMath::DegToRad() );
-		    fHistAsymKERvsEe[j]->Fill(KERmolec, EnSingle[ele],  ((CosTheta) < 0) ? 1 : -1);
+		    fHistAsymKERvsEe[j]->Fill( EnSingle[ele], KERmolec, ((CosTheta) < 0) ? 1 : -1);
 		  }
 		}
 		
