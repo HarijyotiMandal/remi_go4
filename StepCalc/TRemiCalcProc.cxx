@@ -503,24 +503,24 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
 				hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
 				htitle = "KER of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence ";
-				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Delay (fs)", "KER electron (eV)");
+				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Delay (fs)", "En electron (eV)");
 				
 				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Asym/Delay";
 				hname = "Asym_En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
 				htitle = "Asymmetry KER of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence ";
-				fAsym_En_Delay[i][j] = MakeH2<TH2D>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Delay (fs)", "KER electron (eV)");
+				fAsym_En_Delay[i][j] = MakeH2<TH2D>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_electrons_hist_energy_bins", "calc_electrons_hist_energy_min", "calc_electrons_hist_energy_max", folder, "Delay (fs)", "En electron (eV)");
 			}
 			else
 			{
 				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/Energy";
 				hname = "En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
 				htitle = "KER of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence ";
-				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "Delay (fs)", "KER electron (eV)");
+				fEn_Delay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "Delay (fs)", "KER (eV)");
 				
 				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Asym/Delay";
 				hname = "Asym_En_" + fCoincidenceHandler[i].GetParticleName(j) + "_vs_Delay_of_" + fCoincidenceHandler[i].GetShortName();
 				htitle = "Asymmetry KER of " + fCoincidenceHandler[i].GetParticleName(j) + " vs. pump-probe delay of " + fCoincidenceHandler[i].GetLongName() + " coincidence ";
-				fAsym_En_Delay[i][j] = MakeH2<TH2D>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "Delay (fs)", "KER electron (eV)");
+				fAsym_En_Delay[i][j] = MakeH2<TH2D>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_energy_bins", "calc_ions_hist_energy_min", "calc_ions_hist_energy_max", folder, "Delay (fs)", "KER (eV)");
 			}
 		}
 	}
