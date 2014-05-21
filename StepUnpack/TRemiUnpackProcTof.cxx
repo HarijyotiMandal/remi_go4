@@ -44,6 +44,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "use_pulser";
 	mUsePulser = fConfigFile->read (fieldname.Data(), true);
 	
+	
+	fieldname = basename + "force_pulser";
+	mForcePulser = fConfigFile->read (fieldname.Data(), false);
+	
 	fieldname = basename + "use_delay";
 	mUseDelay = fConfigFile->read (fieldname.Data(), false);
 	fieldname = basename + "hist_delay_pp_min";
@@ -218,9 +222,14 @@ void TRemiUnpackProcTof::CalculateTof()
 Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 {
 	if ( mUsePulser && fRawData->fiTDC[mTdcChanPulser].size() )
+	{
 		return ( mTdcBins2ns * static_cast<Double_t>(McpTime - fRawData->fiTDC[mTdcChanPulser].front()) - fParaGlobal->to );
-	else 
-		return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
+	}	
+ 	else
+	{	  
+		if( !mForcePulser)
+			return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
+	}
 	
 	
 }
