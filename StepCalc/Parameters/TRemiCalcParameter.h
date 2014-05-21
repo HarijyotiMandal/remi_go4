@@ -47,19 +47,19 @@ class TRemiCalcParameter : public TGo4Parameter
 			sumCalib = false;
 			magnCalib = false;
 			posCalib = false;
-			momBlockSize = 20000;
-			sumBlockSize = 100000;
-			magnBlockSize = 60000;
-			posBlockSize = 60000;
-			sumPosFactor = 20.;
-			elePosFactor = 12.;
-			ionPosFactor = 0.1;
-			nodePosFactor = 0.015;
+			momBlockSize = 100000;
+			sumBlockSize = 50000;
+			magnBlockSize = 75000;
+			posBlockSize = 75000;
+			sumPosFactor = 0.0005;
+			elePosFactor = 0.005;
+			ionPosFactor = 0.0005;
+			nodePosFactor = 0.01;
 			rotXFactor = 0.0008;
 			rotYFactor = 0.0008;	
 			imomAccuracy = 0.01;
-			emomAccuracy = 0.01;
-			smomAccuracy = 0.001;
+			emomAccuracy = 0.001;
+			smomAccuracy = 0.00025;
 		}
 	
 	ClassDef(TRemiCalcParameter, 1);
