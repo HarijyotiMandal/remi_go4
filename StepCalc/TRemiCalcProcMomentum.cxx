@@ -46,6 +46,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	Int_t HistMomBins = 1500;
 	Float_t HistMomMin = -10;
+	Float_t HistMomZero = 0;	//lower end of Ptrans_vs_Plong (BW 20140521)
 	Float_t HistMomMax = 10;
 //--------------------------------------------------------------------------------------------------------------
 
@@ -319,6 +320,18 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hytitle = "Rad_" + mShortName + " [mm]";
 	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
 	
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------	
+
+	folder = basefolder + "/" + mShortName + "/check/polarization_frame";
+	
+	hname = "PtransPlong_pol_" + mShortName;
+	htitle = "polarization frame: Transverse (radial) momentum vs. longitudinal momentum" + mLongName;
+	hxtitle = "P_long (a.u.)";
+	hytitle = "P_trans (a.u.)";
+	fPlongPtransPol = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomZero, HistMomMax, folder, hxtitle, hytitle);
+	
+//---------------------------------------------------------------------------------------------------------------------	
 	folder = basefolder + "/" + mShortName + "/check/energy";
 	
 	hname = "EnergyPz_" + mShortName;
@@ -564,6 +577,20 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fHistPyz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
 
 		fHistPhi->Fill((*PartIt)->Mom().Phi());
+//-------------------------------------------------BW_20140521---------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction-------------------------------
+
+		//rotating into polarization frame
+		(*PartIt)->Mom().RotateZ(-mPolarizationAxis.Phi());
+		(*PartIt)->Mom().RotateY(-mPolarizationAxis.Theta());
+		
+		//filling the histograms
+		fPlongPtransPol->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		
+		//rotating back into spectrometer frame
+		(*PartIt)->Mom().RotateY(mPolarizationAxis.Theta());
+		(*PartIt)->Mom().RotateZ(mPolarizationAxis.Phi());
+		
 //--------------------------------------------------------------------------------------------------------------
 	
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
@@ -609,6 +636,21 @@ void TRemiCalcProcMomentum::FillMomentumHistograms2(Float_t CEP, Int_t counter)
 		fHistPyz->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Y());
 
 		fHistPhi->Fill((*PartIt)->Mom().Phi());
+
+//-------------------------------------------------BW_20140521---------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction-------------------------------
+
+		//rotating into polarization frame
+		(*PartIt)->Mom().RotateZ(-mPolarizationAxis.Phi());
+		(*PartIt)->Mom().RotateY(-mPolarizationAxis.Theta());
+		
+		//filling the histograms
+		fPlongPtransPol->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		
+		//rotating back into spectrometer frame
+		(*PartIt)->Mom().RotateY(mPolarizationAxis.Theta());
+		(*PartIt)->Mom().RotateZ(mPolarizationAxis.Phi());
+		
 //--------------------------------------------------------------------------------------------------------------
 
 		fHistTheta->Fill((*PartIt)->Mom().Theta());

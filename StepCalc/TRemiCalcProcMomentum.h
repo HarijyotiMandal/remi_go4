@@ -97,7 +97,12 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fHistPyz;
 
 		TH1I*	fHistPhi;
-//--------------------------------------------------------------------------------------------------------------		
+		
+//-------------------------------------------------BW_20140521----------------------------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------------------------
+
+		TH2I*	fPlongPtransPol;	///< Histograms to show transverse vs. longitudinal momentum in Polarization frame
+//----------------------------------------------------------------------------------------------------------------------------------		
 
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
