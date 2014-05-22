@@ -274,6 +274,24 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	ctitle = "Angle between Polarization and " + mLongName +  "condition";
 	fConAnglePol = MakeWinCon(cname, ctitle, fAnglePolarization->GetName(), folder);
 	
+	Double_t pxvalues[5] = {hist_mom_min, hist_mom_min, hist_mom_max, hist_mom_max, hist_mom_min};
+	Double_t pyvalues[5] = {hist_mom_min, hist_mom_max, hist_mom_max, hist_mom_min, hist_mom_min};
+	
+	cname = "c_PxPy_" + mShortName;
+	ctitle = "Pxy of " + mLongName +  " condition";
+	hname = fPxy->GetName();
+	fConPxy = MakePolyCon(cname, ctitle, 5, pxvalues, pyvalues, hname, folder);
+	
+	cname = "c_PxPz_" + mShortName;
+	ctitle = "Pyz of " + mLongName +  " condition";
+	hname = fPxPz->GetName();
+	fConPxPz = MakePolyCon(cname, ctitle, 5, pxvalues, pyvalues, hname, folder);
+	
+	cname = "c_PyPz_" + mShortName;
+	ctitle = "Pyz of " + mLongName +  " condition";
+	hname = fPyPz->GetName();
+	fConPyPz = MakePolyCon(cname, ctitle, 5, pxvalues, pyvalues, hname, folder);
+	
 }
 
 /**
@@ -410,8 +428,10 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
-					// Check energy condition and add new particle to list
-					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
+					// Check energy condition, momentum conditions and add new particle to list
+					Bool_t boolMomentum = fConPxy->Test(mNewParticle.Mom().X(), mNewParticle.Mom().Y()) && fConPxPz->Test(mNewParticle.Mom().Z(), mNewParticle.Mom().X()) && fConPyPz->Test(mNewParticle.Mom().Z(), mNewParticle.Mom().Y());
+					
+					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)) && boolMomentum)
 					{
 						Particles.push_back(mNewParticle);
 						mCalculatedParticles.push_back(&Particles.back());

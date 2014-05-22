@@ -88,6 +88,11 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TGo4WinCond*	fConAnglePol;	///< Condition for the angle with the polarization axis
 		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
 		
+		
+		TGo4PolyCond*	fConPxy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
+		TGo4PolyCond*	fConPxPz;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
+		TGo4PolyCond*	fConPyPz;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
+		
 		TH2I*	fXY_ConRad;	///< XY position with radius condition
 		TH2I*	fXY_centering;	///< XY position with radius condition for centering
 
