@@ -101,8 +101,15 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//pFile = fopen(fieldname.Data(),"w");
 	//fprintf(pFile,"Plong of ion Plong of electron Py of electron Px of electron CEP ; Hit ; event number \n");
 	
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------
 	
-
+	Double_t xPol = CalcConf->read ("calc_polarization_x", 0.);
+	Double_t yPol = CalcConf->read ("calc_polarization_y", 0.);
+	Double_t zPol = CalcConf->read ("calc_polarization_z", 0.);
+	mPolarizationAxis = TRemiPxyz (xPol, yPol, zPol);
+	
+//-----------------------------------------------------------------------------------------------------------------
 	
 	//-----------------------//
 	// Create member objects //
@@ -191,6 +198,14 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	fHistEnergy2Particle = std::vector< std::vector<TH2I*> > (mNumParticles);
+	
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------
+
+	fHistPlongPtransPol = std::vector<TH2I*> (mNumParticles);
+
+//----------------------------------------------------------------------------------------------------------------	
+	
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// decide if we need spectra for electrons or ions
@@ -205,8 +220,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
 		
 		MomBinsName = basename + Particle + "_hist_mom_bins";
-		//Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
-		Int_t HistMomBins = 1500;						//this is selected so that all momentum plots have a pixel size of 1500.
+		Int_t HistMomBins = fConfigFile->read(MomBinsName.Data(), 100);
+		//Int_t HistMomBins = 1500;	//this is selected so that all momentum plots have a bin number of 1500.
 		MomMinName = basename + Particle + "_hist_mom_min";
 		Float_t HistMomMin = fConfigFile->read(MomMinName.Data(), -50.);
 		MomMaxName = basename + Particle + "_hist_mom_max";
@@ -344,7 +359,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		htitle = "Pattern of Ptrans VS Plong" + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Plong " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Ptrans " + mParticleNames[i] + " (a.u.)";
-		fHist3Dmom[i] = MakeH2<TH2I>(hname, htitle, 1260, -3, 3, 1260, 0, 5, folder, hxtitle, hytitle);
+		fHist3Dmom[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, 0, HistMomMax, folder, hxtitle, hytitle);
 		
 		hname = "radius_Vs_Plong" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Pattern of Ptrans VS Plong" + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -363,6 +378,19 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
 				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
 			}
+			
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------
+
+		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/polarization_frame";
+		
+		hname = "Ptrans_Plong_Pol_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "polarization frame: Transverse (radial) momentum vs. longitudinal momentum" + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Plong " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Ptrans " + mParticleNames[i] + " (a.u.)";
+		fHistPlongPtransPol[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, 0, HistMomMax, folder, hxtitle, hytitle);
+
+//----------------------------------------------------------------------------------------------------------------	
 		
 		// Spectra showing individual momentum components vs. sum
 		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
@@ -759,6 +787,21 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Mom().Theta());
 			fHist3Dmom[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
 			fHistradiusmom[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), sqrt((*CoinIt)->GetParticle(i).X()*(*CoinIt)->GetParticle(i).X()+(*CoinIt)->GetParticle(i).Y()*(*CoinIt)->GetParticle(i).Y()));
+			
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------
+		
+			//rotating into polarization frame
+			(*CoinIt)->GetParticle(i).Mom().RotateZ(-mPolarizationAxis.Phi());
+			(*CoinIt)->GetParticle(i).Mom().RotateY(-mPolarizationAxis.Theta());
+
+			fHistPlongPtransPol[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
+			
+			//rotating back into spectrometer frame
+			(*CoinIt)->GetParticle(i).Mom().RotateY(mPolarizationAxis.Theta());
+			(*CoinIt)->GetParticle(i).Mom().RotateZ(mPolarizationAxis.Phi());
+
+//----------------------------------------------------------------------------------------------------------------
 			
 			// Momentum sum vs. individual particle
 			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());

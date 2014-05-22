@@ -139,6 +139,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
 		std::vector<TH2I*>	fHist3Dmom;	///< Spectra showing Z/trans-plane momentum projection
+		
+//-------------------------------------------------BW_20140521----------------------------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------------------------
+
+		std::vector<TH2I*>	fHistPlongPtransPol;	///< Spectra showing transverse vs. longitudinal momentum in Polarization frame
+//----------------------------------------------------------------------------------------------------------------------------------		
+		
 		std::vector<TH2I*>	fHistradiusmom;	///< Spectra showing Zmomentum VS the radius projection
 		std::vector<TH2I*>	fHistRadTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TH2I*>	fHistXTof;	///< Spectra showing Radius on the detector vs. Time of flight
@@ -184,6 +191,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		std::vector<TRemiCoincidence*>	mFoundCoincidences;	///< Vector of pointers to the coincidences found by this handler
 		
+//-------------------------------------------------BW_20140521----------------------------------------------------
+//-----------------------------creating a PtransPlong along polarization direction--------------------------------
+
+		TRemiPxyz	mPolarizationAxis;	///< Polarization vector
+		
+//-----------------------------------------------------------------------------------------------------------------
+				
 		ClassDef(TRemiCalcProcCoincidences, 1);
 };
 
