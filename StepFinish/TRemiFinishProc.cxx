@@ -433,9 +433,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     	fHistPxSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPySingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistEnSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistEnVsDelaySingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
     	fHistThetaSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPhiSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
  	fHistThetaVsPhiSingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistThetaVsEnSingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
 	
 	
  	fHistMFPADIonthetaPer = std::vector< std::vector<TH1I*> >(mNumCoincidences);
@@ -614,9 +616,11 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fHistPxSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPySingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistEnSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
+		fHistEnVsDelaySingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 		fHistThetaSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPhiSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistThetaVsPhiSingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistThetaVsEnSingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 		
 		
 		fHistMFPADIonthetaPer[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
@@ -737,6 +741,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fHistEnSingle[i][j] = MakeH1<TH1I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "En (eV)");
 	
 		  
+		  //Delay related histograms		  
+		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/delay/";
+		  
+		  hname = "En_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		  htitle = "Energy vs. Delay"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistEnVsDelaySingle[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Delay [fs]", "En (eV)");
+		  
+		  
 		  //angular distribution related histograms
 		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/angle/";
 
@@ -751,6 +763,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  hname = "Theta_vs_phi_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 		  htitle = "Theta vs. Phi in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistThetaVsPhiSingle[i][j] = MakeH2<TH2I>(hname, htitle, HistPhiBins, HistPhiMin, HistPhiMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Phi (deg)", "Theta (rad)");
+		  
+		  hname = "Theta_vs_En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		  htitle = "Theta vs. En in labframe"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistThetaVsEnSingle[i][j] = MakeH2<TH2I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "En (eV)", "CosTheta");
 	
 
 		  
@@ -977,6 +993,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	fConArrayEnSingle = std::vector< std::vector<TGo4CondArray*> > (mNumCoincidences);
 	fConEnSingle = std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConThetaSingle =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
+	fConThetaVsEnSingle = std::vector< std::vector<TGo4PolyCond*> >(mNumCoincidences);
 	fConPhiSingle =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConMFPADIonthetaPer =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
 	fConMFPADIonthetaPar =  std::vector< std::vector<TGo4WinCond*> >(mNumCoincidences);
@@ -990,6 +1007,10 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	HistEnergyMin = fConfigFile->read(MinName.Data(), 0.);
 	MaxName = basename + Particle + "_hist_energy_max";
 	HistEnergyMax = fConfigFile->read(MaxName.Data(), 50.);
+	MinName = basename +  "hist_theta_min";
+	HistThetaMin = fConfigFile->read(MinName.Data(), -1.);
+	MaxName = basename + "hist_theta_max";
+	HistThetaMax = fConfigFile->read(MaxName.Data(), 1.);
 	  		
 	for ( int i = 0; i < mNumCoincidences; i++)
 	{	
@@ -1044,6 +1065,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  fConArrayEnSingle[i] = std::vector<TGo4CondArray*> (mCoincidencesNumParticles[i]);
 	  fConEnSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConThetaSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
+	  fConThetaVsEnSingle[i] = std::vector<TGo4PolyCond*>(mCoincidencesNumParticles[i]);
 	  fConPhiSingle[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConMFPADIonthetaPer[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
 	  fConMFPADIonthetaPar[i] = std::vector<TGo4WinCond*>(mCoincidencesNumParticles[i]);
@@ -1087,12 +1109,21 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	    cname = "c_Theta_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    ctitle = "Condition on Theta of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
 	    hname = "Theta_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
-	    fConThetaSingle[i][j] = MakeWinCon(cname, ctitle, hname, folder);
+	    fConThetaSingle[i][j] = MakeWinCon(cname, ctitle, hname, folder);   
 	    
 	    cname = "c_Phi_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    ctitle = "Condition on Theta of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
 	    hname = "Phi_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 	    fConPhiSingle[i][j] = MakeWinCon(cname, ctitle, hname, folder);
+	    
+	    
+	    cname = "c_Theta_vs_En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+	    ctitle = "Condition on Theta vs Energy of "+ mCoincidencesParticlesShortName[i][j]+ " in " + mCoincidencesLongName[i];
+	    hname = "Theta_vs_En_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+	    
+	    Double_t new_xvalues[5] = {HistEnergyMin, HistEnergyMin, HistEnergyMax, HistEnergyMax, HistEnergyMin};
+	    Double_t new_yvalues[5] = {HistThetaMin, HistThetaMax, HistThetaMax, HistThetaMin, HistThetaMin};
+	    fConThetaVsEnSingle[i][j] = MakePolyCon(cname, ctitle, 5, new_xvalues, new_yvalues, hname, folder);
 	    
 	    //Conditions for MFPAD histograms
 
@@ -1253,6 +1284,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      singleConditionsFlag*=arrayConditionsFlag;
 		      singleConditionsFlag*= fConEnSingle[j][l]->Test( EnSingle[l] );
 		      singleConditionsFlag*= fConThetaSingle[j][l]->Test( TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
+		      singleConditionsFlag*= fConThetaVsEnSingle[j][l]->Test( EnSingle[l], TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
 		      singleConditionsFlag*= fConPhiSingle[j][l]->Test( PSingle[l].Phi() );
 		      
 		      //coincidence Conditions should only be fulfilled if all single condtitions are true
@@ -1284,9 +1316,11 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			fHistPxSingle[j][l]->Fill( PSingle[l].X() );
 			fHistPySingle[j][l]->Fill( PSingle[l].Y() );
 			fHistEnSingle[j][l]->Fill( EnSingle[l] );
+			fHistEnVsDelaySingle[j][l]->Fill( fInput->fDelayValue, EnSingle[l] );
 			fHistThetaSingle[j][l]->Fill( TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
 			fHistPhiSingle[j][l]->Fill( PSingle[l].Phi() );
 			fHistThetaVsPhiSingle[j][l]->Fill( PSingle[l].Phi(), TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
+			fHistThetaVsEnSingle[j][l]->Fill( EnSingle[l], TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
 			
 		      }
 		      

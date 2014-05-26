@@ -49,6 +49,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 
 		/** This method checks if event class is suited for the source */
 		virtual Bool_t CheckEventClass(TClass* fl);
+    void Cos();
 	
 	private:
 		TRemiCalcEvent		*fInput; ///< Input event
@@ -129,10 +130,14 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TH1I*> >fHistPySingle;	///< Py of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistEnSingle;	///< Energy of particle in coincidence
 		
+		//Delay related		
+		std::vector< std::vector<TH2I*> >fHistEnVsDelaySingle;///< Theta vs. Phi of particle in coincidence
+		
 		//Lab-frame angular distribution histograms
 		std::vector< std::vector<TH1I*> >fHistThetaSingle;	///< Theta of particle in coincidence
 		std::vector< std::vector<TH1I*> >fHistPhiSingle;	///< Phi of particle in coincidence
 		std::vector< std::vector<TH2I*> >fHistThetaVsPhiSingle;///< Theta vs. Phi of particle in coincidence
+		std::vector< std::vector<TH2I*> >fHistThetaVsEnSingle;///< Theta vs. Energy of particle in coincidence
 		
 		
 		std::vector< std::vector<TH1I*> >fHistMFPADIonthetaPer;///< Theta of ion for perpendicular MFPADs (can be used as condition)
@@ -215,6 +220,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TGo4CondArray*> > fConArrayEnSingle;
 		std::vector< std::vector<TGo4WinCond*> > fConEnSingle; ///< Energy of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConThetaSingle; ///< Energy of particle in coinc	
+		std::vector< std::vector<TGo4PolyCond*> > fConThetaVsEnSingle; ///< Theta vs. Energy of particle in coinc
 		std::vector< std::vector<TGo4WinCond*> > fConPhiSingle; ///< Energy of particle in coinc	
 		std::vector< std::vector<TGo4WinCond*> > fConMFPADIonthetaPer; ///< Theta of ion for perpendicular MFPADs	
 		std::vector< std::vector<TGo4WinCond*> > fConMFPADIonthetaPar; ///< Theta of ion for parallel MFPADs				
