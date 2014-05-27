@@ -665,17 +665,33 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			// Calculate momentum sum and KER
 			mMomentumSum.Null();
 			Float_t Ker = 0;
+			mTimeDiff = 0;
 			mMomentumSum -= mMomProjectile;
 			for (UInt_t i=0; i<mNumParticles; i++)
 			{
 				mMomentumSum += (*fPartIts[i])->Mom();
 				Ker += (*fPartIts[i])->Energy();
 			}
-			
-			fHistTofDiff->Fill((*fPartIts[1])->Tof() - (*fPartIts[0])->Tof());
+			if(mNumParticles>2 && mNumElectrons)
+			{
+				mTimeSumE = 0;
+				mTimeSumI = 0;
+				for (UInt_t i=0; i<mNumParticles; i++)
+				{
+					// sum TOF of electrons (if any)
+					if (mNumElectrons && ((*fPartIts[i])->GetMass()==1.))
+						mTimeSumE += (*fPartIts[i])->Tof();
+					if ((*fPartIts[i])->GetMass() !=1.)
+						mTimeSumI += (*fPartIts[i])->Tof();
+				}
+				mTimeDiff = mTimeSumI - mTimeSumE;
+			}else{
+				mTimeDiff = (*fPartIts[1])->Tof() - (*fPartIts[0])->Tof();
+			}
+			fHistTofDiff->Fill(mTimeDiff);
 			
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && fConTof->Test((*fPartIts[1])->Tof() - (*fPartIts[0])->Tof()))
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker)/* && fConTof->Test(mTimeDiff)*/)
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)

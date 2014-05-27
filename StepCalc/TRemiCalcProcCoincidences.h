@@ -176,6 +176,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		TRemiPxyz	mMomentumSum;	///< 3D Vector used for the momentum sum
 		TRemiPxyz mMomProjectile;	///< Projectile momentum
+		Double_t mTimeDiff;	///< Particle TOF difference
+		Double_t mTimeSumE;	///< TOF sum electrons
+		Double_t mTimeSumI;	///< TOF sum ions
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
 		
