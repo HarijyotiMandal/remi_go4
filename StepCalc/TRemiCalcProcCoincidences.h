@@ -85,6 +85,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector< std::vector<TRemiParticle*>::iterator > fElectronEnds;
 		//@}
 		
+		/** \name (e,2e) specific declarations */
+		//@{
+		TH2I*	fHistEsumVsPz;	///< electron energy sum vs pz
+		TH1I*	fHistEsum;	///< electron energy sum
+		Double_t Esum;
+		//@}
+		
 		/** \name Momentum sum conditions */
 		//@{
 		TGo4WinCond*	fConPxSum;	///< X Momentum sum condition
