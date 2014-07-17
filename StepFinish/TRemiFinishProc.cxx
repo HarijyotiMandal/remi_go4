@@ -424,6 +424,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
  	fHistDelayCoinc = std::vector<TH1I*>(mNumCoincidences);
  	fHistKERvsDelay = std::vector<TH2I*>(mNumCoincidences);
+ 	fHistEeTotvsDelay = std::vector<TH2I*>(mNumCoincidences);
 	
 	//Asymmetry histograms 
 	fHistAsymKERvsEe = std::vector<TH2D* >(mNumCoincidences);
@@ -433,7 +434,9 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
     	fHistPxSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPySingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistEnSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
+ 	fHistPtotVsDelaySingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
  	fHistEnVsDelaySingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
+ 	fHistThetaVsDelaySingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
     	fHistThetaSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
     	fHistPhiSingle = std::vector< std::vector<TH1I*> >(mNumCoincidences);
  	fHistThetaVsPhiSingle = std::vector< std::vector<TH2I*> >(mNumCoincidences);
@@ -601,6 +604,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  fHistKERvsDelay[i] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Pump-probe-delay (fs)", "KER (eV)");	
 		}
 		
+		if (mCoincidencesNumElectrons[i] >0)
+		{
+		  hname = "EneTotvsDelay_fin_" + mCoincidencesShortName[i];
+		  htitle = "total En ele vs. pump-probe-delay in "+ mCoincidencesLongName[i];
+		  fHistEeTotvsDelay[i] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistEtotBins, HistEtotMin, HistEtotMax, folder, "Pump-probe-delay (fs)", "Ee_tot (eV)");	
+		}
+		
+		
 		//Asymmetry histograms
 		if(mCoincidencesNumIons[i] ==1 && mCoincidencesNumElectrons[i] == 1)
 		  {
@@ -617,6 +628,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		fHistPySingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistEnSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistEnVsDelaySingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistPtotVsDelaySingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
+		fHistThetaVsDelaySingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
 		fHistThetaSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistPhiSingle[i] = std::vector<TH1I*>(mCoincidencesNumParticles[i]);
 		fHistThetaVsPhiSingle[i] = std::vector<TH2I*>(mCoincidencesNumParticles[i]);
@@ -744,9 +757,17 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  //Delay related histograms		  
 		  folder = basefolder + "/coinc/" + mCoincidencesShortName[i] + "/single/" + mCoincidencesParticlesShortName[i][j] + "/delay/";
 		  
+		  hname = "Ptot_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		  htitle = "Total momentum vs. Delay"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistPtotVsDelaySingle[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistMomBins, 0, HistMomMax, folder, "Delay [fs]", "Ptot (a.u.)");
+		  
 		  hname = "En_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
 		  htitle = "Energy vs. Delay"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
 		  fHistEnVsDelaySingle[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, "Delay [fs]", "En (eV)");
+		  
+		  hname = "Theta_vs_delay_fin_" + mCoincidencesParticlesShortName[i][j] +"_in_" + mCoincidencesShortName[i];
+		  htitle = "Theta vs. Delay"+ mCoincidencesParticlesLongName[i][j] + " in "  + mCoincidencesLongName[i];
+		  fHistThetaVsDelaySingle[i][j] = MakeH2<TH2I>(hname, htitle, HistDelayBins, HistDelayMin, HistDelayMax, HistThetaBins, HistThetaMin, HistThetaMax, folder, "Delay [fs]", "Cos(Theta)");
 		  
 		  
 		  //angular distribution related histograms
@@ -1312,11 +1333,19 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      //Fill single particle momentum and energy histograms if all conditions are true
 		      if (delayConditionsFlag && singleConditionsFlag)
 		      {
+			
+			//fill energy related histograms
 			fHistPzSingle[j][l]->Fill( PSingle[l].Z() );
 			fHistPxSingle[j][l]->Fill( PSingle[l].X() );
 			fHistPySingle[j][l]->Fill( PSingle[l].Y() );
 			fHistEnSingle[j][l]->Fill( EnSingle[l] );
+			
+			//fill delay related histograms
+			fHistPtotVsDelaySingle[j][l]->Fill( fInput->fDelayValue, sqrt(PSingle[l].X()*PSingle[l].X() + PSingle[l].Y()*PSingle[l].Y() + PSingle[l].Z()*PSingle[l].Z()) );
 			fHistEnVsDelaySingle[j][l]->Fill( fInput->fDelayValue, EnSingle[l] );
+			fHistThetaVsDelaySingle[j][l]->Fill( fInput->fDelayValue, TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
+			
+			//fill angle related histograms
 			fHistThetaSingle[j][l]->Fill( TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
 			fHistPhiSingle[j][l]->Fill( PSingle[l].Phi() );
 			fHistThetaVsPhiSingle[j][l]->Fill( PSingle[l].Phi(), TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
@@ -1421,6 +1450,12 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		  {
 		    fHistKER[j]->Fill( mKER ); //KER in coincidence
 		    fHistKERvsDelay[j]->Fill( fInput->fDelayValue, mKER);//KER vs Delay
+		  }
+		  
+		  //Fill histograms which exist only when at least one electron is involved
+		  if (mCoincidencesNumElectrons[j] >0)
+		  {
+		    fHistEeTotvsDelay[j]->Fill( fInput->fDelayValue, mEeTot);//KER vs Delay
 		  }
 		  
 		  //Fill histograms which exist only when at least one ion AND one electron are involved		

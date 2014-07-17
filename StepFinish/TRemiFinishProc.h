@@ -119,6 +119,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector<TH2I*>fHistEeTotvsEtot;	///< Total energy of all IONS (KER) vs. total energy of all electrons in coincidence
 		std::vector<TH1I*>fHistDelayCoinc;	///< Counts in coincidence vs. Delay
 		std::vector<TH2I*>fHistKERvsDelay;	///< KER vs. Delay
+		std::vector<TH2I*>fHistEeTotvsDelay;	///< Ee total vs. Delay
 		std::vector<TH1I*>fHistDeltaPhi;	///< Delta Phi in a two particle Coincidence
 		//@}
 		
@@ -131,7 +132,9 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		std::vector< std::vector<TH1I*> >fHistEnSingle;	///< Energy of particle in coincidence
 		
 		//Delay related		
-		std::vector< std::vector<TH2I*> >fHistEnVsDelaySingle;///< Theta vs. Phi of particle in coincidence
+		std::vector< std::vector<TH2I*> >fHistPtotVsDelaySingle;///< En vs. Delay of particle in coincidence
+		std::vector< std::vector<TH2I*> >fHistEnVsDelaySingle;///< En vs. Delay of particle in coincidence
+		std::vector< std::vector<TH2I*> >fHistThetaVsDelaySingle;///< Theta vs. Delay of particle in coincidence
 		
 		//Lab-frame angular distribution histograms
 		std::vector< std::vector<TH1I*> >fHistThetaSingle;	///< Theta of particle in coincidence
