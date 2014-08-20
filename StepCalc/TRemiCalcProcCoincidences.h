@@ -187,7 +187,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		//@}
 
 
-//		FILE * pFile; // write data in an external file
+		FILE * pFile; // write data in an external file
 		
 		std::vector<TRemiCoincidence*>	mFoundCoincidences;	///< Vector of pointers to the coincidences found by this handler
 		

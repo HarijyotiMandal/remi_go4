@@ -97,9 +97,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 
 
-	fieldname = "/media/2E5BA29B35F736D7/Data_2013/2013/03_March/20130319/Ar_70fs/data_" +  coincbasename  + ".txt";
-	//pFile = fopen(fieldname.Data(),"w");
-	//fprintf(pFile,"Plong of ion Plong of electron Py of electron Px of electron CEP ; Hit ; event number \n");
+	fieldname = "/nfs/us0/extern/benwo/ReMi/data/3D_data/data_" +  coincbasename  + ".txt";
+	pFile = fopen(fieldname.Data(),"w");
+	fprintf(pFile,"Plong of electron Py of electron Px of electron event number \n");
 	
 //-------------------------------------------------BW_20140521----------------------------------------------------
 //-----------------------------creating a PtransPlong along polarization direction--------------------------------
@@ -832,7 +832,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 				}
 		}
 
-	//fprintf(pFile,"%.3f	%.3f	%.3f	%.3f	%.3f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().X(), (*CoinIt)->GetParticle(1).Mom().Y(), CEP, counter);
+fprintf(pFile,"%.3f     %.3f	%.3f    %i  \n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().X(), (*CoinIt)->GetParticle(1).Mom().Y(), counter);
 			//fprintf(pFile,"%.2f	%.2f	%.2f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(), CEP, counter);
 //			fprintf(pFile,"%.3f	%.3f	%.3f	\n", (*CoinIt)->GetParticle(1).Mom().Z(),sqrt((*CoinIt)->GetParticle(1).Mom().X()*(*CoinIt)->GetParticle(1).Mom().X()+(*CoinIt)->GetParticle(1).Mom().Y()*(*CoinIt)->GetParticle(1).Mom().Y()), CEP);
 
