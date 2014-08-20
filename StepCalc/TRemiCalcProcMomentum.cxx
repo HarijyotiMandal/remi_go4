@@ -44,10 +44,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 //----------------------------------------------------------step 2----------------------------------------------
 //readout the Bins, Min and Max values from config file---------------------------------------------------------
 
-	Int_t HistMomBins = 3000;
-	Float_t HistMomMin = -10;
+	Int_t HistMomBins = 2000;
+	Float_t HistMomMin = -30;
 	Float_t HistMomZero = 0;	//lower end of Ptrans_vs_Plong (BW 20140521)
-	Float_t HistMomMax = 10;
+	Float_t HistMomMax = 30;
 //--------------------------------------------------------------------------------------------------------------
 
 	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
