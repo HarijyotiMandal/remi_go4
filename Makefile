@@ -73,4 +73,8 @@ clean-bin::
 clean:: clean-bin
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
+docs::
+	doxygen
+	cd doc/latex; make
+
 include $(GO4SYS)/Makefile.rules
