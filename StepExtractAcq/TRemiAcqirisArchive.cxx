@@ -48,7 +48,7 @@ Bool_t TRemiAcqirisArchive::newFile(TString NewFileName)
 		//if the file has not been opened give an error message and return false
 		if(!fFile.is_open())
 		{
-			std::cerr << "**** TRemiAcqirisArchive: something went wrong opening the file"<<NewFileName<<std::endl;
+			std::cerr << "**** TRemiAcqirisArchive: something went wrong opening the file "<<NewFileName<<std::endl;
 			return false;
 		}
 
@@ -65,7 +65,7 @@ Bool_t TRemiAcqirisArchive::newFile(TString NewFileName)
 		//if the file has not been opened give an error message and return false
 		if(!fFile.is_open())
 		{
-			std::cerr << "something went wrong opening the file \""<<NewFileName<<std::endl;
+			std::cerr << "something went wrong opening the file "<<NewFileName<<std::endl;
 			return false;
 		}
 	}

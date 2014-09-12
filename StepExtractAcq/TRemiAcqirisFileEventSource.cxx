@@ -116,7 +116,7 @@ Int_t TRemiAcqirisFileEventSource::OpenListFile()
 	if(( fListFile==0) || !fListFile->good()) {
 		delete fListFile; fListFile = 0;
 		SetCreateStatus(1);
-		SetErrMess(Form("Eror opening user file: %s", mListFileName.Data()));
+		SetErrMess(Form("Error opening user file: %s", mListFileName.Data()));
 	}
 	else 
 		mListFileIsOpen=kTRUE;
@@ -141,31 +141,29 @@ Bool_t TRemiAcqirisFileEventSource::ProcessListFile()
 	if (mListFileIsOpen)
 	{
 		TString buffer;
-		
-		// Go through input file and look for a .lma file in each line
-		do 
+		buffer.ReadLine(*fListFile); // read whole line into buffer
+		if( fListFile->eof() || !fListFile->good()) 
 		{
-			buffer.ReadLine(*fListFile); // read whole line into buffer
-			if( fListFile->eof() || !fListFile->good()) 
-			{
-				// reached last line or read error?
-				cout << "**** TRemiAcqirisFileEventSource: End of input file " << mListFileName << endl;
-				ThrowEOF( 1, 1, Form("**** TRemiAcqirisFileEventSource: End of input file %s", mListFileName.Data()) );
-				return 0;
-			}
-			else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
-			{
-				buffer.Remove(0, 1); // Remove leading @
-				gROOT->ProcessLine(buffer.Data());
-			}
-			else if (buffer.Contains(".lma"))
-			{
-				if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
-					buffer.Chop();
-				OpenLMAFile(buffer);
-			}
-		} 
-		while ( (buffer.Length() == 0) || buffer.Contains("#") || buffer.Contains("!") ); // skip any comments
+			// reached last line or read error?
+			cout << "**** TRemiAcqirisFileEventSource: End of input file " << mListFileName << endl;
+			ThrowEOF( 1, 1, Form("**** TRemiAcqirisFileEventSource: End of input file %s", mListFileName.Data()) );
+			return 0;
+		}
+		else if (buffer.BeginsWith("#") || buffer.BeginsWith("!")) // skip comment lines
+		{
+			cout << "**** TRemiAcqirisFileEventSource: Skipping line:        " << buffer.Data() << endl << endl;
+		}
+		else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
+		{
+			buffer.Remove(0, 1); // Remove leading @
+			gROOT->ProcessLine(buffer.Data());
+		}
+		else if (buffer.Contains(".lma"))
+		{
+			if (buffer.EndsWith("\n") || buffer.EndsWith("\r"))
+				buffer.Chop();
+			OpenLMAFile(buffer);
+		}
 	}
 	
 	return 1;
