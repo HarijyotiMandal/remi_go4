@@ -482,6 +482,91 @@ HistoType* TRemiIncludeFunctions::MakeSphericalH2smooth (TString name, TString t
 	else return 0;
 }
 
+/**
+* \brief Function to make general three-dimensional histograms with equidistant bins
+* \tparam HistoType has to be extended class of TH3
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param nbinsz No. of bins along \c z axis
+* \param zlow Lower boundary of first \c z bin (included)
+* \param zup Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::MakeH3 (TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
+{
+	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup)) )
+		return histo;
+	if (title.Length() != 0) 
+		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	else 
+		histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+	return histo;
+}
+
+/**
+* \brief Function to make general three-dimensional histograms with equidistant bins using input from input file
+* \tparam HistoType has to be extended class of TH3
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \param field_nbinsz Name of ConfigFile filed that contains No. of bins along \c z axis
+* \param field_zlow Name of ConfigFile filed that contains Lower boundary of first \c z bin (included)
+* \param field_zup Name of ConfigFile filed that contains Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. If a histogram satisfying \p HistoType, \p name  and \p folder is found in the object tree, a pointer to this object will be returned. If no matching object is found, a new histogram according to the given parameters is created.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::MakeH3 (TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString field_nbinsz, TString field_zlow, TString field_zup, TString folder, TString xtitle, TString ytitle, TString ztitle) const
+{
+	HistoType* histo = dynamic_cast<HistoType*> (TGo4Analysis::Instance()->GetHistogram(name));
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
+	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
+	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	Int_t nbinsz = ReadFromConfigFile<Int_t>(field_nbinsz, DEFAULT_NBINS);
+	Double_t zlow = ReadFromConfigFile<Double_t>(field_zlow, DEFAULT_LOWER);
+	Double_t zup = ReadFromConfigFile<Double_t>(field_zup, DEFAULT_UPPER);
+	if ( (histo) && (CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup)) )
+		return histo;
+	if (title.Length() != 0) 
+		histo = new HistoType (name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	else 
+		histo = new HistoType (name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+	return histo;
+}
+
 
 // Private functions
 
@@ -757,6 +842,86 @@ HistoType* TRemiIncludeFunctions::CreateSphericalH2(TString name, TString title,
 	return CreateSphericalH2<HistoType>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, folder, xtitle, ytitle, ztitle);
 }
 
+/**
+* \brief Function to create general three-dimensional histograms with equidistant bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH3
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param nbinsz No. of bins along \c z axis
+* \param zlow Lower boundary of first \c z bin (included)
+* \param zup Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo3DHist() or FillToWeighted3DHist() instead.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateH3(TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	HistoType* histo;
+	if (title.Length() != 0) 
+		histo = new HistoType(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	else 
+		histo = new HistoType(name, TString(name) + " histogram", nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup);
+	AddHistogram (histo, folder, xtitle, ytitle, ztitle);
+	fHistoStore.push_back(histo);
+	return histo;
+}
+
+/**
+* \brief Function to create general three-dimensional histograms with equidistant bins for internal use in the Fill & Go functions
+* \tparam HistoType has to be extended class of TH3
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \param field_nbinsz Name of ConfigFile filed that contains No. of bins along \c z axis
+* \param field_zlow Name of ConfigFile filed that contains Lower boundary of first \c z bin (included)
+* \param field_zup Name of ConfigFile filed that contains Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+* \return Pointer to the desired object. 
+* 
+* NOTE: This function cannot be called directly in any Event processing class. Use FillTo3DHist() or FillToWeighted3DHist() instead.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* This had to be implemented inline, because it is a template function.
+*/
+template <class HistoType>
+HistoType* TRemiIncludeFunctions::CreateH3(TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString field_nbinsz, TString field_zlow, TString field_zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
+	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
+	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	Int_t nbinsz = ReadFromConfigFile<Int_t>(field_nbinsz, DEFAULT_NBINS);
+	Double_t zlow = ReadFromConfigFile<Double_t>(field_zlow, DEFAULT_LOWER);
+	Double_t zup = ReadFromConfigFile<Double_t>(field_zup, DEFAULT_UPPER);
+	return CreateH3<HistoType>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup, folder, xtitle, ytitle, ztitle);
+}
+
 /** 
 * \brief Reads a field value from current ConfigFile and checks if this is initialised
 * \tparam Type Datatype of field value
@@ -778,5 +943,5 @@ Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default) cons
 	return value;
 }
 
-		
+
 #endif
