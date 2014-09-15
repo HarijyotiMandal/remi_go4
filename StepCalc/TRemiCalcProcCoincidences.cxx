@@ -16,6 +16,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 #include "TMath.h"
 
 /** 
@@ -32,7 +33,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  */
 TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index): TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName, Particle;
+	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, hztitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName, Particle;
 	
 	//------------------------------------------//
 	// Read information from configuration file //
@@ -141,6 +142,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxy = std::vector<TH2I*> (mNumParticles);
 	fHistPxz = std::vector<TH2I*> (mNumParticles);
 	fHistPyz = std:: vector<TH2I*> (mNumParticles);
+	fHistPxyz = std:: vector<TH3I*> (mNumParticles);
 	fHistPtranslong = std:: vector<TH2I*> (mNumParticles);
 	fHistRadTof = std:: vector<TH2I*> (mNumParticles);
 	fHistXTof = std:: vector<TH2I*> (mNumParticles);
@@ -238,6 +240,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
 		fHistPyz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "Pxyz_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "X vs. Y vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
+		hztitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPxyz[i] = MakeH3<TH3I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, HistMomBins/4, HistMomMin, HistMomMax, HistMomBins/4, HistMomMin, HistMomMax, folder, hxtitle, hytitle, hztitle);
 		
 		hname = "Ptransz_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Transverse vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -674,6 +683,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxy[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y());
 			fHistPxz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().X());
 			fHistPyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Y());
+			fHistPxyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetParticle(i).Mom().Z());
 			fHistPtranslong[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
 			fHistRadTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Length());
 			fHistXTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).X());

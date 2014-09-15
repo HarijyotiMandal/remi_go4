@@ -27,6 +27,7 @@ class TGo4Picture;
 
 class TH1I;
 class TH2I;
+class TH3I;
 
 
 class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
@@ -132,6 +133,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPxy;	///< Spectra showing XY-plane momentum projection
 		std::vector<TH2I*>	fHistPxz;	///< Spectra showing XZ-plane momentum projection
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
+		std::vector<TH3I*>	fHistPxyz;	///< Spectra showing full 3D momentum
 		std::vector<TH2I*>	fHistPtranslong;	///< Spectra showing Transverse vs. Z momentum
 		std::vector<TH2I*>	fHistRadTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TH2I*>	fHistXTof;	///< Spectra showing Radius on the detector vs. Time of flight
