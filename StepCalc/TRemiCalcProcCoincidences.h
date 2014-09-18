@@ -144,6 +144,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 //-----------------------------creating a PtransPlong along polarization direction--------------------------------------------------
 
 		std::vector<TH2I*>	fHistPlongPtransPol;	///< Spectra showing transverse vs. longitudinal momentum in Polarization frame
+		std::vector<TH1I*>	fHistThetaPol;	///< Spectra for the polar angle of each particle
 //----------------------------------------------------------------------------------------------------------------------------------		
 		
 		std::vector<TH2I*>	fHistradiusmom;	///< Spectra showing Zmomentum VS the radius projection

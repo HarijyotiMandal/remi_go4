@@ -44,10 +44,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 //----------------------------------------------------------step 2----------------------------------------------
 //readout the Bins, Min and Max values from config file---------------------------------------------------------
 
-	Int_t HistMomBins = 2000;
-	Float_t HistMomMin = -30;
+	Int_t HistMomBins = 3000;	// for the fragmentation stuff 2000
+	Float_t HistMomMin = -10;	// for the fragmentation stuff -50 a.u.
 	Float_t HistMomZero = 0;	//lower end of Ptrans_vs_Plong (BW 20140521)
-	Float_t HistMomMax = 30;
+	Float_t HistMomMax = 10;	// for the fragmentation stuff 50 a.u.
 //--------------------------------------------------------------------------------------------------------------
 
 	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
@@ -312,7 +312,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Pattern of Ptrans VS Plong" + mLongName ;
 	hxtitle = "Plong (a.u.)";
 	hytitle = "Ptrans (a.u.)";
-	fHist3Dmom = MakeH2<TH2I>(hname, htitle, 1000, -2, 2, 1000, 0, 2, folder, hxtitle, hytitle);
+	fHist3Dmom = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomZero, HistMomMax, folder, hxtitle, hytitle);
 
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
@@ -330,6 +330,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hxtitle = "P_long (a.u.)";
 	hytitle = "P_trans (a.u.)";
 	fPlongPtransPol = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomZero, HistMomMax, folder, hxtitle, hytitle);
+	
+	hname = "Theta_pol_" + mShortName;
+	htitle = "Polar_angle_pol_" + mLongName;
+	fHistThetaPol = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder, "Theta (degrees)");
 	
 //---------------------------------------------------------------------------------------------------------------------	
 	folder = basefolder + "/" + mShortName + "/check/energy";
@@ -586,6 +590,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		
 		//filling the histograms
 		fPlongPtransPol->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		fHistThetaPol->Fill((*PartIt)->Mom().Theta());
 		
 		//rotating back into spectrometer frame
 		(*PartIt)->Mom().RotateY(mPolarizationAxis.Theta());
@@ -646,6 +651,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms2(Float_t CEP, Int_t counter)
 		
 		//filling the histograms
 		fPlongPtransPol->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
+		fHistThetaPol->Fill((*PartIt)->Mom().Theta());
 		
 		//rotating back into spectrometer frame
 		(*PartIt)->Mom().RotateY(mPolarizationAxis.Theta());

@@ -203,7 +203,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 //-----------------------------creating a PtransPlong along polarization direction--------------------------------
 
 	fHistPlongPtransPol = std::vector<TH2I*> (mNumParticles);
-
+	fHistThetaPol = std::vector<TH1I*> (mNumParticles);
 //----------------------------------------------------------------------------------------------------------------	
 	
 	for (UInt_t i=0; i<mNumParticles; i++)
@@ -389,6 +389,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Plong " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Ptrans " + mParticleNames[i] + " (a.u.)";
 		fHistPlongPtransPol[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, 0, HistMomMax, folder, hxtitle, hytitle);
+		
+		hname = "Theta_Pol_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Polar angle pol " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		fHistThetaPol[i] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder, "Theta (degrees)");
 
 //----------------------------------------------------------------------------------------------------------------	
 		
@@ -796,6 +800,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 			(*CoinIt)->GetParticle(i).Mom().RotateY(-mPolarizationAxis.Theta());
 
 			fHistPlongPtransPol[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
+			fHistThetaPol[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
 			
 			//rotating back into spectrometer frame
 			(*CoinIt)->GetParticle(i).Mom().RotateY(mPolarizationAxis.Theta());
@@ -832,16 +837,15 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 				}
 		}
 
-fprintf(pFile,"%.3f     %.3f	%.3f    %i  \n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().X(), (*CoinIt)->GetParticle(1).Mom().Y(), counter);
+fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().Y(), (*CoinIt)->GetParticle(1).Mom().X(), counter);
 			//fprintf(pFile,"%.2f	%.2f	%.2f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(), CEP, counter);
 //			fprintf(pFile,"%.3f	%.3f	%.3f	\n", (*CoinIt)->GetParticle(1).Mom().Z(),sqrt((*CoinIt)->GetParticle(1).Mom().X()*(*CoinIt)->GetParticle(1).Mom().X()+(*CoinIt)->GetParticle(1).Mom().Y()*(*CoinIt)->GetParticle(1).Mom().Y()), CEP);
-
 
 
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
-		a= (*CoinIt)->GetParticle(1).Mom().Z();
+		a= (*CoinIt)->GetParticle(2).Mom().Z();
 		b= -(*CoinIt)->GetMomentumSum().Z();
 		
 		if (mNumParticles == 3)
@@ -849,12 +853,12 @@ fprintf(pFile,"%.3f     %.3f	%.3f    %i  \n",(*CoinIt)->GetParticle(1).Mom().Z()
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
 
-	/*if (NumCoincidences==1)
+	if (NumCoincidences==1)
 	{
 	fHistPzel2VsPzel11hit[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(a, b);
-	fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);
-	}*/
+	fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);	//or after kostas: fHistPzel2VsPzel11hitsym[1]->Fill(b, a);
+	}
 }
 
 
