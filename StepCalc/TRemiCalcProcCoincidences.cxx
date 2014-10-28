@@ -845,7 +845,7 @@ fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinI
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
-		a= (*CoinIt)->GetParticle(2).Mom().Z();
+		a= (*CoinIt)->GetParticle(1).Mom().Z();
 		b= -(*CoinIt)->GetMomentumSum().Z();
 		
 		if (mNumParticles == 3)
@@ -857,7 +857,7 @@ fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinI
 	{
 	fHistPzel2VsPzel11hit[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(a, b);
-	fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);	//or after kostas: fHistPzel2VsPzel11hitsym[1]->Fill(b, a);
+	fHistPzel2VsPzel11hitsym[1]->Fill(b, a);	//or after kostas: fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);
 	}
 }
 
