@@ -282,7 +282,6 @@ void TRemiUnpackProcPos::FillPosHistograms() const
  * \brief Returns a valid (good time sum) hit on a single layer for a given MCP value
  * \param List1It (output) Iterator pointing to the retrieved value from first list
  * \param List2It (output) Iterator pointing to the retrieved value from second list
- * \param TimeSum (output) calculated timesum
  * \param List1 List of time values from one end of the delay-line
  * \param List2 List of time values from the other end of the delay-line
  * \param McpValue Time of the MCP hit to test
