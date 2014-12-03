@@ -388,7 +388,8 @@ void TRemiUnpackProcDelayline::SortDetecor()
 	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
 	while (McpIt != VectorMcp.end())
 	{
-		RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+		RandomWalk = 0; // AS 3.12.2014 - Check if this will solve the fluctuating number of processed events.
+		//fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
 		if ( ( (RandomWalk & 0x1) ? FindSingleLayerEvent(x1It, x2It, VectorX1, VectorX2, *McpIt, fconTsum_x, fconSortX1, fconSortX2, fAllTsum_x) : FindSingleLayerEvent(x2It, x1It, VectorX2, VectorX1, *McpIt, fconTsum_x, fconSortX2, fconSortX1, fAllTsum_x) ) && ( (RandomWalk & 0x2) ? FindSingleLayerEvent(y1It, y2It, VectorY1, VectorY2, *McpIt, fconTsum_y, fconSortY1, fconSortY2, fAllTsum_y) : FindSingleLayerEvent(y2It, y1It, VectorY2, VectorY1, *McpIt, fconTsum_y, fconSortY2, fconSortY1, fAllTsum_y) ) )
 		{
 			// We have found a matching time sum on each delay line wire. The iterators x1It, x2It, y1It amd y2It point to the corresponding times in the vectors
