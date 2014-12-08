@@ -476,7 +476,8 @@ Int_t TRemiUnpackProcDelayline::ReconstructMcp()
 	std::vector<Float_t> &VectorY2 = fRawData->fiTDC[mTdcChanY2];
 	
 	Int_t NumReconstruct=0;
-	Char_t RandomWalk = fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
+	Char_t RandomWalk = 0; // AS 8.12.2014 - Check if this will solve the fluctuating number of processed events.
+	//fRandom.Integer(4); // Variable is assigned a random value to deside on which side of the detector one should start searching a hit
 	
 	std::vector<Float_t>::iterator x1It=VectorX1.begin(), x2It=VectorX2.begin(), y1It, y2It;
 	Float_t	McpValueX, McpValueY;
@@ -537,12 +538,14 @@ Int_t TRemiUnpackProcDelayline::ReconstructDelayline()
 	std::vector<Float_t> &VectorY2 = fRawData->fiTDC[mTdcChanY2];
 	
 	Int_t NumReconstruct = 0;
+	Char_t RandomWalk = 0;
 	Bool_t HaveReconstructed;
 	std::vector<Float_t>::iterator McpIt = VectorMcp.begin();
 	while (McpIt != VectorMcp.end())
 	{
 		HaveReconstructed = kFALSE;
-		switch(fRandom.Integer(4)) // Random choice where to start reconstruction. Note that for each choice we will always try to reconstruct from either x or y signal, but the order of trials will change
+		// RandomWalk = fRandom.Integer(4); // AS 8.12.2014 - Check if this will solve the fluctuating number of processed events.
+		switch(RandomWalk) // Random choice where to start reconstruction. Note that for each choice we will always try to reconstruct from either x or y signal, but the order of trials will change
 		{
 			case 0:
 				HaveReconstructed = ReconstructDelaylineSingleHit(VectorY1, VectorY2, fconTsum_y, fconSortY1, fconSortY2, McpIt, VectorX2, fconTsum_x, fconSortX2, fconSortX1, kX1);
@@ -603,7 +606,8 @@ Bool_t TRemiUnpackProcDelayline::ReconstructDelaylineSingleHit(std::vector< Floa
 {
 	std::vector<Float_t>::iterator Known1It, Known2It, Unknown1It;
 	Float_t NewValue=0;
-	Char_t RandomWalk = fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire
+	Char_t RandomWalk = 0; // AS 8.12.2014 - Check if this will solve the fluctuating number of processed events.
+	//fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire
 	if ( ( (RandomWalk) ? FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2) : FindSingleLayerEvent(Known2It, Known1It, KnownList2, KnownList1, *McpIt, KnownConTimeSum, KnownConSort2, KnownConSort1) ) && (fReconstruct->RecoDelayline(Unknown1It, NewValue, UnknownList1, *McpIt, UnknownConTimeSum, UnknownConSort1, UnknownConSort2)) )
 	{
 		switch (WhichReconstruct)
