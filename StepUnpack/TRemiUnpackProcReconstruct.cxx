@@ -66,7 +66,7 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
 Bool_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
 	List1It = std::lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
-	while ( (List1It != List1.end()) && (*List1It != McpValue + ConSort1->GetXUp()) )
+	while ( (List1It != List1.end()) && (*List1It < McpValue + ConSort1->GetXUp()) )
 	{
 		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - *List1It + 2. * McpValue;
 		if ( ConSort2->Test(Value2 - McpValue) )
