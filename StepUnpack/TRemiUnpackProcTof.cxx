@@ -18,6 +18,8 @@
 #include "TH1.h"
 #include "TH2.h"
 
+#include <math.h>
+
 /**
  * \brief Default constructor. Not to be used!
  * 
@@ -222,7 +224,7 @@ Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 void TRemiUnpackProcTof::TestTofCond()
 {
 	for (UInt_t i=0; i<mNumTofHits; i++)
-		mFlagTofAll[i] = fcon_TofAll->Test(mTof[i]);
+		mFlagTofAll[i] = fcon_TofAll->Test(roundf(mTof[i]));
 }
 
 /**
@@ -284,7 +286,7 @@ void TRemiUnpackProcTof::SetTof(std::vector<Double_t> tof)
 */
 Bool_t TRemiUnpackProcTof::TestTofCondition(Float_t Tof)
 {
-	return fcon_TofAll->Test(Tof);
+	return fcon_TofAll->Test(roundf(Tof));
 }
 
 
