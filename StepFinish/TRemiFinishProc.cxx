@@ -1290,6 +1290,7 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    {
 		      
 		      //calculate single particle momentum and energy
+		      
 		      EnSingle[l] = fInput->fCoincidences[i].GetParticle(k).Energy();
 		      PSingle[l] =fInput->fCoincidences[i].GetParticle(k).Mom();
 		      MassSingle[l] =fInput->fCoincidences[i].GetParticle(k).GetMass();
@@ -1310,25 +1311,6 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      
 		      //coincidence Conditions should only be fulfilled if all single condtitions are true
 		      coincConditionsFlag*=singleConditionsFlag;
-		      
-		    }
-		  }
-		  
-		  
-		  // Identify neutrals in input coincidences by their hash-index
-		    for (int l = 0; l < mCoincidencesNumNeutrals[j]; l++)
-		    {
-			MassNeutral[l] =  mCoincidencesNeutralsMass[j][l] * 1822.89 ;
-		    }
-		  
-		  
-		}	
-		
-		  
-	 // Identify particles in input coincidences by their hash-index and assign to correct histogram
-		  for (int l = 0; l < mCoincidencesNumParticles[j]; l++)
-		  {
-
 		      
 		      //Fill single particle momentum and energy histograms if all conditions are true
 		      if (delayConditionsFlag && singleConditionsFlag)
@@ -1352,6 +1334,27 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 			fHistThetaVsEnSingle[j][l]->Fill( EnSingle[l], TMath::Cos( PSingle[l].Theta() *TMath::DegToRad() ) );
 			
 		      }
+		      
+		    }
+		  }
+		  
+		  
+		  // Identify neutrals in input coincidences by their hash-index
+		    for (int l = 0; l < mCoincidencesNumNeutrals[j]; l++)
+		    {
+			MassNeutral[l] =  mCoincidencesNeutralsMass[j][l] * 1822.89 ;
+		    }
+		  
+		  
+		}	
+		
+		  
+	 // Identify particles in input coincidences by their hash-index and assign to correct histogram
+		  for (int l = 0; l < mCoincidencesNumParticles[j]; l++)
+		  {
+
+		      
+
 		      
 		      //fill variables for ion-histograms (for example KER)
 		      if (mCoincidencesParticlesType[j][l] == "ion" )
