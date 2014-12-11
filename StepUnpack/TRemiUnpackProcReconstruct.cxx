@@ -8,6 +8,7 @@
 #include "TRemiUnpackProcReconstruct.h"
 
 #include <algorithm>
+#include <math.h>
 
 /**
  * \brief Default constructor. Not to be used!
@@ -22,6 +23,7 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct()
 TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, TString particle) :
 	TRemiIncludeFunctions(UnpackConf)
 {
+
 	TString basefolder = "Unpack";
 	
 	//------------------------------------------//
@@ -65,11 +67,11 @@ TRemiUnpackProcReconstruct::~TRemiUnpackProcReconstruct()
  */
 Bool_t TRemiUnpackProcReconstruct::RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2)
 {
-	List1It = std::lower_bound (List1.begin(), List1.end(), McpValue + ConSort1->GetXLow());
-	while ( (List1It != List1.end()) && (*List1It != McpValue + ConSort1->GetXUp()) )
+	List1It = std::lower_bound (List1.begin(), List1.end(), roundf(McpValue) + ConSort1->GetXLow());
+	while ( (List1It != List1.end()) && (roundf(*List1It) < roundf(McpValue) + ConSort1->GetXUp()) )
 	{
-		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - *List1It + 2. * McpValue;
-		if ( ConSort2->Test(Value2 - McpValue) )
+		Value2 = (ConTimeSum->GetXLow() + ConTimeSum->GetXUp()) / 2. - roundf(*List1It) + 2. * roundf(McpValue);
+		if ( ConSort2->Test(Value2 - roundf(McpValue)) )
 			return kTRUE;
 		else
 			++List1It;
@@ -98,15 +100,15 @@ Bool_t TRemiUnpackProcReconstruct::RecoMCP(std::vector<Float_t>::iterator &List1
 	{
 		// check if second iterator has been reset
 		if (List2It == List2.begin())
-			List2It = std::lower_bound(List2.begin(), List2.end(), *List1It - maxdiff);
+			List2It = std::lower_bound(List2.begin(), List2.end(), roundf(*List1It) - maxdiff);
 		
 		// If a second signal is in the desired range, calculate MCP signal and return
-		while ( (List2It != List2.end()) && (*List2It < *List1It + maxdiff))
+		while ( (List2It != List2.end()) && (roundf(*List2It) < roundf(*List1It) + maxdiff))
 		{
 			McpValue = .5 * (*List1It + *List2It - (ConTimeSum->GetXUp() - ConTimeSum->GetXLow()) / 2.);
 			
 			// Check if MCP value is in the allowed range relative to the delayline signals. Only have to check one, other one will be fulfilled automatically.
-			if ( ConSort1->Test(*List1It - McpValue) )
+			if ( ConSort1->Test(roundf(*List1It) - McpValue) )
 				return kTRUE;
 			else
 				++List2It;
