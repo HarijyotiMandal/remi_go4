@@ -19,6 +19,7 @@
 #include "../EventElement/TRemiExtractEvent.h"
 
 #include "TGo4Log.h"
+#include "TGo4PolyCond.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -57,14 +58,38 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 
-	TString e_shortname = fConfigFile->read<TString> ("unp_electrons_shortname", "e");
-	TString e_longname = fConfigFile->read<std::string> ("unp_electrons_longname", "Electron");
-
-	TString r_shortname = fConfigFile->read<TString> ("unp_ions_shortname", "r");
-	TString r_longname = fConfigFile->read<std::string> ("unp_ions_longname", "Recoil ion");
-
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
-	
+
+	// Constants for ions
+	basename = "unp_ions_";
+
+	fieldname = basename + "shortname";
+	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
+	fieldname = basename + "longname";
+	TString ion_long = fConfigFile->read<std::string> (fieldname.Data(), "recoil ion");
+
+	fieldname = basename + "hist_tof_min";
+	Double_t ion_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t ion_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t ion_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
+
+	// Constants for electrons
+	basename = "unp_electrons_";
+
+	fieldname = basename + "shortname";
+	TString electron_short = fConfigFile->read<TString> (fieldname.Data(), "e");
+	fieldname = basename + "longname";
+	TString electron_long = fConfigFile->read<std::string> (fieldname.Data(), "electron");
+
+	fieldname = basename + "hist_tof_min";
+	Double_t electron_hist_tof_min = fConfigFile->read(fieldname.Data(), 0.);
+	fieldname = basename + "hist_tof_max";
+	Double_t electron_hist_tof_max = fConfigFile->read(fieldname.Data(), 5000.);
+	fieldname = basename + "hist_tof_bins";
+	Int_t electron_hist_tof_bins = fConfigFile->read(fieldname.Data(), 1000);
+
 	//Minibunch Channel
 	
 	mAdcChanMbIndex = fConfigFile->read("unp_adc_chan_mbindex", 0);
@@ -160,11 +185,49 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//Minibunches
 	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
 
+	// Ion-Ion Coincidence histograms
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname += "_Unpack";
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
+	hname = "DelayP" + ion_short + "P" + ion_short + "Co";
+	hname += "_Unpack";
+	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
+	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+
+	// Electron-Ion Coincidence histograms
+	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname += "_Unpack";
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
+	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
+
+	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname += "_Unpack";
+	htitle = electron_long + " Tof e1 +e2 vs. " + ion_long + " Tof";
+	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
 
 	cout << "**** TRemiUnpackProc: Created histograms" << endl;
 
 
+	//------------------------//
+	// Creation of conditions //
+	//------------------------//
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
+
+	cname = "c_P" + ion_short + "P" + ion_short + "Co";
+	cname += "_Unpack";
+	ctitle = ion_long + " Tof-Tof-Coincidence condition";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname += "_Unpack";
+	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
+	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
+	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+
+	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 
 
 	// To enable or disable the execution of conpar_online.C
@@ -263,6 +326,43 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	
 	fRecoil->GetHits(mHit_r);
 	
+
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+
+	// Coincidence histograms
+	for (UShort_t i=0;   i<mHit_r.size(); i++)
+	for (UShort_t j=i+1; j<mHit_r.size(); j++)
+	{
+		fPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
+		if (fconPiPiCo->Test(mHit_r[i].Tof(), mHit_r[j].Tof()))
+		{
+			fDelayPiPiCo->Fill(mDelay);
+		}
+	}
+
+	// Electron-ion coincidence
+	for (UShort_t i=0; i<mHit_r.size(); i++)
+	for (UShort_t j=0; j<mHit_e.size(); j++)
+	{
+		fPePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof());
+	}
+
+	// Electron-Electron-ion coincidence
+	for (UShort_t i=0;   i<mHit_r.size(); i++)
+	for (UShort_t j=0;   j<mHit_e.size(); j++)
+	for (UShort_t k=j+1; k<mHit_e.size(); k++)
+	{
+		if (mHit_e[j].Tof() > 30 && mHit_e[j].Tof() < 90)
+		{
+			if(mHit_e[k].Tof() > 30 && mHit_e[k].Tof() < 90)
+			{
+				fPePePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
+			}
+		}
+	}
+
 
 	//-----------------------------------------------------------------//
 	// NOTE: Here one can start playing around and fill new histograms //

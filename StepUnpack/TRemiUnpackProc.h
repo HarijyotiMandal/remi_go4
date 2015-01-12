@@ -84,7 +84,19 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fHistMbIndex;	///< Histogram of the Mb-Index of single shot event without any conditions
 		TH1I*	fHistMbIndexISort;	///< Histogram of the Mb-Index for sorted ions only
 		TH2I*	fHistMbIndexTofISort;	///< Mb-index vs. Tof for sorted ions
-	
+
+
+		/** \name Pipico related objects */
+		//@{
+		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
+		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
+		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
+		//@}
+
+		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+
+
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
