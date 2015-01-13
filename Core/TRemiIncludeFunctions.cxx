@@ -194,6 +194,36 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 }
 
 /**
+* \brief Function to make 2D Window conditions
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param left1 First lower border of default condition
+* \param right1 First upper border of default condition
+* \param left2 Second lower border of default condition
+* \param right2 Second upper border of default condition
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left1, Double_t right1, Double_t left2, Double_t right2, TString histo_name, TString folder) const
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (wincond) 
+		wincond->ResetCounts();
+	else
+	{
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		wincond = new TGo4WinCond(name, title); 
+		wincond->SetValues(left1, right1, left2, right2);
+		wincond->Enable();
+		AddCondition(wincond, folder);
+	}
+	if (histo_name.Length() != 0)
+		wincond->SetHistogram(histo_name); // link with histogram
+		return wincond;
+}
+
+/**
 * \brief Function to make Window conditions
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
@@ -241,7 +271,10 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 			if (title.Length() == 0) 
 				title = name + " window condition";
 			wincond = new TGo4WinCond(name, title); 
-			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			if (hist->GetDimension() > 1)
+				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax(), hist->GetYaxis()->GetXmin(), hist->GetYaxis()->GetXmax());
+			else
+				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			wincond->Enable();
 			AddCondition(wincond, folder);
 			wincond->SetHistogram(histo_name); // link with histogram

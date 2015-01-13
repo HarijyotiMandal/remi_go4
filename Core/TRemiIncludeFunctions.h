@@ -64,6 +64,7 @@ class TRemiIncludeFunctions
 		
 		/** \name Condition make functions */
 		//@{
+		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left1, Double_t right1, Double_t left2, Double_t right2, TString histo_name="", TString folder = "") const;
 		TGo4WinCond* MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name="", TString folder = "") const;
 		TGo4WinCond* MakeWinCon(TString name, TString title, TString histo_name, TString folder = "") const;
 		TGo4PolyCond* MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name="", TString folder = "") const;
