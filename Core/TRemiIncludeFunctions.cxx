@@ -340,6 +340,32 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 }
 
 /**
+* \brief Function to make circular (as 30 points polygon) condition from given radius and central coordinate
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param rad radius of the circle
+* \param x0 X value of the central coordinate
+* \param y0 Y value of the central coordinate
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4PolyCond* TRemiIncludeFunctions::MakeCircCon(TString name, TString title, Double_t rad, Double_t x0, Double_t y0, TString histo_name, TString folder) const
+{
+	const Int_t n = 30; //i.e., 12 degrees per slice
+	Double_t x[n+1], y[n+1];
+	Double_t dphi = TMath::TwoPi()/n;
+	for (Int_t i=0; i<n; i++)
+	{
+		x[i] = x0 + rad * TMath::Cos(i*dphi);
+		y[i] = y0 + rad * TMath::Sin(i*dphi);
+	}
+	x[n] = x[0];
+	y[n] = y[0];
+
+	return MakePolyCon(name, title, n+1, x, y, histo_name, folder);
+}
+
+/**
 * \brief Function to make standard window condition array with separated low and high values for each condition
 * \param name Short (internal) name of condition
 * \param elements No. of conditions in this array
