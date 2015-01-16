@@ -249,9 +249,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	cname = "c_Pos_" + mShortName;
 	ctitle = "Position condition to select " + mLongName;
 	hname = fXY_ConTof->GetName();
-	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
-	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
-	fConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	fConPos = MakePolyCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;

@@ -188,10 +188,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	hname = "XY_" + mShortName + "_sort";
 	cname = "cXY_" + mShortName + "_sort";
 	ctitle = mLongName + "Position condition sorted hits";
-	Double_t xvalues[5] = {hist_xy_min, hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min};
-	Double_t yvalues[5] = {hist_xy_min, hist_xy_max, hist_xy_max, hist_xy_min, hist_xy_min};
-	fSortConPos = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
-	
+	fSortConPos = MakePolyCon(cname, ctitle, hname, folder);
 
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;

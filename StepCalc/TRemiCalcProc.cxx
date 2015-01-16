@@ -395,9 +395,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	cname = "c_P" + ion_short + "P" + ion_short + "Co";
 	ctitle = ion_long + " Tof-Tof-Coincidence condition";
 	hname = "P" + ion_short + "P" + ion_short + "Co";;
-	Double_t xvalues[5] = {ion_hist_tof_min, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min};
-	Double_t yvalues[5] = {ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_max, ion_hist_tof_min, ion_hist_tof_min};
-	fconPiPiCo = MakePolyCon(cname, ctitle, 5, xvalues, yvalues, hname, folder);
+	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
 	
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
