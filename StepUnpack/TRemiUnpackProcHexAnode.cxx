@@ -706,7 +706,7 @@ void TRemiUnpackProcHexAnode::AddVWPosition(Float_t McpValue, Float_t V1Value, F
 	fSortXY_vw->Fill(XYvalues.X(), XYvalues.Y());
 	Float_t vsum = V1Value + V2Value - 2 * McpValue;
 	Float_t wsum = W1Value + W2Value - 2 * McpValue;
-	fSortTsum_u->Fill(vsum);
+	fSortTsum_v->Fill(vsum);
 	fSortTsum_w->Fill(wsum);
 	fSortV_Tsum_v->Fill(vvalue, vsum);
 	fSortW_Tsum_w->Fill(wvalue, wsum);
@@ -794,7 +794,7 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	Float_t vsum = V1Value + V2Value - 2 * McpValue;
 	Float_t wsum = W1Value + W2Value - 2 * McpValue;
 	fSortTsum_u->Fill(usum);
-	fSortTsum_u->Fill(vsum);
+	fSortTsum_v->Fill(vsum);
 	fSortTsum_w->Fill(wsum);
 	fSortU_Tsum_u->Fill(uvalue, usum);
 	fSortV_Tsum_v->Fill(vvalue, vsum);
