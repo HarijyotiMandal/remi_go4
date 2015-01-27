@@ -86,15 +86,39 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I*	fHistMbIndexTofISort;	///< Mb-index vs. Tof for sorted ions
 
 
-		/** \name Pipico related objects */
+		/** \name /(p[ie])+co/ related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
-		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
-		//@}
-
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+
+		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
+		TGo4PolyCond*	fconPePiCo;
+		TGo4PolyCond*	fconPePePiCo;
+
+		TGo4PolyCond*	fconPos_r; // fSortConPos from TRemiUnpackProcPos for recoil ions
+		TGo4PolyCond*	fconPos_e; // fSortConPos from TRemiUnpackProcPos for electrons
+		TGo4WinCond*	fconTof_r; // fcon_TofAll from TRemiUnpackProcTof for recoil ions
+		TGo4WinCond*	fconTof_e; // fcon_TofAll from TRemiUnpackProcTof for electrons
+
+		TH2I*	fPiPiCo_conPos;
+		TH1I*	fDelay_conPiPiCo;	///< Delay with Pipico condition
+		TH2I*	fPos_conPiPiCo;
+
+		TH2I*	fPePiCo_conPos;
+		TH1I*	fDelay_conTof;
+		TH1I*	fDelay_conPePiCo;
+		TH2I*	fPos_r_conTof;
+		TH2I*	fPos_r_conPePiCo;
+		TH2I*	fPos_e_conTof;
+		TH2I*	fPos_e_conPePiCo;
+
+		TH2I*	fPePePiCo_conPos;
+		TH2I*	fPePePiCo_conTof;
+		TH1I*	fDelay_conPePePiCo;
+		TH2I*	fPos_r_conPePePiCo;
+		TH2I*	fPos_e_conPePePiCo;
+		//@}
 
 
 	// Intensity related objects
