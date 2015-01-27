@@ -131,8 +131,23 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	hname = "Phi_R_" + mShortName + "_sort";
 	htitle = mLongName + "Azimutal angle vs. radius sorted hits";
 	fSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
-	
-	
+
+
+	// Histograms for individual hits
+	folder = basefolder + "/" + mShortName + "_sort_sep";
+
+	fSortTofSepIndividual.resize(5);
+	for (UShort_t i=0; i<fSortTofSepIndividual.size(); i++)
+	{
+		hname.Form("Tof_" + mShortName + "_sort_individual_%i", i+1);
+		htitle.Form(mLongName + " time-of-flight for hit %i", i+1);
+		fSortTofSepIndividual[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
+	}
+
+	hname = "Tof_" + mShortName + "_sort_remaining";
+	htitle = mLongName + " time-of-flight for remaining hits";
+	fSortTofSepRemaining = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
+
 
 	// Delay dependent plots
 	if (mUseDelay)
@@ -208,9 +223,20 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
+	UShort_t i=0;
+
 	// Sorted hits histograms 
-	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt)
+	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt, ++i)
 	{
+		if (i < fSortTofSepIndividual.size())
+		{
+			fSortTofSepIndividual[i]->Fill(HitsIt->Tof());
+		}
+		else
+		{
+			fSortTofSepRemaining->Fill(HitsIt->Tof());
+		}
+
 		fSortTof->Fill(HitsIt->Tof());
 		fSortX->Fill(HitsIt->X());
 		fSortY->Fill(HitsIt->Y());

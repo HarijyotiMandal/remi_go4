@@ -86,6 +86,9 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
 		TH2I*	fSortDelayVsR;	///< Histogram for Delay vs. sorted R
 
+		std::vector<TH1I*>	fSortTofSepIndividual;
+		TH1I*				fSortTofSepRemaining;
+
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
 		Int_t mMbIndex;
