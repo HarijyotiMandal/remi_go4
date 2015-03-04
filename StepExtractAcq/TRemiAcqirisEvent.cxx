@@ -122,6 +122,12 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 {
 	//--read the event values from the archive--//
+
+	//reading from poirot (= linux agat) data stream has a strange padding, remove it:
+	Int_t dummy;
+	*input >> dummy;
+//	cout << "Data stream padding: " << dummy << endl;
+
 	*input >>  mEventID;				//event time stamp
 	
 	if (mGMD_present)
@@ -178,29 +184,30 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 {
  	//--read the event values from the archive--//
+	if (mTimeStamp_present)
+		*input >> mTimeStamp;
+
 	*input >>  mEventID;				//event time stamp
 
-	if (mGMD_present)
-	{
-		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
-	}
 	if (mBunchID_present)
 		*input >> mBunchId;
 	if (mPpDelay_present)
 		*input >> mPpDelay;
-	if (mTimeStamp_present)
-		*input >> mTimeStamp;
+	if (mPpDelayEnc_present)
+		*input >> mPpDelayEnc;
+	if (mCrossCorr_present)
+		*input >> mCrossCorr;
 	if (mStreakCam_present)
 		*input >> mStreakCam;
 	if (mStreakCamFast_present)
 		*input >> mStreakCamFast;
-	if (mCrossCorr_present)
-		*input >> mCrossCorr;
 	if (mBam_present)
 		*input >> mBam;
-	if (mPpDelayEnc_present)
-		*input >> mPpDelayEnc;
-	
+	if (mGMD_present)
+	{
+		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
+	}
+
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	*input >> mHorpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;
