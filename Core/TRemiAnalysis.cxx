@@ -62,6 +62,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	fConfigFile = new ConfigFile(MAINCONFIG);
 	TString ExtractSourceText = fConfigFile->read<TString>("extract_source", "mbs");
 
+	mExtractSource = -1;
 	if (ExtractSourceText == TString("mbs"))
 	{
 		// ----------------------------------------------------------------------------------------
@@ -202,6 +203,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcq"));
 	else if (mExtractSource == 2)
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcqR"));
+	else
+		cout << "**** TRemiAnalysis: Warning: Source type not specified correctly in cMain.conf" << endl;
 	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
 	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"));
 	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetInputEvent("Finish"));
