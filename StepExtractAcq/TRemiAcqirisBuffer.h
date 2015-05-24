@@ -150,7 +150,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Char_t& c)
 {
 	if(bufferCurser + sizeof(Char_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long_t enough to read CHAR"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Char_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&c,bufferCurser,sizeof(Char_t));
@@ -163,7 +163,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Short_t& s)
 {
 	if(bufferCurser + sizeof(Short_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long_t enough to read SHORT"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Short_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&s,bufferCurser,sizeof(Short_t));
@@ -176,7 +176,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Int_t& s)
 {
 	if(bufferCurser + sizeof(Int_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long_t enough to read SHORT"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Int_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&s,bufferCurser,sizeof(Int_t));
@@ -189,7 +189,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(UShort_t& l)
 {
 	if(bufferCurser + sizeof(UShort_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not UShort_t enough to read LONG"<<std::endl;
+		std::cerr<< "Buffer not large enough to read UShort_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&l,bufferCurser,sizeof(UShort_t));
@@ -202,7 +202,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Long64_t& l)
 {
 	if(bufferCurser + sizeof(Long64_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long64_t enough to read LONG"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Long64_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&l,bufferCurser,sizeof(Long64_t));
@@ -215,7 +215,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Float_t& f)
 {
 	if(bufferCurser + sizeof(Float_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long_t enough to read DOUBLE"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Float_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&f,bufferCurser,sizeof(Float_t));
@@ -228,7 +228,7 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Double_t& d)
 {
 	if(bufferCurser + sizeof(Double_t) > posAtEndOfBuffer) 
 	{
-		std::cerr<< "Buffer not Long_t enough to read DOUBLE"<<std::endl;
+		std::cerr<< "Buffer not large enough to read Double_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&d,bufferCurser,sizeof(Double_t));
@@ -241,7 +241,7 @@ Bool_t TRemiAcqirisBuffer::readArray(void* data, const Int_t len)
 {
 	if (bufferCurser+len > posAtEndOfBuffer)
 	{
-		std::cerr<< "trying to read to much from Buffer"<<std::endl;
+		std::cerr<< "trying to read to much from Buffer: " << len <<std::endl;
 		return true;
 	}
 	memcpy(data,bufferCurser,len);
