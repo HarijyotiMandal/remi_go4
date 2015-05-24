@@ -11,7 +11,7 @@
 TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf) 
 	: TRemiIncludeFunctions(AcqConf)
 {
- 	mNumChannels=0;
+	mNumChannels=0;
 	fChannels = vector<TRemiAcqirisChannel*>();
 	init(nbrCh, AcqConf);
 }
@@ -25,6 +25,11 @@ TRemiAcqirisEvent::~TRemiAcqirisEvent()
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 {
+	// The following is a workaround
+	// The argument-less default constructor does not set fConfigFile
+	// The above constructor with AcqConf as argument is never called
+	fConfigFile = AcqConf;
+
 	if(nbrChns!=mNumChannels) // only init if sth has changed
 	{
 /*		for (UInt_t i=0;i<fChannels.size();++i) 
@@ -47,7 +52,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
 	mBam_present = AcqConf->read("acq_bam_present", false);
 	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
-	// 	mGMD_present = true;S
+	// 	mGMD_present = true;
 
 }
 
