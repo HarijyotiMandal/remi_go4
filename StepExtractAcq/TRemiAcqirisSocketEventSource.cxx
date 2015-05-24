@@ -7,6 +7,7 @@
 
 #include "TRemiAcqirisSocketEventSource.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisBuffer.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
@@ -16,6 +17,8 @@
 #include "TMonitor.h"
 #include "TClass.h"
 #include "TSystem.h"
+
+
 
 /**
 * \brief Default constructor. Not to be used
@@ -107,7 +110,26 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 
 	// Get Event from Buffer if buffer is not empty and no event currently open
 	if (!mEventHasData && mServerIsOpen )
-		ReceiveDataDirect();
+	{
+		// Whenever a wrong (negative or very large) length for a to-be-made
+		// array allocation is read from the datastream an exception is thrown
+		// Catch those here, close the socket, restart ...
+
+		try {
+
+			ReceiveDataDirect();
+
+		}
+		catch (const TRemiAcqirisDataStreamError & e) {
+			std::cout << "Caught: " << e.what() << std::endl;
+
+			fReceiverSocket->Close();
+			mServerIsOpen = kFALSE;
+
+			return 0;
+		}
+
+	}
 	
 	// Extract data of one minibunch and copy it into the output event
 	if (mEventHasData)
@@ -246,6 +268,12 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 	{
 		Int_t length;
 		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(Int_t));
+
+		if ((length <= 0) || (MAX_ARRAY_LENGTH < length))
+		{
+			throw TRemiAcqirisDataStreamError(length, "length", __func__, __FILE__, __LINE__);
+		}
+
 		if (answer <= 0)
 		{
 			fReceiverSocket->Close();

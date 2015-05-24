@@ -1,5 +1,6 @@
 #include "TRemiAcqirisEvent.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisBuffer.h"
@@ -167,9 +168,19 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	*input >> mChanCombUsedChans;	//a bit pattern describing which channles are used for the channel combination
 	*input >> mUsedChans;			//a bit pattern describing which channles are used
 	*input >> mNumChannels;		//nbrChannels
-	
+
+
+	if ((mNumChannels <= 0) || (fChannels.size() < mNumChannels))
+	{
+		throw TRemiAcqirisDataStreamError(mNumChannels, "mNumChannels", __func__, __FILE__, __LINE__);
+	}
+
+
 	//cout << mHorpos<< " "<< mNumBits << " " << mSampleInterval<< " " << mTriggerDelay<< " " << mTrigChan<< " " << mTrigLevel<< " " << mTrigSlope<< " " << mNumConPerCh<< " " << mChanCombUsedChans << " " <<mUsedChans << " " << mNumChannels<< endl;
-	
+
+// The following is probably never a good idea:
+// The number of channels should be set in the config files
+/*
 	if (mNumChannels > fChannels.size())
 	{
 		UShort_t oldnum = fChannels.size();
@@ -177,7 +188,9 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 		for (UShort_t i=oldnum;i<fChannels.size();++i)
 			fChannels[i] = new TRemiAcqirisChannel(this, i, fConfigFile);
 	}
-		
+*/
+
+
 	//--if the channel was recorded serialize it
 	for (UInt_t i=0; i<mNumChannels;++i)
 		if (mUsedChans & (0x1<<i))
