@@ -7,6 +7,7 @@
 
 #include "TRemiAcqirisFileEventSource.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "../EventElement/TRemiExtractEvent.h"
 #include "TRemiAcqirisArchive.h"
 
@@ -91,11 +92,29 @@ Bool_t TRemiAcqirisFileEventSource::BuildEvent(TGo4EventElement* dest)
 	// process next line from list file if no active LMA file
 	if (!mLMAfileActive)
 		ProcessListFile();
-	
+
 	// process Acqiris event from LMA file if no data is left to be used from current
 	if (mLMAfileActive && !mEventHasData)
-		ProcessLMAFile();
-	
+	{
+		// Whenever a wrong (negative or very large) length for a to-be-made
+		// array allocation is read from the datastream an exception is thrown
+		// Catch those here, deactivate file, take next in list ...
+
+		try {
+
+			ProcessLMAFile();
+
+		}
+		catch (const TRemiAcqirisDataStreamError & e) {
+			std::cout << "Caught: " << e.what() << std::endl;
+
+			mLMAfileActive = kFALSE;
+
+			return 0;
+		}
+
+	}
+
 	// Extract data of one minibunch and copy it into the output event
 	if (mLMAfileActive && mEventHasData)
 		SingleShotEvent();
@@ -189,7 +208,19 @@ Bool_t TRemiAcqirisFileEventSource::OpenLMAFile ( TString FileName )
 	//--read file Header--//
 	*fLMAfile >> mLMAheaderSize;	//size of header
 	*fLMAfile >> numChan;		//nbr of Channels in Instrument
-	
+
+
+	if ((mLMAheaderSize <= 0) || (MAX_ARRAY_LENGTH < mLMAheaderSize))
+	{
+		throw TRemiAcqirisDataStreamError(mLMAheaderSize, "mLMAheaderSize", __func__, __FILE__, __LINE__);
+	}
+
+	if ((numChan <= 0) || (MAX_ARRAY_LENGTH < numChan))
+	{
+		throw TRemiAcqirisDataStreamError(numChan, "numChan", __func__, __FILE__, __LINE__);
+	}
+
+
 	if (numChan > mNumAcqChan)
 		cout << "**** TRemiAcqirisFileEventSource: Data source has more channels (" << numChan << ") than set in the Config File (" << mNumAcqChan << ")" << endl;
 	
