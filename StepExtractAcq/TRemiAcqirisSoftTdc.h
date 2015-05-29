@@ -53,7 +53,7 @@ public:
 	virtual ~TRemiAcqirisSoftTdc()		{}
 	void search_for_Peaks(TRemiAcqirisPuls *Pulse);
 
-	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4};
+	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4, kExtrema=5};
 	enum eBits{k8Bit=8,k16Bit=16};
 // 	enum ePolarity{kNeg=-1, kBad=0, kPos=1};
 	
@@ -66,6 +66,7 @@ public:
 	
 	template<class T> void findPeaks_CoM(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_CFD(TRemiAcqirisPuls *Pulse);
+	template<class T> void findPeaks_Extrema(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_HighR(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_RisE(TRemiAcqirisPuls *Pulse);
 	template<class T> void calculatePeak_RisE(TRemiAcqirisPuls* Pulse, T* data, Short_t lengthRising, Int_t* xRising, T* yRising, Short_t lengthFalling, Int_t* xFalling, T* yFalling, Short_t polarity);
