@@ -655,12 +655,12 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_Extrema(TRemiAcqirisPuls *
 		if (d > d2) { // maximum
 			if (y < 0) // below zero
 				continue;
-			polarity = kNegative;
+			polarity = kPositive;
 		}
 		if (d < d2) { // minimum
 			if (y > 0) // above zero
 				continue;
-			polarity = kPositive;
+			polarity = kNegative;
 		}
 
 
