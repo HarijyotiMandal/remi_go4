@@ -81,9 +81,9 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		
 		void FillSpectra(TRemiDetectorHit Hit);
 		
-		void FillElectronSpectra(TRemiElectronHit ElectronHit);
+		void FillElectronSpectra(TRemiElectronHit ElectronHit, TRemiElectronParameter* ParaElectron);
 		
-		void MomentumCalculation(TRemiElectronHit ElectronHit);
+		void MomentumCalculation(TRemiElectronHit ElectronHit, TRemiElectronParameter* ParaElectron);
 		
 		void positioning(double r0[][3], double v0[][3], double distance1, double distance2, double alpha, double sigma[3]);
 		
@@ -216,6 +216,8 @@ class TRemiTofSimProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I* fHistElectronPyPzOriginal;
 		TH1I* fHistElectronEnergy;
 		TH2I* fHistElectronPzEn;
+		TH2I* fHistElectronPxEn;
+		TH2I* fHistElectronPyEn;
 		
 		
 		//Test Histos

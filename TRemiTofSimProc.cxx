@@ -121,10 +121,12 @@ fstream filestr;
 	fHistElectronPxPz = MakeH2<TH2I>("ElPxPz", "Reconstructed Px vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Pz [a.u.]");
 	fHistElectronPyPz = MakeH2<TH2I>("ElPyPz", "Reconstructed Py vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Py [a.u.]", "Pz [a.u.]");
 	fHistElectronEnergy = MakeH1<TH1I>("ElEn", "Reconstructed Energy", "xy_bins_electrons", "En_min", "En_max", folder, "Energy [eV]");
-	fHistElectronPzEn = MakeH2<TH2I>("ElPzEn", "Reconstructed Pz vs. Energy", "xy_bins_electrons","Pxy_min", "Pxy_max",  "xy_bins_electrons", "En_min", "En_max", folder, "Pz [a.u.]", "Energy [eV]");
 	fHistElectronPxPyOriginal = MakeH2<TH2I>("ElPxPyOrig", "Input Px vs. Py", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Py [a.u.]");
 	fHistElectronPxPzOriginal = MakeH2<TH2I>("ElPxPzOrig", "Input Px vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Px [a.u.]", "Pz [a.u.]");
 	fHistElectronPyPzOriginal = MakeH2<TH2I>("ElPyPzOrig", "Input Py vs. Pz", "xy_bins_electrons", "Pxy_min", "Pxy_max", "xy_bins_electrons", "Pxy_min", "Pxy_max", folder, "Py [a.u.]", "Pz [a.u.]");
+	fHistElectronPzEn = MakeH2<TH2I>("ElPzEn", "Reconstructed Pz vs. Energy", "Pxy_bins_electrons","Pxy_min", "Pxy_max",  "En_bins", "En_min", "En_max", folder, "Pz [a.u.]", "Energy [eV]");
+	fHistElectronPxEn =  MakeH2<TH2I>("ElPxEn", "Reconstructed Px vs. Energy", "Pxy_bins_electrons","Pxy_min", "Pxy_max",  "En_bins", "En_min", "En_max", folder, "Pz [a.u.]", "Energy [eV]");
+	fHistElectronPyEn =  MakeH2<TH2I>("ElPyEn", "Reconstructed Py vs. Energy", "Pxy_bins_electrons","Pxy_min", "Pxy_max",  "En_bins", "En_min", "En_max", folder, "Pz [a.u.]", "Energy [eV]");
 	
 	
 	folder = "test/";
@@ -355,11 +357,11 @@ double TRemiTofSimProc::SimulateDecay(double mHalflife)
   if(mHalflife != 0.)
   {
 
-	// Possibility to add second decay channel with different half-life
-//	if (fRandom.Rndm()>0.2)
-//	{
-//		mHalflife = mHalflife / 5;
-//	}
+	//Possibility to add second decay channel with different half-life
+// 	if (fRandom.Rndm()>0.2)
+// 	{
+// 		mHalflife = mHalflife / 5;
+// 	}
       double lambda = TMath::Log(2.) / mHalflife;
       double random = 1. - fRandom.Rndm();
       double result = -1./lambda*TMath::Log( random );
@@ -567,23 +569,26 @@ void TRemiTofSimProc::FillSpectra(TRemiDetectorHit Hit)
 	fHistXY->Fill(Hit.X(), Hit.Y());	
 }
 
-void TRemiTofSimProc::FillElectronSpectra(TRemiElectronHit ElectronHit)
+void TRemiTofSimProc::FillElectronSpectra(TRemiElectronHit ElectronHit, TRemiElectronParameter* fParaElectron)
 {
 	  double radius = TMath::Sqrt( ElectronHit.X() *  ElectronHit.X() +  ElectronHit.Y()* ElectronHit.Y() );
 	  fHistElectronTof->Fill(ElectronHit.Tof());
 	  fHistElectronRadius->Fill(radius);
-	  fHistElectronXtof->Fill(ElectronHit.Tof(), ElectronHit.X());
-	  fHistElectronYtof->Fill(ElectronHit.Tof(), ElectronHit.Y());
+	  fHistElectronXtof->Fill(ElectronHit.Tof(), ElectronHit.X() - fParaElectron->ShiftX  +fParaElectron->LincorX * ElectronHit.Tof() );
+	  fHistElectronYtof->Fill(ElectronHit.Tof(), ElectronHit.Y() - fParaElectron->ShiftY  +fParaElectron->LincorY * ElectronHit.Tof() );
 	  //fHistElectronRtof->Fill(ElectronHit.Tof(), ElectronHit.R());
 	  fHistElectronRtof->Fill(ElectronHit.Tof(), radius);
 	  fHistElectronXY->Fill(ElectronHit.X(), ElectronHit.Y());
 }
 
 
-void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit)
+void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit, TRemiElectronParameter* fParaElectron)
 {
   const double charge = 1.60217653e-19, mass = 9.10938291e-31, momentumSi = 1.992851e-24;
-  double r = TMath::Sqrt( ElectronHit.X() * ElectronHit.X() + ElectronHit.Y() * ElectronHit.Y() ) * 1.e-3; //radius from center in [m]
+  double  x=ElectronHit.X() - fParaElectron->ShiftX  +fParaElectron->LincorX * ElectronHit.Tof();
+  double  y=ElectronHit.Y() - fParaElectron->ShiftY +fParaElectron->LincorY * ElectronHit.Tof();
+  
+  double r = TMath::Sqrt( x * x + y * y ) * 1.e-3; //radius from center in [m]
   double omega = TMath::Abs(charge) * fParaSpect->MagneticField * 1e-4 / mass;
   double alpha = omega * ElectronHit.Tof() * 1.e-9;
   alpha = fmod(alpha, TMath::TwoPi());
@@ -591,10 +596,10 @@ void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit)
  // double modulus = alpha - static_cast<double> ( integer ) * (2. * TMath::Pi());
   double PHI = 0.;
   double momRad =  omega * mass * r / ( 2 * TMath::Abs( TMath::Sin( alpha / 2 ) ) );
-  if(ElectronHit.Y() > 0) 
-   PHI = 360. / TMath::TwoPi() *  TMath::ATan ( ElectronHit.X() / ElectronHit.Y() );
+  if(y > 0) 
+   PHI = 360. / TMath::TwoPi() *  TMath::ATan (x / y) ;
   else
-    PHI = 360. / TMath::TwoPi() *  TMath::ATan ( ElectronHit.X() / ElectronHit.Y() ) + 180;
+    PHI = 360. / TMath::TwoPi() *  TMath::ATan ( x / y ) + 180;
   double momTang = fParaSpect->AccelLength * 0.01  / (ElectronHit.Tof() * 1.e-9) * mass -1./2. * fParaSpect->Voltage * charge * ElectronHit.Tof() * 1.e-9 /(fParaSpect->AccelLength * 0.01);
   double phi = fmod( PHI * TMath::TwoPi() / 360. -  alpha / 2., TMath::TwoPi() );
   double momX = momRad * TMath::Sin( phi );
@@ -608,6 +613,8 @@ void TRemiTofSimProc::MomentumCalculation(TRemiElectronHit ElectronHit)
   double absMom = ( momX * momX + momY * momY +  momTang * momTang );
   fHistElectronEnergy->Fill( absMom / ( 2. * mass) / charge );
   fHistElectronPzEn->Fill(mMomentum.Z(), ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge ) ;
+   fHistElectronPxEn->Fill(mMomentum.X(), ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge ) ;
+   fHistElectronPyEn->Fill(mMomentum.Y(), ( momX * momX + momY * momY +  momTang * momTang ) / ( 2. * mass) / charge ) ;
   	  
 }
 
@@ -1259,10 +1266,10 @@ void TRemiTofSimProc::SimulateElectrons()
 			  SimulateElectron(mTempElectronHit, mMomentum, fParaElectron[i]);
 			
 			// Fill spectra
-			FillElectronSpectra(mTempElectronHit);	
+			FillElectronSpectra(mTempElectronHit, fParaElectron[i]);	
 			
 			// Recalculate Momenta from spectr
-			MomentumCalculation(mTempElectronHit);	
+			MomentumCalculation(mTempElectronHit, fParaElectron[i] );	
 			
 		}
 	}
@@ -1338,7 +1345,7 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 	double KER;
 	double mTofA; double mTofB; double mXA; double mXB; double mYA; double mYB;
 	double mBeta[mNumDelayedDouble]; const double protonMassAu = 1822.8884178, protonMassOverMomentumSiSquareTimesKb = 0.00577275518636530342, protonMassOverMomentumSi = 0.00083324787452749854;;
-	double D;
+	double D; double smallTau;
 	
 	
 	for (Int_t i=0; i<mNumDelayedDouble; i++)
@@ -1356,10 +1363,22 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			//Calculate coulomb explosion momentum 
 			if(fDelayedDoublePara[i]->Distance != 0) //Distance = 0 is interpreted as infinite (!) distance!
 			{
-			  
+			  		  
 			     if(fDelayedDoublePara[i]->Sigma!=0) 
 			     {
 			     	 D = fRandom.Gaus(fDelayedDoublePara[i]->Distance,fDelayedDoublePara[i]->Sigma);
+				 
+				 //Create double peak in KER_bins
+				 if (fRandom.Rndm()<0.8)
+				 {
+				   D=D-1; smallTau=1;
+				 }
+				 else
+				 {
+				   D=D+1; smallTau=0;
+				 } 
+				 
+				 
 			     }
 			     else
 			     {
@@ -1401,7 +1420,14 @@ void TRemiTofSimProc::SimulateDelayedDouble()
 			
 			if(fDelayedDoublePara[i]->TimeFixed == 0)
 			{
-				mDecayTime = SimulateDecay(fDelayedDoublePara[i]->Halflife);
+			  if (smallTau == 1)
+			  {
+				mDecayTime = SimulateDecay(fDelayedDoublePara[i]->Halflife/5);
+			  }
+			  else 
+			  {
+			    mDecayTime = SimulateDecay(fDelayedDoublePara[i]->Halflife);
+			  }
 			}
 			else
 			{

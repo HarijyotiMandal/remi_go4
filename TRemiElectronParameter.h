@@ -21,7 +21,10 @@ class TRemiElectronParameter : public TGo4Parameter
 		Double_t	Beta;	///< Beta parameter (anisotropy)
 		Double_t	Theta; ///<Theta in [deg]
 		Double_t	Phi;	///<Phi in [deg]
-		
+		Double_t	LincorX;	///
+		Double_t	LincorY;	///
+		Double_t	ShiftX;	///
+		Double_t	ShiftY;	///
 	private:
 		/**
 		* \brief Initialise values
@@ -34,6 +37,10 @@ class TRemiElectronParameter : public TGo4Parameter
 			Beta = 0.;
 			Theta = 0.;
 			Phi = 0.;
+			LincorX = 0;
+			LincorY = 0;
+			ShiftX = 0;
+			ShiftY = 0;
 		}
 	
 	ClassDef(TRemiElectronParameter,1);
