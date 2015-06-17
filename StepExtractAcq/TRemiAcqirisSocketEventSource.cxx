@@ -262,19 +262,32 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 	return kTRUE;
 }
 
+/** \brief Directly read data from socket into buffer and fill it into TRemiAcqirisEvent */
 Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 {
 	if (fReceiverSocket && fReceiverSocket->IsValid())
 	{
+//		Int_t val;
+
+//		val = -1;
+//		fReceiverSocket->GetOption(kSendBuffer, val);
+//		std::cout << "SendBuffer: " << val << std::endl;
+
+//		val = -1;
+//		fReceiverSocket->GetOption(kRecvBuffer, val);
+//		std::cout << "RecvBuffer: " << val << std::endl;
+
 		Int_t length;
+//		std::cout << "length: select before: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
 		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(Int_t));
+//		std::cout << "length: select after: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
 
 		if ((length <= 0) || (MAX_ARRAY_LENGTH < length))
 		{
 			throw TRemiAcqirisDataStreamError(length, "length", __func__, __FILE__, __LINE__);
 		}
 
-		if (answer <= 0)
+		if (answer != sizeof(length))
 		{
 			fReceiverSocket->Close();
 			mServerIsOpen = kFALSE;
@@ -283,6 +296,14 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 		}
 		else	// We got the buffer length
 		{
+//			if (val < length)
+//			{
+//				std::cout << "RecvBuffer is smaller than buffer length: " << val << " < " << length << std::endl;
+
+//				fReceiverSocket->Close();
+//				mServerIsOpen = kFALSE;
+//				return 0;
+//			}
 
 			// we do not need to read the complete buffer, because we already read the first 4 bytes
 			length -= sizeof(Int_t); 
@@ -290,13 +311,17 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 			// resize mBuffer if it is too small
 			if (mSizeOfBuffer < length)
 			{
+				std::cout << "increase buffer size from " << mSizeOfBuffer << " to 2*" << length << std::endl;
 				delete [] mBuffer;
 				mBuffer = new char[length*2];
 				mSizeOfBuffer = length*2;
 			}
-			
+
 			// read stream into buffer
-			answer = fReceiverSocket->RecvRaw(mBuffer, length);
+//			std::cout << "buffer: select before: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
+//			answer = fReceiverSocket->RecvRaw(mBuffer, length);
+			answer = recvChunks(fReceiverSocket, mBuffer, length);
+//			std::cout << "buffer: select after: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
 			if (answer <= 0)
 			{
 				fReceiverSocket->Close();
@@ -306,6 +331,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 			}
 			else // We have a buffer
 			{
+//				std::cout << "length: " << length << " answer: " << answer << std::endl;
 				TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer,length);
 				fAcqirisEvent.clear();
 				fAcqirisEvent.readEvent(BufferHandler);
@@ -320,6 +346,60 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 		mServerIsOpen = kFALSE;
 		return 0;
 	}
+}
+
+/** \brief Receive data from socket in chunks */
+Int_t TRemiAcqirisSocketEventSource::recvChunks(TSocket * s, Char_t * b, Int_t l)
+{
+//	Int_t cs = 16*1024;
+	Int_t sent = 0, ret;
+
+	Int_t wnb_count = 0, max_wnb_count = 5;
+
+
+//	Int_t SizeSendBuffer = -1;
+//	s->GetOption(kSendBuffer, SizeSendBuffer);
+//	std::cout << "SendBuffer: " << SizeSendBuffer << std::endl;
+
+	Int_t SizeRecvBuffer = -1;
+	s->GetOption(kRecvBuffer, SizeRecvBuffer);
+//	std::cout << "RecvBuffer: " << SizeRecvBuffer << std::endl;
+
+	Int_t cs = SizeRecvBuffer / 2;
+	cs = TMath::Min(cs, l);
+//	std::cout << "cs: " << cs << std::endl;
+
+
+	while (sent < l) {
+
+		ret = s->Select(TSocket::kRead);
+		if (ret < 0) {
+			return ret;
+		}
+
+		ret = s->RecvRaw(b + sent, cs);
+		if ( (ret < 0) || (ret != cs) ) {
+			if ( ret == -4 ) {
+				wnb_count += 1;
+				std::cout << "would not block: " << wnb_count << std::endl;
+				usleep(100);
+				if (wnb_count >= max_wnb_count)
+					return ret;
+				continue;
+			}
+			std::cout << "error: " << ret << "\tcs: " << cs << std::endl;
+			return ret;
+		}
+		sent += ret;
+//		std::cout << "sent: " << sent << "\tret: " << ret << "\tcs: " << cs << "\tremaining: " << l-sent << std::endl;
+		if (sent + cs >= l){
+			cs = l - sent;
+//			std::cout << "new cs: " << cs << std::endl;
+		}
+//		usleep(1500);
+	}
+
+	return sent;
 }
 
 
