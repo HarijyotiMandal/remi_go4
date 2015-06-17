@@ -17,6 +17,8 @@
 #include "TMonitor.h"
 #include "TClass.h"
 #include "TSystem.h"
+#include "TMessage.h"
+#include "../Core/RootMod/TObjTArrC.h"
 
 
 
@@ -117,7 +119,8 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 
 		try {
 
-			ReceiveDataDirect();
+//			ReceiveDataDirect();
+			ReceiveDataAsObject();
 
 		}
 		catch (const TRemiAcqirisDataStreamError & e) {
@@ -400,6 +403,78 @@ Int_t TRemiAcqirisSocketEventSource::recvChunks(TSocket * s, Char_t * b, Int_t l
 	}
 
 	return sent;
+}
+
+/** \brief Read data from socket as object, unpack into buffer and fill it into TRemiAcqirisEvent */
+Int_t TRemiAcqirisSocketEventSource::ReceiveDataAsObject()
+{
+	if (!(fReceiverSocket && fReceiverSocket->IsValid()))
+	{
+		// Socket not active
+		mServerIsOpen = kFALSE;
+		return 0;
+	}
+
+	Int_t answer = recvObject(fReceiverSocket);
+
+	if (answer <= 0)
+	{
+		// An error has occurred
+		fReceiverSocket->Close();
+		mServerIsOpen = kFALSE;
+		std::cout << "**** TRemiAcqirisSocketEventSource: Server " << mServerUrl << " failed to send the buffer " << std::endl;
+		return 0;
+	}
+	else
+	{
+		 // We have a buffer
+		TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer, mSizeOfBuffer);
+		fAcqirisEvent.clear();
+		fAcqirisEvent.readEvent(BufferHandler);
+		delete BufferHandler;
+
+		mEventHasData = kTRUE;
+		mMinibunchIndex = 0;
+		return 1;
+	}
+}
+
+/** \brief Receive data from socket as object */
+Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
+{
+	TMessage *msg = 0;
+
+//	s->Select(TSocket::kRead);
+	Int_t ret = s->Recv(msg);
+
+	if (!msg) {
+		cout << "Failed to read message, got: " << ret << endl;
+		return ret;
+	}
+
+	TObjTArrC * arr = (TObjTArrC *) msg->ReadObject(msg->GetClass());
+
+	if (!arr) {
+		std::cout << "Failed to unpack array, got: " << ret << endl;
+		return ret;
+	}
+
+	Char_t * buf = arr->GetArray();
+	Int_t len = arr->GetSize();
+
+	if (mSizeOfBuffer < len) {
+		std::cout << "Increase buffer size from " << mSizeOfBuffer << " to 2*" << len << std::endl;
+		delete [] mBuffer;
+		mBuffer = new char[len*2];
+		mSizeOfBuffer = len*2;
+	}
+
+	std::copy(buf+sizeof(Int_t), buf+len, mBuffer);
+
+	delete arr;
+	delete msg;
+
+	return ret;
 }
 
 
