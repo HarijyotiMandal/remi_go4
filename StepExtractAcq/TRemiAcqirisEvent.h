@@ -47,6 +47,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Short_t getNbrConvPerChans() const		{return mNumConPerCh;}
 		Bool_t	getGmdPresent() const		{ return mGMD_present; }
 		Bool_t	getBunchIdPresent() const		{ return mBunchID_present; }
+		Bool_t	getBunchIdDirectPresent() const		{ return mBunchIDdirect_present; }
 		Bool_t	getPpDelayPresent() const		{ return mPpDelay_present; }
 		Bool_t	getTimeStampPresent() const		{ return mTimeStamp_present; }
 		Bool_t	getStreakCamPresent() const		{ return mStreakCam_present; }
@@ -59,6 +60,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		const float *const getGMD_pointer()			{return mGmd;}
 		Int_t getGMDarray_length()				{return GMDarray_length;}
 		Int_t getBunchID() const        { return mBunchId; }
+		Int_t getBunchIDdirect() const        { return mBunchIdDirect; }
 		float getPPdelay() const        { return mPpDelay;}
 		
 		float getStreakCam() const	{return mStreakCam;}
@@ -87,6 +89,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		
 		Bool_t mGMD_present;	///< Is there GMD data to be read?
 		Bool_t mBunchID_present;	///< Is there a bunchID to be read?
+		Bool_t mBunchIDdirect_present;	///< Is there a bunchIDdirect to be read?
 		Bool_t mTimeStamp_present;	///< is there a time stamp to be read?
 		Bool_t mPpDelay_present;	///< Is there a Pump-prope delay to be read?
 		Bool_t mStreakCam_present;	///< Is there a streak cam signal to be read?
@@ -101,6 +104,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		static const Int_t GMDarray_length = 400;
 		Float_t	mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
 		Int_t	mBunchId;         ///< BunchID from FLASH
+		Int_t	mBunchIdDirect;         ///< BunchIDdirect from FLASH
 		Long64_t	mTimeStamp;	///< Time Stamp from the measurement computer; locked to Desy time
 		Float_t	mPpDelay;          ///< Pump probe laser delay
 		Float_t	mStreakCam;	///< StreakCam signal from DOOCS

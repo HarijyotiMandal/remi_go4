@@ -46,6 +46,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	}
 	mGMD_present = AcqConf->read("acq_gmd_present", false);
 	mBunchID_present = AcqConf->read("acq_bunchid_present", false);
+	mBunchIDdirect_present = AcqConf->read("acq_bunchiddirect_present", false);
 	mTimeStamp_present = AcqConf->read("acq_timestamp_present", false);
 	mPpDelay_present = AcqConf->read("acq_ppdelay_present", false);
 	mStreakCam_present = AcqConf->read("acq_streakcam_present", false);
@@ -68,6 +69,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	}
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
+	mBunchIDdirect_present = in.getBunchIdDirectPresent();
 	mPpDelay_present = in.getPpDelayPresent();
 	mStreakCam_present = in.getStreakCamPresent();
 	mCrossCorr_present = in.getCrossCorrPresent();
@@ -86,6 +88,7 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	}
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
+	mBunchIDdirect_present = in.getBunchIdDirectPresent();
 	mPpDelay_present = in.getPpDelayPresent();
 	mStreakCam_present = in.getStreakCamPresent();
 	mCrossCorr_present = in.getCrossCorrPresent();
@@ -213,6 +216,8 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 
 	*input >>  mEventID;				//event time stamp
 
+	if (mBunchIDdirect_present)
+		*input >> mBunchIdDirect;
 	if (mBunchID_present)
 		*input >> mBunchId;
 	if (mPpDelay_present)
