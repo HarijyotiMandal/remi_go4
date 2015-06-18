@@ -209,10 +209,10 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 {
 	if (Socket && Socket->IsValid())
 	{
-		//read the first 4 bytes (sizeof(long)), which include the length of the total buffer
+		//read the first 4 bytes (sizeof(Int_t)), which include the length of the total buffer
 		Int_t  n;
 		Int_t len;
-		if ((n = Socket->RecvRaw(&len, sizeof(Int_t))) <= 0) 
+		if ((n = Socket->RecvRaw(&len, sizeof(len))) <= 0) 
 		{
 			if (n == -5) // Connection reset or broken
 			{
@@ -225,7 +225,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 		}
 		
 		//we do not need to read the complete buffer, because we already read the first 4 bytes
-		len -= sizeof(Int_t); 
+		len -= sizeof(len); 
 		
 		//read the remaining buffer to buf, resize it if it is too small
 		if (mSizeOfBuffer < len)
@@ -282,7 +282,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 
 		Int_t length;
 //		std::cout << "length: select before: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
-		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(Int_t));
+		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(length));
 //		std::cout << "length: select after: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
 
 		if ((length <= 0) || (MAX_ARRAY_LENGTH < length))
@@ -309,7 +309,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 //			}
 
 			// we do not need to read the complete buffer, because we already read the first 4 bytes
-			length -= sizeof(Int_t); 
+			length -= sizeof(length); 
 			
 			// resize mBuffer if it is too small
 			if (mSizeOfBuffer < length)
@@ -469,7 +469,7 @@ Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
 		mSizeOfBuffer = len*2;
 	}
 
-	std::copy(buf+sizeof(Int_t), buf+len, mBuffer);
+	std::copy(buf+sizeof(len), buf+len, mBuffer);
 
 	delete arr;
 	delete msg;
