@@ -134,6 +134,12 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	*input >> dummy;
 //	cout << "Data stream padding: " << dummy << endl;
 
+	if (dummy != 0)
+	{
+		throw TRemiAcqirisDataStreamError(dummy, "Data stream padding", __func__, __FILE__, __LINE__);
+	}
+
+
 	*input >>  mEventID;				//event time stamp
 	
 	if (mGMD_present)
