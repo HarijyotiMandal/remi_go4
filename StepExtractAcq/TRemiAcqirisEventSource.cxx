@@ -95,6 +95,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanCrossCorr = fConfigFile->read ("acq_adc_chan_crosscorr", -1);
 	mAdcChanBam = fConfigFile->read ("acq_adc_chan_bam", -1);
 	mAdcChanStreakCamFast = fConfigFile->read ("acq_adc_chan_streakcamfast", -1);
+	mAdcChanPpDelayEnc = fConfigFile->read ("acq_adc_chan_ppdelay_enc", -1);
 	
 	mUseTdcVeto = vector<Bool_t> (mNumTdcChan);
 	mTdcSourceChannel = vector<Int_t> (mNumTdcChan);
@@ -267,6 +268,9 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 			fOutput->fiADC[mAdcChanBam] = fAcqirisEvent.getBam();	
 		if (fAcqirisEvent.getStreakCamFastPresent() && (mAdcChanStreakCamFast != -1))
 			fOutput->fiADC[mAdcChanStreakCamFast] = fAcqirisEvent.getStreakCamFast();		
+		if (fAcqirisEvent.getDelayEncPresent() && (mAdcChanPpDelayEnc != -1))
+			fOutput->fiADC[mAdcChanPpDelayEnc] = fAcqirisEvent.getPPdelayEnc();
+
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
 		// Fill ADC Histograms

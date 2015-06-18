@@ -81,6 +81,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t	mAdcChanCrossCorr;	///ADC channel for Cross Correlator
 		Int_t	mAdcChanBam;	///ADC channel for Bam
 		Int_t	mAdcChanStreakCamFast;	///ADC channel for Straek Camera Fast
+		Int_t	mAdcChanPpDelayEnc;	///< ADC channel for pump-probe laser delay from encoder
 		
 		TRemiAcqirisIO*	fDataInput;	///< I/O object that handles the communication with the data input
 		Int_t	mNumAcqChan;	///< Number of Acqiris channels

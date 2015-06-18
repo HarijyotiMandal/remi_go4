@@ -65,7 +65,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		float getCrossCorr() const	{return mCrossCorr;}
 		float getBam() const	{return mBam;}
 		float getStreakCamFast() const	{return mStreakCamFast;}
-		
+		float getPPdelayEnc() const        { return mPpDelayEnc;}
 		
 		
 
