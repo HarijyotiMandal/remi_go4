@@ -138,7 +138,7 @@ void TRemiUnpackProcExtract::Extract(TGo4MbsEvent* Input, TRemiExtracted* Output
 			for(i=0; (i<lwords) && (tdc_c<TDCEventMax) && (adc_c<ADCEventMax); i++) // loop over words
 			{
 				data = fSubevt->Data(i); // Get data for current position in the data field
-				GEOaddress = data >> 26; // Extract GEO address from current data
+				GEOaddress = data >> 27; // Extract GEO address from current data
 				if (GEOaddress == mTdcGeoAddress)
 				{
 					TDCEvent[tdc_c] = data;
