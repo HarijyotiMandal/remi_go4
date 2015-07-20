@@ -87,6 +87,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Int_t mChanCombUsedChans;	///< Bitmask discribing how many Converters per Channel were used
 		Short_t mNumConPerCh;
 		
+		Bool_t mPadding_present;	///< Is there GMD data to be read?
 		Bool_t mGMD_present;	///< Is there GMD data to be read?
 		Bool_t mBunchID_present;	///< Is there a bunchID to be read?
 		Bool_t mBunchIDdirect_present;	///< Is there a bunchIDdirect to be read?

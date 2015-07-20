@@ -44,6 +44,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 		}
 
 	}
+
+	mPadding_present = AcqConf->read("acq_padding_present", false);
 	mGMD_present = AcqConf->read("acq_gmd_present", false);
 	mBunchID_present = AcqConf->read("acq_bunchid_present", false);
 	mBunchIDdirect_present = AcqConf->read("acq_bunchiddirect_present", false);
@@ -54,8 +56,6 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
 	mBam_present = AcqConf->read("acq_bam_present", false);
 	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
-	// 	mGMD_present = true;
-
 }
 
 TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
@@ -132,23 +132,28 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 {
 	//--read the event values from the archive--//
 
-	//reading from poirot (= linux agat) data stream has a strange padding, remove it:
-	Int_t dummy;
-	*input >> dummy;
-//	cout << "Data stream padding: " << dummy << endl;
-
-	if (dummy != 0)
+	if (mPadding_present)
 	{
-		throw TRemiAcqirisDataStreamError(dummy, "Data stream padding", __func__, __FILE__, __LINE__);
+		// The following is a workaround
+		// When reading from 64bit poirot (i.e., linux agat3),
+		// due to a 'long' that should be an 'Int_t',
+		// the data stream has a strange padding, remove it:
+
+		Int_t dummy;
+		*input >> dummy;
+//		cout << "Data stream padding: " << dummy << endl;
+
+		if (dummy != 0)
+		{
+			throw TRemiAcqirisDataStreamError(dummy, "Data stream padding", __func__, __FILE__, __LINE__);
+		}
 	}
 
 
 	*input >>  mEventID;				//event time stamp
-	
+
 	if (mGMD_present)
-	{
 		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
-	}
 	if (mBunchID_present)
 		*input >> mBunchId;
 	if (mPpDelay_present)
@@ -165,6 +170,7 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 		*input >> mBam;
 	if (mPpDelayEnc_present)
 		*input >> mPpDelayEnc;
+
 	*input >> mHorpos;				//horpos from acqiris
 	*input >> mNumBits;			//number of bits used for readout (either byte(8) or short(16))
 	*input >> mSampleInterval;			//sample Interval (1ns = 1GigaSample abtastrate)
