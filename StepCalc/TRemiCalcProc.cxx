@@ -346,11 +346,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fMomCalc[i].FillMomentumHistograms();
 			
 			// Here one can loop through all momenta calculated for a given species in order to fill histograms
-			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(); ThisParticle != fMomCalc[i].GetCalculatedParticles().end(); ++ThisParticle)
-			{
-			}
+// 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(); ThisParticle != fMomCalc[i].GetCalculatedParticles().end(); ++ThisParticle)
+// 			{
+// 			}
 		}
-
 		//-------------------------------------------//
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
@@ -360,10 +359,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
 			
-			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
-			{
-
-			}
+// 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
+// 			{
+// 
+// 			}
 		}
 		
 		// Fill number spectra

@@ -80,6 +80,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Int_t pattern;
 	Bool_t flag_pos;
 	TRandom3 random(0);
+	TRemiXY WasXY;
 
 	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];
 	
@@ -104,13 +105,23 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
-		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
+		
+		xr = det_px2mm*q[mAdcChanWe]/qsum;
+		yr = det_px2mm*q[mAdcChanSt]/qsum;
+		WasXY.SetXY(xr,yr);
+		WasXY.Rotate(fParaPos->phi);
+		
+		WasXY.SetX(WasXY.X()*fParaPos->scalex - fParaPos->xo);
+		WasXY.SetY(WasXY.Y()*fParaPos->scaley - fParaPos->yo);
+		//xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
+		//yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
 
-		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
+		//if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
+		if ( pow(WasXY.R(),2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
 		{
-			TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), xr, yr);
-			NewHit.Rotate(fParaPos->phi);
+			//TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), xr, yr);
+			//NewHit.Rotate(fParaPos->phi);
+			TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), WasXY.X(), WasXY.Y());
 			mDetectorHits.push_back(NewHit);
 			// NOTE: creates dummy events where TOF information is obtained
 			// but position information is not

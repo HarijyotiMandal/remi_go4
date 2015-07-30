@@ -80,16 +80,20 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		UInt_t	mNumElectrons;	///< Number of electrons
 		std::vector<TString>	mElectrons;	///< Short names of the different electrons in the analysis
 		std::vector<UInt_t>	mElectronIdentifiers;	///< Hash codes of electrons' short names
-		std::vector< std::vector<TRemiParticle*>::iterator > fElectronIts;
-		std::vector< std::vector<TRemiParticle*>::iterator > fElectronBegins;
-		std::vector< std::vector<TRemiParticle*>::iterator > fElectronEnds;
+		std::vector< std::vector<TRemiParticle*>::iterator >	fElectronIts;
+		std::vector< std::vector<TRemiParticle*>::iterator >	fElectronBegins;
+		std::vector< std::vector<TRemiParticle*>::iterator >	fElectronEnds;
 		//@}
 		
 		/** \name (e,2e) specific declarations */
 		//@{
+		Bool_t e2e;	///< (e,2e) flag
+		Bool_t eCE;	///< CE flag
 		TH2I*	fHistEsumVsPz;	///< electron energy sum vs pz
 		TH1I*	fHistEsum;	///< electron energy sum
 		Double_t Esum;
+		Double_t Tmp;
+		TGo4WinCond*	fConEsum;	///< Condition on energy sum of electrons
 		//@}
 		
 		/** \name Momentum sum conditions */
@@ -188,6 +192,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		Double_t mTimeSumI;	///< TOF sum ions
 		
 		Bool_t mHaveSameSpecies;	///< Flag if this coincidence contains a species more than once
+		Bool_t mHaveSameElec;	///< Flag if this coincidence contains a species more than once
 		
 		std::vector<TRemiCalcProcMomentum*>	fMomentumCalculators;	///< Pointers to the momentum calculators of the constituent particles
 		std::vector<TRemiCalcProcMomentum*>	fElecMomentumCalculators;	///< Pointers to the momentum calculators of the electrons

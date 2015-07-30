@@ -58,6 +58,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	mElectronCorrelation = fConfigFile->read (fieldname.Data(), false);
 	
 	mHaveSameSpecies = kFALSE;
+	mHaveSameElec = kFALSE;
 	
 	//----------------------------------------------------------------------
 	// identify particles in coincidence channel
@@ -87,6 +88,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fieldname.Form("calc_electrons_species_%i_shortname", i);
 		mElectrons[i] = fConfigFile->read<TString>(fieldname.Data(), "");
 		mElectronIdentifiers[i] = mElectrons[i].Hash();
+		// Check for repetition of one or more species
+		for (UInt_t j=0; j<i; j++)
+			if (mElectronIdentifiers[i] == mElectronIdentifiers[j])
+				mHaveSameElec = kTRUE;
 	}
 	
 	fieldname = basename + "_hist_num_bins";
@@ -128,15 +133,20 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//-----------------------//
 	// Create member objects //
 	//-----------------------//
+	e2e = kFALSE;
+	eCE = kFALSE;
+	Int_t Count = 0;
 	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
 	fElecMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
 	std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
+	std::vector<TRemiCalcProcMomentum>::iterator EMomCalc;
 	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
 	{
 		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
 		{
 			if (ThisMomCalc->GetIdentifier() == *ThisIdentifier) 
 			{
+				if ( (*ThisMomCalc).GetMassAu() == 1. ) Count++;
 				fMomentumCalculators.push_back(&(*ThisMomCalc));
 				break;
 			}
@@ -147,16 +157,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 			mNumParticles -= 1;
 		}
 	}
+	if (Count==2 && mNumParticles==3) e2e = kTRUE;
+	if (Count==1 && mNumParticles>Count) eCE = kTRUE;
+	
 	
 	for (std::vector<UInt_t>::iterator ThisEIdentifier = mElectronIdentifiers.begin(); ThisEIdentifier != mElectronIdentifiers.end(); ++ThisEIdentifier)
 	{
-		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
+		for (EMomCalc = MomentumCalculators.begin(); EMomCalc != MomentumCalculators.end(); ++EMomCalc)
 		{
-			if (ThisMomCalc->GetIdentifier() == *ThisEIdentifier) 
+			if (EMomCalc->GetIdentifier() == *ThisEIdentifier) 
 			{
-				fElecMomentumCalculators.push_back(&(*ThisMomCalc));
+				fElecMomentumCalculators.push_back(&(*EMomCalc));
 				break;
 			}
+		}
+		if (EMomCalc == MomentumCalculators.end())
+		{
+			mNumElectrons -= 1;
 		}
 	}
 	
@@ -191,16 +208,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistKERBins, HistKERMin, HistKERMax, folder, "Energy (eV)");
 	
+	// (e,2e) specific
 	if (mNumElectrons==2 && mNumParticles==3)
 	{
 		hname = "EeSum_pz" + mShortName;
 		htitle = "Energy sum vs. electron pz for " + mLongName + " coincidence";
 		fHistEsumVsPz = MakeH2<TH2I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", folder, "Esum (eV)", "Pz_e1,e2 (a.u.)");
-	}
 	
-	hname = "Esum_" + mShortName;
-	htitle = "Electron energy sum for " + mLongName + " coincidence";
-	fHistEsum = MakeH1<TH1I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "E_e1 + E_e2 (eV)");
+		hname = "Esum_" + mShortName;
+		htitle = "Electron energy sum for " + mLongName + " coincidence";
+		fHistEsum = MakeH1<TH1I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "E_e1 + E_e2 (eV)");
+	}
 	
 	if (mElectronCorrelation)
 	{
@@ -505,6 +523,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	// Create conditions //
 	//-------------------//
 	folder = basefolder + "/Coinc/" + mShortName;
+
+
+		cname = "c_ESum_" + mShortName;
+		ctitle = "Condition for electron energy sum of " + mLongName;
+		hname = "Esum_" + mShortName;
+		fConEsum = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_PxSum_" + mShortName;
 	ctitle = "Condition for X momentum conservation for " + mLongName;
@@ -683,23 +707,29 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		fElectronEnds[j] = fElecMomentumCalculators[j]->GetCalculatedParticles().end();
 	}
 
-	if (mNumParticles)
+
+	if (mNumParticles){
 		while (GetNextParticle(fPartIts, 0)) // This now loops automatically through all possible combinations of particle coincidences
 		{
+			if ( e2e ){
+				Tmp = 0;
+				for (UInt_t j=0; j<mNumParticles; j++)
+				{
+					if((*fPartIts[j])->GetMass()==1.)
+						Tmp += (*fPartIts[j])->Energy();
+				}
+				if(fConEsum->Test(Tmp))
+					Esum = Tmp;
+			}
 			if(mMissingPosition)
 			{
 				for (UInt_t i=1; i<mNumParticles; i++)
 				{
-					(*fPartIts[i])->Mom().SetX( -1*((*fPartIts[0])->Mom().X()) );
-					(*fPartIts[i])->Mom().SetY( -1*((*fPartIts[0])->Mom().Y()) );
-				}
-			}
-			if ( mNumElectrons==2 && mNumParticles==3 ){
-				Esum = 0;
-				for (UInt_t j=0; j<mNumElectrons; j++)
-				{
-					if ((*fElectronIts[j])->GetMass() == 1.)
-						Esum += (*fElectronIts[j])->Energy();
+					if((*fPartIts[i])->GetMass()!=1.)
+					{
+						(*fPartIts[i])->Mom().SetX( -1*((*fPartIts[0])->Mom().X()) );
+						(*fPartIts[i])->Mom().SetY( -1*((*fPartIts[0])->Mom().Y()) );
+					}
 				}
 			}
 			// Calculate momentum sum and KER
@@ -710,7 +740,10 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			for (UInt_t i=0; i<mNumParticles; i++)
 			{
 				mMomentumSum += (*fPartIts[i])->Mom();
-				Ker += (*fPartIts[i])->Energy();
+				if( (e2e || eCE) && (*fPartIts[i])->GetMass()!=1.)
+					Ker += (*fPartIts[i])->Energy();
+				else if(!(e2e || eCE))
+					Ker += (*fPartIts[i])->Energy();
 			}
 			if(mNumParticles>2 && mNumElectrons)
 			{
@@ -763,6 +796,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 			
 			++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the search continues...
 		}
+	}
 }
 
 /**
@@ -817,23 +851,30 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		fHistPxSum->Fill((*CoinIt)->GetMomentumSum().X());
 		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
 		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
-				// (e,2e) specific histograms
-		if ( mNumElectrons && (mNumParticles>=mNumElectrons) ){
+		// (e,2e) specific histograms
+		if ( e2e || eCE )
+		{
 			for (UInt_t j=0; j<mNumElectrons; j++)
 			{
 				if ( mElectronCorrelation && ((*fElectronIts[j])->GetMass() == 1.) ){
 					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), (*fElectronIts[j])->Energy() );
 					fHistEleEnergy[j]->Fill((*fElectronIts[j])->Energy());
 				}
-				if (mNumElectrons==2 && mNumParticles==3 && ((*fElectronIts[j])->GetMass() == 1.))
+			}
+			for (UInt_t j=0; j<mNumParticles; j++)
+			{
+				if (e2e && ((*CoinIt)->GetParticle(j).GetMass() == 1.))
 				{
-					fHistEsumVsPz->Fill(Esum,(*fElectronIts[j])->Mom().Z());
+					fHistEsumVsPz->Fill(Esum,(*CoinIt)->GetParticle(j).Mom().Z());
+				}
+				if ( eCE && (*CoinIt)->GetParticle(j).GetMass()==1. ){
+					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), (*CoinIt)->GetParticle(j).Energy() );
+					fHistEleEnergy[j]->Fill((*CoinIt)->GetParticle(j).Energy());
 				}
 			}
-			if (mNumElectrons==2 && mNumParticles==3)
+			if (e2e)
 				fHistEsum->Fill(Esum);
 		}// END if ( mNumElectrons && (mNumParticles>=mNumElectrons) )
-		
 		
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
@@ -883,20 +924,18 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		}
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
-// 		if ( mNumElectrons && mElectronCorrelation )
-// 		{
-// 			for (UInt_t j=0; j<mNumElectrons; j++)
-// 			{
-// 				fElectronBegins[j] = fElecMomentumCalculators[j]->GetCalculatedParticles().begin();
-// 				fElectronIts[j] = fElectronBegins[j];
-// 				fElectronEnds[j] = fElecMomentumCalculators[j]->GetCalculatedParticles().end();
-// 				if ( (*fElectronIts[j])->GetMass() == 1.)
-// 				{
-// 					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), (*fElectronIts[j])->Energy() );
-// 					fHistEleEnergy[j]->Fill((*fElectronIts[j])->Energy());
-// 				}
-// 			}
-// 		}
+		if ( mNumElectrons && mElectronCorrelation )
+		{
+			for (UInt_t j=0; j<mNumElectrons; j++)
+			{
+				if ( (*fElectronIts[j])->GetMass() == 1.)
+				{
+					Double_t Energy = (*fElectronIts[j])->Energy();
+					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), Energy );
+					fHistEleEnergy[j]->Fill((*fElectronIts[j])->Energy());
+				}
+			}
+		}
 		NumCoincidences++;
 	}
 	fHistNumCoincidences->Fill(NumCoincidences);
