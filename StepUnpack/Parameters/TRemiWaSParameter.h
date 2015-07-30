@@ -30,6 +30,7 @@ class TRemiWaSParameter : public TGo4Parameter
 		Float_t yo; ///< Y origin
 		Float_t size_mm; ///< [mm] real detector size
 		Float_t size_raw; ///< pixel size
+		Bool_t useDummy; ///< dummy event creation when two particles are measured
 		Bool_t useCR; ///< Wether to use cross-talk reconstruction
 		Float_t mw; ///< cross-talk strength factor meander-wedge 
 		Float_t ms; ///< cross-talk strength factor meander-strip
@@ -50,6 +51,7 @@ class TRemiWaSParameter : public TGo4Parameter
 			yo = 124;
 			size_mm = 80.000000;
 			size_raw = 0.200000;
+			useDummy = 0;
 			useCR = 1;
 			mw = 0.095000;
 			ms = 0.095000;

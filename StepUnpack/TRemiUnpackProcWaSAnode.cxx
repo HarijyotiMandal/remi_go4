@@ -125,12 +125,15 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 			mDetectorHits.push_back(NewHit);
 			// NOTE: creates dummy events where TOF information is obtained
 			// but position information is not
-			while (McpIt!=VectorMcp.end())
+			if(fParaPos->useDummy)
 			{
-				TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(*McpIt), 0, 0);
-				mDetectorHits.push_back(NewHit);
-				NewHit.SetIndex(mDetectorHits.size());
-				++McpIt;
+				while (McpIt!=VectorMcp.end())
+				{
+					TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(*McpIt), 0, 0);
+					mDetectorHits.push_back(NewHit);
+					NewHit.SetIndex(mDetectorHits.size());
+					++McpIt;
+				}
 			}
 			fWasHits->Fill(mDetectorHits.size()); // merely an academic feature
 		}
