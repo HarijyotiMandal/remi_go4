@@ -131,12 +131,15 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1I*	fEn_tot;			///< Showing KER of 1.ion and neutral of same mass plus electron energy = 2 Er + Ee, only for 2-atomic molecules of the same kind
 		TH1I*	fEn_diff;			///< Showing KER of 1.ion and neutral of same mass minus electron energy = 2 Er - Ee, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_corr; 			///< KER of ion 1 and neutral atom vs energy electron 1, only for 2-atomic molecules of the same kind
+//		TH2I*	fEnr1_Enr2; 			///< Energy of ion 1 vs energy energy of ion 2, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_ThetaCos_i; 		///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Theta of ion 1, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Phi_i; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs Phi of ion 1, only for 2-atomic molecules of the same kind	
 		TH2I*	fEn_tot_Pz_e; 			///< KER of ion 1 and neutral atom and energy electron 1 = 2 Er + Ee vs longitudinal momentum of electron 1, only for 2-atomic molecules of the same kind	
 
 		TH2I*	fEn_tot_KER; 			///< KER of ion 1 and neutral atom vs total energy restframe, only for 2-atomic molecules of the same kind
 		TH2I*	fEn_tot_Ene; 			///< Energy of electron 1 vs total energy in restframe, only for 2-atomic molecules of the same kind
+		TH2I*	fEtot_KER_restframe; 			///< KER of ion 1 and neutral atom vs total energy restframe, only for 2-atomic molecules of the same kind
+		TH2I*	fEtot_Ene_restframe; 			///< Energy of electron 1 vs total energy in restframe, only for 2-atomic molecules of the same kind
 
 
 		std::vector<TH2I*>	fPxPz_e;	///< Histograms to show X mom vs. longitudinal momentum
@@ -207,7 +210,6 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH2I*	fSumEnr_delay; 			///< Sum Energy of ion 1 and 2 vs delay, only for 2-atomic molecules of the same kind
 		TH2I*	fDiffEnr_delay; 		///< Difference Energy of ion 1 and 2 vs delay, only for 2-atomic molecules of the same kind
 		TH2I*	fSumEnr_Ene_delay;		///< Sum Energy of ion 1, 2 and of electron 1 vs delay, only for 2-atomic molecules of the same kind
-
 
 
 

@@ -418,6 +418,14 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  if (mNumElec > 0)
 	  {
  
+	  hname = "En_e_vs_Angle_Molec_Elec_Cos" + basename;
+	  htitle = "Electron Energy vs Emission Angle of Electron with cosine correction";
+	  fEne_MolecElecAngleCos = MakeH2<TH2I> (hname, htitle, electron_hist_energy_bins, electron_hist_energy_min, electron_hist_energy_max, hist_angle_bins, -1, 1, folder, "Ene [eV]", "Cos (Angle)");
+
+	  hname = "KER_vs_Angle_Molec_Elec_Cos" + basename;
+	  htitle = "KER vs Emission Angle of Electron with cosine correction";
+	  fKER_MolecElecAngleCos = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, hist_angle_bins, -1, 1, folder, "KER [eV]", "Cos (Angle)");
+	  
 	      fEne = std::vector<TH1I*> (mNumElec);
 	      for (i=0; i<mNumElec; i++)
 	      {
@@ -566,6 +574,12 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	    // End of MakePicture environment
 	  }
 	
+// 	if(mNumIon = 2)	// Added to prevent mMomElec[0].Enabled() to be called if mNumElec = 0. A.F. 31.05.11
+// 	{
+// 	  hname = "En_" + ion_short + "_1_vs_En_" + ion_short + "_2" + basename;  //only for 2-atomic molecules of the same kind
+// 	  htitle = "Energy " + ion_long + " 1 vs. Energy " + ion_long + " 2";  //only for 2-atomic molecules of the same kind
+// 	  fEnr1_Enr2 = MakeH2<TH2I> (hname, htitle, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, ion_hist_energy_bins, ion_hist_energy_min, ion_hist_energy_max, folder, "Er [eV]", "Er [eV]");
+// 	}	
 
 
 
@@ -1842,6 +1856,8 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		    fAsymdelay->Fill(fInput->Delay, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymPzi_delay->Fill(fInput->Delay, mMomIon[0].Z() + 0.5 * mMomElec[0].Z(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsym2Enr_delay->Fill(fInput->Delay, 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEtot_KER_restframe->Fill(mMomElec[0].Energy() + 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
+		    fAsymEtot_Ene_restframe->Fill(mMomElec[0].Energy() + 27.2 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / mIonMass, mMomElec[0].Energy(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEne_delay->Fill(fInput->Delay, mMomElec[0].Energy(), ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEntot_delay->Fill(fInput->Delay, mMomElec[0].Energy() + 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
 		    fAsymEndiff_delay->Fill(fInput->Delay, mMomElec[0].Energy() - 27.211 * (((mMomIon[0].X() + 0.5 * mMomElec[0].X()) * (mMomIon[0].X() + 0.5 * mMomElec[0].X())) + ((mMomIon[0].Y() + 0.5  * mMomElec[0].Y()) * (mMomIon[0].Y() + 0.5  * mMomElec[0].Y())) + ((mMomIon[0].Z() + 0.5  * mMomElec[0].Z()) * (mMomIon[0].Z() + 0.5  * mMomElec[0].Z()))) / fParaFinish->Ion_mass, ((mMomMolec.Angle(mMomElec[0])) < 90) ? 1 : -1);
@@ -1990,6 +2006,11 @@ Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 		      fSumEnr_delay->Fill(fInput->Delay, mMomIon[0].Energy(fParaFinish->Ion_mass) + mMomIon[1].Energy(fParaFinish->Ion_mass));  //only for 2-atomic molecules of the same kind		
 		      fDiffEnr_delay->Fill(fInput->Delay, mMomIon[0].Energy(fParaFinish->Ion_mass) - mMomIon[1].Energy(fParaFinish->Ion_mass));  //only for 2-atomic molecules of the same kind		
 		    }
+		    
+/*		    if (mNumIon = 2)
+		    {
+		      fEnr1_Enr2->Fill(mMomIon[0].Energy(mIonMass), mMomIon[1].Energy(mIonMass));  //only for 2-atomic molecules of the same kind		
+		    }*/
 		    
 		  }
 		  poutevt->SetValid(kTRUE);       // events are not stored until kTRUE is set 
