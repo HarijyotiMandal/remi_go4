@@ -11,7 +11,7 @@
 #include "TRandom3.h"
 
 
-/⁠/⁠Bug-⁠fix for newer Go4 Versions
+
 #ifndef kWINDOW
 #define kWINDOW kGO4CONDWINDOW
 #endif
@@ -19,7 +19,7 @@
 #ifndef kPOLYGON
 #define kPOLYGON kGO4CONDPOLYGON
 #endif
-/⁠/⁠
+
 
 
 /**
