@@ -16,7 +16,8 @@ class TRemiRollingGraph : public TGraphErrors
 		
 		virtual ~TRemiRollingGraph();
 		
-		virtual void	Fill (Double_t value);
+		virtual void	Fill (Double_t value, Double_t xerror=-1, Double_t yerror=-1);
+		void	Clear ();
 		
 		Int_t	GetNumPoints () const	{ return mNumPoints; }	///< Returns number of displayed points
 		Int_t	GetUpdateInterval () const	{ return mUpdateInterval; }	///< Returns interval of entries when a new bin is opened
@@ -28,6 +29,7 @@ class TRemiRollingGraph : public TGraphErrors
 		Int_t	mUpdateInterval;	///< Number of Fill() functions to call before a new average is started
 		Long64_t	mCounter;	///< No. of values filled in total
 		Double_t	mSum;	///< Summed total value in the current Bin
+		Double_t	mSumAveraged;	///< Averaged summed total value in the current Bin
 	
 	ClassDef(TRemiRollingGraph, 1);
 };
