@@ -305,7 +305,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
 
 	hname = fPiPiCo->GetName();
 	cname = "c_" + hname;

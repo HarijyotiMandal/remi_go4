@@ -390,11 +390,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Co";
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
 
 	cname = "c_P" + ion_short + "P" + ion_short + "Co";
 	ctitle = ion_long + " Tof-Tof-Coincidence condition";
-	hname = "P" + ion_short + "P" + ion_short + "Co";;
+	hname = "P" + ion_short + "P" + ion_short + "Co";
 	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
 	
 	folder = basefolder;
