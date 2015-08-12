@@ -19,6 +19,7 @@ class TRemiUnpackEvent;
 class TRemiCalcEvent;
 class TRemiFinishEvent;
 class TRemiHistExport;
+class TRemiRollingRatio;
 class TH1D;
 class ConfigFile;
 
@@ -47,6 +48,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t              fEvents;
 		Int_t              fLastEvent;
 		TRemiHistExport    *fExport;
+		TRemiRollingRatio  *fRollingRatio;
 		
 		ConfigFile	*fConfigFile;
 		Int_t mExtractSource;	///< Source of the Extract step: 0 - MBS, 1 - Acq_file, 2 - Acq_online
