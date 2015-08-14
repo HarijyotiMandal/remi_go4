@@ -6,32 +6,31 @@
 #include "TRemiRollingParameter.h"
 
 
+const TString TRemiRollingRatio::prefix_numer = "Ratio Numerator Condition: ";
+const TString TRemiRollingRatio::prefix_denom = "Ratio Denominator Condition: ";
+const TString TRemiRollingRatio::prefix_ratio = "Rolling Ratio: ";
+
+const TString TRemiRollingRatio::suffix_numer = "_numerator";
+const TString TRemiRollingRatio::suffix_denom = "_denominator";
+const TString TRemiRollingRatio::suffix_ratio = "_rollingGraph";
+
+
 
 /**
- * \brief Default constructor, not to be used
+ * \brief Default Constructor
+ * \param name Name, used for the Conditions and the RollingGraph with respective suffixes
+ * \param sourceHist Source histogram for the Conditions, used to generate the titles of the Conditions and the RollingGraph with respective prefixes
+ * \param folder Internal path in the object browser were to add the Conditions and the RollingGraph, used as Parameter name
+ * \param NumPoints Passed to the RollingGraph
+ * \param UpdateInterval Passed to the RollingGraph
  */
-TRemiRollingRatio::TRemiRollingRatio() : TRemiIncludeFunctions()
-{
-}
-
-
-/**
- * \brief Constructor with name, sourceHist, and folder
- */
-TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, TString folder) : TRemiIncludeFunctions()
+TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, TString folder, Int_t NumPoints, Int_t UpdateInterval) : TRemiIncludeFunctions(),
+mName(name), mSourceHist(sourceHist)
 {
 	fParRolling = MakeParam<TRemiRollingParameter>(folder);
-
-	mName = name;
-	mSourceHist = sourceHist;
-
-	prefix_numer = "Ratio Numerator Condition: ";
-	prefix_denom = "Ratio Denominator Condition: ";
-	prefix_ratio = "Rolling Ratio: ";
-
-	fConRatioNumerator   = MakeWinCon(name + "_numerator",    prefix_numer + sourceHist, sourceHist, folder);
-	fConRatioDenominator = MakeWinCon(name + "_denominator",  prefix_denom + sourceHist, sourceHist, folder);
-	fRollingGraph =  MakeRollingGraph(name + "_rollingGraph", prefix_ratio + sourceHist, 10000, 10,  folder);
+	fConRatioNumerator   = MakeWinCon(name + suffix_numer, prefix_numer + sourceHist, sourceHist, folder);
+	fConRatioDenominator = MakeWinCon(name + suffix_denom, prefix_denom + sourceHist, sourceHist, folder);
+	fRollingGraph  = MakeRollingGraph(name + suffix_ratio, prefix_ratio + sourceHist, NumPoints, UpdateInterval, folder);
 }
 
 
