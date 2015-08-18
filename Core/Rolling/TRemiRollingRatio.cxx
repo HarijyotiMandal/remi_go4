@@ -1,5 +1,8 @@
 #include "TRemiRollingRatio.h"
 
+#include "TMath.h"
+#include "TObjArray.h"
+#include "TGo4ParameterMember.h"
 #include "TGo4WinCond.h"
 #include "../RootMod/TRemiRollingGraph.h"
 
@@ -24,13 +27,25 @@ const TString TRemiRollingRatio::suffix_ratio = "_rollingGraph";
  * \param NumPoints Passed to the RollingGraph
  * \param UpdateInterval Passed to the RollingGraph
  */
-TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, TString folder, Int_t NumPoints, Int_t UpdateInterval) : TRemiIncludeFunctions(),
-mName(name), mSourceHist(sourceHist)
+TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t PlotError, TString folder, Int_t NumPoints, Int_t UpdateInterval) : TRemiIncludeFunctions(),
+mPlotError(PlotError), mName(name), mSourceHist(sourceHist)
 {
 	fParRolling = MakeParam<TRemiRollingParameter>(folder);
-	fConRatioNumerator   = MakeWinCon(name + suffix_numer, prefix_numer + sourceHist, sourceHist, folder);
-	fConRatioDenominator = MakeWinCon(name + suffix_denom, prefix_denom + sourceHist, sourceHist, folder);
-	fRollingGraph  = MakeRollingGraph(name + suffix_ratio, prefix_ratio + sourceHist, NumPoints, UpdateInterval, folder);
+
+	TObjArray * DataMembers = new TObjArray();
+	DataMembers->SetOwner(kTRUE);
+	fParRolling->GetMemberValues(DataMembers);
+
+	TGo4ParameterMember * member = dynamic_cast<TGo4ParameterMember*>(DataMembers->FindObject("mSourceHist"));
+	member->SetStrValue(mSourceHist);
+
+	fParRolling->SetMemberValues(DataMembers);
+	delete DataMembers;
+
+
+	fConRatioNumerator   = MakeWinCon(mName + suffix_numer, prefix_numer + mSourceHist, mSourceHist, folder);
+	fConRatioDenominator = MakeWinCon(mName + suffix_denom, prefix_denom + mSourceHist, mSourceHist, folder);
+	fRollingGraph  = MakeRollingGraph(mName + suffix_ratio, prefix_ratio + mSourceHist, NumPoints, UpdateInterval, folder);
 }
 
 
@@ -107,7 +122,13 @@ void TRemiRollingRatio::UpdateGraph()
 	else
 		ratio = 0;
 
-	fRollingGraph->Fill(ratio, 0, 0);
+	Float_t error;
+	if (mPlotError && (denominator != 0) && (numerator != 0))
+		error = ratio * TMath::Sqrt(numerator + denominator);
+	else
+		error = 0;
+
+	fRollingGraph->Fill(ratio, 0, error);
 }
 
 
