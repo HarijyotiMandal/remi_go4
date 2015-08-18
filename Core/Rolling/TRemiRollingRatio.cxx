@@ -23,12 +23,14 @@ const TString TRemiRollingRatio::suffix_ratio = "_rollingGraph";
  * \brief Default Constructor
  * \param name Name, used for the Conditions and the RollingGraph with respective suffixes
  * \param sourceHist Source histogram for the Conditions, used to generate the titles of the Conditions and the RollingGraph with respective prefixes
+ * \param plotError Switch for plotting error bars
+ * \param type Select which property of the histogram to use for calculating the ratio according to eRollingRatioType
  * \param folder Internal path in the object browser were to add the Conditions and the RollingGraph, used as Parameter name
  * \param NumPoints Passed to the RollingGraph
  * \param UpdateInterval Passed to the RollingGraph
  */
-TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t PlotError, TString folder, Int_t NumPoints, Int_t UpdateInterval) : TRemiIncludeFunctions(),
-mPlotError(PlotError), mName(name), mSourceHist(sourceHist)
+TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t plotError, Int_t type, TString folder, Int_t NumPoints, Int_t UpdateInterval) :
+TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotError), mType(type)
 {
 	fParRolling = MakeParam<TRemiRollingParameter>(folder);
 
@@ -111,10 +113,8 @@ Bool_t TRemiRollingRatio::IsLinkedTo(TString hist)
  */
 void TRemiRollingRatio::UpdateGraph()
 {
-	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-
-	Int_t numerator   = fConRatioNumerator->GetIntegral(hist);
-	Int_t denominator = fConRatioDenominator->GetIntegral(hist);
+	Int_t numerator   = GetValue(fConRatioNumerator);
+	Int_t denominator = GetValue(fConRatioDenominator);
 
 	Float_t ratio;
 	if (denominator != 0)
@@ -129,6 +129,29 @@ void TRemiRollingRatio::UpdateGraph()
 		error = 0;
 
 	fRollingGraph->Fill(ratio, 0, error);
+}
+
+
+/**
+ * \brief Read the value (as set by the type argument of the constructor) from the given condition
+ */
+Double_t TRemiRollingRatio::GetValue(TGo4WinCond * c)
+{
+	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+
+	switch (mType)
+	{
+	case kIntegral:
+		return c->GetIntegral(hist);
+	case kMean:
+		return c->GetMean(hist);
+	case kRMS:
+		return c->GetRMS(hist);
+	case kMax:
+		return c->GetCMax(hist);
+	default:
+		return c->GetIntegral(hist);
+	}
 }
 
 
