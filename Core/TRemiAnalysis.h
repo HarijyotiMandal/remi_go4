@@ -29,14 +29,14 @@ class ConfigFile;
 
 class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 {
-	public:   
+	public:
 		TRemiAnalysis();
 		TRemiAnalysis(int argc, char** argv);
 		virtual       ~TRemiAnalysis() ;
 		virtual Int_t UserPreLoop();
 		virtual Int_t UserEventFunc();
 		virtual Int_t UserPostLoop();
-	private:      
+	private:
 		TFile              *fUserFile;
 		TGo4MbsEvent       *fMbsEvent;
 		TRemiExtractEvent  *fAcqEvent;

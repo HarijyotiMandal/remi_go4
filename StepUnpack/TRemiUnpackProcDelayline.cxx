@@ -337,6 +337,8 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TStri
  */
 TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
 {
+	if (mUseReconstruct)
+		delete fReconstruct;
 }
 
 /**

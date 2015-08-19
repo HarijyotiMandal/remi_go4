@@ -430,7 +430,8 @@ return cl->InheritsFrom(TRemiCalcEvent::Class());
 
 Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 {
-	fInput  = (TRemiUnpackEvent*) GetInputEvent();
+//	fInput  = (TRemiUnpackEvent*) GetInputEvent();
+	fInput  = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent());
 
 	fOutput = dynamic_cast<TRemiCalcEvent*> (dest);
 

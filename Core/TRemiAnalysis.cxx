@@ -192,7 +192,11 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 //***********************************************************
 TRemiAnalysis::~TRemiAnalysis()
 {
-cout << "**** TRemiAnalysis: Delete" << endl;
+	cout << "**** TRemiAnalysis: Delete" << endl;
+
+	delete fExport;
+	delete fRollingRatio;
+	delete fConfigFile;
 }
 //***********************************************************
 

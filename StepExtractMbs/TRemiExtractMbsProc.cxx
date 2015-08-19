@@ -153,6 +153,8 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 	if(fInput == 0)
 	{
 		cout << "**** TRemiExtractMbsProc: no input event !"<< endl;
+		free (TDCEvent);
+		free (ADCEvent);
 		return 0;
 	}
 	

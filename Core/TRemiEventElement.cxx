@@ -42,7 +42,8 @@ void TRemiEventElement::CheckForParameterMacro()
 {
 	if (CheckEventSource("TGo4FileSource"))
 	{
-		TGo4FileSource* rootfile = (TGo4FileSource*)GetEventSource();
+//		TGo4FileSource* rootfile = (TGo4FileSource*)GetEventSource();
+		TGo4FileSource* rootfile = dynamic_cast<TGo4FileSource*> (GetEventSource());
 		if (rootfile)
 		{
 			cout << "*** " << ClassName() << ": Input file is " << rootfile->GetActiveName() << endl;

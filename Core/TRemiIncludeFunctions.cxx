@@ -578,7 +578,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray = new TGo4CondArray(name, elements, kPOLYGON);
 		TCutG *cut = new TCutG ("polycondcut", points, xvalues, yvalues);
 		condarray->SetValues(cut);
-		delete (cut);
+		delete cut;
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
