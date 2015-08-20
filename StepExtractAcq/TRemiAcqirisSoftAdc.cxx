@@ -46,9 +46,10 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 		fHistRawAdc = MakeH1<TH1I>(hname, htitle, "acq_hist_adc_raw_bins", "acq_hist_adc_raw_min", "acq_hist_adc_raw_max", folder);
 	}
 
-	// Intialise Watchmode
-	initWatchMode();
-
+	// Initialise Watchmode if requested
+	mWatchMode = fConfigFile->read("acq_use_adc_watchmode", false);
+	if (mWatchMode)
+		initWatchMode();
 }
 
 
@@ -91,7 +92,7 @@ template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pul
 {
 	switch(mMethod)
 	{
-		case TRemiAcqirisSoftAdc::kIntegral : 
+		case TRemiAcqirisSoftAdc::kIntegral :
 			Integral<T>(Pulse);
 			break;
 			
@@ -103,16 +104,17 @@ template<class T> void TRemiAcqirisSoftAdc::runAdcTemplate(TRemiAcqirisPuls *Pul
 			FirstTime<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftAdc::kModulusIntegral : 
+		case TRemiAcqirisSoftAdc::kModulusIntegral :
 			ModulusIntegral<T>(Pulse);
 			break;
 			
 		default :
-			break;	
+			break;
 	}
 	
 	// Run watchmode, if activated
-	watchMode<T>(Pulse);
+	if (mWatchMode)
+		watchMode<T>(Pulse);
 }
 
 /**
@@ -224,37 +226,30 @@ template<class T> void TRemiAcqirisSoftAdc::ModulusIntegral(TRemiAcqirisPuls *Pu
 */
 void TRemiAcqirisSoftAdc::initWatchMode()
 {
+	TString picname, pictitle, gname, gtitle, folder, basefolder="Acq";
+	mNumPulseGraphColumns = fConfigFile->read("acq_adc_watchmode_num_columns", 3);
+	mNumPulseGraphs = fConfigFile->read("acq_adc_watchmode_num_pulses", 5);
 	
-	// Initialise Watchmode if requested
-	mWatchMode = fConfigFile->read("acq_use_adc_watchmode", false);
-	
-	if (mWatchMode)
+	Int_t row, col;
+	if (mMethod != 0)
 	{
-		TString picname, pictitle, gname, gtitle, folder, basefolder="Acq";
-		mNumPulseGraphColumns = fConfigFile->read("acq_adc_watchmode_num_columns", 3);
-		mNumPulseGraphs = fConfigFile->read("acq_adc_watchmode_num_pulses", 5);
+		picname.Form("PicAdcChan%i", fParentChannel->getChannelNbr()+1);
+		pictitle.Form("Watching ADC contents for channel %i", fParentChannel->getChannelNbr()+1);
+		folder = basefolder + "/ADCwatch";
+		fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
 		
-		Int_t row, col;
-		if (mMethod != 0)
+		fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
+		for (Int_t j=0; j<mNumPulseGraphs; j++)
 		{
-			picname.Form("PicAdcChan%i", fParentChannel->getChannelNbr()+1);
-			pictitle.Form("Watching ADC contents for channel %i", fParentChannel->getChannelNbr()+1);
-			folder = basefolder + "/ADCwatch";
-			fPicGraphs = MakePicture(picname, pictitle, folder, ((mNumPulseGraphs-1)/mNumPulseGraphColumns)+1, mNumPulseGraphColumns);
+			row = j/mNumPulseGraphColumns; // Current row in picture
+			col = j%mNumPulseGraphColumns; // Current column in picture
 			
-			fPulseGraph = std::vector<TGraph*> (mNumPulseGraphs);
-			for (Int_t j=0; j<mNumPulseGraphs; j++)
-			{
-				row = j/mNumPulseGraphColumns; // Current row in picture
-				col = j%mNumPulseGraphColumns; // Current column in picture
-				
-				// Add graph with pulse
-				gname.Form("AdcGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
-				gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
-				fPulseGraph[j] = MakeGraph(gname, gtitle); 
-				AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
-				fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
-			}
+			// Add graph with pulse
+			gname.Form("AdcGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
+			gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
+			fPulseGraph[j] = MakeGraph(gname, gtitle, folder);
+			AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
+			fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
 		}
 	}
 }

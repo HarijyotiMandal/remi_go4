@@ -106,8 +106,17 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 		
 	}
 
+	// Initialise Watchmode if requested
+	mWatchMode = fConfigFile->read("acq_use_tdc_watchmode", false);
 	if (mWatchMode)
 		initWatchMode();
+}
+
+/** \brief Destructor */
+TRemiAcqirisSoftTdc::~TRemiAcqirisSoftTdc()
+{
+	if (mWatchMode)
+		delete fBaseline;
 }
 
 void TRemiAcqirisSoftTdc::clear()
@@ -366,30 +375,30 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 {
 	switch(mMethod)
 	{
-		case TRemiAcqirisSoftTdc::kCoM : 
+		case TRemiAcqirisSoftTdc::kCoM :
 			findPeaks_CoM<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kCFD : 
+		case TRemiAcqirisSoftTdc::kCFD :
 			findPeaks_CFD<T>(Pulse);
-			break;	
+			break;
 			
 		case TRemiAcqirisSoftTdc::kRisingEdge :
 			findPeaks_RisE<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kSearchHighRes : 
+		case TRemiAcqirisSoftTdc::kSearchHighRes :
 			findPeaks_HighR<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kExtrema : 
+		case TRemiAcqirisSoftTdc::kExtrema :
 			findPeaks_Extrema<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kCFDrev : 
+		case TRemiAcqirisSoftTdc::kCFDrev :
 			findPeaks_CFD_rev<T>(Pulse);
 			break;
-
+			
 		default :
 			break;
 	}
@@ -1118,9 +1127,6 @@ Double_t TRemiAcqirisSoftTdc::findXForGivenY(Double_t * x, Double_t * coeff, Dou
 */
 void TRemiAcqirisSoftTdc::initWatchMode()
 {
-	// Initialise Watchmode if requested
-	mWatchMode = fConfigFile->read("acq_use_tdc_watchmode", false);
-	
 	TString picname, pictitle, gname, gtitle, folder, basefolder="Acq";
 	mNumPulseGraphColumns = fConfigFile->read("acq_tdc_watchmode_num_columns", 3);
 	mNumPulseGraphs = fConfigFile->read("acq_tdc_watchmode_num_pulses", 5);
@@ -1163,7 +1169,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 			// First add graph with pulse
 			gname.Form("PulseGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
 			gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
-			fPulseGraph[j] = MakeGraph(gname, gtitle); 
+			fPulseGraph[j] = MakeGraph(gname, gtitle, folder);
 			AddGraphToPicture(fPulseGraph[j], fPicGraphs, row, col);
 			fPicGraphs->Pic(row, col)->SetDrawOption("AL"); // Draw lines
 			fPicGraphs->Pic(row, col)->SetLegendDraw(kFALSE);
@@ -1171,10 +1177,10 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 			// Than add graph with peak markers
 			gname.Form("PeakGraph_%i_%i", fParentChannel->getChannelNbr()+1, j);
 			gtitle.Form("Peaks in Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
-			fPeakGraph[j] = MakeGraph(gname, gtitle); 
+			fPeakGraph[j] = MakeGraph(gname, gtitle, folder);
 			AddGraphToPicture(fPeakGraph[j], fPicGraphs, row, col);
 			fPicGraphs->Pic(row, col)->SetDrawOption("P"); // Draw points (markers)
-			fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);  
+			fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);
 			
 			// Add line for baseline
 			AddTF1ToPicture(fBaseline, fPicGraphs, row, col);
@@ -1186,7 +1192,7 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 		{
 			gname.Form("PulseGraphOv_%i_%i", fParentChannel->getChannelNbr()+1, j);
 			gtitle.Form("Pulse No. %i in Channel %i", j, fParentChannel->getChannelNbr()+1);
-			fPulseGraphOv[j] = MakeGraph(gname, gtitle); 
+			fPulseGraphOv[j] = MakeGraph(gname, gtitle, folder);
 			AddGraphToPicture(fPulseGraphOv[j], fPicOverlay);
 			fPicOverlay->Pic(0,0)->SetDrawOption("AL"); // Draw lines
 			fPicOverlay->Pic(0,0)->SetAutoScale(kTRUE);
@@ -1240,7 +1246,6 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 
 void TRemiAcqirisSoftTdc::clearWatchMode()
 {
-	delete fBaseline;
 }
 
 

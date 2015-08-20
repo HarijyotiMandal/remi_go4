@@ -83,6 +83,16 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 /**
 * \brief Function to make Root Graph objects
 * \param name Internal name of the graph
+* \param folder Folder to place the graph in the Go4 browser tree
+*/
+TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, TString folder) const
+{
+	return MakeGraph(name, title, 0, 0, 0, folder);
+}
+
+/**
+* \brief Function to make Root Graph objects
+* \param name Internal name of the graph
 * \param folder (optional) Folder to place the graph in the Go4 browser tree
 */
 TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString folder) const
