@@ -1,8 +1,6 @@
 #include "TRemiRollingRatio.h"
 
 #include "TMath.h"
-#include "TObjArray.h"
-#include "TGo4ParameterMember.h"
 #include "TGo4WinCond.h"
 #include "../RootMod/TRemiRollingGraph.h"
 
@@ -16,34 +14,25 @@ const TString TRemiRollingRatio::prefix_ratio = "Rolling Ratio: ";
 const TString TRemiRollingRatio::suffix_numer = "_numerator";
 const TString TRemiRollingRatio::suffix_denom = "_denominator";
 const TString TRemiRollingRatio::suffix_ratio = "_rollingGraph";
+const TString TRemiRollingRatio::suffix_param = "_parameters";
 
 
 
 /**
  * \brief Default Constructor
- * \param name Name, used for the Conditions and the RollingGraph with respective suffixes
+ * \param name Name, used for the Conditions, the RollingGraph, and the Parameters with respective suffixes
  * \param sourceHist Source histogram for the Conditions, used to generate the titles of the Conditions and the RollingGraph with respective prefixes
  * \param plotError Switch for plotting error bars
  * \param type Select which property of the histogram to use for calculating the ratio according to eRollingRatioType
- * \param folder Internal path in the object browser were to add the Conditions and the RollingGraph, used as Parameter name
+ * \param folder Internal path in the object browser were to add the Conditions, the RollingGraph, and the Parameters
  * \param NumPoints Passed to the RollingGraph
  * \param UpdateInterval Passed to the RollingGraph
  */
 TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t plotError, Int_t type, TString folder, Int_t NumPoints, Int_t UpdateInterval) :
 TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotError), mType(type)
 {
-	fParRolling = MakeParam<TRemiRollingParameter>(folder);
-
-	TObjArray * DataMembers = new TObjArray();
-	DataMembers->SetOwner(kTRUE);
-	fParRolling->GetMemberValues(DataMembers);
-
-	TGo4ParameterMember * member = dynamic_cast<TGo4ParameterMember*>(DataMembers->FindObject("mSourceHist"));
-	member->SetStrValue(mSourceHist);
-
-	fParRolling->SetMemberValues(DataMembers);
-	delete DataMembers;
-
+	fParRolling = MakeParam<TRemiRollingParameter>(mName + suffix_param, folder);
+	fParRolling->SetParameter("mSourceHist", mSourceHist);
 
 	fConRatioNumerator   = MakeWinCon(mName + suffix_numer, prefix_numer + mSourceHist, mSourceHist, folder);
 	fConRatioDenominator = MakeWinCon(mName + suffix_denom, prefix_denom + mSourceHist, mSourceHist, folder);

@@ -13,6 +13,8 @@ class TRemiRollingParameter : public TGo4Parameter
 		TRemiRollingParameter(const char* name);
 		virtual ~TRemiRollingParameter();
 
+		void SetParameter(TString name, TString value);
+
 		TString mSourceHist; ///< Source histogram for the rolling ratio graph
 
 //	private:
