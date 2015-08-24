@@ -116,11 +116,11 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 TRemiAcqirisSoftTdc::~TRemiAcqirisSoftTdc()
 {
 	if (mWatchMode)
-    {
+	{
 		delete fBaseline;
 
 		for (Int_t i=0; i<mNumPulseGraphs; ++i)
-        {
+		{
 			delete fBaselines[i];
 		}
 	}
@@ -1197,7 +1197,6 @@ void TRemiAcqirisSoftTdc::initWatchMode()
 			fPicGraphs->Pic(row, col)->SetMarkerAtt(2, 2, 33);
 
 			// Add line for baseline (cannot be the identical TF1!)
-//			AddTF1ToPicture(new TF1(*fBaseline), fPicGraphs, row, col);
 			AddTF1ToPicture(fBaselines[j], fPicGraphs, row, col);
 		}
 
