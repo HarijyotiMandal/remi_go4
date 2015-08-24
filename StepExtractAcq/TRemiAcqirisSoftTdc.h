@@ -103,7 +103,8 @@ public:
 	TGo4Picture*	fPicOverlay;	///< Picture that overlays many pulse traces for one channel
 	Int_t mNumPulsesOverlay;	///< Number of pulses in overlay picture
 	
-	TF1*	fBaseline;	///< Function to show baseline in Watchmode spectra
+	TF1*	fBaseline;	///< Function to show baseline in Watchmode overlay spectrum
+	std::vector<TF1*>	fBaselines; ///< Functions to show baseline in Watchmode spectra
 	
 	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
 	

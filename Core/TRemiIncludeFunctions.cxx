@@ -805,7 +805,7 @@ void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, 
 	if (picture != 0 && (picture->Pic(posY, posX) != 0) && funct != 0)
 	{
 		TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
-		if ( (!specialObjects) || (! specialObjects->FindObject(funct->GetName()) ))
+		if (!( (specialObjects) && (specialObjects->FindObject(funct->GetName())) ))
 			picture->Pic(posY, posX)->AddSpecialObject(funct, "same");
 	}
 }
