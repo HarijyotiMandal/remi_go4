@@ -96,9 +96,11 @@ public:
 	
 	TH1I* fHistMaximum;
 	TH1I* fHistFWHM;
-	TH2I* fHistFWHMvsMaximum;
-	TH2I* fHistStartStop;
-	TH1I* fHistSS;
+	TH2I* fHistFWHMvsMax;
+	TH2I* fHistPosVsFWHM;
+	TH2I* fHistPosVsMax;
+	TH2I* fHistSvsS;
+	TH1I* fHistSoverS;
 	
 	Bool_t mWatchMode;	///< Flag if TDC watching is activated
 	std::vector< TGraph* > 	fPulseGraph;	///< Graphs of Pulse traces
