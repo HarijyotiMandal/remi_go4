@@ -24,6 +24,7 @@ class TGo4Parameter;
 class TGraph;
 class TF1;
 class TH1I;
+class TH2I;
 
 
 class TRemiAcqirisPunkt
@@ -92,6 +93,12 @@ public:
 	TGo4Parameter* 	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
 	TH1I*	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
 	TH1I*	fHistNumRawPeaks;	///< Histogram showing number of hits per Acqiris channel
+	
+	TH1I* fHistMaximum;
+	TH1I* fHistFWHM;
+	TH2I* fHistFWHMvsMaximum;
+	TH2I* fHistStartStop;
+	TH1I* fHistSS;
 	
 	Bool_t mWatchMode;	///< Flag if TDC watching is activated
 	std::vector< TGraph* > 	fPulseGraph;	///< Graphs of Pulse traces

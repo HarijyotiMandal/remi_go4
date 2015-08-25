@@ -11,6 +11,7 @@
 #include "TGo4Picture.h"
 
 #include "TH1.h"
+#include "TH2.h"
 #include "TF1.h"
 #include "TMath.h"
 #include "TString.h"
@@ -103,7 +104,28 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 		hname.Form("Acq_Tdc_Hits_%02i", fParentChannel->getChannelNbr()+1);
 		htitle.Form("No. of Peaks in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistNumRawPeaks = MakeH1<TH1I>(hname, htitle, HistTdchitsMax, -.5, HistTdchitsMax-.5, folder);
-		
+
+		folder.Form(basefolder + "/Analysis/AcqChan%02i", fParentChannel->getChannelNbr()+1);
+
+		hname.Form("Acq_Tdc_FWHM_%02i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("FWHM of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+		fHistFWHM = MakeH1<TH1I>(hname, htitle, 100, 0, 50, folder);
+
+		hname.Form("Acq_Tdc_Height_%02i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+		fHistMaximum = MakeH1<TH1I>(hname, htitle, 100, 0, 50000, folder);
+
+		hname.Form("Acq_Tdc_Height_FWHM_%02i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("FWHM vs. Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+		fHistFWHMvsMaximum = MakeH2<TH2I>(hname, htitle, 300, -2, 50, 300, 0, 30000, folder, "FWHM", "Height");
+
+		hname.Form("Acq_Tdc_Start_vs_Stop_%02i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Start vs. Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+		fHistStartStop = MakeH2<TH2I>(hname, htitle, 500, 0, 500, 500, 0, 500, folder, "Start", "Stop");
+
+		hname.Form("Acq_Tdc_Start_over_Stop_%02i", fParentChannel->getChannelNbr()+1);
+		htitle.Form("Start / Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+		fHistSS = MakeH1<TH1I>(hname, htitle, 500, 0, 1, folder);
 	}
 
 	// Initialise Watchmode if requested
@@ -281,7 +303,7 @@ void TRemiAcqirisSoftTdc::startstop(TRemiAcqirisPeak * p, TRemiAcqirisPuls *Puls
 			break;
 	Int_t start = i;
 
-	//go right form center until either i < pulslength, or the datapoint is inside the noise
+	//go right from center until either i < pulslength, or the datapoint is inside the noise
 	//or we go from the previous one (i-1) to the actual one (i) through the baseline
 	for (i = center; i< pulslength; ++i)				
 		if ((TMath::Abs(Data[i]-baseline) < threshold) || (((Data[i]-baseline) * (Data[i-1]-baseline)) < 0) )
@@ -354,7 +376,18 @@ template <typename T> void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope
 void TRemiAcqirisSoftTdc::fillRawSpectra()
 {
 	for (UInt_t i=0; i<fParentChannel->getNbrPeaks(); i++)
+	{
 		fHistRawPeaks->Fill(fParentChannel->getPeak(i)->getPosition());
+
+		fHistMaximum->Fill(fParentChannel->getPeak(i)->getMaximum());
+		fHistFWHM->Fill(fParentChannel->getPeak(i)->getFWHM());
+		fHistFWHMvsMaximum->Fill(fParentChannel->getPeak(i)->getFWHM(), fParentChannel->getPeak(i)->getMaximum());
+		fHistStartStop->Fill(fParentChannel->getPeak(i)->getStartPos(), fParentChannel->getPeak(i)->getStopPos());
+
+		if (fParentChannel->getPeak(i)->getStartPos() != fParentChannel->getPeak(i)->getStopPos())
+			fHistSS->Fill(fParentChannel->getPeak(i)->getStartPos() / Double_t(fParentChannel->getPeak(i)->getStopPos()));
+	}
+
 	fHistNumRawPeaks->Fill(fParentChannel->getNbrPeaks());
 }
 
@@ -592,9 +625,11 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			TRemiAcqirisPeak * Peak = Pulse->addPeak();
 			Peak->setPositionNs(pos);
 			Peak->setPolarity(polarity);
-			//startstop<T>(Peak, Pulse);
-			//maximum<T>(Peak, Pulse);
-			//fwhm<T>(Peak, Pulse);
+
+			// These are only needed for the Acq/Analysis plots
+			startstop<T>(Peak, Pulse);
+			maximum<T>(Peak, Pulse);
+			fwhm<T>(Peak, Pulse);
 
 			// to prevent the same Signal to be found twice increase the index i by the value of delay
 			i+=delay;
