@@ -26,7 +26,7 @@
 #include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
 
-
+using namespace std;
 
 /**
 * \brief Principal constructor, used by TRemiCalcFact
@@ -35,7 +35,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		:TGo4EventProcessor(name), 
 		TRemiIncludeFunctions(CALCCONFIG),
 		tofOld(0)
-{
+{ 
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle;
 
 	cout << "**** TRemiCalcProc: Create" << endl;
@@ -144,6 +144,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 	
+	
+	
 	mParticles = std::vector<TRemiParticle> ();
 	
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
@@ -191,6 +193,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (CoincFinderIt == fCoincidenceHandler.end())
 			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
 	}
+	
+	
+	
+
+	
+	
+	
+	
+	
 	
 	
 	//-----------------------------------------------------------------//
@@ -739,6 +750,21 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
 	
+	
+	CoincFilestr = new ofstream[fOutputCoincHandler.size()];
+	headerWritten = new bool[fOutputCoincHandler.size()];
+	// Noew Loop through all coincidence channels selected for output to initilize the output files of the coinc channels
+	for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
+	{ 
+	    headerWritten[i] = false;
+	    
+	    CoincFilestr[i].open( fOutputCoincHandler[i]->GetShortName() + ".dat" );
+	    CoincFilestr[i] << "# Coinc Long Name: " << fOutputCoincHandler[i]->GetLongName() << endl;
+	    CoincFilestr[i] << "# Coinc Short Name: " << fOutputCoincHandler[i]->GetShortName() << endl;
+	    CoincFilestr[i] << "# Number of Particles in Coinc: " << fOutputCoincHandler[i]->GetNumParticles() << endl;
+	    
+	}
+	
 }
 //***********************************************************
 TRemiCalcProc::TRemiCalcProc()
@@ -774,7 +800,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 	if (fInput->IsValid())
 	{	
-		UShort_t i;
+		
 		mParticles.clear();
 		mCoincidences.clear();
 
@@ -794,13 +820,13 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
 		
 		// Input histograms
-		for (i=0; i<mNumIonHits; i++)
+		for (UShort_t i=0; i<mNumIonHits; i++)
 		{
 			fTr_input->Fill(fInput->fiIonHits[i].Tof());
 			fXYr_input->Fill(fInput->fiIonHits[i].X(), fInput->fiIonHits[i].Y());
 		}
 		
-		for (i=0; i<mNumElecHits; i++)
+		for (UShort_t i=0; i<mNumElecHits; i++)
 		{
 			fTe_input->Fill(fInput->fiElectronHits[i].Tof());
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
@@ -820,7 +846,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		
 		
 		// Coincidence histograms
-		for (i=0; i<mNumIonHits; i++)
+		for (UShort_t i=0; i<mNumIonHits; i++)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
 		{
 			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
@@ -843,7 +869,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		
 
 		// Electron-ion coincidence
-		for (i=0; i<mNumIonHits; i++)
+		for (UShort_t i=0; i<mNumIonHits; i++)
 			for (UShort_t j=0; j<mNumElecHits; j++)
 			{
 				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
@@ -854,14 +880,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-		for (i=0; i<mNumElec; i++)
+		for (UShort_t i=0; i<mNumElec; i++)
 		{
 			fMomCalc[i].Clear();
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiElectronHits);
 			fMomCalc[i].FillMomentumHistograms();
 		}
 
-		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
+		for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
 			fMomCalc[i].Clear();
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiIonHits);
@@ -879,13 +905,18 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// spectra with coincidences and sum spectra //
 		//-------------------------------------------//
 		
-		for (i=0; i<mNumCoincidenceChannels; i++)
+		for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		{
+			fCoincidenceHandler[i].Clear();
 			Bool_t conditionFlag = fConCtsVsDelay[i]->Test(mDelayPP);
+			//if(fConCtsVsDelay[i]->Test(mDelayPP) == false && mDelayPP < -800 && i == 1)
+			//{
+			//  cout << "Delay: " <<  mDelayPP << endl;
+			//}
 			
 			if(conditionFlag)
 			{
-				fCoincidenceHandler[i].Clear();
+				
 				fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 				fCoincidenceHandler[i].FillCoincidenceHistograms();
 				
@@ -982,19 +1013,33 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (UInt_t j=0; j<fOutputMomCalc[i]->GetCalculatedParticles().size(); j++)
 			{
 				fOutput->AddParticle(*(fOutputMomCalc[i]->GetCalculatedParticles()[j]));
+				
+				
+				
+				
+				
 				OutputCounter++;
 			}
 		}
 		
 		// Loop through all coincidence channels selected for output
 		for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
-		{
+		{ 
 			// Now loop through all actual events for the gicen channel
 			for (UInt_t j=0; j<fOutputCoincHandler[i]->GetFoundCoincidences().size(); j++)
 			{
+			      
+			  
 				fOutput->AddCoincidence(*(fOutputCoincHandler[i]->GetFoundCoincidences()[j]));
+				
+				
+				
+			      
+				
 				OutputCounter++;
+				
 			}
+			
 		}
 
 		if (OutputCounter)
@@ -1005,6 +1050,12 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
 	
+	
+	
+	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
+	{
+		fCoincidenceHandler[i].Clear();
+	}
 	return valid;
 } // Calc Event Processor
 

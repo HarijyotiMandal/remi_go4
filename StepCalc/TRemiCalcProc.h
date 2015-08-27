@@ -10,6 +10,9 @@
 #define CALCCONFIG "cCalc.conf"
 
 
+#include <fstream>
+
+
 #include "TRemiCalcProcMomentum.h"
 #include "TRemiCalcProcCoincidences.h"
 #include "../Core/TRemiIncludeFunctions.h"
@@ -24,6 +27,8 @@
 #include <vector>
 
 #include "TRandom3.h"
+
+using namespace std;
 
 class TRemiCalcParameter;
 class TRemiCalcEvent;
@@ -168,6 +173,9 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		/** \name Random numbers */  
 		TRandom3		fRandom; ///< Random number generator
+		
+		ofstream* CoincFilestr;	// Filestream Pointer for coincidence file
+		bool* headerWritten;
 
 	ClassDef(TRemiCalcProc,1);
 };
