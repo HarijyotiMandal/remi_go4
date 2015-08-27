@@ -8,6 +8,7 @@
 
 #include "HistExport/TRemiHistExport.h"
 #include "Rolling/TRemiRollingRatio.h"
+#include "Rolling/TRemiRollingValue.h"
 #include "../EventElement/TRemiCalcEvent.h"
 #include "../EventElement/TRemiFinishEvent.h"
 #include "../EventElement/TRemiUnpackEvent.h"
@@ -59,8 +60,9 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// Build Histogram Export Object;
 	fExport = new TRemiHistExport("Par Auto HistExport");
 
-	// Create Rolling Ratio
-	fRollingRatio = new TRemiRollingRatio("RatioExample");
+	// Create Rolling Ratio and Value
+	fRollingRatio = new TRemiRollingRatio();
+	fRollingValue = new TRemiRollingValue();
 
 	// Read from config file which Extract step is used
 	fConfigFile = new ConfigFile(MAINCONFIG);
@@ -196,6 +198,7 @@ TRemiAnalysis::~TRemiAnalysis()
 
 	delete fExport;
 	delete fRollingRatio;
+	delete fRollingValue;
 	delete fConfigFile;
 }
 //***********************************************************
@@ -347,6 +350,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 	}
 
 	fRollingRatio->Update();
+	fRollingValue->Update();
 
 	fLastEvent = count;
 	return 0;

@@ -9,11 +9,11 @@
 
 const TString TRemiRollingRatio::prefix_numer = "Ratio Numerator Condition: ";
 const TString TRemiRollingRatio::prefix_denom = "Ratio Denominator Condition: ";
-const TString TRemiRollingRatio::prefix_ratio = "Rolling Ratio: ";
+const TString TRemiRollingRatio::prefix_graph = "Rolling Ratio: ";
 
 const TString TRemiRollingRatio::suffix_numer = "_numerator";
 const TString TRemiRollingRatio::suffix_denom = "_denominator";
-const TString TRemiRollingRatio::suffix_ratio = "_rollingGraph";
+const TString TRemiRollingRatio::suffix_graph = "_rollingGraph";
 const TString TRemiRollingRatio::suffix_param = "_parameters";
 
 
@@ -23,7 +23,7 @@ const TString TRemiRollingRatio::suffix_param = "_parameters";
  * \param name Name, used for the Conditions, the RollingGraph, and the Parameters with respective suffixes
  * \param sourceHist Source histogram for the Conditions, used to generate the titles of the Conditions and the RollingGraph with respective prefixes
  * \param plotError Switch for plotting error bars
- * \param type Select which property of the histogram to use for calculating the ratio according to eRollingRatioType
+ * \param type Select which property of the histogram to use for calculating the ratio according to eRollingType
  * \param folder Internal path in the object browser were to add the Conditions, the RollingGraph, and the Parameters
  * \param NumPoints Passed to the RollingGraph
  * \param UpdateInterval Passed to the RollingGraph
@@ -38,7 +38,7 @@ TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotEr
 
 	fConRatioNumerator   = MakeWinCon(mName + suffix_numer, prefix_numer + mSourceHist, mSourceHist, folder);
 	fConRatioDenominator = MakeWinCon(mName + suffix_denom, prefix_denom + mSourceHist, mSourceHist, folder);
-	fRollingGraph  = MakeRollingGraph(mName + suffix_ratio, prefix_ratio + mSourceHist, NumPoints, UpdateInterval, folder);
+	fRollingGraph  = MakeRollingGraph(mName + suffix_graph, prefix_graph + mSourceHist, NumPoints, UpdateInterval, folder);
 }
 
 
@@ -78,7 +78,7 @@ void TRemiRollingRatio::UpdateSourceHist()
 		fConRatioDenominator->SetTitle(prefix_denom + newSourceHist);
 
 		fRollingGraph->Clear();
-		fRollingGraph->SetTitle(prefix_ratio + newSourceHist);
+		fRollingGraph->SetTitle(prefix_graph + newSourceHist);
 
 		mSourceHist = newSourceHist;
 	}

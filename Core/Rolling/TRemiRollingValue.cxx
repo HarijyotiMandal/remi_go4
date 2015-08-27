@@ -1,0 +1,138 @@
+#include "TRemiRollingValue.h"
+
+#include "TMath.h"
+#include "TGo4WinCond.h"
+#include "../RootMod/TRemiRollingGraph.h"
+
+#include "TRemiRollingParameter.h"
+
+
+const TString TRemiRollingValue::prefix_condi = "Value Condition: ";
+const TString TRemiRollingValue::prefix_graph = "Rolling Value: ";
+
+const TString TRemiRollingValue::suffix_condi = "_value";
+const TString TRemiRollingValue::suffix_graph = "_rollingGraph";
+const TString TRemiRollingValue::suffix_param = "_parameters";
+
+
+
+/**
+ * \brief Default Constructor
+ * \param name Name, used for the Condition, the RollingGraph, and the Parameters with respective suffixes
+ * \param sourceHist Source histogram for the Condition, used to generate the titles of the Condition and the RollingGraph with respective prefixes
+ * \param plotError Switch for plotting error bars
+ * \param type Select which property of the histogram to plot according to eRollingType
+ * \param folder Internal path in the object browser were to add the Condition, the RollingGraph, and the Parameters
+ * \param NumPoints Passed to the RollingGraph
+ * \param UpdateInterval Passed to the RollingGraph
+ */
+TRemiRollingValue::TRemiRollingValue(TString name, TString sourceHist, Bool_t plotError, Int_t type, TString folder, Int_t NumPoints, Int_t UpdateInterval) :
+TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotError), mType(type)
+{
+	fParRolling = MakeParam<TRemiRollingParameter>(mName + suffix_param, folder);
+	fParRolling->SetParameter("mSourceHist", mSourceHist);
+	fParRolling->SetParameter("mPlotError", mPlotError);
+	fParRolling->SetParameter("mType", mType);
+
+	fCondition    =       MakeWinCon(mName + suffix_condi, prefix_condi + mSourceHist, mSourceHist, folder);
+	fRollingGraph = MakeRollingGraph(mName + suffix_graph, prefix_graph + mSourceHist, NumPoints, UpdateInterval, folder);
+}
+
+
+/**
+ * \brief Destructor
+ */
+TRemiRollingValue::~TRemiRollingValue()
+{
+}
+
+
+/**
+ * \brief Call update for the sourceHist and the graph
+ */
+void TRemiRollingValue::Update()
+{
+	UpdateSourceHist();
+	UpdateGraph();
+}
+
+
+/**
+ * \brief Update the sourceHist
+ */
+void TRemiRollingValue::UpdateSourceHist()
+{
+	TString newSourceHist = fParRolling->mSourceHist;
+
+	if (!IsLinkedTo(newSourceHist))
+	{
+		fCondition->SetHistogram(newSourceHist);
+		fCondition->ResetCounts();
+		fCondition->SetTitle(prefix_condi + newSourceHist);
+
+		fRollingGraph->Clear();
+		fRollingGraph->SetTitle(prefix_graph + newSourceHist);
+
+		mSourceHist = newSourceHist;
+	}
+}
+
+
+/**
+ * \brief Test whether condition is linked to hist
+ */
+Bool_t TRemiRollingValue::IsLinkedTo(TString hist)
+{
+	if (hist.Length() == 0)
+		return kFALSE;
+
+	TString linkedHist = fCondition->GetLinkedHistogram();
+	return (hist == linkedHist);
+}
+
+
+/**
+ * \brief Update the graph
+ */
+void TRemiRollingValue::UpdateGraph()
+{
+	Int_t value = GetValue(fCondition);
+
+	Float_t error;
+	mPlotError = fParRolling->mPlotError;
+	if (mPlotError)
+		error = TMath::Sqrt(value);
+	else
+		error = 0;
+
+	fRollingGraph->Fill(value, 0, error);
+}
+
+
+/**
+ * \brief Read the value (as set by the type argument of the constructor) from the given condition
+ */
+Double_t TRemiRollingValue::GetValue(TGo4WinCond * c)
+{
+	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+
+	mType = fParRolling->mType;
+	switch (mType)
+	{
+	case kIntegral:
+		return c->GetIntegral(hist);
+	case kMean:
+		return c->GetMean(hist);
+	case kRMS:
+		return c->GetRMS(hist);
+	case kMax:
+		return c->GetCMax(hist);
+	default:
+		return c->GetIntegral(hist);
+	}
+}
+
+
+
+ClassImp(TRemiRollingValue);
+
