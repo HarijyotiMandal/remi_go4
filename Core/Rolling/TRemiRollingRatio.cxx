@@ -33,6 +33,8 @@ TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotEr
 {
 	fParRolling = MakeParam<TRemiRollingParameter>(mName + suffix_param, folder);
 	fParRolling->SetParameter("mSourceHist", mSourceHist);
+	fParRolling->SetParameter("mPlotError", mPlotError);
+	fParRolling->SetParameter("mType", mType);
 
 	fConRatioNumerator   = MakeWinCon(mName + suffix_numer, prefix_numer + mSourceHist, mSourceHist, folder);
 	fConRatioDenominator = MakeWinCon(mName + suffix_denom, prefix_denom + mSourceHist, mSourceHist, folder);
@@ -112,6 +114,7 @@ void TRemiRollingRatio::UpdateGraph()
 		ratio = 0;
 
 	Float_t error;
+	mPlotError = fParRolling->mPlotError;
 	if (mPlotError && (denominator != 0) && (numerator != 0))
 		error = ratio * TMath::Sqrt(numerator + denominator);
 	else
@@ -128,6 +131,7 @@ Double_t TRemiRollingRatio::GetValue(TGo4WinCond * c)
 {
 	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
 
+	mType = fParRolling->mType;
 	switch (mType)
 	{
 	case kIntegral:

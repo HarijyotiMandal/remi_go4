@@ -26,7 +26,7 @@ TRemiRollingParameter::~TRemiRollingParameter()
 }
 
 /**
- * \brief Set parameter name to value (will be overwritten if macro produced by ExportSettings.C is called)
+ * \brief Set string parameter name to value (will be overwritten if macro produced by ExportSettings.C is called)
  */
 void TRemiRollingParameter::SetParameter(TString name, TString value)
 {
@@ -43,6 +43,23 @@ void TRemiRollingParameter::SetParameter(TString name, TString value)
 	delete DataMembers;
 }
 
+/**
+ * \brief Set integer parameter name to value (will be overwritten if macro produced by ExportSettings.C is called)
+ */
+void TRemiRollingParameter::SetParameter(TString name, Int_t value)
+{
+	TObjArray * DataMembers = new TObjArray();
+	DataMembers->SetOwner(kTRUE);
+	GetMemberValues(DataMembers);
+
+	TGo4ParameterMember * member = dynamic_cast<TGo4ParameterMember*>(DataMembers->FindObject(name));
+	if (member) {
+		member->SetIntValue(value);
+		SetMemberValues(DataMembers);
+	}
+
+	delete DataMembers;
+}
 
 ClassImp(TRemiRollingParameter);
 
