@@ -4,18 +4,13 @@
 #include "TObjArray.h"
 #include "TGo4ParameterMember.h"
 
-/**
- * \brief Default constructor
- */
-TRemiRollingParameter::TRemiRollingParameter() : TGo4Parameter("TRemiRollingParameter")
-{
-}
 
 /**
- * \brief Constructor with name
+ * \brief Default constructor with optional name
  */
 TRemiRollingParameter::TRemiRollingParameter(const char* name) : TGo4Parameter(name)
 {
+	Init();
 }
 
 /**

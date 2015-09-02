@@ -52,6 +52,9 @@ TRemiRollingValue::~TRemiRollingValue()
  */
 void TRemiRollingValue::Update()
 {
+	if (! fParRolling->mUpdate)
+		return;
+
 	UpdateSourceHist();
 	UpdateGraph();
 }

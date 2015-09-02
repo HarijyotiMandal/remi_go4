@@ -55,6 +55,9 @@ TRemiRollingRatio::~TRemiRollingRatio()
  */
 void TRemiRollingRatio::Update()
 {
+	if (! fParRolling->mUpdate)
+		return;
+
 	UpdateSourceHist();
 	UpdateGraph();
 }
