@@ -522,8 +522,9 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
 	fHistMbIndex->Fill(mMbIndex);
-	
-	FillTo1DHist(mMbIndex, "Test", "Test Test", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Folder");
+
+//	EXAMPLE: How to create the same histogram as above via "Fill & Go"
+//	FillTo1DHist(mMbIndex, "Test", "Test Test", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Folder");
 
 	// Fill histograms for all sorted ion hits
 	for (j=0; j<mHit_r.size(); j++)
