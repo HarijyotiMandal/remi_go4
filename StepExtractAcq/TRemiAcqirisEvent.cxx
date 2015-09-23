@@ -152,6 +152,7 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	}
 
 
+/*
 	*input >>  mEventID;				//event time stamp
 
 	if (mGMD_present)
@@ -172,6 +173,34 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 		*input >> mBam;
 	if (mPpDelayEnc_present)
 		*input >> mPpDelayEnc;
+*/
+
+	if (mTimeStamp_present)
+		*input >> mTimeStamp;
+
+	*input >>  mEventID;				//event time stamp
+
+	if (mBunchIDdirect_present)
+		*input >> mBunchIdDirect;
+	if (mBunchID_present)
+		*input >> mBunchId;
+	if (mPpDelay_present)
+		*input >> mPpDelay;
+	if (mPpDelayEnc_present)
+		*input >> mPpDelayEnc;
+	if (mCrossCorr_present)
+		*input >> mCrossCorr;
+	if (mStreakCam_present)
+		*input >> mStreakCam;
+	if (mStreakCamFast_present)
+		*input >> mStreakCamFast;
+	if (mBam_present)
+		*input >> mBam;
+	if (mGMD_present)
+	{
+		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
+	}
+
 
 	*input >> mHorpos;				//horpos from acqiris
 	*input >> mNumBits;			//number of bits used for readout (either byte(8) or short(16))
