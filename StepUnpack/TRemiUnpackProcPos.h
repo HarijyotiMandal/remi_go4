@@ -77,6 +77,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		TGo4PolyCond*	fSortConPos;	///< Polygon conditions for the position
 		TGo4WinCond*	fConRad;	///< Radius condition
+		TGo4WinCond*	fSortConY;		///< Y-position condition
 		
 		TH1I*	fSortTofConPos;	///< Time-of-flight spectrum for sorted hits with position condition
 		TH2I*	fSortDelayVsTofConPos;	///< Histogram for Delay vs. sorted time of flight with position condition
@@ -85,6 +86,10 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortDelayVsX;	///< Histogram for Delay vs. sorted X
 		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
 		TH2I*	fSortDelayVsR;	///< Histogram for Delay vs. sorted R
+
+		TH2I*	fSortDelayVsXConTof;
+		TH2I*	fSortDelayVsYConTof;
+		TH2I*	fSortDelayVsXConTofConY;
 
 		std::vector<TH1I*>	fSortTofSepIndividual;
 		TH1I*				fSortTofSepRemaining;

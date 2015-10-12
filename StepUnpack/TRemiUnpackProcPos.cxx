@@ -177,6 +177,17 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		fSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
+		hname = "DelayX_ConTof_" + mShortName + "_sort";
+		htitle = "Delay vs. X " + mLongName + " with condition on Tof sorted hits";
+		fSortDelayVsXConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
+
+		hname = "DelayY_ConTof_" + mShortName + "_sort";
+		htitle = "Delay vs. Y " + mLongName + " with condition on Tof sorted hits";
+		fSortDelayVsYConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
+
+		hname = "DelayX_ConTof_ConY_" + mShortName + "_sort";
+		htitle = "Delay vs. X " + mLongName + " with condition on Tof and position Y sorted hits";
+		fSortDelayVsXConTofConY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 	}
 
 	
@@ -208,6 +219,10 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	fConRad = MakeWinCon(cname, ctitle, fSortR->GetName(), folder);
+
+	cname = "c_Y_" + mShortName + "_sort";
+	ctitle = mLongName + "Position Y condition for sorted hits";
+	fSortConY = MakeWinCon(cname, ctitle, fSortY->GetName(), folder);
 
 
 	// Create other objects and vectors //
@@ -261,9 +276,14 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		// Spectra with Tof condition
 		if (fcon_TofAll->Test(HitsIt->Tof()))
 		{
+			fSortDelayVsXConTof->Fill(HitsIt->X(), mDelayValue);
+			fSortDelayVsYConTof->Fill(HitsIt->Y(), mDelayValue);
+
 			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
-			if (mUseDelay)
+
+			if (fSortConY->Test(HitsIt->Y()))
 			{
+				fSortDelayVsXConTofConY->Fill(HitsIt->X(), mDelayValue);
 			}
 		}
 
