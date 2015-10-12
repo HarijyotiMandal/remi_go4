@@ -20,6 +20,7 @@
 
 #include "TGo4Log.h"
 #include "TGo4PolyCond.h"
+#include "TGo4WinCond.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -265,6 +266,22 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition";
 	fPos_e_conPePiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
+	// X-position vs. Delay histograms with conditions
+	hname = "X_Delay_" + electron_short + "_sort" + "_ConTof";
+	hname = "unp_" + hname;
+	htitle = electron_long + " X vs Delay sorted hits with " + ion_long + " and " + electron_long + " Tof condition";
+	fX_e_Delay_conTof = MakeH2<TH2I>(hname, htitle, "unp_electrons_hist_xy_bins", "unp_electrons_hist_xy_min", "unp_electrons_hist_xy_max", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "X [mm]", "Delay");
+
+	hname = "X_Delay_" + electron_short + "_sort" + "_ConP" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = electron_long + " X vs Delay sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition";
+	fX_e_Delay_conPePiCo = MakeH2<TH2I>(hname, htitle, "unp_electrons_hist_xy_bins", "unp_electrons_hist_xy_min", "unp_electrons_hist_xy_max", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "X [mm]", "Delay");
+
+	hname = "X_Delay_" + electron_short + "_sort" + "_ConTofY" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = electron_long + " X vs Delay sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition + Y";
+	fX_e_Delay_conTofY = MakeH2<TH2I>(hname, htitle, "unp_electrons_hist_xy_bins", "unp_electrons_hist_xy_min", "unp_electrons_hist_xy_max", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "X [mm]", "Delay");
+
 	// Electron-Electron-Ion Coincidence histograms
 	folder = basefolder + "/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
@@ -375,6 +392,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	cname = "c_Tof_" + electron_short + "_all";
 	fconTof_e = MakeWinCon(cname);
+
+	cname = "c_Y_" + electron_short;
+	fconY_e = MakeWinCon(cname);
 
 	cout << "**** TRemiUnpackProc: Created conditions" << endl;
 
@@ -518,6 +538,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fDelay_conPePiCo->Fill(mDelay);
 			fPos_r_conPePiCo->Fill(mHit_r[i].X(), mHit_r[i].Y());
 			fPos_e_conPePiCo->Fill(mHit_e[j].X(), mHit_e[j].Y());
+			fX_e_Delay_conPePiCo->Fill(mHit_e[j].X(), mDelay);
 		}
 
 		if (fconTof_r->Test(mHit_r[i].Tof()) && fconTof_e->Test(mHit_e[j].Tof()))
@@ -525,6 +546,12 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fDelay_conTof->Fill(mDelay);
 			fPos_r_conTof->Fill(mHit_r[i].X(), mHit_r[i].Y());
 			fPos_e_conTof->Fill(mHit_e[j].X(), mHit_e[j].Y());
+			fX_e_Delay_conTof->Fill(mHit_e[j].X(), mDelay);
+		}
+
+		if(fconTof_e->Test(mHit_e[j].Tof()) && fconY_e->Test(mHit_e[j].Y()))
+		{
+			fX_e_Delay_conTofY->Fill(mHit_e[j].X(), mDelay);
 		}
 	}
 
