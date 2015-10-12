@@ -91,6 +91,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortDelayVsYConTof;
 		TH2I*	fSortDelayVsXConTofConY;
 
+		TH2I*	fSortXvsRealtimeConTof;	///< Histogram for sorted X vs. the real time of reading in the data
+
 		std::vector<TH1I*>	fSortTofSepIndividual;
 		TH1I*				fSortTofSepRemaining;
 

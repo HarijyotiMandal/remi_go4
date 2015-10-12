@@ -22,6 +22,9 @@
 
 #include <algorithm>
 
+#include "TSystem.h"
+#include "TTime.h"
+
 /**
  * \brief Default constructor. Not to be used!
  */
@@ -151,7 +154,6 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Delay dependent plots
 	if (mUseDelay)
-
 	{
 		folder = basefolder + "/" + mShortName + "_sort" + "/Delay";
 		hname = "DelayTof_ConPos_" + mShortName + "_sort";
@@ -190,7 +192,13 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 		fSortDelayVsXConTofConY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 	}
 
-	
+
+	hname = "RealtimeX" + mShortName + "_sort";
+	htitle = "Sorted X "+ mLongName +" vs. real time of reading in the data ";
+	Double_t starttime = (Long64_t) (gSystem->Now()) / 1000;
+	fSortXvsRealtimeConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, starttime, starttime+1e5, folder, "X [mm]", "Time [s]");
+
+
 	// Histograms showing differences between neighbouring hits
 	folder = basefolder + "/" + mShortName + "_sort" + "/det/diff";
 	hname = "TofDiff_" + mShortName + "_sort";
@@ -285,6 +293,9 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 			{
 				fSortDelayVsXConTofConY->Fill(HitsIt->X(), mDelayValue);
 			}
+
+			Double_t realtime = (Long64_t) (gSystem->Now()) / 1000;
+			fSortXvsRealtimeConTof->Fill(HitsIt->X(), realtime);
 		}
 
 		// Spectra with Position condition
@@ -298,13 +309,13 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		}
 		
 		// Spectra with radius condition
-			if (fConRad->Test(HitsIt->R()))
+		if (fConRad->Test(HitsIt->R()))
+		{
+			if (mUseDelay)
 			{
-				if (mUseDelay)
-				{
-					fSortDelayVsTofConRad->Fill(HitsIt->Tof(),mDelayValue);
-				}
-			}	
+				fSortDelayVsTofConRad->Fill(HitsIt->Tof(),mDelayValue);
+			}
+		}	
 		
 	}
 	
