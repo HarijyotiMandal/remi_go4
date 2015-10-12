@@ -266,7 +266,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPos_e_conPePiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 	// Electron-Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
+	folder = basefolder + "/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
 	htitle = electron_long + " Tof e1+e2 vs. " + ion_long + " Tof";
