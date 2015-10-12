@@ -95,6 +95,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TGo4PolyCond*	fconPePiCo;
 		TGo4PolyCond*	fconPePePiCo;
+		TGo4PolyCond*	fconPePiPiCo;
 
 		TGo4PolyCond*	fconPos_r; // fSortConPos from TRemiUnpackProcPos for recoil ions
 		TGo4PolyCond*	fconPos_e; // fSortConPos from TRemiUnpackProcPos for electrons
@@ -118,6 +119,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fDelay_conPePePiCo;
 		TH2I*	fPos_r_conPePePiCo;
 		TH2I*	fPos_e_conPePePiCo;
+
+		TH2I*	fPePiPiCo;
+		TH2I*	fPePiPiCo_conPos;
+		TH2I*	fPePiPiCo_conTof;
+		TH1I*	fDelay_conPePiPiCo;
+		TH2I*	fPos_e_conPePiPiCo;
+		TH2I*	fPos_r_conPePiPiCo;
 		//@}
 
 
