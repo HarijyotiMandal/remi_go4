@@ -114,9 +114,11 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I*	fPos_r_conPePiCo;
 		TH2I*	fPos_e_conTof;
 		TH2I*	fPos_e_conPePiCo;
+		TH2I*	fX_r_Delay_conTof;
+		TH2I*	fX_r_Delay_conPePiCo;
 		TH2I*	fX_e_Delay_conTof;
 		TH2I*	fX_e_Delay_conPePiCo;
-		TH2I*	fX_e_Delay_conTofY;
+		TH2I*	fX_e_Delay_conTofconY;
 
 		TH2I*	fPePePiCo_conPos;
 		TH2I*	fPePePiCo_conTof;
