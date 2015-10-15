@@ -110,6 +110,24 @@ void TRemiRollingRatio::UpdateGraph()
 	Int_t numerator   = GetValue(fConRatioNumerator);
 	Int_t denominator = GetValue(fConRatioDenominator);
 
+	counter++;
+	if (true) {
+		if ((numerator < 10000) && (denominator < 10000)) {
+			return;
+		}
+
+//		if (counter <= 5000) {
+//			return;
+//		}
+
+		if (counter >= 50000) {
+			counter = 0;
+			TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+			hist->Reset();
+			return;
+		}
+	}
+
 	Float_t ratio;
 	if (denominator != 0)
 		ratio = (Float_t) numerator / denominator;
