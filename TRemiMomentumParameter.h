@@ -57,7 +57,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t u; ///< [V] acceleration voltage. Use correct sign! 
 		Float_t accel; ///< [m] acceleration length
 		Float_t drift; ///< [m] drift length
-		Int_t MASS; ///< [a.u.] mass of particle
+		Int_t MASS; ///< [amu] mass of particle
 		Int_t CHARGE; ///< [e] charge of particle. Use correct sign! 
 	
 	ClassDef(TRemiMomentumParameter,1);

@@ -174,6 +174,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder + "/energy";
 
 	fE_sum = MakeH1<TH1I> ("E_sum", "Energy - sum", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
+	fE_bind = MakeH1<TH1I> ("E_bind", "Binding energy", "anl_hist_ebind_bins", "anl_hist_ebind_min", "anl_hist_ebind_max", folder, "E_bind [eV]");
 	fE_sum_cpsum = MakeH1<TH1I> ("E_sum_cpsum", "Energy - sum, condition for Pz sum applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 	fE_sum_cres = MakeH1<TH1I> ("E_sum_cres", "Energy - sum, condition for resolution applies", hist_esum_bins, hist_esum_min, hist_esum_max, folder, "E_sum [eV]");
 
@@ -518,6 +519,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		// -------------------------
 			fE_sum->Fill(energy_sum);
+			fE_bind->Fill(energy_dep);
 		// -------------------------
 		
 			// --------------------------

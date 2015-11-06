@@ -238,7 +238,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 		condarray->ResetCounts();
 	else
 	{
-		condarray = new TGo4CondArray(name, elements, kWINDOW);
+		condarray = new TGo4CondArray(name, elements, kGO4CONDWINDOW);
 		condarray->SetValues(lowvalues[0], highvalues[elements-1]);
 		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
@@ -267,7 +267,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 		condarray->ResetCounts();
 	else
 	{
-		condarray = new TGo4CondArray(name, elements, kWINDOW);
+		condarray = new TGo4CondArray(name, elements, kGO4CONDWINDOW);
 		condarray->SetValues(xlow, xup);
 		for (Int_t i=0; i<elements; i++) 
 			(condarray->At(i))->SetValues(xlow,xup);
@@ -297,7 +297,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
 		if (hist)
 		{
-			condarray = new TGo4CondArray(name, elements, kWINDOW);
+			condarray = new TGo4CondArray(name, elements, kGO4CONDWINDOW);
 			condarray->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			for (Int_t i=0; i<elements; i++) 
 				(condarray->At(i))->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
@@ -325,7 +325,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t el
 		condarray->ResetCounts();
 	else
 	{
-		condarray = new TGo4CondArray(name, elements, kWINDOW);
+		condarray = new TGo4CondArray(name, elements, kGO4CONDWINDOW);
 		condarray->SetValues(values[0], values[elements]);
 		for (Int_t i=0; i<elements; i++)
 			(condarray->At(i))->SetValues(values[i],values[i+1]);
@@ -353,7 +353,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray->ResetCounts();
 	else
 	{
-		condarray = new TGo4CondArray(name, elements, kPOLYGON);
+		condarray = new TGo4CondArray(name, elements, kGO4CONDPOLYGON);
 		condarray->SetValues(cut);
 		condarray->Enable();
 		AddCondition(condarray, folder);
@@ -381,7 +381,7 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray->ResetCounts();
 	else
 	{
-		condarray = new TGo4CondArray(name, elements, kPOLYGON);
+		condarray = new TGo4CondArray(name, elements, kGO4CONDPOLYGON);
 		TCutG *cut = new TCutG ("polycondcut", points, xvalues, yvalues);
 		condarray->SetValues(cut);
 		delete (cut);

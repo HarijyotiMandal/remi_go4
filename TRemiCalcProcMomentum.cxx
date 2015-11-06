@@ -27,6 +27,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3)));
 	fieldname = basename + "longname";
 	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
+	fieldname = basename + "massfactor";
+	mMassFactor = CalcConf->read(fieldname.Data(), 1);
 	
 	fieldname = basename + "hist_plong_min";
 	Double_t hist_plong_min = CalcConf->read(fieldname.Data(), -1.);
@@ -181,7 +183,7 @@ void TRemiCalcProcMomentum::CalculateMomentum()
 	Float_t omega, alpha, pr, phi, b_field;
 	
 	// Constants of current particle
-	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS);
+	mMASS = mEMASS * static_cast<Double_t>(fParaMom->MASS) * mMassFactor;
 	mCHARGE = mECHARGE * static_cast<Double_t>(fParaMom->CHARGE);
 	mCHARGE_ABS = TMath::Abs(mCHARGE);
 	mACCEL_DIRECTION = TMath::Sign(1, fParaMom->ACCEL_DIRECTION);

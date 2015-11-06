@@ -49,6 +49,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPzr_Pzesum;	///< Histogram for ion calibration z-direction
 		TH2I*	fTofr_Esum;	///< Histogram ion longitudinal momentum vs. energy sum
 		TH1I*	fE_sum;	///< Histogram showing energy sum
+		TH1I*	fE_bind;	///< Histogram showing binding energy
 		TH1I*	fE_sum_cres;	///< Histogram showing energt sum with longitudinal momentum sum condition fulfilled.
 		TH1I*	fE_sum_cpsum;	///< Histogram showing energt sum with resolution condition fulfilled.
 		TH2I*	fPz_en;	///< Histogram for calibration of electron longitudinal momentum

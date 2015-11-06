@@ -79,6 +79,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		Double_t	mPtrans_const;	///< Constant for the calculation of transverse momentum
 		
+		Double_t	mMassFactor;	///< mass factor for conversion to SI
 		Double_t	mEMASS;	///< Electron rest mass
 		Double_t	mECHARGE;	///< Elementary charge
 		Double_t	mAUP;	///< Momentum conversion a.u. into SI

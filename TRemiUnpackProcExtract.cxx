@@ -26,8 +26,8 @@ TRemiUnpackProcExtract::TRemiUnpackProcExtract(ConfigFile* UnpackConf)
 	mNumTdcChan = UnpackConf->read ("num_tdc_chan", 16);
 	mNumTdcHits = UnpackConf->read ("num_tdc_hits", 10);
 	
-	mTdcGeoAddress = UnpackConf->read ("tdc_geo_address", 0);
-	mAdcGeoAddress = UnpackConf->read ("adc_geo_address", 2);
+	mTdcGeoAddress = UnpackConf->read ("tdc_geo_address", 2);
+	mAdcGeoAddress = UnpackConf->read ("adc_geo_address", 1);
 	
 	Double_t hist_raw_tdc_min = UnpackConf->read ("unp_hist_raw_tdc_min", 1);
 	Double_t hist_raw_tdc_max = UnpackConf->read ("unp_hist_raw_tdc_max", 5000);
