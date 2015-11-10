@@ -57,7 +57,7 @@ class TRemiIncludeFunctions
 		TRemiIncludeFunctions();
 		TRemiIncludeFunctions(const char* config_name);
 		TRemiIncludeFunctions(ConfigFile* ConfPointer);
-		~TRemiIncludeFunctions();
+		virtual ~TRemiIncludeFunctions();
 	
 	protected:
 		

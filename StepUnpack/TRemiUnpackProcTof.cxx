@@ -231,7 +231,8 @@ Double_t TRemiUnpackProcTof::CalculateSingleTof(Float_t McpTime)
 			return ( mTdcBins2ns * static_cast<Float_t>(McpTime) - fParaGlobal->to );
 	}
 	
-	
+	//TODO: Andreas 11.11.2015: Check return Value! What should it return - there was previously no return value???
+	return -99999999999999.;
 }
 
 

@@ -9,10 +9,11 @@ TRemiAcqirisArchive::TRemiAcqirisArchive()
 
 
 /** \brief Constructor for writing */
-TRemiAcqirisArchive::TRemiAcqirisArchive(EWriting w):
-mIsWriting(w),
-mFileSize(0)
-{}
+TRemiAcqirisArchive::TRemiAcqirisArchive(EWriting w)
+{
+  mFileSize = 0;
+  mIsWriting = w;
+}
 
 /** \brief Constructor for reading */
 TRemiAcqirisArchive::TRemiAcqirisArchive(TString FileName, EWriting w):

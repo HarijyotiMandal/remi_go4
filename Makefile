@@ -5,7 +5,7 @@ endif
 include $(GO4SYS)/Makefile.config
 
 # Switching Debug mode on, If you want to have optimized code instead of debug option, comment the following line
-DOOPTIMIZATION = false
+DOOPTIMIZATION = False
 
 # Enter additional libraries needed for this project
 USER_LIB_DEP     = 

@@ -328,11 +328,23 @@ void TRemiCalcProcMomentum::Clear()
 void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits)
 {
 	// Variables used in Newton algorithm
-	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg, scalePall, n_dm, n_twoam, n_twomq;
-	Int_t n_i;
+	Float_t n_epsilon = 0.0;
+	Float_t n_tof = 0.0;
+	Float_t n_dtof = 0.0;
+	Float_t n_tof_input= 0.0;
+	Float_t n_pz = 0.0;
+	Float_t n_arg = 0.0;
+	Float_t n_sqrtarg = 0.0;
+	Float_t scalePall = 0.0;
+	Float_t n_dm = 0.0;
+	Float_t n_twoam = 0.0;
+	Float_t n_twomq = 0.0;
+	
+	Int_t n_i = 0;
 
 	// Variables for transverse momentum
-	Float_t omega, alpha, pr, phi, b_field, PtransConst;
+	Float_t omega, alpha, pr, phi, b_field;
+	Float_t PtransConst = 0.0;
 	
 	// Constant for transverse momentum
 	if (fParaMom->MagneticField)
