@@ -517,10 +517,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				}
 				fEn1_En2->Fill(mMomElec[0].Energy(), mMomElec[1].Energy());
 			}
-		// -------------------------
+			// -------------------------
 			fE_sum->Fill(energy_sum);
 			fE_bind->Fill(energy_dep);
-		// -------------------------
+			// -------------------------
 		
 			// --------------------------
 			// triple electron energy sum

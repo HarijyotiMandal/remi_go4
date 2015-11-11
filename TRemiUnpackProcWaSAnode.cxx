@@ -97,7 +97,6 @@ TRemiUnpackProcWaSAnode::~TRemiUnpackProcWaSAnode()
 void TRemiUnpackProcWaSAnode::CalculatePosition()
 {
 	// Definitions
-	Float_t xr, yr, q[3], qsum;
 	Int_t pattern[mNumHits];
 	Bool_t flag_pos[mNumHits];
 	TRandom3 random(0);
@@ -119,15 +118,19 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 		// Calculate position
 		if ( flag_pos[i] )
 		{
-			q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-			q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-			q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->ADC[mAdcChanWe] 
+											+ static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->ADC[mAdcChanSt] 
+											+ static_cast<Float_t>(random.Rndm()) - 0.5 );
+			q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->ADC[mAdcChanMe] 
+											+ static_cast<Float_t>(random.Rndm()) - 0.5 );
 			if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 			qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-			xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum - ( fParaPos->xo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) + fParaPos->yo*TMath::Sin(TMath::DegToRad()*fParaPos->phi) );
-			yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum - ( fParaPos->yo*TMath::Cos(TMath::DegToRad()*fParaPos->phi) - fParaPos->xo*TMath::Sin(TMath::DegToRad()*fParaPos->phi)  );
-			mPos[i]->SetX(xr);
-			mPos[i]->SetY(yr);
+			// scale raw coordinates
+			xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum;
+			yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum;
+			mPos[i]->SetX(xr - fParaPos->xo);
+			mPos[i]->SetY(yr - fParaPos->yo);
 			mPos[i]->Rotate(fParaPos->phi);
 			mPos[i]->Enable();
 			fRad[i]->Fill(mPos[i]->R());
@@ -140,7 +143,7 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 /**
  * \brief Cross-Talk compensation routine (after RoentDek)
  */
-void TRemiUnpackProcWaSAnode::CrossTalkComp(Float_t &wedge, Float_t &strip, Float_t &meander)
+void TRemiUnpackProcWaSAnode::CrossTalkComp(Double_t &wedge, Double_t &strip, Double_t &meander)
 {
 	Float_t a, b, det, msCS, mwCS, wsCS, norm=1;
 	Float_t nwedge, nstrip, nmeander;
