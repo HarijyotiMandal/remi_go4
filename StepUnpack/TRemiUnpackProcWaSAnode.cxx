@@ -100,21 +100,19 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	// Calculate position
 	if ( flag_pos && fRawData->fiTDC[mTdcChanMCP].size())
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] 
+									+ static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] 
+									+ static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] 
+									+ static_cast<Float_t>(random.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
-		
-		xr = det_px2mm*q[mAdcChanWe]/qsum;
-		yr = det_px2mm*q[mAdcChanSt]/qsum;
-		WasXY.SetXY(xr,yr);
+		// scale raw coordinates
+		xr = fParaPos->scalex * det_px2mm * q[mAdcChanWe]/qsum;
+		yr = fParaPos->scaley * det_px2mm * q[mAdcChanSt]/qsum;
+		WasXY.SetXY(xr - fParaPos->xo, yr - fParaPos->yo);
 		WasXY.Rotate(fParaPos->phi);
-		
-		WasXY.SetX(WasXY.X()*fParaPos->scalex - fParaPos->xo);
-		WasXY.SetY(WasXY.Y()*fParaPos->scaley - fParaPos->yo);
-		//xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
-		//yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
 
 		//if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
 		if ( WasXY.R()-(fParaPos->size_mm-5)/2 <0 ) 

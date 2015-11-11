@@ -90,9 +90,11 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		Bool_t e2e;	///< (e,2e) flag
 		Bool_t eCE;	///< CE flag
 		TH2I*	fHistEsumVsPz;	///< electron energy sum vs pz
+		TH2I*	fHistPzePsum;		///< ion longitudinal momentum vs electron momentum sum
 		TH1I*	fHistEsum;	///< electron energy sum
 		Double_t Esum;
 		Double_t Tmp;
+		Double_t eMomZ;
 		TGo4WinCond*	fConEsum;	///< Condition on energy sum of electrons
 		//@}
 		

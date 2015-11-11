@@ -158,7 +158,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		}
 	}
 	if (Count==2 && mNumParticles==3) e2e = kTRUE;
-	if (Count==1 && mNumParticles>Count) eCE = kTRUE;
+	if (Count==1 && mNumParticles>Count+1) eCE = kTRUE;
 	
 	
 	for (std::vector<UInt_t>::iterator ThisEIdentifier = mElectronIdentifiers.begin(); ThisEIdentifier != mElectronIdentifiers.end(); ++ThisEIdentifier)
@@ -211,13 +211,17 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	// (e,2e) specific
 	if (mNumElectrons==2 && mNumParticles==3)
 	{
-		hname = "EeSum_pz" + mShortName;
+		hname = "EeSum_pz_" + mShortName;
 		htitle = "Energy sum vs. electron pz for " + mLongName + " coincidence";
 		fHistEsumVsPz = MakeH2<TH2I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", folder, "Esum (eV)", "Pz_e1,e2 (a.u.)");
 	
 		hname = "Esum_" + mShortName;
 		htitle = "Electron energy sum for " + mLongName + " coincidence";
 		fHistEsum = MakeH1<TH1I>(hname, htitle, "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "E_e1 + E_e2 (eV)");
+		
+		hname = "Pze_ePsum_" + mShortName;
+		htitle = "Ion Pz vs. electron Pz sum " + mLongName + " coincidence";
+		fHistPzePsum = MakeH2<TH2I>(hname, htitle, "calc_electrons_hist_mom_bins", "calc_electrons_hist_mom_min", "calc_electrons_hist_mom_max", "calc_ions_hist_mom_bins", "calc_ions_hist_mom_min", "calc_ions_hist_mom_max", folder, "P_e1 + P_e2 (a.u.)", "Pz_i (a.u.)");
 	}
 	
 	if (mElectronCorrelation)
@@ -713,13 +717,18 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 		{
 			if ( e2e ){
 				Tmp = 0;
+				eMomZ = 0;
 				for (UInt_t j=0; j<mNumParticles; j++)
 				{
 					if((*fPartIts[j])->GetMass()==1.)
+					{
 						Tmp += (*fPartIts[j])->Energy();
+						eMomZ += (*fPartIts[j])->Mom().Z();
+					}
 				}
 				if(fConEsum->Test(Tmp))
 					Esum = Tmp;
+				eMomZ -= mMomProjectile.Z();
 			}
 			if(mMissingPosition)
 			{
@@ -866,6 +875,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 				if (e2e && ((*CoinIt)->GetParticle(j).GetMass() == 1.))
 				{
 					fHistEsumVsPz->Fill(Esum,(*CoinIt)->GetParticle(j).Mom().Z());
+					fHistPzePsum->Fill(eMomZ,(*CoinIt)->GetMomentumSum().Z() - eMomZ);
 				}
 				if ( eCE && (*CoinIt)->GetParticle(j).GetMass()==1. ){
 					fHistKerVsEne[j]->Fill((*CoinIt)->GetKer(), (*CoinIt)->GetParticle(j).Energy() );

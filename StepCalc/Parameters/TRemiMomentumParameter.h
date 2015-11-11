@@ -69,7 +69,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 			NewtonMaxI= 20;
 			u=20;
 			accel=.11;
-			drift=0.;
+			drift=.22;
 		}
 		
 	ClassDef(TRemiMomentumParameter,1);
