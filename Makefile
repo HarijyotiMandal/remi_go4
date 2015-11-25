@@ -70,11 +70,15 @@ $(EXUSERSRC_LINKDEF): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF_OPEN) $(EXUSERSRC_LINKD
 	@/bin/echo -e "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
 	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
 
+clean-docs::
+	@rm -rf doc/latex/*
+	@rm -rf doc/html/*
+
 clean-bin::
 	@rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_LINKDEF)
 	@rm -f $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP) $(EXUSERSRC_DS) $(EXUSERSRC_DH)
 
-clean:: clean-bin
+clean:: clean-bin clean-docs
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
 docs::
