@@ -110,6 +110,13 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4Picture*	fPicPyVsOther;	///< Picture showing the spectra of Y momenta vs. some of other Y momenta
 		std::vector<TGo4Picture*>	fPicPartSumY;	///< Picture showing y momentum sum related information for each particle
 		std::vector<TH2I*>	fHistPzSumVsPz;	/// Spectra showing spectra of the Z momentum sum vs. Z momentum components
+	
+		std::vector<TH2I*>	fHistPxel2VsPxel1;/// Spectra showing correlation plot
+		std::vector<TH2I*>	fHistPxel2VsPxel11hit;/// Spectra showing correlation plot but only when 1 electron is detected
+		std::vector<TH2I*>	fHistPxel2VsPxel11hitsym;/// Spectra showing symmetrized correlation plot but only when 1 electron is detected
+		std::vector<TH2I*>	fHistPyel2VsPyel1;/// Spectra showing correlation plot
+		std::vector<TH2I*>	fHistPyel2VsPyel11hit;/// Spectra showing correlation plot but only when 1 electron is detected
+		std::vector<TH2I*>	fHistPyel2VsPyel11hitsym;/// Spectra showing symmetrized correlation plot but only when 1 electron is detected		
 		std::vector<TH2I*>	fHistPzel2VsPzel1;/// Spectra showing correlation plot
 		std::vector<TH2I*>	fHistPzel2VsPzel11hit;/// Spectra showing correlation plot but only when 1 electron is detected
 		std::vector<TH2I*>	fHistPzel2VsPzel11hitsym;/// Spectra showing symmetrized correlation plot but only when 1 electron is detected

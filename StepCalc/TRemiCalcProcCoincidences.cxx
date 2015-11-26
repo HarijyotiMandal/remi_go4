@@ -186,9 +186,19 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistPzSumVsPz = std::vector<TH2I*> (mNumParticles);
+	
+	fHistPxel2VsPxel1 = std::vector<TH2I*> (mNumParticles);
+	fHistPxel2VsPxel11hit = std::vector<TH2I*> (mNumParticles);
+	fHistPxel2VsPxel11hitsym = std::vector<TH2I*> (mNumParticles);
+	
+	fHistPyel2VsPyel1 = std::vector<TH2I*> (mNumParticles);
+	fHistPyel2VsPyel11hit = std::vector<TH2I*> (mNumParticles);
+	fHistPyel2VsPyel11hitsym = std::vector<TH2I*> (mNumParticles);
+	
 	fHistPzel2VsPzel1 = std::vector<TH2I*> (mNumParticles);
 	fHistPzel2VsPzel11hit = std::vector<TH2I*> (mNumParticles);
 	fHistPzel2VsPzel11hitsym = std::vector<TH2I*> (mNumParticles);
+	
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
@@ -414,23 +424,59 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistPzSumVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PzSum (a.u.)");
 		
+		//graph showing the px momentum of on electron vs the -Sum of the other particles (correlation plot)
+		hname = "X_Correlation_Graph_" + mShortName + "_case_of_" + mParticleNames[i];
+		htitle = "Correlation plot : Reconstructed Px of electron 2 vs Px electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistPxel2VsPxel1[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Px el 1 (a.u.)", "Px el 2 (a.u.)");
+
+		//graph showing the px momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "X_Correlation_Graph_1_Hit_" + mShortName + "_case_of_" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Px of electron 2 vs Px electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistPxel2VsPxel11hit[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Px el 1 (a.u.)", "Px el 2 (a.u.)");
+
+		//symmetrized graph showing the px momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "X_Sym_Correlation_Graph_1_Hit_" + mShortName + "case_of_" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Px of electron 2 vs Px electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistPxel2VsPxel11hitsym[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Px el 1 (a.u.)", "Px el 2 (a.u.)");
+		
+		//graph showing the py momentum of on electron vs the -Sum of the other particles (correlation plot)
+		hname = "Y_Correlation_Graph_" + mShortName + "_case_of_" + mParticleNames[i];
+		htitle = "Correlation plot : Reconstructed Py of electron 2 vs Py electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistPyel2VsPyel1[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Py el 1 (a.u.)", "Py el 2 (a.u.)");
+
+		//graph showing the py momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "Y_Correlation_Graph_1_Hit_" + mShortName + "_case_of_" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Py of electron 2 vs Py electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistPyel2VsPyel11hit[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Py el 1 (a.u.)", "Py el 2 (a.u.)");
+
+		//symmetrized graph showing the py momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
+		hname = "Y_Sym_Correlation_Graph_1_Hit_" + mShortName + "case_of_" + mParticleNames[i];
+		htitle = "Correlation plot (1 Hit) : Reconstructed Py of electron 2 vs Py electron 1 for NSDI of " + mParticleNames[i];
+		//hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistPyel2VsPyel11hitsym[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Py el 1 (a.u.)", "Py el 2 (a.u.)");
+		
 		//graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot)
-		hname = "Correlation Graph" + mShortName + "case of" + mParticleNames[i];
+		hname = "Z_Correlation_Graph_" + mShortName + "_case_of_" + mParticleNames[i];
 		htitle = "Correlation plot : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
 		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistPzel2VsPzel1[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+		fHistPzel2VsPzel1[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
 
 		//graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
-		hname = "Correlation Graph (1 Hit)" + mShortName + "case of" + mParticleNames[i];
+		hname = "Z_Correlation_Graph_1_Hit_" + mShortName + "_case_of_" + mParticleNames[i];
 		htitle = "Correlation plot (1 Hit) : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
 		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistPzel2VsPzel11hit[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+		fHistPzel2VsPzel11hit[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
 
 		//symmetrized graph showing the pz momentum of on electron vs the -Sum of the other particles (correlation plot) but only when 1 electron is detected
-		hname = "Symmetrized Correlation Graph (1 Hit) " + mShortName + "case of" + mParticleNames[i];
+		hname = "Z_Sym_Correlation_Graph_1_Hit_" + mShortName + "case_of_" + mParticleNames[i];
 		htitle = "Correlation plot (1 Hit) : Reconstructed Pz of electron 2 vs Pz electron 1 for NSDI of " + mParticleNames[i];
 		//hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistPzel2VsPzel11hitsym[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
+		fHistPzel2VsPzel11hitsym[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, "Pz el 1 (a.u.)", "Pz el 2 (a.u.)");
 
 
 
@@ -761,6 +807,11 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 	Int_t NumCoincidences = 0; // Count number of coincidences for the current channel
 	Float_t a= 0.0;  // variable for plotting the correlation plot
 	Float_t b= 0.0;  // variable for plotting the correlation plot
+    	Float_t c= 0.0;  // variable for plotting the correlation plot
+	Float_t d= 0.0;  // variable for plotting the correlation plot
+    	Float_t e= 0.0;  // variable for plotting the correlation plot
+	Float_t f= 0.0;  // variable for plotting the correlation plot
+    
 	TRemiPxyz MomOther; // Temporary object to store the momentum of all other particles in the coincidence
 	for (std::vector<TRemiCoincidence*>::iterator CoinIt = mFoundCoincidences.begin(); CoinIt != mFoundCoincidences.end(); ++CoinIt) // iterate through all coincidences recently found by this handler
 	{
@@ -812,6 +863,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());
 			fHistPySumVsPy[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetMomentumSum().Y());
 			fHistPzSumVsPz[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetMomentumSum().Z());
+			fHistPxel2VsPxel1[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), -(*CoinIt)->GetMomentumSum().X());
+			fHistPyel2VsPyel1[i]->Fill((*CoinIt)->GetParticle(i).Mom().Y(), -(*CoinIt)->GetMomentumSum().Y());
 			fHistPzel2VsPzel1[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), -(*CoinIt)->GetMomentumSum().Z());		
 			
 			MomOther = (*CoinIt)->GetMomentumSum() - (*CoinIt)->GetParticle(i).Mom();
@@ -832,12 +885,12 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 			for (UInt_t j=0; j<mNumParticles; j++)
 				if (i != j)
 				{
-					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
-					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
+					// fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+					// fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 		}
 
-fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().Y(), (*CoinIt)->GetParticle(1).Mom().X(), counter);
+//fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().Y(), (*CoinIt)->GetParticle(1).Mom().X(), counter);
 			//fprintf(pFile,"%.2f	%.2f	%.2f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(), CEP, counter);
 //			fprintf(pFile,"%.3f	%.3f	%.3f	\n", (*CoinIt)->GetParticle(1).Mom().Z(),sqrt((*CoinIt)->GetParticle(1).Mom().X()*(*CoinIt)->GetParticle(1).Mom().X()+(*CoinIt)->GetParticle(1).Mom().Y()*(*CoinIt)->GetParticle(1).Mom().Y()), CEP);
 
@@ -847,6 +900,14 @@ fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinI
 		NumCoincidences++;
 		a= (*CoinIt)->GetParticle(1).Mom().Z();
 		b= -(*CoinIt)->GetMomentumSum().Z();
+		
+		// To look at Correlations in X and Y direction
+		c= (*CoinIt)->GetParticle(1).Mom().Y();
+		d= -(*CoinIt)->GetMomentumSum().Y();
+		
+		e= (*CoinIt)->GetParticle(1).Mom().X();
+		f= -(*CoinIt)->GetMomentumSum().X();
+		
 		
 		if (mNumParticles == 3)
 			FillCoincidenceNewtonPlots(*(*CoinIt));
@@ -858,6 +919,14 @@ fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinI
 	fHistPzel2VsPzel11hit[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(a, b);
 	fHistPzel2VsPzel11hitsym[1]->Fill(b, a);	//or after kostas: fHistPzel2VsPzel11hitsym[1]->Fill(-a, -b);
+	
+	fHistPyel2VsPyel11hit[1]->Fill(c, d);
+	fHistPyel2VsPyel11hitsym[1]->Fill(c, d);
+	fHistPyel2VsPyel11hitsym[1]->Fill(d, c);	//or after kostas: fHistPyel2VsPyel11hitsym[1]->Fill(-c, -d);
+	
+	fHistPxel2VsPxel11hit[1]->Fill(e, f);
+	fHistPxel2VsPxel11hitsym[1]->Fill(e, f);
+	fHistPxel2VsPxel11hitsym[1]->Fill(f, e);	//or after kostas: fHistPxel2VsPxel11hitsym[1]->Fill(-e, -f);
 	}
 }
 

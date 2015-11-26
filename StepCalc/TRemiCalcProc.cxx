@@ -304,7 +304,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = " Tof io2 vs. time ";
 	fcounts2 = MakeH2<TH2I> (hname, htitle, counts_hist_bins, counts_hist_min, counts_hist_max, windowion2_counts_bins, windowion2_counts_min, windowion2_counts_max, folder, "time (counts)", "TOF [ns]");
 
-		folder = basefolder + "/time_evo";
+	folder = basefolder + "/time_evo";
 	hname = "electron1 tof vs time evolution" ;
 	htitle = " Tof electron1 vs. time ";
 	fcounts3 = MakeH2<TH2I> (hname, htitle, counts_hist_bins, counts_hist_min, counts_hist_max, windowelectron1_counts_bins, windowelectron1_counts_min, windowelectron1_counts_max, folder, "time (counts)", "TOF [ns]");

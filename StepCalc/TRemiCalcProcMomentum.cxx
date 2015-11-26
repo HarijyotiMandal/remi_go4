@@ -625,6 +625,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms2(Float_t CEP, Int_t counter)
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
 		ftofPtrans->Fill((*PartIt)->Tof(), (*PartIt)->Mom().Rho());
+		fEnergy->Fill( (*PartIt)->Energy() );
   	        fPtotalPlong->Fill( (*PartIt)->Mom().Length(),(*PartIt)->Mom().Z()); 
 		
 		// Also fill some check histograms with the scaled and shifted position values
