@@ -85,9 +85,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Coincidence related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< ion-ion coincidence plot
+		TH2I*	fPiPiUnCo;	///< ion-ion false coincidence plot
 		TH2I*	fPePe;	///< electron-electron coincidence plot
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+		Double_t	fIonStore;	///< Previous ion store
 		//@}
 
 		
