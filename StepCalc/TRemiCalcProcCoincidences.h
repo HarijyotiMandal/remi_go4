@@ -169,6 +169,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		//@{
 		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
 		std::vector< std::vector<TH2I*> >	fHistEnergy2Particle;	///< Energy correlation spectrum between two particles
+		std::vector< std::vector<TH2I*> >	fHistEnergy2ParticleUC;	///< Energy un-correlation spectrum between two particles
+		TRemiPxyz FalseParticle; ///< Store previous particle event
 		//@}
 		
 		/** \name Newton plots for three-particle coincidences */

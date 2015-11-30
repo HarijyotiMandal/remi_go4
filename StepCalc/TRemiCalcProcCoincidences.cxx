@@ -208,6 +208,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
 	fHistEnergy2Particle = std::vector< std::vector<TH2I*> > (mNumParticles);
+	fHistEnergy2ParticleUC = std::vector< std::vector<TH2I*> > (mNumParticles);
 	
 //-------------------------------------------------BW_20140521----------------------------------------------------
 //-----------------------------creating a PtransPlong along polarization direction--------------------------------
@@ -325,6 +326,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fHistKerVsEnergy[i] = MakeH2<TH2I>(hname, htitle, HistEnergyBins, HistEnergyMin, HistEnergyMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, "KER (eV)");
 		
 		fHistEnergy2Particle[i] = std::vector<TH2I*> (mNumParticles);
+		fHistEnergy2ParticleUC[i] = std::vector<TH2I*> (mNumParticles);
 		for (UInt_t j=0; j<mNumParticles; j++)
 			if (j != i)
 			{
@@ -347,6 +349,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 				hxtitle = "Energy " + mParticleNames[j] + " (eV)";
 				hytitle = "Energy " + mParticleNames[i] + " (eV)";
 				fHistEnergy2Particle[i][j] = MakeH2<TH2I>(hname, htitle, HistOtherEnergyBins, HistOtherEnergyMin, HistOtherEnergyMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+				
+				hname = "EnergyUnCorr_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
+				htitle  = "Energy un-correlation between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
+				hxtitle = "Energy " + mParticleNames[j] + " (eV)";
+				hytitle = "Energy " + mParticleNames[i] + " (eV)";
+				fHistEnergy2ParticleUC[i][j] = MakeH2<TH2I>(hname, htitle, HistOtherEnergyBins, HistOtherEnergyMin, HistOtherEnergyMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
 				
 				//NOTE: Here you can add momentum=momentum correlation plots between two particles in a n-particle coincide, just analoguous to fHistEnergy2Particle
 			}
@@ -683,7 +691,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		AddHistToPicture(fHistKerVsPy[i], fPicKerVsMomenta[i], 0, 1);
 		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
-	
+
+	// False coincidence object
+	FalseParticle.SetXYZ(0,0,0);
 	// Init Newton plots if necessary
 	if (mNumParticles == 3)
 		InitNewtonPlots(CalcConf);
@@ -887,9 +897,11 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms(Float_t CEP, Int_t cou
 				{
 					// fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 					// fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
+					// fHistEnergy2ParticleUC[i][j]->Fill( FalseParticle.Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 		}
-
+		// set object to current 1st particle momentum
+		FalseParticle = (*CoinIt)->GetParticle(0).Mom();
 //fprintf(pFile,"%.3f	%.3f	%.3f	%i	\n",(*CoinIt)->GetParticle(1).Mom().Z(),(*CoinIt)->GetParticle(1).Mom().Y(), (*CoinIt)->GetParticle(1).Mom().X(), counter);
 			//fprintf(pFile,"%.2f	%.2f	%.2f	%i  \n", (*CoinIt)->GetParticle(0).Mom().Z(), (*CoinIt)->GetParticle(1).Mom().Z(), CEP, counter);
 //			fprintf(pFile,"%.3f	%.3f	%.3f	\n", (*CoinIt)->GetParticle(1).Mom().Z(),sqrt((*CoinIt)->GetParticle(1).Mom().X()*(*CoinIt)->GetParticle(1).Mom().X()+(*CoinIt)->GetParticle(1).Mom().Y()*(*CoinIt)->GetParticle(1).Mom().Y()), CEP);
