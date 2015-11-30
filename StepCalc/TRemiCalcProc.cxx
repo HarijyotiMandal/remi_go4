@@ -502,10 +502,14 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
             fPiPiUnCo3->Fill(fIonStore2, fInput->fiIonHits[0].Tof());
             fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
             fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
-            
+			// event order
+// 			if(fIonStore<fInput->fiIonHits[0].Tof())
+// 				fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
+// 			else
+// 				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
 		}
 		fIonStore = fInput->fiIonHits[0].Tof();
-        fIonStore2 = fInput->fiIonHits[1].Tof();
+    fIonStore2 = fInput->fiIonHits[1].Tof();
 
 		// Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
