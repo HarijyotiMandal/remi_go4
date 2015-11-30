@@ -496,20 +496,43 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
 		{
 			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
-			fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
-            fPiPiUnCo2->Fill(fIonStore, fInput->fiIonHits[1].Tof());
-            fPiPiUnCo_all_0->Fill(fIonStore, fInput->fiIonHits[i].Tof());
-            fPiPiUnCo3->Fill(fIonStore2, fInput->fiIonHits[0].Tof());
-            fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
-            fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
-			// event order
+            
+			// PiPiUnCo (false coincidences) plus event order (from Thomas Pflüger 20151130)
+            
 // 			if(fIonStore<fInput->fiIonHits[0].Tof())
 // 				fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
 // 			else
 // 				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
+            
+            if(fIonStore<fInput->fiIonHits[0].Tof())
+            {
+                fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
+                fPiPiUnCo2->Fill(fIonStore, fInput->fiIonHits[1].Tof());
+                fPiPiUnCo_all_0->Fill(fIonStore, fInput->fiIonHits[i].Tof());
+            }
+ 			else
+            {
+ 				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
+                fPiPiUnCo2->Fill(fInput->fiIonHits[1].Tof(),fIonStore);
+                fPiPiUnCo_all_0->Fill(fInput->fiIonHits[i].Tof(),fIonStore);
+            }
+            
+            if(fIonStore2<fInput->fiIonHits[0].Tof())
+            {
+                fPiPiUnCo3->Fill(fIonStore2, fInput->fiIonHits[0].Tof());
+                fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
+                fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
+            }
+ 			else
+            {
+ 				fPiPiUnCo3->Fill(fInput->fiIonHits[0].Tof(),fIonStore2);
+                fPiPiUnCo4->Fill(fInput->fiIonHits[1].Tof(),fIonStore2);
+                fPiPiUnCo_all_1->Fill(fInput->fiIonHits[i].Tof(),fIonStore2);
+            }
+
 		}
 		fIonStore = fInput->fiIonHits[0].Tof();
-    fIonStore2 = fInput->fiIonHits[1].Tof();
+        fIonStore2 = fInput->fiIonHits[1].Tof();
 
 		// Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
