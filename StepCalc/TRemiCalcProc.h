@@ -85,17 +85,19 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Coincidence related objects */
 		//@{
 		TH2I*	fPiPiCo;	///< ion-ion coincidence plot
+		std::vector<TH2I*>	fPiPiUnCo;	///< ion-ion false coincidence plot
+		std::vector<TH2I*>	fPiPiUnCo_all;	///< ion-ion false coincidence plot - all
 		TH2I*	fPiPiUnCo1;	///< ion-ion false coincidence plot 1
-        TH2I*	fPiPiUnCo2;	///< ion-ion false coincidence plot 2
-        TH2I*	fPiPiUnCo_all_0;	///< ion-ion false coincidence plot - all ions of one trigger window with the first (0) ion of the event before
-        TH2I*	fPiPiUnCo3;	///< ion-ion false coincidence plot 3
-        TH2I*	fPiPiUnCo4;	///< ion-ion false coincidence plot 4
-        TH2I*	fPiPiUnCo_all_1;	///< ion-ion false coincidence plot - all ions of one trigger window with the second (1) ion of the event before
+		TH2I*	fPiPiUnCo2;	///< ion-ion false coincidence plot 2
+		TH2I*	fPiPiUnCo_all_0;	///< ion-ion false coincidence plot - all ions of one trigger window with the first (0) ion of the event before
+		TH2I*	fPiPiUnCo3;	///< ion-ion false coincidence plot 3
+		TH2I*	fPiPiUnCo4;	///< ion-ion false coincidence plot 4
+		TH2I*	fPiPiUnCo_all_1;	///< ion-ion false coincidence plot - all ions of one trigger window with the second (1) ion of the event before
 		TH2I*	fPePe;	///< electron-electron coincidence plot
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
-		Double_t	fIonStore;	///< Previous ion store
-        Double_t	fIonStore2;	///< Previous ion store 2
+		std::vector<Double_t>	fIonStore;	///< Previous ion store
+    Double_t	fIonStore2;	///< Previous ion store 2
 		//@}
 
 		
