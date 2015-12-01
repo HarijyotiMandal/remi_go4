@@ -504,29 +504,59 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 // 			else
 // 				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
             
+            // fIonStore           
             if(fIonStore<fInput->fiIonHits[0].Tof())
             {
                 fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
-                fPiPiUnCo2->Fill(fIonStore, fInput->fiIonHits[1].Tof());
-                fPiPiUnCo_all_0->Fill(fIonStore, fInput->fiIonHits[i].Tof());
             }
  			else
             {
  				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
+            }
+            
+            if(fIonStore<fInput->fiIonHits[1].Tof())
+            {
+                fPiPiUnCo2->Fill(fIonStore, fInput->fiIonHits[1].Tof());
+            }
+ 			else
+            {
                 fPiPiUnCo2->Fill(fInput->fiIonHits[1].Tof(),fIonStore);
+            }
+            
+            if(fIonStore<fInput->fiIonHits[i].Tof())
+            {
+                fPiPiUnCo_all_0->Fill(fIonStore, fInput->fiIonHits[i].Tof());
+            }
+ 			else
+            {
                 fPiPiUnCo_all_0->Fill(fInput->fiIonHits[i].Tof(),fIonStore);
             }
             
+            // fIonStore2 
             if(fIonStore2<fInput->fiIonHits[0].Tof())
             {
                 fPiPiUnCo3->Fill(fIonStore2, fInput->fiIonHits[0].Tof());
-                fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
-                fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
             }
  			else
             {
  				fPiPiUnCo3->Fill(fInput->fiIonHits[0].Tof(),fIonStore2);
+            }
+            
+            if(fIonStore2<fInput->fiIonHits[1].Tof())
+            {
+                fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
+            }
+ 			else
+            {
                 fPiPiUnCo4->Fill(fInput->fiIonHits[1].Tof(),fIonStore2);
+            }
+            
+            if(fIonStore2<fInput->fiIonHits[i].Tof())
+            {
+                fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
+            }
+ 			else
+            {
                 fPiPiUnCo_all_1->Fill(fInput->fiIonHits[i].Tof(),fIonStore2);
             }
 
