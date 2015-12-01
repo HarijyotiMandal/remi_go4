@@ -98,6 +98,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
 		std::vector<Double_t>	fIonStore;	///< Previous ion store
     Double_t	fIonStore2;	///< Previous ion store 2
+		UShort_t PiPiCoHits;	///< Predefined hits to correlate
 		//@}
 
 		

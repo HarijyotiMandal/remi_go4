@@ -168,6 +168,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t windowelectron2_counts_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "bins";
 	Int_t windowelectron2_counts_bins = fConfigFile->read(fieldname.Data(), 1000);
+	
+	PiPiCoHits = fConfigFile->read("calc_hist_hits_coinc",2);
 
 	// Constants for Output objects
 	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);
@@ -205,7 +207,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------------//
 
 	mParticles = std::vector<TRemiParticle> ();
-	fIonStore = std::vector<Double_t> (mNumIonHits);
+	fIonStore = std::vector<Double_t> (PiPiCoHits);
 
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
@@ -318,15 +320,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 
 	// Coincidence histograms
-	fPiPiUnCo = std::vector<TH2I*> (mNumIonHits);
-	fPiPiUnCo_all = std::vector<TH2I*> (mNumIonHits);
+	fPiPiUnCo = std::vector<TH2I*> (PiPiCoHits);
+	fPiPiUnCo_all = std::vector<TH2I*> (PiPiCoHits);
 	
 	folder = basefolder + "/P" + ion_short + "P" + ion_short;
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
-	for(Int_t i=0; i<mNumIonHits; i++)
+	for(Int_t i=0; i<PiPiCoHits; i++)
 	{
 		hname = "P" + ion_short + "P" + ion_short + "UnCo"; hname += i;
 		htitle = ion_long + " Tof 2 vs. Tof 1";
@@ -507,11 +509,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 
 		// Coincidence histograms
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=i+1; j<mNumIonHits; j++)
+		for (i=0; i<min(PiPiCoHits,mNumIonHits); i++)
+			for (UShort_t j=i+1; j<min(PiPiCoHits,mNumIonHits); j++)
 			{
 				fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
-
 				// PiPiUnCo (false coincidences) plus event order (from Thomas Pflüger 20151130)
 				if(fIonStore[i]<fInput->fiIonHits[j-1].Tof())
 				{
@@ -521,62 +522,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fPiPiUnCo[j-1]->Fill(fInput->fiIonHits[j-1].Tof(),fIonStore[i]);
 					fPiPiUnCo_all[i]->Fill(fInput->fiIonHits[j-1].Tof(),fIonStore[i]);
 				}
-	//             // fIonStore           
-	//             if(fIonStore<fInput->fiIonHits[0].Tof())
-	//             {
-	//                 fPiPiUnCo1->Fill(fIonStore, fInput->fiIonHits[0].Tof());
-	//             }
-	//  			else
-	//             {
-	//  				fPiPiUnCo1->Fill(fInput->fiIonHits[0].Tof(),fIonStore);
-	//             }
-	//             
-	//             if(fIonStore<fInput->fiIonHits[1].Tof())
-	//             {
-	//                 fPiPiUnCo2->Fill(fIonStore, fInput->fiIonHits[1].Tof());
-	//             }
-	//  			else
-	//             {
-	//                 fPiPiUnCo2->Fill(fInput->fiIonHits[1].Tof(),fIonStore);
-	//             }
-	//             
-	//             if(fIonStore<fInput->fiIonHits[i].Tof())
-	//             {
-	//                 fPiPiUnCo_all_0->Fill(fIonStore, fInput->fiIonHits[i].Tof());
-	//             }
-	//  			else
-	//             {
-	//                 fPiPiUnCo_all_0->Fill(fInput->fiIonHits[i].Tof(),fIonStore);
-	//             }
-	//             
-	//             // fIonStore2 
-	//             if(fIonStore2<fInput->fiIonHits[0].Tof())
-	//             {
-	//                 fPiPiUnCo3->Fill(fIonStore2, fInput->fiIonHits[0].Tof());
-	//             }
-	//  			else
-	//             {
-	//  				fPiPiUnCo3->Fill(fInput->fiIonHits[0].Tof(),fIonStore2);
-	//             }
-	//             
-	//             if(fIonStore2<fInput->fiIonHits[1].Tof())
-	//             {
-	//                 fPiPiUnCo4->Fill(fIonStore2, fInput->fiIonHits[1].Tof());
-	//             }
-	//  			else
-	//             {
-	//                 fPiPiUnCo4->Fill(fInput->fiIonHits[1].Tof(),fIonStore2);
-	//             }
-	//             
-	//             if(fIonStore2<fInput->fiIonHits[i].Tof())
-	//             {
-	//                 fPiPiUnCo_all_1->Fill(fIonStore2, fInput->fiIonHits[i].Tof());
-	//             }
-	//  			else
-	//             {
-	//                 fPiPiUnCo_all_1->Fill(fInput->fiIonHits[i].Tof(),fIonStore2);
-	//             }
-		}
+			}
+		for (i=0; i<PiPiCoHits; i++) fIonStore[i] = fInput->fiIonHits[i].Tof();
+		
 		// Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=0; j<mNumElecHits; j++)
@@ -587,10 +535,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// Electron-Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
 		{
-			// Store ion events
-			// (this is done here just to save another loop)
-			fIonStore[i] = fInput->fiIonHits[i].Tof();
-			// -------------------------------------------
 			for (UShort_t j=0; j<mNumElecHits; j++)
 			{
 				for (UShort_t k=j+1; k<mNumElecHits; k++)
