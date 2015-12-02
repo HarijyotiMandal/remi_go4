@@ -104,7 +104,11 @@ void TRemiRollingValue::UpdateGraph()
 	// Test the threshold for #counts in the conditions
 	if (fParRolling->mThreshold) {
 		Int_t thresholdCounts = fParRolling->mThresholdCounts;
-		if (value < thresholdCounts) {
+
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+		Double_t valueCounts = fCondition->GetIntegral(hist);
+
+		if (valueCounts < thresholdCounts) {
 			return;
 		}
 	}

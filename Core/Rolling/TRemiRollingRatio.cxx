@@ -113,7 +113,12 @@ void TRemiRollingRatio::UpdateGraph()
 	// Test the threshold for #counts in the conditions
 	if (fParRolling->mThreshold) {
 		Int_t thresholdCounts = fParRolling->mThresholdCounts;
-		if ((numerator < thresholdCounts) && (denominator < thresholdCounts)) {
+
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+		Double_t numeratorCounts   = fConRatioNumerator->GetIntegral(hist);
+		Double_t denominatorCounts = fConRatioDenominator->GetIntegral(hist);
+
+		if ((numeratorCounts < thresholdCounts) && (denominatorCounts < thresholdCounts)) {
 			return;
 		}
 	}
