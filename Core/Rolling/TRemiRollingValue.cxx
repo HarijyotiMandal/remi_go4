@@ -101,6 +101,31 @@ void TRemiRollingValue::UpdateGraph()
 {
 	Double_t value = GetValue(fCondition);
 
+	// Test the threshold for #counts in the conditions
+	if (fParRolling->mThreshold) {
+		Int_t thresholdCounts = fParRolling->mThresholdCounts;
+		if (value < thresholdCounts) {
+			return;
+		}
+	}
+
+//	// Dead time?
+//	if (mCounter <= 5000) {
+//		return;
+//	}
+
+	// Test whether the source histogram is to be cleared
+	if (fParRolling->mClear) {
+		mCounter++;
+		if (mCounter >= fParRolling->mClearInterval) {
+			mCounter = 0;
+			TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
+			hist->Reset();
+			return;
+		}
+	}
+
+	// Calculate the error
 	Float_t error;
 	mPlotError = fParRolling->mPlotError;
 	if (mPlotError)
@@ -108,6 +133,7 @@ void TRemiRollingValue::UpdateGraph()
 	else
 		error = 0;
 
+	// Plot the graph
 	fRollingGraph->Fill(value, 0, error);
 }
 
