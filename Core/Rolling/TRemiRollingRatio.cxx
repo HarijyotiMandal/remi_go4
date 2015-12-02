@@ -36,6 +36,7 @@ TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotEr
 	fParRolling->SetParameter("mPlotError", mPlotError);
 	fParRolling->SetParameter("mType", mType);
 
+	fLinkedHist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
 	fConRatioNumerator   = MakeWinCon(mName + suffix_numer, prefix_numer + mSourceHist, mSourceHist, folder);
 	fConRatioDenominator = MakeWinCon(mName + suffix_denom, prefix_denom + mSourceHist, mSourceHist, folder);
 	fRollingGraph  = MakeRollingGraph(mName + suffix_graph, prefix_graph + mSourceHist, NumPoints, UpdateInterval, folder);
@@ -84,6 +85,7 @@ void TRemiRollingRatio::UpdateSourceHist()
 		fRollingGraph->SetTitle(prefix_graph + newSourceHist);
 
 		mSourceHist = newSourceHist;
+		fLinkedHist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
 	}
 }
 
@@ -112,11 +114,9 @@ void TRemiRollingRatio::UpdateGraph()
 
 	// Test the threshold for #counts in the conditions
 	if (fParRolling->mThreshold) {
-		Int_t thresholdCounts = fParRolling->mThresholdCounts;
-
-		TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-		Double_t numeratorCounts   = fConRatioNumerator->GetIntegral(hist);
-		Double_t denominatorCounts = fConRatioDenominator->GetIntegral(hist);
+		Int_t thresholdCounts      = fParRolling->mThresholdCounts;
+		Double_t numeratorCounts   = fConRatioNumerator->GetIntegral(fLinkedHist);
+		Double_t denominatorCounts = fConRatioDenominator->GetIntegral(fLinkedHist);
 
 		if ((numeratorCounts < thresholdCounts) && (denominatorCounts < thresholdCounts)) {
 			return;
@@ -133,8 +133,7 @@ void TRemiRollingRatio::UpdateGraph()
 		mCounter++;
 		if (mCounter >= fParRolling->mClearInterval) {
 			mCounter = 0;
-			TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-			hist->Reset();
+			fLinkedHist->Reset();
 			return;
 		}
 	}
@@ -164,21 +163,19 @@ void TRemiRollingRatio::UpdateGraph()
  */
 Double_t TRemiRollingRatio::GetValue(TGo4WinCond * c)
 {
-	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-
 	mType = fParRolling->mType;
 	switch (mType)
 	{
 	case kIntegral:
-		return c->GetIntegral(hist);
+		return c->GetIntegral(fLinkedHist);
 	case kMean:
-		return c->GetMean(hist);
+		return c->GetMean(fLinkedHist);
 	case kRMS:
-		return c->GetRMS(hist);
+		return c->GetRMS(fLinkedHist);
 	case kMax:
-		return c->GetCMax(hist);
+		return c->GetCMax(fLinkedHist);
 	default:
-		return c->GetIntegral(hist);
+		return c->GetIntegral(fLinkedHist);
 	}
 }
 

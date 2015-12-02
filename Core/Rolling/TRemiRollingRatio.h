@@ -4,6 +4,7 @@
 #include "../TRemiIncludeFunctions.h"
 #include "TRemiRollingParameter.h"
 
+class TH1;
 class TGo4WinCond;
 class TRemiRollingGraph;
 
@@ -34,6 +35,7 @@ class TRemiRollingRatio : protected TRemiIncludeFunctions
 		TRemiRollingGraph * fRollingGraph;
 		TGo4WinCond * fConRatioNumerator;
 		TGo4WinCond * fConRatioDenominator;
+		TH1 * fLinkedHist;
 
 		TString mName;
 		TString mSourceHist;

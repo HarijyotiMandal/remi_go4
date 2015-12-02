@@ -34,6 +34,7 @@ TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotEr
 	fParRolling->SetParameter("mPlotError", mPlotError);
 	fParRolling->SetParameter("mType", mType);
 
+	fLinkedHist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
 	fCondition    =       MakeWinCon(mName + suffix_condi, prefix_condi + mSourceHist, mSourceHist, folder);
 	fRollingGraph = MakeRollingGraph(mName + suffix_graph, prefix_graph + mSourceHist, NumPoints, UpdateInterval, folder);
 }
@@ -77,6 +78,7 @@ void TRemiRollingValue::UpdateSourceHist()
 		fRollingGraph->SetTitle(prefix_graph + newSourceHist);
 
 		mSourceHist = newSourceHist;
+		fLinkedHist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
 	}
 }
 
@@ -104,9 +106,7 @@ void TRemiRollingValue::UpdateGraph()
 	// Test the threshold for #counts in the conditions
 	if (fParRolling->mThreshold) {
 		Int_t thresholdCounts = fParRolling->mThresholdCounts;
-
-		TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-		Double_t valueCounts = fCondition->GetIntegral(hist);
+		Double_t valueCounts  = fCondition->GetIntegral(fLinkedHist);
 
 		if (valueCounts < thresholdCounts) {
 			return;
@@ -123,8 +123,7 @@ void TRemiRollingValue::UpdateGraph()
 		mCounter++;
 		if (mCounter >= fParRolling->mClearInterval) {
 			mCounter = 0;
-			TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-			hist->Reset();
+			fLinkedHist->Reset();
 			return;
 		}
 	}
@@ -147,21 +146,19 @@ void TRemiRollingValue::UpdateGraph()
  */
 Double_t TRemiRollingValue::GetValue(TGo4WinCond * c)
 {
-	TH1* hist = TGo4Analysis::Instance()->GetHistogram(mSourceHist);
-
 	mType = fParRolling->mType;
 	switch (mType)
 	{
 	case kIntegral:
-		return c->GetIntegral(hist);
+		return c->GetIntegral(fLinkedHist);
 	case kMean:
-		return c->GetMean(hist);
+		return c->GetMean(fLinkedHist);
 	case kRMS:
-		return c->GetRMS(hist);
+		return c->GetRMS(fLinkedHist);
 	case kMax:
-		return c->GetCMax(hist);
+		return c->GetCMax(fLinkedHist);
 	default:
-		return c->GetIntegral(hist);
+		return c->GetIntegral(fLinkedHist);
 	}
 }
 
