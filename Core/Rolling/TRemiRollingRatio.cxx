@@ -107,8 +107,8 @@ Bool_t TRemiRollingRatio::IsLinkedTo(TString hist)
  */
 void TRemiRollingRatio::UpdateGraph()
 {
-	Int_t numerator   = GetValue(fConRatioNumerator);
-	Int_t denominator = GetValue(fConRatioDenominator);
+	Double_t numerator   = GetValue(fConRatioNumerator);
+	Double_t denominator = GetValue(fConRatioDenominator);
 
 	// Test the threshold for #counts in the conditions
 	if (fParRolling->mThreshold) {

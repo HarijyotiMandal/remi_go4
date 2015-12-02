@@ -99,7 +99,7 @@ Bool_t TRemiRollingValue::IsLinkedTo(TString hist)
  */
 void TRemiRollingValue::UpdateGraph()
 {
-	Int_t value = GetValue(fCondition);
+	Double_t value = GetValue(fCondition);
 
 	Float_t error;
 	mPlotError = fParRolling->mPlotError;
