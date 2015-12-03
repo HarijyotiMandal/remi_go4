@@ -53,7 +53,9 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
 		
-		TH1I*	fPlong;	///< Histograms for longitudinal momentum
+		TH1I*	fPtransX;	///< Histograms to show transverse X momentum
+		TH1I*	fPtransY;	///< Histograms to show transverse Y momentum
+		TH1I*	fPlong;	///< Histograms for longitudinal Z momentum
 		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
 		TH2I*	fPxy;	///< Histograms to show XY momentum
 		TH1I*	fEnergy;	///< Histogram to show energy
@@ -87,6 +89,10 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TGo4WinCond*	fConAnglePol;	///< Condition for the angle with the polarization axis
 		TGo4WinCond*	fConEnergy;   ///< Condition on the particle's energy, mainly useful to define different "kinds" of electrons
+		
+		TGo4WinCond*	fConPx;
+		TGo4WinCond*	fConPy;
+		TGo4WinCond*	fConPz;
 		
 		TH2I*	fXY_ConRad;	///< XY position with radius condition
 		TH2I*	fXY_centering;	///< XY position with radius condition for centering

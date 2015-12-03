@@ -123,8 +123,16 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 
 	folder = basefolder + "/" + mShortName + "/";
 
+	hname = "Ptrans_x_" + mShortName;
+	htitle = "Transverse (x) momentum " + mLongName;
+	fPtransX = MakeH1<TH1I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]");
+
+	hname = "Ptrans_y_" + mShortName;
+	htitle = "Transverse (y) momentum " + mLongName;
+	fPtransY = MakeH1<TH1I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_y [a.u.]");
+
 	hname = "Plong_" + mShortName;
-	htitle = "Longitudinal momentum " + mLongName;
+	htitle = "Longitudinal (z) momentum " + mLongName;
 	fPlong = MakeH1<TH1I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_z [a.u.]");
 
 	hname = "Ptrans_" + mShortName;
@@ -253,7 +261,8 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;
-	fConRad = MakeWinCon(cname, ctitle, fRadius->GetName(), folder);
+	hname = fRadius->GetName();
+	fConRad = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Energy_" + mShortName;
 	ctitle = "Condition on Energy of " + mLongName;
@@ -262,8 +271,23 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	
 	cname = "c_AnglePol_" + mShortName;
 	ctitle = "Angle between Polarization and " + mLongName +  "condition";
-	fConAnglePol = MakeWinCon(cname, ctitle, fAnglePolarization->GetName(), folder);
+	hname = fAnglePolarization->GetName();
+	fConAnglePol = MakeWinCon(cname, ctitle, hname, folder);
 	
+	cname = "c_Px_" + mShortName;
+	ctitle = "Condition on X-Momentum of " + mLongName;
+	hname = fPtransX->GetName();
+	fConPx = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_Py_" + mShortName;
+	ctitle = "Condition on Y-Momentum of " + mLongName;
+	hname = fPtransY->GetName();
+	fConPy = MakeWinCon(cname, ctitle, hname, folder);
+	
+	cname = "c_Pz_" + mShortName;
+	ctitle = "Condition on Z-Momentum of " + mLongName;
+	hname = fPlong->GetName();
+	fConPz = MakeWinCon(cname, ctitle, hname, folder);
 }
 
 /**
@@ -341,9 +365,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 				if (!fConRad->Test(mNewParticle.Length()))
 					continue;
 
-			// Longitudinal momentum in au
-
-
+				// Longitudinal momentum in au
 				n_tof_input = mNewParticle.Tof() * fParaMom->scaleT;
 				if (fParaMom->drift == 0.)
 				{ // if drift length is 0, calculate momentum analytically
@@ -369,8 +391,7 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					fNewtonI->Fill(n_i); // iterations spectrum
 				}
 
-			// Transverse momentum in au
-
+				// Transverse momentum in au
 				if (fParaMom->MagneticField == 0.) // don't use magnetic field -> linear approximation
 				{
 					pr = mNewParticle.R() / mNewParticle.Tof() * static_cast<Float_t>( mMILLI * mMass / (mNANO * mAUP) );
@@ -385,22 +406,24 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 					if (alpha == 0.) alpha = 0.001;
 					pr = PtransConst * b_field * mNewParticle.R() / ( TMath::Abs(TMath::Sin(0.5*alpha)) );
 					phi = fmod(mNewParticle.Phi() +  TMath::RadToDeg() * TMath::Sign( alpha / 2,  fParaMom->MagneticField * static_cast<Float_t>(mMass) ), 360); // calculation of phi (in degrees). The sign in front of alpha/2 is determined by the rotational direction of the cyclotron trajectory, which we derive from the product of B * q
-
 				}
 				mNewParticle.Mom().SetRhoPhiZ(pr, phi, n_pz);
-				
+
 				// Before adding the particle, check if we actually calculated momentum values
 				
 				if ( !TMath::IsNaN(mNewParticle.Mom().X()) && !TMath::IsNaN(mNewParticle.Mom().Y()) && !TMath::IsNaN(mNewParticle.Mom().Z()) && (n_i != fParaMom->NewtonMaxI) )
 				{
-
 					// Final scaling of momenta
 					scalePall = TMath::Sqrt(fParaMom->scaleEn);
 					mNewParticle.Mom().SetXYZ(mNewParticle.Mom().X() * fParaMom->scalePx * scalePall - fParaMom->shiftVx * mMass/mEMASS, mNewParticle.Mom().Y() * fParaMom->scalePy * scalePall - fParaMom->shiftVy * mMass/mEMASS, mNewParticle.Mom().Z() * fParaMom->scalePz * scalePall);
 					mNewParticle.Mom().RotateZ(fParaMom->rotatePhi);
 					
-					// Check energy condition and add new particle to list
-					if (fConEnergy->Test(mNewParticle.Energy()) && fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
+					// Check energy, momentum, and angle conditions and add new particle to list
+					if (fConEnergy->Test(mNewParticle.Energy()) &&
+						fConPx->Test(mNewParticle.Mom().X()) &&
+						fConPy->Test(mNewParticle.Mom().Y()) &&
+						fConPz->Test(mNewParticle.Mom().Z()) &&
+						fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
 					{
 						Particles.push_back(mNewParticle);
 						mCalculatedParticles.push_back(&Particles.back());
@@ -420,6 +443,8 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 	Int_t NumParticles = 0;
 	for (std::vector<TRemiParticle*>::iterator PartIt = mCalculatedParticles.begin(), End = mCalculatedParticles.end(); PartIt != End; ++PartIt)
 	{
+		fPtransX->Fill((*PartIt)->Mom().X());
+		fPtransY->Fill((*PartIt)->Mom().Y());
 		fPlong->Fill((*PartIt)->Mom().Z());
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
