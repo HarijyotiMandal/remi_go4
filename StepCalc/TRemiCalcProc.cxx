@@ -318,7 +318,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	htitle = " Tof electron2 vs. time ";
 	fcounts4 = MakeH2<TH2I> (hname, htitle, counts_hist_bins, counts_hist_min, counts_hist_max, windowelectron2_counts_bins, windowelectron2_counts_min, windowelectron2_counts_max, folder, "time (counts)", "TOF [ns]");
 
-
 	// Coincidence histograms
 	fPiPiUnCo = std::vector<TH2I*> (PiPiCoHits);
 	fPiPiUnCo_all = std::vector<TH2I*> (PiPiCoHits);
@@ -327,6 +326,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    
+    folder = basefolder + "/P" + ion_short + "P" + ion_short;
+	hname = "P" + ion_short + "P" + ion_short + "UnCo_overall";
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+    fPiPiUnCo_overall = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
 	for(Int_t i=0; i<PiPiCoHits; i++)
 	{
@@ -339,29 +343,29 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fPiPiUnCo_all[i] = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	}
    
-    hname = "P" + ion_short + "P" + ion_short + "UnCo1";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo1 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo1";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo1 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
  
-    hname = "P" + ion_short + "P" + ion_short + "UnCo2";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo2 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo2";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo2 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
     
-    hname = "P" + ion_short + "P" + ion_short + "UnCo_all_0";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo_all_0 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo_all_0";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo_all_0 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
     
-    hname = "P" + ion_short + "P" + ion_short + "UnCo3";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo3 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo3";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo3 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
     
-    hname = "P" + ion_short + "P" + ion_short + "UnCo4";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo4 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo4";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo4 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
     
-    hname = "P" + ion_short + "P" + ion_short + "UnCo_all_1";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiUnCo_all_1 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    // hname = "P" + ion_short + "P" + ion_short + "UnCo_all_1";
+	// htitle = ion_long + " Tof 2 vs. Tof 1";
+	// fPiPiUnCo_all_1 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 	
 	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + ion_short + "Co";
@@ -513,16 +517,30 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (UShort_t j=i+1; j<min(PiPiCoHits,mNumIonHits); j++)
 			{
 				fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
+        
 				// PiPiUnCo (false coincidences) plus event order (from Thomas Pflüger 20151130)
 				if(fIonStore[i]<fInput->fiIonHits[j-1].Tof())
 				{
 					fPiPiUnCo[j-1]->Fill(fIonStore[i], fInput->fiIonHits[j-1].Tof());
 					fPiPiUnCo_all[i]->Fill(fIonStore[i], fInput->fiIonHits[j-1].Tof());
-				}else{
+				}
+                else
+                {
 					fPiPiUnCo[j-1]->Fill(fInput->fiIonHits[j-1].Tof(),fIonStore[i]);
 					fPiPiUnCo_all[i]->Fill(fInput->fiIonHits[j-1].Tof(),fIonStore[i]);
 				}
+                
+                // additional overall PiPiUnCo (false coincidences) plus event order (BW 20151203)
+				if(fIonStore[i]<fInput->fiIonHits[j].Tof())
+				{
+					fPiPiUnCo_overall->Fill(fIonStore[i], fInput->fiIonHits[j].Tof());
+				}
+                else
+                {
+					fPiPiUnCo_overall->Fill(fInput->fiIonHits[j].Tof(), fIonStore[i]);
+				}
 			}
+        
 		for (i=0; i<PiPiCoHits; i++) fIonStore[i] = fInput->fiIonHits[i].Tof();
 		
 		// Electron-ion coincidence
