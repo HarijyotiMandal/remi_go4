@@ -67,7 +67,7 @@ public:
 	
 	template<class T> void findPeaks_CoM(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_CFD(TRemiAcqirisPuls *Pulse);
-	template<class T> void findPeaks_Extrema(TRemiAcqirisPuls *Pulse);
+	template<class T> void findPeaks_Extrema(TRemiAcqirisPuls *Pulse); // Extrema via derivative
 	template<class T> void findPeaks_CFD_rev(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_HighR(TRemiAcqirisPuls *Pulse);
 	template<class T> void findPeaks_RisE(TRemiAcqirisPuls *Pulse);

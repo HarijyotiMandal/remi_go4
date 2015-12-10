@@ -55,40 +55,39 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 	paraname.Form ("Par Chan %i Acq Tdc ", fParentChannel->getChannelNbr()+1);
 	switch (mMethod)
 	{
-		case 1 :	// CoM
+		case kCoM :
 			paraname += "CoM";
 			fParaSoftTdc = MakeParam<TRemiAcqirisCoMParameter>(paraname, folder);
 			break;
 			
-		case 2 :	// CFD
+		case kCFD :
 			paraname += "CFD";
 			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 			break;
 			
-		case 3 :	// Rising Edge
+		case kRisingEdge :
 			paraname += "RisE";
 			fParaSoftTdc = MakeParam<TRemiAcqirisRisEParameter>(paraname, folder);
 			break;
 			
-		case 4 :	// SearchHighRes
+		case kSearchHighRes :
 			paraname += "HighR";
 			fParaSoftTdc = MakeParam<TRemiAcqirisHighRParameter>(paraname, folder);
 			break;
 			
-		case 5 :	// Extrema via derivative
+		case kExtrema :
 			paraname += "Extrema";
 			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 			break;
 			
-		case 6 :	// reversed CFD
-			paraname += "CFD";
+		case kCFDrev :
+			paraname += "CFDrev";
 			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 			break;
 			
-		case 0 :
+		case kNone :
 		default :
 			break;
-		
 	}
 	
 	// Create histograms to show contents of each channel
@@ -392,30 +391,31 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 {
 	switch(mMethod)
 	{
-		case TRemiAcqirisSoftTdc::kCoM :
+		case kCoM :
 			findPeaks_CoM<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kCFD :
+		case kCFD :
 			findPeaks_CFD<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kRisingEdge :
+		case kRisingEdge :
 			findPeaks_RisE<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kSearchHighRes :
+		case kSearchHighRes :
 			findPeaks_HighR<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kExtrema :
+		case kExtrema :
 			findPeaks_Extrema<T>(Pulse);
 			break;
 			
-		case TRemiAcqirisSoftTdc::kCFDrev :
+		case kCFDrev :
 			findPeaks_CFD_rev<T>(Pulse);
 			break;
 			
+		case kNone :
 		default :
 			break;
 	}
