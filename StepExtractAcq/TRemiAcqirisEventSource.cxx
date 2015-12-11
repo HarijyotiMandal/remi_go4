@@ -133,6 +133,8 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fAdcStart = TRemiAcqirisAdcPulse ();
 	fAdcEnd = TRemiAcqirisAdcPulse ();
 	
+	fAcqirisEvent.init(max(mNumAdcChan, mNumTdcChan), fConfigFile);
+	
 	//-------------------//
 	// Create histograms //
 	//-------------------//
