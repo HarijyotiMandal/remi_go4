@@ -70,11 +70,14 @@ class TRemiCalcProcDiss : protected TRemiIncludeFunctions
 		
 		Double_t	mHistPsumMax;	///< MAximum value in momentum sum (calibration) plots
 		Double_t mMASS_RATIO; 		///< Ratio of the ion mass to the total molecule
+		Double_t mMASS_FACTOR;		///< inverse reduced mass
 		Int_t mNumElec; 			///< No. of electrons
 		Int_t mNumIons; 			///< No. of ions
 		Int_t mNumKERcond;		///< No. of KER conditions
 		Double_t DissEsum;			///< Energy sum for number of electrons
 		Double_t Pzsum;				///< Ion longitudinal momentum sum
+		Double_t KER;					///< Kinetic Energy Release
+		Double_t Theta;				///< Azimuthal angle
 		
 		TString mNameAdd; ///< String to add to histogram names etc
 		

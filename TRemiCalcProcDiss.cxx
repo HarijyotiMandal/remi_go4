@@ -197,6 +197,7 @@ TRemiCalcProcDiss::TRemiCalcProcDiss(ConfigFile* CalcConf, TString NameAdd) : TR
 	
 	// Initialise constants
 	mMASS_RATIO = static_cast<Double_t>(fParaDiss->MOL_MASS - fParaMomIon->MASS) / static_cast<Double_t>(fParaDiss->MOL_MASS);
+	mMASS_FACTOR = static_cast<Double_t>(fParaDiss->MOL_MASS)/(static_cast<Double_t>(fParaMomIon->MASS)*static_cast<Double_t>((fParaDiss->MOL_MASS-fParaMomIon->MASS)));
 }
 
 
@@ -233,8 +234,9 @@ void TRemiCalcProcDiss::AnalyseDissociation(std::vector<TRemiPxyz> Pr, std::vect
 	if(mNumIons==1 && mNumElec>1)
 		Pr[0] -= (Pq * mMASS_RATIO);  // only the fraction of Pq corresponding to its mass ratio is transmitted on the ion
 	
-	Double_t KER = 2*Pr[0].Energy(fParaMomIon->MASS);
-	Double_t Theta = Pr[0].Theta();
+	// Double_t KER = 2*Pr[0].Energy(fParaMomIon->MASS);
+	KER = Pr[0].Length2()*mMASS_FACTOR/2;
+	Theta = Pr[0].Theta();
 	Double_t weight = 1/TMath::Abs(TMath::Sin(Theta*TMath::DegToRad()));
 	if(weight>20) weight=20;
 	// Fill some histograms
