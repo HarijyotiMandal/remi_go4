@@ -82,7 +82,9 @@ clean:: clean-bin clean-docs
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
 docs::
-	doxygen
-	cd doc/latex; make
+	@doxygen
+	@cd doc/latex; make
+	@ln -fs html/index.html  doc/
+	@ln -fs latex/refman.pdf doc/
 
 include $(GO4SYS)/Makefile.rules

@@ -1,4 +1,5 @@
 /html
 /latex
 /*.tmp
-
+/refman.pdf
+/index.html
