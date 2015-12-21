@@ -24,7 +24,6 @@ class ConfigFile;
 class TGo4WinCond;
 
 class TH1I;
-class TH1D;
 class TH2I;
 
 /**
@@ -54,8 +53,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		UInt_t GetNumTofHits();
 		
 		Bool_t TestTofCondition (Float_t Tof);
-
-	
+		
+		
 	protected :
 		Double_t CalculateSingleTof(Float_t McpTime);
 		
@@ -74,7 +73,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		
 		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
 		TRemiUnpackParameter	*fParaGlobal; ///< Global parameter for the unpack step
-
+		
 		TH1I*	fMcpHits;	///< No. of MCP hits per shot
 		TRemiRollingGraph*	fGraphMcpHits;	///< Rolling graph for online monitoring of the no. of Mcp hits
 		
@@ -88,10 +87,9 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH2I*	fDelayTofAll;		///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
 		
-	
 		TRandom3	fRandom;	///< Random number generator
 		
-		ClassDef(TRemiUnpackProcTof, 1);
+	ClassDef(TRemiUnpackProcTof, 1);
 };
 
 #endif

@@ -10,13 +10,10 @@
 
 #include "TRemiUnpackProcPos.h"
 
-#include "TGo4WinCond.h"
-
-#include "TString.h"
-
 class TRemiWaSParameter;
 class ConfigFile;
 
+class TString;
 class TH1I;
 
 /**
@@ -33,6 +30,7 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		virtual ~TRemiUnpackProcWaSAnode();
 		void CalculatePosition();
 		
+		
 	protected :
 		TRandom3 fRandom;
 		
@@ -47,7 +45,9 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		TH1I*	fXr;	///< X coordinate spectrum
 		TH1I*	fYr;	///< Y coordinate spectrum
 		
-		TH1I*	fPattern;	///< Signal pattern 
+		TH1I*	fPattern;	///< Signal pattern
+		
+	ClassDef (TRemiUnpackProcWaSAnode, 1);
 };
 
 #endif

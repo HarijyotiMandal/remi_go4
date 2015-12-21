@@ -11,16 +11,12 @@
 #include "TRemiUnpackProcTof.h"
 #include "../Core/Point/TRemiDetectorHit.h"
 
-#include "TString.h"
-#include "Rtypes.h"
-
 #include <vector>
 
 class ConfigFile;
 
 class TH1I;
 class TH2I;
-class TH2D;
 
 class TGo4WinCond;
 class TGo4PolyCond;
@@ -36,7 +32,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TRemiUnpackProcPos();
 		
 		TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle);
-	
+		
 		~TRemiUnpackProcPos();
 		
 		virtual void CalculatePosition() = 0; ///< Function to calculate position. Has to be overwritten by extended classes
@@ -53,6 +49,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		Bool_t TestPosCondition(TRemiDetectorHit &Hit);
 		Bool_t TestTofCondition(TRemiDetectorHit &Hit);
+		
 		
 	protected:
 		// Histograms for sorted hits
@@ -86,20 +83,21 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortDelayVsX;	///< Histogram for Delay vs. sorted X
 		TH2I*	fSortDelayVsY;	///< Histogram for Delay vs. sorted Y
 		TH2I*	fSortDelayVsR;	///< Histogram for Delay vs. sorted R
-
+		
 		TH2I*	fSortDelayVsXConTof;
 		TH2I*	fSortDelayVsYConTof;
 		TH2I*	fSortDelayVsXConTofConY;
-
+		
 		TH2I*	fSortXvsRealtimeConTof;	///< Histogram for sorted X vs. the real time of reading in the data
-
+		
 		std::vector<TH1I*>	fSortTofSepIndividual;
 		TH1I*				fSortTofSepRemaining;
-
+		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
 		Int_t mMbIndex;
-		ClassDef(TRemiUnpackProcPos, 1);
+		
+	ClassDef(TRemiUnpackProcPos, 1);
 };
 
 #endif

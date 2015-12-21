@@ -9,21 +9,17 @@
 #include "TRemiUnpackProcPos.h"
 
 #include "../Core/Point/TRemiXY.h"
-
 #include "../Core/Extern/ConfigFile.h"
-
 
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
-
-#include "TH1.h"
-#include "TH2.h"
-#include "TMath.h"
 
 #include <algorithm>
 
 #include "TSystem.h"
 #include "TTime.h"
+#include "TH1.h"
+#include "TH2.h"
 
 /**
  * \brief Default constructor. Not to be used!
@@ -246,9 +242,8 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
+	// Sorted hits histograms
 	UShort_t i=0;
-
-	// Sorted hits histograms 
 	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt, ++i)
 	{
 		if (i < fSortTofSepIndividual.size())
@@ -326,7 +321,6 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortXdiffTofDiff->Fill(mDetectorHits[i].Tof()-mDetectorHits[i-1].Tof(), mDetectorHits[i].X()-mDetectorHits[i-1].X());
 		fSortYdiffTofDiff->Fill(mDetectorHits[i].Tof()-mDetectorHits[i-1].Tof(), mDetectorHits[i].Y()-mDetectorHits[i-1].Y());
 	}
-
 }
 
 

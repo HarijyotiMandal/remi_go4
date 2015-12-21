@@ -10,7 +10,6 @@
 
 #include "../Core/TRemiIncludeFunctions.h"
 
-#include "TString.h"
 #include "TRandom3.h"
 
 #include <vector>
@@ -43,13 +42,11 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 		TRemiDelayParameter*	fParaDelay;	///< Parameter Object
 		
 		TH1F*	fHistDelay;	///< Histogram of the delay without any conditions
-	
-			
 		
 		TRandom3	fRandom;	///< Randomizer
 		Bool_t	mUseRandomizer;	///< Flag if randomizer is used
 		Float_t	mRandomizingRange;	///< Range of the random number added to input
-	
+		
 	ClassDef (TRemiUnpackProcDelay, 1);
 };
 
