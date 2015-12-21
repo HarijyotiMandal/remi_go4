@@ -34,6 +34,7 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		void CalculatePosition();
 		
 	protected :
+		TRandom3 fRandom;
 		
 		void CrossTalkComp (Float_t &wedge, Float_t &strip, Float_t &meander);
 		
@@ -47,7 +48,6 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		TH1I*	fYr;	///< Y coordinate spectrum
 		
 		TH1I*	fPattern;	///< Signal pattern 
-
 };
 
 #endif
