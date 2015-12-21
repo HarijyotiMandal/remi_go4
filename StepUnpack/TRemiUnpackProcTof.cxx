@@ -25,15 +25,15 @@
  * 
  * Is used by objects of derived classes
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof()
-	: fRandom(0)
+TRemiUnpackProcTof::TRemiUnpackProcTof() :
+	fRandom(0)
 {
 }
 
 /**
  * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) : 
+TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) :
 	TRemiIncludeFunctions(UnpackConf),
 	fRandom(0)
 {
