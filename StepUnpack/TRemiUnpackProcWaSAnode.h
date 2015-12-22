@@ -32,8 +32,6 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 		
 		
 	protected :
-		TRandom3 fRandom;
-		
 		void CrossTalkComp (Float_t &wedge, Float_t &strip, Float_t &meander);
 		
 		Int_t mAdcChanWe; ///< ADC-Channel for wedge electrode
