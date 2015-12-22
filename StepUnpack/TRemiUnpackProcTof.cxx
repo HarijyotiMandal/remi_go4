@@ -34,8 +34,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof() :
  * \brief Constructor to build a object of this class using configuration file
  */
 TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) :
-	TRemiIncludeFunctions(UnpackConf),
-	fRandom(0)
+	TRemiIncludeFunctions(UnpackConf)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
 
@@ -83,6 +82,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	fieldname = basename + "hist_hits_bins";
 	Int_t hist_hits_bins = fConfigFile->read(fieldname.Data(), 50);
 	
+	fieldname = basename + "tof_randomizer_seed";
+	Int_t randomizerSeed = fConfigFile->read(fieldname.Data(), 0);
+	fRandom = TRandom3(randomizerSeed);
+	std::cout << fieldname << ": " << randomizerSeed << std::endl;
 	
 	//-------------------//
 	// Create Parameters //

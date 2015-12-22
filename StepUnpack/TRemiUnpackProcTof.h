@@ -39,8 +39,8 @@ class TH2I;
 class TRemiUnpackProcTof : public TRemiIncludeFunctions
 {
 	public :
-		TRemiUnpackProcTof(); 
-		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle); 
+		TRemiUnpackProcTof();
+		TRemiUnpackProcTof(ConfigFile* UnpackConf, TString particle);
 		virtual ~TRemiUnpackProcTof();
 		void SetInput (TRemiExtractEvent *Input);
 		void CalculateTof();

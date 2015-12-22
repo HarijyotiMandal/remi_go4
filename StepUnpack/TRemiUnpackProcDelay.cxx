@@ -25,18 +25,21 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay()
  * \param ConfName filename of Config file
  */
 TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf) :
-	TRemiIncludeFunctions(UnpackConf),
-	fRandom(0)
+	TRemiIncludeFunctions(UnpackConf)
 {
 	// Read information from Config file
 	mAdcChanDelay = fConfigFile->read("unp_adc_chan_delay", 0);
-
+	
 	mUseRandomizer = fConfigFile->read("unp_delay_use_randomizer", false);
 	mRandomizingRange = fConfigFile->read("unp_delay_randomizing_range", 1.);
 	
+	Int_t randomizerSeed = fConfigFile->read("unp_delay_randomizer_seed", 0);
+	fRandom = TRandom3(randomizerSeed);
+	std::cout << "unp_delay_randomizer_seed: " << randomizerSeed << std::endl;
+	
 	// Create parameter
 	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "Unpack");
-
+	
 	// Create Delay histograms
 	fHistDelay = MakeH1<TH1F>("DelayValue", "Delay after calibration", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "Unpack/Delay", "Delay [fs]");
 }
