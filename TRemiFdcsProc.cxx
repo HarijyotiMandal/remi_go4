@@ -143,6 +143,7 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 	// FDCS histograms
 
 	// initialise first-level vectors
+	fDdcs = std::vector<TH1F*> (mNumScat);
 	fFdcs = std::vector< std::vector<TH1F*> > (mNumScat);
 	fPerp = std::vector< std::vector<TH1F*> > (mNumScat);
 	fNorm = std::vector< std::vector<TH1F*> > (mNumScat);
@@ -190,6 +191,13 @@ TRemiFdcsProc::TRemiFdcsProc(const char* name)
 		fPyz_kick[i] = std::vector<TH2F*> (mNumEnE2);
 		fPsi[i] = std::vector<TH1F*> (mNumEnE2);
 		fFdcs_psi[i] = std::vector< std::vector<TH1F*> > (mNumEnE2);
+		
+		folder = basefolder + "/CS/S" + i;
+		
+		hname = "Ddcs_"; hname += i;
+		htitle = "Scattering plane DDCS, Scat "; htitle = htitle + i;
+		fDdcs[i][j] = MakeH1<TH1F> (hname, htitle, hist_fdcs_bins, hist_fdcs_min, hist_fdcs_max, folder, "Theta e2");
+		
 		for(j =0;j<mNumEnE2;j++)
 		{
 			folder = basefolder + "/CS/S" + i + "/E" + j;

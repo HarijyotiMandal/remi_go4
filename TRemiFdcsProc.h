@@ -71,6 +71,7 @@ class TRemiFdcsProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH3F*		fFDCSall;
 		std::vector<TH1F*>		fEn_e; ///< Energy of electrons
 		std::vector<TH1F*>		fPerpEn_e; ///< Energy of electrons
+		std::vector<TH1F*>		fDdcs;	///< Ddcs integrated over E2
 		std::vector< std::vector<TH1F*> >		fFdcs; ///< Fdcs in scattering plane
 		std::vector< std::vector<TH1F*> >		fPerp; ///< Fdcs in perpendicular plane
 		std::vector< std::vector<TH1F*> >		fNorm; ///< Fdcs in normal plane
