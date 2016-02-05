@@ -149,7 +149,7 @@ void TRemiRollingRatio::UpdateGraph()
 	Float_t error;
 	mPlotError = fParRolling->mPlotError;
 	if (mPlotError && (denominator != 0) && (numerator != 0))
-		error = ratio * TMath::Sqrt(numerator + denominator);
+		error = ratio * TMath::Sqrt(1/numerator + 1/denominator);
 	else
 		error = 0;
 
