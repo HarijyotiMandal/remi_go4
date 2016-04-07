@@ -54,11 +54,19 @@ DISTRFILES         += $(EXUSERSRC_DIR)/Readme.txt
 DISTRFILES         += $(EXUSERSRC_DIR)/befoil50.scf $(EXUSERSRC_DIR)/tafoil50.scf
 endif
 
+##### produce list of .conf files
+
+CONF_FILE_EXT = conf
+CONF_EXPL_EXT = $(CONF_FILE_EXT).example
+
+CONF_EXPLS = $(wildcard c*.$(CONF_EXPL_EXT))
+CONF_FILES = $(CONF_EXPLS:.$(CONF_EXPL_EXT)=.$(CONF_FILE_EXT))
+
 ##### local rules #####
 
-all::  $(EXUSERSRC_LIB)
+all:: $(EXUSERSRC_LIB) $(CONF_FILES)
 
-$(EXUSERSRC_LIB):   $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_H)
+$(EXUSERSRC_LIB): $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_H)
 	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP) $(USER_LIB_DEP)"
 
 $(EXUSERSRC_DS): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF)
@@ -69,6 +77,9 @@ $(EXUSERSRC_LINKDEF): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF_OPEN) $(EXUSERSRC_LINKD
 	@cp $(EXUSERSRC_LINKDEF_OPEN) $@
 	@/bin/echo -e "$(strip $(foreach FILE,$(EXUSERSRC_H),\n#pragma link C++ defined_in \"$(FILE)\";))" >> $@
 	@cat $(EXUSERSRC_LINKDEF_CLOSE) >> $@
+
+%.$(CONF_FILE_EXT): %.$(CONF_EXPL_EXT)
+	@cp -v -n $< $@
 
 clean-docs::
 	@rm -rf doc/latex/*
