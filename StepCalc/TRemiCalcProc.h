@@ -174,6 +174,10 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Random numbers */  
 		TRandom3		fRandom; ///< Random number generator
 		
+		
+			
+		/** \name Variables needed to export data to ascii files  */
+		Bool_t ExportMomToFile;
 		ofstream* CoincFilestr;	// Filestream Pointer for coincidence file
 		bool* headerWritten;
 

@@ -110,7 +110,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fieldname = "calc_hist_adc_bins";
 // 	Int_t calc_hist_raw_adc_bins = fConfigFile->read(fieldname.Data(), 1024);
 	
+	
 	// Constants for Output objects
+	ExportMomToFile = fConfigFile->read ("create_momentum_output", false);
 	UInt_t NumOutputPart = fConfigFile->read("calc_output_num_species", 0);
 	UInt_t NumOutputCoinc = fConfigFile->read("calc_output_num_coincidences", 0);
 	
@@ -751,20 +753,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	EnableRescaleFillToHist();
 	
 	
-	CoincFilestr = new ofstream[fOutputCoincHandler.size()];
-	headerWritten = new bool[fOutputCoincHandler.size()];
-	// Noew Loop through all coincidence channels selected for output to initilize the output files of the coinc channels
-	for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
-	{ 
-	    headerWritten[i] = false;
-	    
-	    CoincFilestr[i].open( fOutputCoincHandler[i]->GetShortName() + ".dat" );
-	    CoincFilestr[i] << "# Coinc Long Name: " << fOutputCoincHandler[i]->GetLongName() << endl;
-	    CoincFilestr[i] << "# Coinc Short Name: " << fOutputCoincHandler[i]->GetShortName() << endl;
-	    CoincFilestr[i] << "# Number of Particles in Coinc: " << fOutputCoincHandler[i]->GetNumParticles() << endl;
-	    
+	if(ExportMomToFile == true)
+	{
+	    CoincFilestr = new ofstream[fOutputCoincHandler.size()];
+	    headerWritten = new bool[fOutputCoincHandler.size()];
+	    // Noew Loop through all coincidence channels selected for output to initilize the output files of the coinc channels
+	    for (UInt_t i=0; i<fOutputCoincHandler.size(); i++)
+	    { 
+		headerWritten[i] = false;
+		
+		CoincFilestr[i].open( fOutputCoincHandler[i]->GetShortName() + ".dat" );
+		CoincFilestr[i] << "# Coinc Long Name: " << fOutputCoincHandler[i]->GetLongName() << endl;
+		CoincFilestr[i] << "# Coinc Short Name: " << fOutputCoincHandler[i]->GetShortName() << endl;
+		CoincFilestr[i] << "# Number of Particles in Coinc: " << fOutputCoincHandler[i]->GetNumParticles() << endl;
+		
+	    }
 	}
-	
+
+ 
+
 }
 //***********************************************************
 TRemiCalcProc::TRemiCalcProc()
@@ -1034,6 +1041,32 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				
 				
 				
+				// This part is used to export momenta to ascii files
+				
+				if(ExportMomToFile == true)
+				{
+				    if(headerWritten[i] == false)
+				    {
+				      for(UInt_t k= 0; k < fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetSize(); k++)
+				      {
+					if(headerWritten[i] == false)
+					{
+					  CoincFilestr[i] << "Particle Name: " << fOutputCoincHandler[i]->GetParticleName(k) << "\t" << "Particle Mass: " << fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetParticle(k).GetMass() << "\t" << "Particle Momenta (Px Py Pz) Cols " << k*3+1 << "-" << (k+1)*3  << endl;
+					}
+				      }
+				      CoincFilestr[i] << "Delay for Coincidence: Col 0" << endl;
+				      CoincFilestr[i] << "=================================================================================================" << endl;
+				      headerWritten[i] = true;
+				    }
+				    
+				    CoincFilestr[i] << mDelayPP << "  ";
+				    
+				    for(UInt_t k= 0; k < fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetSize(); k++)
+				    {
+				      CoincFilestr[i] << fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetParticle(k).GetMomentum().X() << "   " << fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetParticle(k).GetMomentum().Y() << "   " << fOutputCoincHandler[i]->GetFoundCoincidences()[j]->GetParticle(k).GetMomentum().Z() << "   " ;
+				    }
+				    CoincFilestr[i] << endl;
+				}
 			      
 				
 				OutputCounter++;
