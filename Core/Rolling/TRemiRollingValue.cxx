@@ -155,6 +155,10 @@ Double_t TRemiRollingValue::GetValue(TGo4WinCond * c)
 		return c->GetMean(fLinkedHist);
 	case kRMS:
 		return c->GetRMS(fLinkedHist);
+	case kSkewness:
+		return c->GetSkewness(fLinkedHist);
+	case kCurtosis:
+		return c->GetCurtosis(fLinkedHist);
 	case kMax:
 		return c->GetCMax(fLinkedHist);
 	default:

@@ -3,7 +3,7 @@
 
 #include "TGo4Parameter.h"
 
-enum eRollingType {kIntegral, kMean, kRMS, kMax};
+enum eRollingType {kIntegral, kMean, kRMS, kSkewness, kCurtosis, kMax};
 
 
 /**
@@ -21,7 +21,7 @@ class TRemiRollingParameter : public TGo4Parameter
 		Bool_t  mUpdate;		///< Update this rolling graph, mapped as {0: No, 1: Yes}
 		TString mSourceHist;	///< Source histogram for the rolling graph
 		Bool_t  mPlotError;		///< Plot error bars, mapped as {0: No, 1: Yes}
-		Int_t   mType;			///< Type of information, mapped as {0: Integral, 1: Mean, 2: RMS, 3: Max}
+		Int_t   mType;			///< Type of information, mapped as {0: Integral, 1: Mean, 2: RMS, 3: Skewness, 4: Curtosis, 5: Max}
 
 		Bool_t  mClear;				///< Clear the source histogram, mapped as {0: No, 1: Yes}
 		Int_t   mClearInterval;		///< Clearing interval
