@@ -820,11 +820,19 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		mDelayPP = fInput->fiDelayPP;
 		
 		// make sure enough memory is allocated for particles and coincidences
-		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > mParticles.capacity())
+		if ((int)(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > (int)mParticles.capacity())
 			mParticles.reserve(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec);
 		
-		if (static_cast<UShort_t>(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > mCoincidences.capacity())
-			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
+// 		Original Code (14. Jun 2016) -- Does not give right amount of combinations and leads to seg. fault in some cases with many electron hits and species
+// 		if ((int)(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > (int)mCoincidences.capacity())  
+// 		{
+// 			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
+// 		}
+		// As we have not the slightest idea how many real coincidences there are, but obviously more than we can support, we just allocate a redicously large amount of memory.
+ 		if ((int)(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > (int)mCoincidences.capacity()) 
+		{
+			mCoincidences.reserve(10000000);
+		}	
 		
 		// Input histograms
 		for (UShort_t i=0; i<mNumIonHits; i++)
