@@ -23,7 +23,7 @@
 /**
  * \brief Handles reconstruction of lost events in the unpack step
  */
-class TRemiUnpackProcReconstruct : protected TRemiIncludeFunctions
+class TRemiUnpackProcReconstruct : public TRemiIncludeFunctions
 {
 	public:
 		TRemiUnpackProcReconstruct();

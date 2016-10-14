@@ -235,14 +235,13 @@ Gnuplot& Gnuplot::operator<<(const std::string &cmdstr)
 //
 void Gnuplot::init(bool checkForX11)
 {
-// 	bool didCheck;
-
 #if defined(unix) || defined(__unix) || defined(__unix__)  // check DISPLAY variable
 	if (getenv("DISPLAY") == NULL)   {
 		this->valid = false;
 		throw GnuplotException("Can't find DISPLAY variable");
 	}
 #elif defined(__APPLE__)
+	bool didCheck;
 	if (checkForX11) {
 		if (getenv("DISPLAY") == NULL)   {
 			this->valid = false;
