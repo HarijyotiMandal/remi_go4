@@ -68,10 +68,10 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	}
 	
 
-	fieldname = basename + Particle + "_hist_phi_bins";
-	Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
-	fieldname = basename + Particle + "_hist_theta_bins";
-	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
+//	fieldname = basename + Particle + "_hist_phi_bins";
+//	Int_t HistPhiBins = fConfigFile->read(fieldname.Data(), 360);
+//	fieldname = basename + Particle + "_hist_theta_bins";
+//	Int_t HistThetaBins = fConfigFile->read(fieldname.Data(), 180);
 	fieldname = basename + "hist_num_bins";
 	Int_t HistNumBins = fConfigFile->read(fieldname.Data(), 50);
 
@@ -89,12 +89,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	SumMaxName = basename + "hist_esum_max";
 	Float_t HistESumMax = fConfigFile->read(SumMaxName.Data(), 50.);
 	
-	EnergyBinsName = basename + Particle + "_hist_energy_bins";
-	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
-	EnergyMinName = basename + Particle + "_hist_energy_min";
-	Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
-	EnergyMaxName = basename + Particle + "_hist_energy_max";
-	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
+//	EnergyBinsName = basename + Particle + "_hist_energy_bins";
+//	Int_t HistEnergyBins = fConfigFile->read(EnergyBinsName.Data(), 100);
+//	EnergyMinName = basename + Particle + "_hist_energy_min";
+//	Float_t HistEnergyMin = fConfigFile->read(EnergyMinName.Data(), 0.);
+//	EnergyMaxName = basename + Particle + "_hist_energy_max";
+//	Float_t HistEnergyMax = fConfigFile->read(EnergyMaxName.Data(), 100.);
 
 
 	fieldname = "/nfs/us0/extern/benwo/ReMi/data/3D_data/data_" +  coincbasename  + ".txt";

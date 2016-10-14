@@ -48,7 +48,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiCalcProc() ;
 		TRemiCalcProc(const char * name);
 		virtual ~TRemiCalcProc();
-		TGo4Fitter CreateFitter(TString histo);
+//		TGo4Fitter CreateFitter(TString histo);
 		Double_t EstimateDa(Double_t fpWidth, Double_t fionWidth, Double_t fpDWidth, Double_t fpDa);
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 		/** This method checks if event class is suited for the source */

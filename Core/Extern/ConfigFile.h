@@ -124,9 +124,11 @@ public:
 	
 protected:
 	template<class T> static string T_as_string( const T& t );
-	template<class T> static T string_as_T( const string& s );
 	static void trim( string& s );
 
+// was protected before, with gcc5 it needs to be public
+public:
+	template<class T> static T string_as_T( const string& s );
 
 // Exception types
 public:

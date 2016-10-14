@@ -65,7 +65,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	TString parname_global = fConfigFile->read<std::string> ("calc_parname_global", "Par analysis global");
 
 	Int_t HistNumBins = fConfigFile->read("calc_hist_num_bins", 20);
-	Int_t HistMbIndexBins = fConfigFile->read("calc_hist_mbindex_bins", 30);
+//	Int_t HistMbIndexBins = fConfigFile->read("calc_hist_mbindex_bins", 30);
 
 	mUseDelay = fConfigFile->read("calc_use_delay", false);
 	mSymmetricDelay = fConfigFile->read ("calc_delay_symmetric", false);
