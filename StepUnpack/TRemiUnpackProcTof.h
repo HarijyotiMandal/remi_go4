@@ -78,6 +78,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TRemiRollingGraph*	fGraphMcpHits;	///< Rolling graph for online monitoring of the no. of Mcp hits
 		
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight
+		TH2I*	fPiPiCoAll;			//Pipico for all hits
 		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
