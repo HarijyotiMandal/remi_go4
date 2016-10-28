@@ -102,7 +102,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	hname = "Tof_" + mShortName + "_all";
 	htitle = mLongName + " time-of-flight all hits";
 	fTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
-	
+
+	hname = "P" + mShortName + "P" + mShortName + "Co_all";
+	htitle = "Tof1 vs. Tof2 " + mLongName + " all hits";
+	fPiPiCoAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_tof_bins/4, hist_tof_min, hist_tof_max, folder, "Tof1 [ns]", "Tof2 [ns]");
 
 	if (mUseDelay)
 	{
@@ -115,9 +118,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 		hname = "Delay_ct_" + mShortName + "_all";
 		htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
 		fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
-		
 	}
-			
+
 
 	
 	// Total counts spectra
@@ -238,10 +240,16 @@ void TRemiUnpackProcTof::FillTofHistograms()
 {
 	fMcpHits->Fill(mNumTofHits);
 	fGraphMcpHits->Fill(mNumTofHits);
+
 	for (UInt_t i=0; i<mNumTofHits; i++)
 	{
 		fTofAll->Fill(mTof[i]);
-		
+
+		for (UInt_t j=i+1; j<mNumTofHits; j++)
+		{
+			fPiPiCoAll->Fill(mTof[i], mTof[j]);
+		}
+
 		if (mUseDelay)
 		{
 			fDelayTofAll->Fill(mTof[i], mDelayValue);
@@ -251,11 +259,10 @@ void TRemiUnpackProcTof::FillTofHistograms()
 				fDelayCTofAll->Fill(mDelayValue);
 			}
 		}
-			
-
 	}
+
 	for (UInt_t i=1; i<mNumTofHits; i++)
-		fTofDiffAll->Fill(mTof[i]-mTof[i-1]);
+		fTofDiffAll->Fill(mTof[i] - mTof[i-1]);
 }
 
 /**
