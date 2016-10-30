@@ -69,6 +69,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		UInt_t	mNumTofHits;	///< No. of Tof hits in the current event
 		
 		std::vector<Double_t>	mTof;	//!< Current time-of-flight
+		std::vector<Double_t>	mTofPrevious;	//!< Previous time-of-flight
 		std::vector<Bool_t>	mFlagTofAll;	//!< Current flags for good time-of-flight in "all" condition
 		
 		TRemiExtractEvent	*fRawData; ///< Contains raw data as collected by TRemiUnpackProcExtract
@@ -78,7 +79,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TRemiRollingGraph*	fGraphMcpHits;	///< Rolling graph for online monitoring of the no. of Mcp hits
 		
 		TH1I* 	fTofAll;	//!< Histogram for all times-of-flight
-		TH2I*	fPiPiCoAll;			//Pipico for all hits
+		TH2I*	fPiPiCoAll;			//PiPiCo for all hits
+		TH2I*	fPiPiNoAll;			//PiPiNo for all hits for un-correlated bunches
 		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram

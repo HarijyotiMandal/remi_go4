@@ -107,6 +107,10 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	htitle = "Tof1 vs. Tof2 " + mLongName + " all hits";
 	fPiPiCoAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_tof_bins/4, hist_tof_min, hist_tof_max, folder, "Tof1 [ns]", "Tof2 [ns]");
 
+	hname = "P" + mShortName + "P" + mShortName + "No_all";
+	htitle = "Tof1 vs. Tof2 " + mLongName + " all hits for subsequent bunches";
+	fPiPiNoAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_tof_bins/4, hist_tof_min, hist_tof_max, folder, "Tof1 [ns]", "Tof2 [ns]");
+
 	if (mUseDelay)
 	{
 		folder = basefolder + "/Delay/" + mShortName;
@@ -203,6 +207,8 @@ UInt_t TRemiUnpackProcTof::GetNumTofHits()
  */
 void TRemiUnpackProcTof::CalculateTof()
 {
+	mTofPrevious = mTof;
+
 	for (UInt_t i=0; i < mNumTofHits; i++)
 	{
 		mTof[i] = CalculateSingleTof (fRawData->fiTDC[mTdcChanMCP][i]);
@@ -241,13 +247,21 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	fMcpHits->Fill(mNumTofHits);
 	fGraphMcpHits->Fill(mNumTofHits);
 
-	for (UInt_t i=0; i<mNumTofHits; i++)
+	for (UInt_t i=0; i<mNumTofHits; ++i)
 	{
 		fTofAll->Fill(mTof[i]);
 
-		for (UInt_t j=i+1; j<mNumTofHits; j++)
+		for (UInt_t j=i+1; j<mNumTofHits; ++j)
 		{
 			fPiPiCoAll->Fill(mTof[i], mTof[j]);
+		}
+
+		for (UInt_t j=0; j<mTofPrevious.size(); ++j)
+		{
+			if (mTof[i] < mTofPrevious[j])
+			{
+				fPiPiNoAll->Fill(mTof[i], mTofPrevious[j]);
+			}
 		}
 
 		if (mUseDelay)
@@ -261,7 +275,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		}
 	}
 
-	for (UInt_t i=1; i<mNumTofHits; i++)
+	for (UInt_t i=1; i<mNumTofHits; ++i)
 		fTofDiffAll->Fill(mTof[i] - mTof[i-1]);
 }
 
