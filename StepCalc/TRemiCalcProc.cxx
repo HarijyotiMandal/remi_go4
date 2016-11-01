@@ -111,19 +111,19 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	folder = basefolder + "/Input";
 
-	hname = "Tof" + ion_short + "_input";
+	hname = "Tof_" + ion_short + "_input";
 	htitle = ion_long + " time-of-flight as come from Unpack step";
 	fTr_input = MakeH1<TH1I> (hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
 
-	hname = "XY" + ion_short + "_input";
+	hname = "XY_" + ion_short + "_input";
 	htitle = ion_long + " position as come from Unpack step";
 	fXYr_input = MakeH2<TH2I> (hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	hname = "Tof" + electron_short + "_input";
+	hname = "Tof_" + electron_short + "_input";
 	htitle = electron_long + " time-of-flight as come from Unpack step";
 	fTe_input = MakeH1<TH1I> (hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof [ns]");
 
-	hname = "XY" + electron_short + "_input";
+	hname = "XY_" + electron_short + "_input";
 	htitle = electron_long + " position as come from Unpack step";
 	fXYe_input = MakeH2<TH2I> (hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
@@ -134,8 +134,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fTr_inputConIntensity = std::vector<TH1I*> (mNumConIntensity);
 	for (UShort_t i=0; i<mNumConIntensity; i++)
 	{
-		hname.Form("Tof" + ion_short + "_ConIntens_%i", i);
-		htitle.Form(ion_long + " position as come from Unpack step with intensity condion %i", i);
+		hname.Form("Tof_" + ion_short + "_ConIntensity%i", i);
+		htitle.Form(ion_long + " position as come from Unpack step with intensity condition %i", i);
 		fTr_inputConIntensity[i] = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder);
 	}
 
