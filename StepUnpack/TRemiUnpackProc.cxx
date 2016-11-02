@@ -631,30 +631,23 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Fill histograms for all sorted ion hits
 	for (j=0; j<mHit_r.size(); j++)
 	{
-
-
-		if (mMbIndex <10)
-		{
-			FillTo1DHist(mHit_r[j].Tof(), "NewTofMB", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Folder");
+//		if (mMbIndex <10)
+//		{
+//			FillTo1DHist(mHit_r[j].Tof(), "NewTofMB", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "Folder");
 
 //			FillTo2DHist(mHit_r[j].Tof(), mDelay, "NewTofvsDelay", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max","unp_ions_hist_""", "Folder");
-
-
-		}
+//		}
 		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
 		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		
+
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
 /// if ( fRecoil->TestPosCondition(Hit_r[j]) )
-
 	}
-	
+
 	for (j=0; j<mHit_e.size(); j++)
 	{
 		FillTo2DHist(mHit_e[j].Tof(), mMbIndex, "MbIndexTof_e_sort", "Minibunch index vs. Tof for sorted electrons", "unp_electrons_hist_tof_bins", "unp_electrons_hist_tof_min", "unp_electrons_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		
-		
 	}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++//
