@@ -102,6 +102,7 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		std::vector< std::vector<TH1I*> >	fHistTdcHits;	///< Histograms showing all peaks per TDC output channel per hit
 		std::vector<TH1I*>	fHistTdcMinibunch;	///< Histogram showing total number of hits per channel for each minibunch
 		std::vector<TH2I*>	fHistTdcMbHits;	///< Histogram showing the distribution of hits per minibunch for each channel
+		TH1I*	fHistTdcChanHitCount;	///< Histogram showing a hit counter for all TDC channels
 		
 		std::vector<TH1I*>	fHistAdc;	///< Histogram showing ADC results
 		std::vector<TH2I*>	fHistAdcMinibunch;	///< Histogram showing ADC results

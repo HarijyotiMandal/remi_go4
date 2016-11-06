@@ -158,7 +158,12 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
 	fHistTdcHits = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 	
-	for (i=0; i<mNumTdcChan; i++)
+	folder = basefolder + "/TDC";
+	hname = "TdcChanHitCount";
+	htitle = "Hit Counter for TDC Channels";
+	fHistTdcChanHitCount = MakeH1<TH1I> (hname, htitle, mNumTdcChan, -.5, mNumTdcChan - .5, folder);
+	
+	for (i=0; i<mNumTdcChan; ++i)
 	{
 		folder.Form(basefolder + "/TDC/AcqChan%02i", i);
 		
@@ -324,6 +329,7 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 		++peak; // move to next peak
 	}
 	fHistTdcMbHits[tdctarget]->Fill(mMinibunchIndex, outputcounter);
+	fHistTdcChanHitCount->Fill(tdctarget, outputcounter);
 	return outputcounter;
 }
 
