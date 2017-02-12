@@ -132,6 +132,7 @@ void TRemiRollingRatio::UpdateGraph()
 	if (fParRolling->mClear) {
 		mCounter++;
 		if (mCounter >= fParRolling->mClearInterval) {
+			cout << "Warning: Rolling Ratio \"" << mName << "\" clearing histogram \"" << mSourceHist << "\"!" << endl;
 			mCounter = 0;
 			fLinkedHist->Reset();
 			return;
