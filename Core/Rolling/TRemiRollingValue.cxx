@@ -57,7 +57,8 @@ void TRemiRollingValue::Update()
 		return;
 
 	UpdateSourceHist();
-	UpdateGraph();
+	if (fLinkedHist)
+		UpdateGraph();
 }
 
 

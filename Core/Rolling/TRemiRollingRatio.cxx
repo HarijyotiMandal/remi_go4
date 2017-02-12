@@ -60,7 +60,8 @@ void TRemiRollingRatio::Update()
 		return;
 
 	UpdateSourceHist();
-	UpdateGraph();
+	if (fLinkedHist)
+		UpdateGraph();
 }
 
 
