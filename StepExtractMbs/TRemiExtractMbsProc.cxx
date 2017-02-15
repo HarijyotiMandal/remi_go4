@@ -152,7 +152,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 
 	if(fInput == 0)
 	{
-		cout << "**** TRemiExtractMbsProc: no input event !"<< endl;
+		std::cout << "**** TRemiExtractMbsProc: no input event !"<< std::endl;
 		free (TDCEvent);
 		free (ADCEvent);
 		return 0;
@@ -189,7 +189,7 @@ Bool_t TRemiExtractMbsProc::BuildEvent(TGo4EventElement* dest)
 				}
 				else
 				{
-					cout << "no valid data " << endl;
+					std::cout << "no valid data " << std::endl;
 				} 
 			}
 		} // if(fSubevt->GetSubcrate() == 0)

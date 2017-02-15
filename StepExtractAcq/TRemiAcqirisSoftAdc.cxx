@@ -28,7 +28,7 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 {
 	if (!fConfigFile)
 	{
-		cout << "**** TRemiAcqirisSoftAdc: No pointer to Config File";
+		std::cout << "**** TRemiAcqirisSoftAdc: No pointer to Config File";
 		return;
 	}
 	fParentChannel = ParentChannel;
@@ -58,7 +58,7 @@ TRemiAcqirisSoftAdc::TRemiAcqirisSoftAdc(ConfigFile* AcqConf, TRemiAcqirisChanne
  */
 void TRemiAcqirisSoftAdc::fillRawSpectra()
 {
-	vector<TRemiAcqirisAdcPulse>::iterator ThisAdc, AdcBegin = fParentChannel->getAdcPulses()->begin(), AdcEnd = fParentChannel->getAdcPulses()->end();
+	std::vector<TRemiAcqirisAdcPulse>::iterator ThisAdc, AdcBegin = fParentChannel->getAdcPulses()->begin(), AdcEnd = fParentChannel->getAdcPulses()->end();
 	for (ThisAdc = AdcBegin; ThisAdc != AdcEnd; ++ThisAdc)
 		fHistRawAdc->Fill(ThisAdc->getAdcValue());
 }

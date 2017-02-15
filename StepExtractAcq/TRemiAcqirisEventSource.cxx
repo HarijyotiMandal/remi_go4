@@ -76,7 +76,7 @@ TRemiAcqirisEventSource::~TRemiAcqirisEventSource()
 /** \brief Initialise Acqiris Event Source */
 void TRemiAcqirisEventSource::InitGeneral()
 {
-	cout << "**** TRemiAcqirisEventSource: Initialise" <<endl;
+	std::cout << "**** TRemiAcqirisEventSource: Initialise" << std::endl;
 	UInt_t i,j;
 	TString fieldname;
 	
@@ -97,9 +97,9 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanStreakCamFast = fConfigFile->read ("acq_adc_chan_streakcamfast", -1);
 	mAdcChanPpDelayEnc = fConfigFile->read ("acq_adc_chan_ppdelay_enc", -1);
 	
-	mUseTdcVeto = vector<Bool_t> (mNumTdcChan);
-	mTdcSourceChannel = vector<Int_t> (mNumTdcChan);
-	mTdcSourcePolarity = vector<Short_t> (mNumTdcChan);
+	mUseTdcVeto = std::vector<Bool_t> (mNumTdcChan);
+	mTdcSourceChannel = std::vector<Int_t> (mNumTdcChan);
+	mTdcSourcePolarity = std::vector<Short_t> (mNumTdcChan);
 	for (i=0; i<mNumTdcChan; i++)
 	{
 		fieldname.Form("tdc_chan_%i_use_veto", i);
@@ -110,9 +110,9 @@ void TRemiAcqirisEventSource::InitGeneral()
 		mTdcSourcePolarity[i] = fConfigFile->read(fieldname.Data(), 0);
 	}
 	
-	mAdcSourceChannel = vector<Int_t> (mNumAdcChan);
-	mAdcChannelPerMinibunch = vector<Bool_t> (mNumAdcChan);
-	mAdcChannelWhichPulse = vector<Short_t> (mNumAdcChan);
+	mAdcSourceChannel = std::vector<Int_t> (mNumAdcChan);
+	mAdcChannelPerMinibunch = std::vector<Bool_t> (mNumAdcChan);
+	mAdcChannelWhichPulse = std::vector<Short_t> (mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
 		fieldname.Form("adc_chan_%i_acq_channel", i);
@@ -133,7 +133,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fAdcStart = TRemiAcqirisAdcPulse ();
 	fAdcEnd = TRemiAcqirisAdcPulse ();
 	
-	fAcqirisEvent.init(max(mNumAdcChan, mNumTdcChan), fConfigFile);
+	fAcqirisEvent.init(std::max(mNumAdcChan, mNumTdcChan), fConfigFile);
 	
 	//-------------------//
 	// Create histograms //

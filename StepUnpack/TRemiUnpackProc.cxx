@@ -42,7 +42,7 @@ TRemiUnpackProc::TRemiUnpackProc(const char* name) :
 TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 {
 	TGo4Log::LogfileEnable(kTRUE);
-	cout << "**** TRemiUnpackProc: Create" << endl;
+	std::cout << "**** TRemiUnpackProc: Create" << std::endl;
 
 	// Definitions
 	TString basefolder = "Unpack", folder, hname, htitle, cname, ctitle, fieldname, basename;
@@ -115,7 +115,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 
 	
-	cout << "**** TRemiUnpackProc: Read information from Config File" << endl;
+	std::cout << "**** TRemiUnpackProc: Read information from Config File" << std::endl;
 	
 	//------------------------//
 	// Creation of parameters //
@@ -123,7 +123,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
 
-	cout << "**** TRemiUnpackProc: Created Parameter" << endl;
+	std::cout << "**** TRemiUnpackProc: Created Parameter" << std::endl;
 	
 	//--------------------------------//
 	// Initialise objects and vectors //
@@ -154,7 +154,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		fElectron = ElectronTof;
 	}
 	
-	cout << "**** TRemiUnpackProc: Created Electron objects" << endl;
+	std::cout << "**** TRemiUnpackProc: Created Electron objects" << std::endl;
 	
 	
 	// Recoil ion hit vector
@@ -181,7 +181,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		TRemiUnpackProcTofOnly* IonTof = new TRemiUnpackProcTofOnly (fConfigFile, "ions");
 		fRecoil = IonTof;
 	}
-	cout << "**** TRemiUnpackProc: Created ion objects" << endl;
+	std::cout << "**** TRemiUnpackProc: Created ion objects" << std::endl;
 	
 	// Delay stage objects
 	if (mUseDelay)
@@ -360,7 +360,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
 	fPos_e_conPePiPiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	cout << "**** TRemiUnpackProc: Created histograms" << endl;
+	std::cout << "**** TRemiUnpackProc: Created histograms" << std::endl;
 
 
 	//------------------------//
@@ -406,7 +406,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	cname = "c_Y_" + electron_short;
 	fconY_e = MakeWinCon(cname);
 
-	cout << "**** TRemiUnpackProc: Created conditions" << endl;
+	std::cout << "**** TRemiUnpackProc: Created conditions" << std::endl;
 
 
 	// To enable or disable the execution of conpar_online.C
@@ -414,7 +414,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	if(use_conpar_online)
 	{
 		gROOT->ProcessLine(".x conpar_online.C()");
-		cout << "**** TRemiUnpackProc: conpar_online macro read!" << endl;
+		std::cout << "**** TRemiUnpackProc: conpar_online macro read!" << std::endl;
 	}
 	
 	// Enable rescaling of Fill 'n' Go histograms

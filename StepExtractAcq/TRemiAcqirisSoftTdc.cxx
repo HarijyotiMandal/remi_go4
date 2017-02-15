@@ -38,7 +38,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 {
 	if (!fConfigFile)
 	{
-		cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
+		std::cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
 		return;
 	}
 	

@@ -399,7 +399,7 @@ void TRemiUnpackProcPos::GetPosition(std::vector<TRemiXY> &Position) const
 * \brief Returns Hits of current event
 * \param Position Output vector for the hitss
 */
-void TRemiUnpackProcPos::GetHits(vector< TRemiDetectorHit >& Hits) const
+void TRemiUnpackProcPos::GetHits(std::vector< TRemiDetectorHit >& Hits) const
 {
 	Hits = mDetectorHits;
 	

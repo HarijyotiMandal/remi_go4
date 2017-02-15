@@ -123,7 +123,7 @@ void TRemiRollingValue::UpdateGraph()
 	if (fParRolling->mClear) {
 		mCounter++;
 		if (mCounter >= fParRolling->mClearInterval) {
-			cout << "Warning: Rolling Value \"" << mName << "\" clearing histogram \"" << mSourceHist << "\"!" << endl;
+			std::cout << "Warning: Rolling Value \"" << mName << "\" clearing histogram \"" << mSourceHist << "\"!" << std::endl;
 			mCounter = 0;
 			fLinkedHist->Reset();
 			return;

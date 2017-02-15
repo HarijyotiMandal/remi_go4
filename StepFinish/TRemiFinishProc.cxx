@@ -25,7 +25,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 {
 	TString hname, htitle, folder, basefolder = "Fin";
 	
-	cout << "**** TRemiFinishProc: Create" << endl;
+	std::cout << "**** TRemiFinishProc: Create" << std::endl;
 	
 	//---------------------------------------//
 	// Initialise constants from Config file //
@@ -34,7 +34,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	// here you can read any other property from the Finish.conf config file
 	
-	cout << "**** TRemiFinishProc: Loaded configuration settings" << endl;
+	std::cout << "**** TRemiFinishProc: Loaded configuration settings" << std::endl;
 	
 	
 	//------------------------//
@@ -42,7 +42,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	//------------------------//
 	
 	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish");
-	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
+	std::cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << std::endl;
 	
 	//------------------------//
 	// Creation of Histograms //
@@ -59,7 +59,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// create any histograms here. Please not that you have to define them in the .h file!
 	
 	
-	cout << "**** TRemiFinishProc: Created Histograms" << endl;
+	std::cout << "**** TRemiFinishProc: Created Histograms" << std::endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -67,7 +67,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 	// Create any conditions here. Please not that you have to define them in the .h file!
 	
-	cout << "**** TRemiFinishProc: Created Conditions" << endl;
+	std::cout << "**** TRemiFinishProc: Created Conditions" << std::endl;
 	
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();

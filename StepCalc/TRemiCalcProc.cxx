@@ -32,7 +32,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 {
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle, binsname, minname, maxname;
 
-	cout << "**** TRemiCalcProc: Create" << endl;
+	std::cout << "**** TRemiCalcProc: Create" << std::endl;
 
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
@@ -384,7 +384,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Delay (fs)");
 	}
 
-	cout << "**** TRemiCalcProc: Created histograms" << endl;
+	std::cout << "**** TRemiCalcProc: Created histograms" << std::endl;
 
 
 	//------------------------//
@@ -400,7 +400,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
-	cout << "**** TRemiCalcProc: Created conditions" << endl;
+	std::cout << "**** TRemiCalcProc: Created conditions" << std::endl;
 
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();

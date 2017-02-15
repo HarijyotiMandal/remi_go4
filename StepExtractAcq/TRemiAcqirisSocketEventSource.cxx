@@ -58,7 +58,7 @@ TRemiAcqirisSocketEventSource::TRemiAcqirisSocketEventSource(TGo4UserSourceParam
 /** \brief Initialise Acqiris File Event Source */
 void TRemiAcqirisSocketEventSource::Init()
 {
-	cout << "**** TRemiAcqirisSocketEventSource: Initialise" <<endl;
+	std::cout << "**** TRemiAcqirisSocketEventSource: Initialise" << std::endl;
 	
 	InitGeneral();
 	mEventHasData = kFALSE;
@@ -67,7 +67,7 @@ void TRemiAcqirisSocketEventSource::Init()
 	mBuffer = 0;
 	mSizeOfBuffer = 0;
 	
-	fEventBuffer = vector<TRemiAcqirisEvent*> (0);
+	fEventBuffer = std::vector<TRemiAcqirisEvent*> (0);
 
 	mWaitingProcessesThen = (Long64_t) gSystem->Now();
 	
@@ -157,7 +157,7 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 	{
 */
 		//make some status output//
-		cout << "**** TRemiAcqirisSocketEventSource: Currently trying to connect to:" << mServerUrl <<endl;
+		std::cout << "**** TRemiAcqirisSocketEventSource: Currently trying to connect to:" << mServerUrl << std::endl;
 		
 		//create a socket and connect it to the adress given above
 		fReceiverSocket = new TSocket(mServerUrl, 9090);
@@ -165,13 +165,13 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		{
 			SetCreateStatus(1);
 			SetErrMess(Form("**** TRemiAcqirisSocketEventSource: could not connect to: %s", mServerUrl.Data()));
-			cout << "**** TRemiAcqirisSocketEventSource: could not connect to:" << mServerUrl.Data() << endl;
+			std::cout << "**** TRemiAcqirisSocketEventSource: could not connect to:" << mServerUrl.Data() << std::endl;
 			mServerIsOpen = kFALSE;
 			return 0;
 		}
 		else
 		{
-			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << fReceiverSocket->GetInetAddress().GetHostName()<<endl;
+			std::cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << fReceiverSocket->GetInetAddress().GetHostName() << std::endl;
 
 /*
 // 			if (!fMonitor)
@@ -223,7 +223,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 		{
 			if (n == -5) // Connection reset or broken
 			{
-				cout << "Connection closed after reading length"<<endl;
+				std::cout << "Connection closed after reading length" << std::endl;
 				Socket->Close();
 				mServerIsOpen = kFALSE;
 			}
@@ -247,7 +247,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 		{
 			if (n == -5)// Connection reset or broken
 			{
-				cout << "Connection closed after reading buffer"<<endl;
+				std::cout << "Connection closed after reading buffer" << std::endl;
 				Socket->Close();
 				mServerIsOpen = kFALSE;
 			}
@@ -256,7 +256,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 		}
 		if (n != len)
 		{
-			cout << "We have not received the right amount of Data: " << len<<" "<<n<<endl;
+			std::cout << "We have not received the right amount of Data: " << len<<" " << n << std::endl;
 			return 0;
 		}
 		
@@ -458,7 +458,7 @@ Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
 	Int_t ret = s->Recv(msg);
 
 	if (!msg) {
-		cout << "Failed to read message, got: " << ret << endl;
+		std::cout << "Failed to read message, got: " << ret << std::endl;
 		return ret;
 	}
 
@@ -466,7 +466,7 @@ Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
 	TObjTArrC * arr = dynamic_cast<TObjTArrC *>(msg->ReadObject(msg->GetClass()));
 
 	if (!arr) {
-		std::cout << "Failed to unpack array, got: " << ret << endl;
+		std::cout << "Failed to unpack array, got: " << ret << std::endl;
 		return ret;
 	}
 
