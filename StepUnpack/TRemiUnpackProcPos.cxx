@@ -189,7 +189,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	}
 
 
-	hname = "RealtimeX" + mShortName + "_sort";
+	folder = basefolder + "/" + mShortName + "_sort";
+	hname = "Realtime_X_" + mShortName + "_sort";
 	htitle = "Sorted X "+ mLongName +" vs. real time of reading in the data ";
 	Double_t starttime = (Long64_t) (gSystem->Now()) / 1000;
 	fSortXvsRealtimeConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, starttime, starttime+1e5, folder, "X [mm]", "Time [s]");

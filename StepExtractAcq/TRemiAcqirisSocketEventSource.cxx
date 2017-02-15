@@ -86,7 +86,6 @@ void TRemiAcqirisSocketEventSource::Init()
 	
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
-	
 }
 
 /** \brief Destructor */
