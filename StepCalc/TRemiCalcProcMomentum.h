@@ -110,13 +110,13 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		Double_t mMass;	///< Mass value in SI
 		Int_t mAccelDirection;	///< Acceleration direction
 		
-	// Constants for all momentum calculators
-		static const Double_t	mEMASS = 9.10938215e-31;	///< Electron rest mass
-		static const Double_t	mECHARGE = 1.602176487e-19;	///< Elementary charge
-		static const Double_t	mAUP = 1.99285179e-24;	///< Momentum conversion a.u. into SI
-		static const Double_t	mNANO = 1e-9;	///< Alias for 1e-9
-		static const Double_t	mMILLI = 1e-3;	///< Alias for 1e-3
-		static const Double_t	mGS2T = 1e-4;	///< Alias for conversion Gauss to Tesla (1e-4)
+		// Constants for all momentum calculators
+		static const Double_t mEMASS;	///< Electron rest mass
+		static const Double_t mECHARGE;	///< Elementary charge
+		static const Double_t mAUP;		///< Momentum conversion a.u. into SI
+		static const Double_t mNANO;	///< Alias for 1e-9
+		static const Double_t mMILLI;	///< Alias for 1e-3
+		static const Double_t mGS2T;	///< Alias for conversion Gauss to Tesla (1e-4)
 		
 		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
 		
