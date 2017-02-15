@@ -1,4 +1,6 @@
 #include <fstream>
+#include "TGo4CondArray.h"
+#include "TGo4ParameterMember.h"
 /**
  * \file
  * \brief Script to export conditions and parameters and saves them to a script file
@@ -28,7 +30,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	if ( (folder.Length() > 0) && !(folder.EndsWith("/")) )
 		folder += "/";
 	filename = folder + name + ".C";
-	ofstream file_out (filename.Data());
+	std::ofstream file_out (filename.Data());
 	if(file_out.is_open()) cout << "Created macro " << filename << ":\n";
 	file_out << "#include \"ConPar.Ch\"\n";
 	file_out << endl;
