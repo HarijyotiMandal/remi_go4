@@ -18,12 +18,12 @@
 
 
 // non-integer static consts cannot be defined in header
-static const Double_t mEMASS   = 9.10938215e-31;
-static const Double_t mECHARGE = 1.602176487e-19;
-static const Double_t mAUP     = 1.99285179e-24;
-static const Double_t mNANO    = 1e-9;
-static const Double_t mMILLI   = 1e-3;
-static const Double_t mGS2T    = 1e-4;
+const Double_t TRemiCalcProcMomentum::mEMASS   = 9.10938215e-31;
+const Double_t TRemiCalcProcMomentum::mECHARGE = 1.602176487e-19;
+const Double_t TRemiCalcProcMomentum::mAUP     = 1.99285179e-24;
+const Double_t TRemiCalcProcMomentum::mNANO    = 1e-9;
+const Double_t TRemiCalcProcMomentum::mMILLI   = 1e-3;
+const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
 
 
 /**
