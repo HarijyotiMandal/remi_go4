@@ -11,7 +11,7 @@ acq_streakcam_fast_present = false	# true for data with fast streak cam signal, 
 acq_bam_present = false			# true for data with BAM signal, false without
 acq_gmd_present = false			# true for data with GMD-signal, false without
 
-use_conpar_online = false
+use_conpar_online = false		# Read conpar_online.C macro at init
 
 num_acq_chan = 16
 

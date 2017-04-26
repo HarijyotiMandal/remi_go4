@@ -55,8 +55,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "delayline");
 	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 
-	Bool_t use_conpar_online = fConfigFile->read ("read_conpar_online", false);
-	
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
@@ -410,16 +408,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 
 	// To enable or disable the execution of conpar_online.C
-	// use the corresponding switch in the Unpack.conf
-	if(use_conpar_online)
+	// use the corresponding switch in the cUnpack.conf
+	if (fConfigFile->read("use_conpar_online", false))
 	{
 		gROOT->ProcessLine(".x conpar_online.C()");
 		std::cout << "**** TRemiUnpackProc: conpar_online macro read!" << std::endl;
 	}
-	
+
+
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();
-	
+
 } // end of constructor
 
 /**

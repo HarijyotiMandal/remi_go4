@@ -16,7 +16,8 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 {
 	TGo4Condition* con;
 	TGo4WinCond*   win;
-	con=dynamic_cast<TGo4Condition *>go4->GetObject(name,"Go4");
+
+	con = dynamic_cast<TGo4Condition *>(go4->GetObject(name,"Go4"));
 	if(!con)
 	{
 		cout << __FILE__ << ": could not find condition " << name << endl;
@@ -28,11 +29,11 @@ void SetWindowCondition(const Text_t* name, Double_t leftvalue, Double_t rightva
 		return; 
 	}
 
-	win=dynamic_cast<TGo4WinCond *> con;
+	win = dynamic_cast<TGo4WinCond *>(con);
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
-	
-	// switches for condtion behaviour
+
+	// switches for condition behaviour
 	// return_true negate
 	// 				0				0			=> Condition works
 	//				1				0			=> Return always ture
@@ -53,7 +54,8 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 	TGo4Condition *con;
 	TGo4CondArray *conar;
 	TGo4WinCond   *win;
-	con=dynamic_cast<TGo4Condition *>go4->GetObject(name,"Go4");
+
+	con = dynamic_cast<TGo4Condition *>(go4->GetObject(name,"Go4"));
 	if(!con)
 	{
 		cout << __FILE__ << ": could not find condition " << name << endl;
@@ -64,7 +66,8 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 		cout << __FILE__ << ": Condition " << name << " has wrong class " << con->ClassName() << endl;
 		return; 
 	}
-	conar=dynamic_cast<TGo4CondArray *>con;
+
+	conar = dynamic_cast<TGo4CondArray *>(con);
 	con=conar->At(index);
 	if (!con)
 	{
@@ -77,14 +80,14 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 		return; 
 	}
 
-	win=dynamic_cast<TGo4WinCond *> con;
+	win = dynamic_cast<TGo4WinCond *>(con);
 	win->ResetCounts();
 	win->SetValues(leftvalue, rightvalue);
 	
 	win->Invert(negate);
 	if(return_true) win->Disable(!negate);
 		else win->Enable();
-	
+
 	cout << __FILE__ << ": Set window condition " << index << " in array " << name << " to new values\n";
 }
 
@@ -94,8 +97,9 @@ void SetWindowConditionInArray(const Text_t* name, Int_t index, Double_t leftval
 void SetPolyCondition(const Text_t* name, Int_t points, Double_t* xvalues, Double_t* yvalues, Bool_t return_true=kFALSE, Bool_t negate=kFALSE)
 {
 	TGo4Condition* con;
-	TGo4PolyCond*   pol;
-	con=dynamic_cast<TGo4Condition *>go4->GetObject(name,"Go4");
+	TGo4PolyCond*  pol;
+
+	con = dynamic_cast<TGo4Condition *>(go4->GetObject(name,"Go4"));
 	if(!con)
 	{
 		cout << __FILE__ << ": could not find condition " << name << endl;
@@ -107,14 +111,14 @@ void SetPolyCondition(const Text_t* name, Int_t points, Double_t* xvalues, Doubl
 		return; 
 	}
 
-	pol=dynamic_cast<TGo4PolyCond *> con;
+	pol = dynamic_cast<TGo4PolyCond *>(con);
 	pol->ResetCounts();
 	pol->SetValues(xvalues, yvalues, points);
 	
 	pol->Invert(negate);
 	if(return_true) pol->Disable(!negate);
 		else pol->Enable();
-		
+
 	cout << __FILE__ << ": Set polygon condition " << name << " to new values\n";
 }
 
@@ -126,7 +130,8 @@ void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Dou
 	TGo4Condition *con;
 	TGo4CondArray *conar;
 	TGo4PolyCond   *pol;
-	con=dynamic_cast<TGo4Condition *>go4->GetObject(name,"Go4");
+
+	con = dynamic_cast<TGo4Condition *>(go4->GetObject(name,"Go4"));
 	if(!con)
 	{
 		cout << __FILE__ << ": could not find condition " << name << endl;
@@ -137,11 +142,12 @@ void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Dou
 		cout << __FILE__ << ": Condition " << name << " has wrong class " << con->ClassName() << endl;
 		return; 
 	}
-	conar=dynamic_cast<TGo4CondArray *>con;
+
+	conar = dynamic_cast<TGo4CondArray *>(con);
 	con=conar->At(index);
 	if (!con)
 	{
-		cout << __FILE__ << ": No element " << i << " in condition " << name << endl;
+		cout << __FILE__ << ": No element " << index << " in condition " << name << endl;
 		return;
 	}
 	if(strcmp(con->ClassName(),"TGo4PolyCond"))
@@ -150,14 +156,14 @@ void SetPolyConditionInArray(const Text_t* name, Int_t index,  Int_t points, Dou
 		return; 
 	}
 
-	pol=dynamic_cast<TGo4PolyCond *> con;
+	pol = dynamic_cast<TGo4PolyCond *>(con);
 	pol->ResetCounts();
 	pol->SetValues(xvalues, yvalues, points);
 	
 	pol->Invert(negate);
 	if(return_true) pol->Disable(!negate);
 		else pol->Enable();
-		
+
 	cout << __FILE__ << ": Set polygon condition " << index << " in array " << name << " to new values\n";
 }
 
@@ -168,7 +174,7 @@ template <class ParameterType>
 		ParameterType* GetParameter(TString name, TString classname)
 {
 	TGo4Parameter* par;
-	par = dynamic_cast<TGo4Parameter*> go4->GetObject(name, "Go4");
+	par = dynamic_cast<TGo4Parameter*>(go4->GetObject(name, "Go4"));
 	if(!par)
 	{
 		cout << __FILE__ << ": could not find parameter " << name << endl;
@@ -179,7 +185,7 @@ template <class ParameterType>
 		cout << __FILE__ << ": Parameter " << name << " has wrong class " << par->ClassName() << endl;
 		return;
 	}
-	ParameterType* thispar = dynamic_cast<ParameterType*> par;
+	ParameterType* thispar = dynamic_cast<ParameterType*>(par);
 	if (thispar)
 	{
 		cout << __FILE__ << ": Got parameter " << name << endl;
@@ -266,11 +272,11 @@ void SetParameterArrayMember (TObjArray* DataMembers, TString MemberName, Int_t 
 		member = dynamic_cast<TGo4ParameterMember*>(iter());
 	if (!member)
 	{
-		cout << __FILE__ << ": Out of array range at index " << Index << " for member " << MemberName << " in current parameter!" << endl;
+		cout << __FILE__ << ": Out of array range at index " << index << " for member " << MemberName << " in current parameter!" << endl;
 		return;
 	}
 	member->SetStrValue(Value);
-	cout << __FILE__ << ": Set member " << MemberName << "[" << Index << "] to new value " << member->GetStrValue() << endl;
+	cout << __FILE__ << ": Set member " << MemberName << "[" << index << "] to new value " << member->GetStrValue() << endl;
 }
 
 /**

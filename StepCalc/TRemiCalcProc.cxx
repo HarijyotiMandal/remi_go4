@@ -16,6 +16,7 @@
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
 
+#include "TROOT.h"
 #include "Riostream.h"
 #include "TMath.h"
 #include "TRandom3.h"
@@ -401,6 +402,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
 	std::cout << "**** TRemiCalcProc: Created conditions" << std::endl;
+
+
+	// To enable or disable the execution of conpar_online.C
+	// use the corresponding switch in the cCalc.conf
+	if (fConfigFile->read("use_conpar_online", false))
+	{
+		gROOT->ProcessLine(".x conpar_online.C()");
+		std::cout << "**** TRemiCalcProc: conpar_online macro read!" << std::endl;
+	}
+
 
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();

@@ -10,3 +10,7 @@
 extract_source = acq_file
 #extract_source = acq_online
 
+
+use_conpar_online = false		# Read conpar_online.C macro in UserPreLoop, i.e., after constructing all steps
+
+

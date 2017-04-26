@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 2.1
 //
-//		This class provides TDC and ADC raw data archiverays from Acqiris data file
+//		This class provides TDC and ADC raw data arrays from Acqiris data file
 //----------------------------------------------------------------
 
 #include "TRemiAcqirisSocketEventSource.h"
@@ -36,15 +36,15 @@ TRemiAcqirisSocketEventSource::TRemiAcqirisSocketEventSource() :
 /**
 * \brief Constructor with text arguments
 */
-TRemiAcqirisSocketEventSource::TRemiAcqirisSocketEventSource(const char* name, const char* archivegs, Int_t port) :
-	TRemiAcqirisEventSource(name, archivegs, port)
+TRemiAcqirisSocketEventSource::TRemiAcqirisSocketEventSource(const char* name, const char* args, Int_t port) :
+	TRemiAcqirisEventSource(name, args, port)
 {
 	mServerUrl = name;
 	Init();
 }
 
 /**
-* \brief Constructor invoked with TGo4UserSourceParchiveameter object
+* \brief Constructor invoked with TGo4UserSourceParameter object
 * 
 * This is the principal constructor called by the GUI framework
 */

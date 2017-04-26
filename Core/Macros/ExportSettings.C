@@ -1,6 +1,10 @@
 #include <fstream>
 #include "TGo4CondArray.h"
 #include "TGo4ParameterMember.h"
+
+#include "BackupSettings.C"
+
+
 /**
  * \file
  * \brief Script to export conditions and parameters and saves them to a script file
@@ -148,6 +152,9 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 
-	file_out << "}\n";
-	return kTRUE;
+	file_out << "\treturn kTRUE;\n" << "}\n";
+
+	return BackupSettings(name, folder);
 }// end ExportSettings
+
+

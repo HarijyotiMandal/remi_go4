@@ -242,6 +242,14 @@ Int_t TRemiAnalysis::UserPreLoop()
 	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
 	gROOT->ProcessLine(".L Core/Macros/GenericMacros.C");
 
+	// To enable or disable the execution of conpar_online.C
+	// use the corresponding switch in the cMain.conf
+	if (fConfigFile->read("use_conpar_online", false))
+	{
+		gROOT->ProcessLine(".x conpar_online.C()");
+		std::cout << "**** TRemiAnalysis: conpar_online macro read!" << std::endl;
+	}
+
 	// Init asymmetry plots
 	InitAsymPlots();
 

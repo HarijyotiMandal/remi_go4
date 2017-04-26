@@ -11,6 +11,8 @@
 
 calc_parname_global = Par analysis global		# name for global analysis parameter
 
+use_conpar_online = false		# Read conpar_online.C macro at init
+
 calc_hist_num_bins = 20		# Range for histograms showing numbers, i.e. no. of particles, no. of coincidences
 
 ################

@@ -2,7 +2,7 @@
 //		GENERiC Analysis routine for reaction microscopes
 //		v. 2.1
 //
-//		This class provides TDC and ADC raw data archiverays from Acqiris data file
+//		This class provides TDC and ADC raw data arrays from Acqiris data file
 //----------------------------------------------------------------
 
 #include "TRemiAcqirisEventSource.h"
@@ -47,7 +47,7 @@ TGo4EventSource("no event source"),
 /**
 * \brief Constructor with text arguments
 */
-TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* archivegs, Int_t port) :
+TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* args, Int_t port) :
 	TGo4EventSource(name),
 	TRemiIncludeFunctions(ACQIRISCONFIG)
 {
@@ -55,7 +55,7 @@ TRemiAcqirisEventSource::TRemiAcqirisEventSource(const char* name, const char* a
 }
 
 /**
-* \brief Constructor invoked with TGo4UserSourceParchiveameter object
+* \brief Constructor invoked with TGo4UserSourceParameter object
 * 
 * This is the principal constructor called by the GUI framework
 */
@@ -212,8 +212,14 @@ void TRemiAcqirisEventSource::InitGeneral()
 	hname = fConfigFile->read<TString> ("acq_veto_histogram", "Tdc_0_1");
 	fConTdcVeto = MakeWinCon("Tdc_veto", "Veto TDC events", hist_tdc_min, hist_tdc_max, hname, folder);
 	
+	
+	// To enable or disable the execution of conpar_online.C
+	// use the corresponding switch in the cAcqiris.conf
 	if (fConfigFile->read("use_conpar_online", false))
+	{
 		gROOT->ProcessLine(".x conpar_online.C()");
+		std::cout << "**** TRemiAcqirisEventSource: conpar_online macro read!" << std::endl;
+	}
 }
 
 
