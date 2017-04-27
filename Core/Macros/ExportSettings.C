@@ -36,6 +36,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 	filename = folder + name + ".C";
 	std::ofstream file_out (filename.Data());
 	if(file_out.is_open()) cout << "Created macro " << filename << ":\n";
+	file_out << "// Exported " << TDatime().AsSQLString() << endl << endl;
 	file_out << "#include \"ConPar.Ch\"\n";
 	file_out << endl;
 	file_out << "Bool_t " << name << "()\n";
@@ -152,7 +153,8 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 
-	file_out << "\treturn kTRUE;\n" << "}\n";
+	file_out << "\treturn kTRUE;\n" << "}\n\n";
+	file_out.close();
 
 	return BackupSettings(name, folder);
 }// end ExportSettings
