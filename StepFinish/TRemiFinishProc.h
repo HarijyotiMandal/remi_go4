@@ -56,7 +56,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 		TH1F*	fHistAsymEleEnergy;	///< Example asymmetry plot vs. electron energy
 	
 	
-		ClassDef(TRemiFinishProc,1);
+		ClassDef(TRemiFinishProc, 1);
 };
 #endif //TRemiFDCSPROCESSOR_H
 

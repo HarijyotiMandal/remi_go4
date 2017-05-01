@@ -29,12 +29,14 @@ class TRemiUnpackProcReconstruct : public TRemiIncludeFunctions
 		TRemiUnpackProcReconstruct();
 		TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, TString particle);
 		~TRemiUnpackProcReconstruct();
-		
+
 		Bool_t RecoDelayline(std::vector<Float_t>::iterator &List1It, Float_t &Value2, std::vector<Float_t> &List1, Float_t McpValue, TGo4Condition* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2);
 		Bool_t RecoMCP(std::vector<Float_t>::iterator &List1It, std::vector<Float_t>::iterator &List2It, Float_t& McpValue, std::vector< Float_t >& List1, std::vector< Float_t >& List2, TGo4WinCond* ConTimeSum, TGo4WinCond* ConSort1, TGo4WinCond* ConSort2);
-	
+
 	private:
 		TRemiReconstructParameter*	fParaReconst; ///< Parameter for reconstruction of this particle
+
+	ClassDef(TRemiUnpackProcReconstruct, 1);
 };
 
 

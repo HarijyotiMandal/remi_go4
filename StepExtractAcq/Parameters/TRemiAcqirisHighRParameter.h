@@ -39,7 +39,7 @@ class TRemiAcqirisHighRParameter : public TGo4Parameter
 			AverWindow = 3;
 		}
 	
-	ClassDef(TRemiAcqirisHighRParameter,1);
+	ClassDef(TRemiAcqirisHighRParameter, 1);
 };
 
 

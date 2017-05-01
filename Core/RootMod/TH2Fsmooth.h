@@ -21,7 +21,7 @@
 class TH2Fsmooth : public TH2F
 {
 public:
-    TH2Fsmooth();
+	TH2Fsmooth();
 	
 	TH2Fsmooth(const TH2Fsmooth& h2f);
 TH2Fsmooth(const char* name, const char* title, Int_t nbinsx, const Double_t* xbins, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nsmooth=0, Bool_t xperiod=kFALSE, Bool_t yperiod=kFALSE);

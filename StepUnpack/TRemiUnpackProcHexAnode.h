@@ -211,8 +211,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fRecoDlineSortvsMcpHits;	///< No. of sorted events after Delayline reconstruction vs. Mcp hits
 		TH1I*	fRecoDlineSortedYield;	///< Sorted Events yield after Delayline reconstruction as a quotient
 		//@}
-			
 
+	ClassDef(TRemiUnpackProcHexAnode, 1);
 };
 
 #endif

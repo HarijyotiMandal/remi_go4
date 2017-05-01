@@ -57,7 +57,7 @@ class TRemiHexAnodeHoleParameter : public TGo4Parameter
 			Prio_vw=2;
 		}
 
-ClassDef(TRemiHexAnodeHoleParameter,1);
+ClassDef(TRemiHexAnodeHoleParameter, 1);
 };
 
 #endif //SPARDELAY_H

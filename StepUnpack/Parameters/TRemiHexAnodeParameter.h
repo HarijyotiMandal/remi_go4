@@ -49,7 +49,7 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 			size_mm=80;
 		}
 
-	ClassDef(TRemiHexAnodeParameter,1);
+	ClassDef(TRemiHexAnodeParameter, 1);
 };
 
 #endif //SPARDELAY_H

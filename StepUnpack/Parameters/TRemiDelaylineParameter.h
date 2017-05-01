@@ -43,7 +43,7 @@ class TRemiDelaylineParameter : public TGo4Parameter
 			size_mm=80;
 		}
 
-	ClassDef(TRemiDelaylineParameter,1);
+	ClassDef(TRemiDelaylineParameter, 1);
 };
 
 #endif //SPARDELAY_H

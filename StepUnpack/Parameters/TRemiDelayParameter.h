@@ -34,7 +34,7 @@ class TRemiDelayParameter : public TGo4Parameter
 			Offset = 0;
 		}
 	
-	ClassDef(TRemiDelayParameter,1);
+	ClassDef(TRemiDelayParameter, 1);
 };
 
 

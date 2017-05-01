@@ -141,4 +141,4 @@ std::istream& operator>>( std::istream& is, ConfigFile& cf )
 	return is;
 }
 
-ClassImp (ConfigFile);
+ClassImp(ConfigFile);

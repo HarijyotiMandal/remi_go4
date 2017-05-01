@@ -122,7 +122,8 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		TGo4WinCond*	fconSortX2;	///< Window condition to determine range of X2 signal
 		TGo4WinCond*	fconSortY1;	///< Window condition to determine range of X1 signal
 		TGo4WinCond*	fconSortY2;	///< Window condition to determine range of X2 signal
-		
+
+	ClassDef(TRemiUnpackProcDelayline, 1);
 };
 
 #endif

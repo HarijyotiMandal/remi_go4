@@ -139,7 +139,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
 		
-	ClassDef(TRemiUnpackProc,1);
+	ClassDef(TRemiUnpackProc, 1);
 };
 
 #endif //TONLUNPACKPROCESSOR_H

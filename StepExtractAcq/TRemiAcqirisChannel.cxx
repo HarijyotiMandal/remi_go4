@@ -183,5 +183,5 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 
 Double_t TRemiAcqirisChannel::mSampDistNs = 1.;
 
-ClassImp (TRemiAcqirisChannel);
+ClassImp(TRemiAcqirisChannel);
 

@@ -35,7 +35,7 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 			Walk = 0;
 		}
 	
-	ClassDef(TRemiAcqirisCfdParameter,1);
+	ClassDef(TRemiAcqirisCfdParameter, 1);
 };
 
 

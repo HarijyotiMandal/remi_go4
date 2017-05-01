@@ -149,7 +149,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		//@}
 
 
-	ClassDef(TRemiCalcProc,1);
+	ClassDef(TRemiCalcProc, 1);
 };
 #endif //TRemiANLPROCESSOR_H
 

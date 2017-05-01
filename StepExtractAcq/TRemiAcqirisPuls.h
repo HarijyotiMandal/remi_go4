@@ -14,7 +14,7 @@ class TRemiAcqirisPuls
 {
 	public:
 		TRemiAcqirisPuls(TRemiAcqirisChannel * pc)						{        fParentChannel=pc; mDataSize=0; mData=0; mIndex=0; mAdcValue=0;}
-		~TRemiAcqirisPuls();
+		virtual ~TRemiAcqirisPuls();
 
 	protected:
 		TRemiAcqirisPuls& operator=(const TRemiAcqirisPuls& in)			{return *this;}
@@ -64,7 +64,8 @@ class TRemiAcqirisPuls
 		std::vector<TRemiAcqirisPeak*> fPeaks;	///< vector containing Pointer to peaks that are in this puls
 		
 		Double_t	mAdcValue;	///< ADC value of this pulse, can be its integral. Depends on SoftADC
-		
+
+	ClassDef(TRemiAcqirisPuls, 1);
 };
 
 #endif 

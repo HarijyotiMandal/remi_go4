@@ -40,7 +40,7 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 		
 
 	
-	ClassDef(TRemiAcqirisRisEParameter,1);
+	ClassDef(TRemiAcqirisRisEParameter, 1);
 };
 
 

@@ -34,7 +34,7 @@ class TRemiFinishParameter : public TGo4Parameter
 			P_Proj = 0.;
 		}
 		
-	ClassDef(TRemiFinishParameter,1);
+	ClassDef(TRemiFinishParameter, 1);
 };
 
 #endif //SPARFDCS_H
