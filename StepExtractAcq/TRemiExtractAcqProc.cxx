@@ -56,7 +56,9 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 {
 
 	fInput = dynamic_cast<TRemiExtractEvent*> (GetInputEvent());
-	
+
+	SetKeepOutputEvent(!fInput->IsValid()); // Skips all later analysis steps, if the fInput ExtractEvent is not valid
+
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	fOutput->CheckSizes(fInput->fiADC.size(), fInput->fiTDC.size());
 	fOutput->Clear();

@@ -107,7 +107,10 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 	fOutput->Clear();
 	
 	mValidOutputEvent = kFALSE;
-	
+
+	// We need to check whether the same "while (!mEventHasData)" logic as in
+	// TRemiAcqirisFileEventSource::BuildEvent is needed here!
+
 	if (!mServerIsOpen)
 		CheckForReconnect();
 
