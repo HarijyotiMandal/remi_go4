@@ -63,6 +63,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		void FillCoincidenceNewtonPlots(TRemiCoincidence& ThreeParticles);
 		void FillParticleNewtonPlots(Int_t Index, TRemiParticle Fixed, TRemiParticle Plotted1, TRemiParticle Plotted2);
 		
+		void InitDalitzPlots(ConfigFile* CalcConf);
+		void FillCoincidenceDalitzPlots(TRemiCoincidence& ThreeParticles);
+		void FillParticleDalitzPlots(Int_t Index, TRemiParticle Particle1, TRemiParticle Particle2, TRemiParticle Particle3);
 		
 		/** \name General properties */
 		//@{
@@ -157,6 +160,12 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH2I*	fHistNewtonN[3];	///< Newton plots normalised to length of fixed particle's momentum
 		TH2I*	fHistNewtonS[3];	///< Newton plots with shift into centre of mass of plotted particles
 		TH2I*	fHistNewtonNS[3];	///< Shifted and scaled Newton plots
+		//@}
+		
+		/** \name Dalitz plots for three-particle coincidences */
+		//@{
+		TH2I*	fHistDalitzP[3];	///< Dalitz plots in terms of paticle's momentum
+		TH2I*	fHistDalitzE[3];	///< Dalitz plots in terms of paticle's energy
 		//@}
 		
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
