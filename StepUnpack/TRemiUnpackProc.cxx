@@ -388,6 +388,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 
 	// Load already defined conditions
+	// if any of these end up in the Conditions root folder, there's a typo in the name here
 
 	cname = "cXY_" + ion_short + "_sort";
 	fconPos_r = MakePolyCon(cname);
@@ -401,7 +402,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	cname = "c_Tof_" + electron_short + "_all";
 	fconTof_e = MakeWinCon(cname);
 
-	cname = "c_Y_" + electron_short;
+	cname = "c_Y_" + electron_short + "_sort";
 	fconY_e = MakeWinCon(cname);
 
 	std::cout << "**** TRemiUnpackProc: Created conditions" << std::endl;
