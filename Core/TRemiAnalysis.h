@@ -51,7 +51,8 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		TRemiHistExport    *fExport;
 		TRemiRollingRatio  *fRollingRatio;
 		TRemiRollingValue  *fRollingValue;
-		
+		TGo4ShapedCond     *fCircleCond;
+
 		ConfigFile	*fConfigFile;
 		Int_t mExtractSource;	///< Source of the Extract step: 0 - MBS, 1 - Acq_file, 2 - Acq_online
 		

@@ -18,6 +18,7 @@
 #include "TGo4AnalysisStep.h"
 #include "TGo4StepFactory.h"
 #include "Go4EventServer.h"
+#include "TGo4ShapedCond.h"
 
 #include "TH1D.h"
 #include "TString.h"
@@ -65,6 +66,9 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	// Create Rolling Ratio and Value
 	fRollingRatio = new TRemiRollingRatio();
 	fRollingValue = new TRemiRollingValue();
+
+	// Add an unbound circular FreeShapeCondition for drawing circles onto arbitrary histograms
+	fCircleCond = MakeCircleCond("CircleCondition", 24, 300, 200, 100, "");
 
 	// Read from config file which Extract step is used
 	fConfigFile = new ConfigFile(MAINCONFIG);
