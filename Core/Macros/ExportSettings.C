@@ -104,9 +104,19 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="", Bool_t ve
 			pol = dynamic_cast<TGo4PolyCond*>(obj);
 			cName = pol->GetName();
 			cut = pol->GetCut(kFALSE); // no owner
-			xs = cut->GetX();
-			ys = cut->GetY();
-			points = cut->GetN();
+
+			// if poly condition is defined but never used GetCut can return a null pointer
+			if (cut)
+			{
+				xs = cut->GetX();
+				ys = cut->GetY();
+				points = cut->GetN();
+			}
+			else
+			{
+				points = 0;
+			}
+
 			for(ip=0; ip<points;ip++)
 			{
 				file_out << "\tx[" << ip << "] = " << *xs << ";\ty[" << ip << "] = " << *ys << ";\n";
@@ -119,6 +129,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="", Bool_t ve
 			print_out << "*** " << cName << " was appended\n";
 		}// end poly condition
 	}// end while(NextMatchingObject) conditions
+
 	file_out << endl;
 	file_out << "\t// Set Parameter\n";
 	file_out << endl;
