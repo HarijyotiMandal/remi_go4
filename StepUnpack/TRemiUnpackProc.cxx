@@ -198,52 +198,42 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//Minibunches
 	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
 
-	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
+	// Delay with conditions
+	folder = basefolder + "/Delay";
+	hname = "Delay_ConTof";
 	hname = "unp_" + hname;
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-
-	hname = "P" + ion_short + "P" + ion_short + "Co";
-	hname += "_ConPos";
-	hname = "unp_" + hname;
-	htitle = ion_long + " Tof 2 vs. Tof 1 with " + ion_long + " position condition";
-	fPiPiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+	htitle = "Delay with " + ion_long + " and " + electron_long + " Tof condition";
+	fDelay_conTof = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
 
 	hname = "Delay_ConP" + ion_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
 	htitle = "Delay with " + ion_long + " P" + ion_short + "P" + ion_short + "Co condition";
 	fDelay_conPiPiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
 
-	hname = "XY_" + ion_short + "_sort" + "_ConP" + ion_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = ion_long + " position sorted hits with " + ion_long + " P" + ion_short + "P" + ion_short + "Co condition ";
-	fPos_conPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
-
-	// Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
-	hname = "P" + electron_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
-	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
-
-	hname = "P" + electron_short + "P" + ion_short + "Co";
-	hname += "_ConPos";
-	hname = "unp_" + hname;
-	htitle = electron_long + " Tof vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
-	fPePiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-
-	hname = "Delay_ConTof";
-	hname = "unp_" + hname;
-	htitle = "Delay with " + ion_long + " and " + electron_long + " Tof condition";
-	fDelay_conTof = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
-
 	hname = "Delay_ConP" + electron_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
 	htitle = "Delay with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition";
 	fDelay_conPePiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
 
+	hname = "Delay_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = "Delay with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
+	fDelay_conPePiPiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
+
+	hname = "Delay_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = "Delay with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
+	fDelay_conPePePiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
+
+	// XY position with conditions
+	folder = basefolder + "/XY";
+
+	hname = "XY_" + ion_short + "_sort" + "_ConP" + ion_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = ion_long + " position sorted hits with " + ion_long + " P" + ion_short + "P" + ion_short + "Co condition ";
+	fPos_conPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	// ions
 	hname = "XY_" + ion_short + "_sort" + "_ConTof";
 	hname = "unp_" + hname;
 	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " Tof condition";
@@ -254,6 +244,17 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition";
 	fPos_r_conPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
+	hname = "XY_" + ion_short + "_sort" + "_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
+	fPos_r_conPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	hname = "XY_" + ion_short + "_sort" + "_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
+	fPos_r_conPePiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	// electrons
 	hname = "XY_" + electron_short + "_sort" + "_ConTof";
 	hname = "unp_" + hname;
 	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " Tof condition";
@@ -264,7 +265,19 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition";
 	fPos_e_conPePiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
+	hname = "XY_" + electron_short + "_sort" + "_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
+	fPos_e_conPePePiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
+	hname = "XY_" + electron_short + "_sort" + "_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
+	fPos_e_conPePiPiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
+
 	// X-position vs. Delay histograms with conditions
+	folder = basefolder + "/X_Delay";
+
 	hname = "X_Delay_" + ion_short + "_sort" + "_ConTof";
 	hname = "unp_" + hname;
 	htitle = ion_long + " X vs Delay sorted hits with " + ion_long + " and " + electron_long + " Tof condition";
@@ -290,73 +303,91 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = electron_long + " X vs Delay sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "Co condition + Y";
 	fX_e_Delay_conTofconY = MakeH2<TH2I>(hname, htitle, "unp_electrons_hist_xy_bins", "unp_electrons_hist_xy_min", "unp_electrons_hist_xy_max", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "X [mm]", "Delay");
 
+	// Ion-Ion Coincidence histograms
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = ion_long + " Tof 1 vs. Tof 2";
+	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname += "_ConPos";
+	hname = "unp_" + hname;
+	htitle = ion_long + " Tof 1 vs. Tof 2 with " + ion_long + " position condition";
+	fPiPiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	// Electron-Ion Coincidence histograms
+	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
+
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname = "unp_" + hname;
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
+	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
+
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname += "_ConPos";
+	hname = "unp_" + hname;
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
+	fPePiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
 	// Electron-Electron-Ion Coincidence histograms
 	folder = basefolder + "/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
+
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
-	htitle = electron_long + " Tof e1+e2 vs. " + ion_long + " Tof";
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
 	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
 
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
 	hname += "_ConPos";
 	hname = "unp_" + hname;
-	htitle = electron_long + " Tof e1+e2 vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
 	fPePePiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
 
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
 	hname += "_ConTof";
 	hname = "unp_" + hname;
-	htitle = electron_long + " Tof e1+e2 vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " Tof condition";
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof with " + electron_long + " and " + ion_long + " Tof condition";
 	fPePePiCo_conTof = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
-
-	hname = "Delay_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = "Delay with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
-	fDelay_conPePePiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
-
-	hname = "XY_" + ion_short + "_sort" + "_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
-	fPos_r_conPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
-
-	hname = "XY_" + electron_short + "_sort" + "_ConP" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + electron_short + "P" + ion_short + "Co condition";
-	fPos_e_conPePePiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 	// Electron-Ion-Ion Coincidence histograms
 	folder = basefolder + "/P" + electron_short + "P" + ion_short + "P" + ion_short + "Coin";
+
 	hname = "P" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
-	htitle = ion_long + " Tof i1+i2 vs. " + electron_long + " Tof";
+	htitle = ion_long + " Tof 1 + Tof 2 vs. " + electron_long + " Tof";
 	fPePiPiCo = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, electron_long + "Tof [ns]", ion_long + "Tof 1 + Tof 2 [ns]");
 
 	hname = "P" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
 	hname += "_ConPos";
 	hname = "unp_" + hname;
-	htitle = ion_long + " Tof i1+i2 vs. " + electron_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
+	htitle = ion_long + " Tof 1 + Tof 2 vs. " + electron_long + " Tof with " + electron_long + " and " + ion_long + " position condition";
 	fPePiPiCo_conPos = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, electron_long + "Tof [ns]", ion_long + "Tof 1 + Tof 2 [ns]");
 
 	hname = "P" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
 	hname += "_ConTof";
 	hname = "unp_" + hname;
-	htitle = ion_long + " Tof i1+i2 vs. " + electron_long + " Tof with " + electron_long + " and " + ion_long + " Tof condition";
+	htitle = ion_long + " Tof 1 + Tof 2 vs. " + electron_long + " Tof with " + electron_long + " and " + ion_long + " Tof condition";
 	fPePiPiCo_conTof = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, electron_long + "Tof [ns]", ion_long + "Tof 1 + Tof 2 [ns]");
 
-	hname = "Delay_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
-	hname = "unp_" + hname;
-	htitle = "Delay with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
-	fDelay_conPePiPiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
+	// Triple Ion Coincidence histograms
+	folder = basefolder + "/TriP" + ion_short + "Coin";
 
-	hname = "XY_" + ion_short + "_sort" + "_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
+	hname = "TriP" + ion_short + "Co1";
 	hname = "unp_" + hname;
-	htitle = ion_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
-	fPos_r_conPePiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	htitle = ion_long + " Tof 1 vs. Tof 2 + Tof 3";
+	fTriPiCo1 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, 2*ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 + Tof 3 [ns]");
 
-	hname = "XY_" + electron_short + "_sort" + "_ConP" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
+	hname = "TriP" + ion_short + "Co2";
 	hname = "unp_" + hname;
-	htitle = electron_long + " position sorted hits with " + ion_long + " and " + electron_long + " P" + electron_short + "P" + ion_short + "P" + ion_short + "Co condition";
-	fPos_e_conPePiPiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
+	htitle = ion_long + " Tof 2 vs. Tof 1 + Tof 3";
+	fTriPiCo2 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, 2*ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max/2, folder, "Tof 2 [ns]", "Tof 1 + Tof 3 [ns]");
+
+	hname = "TriP" + ion_short + "Co3";
+	hname = "unp_" + hname;
+	htitle = ion_long + " Tof 3 vs. Tof 1 + Tof 2";
+	fTriPiCo3 = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, 2*ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max/2, folder, "Tof 3 [ns]", "Tof 1 + Tof 2 [ns]");
 
 	std::cout << "**** TRemiUnpackProc: Created histograms" << std::endl;
 
@@ -364,26 +395,30 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+	folder = basefolder + "/P" + ion_short + electron_short + "Coin";
 
 	hname = fPiPiCo->GetName();
 	cname = "c_" + hname;
-	ctitle = ion_long + " PiPiCo-Coincidence condition";
+	htitle = fPiPiCo->GetTitle();
+	ctitle = htitle + " condition";
 	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
 
 	hname = fPePiCo->GetName();
 	cname = "c_" + hname;
-	ctitle = ion_long + " PePiCo-Coincidence condition";
+	htitle = fPePiCo->GetTitle();
+	ctitle = htitle + " condition";
 	fconPePiCo = MakePolyCon(cname, ctitle, hname, folder);
 
 	hname = fPePePiCo->GetName();
 	cname = "c_" + hname;
-	ctitle = ion_long + " PePePiCo-Coincidence condition";
+	htitle = fPePePiCo->GetTitle();
+	ctitle = htitle + " condition";
 	fconPePePiCo = MakePolyCon(cname, ctitle, hname, folder);
 
 	hname = fPePiPiCo->GetName();
 	cname = "c_" + hname;
-	ctitle = ion_long + " PePiPiCo-Coincidence condition";
+	htitle = fPePiPiCo->GetTitle();
+	ctitle = htitle + " condition";
 	fconPePiPiCo = MakePolyCon(cname, ctitle, hname, folder);
 
 
@@ -518,6 +553,16 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	for (UShort_t j=i+1; j<mHit_r.size(); j++)
 	{
 		fPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
+
+		for (UShort_t k=j+1; k<mHit_r.size(); k++)
+		{
+			fTriPiCo1->Fill(mHit_r[i].Tof(), mHit_r[j].Tof() + mHit_r[k].Tof());
+		}
+
+		for (UShort_t k=j+1; k<mHit_r.size(); k++)
+		{
+			fTriPiCo2->Fill(mHit_r[i].Tof() + mHit_r[j].Tof(), mHit_r[k].Tof());
+		}
 
 		if (fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()) && fconPos_r->Test(mHit_r[j].X(), mHit_r[j].Y()))
 		{

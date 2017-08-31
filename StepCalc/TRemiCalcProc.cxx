@@ -210,6 +210,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create histograms //
 	//-------------------//
 
+/* // moved to unpack step
 	// Ion-Ion Coincidence histograms
 	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
@@ -228,10 +229,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	htitle = electron_long + " Tof e1 +e2 vs. " + ion_long + " Tof";
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
 	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
+*/
 
-	
 
 	// Count histograms
 	folder = basefolder + "/Counts";
@@ -391,13 +392,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
 
+/* // moved to unpack step
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
 	cname = "c_P" + ion_short + "P" + ion_short + "Co";
 	ctitle = ion_long + " Tof-Tof-Coincidence condition";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
-	
+*/
+
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
@@ -492,6 +495,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		}
 		fIntensity_input->Fill(fInput->fiIntensity);
 
+/* // moved to unpack step
 		// Coincidence histograms
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=i+1; j<mNumIonHits; j++)
@@ -509,7 +513,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			{
 				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
 			}
-			
+
 		// Electron-Electron-ion coincidence
 		for (i=0; i<mNumIonHits; i++)
 			for (UShort_t j=0; j<mNumElecHits; j++)
@@ -526,8 +530,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				}	
 				
 			}
+*/
 
-			
 		// Intensity conditions
 		for (i=0; i<mNumConIntensity; i++)
 			if ( fConArIntensity->At(i)->Test(fInput->fiIntensity) )

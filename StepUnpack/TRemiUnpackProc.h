@@ -91,6 +91,9 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
 		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
 		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+		TH2I*	fTriPiCo1;	///< Ion-Ion-Ion coincidence plot
+		TH2I*	fTriPiCo2;	///< Ion-Ion-Ion coincidence plot
+		TH2I*	fTriPiCo3;	///< Ion-Ion-Ion coincidence plot
 
 		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
 		TGo4PolyCond*	fconPePiCo;

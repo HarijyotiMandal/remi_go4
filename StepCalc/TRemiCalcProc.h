@@ -67,15 +67,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fTr_inputConIntensity;	///< Ion Time-of-flight plots for the intensity conditions
 		//@}
 
-		/** \name Pipico related objects */
-		//@{
-		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
-		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
-		//@}
+//		/** \name Pipico related objects */
+//		//@{
+//		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
+//		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
+//		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
+//		//@}
 
-		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
-		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
+//		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
+//		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
 
 		
 		/** \name Input */
