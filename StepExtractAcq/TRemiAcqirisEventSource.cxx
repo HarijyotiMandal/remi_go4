@@ -157,7 +157,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	for (i=0; i<mNumTdcChan; i++)
 	{
-		folder.Form(basefolder + "/TDC/Channel%i", i);
+		folder.Form(basefolder + "/TDC/AcqChan%02i", i);
 		
 		hname = "TdcChan"; hname += i;
 		htitle = "All hits of TDC Channel "; htitle += i;
@@ -186,7 +186,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	fHistAdcMinibunch = std::vector<TH2I*>(mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
-		folder = basefolder + "/ADC";
+		folder.Form(basefolder + "/ADC/AcqChan%02i", i);
 		hname.Form("AdcChan%i", i);
 		htitle.Form("Adc channel %i", i);
 		fHistAdc[i] = MakeH1<TH1I>(hname, htitle, hist_adc_bins, hist_adc_min, hist_adc_max, folder);
