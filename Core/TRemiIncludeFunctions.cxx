@@ -211,20 +211,21 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left1, Double_t right1, Double_t left2, Double_t right2, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (wincond) 
+	if (wincond) {
 		wincond->ResetCounts();
-	else
-	{
-		if (title.Length() == 0) 
+	} else {
+		if (title.Length() == 0) {
 			title = name + " window condition";
+		}
 		wincond = new TGo4WinCond(name, title); 
 		wincond->SetValues(left1, right1, left2, right2);
 		wincond->Enable();
 		AddCondition(wincond, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		wincond->SetHistogram(histo_name); // link with histogram
-		return wincond;
+	}
+	return wincond;
 }
 
 /**
@@ -239,20 +240,21 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left, Double_t right, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (wincond) 
+	if (wincond) {
 		wincond->ResetCounts();
-	else
-	{
-		if (title.Length() == 0) 
+	} else {
+		if (title.Length() == 0) {
 			title = name + " window condition";
+		}
 		wincond = new TGo4WinCond(name, title); 
 		wincond->SetValues(left, right);
 		wincond->Enable();
 		AddCondition(wincond, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		wincond->SetHistogram(histo_name); // link with histogram
-		return wincond;
+	}
+	return wincond;
 }
 
 /**
@@ -265,24 +267,27 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Doub
 TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TString histo_name, TString folder) const
 {
 	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (wincond) 
+	if (wincond) {
 		wincond->ResetCounts();
-	else
-	{
+	} else {
+		if (title.Length() == 0) {
+			title = name + " window condition";
+		}
+		wincond = new TGo4WinCond(name, title); 
+
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
 		if (hist)
 		{
-			if (title.Length() == 0) 
-				title = name + " window condition";
-			wincond = new TGo4WinCond(name, title); 
-			if (hist->GetDimension() > 1)
+			if (hist->GetDimension() > 1) {
 				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax(), hist->GetYaxis()->GetXmin(), hist->GetYaxis()->GetXmax());
-			else
+			} else {
 				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
-			wincond->Enable();
-			AddCondition(wincond, folder);
+			}
 			wincond->SetHistogram(histo_name); // link with histogram
 		}
+
+		wincond->Enable();
+		AddCondition(wincond, folder);
 	}
 	return wincond;
 }
@@ -300,20 +305,21 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString histo_name, TString folder) const
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (polycond) 
+	if (polycond) {
 		polycond->ResetCounts();
-	else
-	{
-		if (title.Length() == 0) 
+	} else {
+		if (title.Length() == 0) {
 			title = name + " window condition";
+		}
 		polycond = new TGo4PolyCond(name, title); 
 		polycond->SetValues(xvalues, yvalues, points);
 		polycond->Enable();
 		AddCondition(polycond, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		polycond->SetHistogram(histo_name); // link with histogram
-		return polycond;
+	}
+	return polycond;
 }
 
 /**
@@ -327,20 +333,21 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, In
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TCutG* cut, TString histo_name, TString folder) const
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (polycond) 
+	if (polycond) {
 		polycond->ResetCounts();
-	else
-	{
-		if (title.Length() == 0) 
+	} else {
+		if (title.Length() == 0) {
 			title = name + " window condition";
+		}
 		polycond = new TGo4PolyCond(name, title); 
 		polycond->SetValues(cut);
 		polycond->Enable();
 		AddCondition(polycond, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		polycond->SetHistogram(histo_name); // link with histogram
-		return polycond;
+	}
+	return polycond;
 }
 
 /**
@@ -353,17 +360,17 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TString histo_name, TString folder) const
 {
 	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (polycond) 
+	if (polycond) {
 		polycond->ResetCounts();
-	else
-	{
+	} else {
+		if (title.Length() == 0) {
+			title = name + " window condition";
+		}
+		polycond = new TGo4PolyCond(name, title);
+
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
 		if (hist)
 		{
-			if (title.Length() == 0) 
-				title = name + " window condition";
-			polycond = new TGo4PolyCond(name, title);
-
 			Double_t hist_x_min = hist->GetXaxis()->GetXmin();
 			Double_t hist_x_max = hist->GetXaxis()->GetXmax();
 			Double_t hist_y_min = hist->GetYaxis()->GetXmin();
@@ -374,11 +381,11 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TS
 			Double_t yvalues[points] = {hist_y_min, hist_y_max, hist_y_max, hist_y_min, hist_y_min};
 
 			polycond->SetValues(xvalues, yvalues, points);
-
-			polycond->Enable();
-			AddCondition(polycond, folder);
 			polycond->SetHistogram(histo_name); // link with histogram
 		}
+
+		polycond->Enable();
+		AddCondition(polycond, folder);
 	}
 	return polycond;
 }
@@ -422,20 +429,21 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
 		condarray = new TGo4CondArray(name, elements, kWINDOW);
 		condarray->SetValues(lowvalues[0], highvalues[elements-1]);
-		for (Int_t i=0; i<elements; i++) 
+		for (Int_t i=0; i<elements; i++) {
 			(condarray->At(i))->SetValues(lowvalues[i],highvalues[i]);
+		}
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		condarray->SetHistogram(histo_name); // link with histogram
-		return condarray;
+	}
+	return condarray;
 }
 
 /**
@@ -451,20 +459,21 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
 		condarray = new TGo4CondArray(name, elements, kWINDOW);
 		condarray->SetValues(xlow, xup);
-		for (Int_t i=0; i<elements; i++) 
+		for (Int_t i=0; i<elements; i++) {
 			(condarray->At(i))->SetValues(xlow,xup);
+		}
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		condarray->SetHistogram(histo_name); // link with histogram
-		return condarray;
+	}
+	return condarray;
 }
 
 /**
@@ -478,23 +487,24 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
+		condarray = new TGo4CondArray(name, elements, kWINDOW);
+
 		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
 		if (hist)
 		{
-			condarray = new TGo4CondArray(name, elements, kWINDOW);
 			condarray->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
-			for (Int_t i=0; i<elements; i++) 
+			for (Int_t i=0; i<elements; i++) {
 				(condarray->At(i))->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
-			condarray->Enable();
-			AddCondition(condarray, folder);
+			}
 			condarray->SetHistogram(histo_name); // link with histogram
 		}
+
+		condarray->Enable();
+		AddCondition(condarray, folder);
 	}
-		
 	return condarray;
 }
 
@@ -509,19 +519,20 @@ TGo4CondArray* TRemiIncludeFunctions::MakeWinConArray(TString name, Int_t elemen
 TGo4CondArray* TRemiIncludeFunctions::MakeIncWinCondArray(TString name, Int_t elements, Double_t* values, TString histo_name, TString folder) const
 {
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
 		condarray = new TGo4CondArray(name, elements, kWINDOW);
 		condarray->SetValues(values[0], values[elements]);
-		for (Int_t i=0; i<elements; i++) 
+		for (Int_t i=0; i<elements; i++) {
 			(condarray->At(i))->SetValues(values[i],values[i+1]);
+		}
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		condarray->SetHistogram(histo_name); // link with histogram
+	}
 	return condarray;
 }
 
@@ -537,17 +548,17 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
 		condarray = new TGo4CondArray(name, elements, kPOLYGON);
 		condarray->SetValues(cut);
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		condarray->SetHistogram(histo_name); // link with histogram
+	}
 	return condarray;
 }
 
@@ -565,10 +576,9 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 {
 	TString fullname = MakeName(name, folder);
 	TGo4CondArray* condarray = dynamic_cast<TGo4CondArray*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
-	if (condarray) 
+	if (condarray) {
 		condarray->ResetCounts();
-	else
-	{
+	} else {
 		condarray = new TGo4CondArray(name, elements, kPOLYGON);
 		TCutG *cut = new TCutG ("polycondcut", points, xvalues, yvalues);
 		condarray->SetValues(cut);
@@ -576,9 +586,10 @@ TGo4CondArray* TRemiIncludeFunctions::MakePolyConArray(TString name, Int_t eleme
 		condarray->Enable();
 		AddCondition(condarray, folder);
 	}
-	if (histo_name.Length() != 0)
+	if (histo_name.Length() != 0) {
 		condarray->SetHistogram(histo_name); // link with histogram
-		return condarray;
+	}
+	return condarray;
 }
 
 /**
