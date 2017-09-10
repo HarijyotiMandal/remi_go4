@@ -25,6 +25,7 @@
 //***********************************************************
 TRemiAnalysis::TRemiAnalysis() :
 	TGo4Analysis(),
+	TRemiIncludeFunctions(),
 	fUserFile(0),
 	fMbsEvent(0),
 	fAcqEvent(0),
@@ -39,6 +40,7 @@ TRemiAnalysis::TRemiAnalysis() :
 // this constructor is used
 TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4Analysis(argc, argv),
+		TRemiIncludeFunctions(),
 		fUserFile(0),
 	fMbsEvent(0),
 	fAcqEvent(0),
