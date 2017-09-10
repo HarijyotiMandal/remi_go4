@@ -344,6 +344,46 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 }
 
 /**
+* \brief Function to make rectanglular Polygon condition initialised with corners of the linked histogram
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TString histo_name, TString folder) const
+{
+	TGo4PolyCond* polycond = dynamic_cast<TGo4PolyCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (polycond) 
+		polycond->ResetCounts();
+	else
+	{
+		TH1* hist = TGo4Analysis::Instance()->GetHistogram(histo_name);
+		if (hist)
+		{
+			if (title.Length() == 0) 
+				title = name + " window condition";
+			polycond = new TGo4PolyCond(name, title);
+
+			Double_t hist_x_min = hist->GetXaxis()->GetXmin();
+			Double_t hist_x_max = hist->GetXaxis()->GetXmax();
+			Double_t hist_y_min = hist->GetYaxis()->GetXmin();
+			Double_t hist_y_max = hist->GetYaxis()->GetXmax();
+
+			const Int_t points = 5;
+			Double_t xvalues[points] = {hist_x_min, hist_x_min, hist_x_max, hist_x_max, hist_x_min};
+			Double_t yvalues[points] = {hist_y_min, hist_y_max, hist_y_max, hist_y_min, hist_y_min};
+
+			polycond->SetValues(xvalues, yvalues, points);
+
+			polycond->Enable();
+			AddCondition(polycond, folder);
+			polycond->SetHistogram(histo_name); // link with histogram
+		}
+	}
+	return polycond;
+}
+
+/**
 * \brief Function to make circular (as 30 points polygon) condition from given radius and central coordinate
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
