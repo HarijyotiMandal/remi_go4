@@ -198,6 +198,36 @@ Double_t TRemiIncludeFunctions::UseBasicParamValue(TString name, TString title, 
 }
 
 /**
+* \brief Function to make 2D Window conditions
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param left1 First lower border of default condition
+* \param right1 First upper border of default condition
+* \param left2 Second lower border of default condition
+* \param right2 Second upper border of default condition
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, Double_t left1, Double_t right1, Double_t left2, Double_t right2, TString histo_name, TString folder) const
+{
+	TGo4WinCond* wincond = dynamic_cast<TGo4WinCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (wincond) 
+		wincond->ResetCounts();
+	else
+	{
+		if (title.Length() == 0) 
+			title = name + " window condition";
+		wincond = new TGo4WinCond(name, title); 
+		wincond->SetValues(left1, right1, left2, right2);
+		wincond->Enable();
+		AddCondition(wincond, folder);
+	}
+	if (histo_name.Length() != 0)
+		wincond->SetHistogram(histo_name); // link with histogram
+		return wincond;
+}
+
+/**
 * \brief Function to make Window conditions
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
@@ -245,7 +275,10 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 			if (title.Length() == 0) 
 				title = name + " window condition";
 			wincond = new TGo4WinCond(name, title); 
-			wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
+			if (hist->GetDimension() > 1)
+				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax(), hist->GetYaxis()->GetXmin(), hist->GetYaxis()->GetXmax());
+			else
+				wincond->SetValues(hist->GetXaxis()->GetXmin(), hist->GetXaxis()->GetXmax());
 			wincond->Enable();
 			AddCondition(wincond, folder);
 			wincond->SetHistogram(histo_name); // link with histogram
@@ -308,6 +341,32 @@ TGo4PolyCond* TRemiIncludeFunctions::MakePolyCon(TString name, TString title, TC
 	if (histo_name.Length() != 0)
 		polycond->SetHistogram(histo_name); // link with histogram
 		return polycond;
+}
+
+/**
+* \brief Function to make circular (as 30 points polygon) condition from given radius and central coordinate
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param rad radius of the circle
+* \param x0 X value of the central coordinate
+* \param y0 Y value of the central coordinate
+* \param histo_name (optional) Name of histogram to link condition with
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TGo4PolyCond* TRemiIncludeFunctions::MakeCircCon(TString name, TString title, Double_t rad, Double_t x0, Double_t y0, TString histo_name, TString folder) const
+{
+	const Int_t n = 30; //i.e., 12 degrees per slice
+	Double_t x[n+1], y[n+1];
+	Double_t dphi = TMath::TwoPi()/n;
+	for (Int_t i=0; i<n; i++)
+	{
+		x[i] = x0 + rad * TMath::Cos(i*dphi);
+		y[i] = y0 + rad * TMath::Sin(i*dphi);
+	}
+	x[n] = x[0];
+	y[n] = y[0];
+
+	return MakePolyCon(name, title, n+1, x, y, histo_name, folder);
 }
 
 /**
