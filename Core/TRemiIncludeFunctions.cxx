@@ -39,6 +39,7 @@
 #include "TMath.h"
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 
 /**
  * \brief Default constructor
@@ -1468,6 +1469,184 @@ void TRemiIncludeFunctions::FillToWeightedSpherical2DHist (Double_t xvalue, Doub
 
 
 /**
+* \brief Fill & Go function to easily make and fill unweighted three-dimensional histograms with equidistant bins
+* \param xvalue X-value to fill into the histogram
+* \param yvalue Y-value to fill into the histogram
+* \param zvalue Z-value to fill into the histogram
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param nbinsz No. of bins along \c z axis
+* \param zlow Lower boundary of first \c z bin (included)
+* \param zup Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+*
+* Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* Example how to make and fill a histogram using this function:
+* \code
+* FillTo3DHist (myxvalue, myyvalue, myzvalue, "myname", "mytitle", 10, 0, 10, 20, 0, 20, "myfolder", "xaxis", "yaxis", "zaxis");
+* \endcode
+*/
+void TRemiIncludeFunctions::FillTo3DHist (Double_t xvalue, Double_t yvalue, Double_t zvalue, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH3I* histo = dynamic_cast<TH3I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
+	if (!histo) 
+	{
+		histo = CreateH3<TH3I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup, folder, xtitle, ytitle, ztitle);
+	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup) ) )
+		histo = CreateH3<TH3I>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup, folder, xtitle, ytitle, ztitle);
+	histo->Fill(xvalue, yvalue, zvalue);
+}
+
+/**
+* \brief Fill & Go function to easily make and fill unweighted three-dimensional histograms with equidistant bins using input from a Config File
+* \param xvalue X-value to fill into the histogram
+* \param yvalue Y-value to fill into the histogram
+* \param zvalue Z-value to fill into the histogram
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \param field_nbinsz Name of ConfigFile filed that contains No. of bins along \c z axis
+* \param field_zlow Name of ConfigFile filed that contains Lower boundary of first \c z bin (included)
+* \param field_zup Name of ConfigFile filed that contains Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+*
+* Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* Example how to make and fill a histogram using this function:
+* \code
+* FillTo3DHist (myxvalue, myyvalue, myzvalue, "myname", "mytitle", "hist_xbins", "hist_xmin", "hist_xmax", "hist_ybins", "hist_ymin", "hist_ymax", "hist_zbins", "hist_zmin", "hist_zmax", "myfolder", "xaxis", "yaxis");
+* \endcode
+*/
+void TRemiIncludeFunctions::FillTo3DHist (Double_t xvalue, Double_t yvalue, Double_t zvalue, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString field_nbinsz, TString field_zlow, TString field_zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH3I* histo = dynamic_cast<TH3I*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
+	if (!histo) 
+	{
+		histo = CreateH3<TH3I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup, folder, xtitle, ytitle, ztitle);
+	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup) ) )
+		histo = CreateH3<TH3I>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup, folder, xtitle, ytitle, ztitle);
+	histo->Fill(xvalue, yvalue, zvalue);
+}
+
+
+/**
+* \brief Fill & Go function to easily make and fill weighted three-dimensional histograms with equidistant bins
+* \param xvalue X-value to fill into the histogram
+* \param yvalue Y-value to fill into the histogram
+* \param zvalue Z-value to fill into the histogram
+* \param weight Weight for this value
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param nbinsx No. of bins along \c x axis
+* \param xlow Lower boundary of first \c x bin (included)
+* \param xup Upper boundary of last \c x bin (excluded)
+* \param nbinsy No. of bins along \c y axis
+* \param ylow Lower boundary of first \c y bin (included)
+* \param yup Upper boundary of last \c y bin (excluded)
+* \param nbinsz No. of bins along \c z axis
+* \param zlow Lower boundary of first \c z bin (included)
+* \param zup Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+*
+* Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* Errorbars for this histogram will be the square root of the sum of squared weights, i.e. weight-corrected errors
+* 
+* Example how to make and fill a histogram using this function:
+* \code
+* FillToWeighted3DHist (myxvalue, myyvalue, myzvalue, myweight, "myname", "mytitle", 10, 0, 10, 20, 0, 20, "myfolder", "xaxis", "yaxis", "zaxis");
+* \endcode
+*/
+void TRemiIncludeFunctions::FillToWeighted3DHist (Double_t xvalue, Double_t yvalue, Double_t zvalue, Double_t weight, TString name, TString title, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH3F* histo = dynamic_cast<TH3F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
+	if (!histo) 
+	{
+		histo = CreateH3<TH3F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup, folder, xtitle, ytitle, ztitle);
+		histo->Sumw2();
+	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup) ) )
+		histo = CreateH3<TH3F>(name, title, nbinsx, xlow, xup, nbinsy, ylow, yup, nbinsz, zlow, zup, folder, xtitle, ytitle, ztitle);
+	histo->Fill(xvalue, yvalue, zvalue, weight);
+}
+
+/**
+* \brief Fill & Go function to easily make and fill weighted three-dimensional histograms with equidistant bins using input from a Config File
+* \param xvalue X-value to fill into the histogram
+* \param yvalue Y-value to fill into the histogram
+* \param zvalue Z-value to fill into the histogram
+* \param weight Weight for this value
+* \param name Internal name of the histogram in the object browser
+* \param title Long title for the histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \param field_nbinsz Name of ConfigFile filed that contains No. of bins along \c z axis
+* \param field_zlow Name of ConfigFile filed that contains Lower boundary of first \c z bin (included)
+* \param field_zup Name of ConfigFile filed that contains Upper boundary of last \c z bin (excluded)
+* \param folder (optional) Internal path in the object browser were to add this histogram
+* \param xtitle (optional) Title for the X axis
+* \param ytitle (optional) Title for the Y axis
+* \param ztitle (optional) Title for the Z axis
+*
+* Can be used to fill data into a histogram without building an object for it. Uses the internal name to check if a histogram exists or not. If the histogram is not existing (Usually the case if you call this function for a histogram the first time), a new histogram object will be created and safed internally.
+* 
+* This function only creates histograms with equidistant bins both in \c x, \c y, and \c z direction.
+* 
+* Errorbars for this histogram will be the square root of the sum of squared weights, i.e. weight-corrected errors
+* 
+* Example how to make and fill a histogram using this function:
+* \code
+* FillToWeighted3DHist (myxvalue, myyvalue, myzvalue, myweight, "myname", "mytitle", "hist_xbins", "hist_xmin", "hist_xmax", "hist_ybins", "hist_ymin", "hist_ymax", "hist_zbins", "hist_zmin", "hist_zmax", "myfolder", "xaxis", "yaxis", "zaxis");
+* \endcode
+*/
+void TRemiIncludeFunctions::FillToWeighted3DHist (Double_t xvalue, Double_t yvalue, Double_t zvalue, Double_t weight, TString name, TString title, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString field_nbinsz, TString field_zlow, TString field_zup, TString folder, TString xtitle, TString ytitle, TString ztitle)
+{
+	TH3F* histo = dynamic_cast<TH3F*> (TGo4Analysis::Instance()->GetHistogram( MakeName(name, folder) ));
+	if (!histo) 
+	{
+		histo = CreateH3<TH3F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup, folder, xtitle, ytitle, ztitle);
+		histo->Sumw2();
+	}
+	if ( (mRescaleFillnGoHist) && (!CheckUnchangedHist(histo, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup) ) )
+		histo = CreateH3<TH3F>(name, title, field_nbinsx, field_xlow, field_xup, field_nbinsy, field_ylow, field_yup, field_nbinsz, field_zlow, field_zup, folder, xtitle, ytitle, ztitle);
+	histo->Fill(xvalue, yvalue, zvalue, weight);
+}
+
+
+/**
  * \brief Adds a histogram to the object tree and sets axis titles if requested
  */
 void TRemiIncludeFunctions::AddHistogram(TH1* histo, TString folder, TString xtitle, TString ytitle, TString ztitle) const
@@ -1616,6 +1795,42 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, Int_t nbinsx, Doub
 }
 
 /**
+* \brief Checks if the borders and number of bins of a 3D hist have been changed by input
+* \param histo Pointer to a 3D histogram
+* \param nbinsx New No. X of bins
+* \param xlow New X lower boundary
+* \param xup New X upper boundary
+* \param nbinsy New No. Y of bins
+* \param ylow New Y lower boundary
+* \param yup New Y upper boundary
+* \param nbinsz New No. Z of bins
+* \param zlow New Z lower boundary
+* \param zup New Z upper boundary
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH3* histo, Int_t nbinsx, Double_t xlow, Double_t xup, Int_t nbinsy, Double_t ylow, Double_t yup, Int_t nbinsz, Double_t zlow, Double_t zup) const
+{
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) ||
+		( histo->GetNbinsY() != nbinsz ) ||
+		( histo->GetYaxis()->GetXmin() != zlow ) ||
+		( histo->GetYaxis()->GetXmax() != zup) )
+	{	// something has been changed
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
 * \brief Checks if the borders and number of bins of a 1D hist have been changed in the config file
 * \param histo Pointer to a 1D histogram
 * \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
@@ -1670,6 +1885,51 @@ Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH2* histo, TString field_nbin
 		( histo->GetNbinsY() != nbinsy ) ||
 		( histo->GetYaxis()->GetXmin() != ylow ) ||
 		( histo->GetYaxis()->GetXmax() != yup) )
+	{	// something has been changed
+		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
+		return kFALSE;
+	}
+	else
+		return kTRUE;
+}
+
+/**
+* \brief Checks if the borders and number of bins of a 3D hist have been changed by input
+* \param histo Pointer to a 3D histogram
+* \param field_nbinsx Name of ConfigFile filed that contains No. of bins along \c x axis
+* \param field_xlow Name of ConfigFile filed that contains Lower boundary of first \c x bin (included)
+* \param field_xup Name of ConfigFile filed that contains Upper boundary of last \c x bin (excluded)
+* \param field_nbinsy Name of ConfigFile filed that contains No. of bins along \c y axis
+* \param field_ylow Name of ConfigFile filed that contains Lower boundary of first \c y bin (included)
+* \param field_yup Name of ConfigFile filed that contains Upper boundary of last \c y bin (excluded)
+* \param field_nbinsz Name of ConfigFile filed that contains No. of bins along \c z axis
+* \param field_zlow Name of ConfigFile filed that contains Lower boundary of first \c z bin (included)
+* \param field_zup Name of ConfigFile filed that contains Upper boundary of last \c z bin (excluded)
+* \return true if input values are the same than the current histogram values
+* 
+* If the values have been changed, histogram is deleted.
+*/ 
+Bool_t TRemiIncludeFunctions::CheckUnchangedHist (TH3* histo, TString field_nbinsx, TString field_xlow, TString field_xup, TString field_nbinsy, TString field_ylow, TString field_yup, TString field_nbinsz, TString field_zlow, TString field_zup) const
+{
+	Int_t nbinsx = ReadFromConfigFile<Int_t>(field_nbinsx, DEFAULT_NBINS);
+	Double_t xlow = ReadFromConfigFile<Double_t>(field_xlow, DEFAULT_LOWER);
+	Double_t xup = ReadFromConfigFile<Double_t>(field_xup, DEFAULT_UPPER);
+	Int_t nbinsy = ReadFromConfigFile<Int_t>(field_nbinsy, DEFAULT_NBINS);
+	Double_t ylow = ReadFromConfigFile<Double_t>(field_ylow, DEFAULT_LOWER);
+	Double_t yup = ReadFromConfigFile<Double_t>(field_yup, DEFAULT_UPPER);
+	Int_t nbinsz = ReadFromConfigFile<Int_t>(field_nbinsz, DEFAULT_NBINS);
+	Double_t zlow = ReadFromConfigFile<Double_t>(field_zlow, DEFAULT_LOWER);
+	Double_t zup = ReadFromConfigFile<Double_t>(field_zup, DEFAULT_UPPER);
+	if ( 
+		( histo->GetNbinsX() != nbinsx ) ||
+		( histo->GetXaxis()->GetXmin() != xlow ) ||
+		( histo->GetXaxis()->GetXmax() != xup) ||
+		( histo->GetNbinsY() != nbinsy ) ||
+		( histo->GetYaxis()->GetXmin() != ylow ) ||
+		( histo->GetYaxis()->GetXmax() != yup) ||
+		( histo->GetNbinsZ() != nbinsz ) ||
+		( histo->GetZaxis()->GetXmin() != zlow ) ||
+		( histo->GetZaxis()->GetXmax() != zup) )
 	{	// something has been changed
 		TGo4Analysis::Instance()->RemoveObject(histo->GetName(), kTRUE);
 		return kFALSE;

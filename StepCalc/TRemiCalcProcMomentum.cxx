@@ -13,6 +13,7 @@
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 #include "TMath.h"
 
 
@@ -215,6 +216,12 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
 	hytitle = "Rad_" + mShortName + " [mm]";
 	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
+
+	folder = basefolder + "/" + mShortName + "/check";
+	
+	hname = "PxPyPz_" + mShortName;
+	htitle = "3D Momentum " + mLongName;
+	fFull3DMomentum = MakeH3<TH3I>(hname, htitle, hist_mom_bins/4, hist_mom_min, hist_mom_max, hist_mom_bins/4, hist_mom_min, hist_mom_max, hist_mom_bins/4, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_y [a.u.]", "P_z [a.u.]");
 	
 	folder = basefolder + "/" + mShortName + "/check/energy";
 	
@@ -482,6 +489,8 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 
 		fAnglePolarization->Fill( (*PartIt)->Mom().Angle(mPolarizationAxis) );
 		
+		fFull3DMomentum->Fill( (*PartIt)->Mom().X(), (*PartIt)->Mom().Y(), (*PartIt)->Mom().Z() );
+
 		// Also fill some check histograms with the scaled and shifted position values
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * fParaMom->MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );

@@ -24,6 +24,7 @@ class TGo4PolyCond;
 
 class TH1I;
 class TH2I;
+class TH3I;
 
 
 /**
@@ -76,10 +77,12 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;		///< Position check histogram with applied Tof condition
-		TH1I*	fNumParticles;	///< Sepctrum for number of particles of this species
+		TH1I*	fNumParticles;	///< Spectrum for number of particles of this species
 		TH2I*   fX_TOF;       	///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
 		TH2I*   fY_TOF;       	///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
 		
+		TH3I* fFull3DMomentum;	///< Histograms for full 3D momentum
+
 		TGo4WinCond*	fConTof;	///< Time-of-flight selection for this species
 		TGo4PolyCond*	fConPos;	///< Position selection for this species
 		
