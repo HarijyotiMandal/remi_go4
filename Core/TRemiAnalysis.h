@@ -52,8 +52,8 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		Int_t mExtractSource;	///< Source of the Extract step: 0 - MBS, 1 - Acq_file, 2 - Acq_online
 		
 		
-		void	InitAsymPlots ();
-		void	RenormalizeAsymPlots ();
+//		void	InitAsymPlots ();
+//		void	RenormalizeAsymPlots ();
 		
 		
 	
@@ -63,6 +63,4 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 
-
-//----------------------------END OF GO4 SOURCE FILE ---------------------
 

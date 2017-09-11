@@ -8,8 +8,10 @@
  * \brief Script to export conditions and parameters and saves them to a script file
  */
 
-Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo more advanced string handling
+Bool_t ExportSettings(TString name="conpar_online", TString folder="", Bool_t verbose=kTRUE)///*Todo more advanced string handling
 {
+	if (! verbose) cout.setstate(std::ios_base::failbit);
+
 	TObject*		obj;
 	TObject*		pobj=0;
 	TGo4WinCond*   	win;
@@ -33,7 +35,9 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		folder += "/";
 	filename = folder + name + ".C";
 	ofstream file_out (filename.Data());
-	if(file_out.is_open()) cout << "Created macro " << filename << ":\n";
+	if(file_out.is_open()) cout << "Exporting settings macro \"" << filename << "\":" << endl;
+
+	file_out << "// Exported " << TDatime().AsSQLString() << endl << endl;
 	file_out << "#include \"ConPar.Ch\"\n";
 	file_out << endl;
 	file_out << "Bool_t " << name << "()\n";
@@ -150,7 +154,11 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="")///*Todo m
 		cout << "*** " << pName << " was appended\n";
 	}// end while(NextMatchingObject) parameter
 
-	file_out << "\treturn kTRUE;\n" << "}\n";
+	file_out << "\treturn kTRUE;\n" << "}\n\n";
+	file_out.close();
+
+	if (! verbose) cout.clear();
+	cout << "Exported settings macro \"" << filename << "\"" << endl;
 
 	return BackupSettings(name, folder);
 }// end ExportSettings

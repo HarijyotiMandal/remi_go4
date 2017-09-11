@@ -242,8 +242,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 		std::cout << "**** TRemiAnalysis: conpar_online macro read!" << std::endl;
 	}
 
-	// Init asymmetry plots
-	InitAsymPlots();
+//	// Init asymmetry plots
+//	InitAsymPlots();
 
 	return 0;
 }
@@ -286,8 +286,11 @@ Int_t TRemiAnalysis::UserPostLoop()
 	// Export Histograms
 	fExport->AutoExport();
 
-	// Renormalize Asymmetrie plots
-	RenormalizeAsymPlots();
+	// Automatically export conditions and parameters to a script file
+	gROOT->ProcessLine(".x Core/Macros/ExportSettings.C(\"conpar_online_auto\", \"conpar_backups\", kFALSE)");
+
+//	// Renormalize Asymmetrie plots
+//	RenormalizeAsymPlots();
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
 	fAcqEvent = 0;
@@ -355,65 +358,64 @@ Int_t TRemiAnalysis::UserEventFunc()
 }
 
 
-/**
-* \brief Initialize asymmetry plots
-*
-* Activates the saving of square sum of weights for all hisrtograms containing the string "Asym" in their name. This is necessary to correctly renormalize those plots to relative asymmetries.
-* Additionally, the asymmetry plots are cleared.
-*/
-void TRemiAnalysis::InitAsymPlots()
-{
-	TObject *obj = 0;
-	TH1 *hist = 0;
-	Bool_t reset=kTRUE;
-	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms", reset)))
-	{
-		reset = kFALSE;
-		hist = dynamic_cast<TH1*>(obj);
-		if (hist)
-		{
-			std::cout << "**** " << __FILE__ << ": Found asymmetry histogram " << hist->GetName() << std::endl;
-			hist->Sumw2();
-			hist->Reset("M");
-		}
-	}
-}
+///**
+//* \brief Initialize asymmetry plots
+//*
+//* Activates the saving of square sum of weights for all histograms containing the string "Asym" in their name. This is necessary to correctly renormalize those plots to relative asymmetries.
+//* Additionally, the asymmetry plots are cleared.
+//*/
+//void TRemiAnalysis::InitAsymPlots()
+//{
+//	TObject *obj = 0;
+//	TH1 *hist = 0;
+//	Bool_t reset=kTRUE;
+//	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms", reset)))
+//	{
+//		reset = kFALSE;
+//		hist = dynamic_cast<TH1*>(obj);
+//		if (hist)
+//		{
+//			std::cout << "**** " << __FILE__ << ": Found asymmetry histogram " << hist->GetName() << std::endl;
+//			hist->Sumw2();
+//			hist->Reset("M");
+//		}
+//	}
+//}
 
 
-/**
-* \brief Renormalizes assymmetry plots
-*
-* Renormalizes each bin in all existing asymmetry (those that contain the string "Asym" in their name) plots by dividing it by the saved sum of squared weights. Then each bin will contain a relative asymmetry defined as A- - A+ / (A- + A+) if it was filled with weights -1 and +1 for negative and positive incidents, respectively.
-*/
-void TRemiAnalysis::RenormalizeAsymPlots()
-{
-	TObject *obj = 0;
-	TH1  *hist =0;
-	Bool_t reset=kTRUE;
-	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms", reset)))
-	{
-		reset = kFALSE;
-		hist = dynamic_cast<TH1*>(obj);
-		if (hist)
-		{
-			UInt_t NTotalBins = dynamic_cast<TArray*>(obj)->GetSize();
-			Double_t scalefactor;
-			for (UInt_t i=0; i<NTotalBins; i++)
-			{
-				scalefactor = TMath::Power(hist->GetBinError(i),2);
-				if (scalefactor != 0) // avoid division by zero. If bin error is zero (means also bin content is zero) it will be unchanged
-				{
-					hist->SetBinContent(i, hist->GetBinContent(i) / scalefactor);
-					hist->SetBinError(i, hist->GetBinError(i) / scalefactor);
-				}
-			}
-			std::cout << "**** " << __FILE__ << ": Renormalized asymmetry histogram " << hist->GetName() << std::endl;
-		}
-	}
-}
+///**
+//* \brief Renormalizes assymmetry plots
+//*
+//* Renormalizes each bin in all existing asymmetry (those that contain the string "Asym" in their name) plots by dividing it by the saved sum of squared weights. Then each bin will contain a relative asymmetry defined as A- - A+ / (A- + A+) if it was filled with weights -1 and +1 for negative and positive incidents, respectively.
+//*/
+//void TRemiAnalysis::RenormalizeAsymPlots()
+//{
+//	TObject *obj = 0;
+//	TH1  *hist =0;
+//	Bool_t reset=kTRUE;
+//	while ((obj = TGo4Analysis::Instance()->NextMatchingObject("*Asym*", "Histograms", reset)))
+//	{
+//		reset = kFALSE;
+//		hist = dynamic_cast<TH1*>(obj);
+//		if (hist)
+//		{
+//			UInt_t NTotalBins = dynamic_cast<TArray*>(obj)->GetSize();
+//			Double_t scalefactor;
+//			for (UInt_t i=0; i<NTotalBins; i++)
+//			{
+//				scalefactor = TMath::Power(hist->GetBinError(i),2);
+//				if (scalefactor != 0) // avoid division by zero. If bin error is zero (means also bin content is zero) it will be unchanged
+//				{
+//					hist->SetBinContent(i, hist->GetBinContent(i) / scalefactor);
+//					hist->SetBinError(i, hist->GetBinError(i) / scalefactor);
+//				}
+//			}
+//			std::cout << "**** " << __FILE__ << ": Renormalized asymmetry histogram " << hist->GetName() << std::endl;
+//		}
+//	}
+//}
 
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
-
 
 
