@@ -43,9 +43,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mAccelDirection = TMath::Sign(1, mAccelDirection); // fix mAccelDirection o +/- 1
 
 	fieldname.Form( basename + "species_%i_shortname", Index);
-	mShortName = CalcConf->read (fieldname.Data(), TString(Particle(0, 3))+TString(Index));
+	mShortName = CalcConf->read (fieldname.Data(), Particle(0, 1) + TString::Format("%i", Index));
 	fieldname.Form( basename + "species_%i_longname", Index);
-	mLongName = CalcConf->read<std::string> (fieldname.Data(), Particle.Data());
+	mLongName = CalcConf->read (fieldname.Data(), Particle + TString::Format("%i", Index));
 	fieldname.Form( basename + "species_%i_mass", Index);
 	mMass = CalcConf->read (fieldname.Data(), 1.);
 	fieldname.Form( basename + "species_%i_charge", Index);

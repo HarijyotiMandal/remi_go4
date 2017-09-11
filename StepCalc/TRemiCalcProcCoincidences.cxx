@@ -8,6 +8,7 @@
 #include "TRemiCalcProcCoincidences.h"
 
 #include "TRemiCalcProcMomentum.h"
+//#include "Parameters/TRemiMomentumParameter.h"
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
 
@@ -39,9 +40,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	coincbasename.Form(basename + "coinc_%i_", Index);
 	
 	fieldname =  coincbasename + "shortname";
-	mShortName = fConfigFile->read<TString>(fieldname.Data(), "Coin");
+	mShortName = fConfigFile->read (fieldname.Data(), "Coin" + TString::Format("%i", Index));
 	fieldname =  coincbasename + "longname";
-	mLongName = fConfigFile->read<std::string> (fieldname.Data(), "Coincidences");
+	mLongName = fConfigFile->read (fieldname.Data(), "Coincidences" + TString::Format("%i", Index));
 	
 	// Set identifier for this coincidence handler
 	mIdentifier = mShortName.Hash();
