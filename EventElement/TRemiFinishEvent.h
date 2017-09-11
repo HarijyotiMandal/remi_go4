@@ -26,7 +26,7 @@ class TRemiFinishEvent : public TRemiEventElement
 	
 	private:
 	
-	ClassDef(TRemiFinishEvent,1);         
+	ClassDef(TRemiFinishEvent, 1);
 };
 #endif //TRemiFDCSEVENT_H
 

@@ -32,7 +32,7 @@ class TRemiReconstructParameter : public TGo4Parameter
 			useRecoMCP = kTRUE;
 		}
 		
-	ClassDef(TRemiReconstructParameter,1);
+	ClassDef(TRemiReconstructParameter, 1);
 };
 
 #endif //SPARRECOD_H

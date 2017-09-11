@@ -38,7 +38,7 @@ class TRemiCalcEvent : public TRemiEventElement
 	
 	private:
 		
-ClassDef(TRemiCalcEvent,1);         
+ClassDef(TRemiCalcEvent, 1);
 };
 #endif //TRemiANLEVENT_H
 

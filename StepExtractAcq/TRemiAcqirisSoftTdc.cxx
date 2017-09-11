@@ -1366,7 +1366,7 @@ void TRemiAcqirisSoftTdc::fillOverviewModeSpectra()
 }
 
 
-ClassImp (TRemiAcqirisSoftTdc);
+ClassImp(TRemiAcqirisSoftTdc);
 
 
 

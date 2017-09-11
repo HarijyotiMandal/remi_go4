@@ -29,7 +29,7 @@ class TRemiAcqirisCoMParameter : public TGo4Parameter
 			Threshold = 30.;
 		}
 	
-	ClassDef(TRemiAcqirisCoMParameter,1);
+	ClassDef(TRemiAcqirisCoMParameter, 1);
 };
 
 

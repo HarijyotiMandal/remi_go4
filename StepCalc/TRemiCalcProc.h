@@ -182,7 +182,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		ofstream* CoincFilestr;	// Filestream Pointer for coincidence file
 		bool* headerWritten;
 
-	ClassDef(TRemiCalcProc,1);
+	ClassDef(TRemiCalcProc, 1);
 };
 #endif //TRemiANLPROCESSOR_H
 

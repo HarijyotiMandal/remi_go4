@@ -72,7 +72,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 			drift=0.;
 		}
 		
-	ClassDef(TRemiMomentumParameter,1);
+	ClassDef(TRemiMomentumParameter, 1);
 };
 
 #endif //SPARPI_H

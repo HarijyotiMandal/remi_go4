@@ -30,7 +30,7 @@ class TRemiUnpackParameter : public TGo4Parameter
 			to = 0.;
 		}
 	
-	ClassDef(TRemiUnpackParameter,1);
+	ClassDef(TRemiUnpackParameter, 1);
 };
 
 

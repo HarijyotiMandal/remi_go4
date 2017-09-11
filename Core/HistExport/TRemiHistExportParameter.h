@@ -34,7 +34,7 @@ class TRemiHistExportParameter : public TGo4Parameter
 		Bool_t useGnuplot; ///< Use Gnuplot to directly create EPS graphs
 		TString EpsFolder; ///< Folder to store EPS files
 	
-	ClassDef(TRemiHistExportParameter,1);
+	ClassDef(TRemiHistExportParameter, 1);
 };
 
 

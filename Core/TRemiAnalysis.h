@@ -57,7 +57,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		
 		
 	
-	ClassDef(TRemiAnalysis,1);
+	ClassDef(TRemiAnalysis, 1);
 };
 #endif //TRemiANALYSIS_H
 

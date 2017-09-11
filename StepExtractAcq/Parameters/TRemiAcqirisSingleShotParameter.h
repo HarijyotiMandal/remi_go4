@@ -35,7 +35,7 @@ class TRemiAcqirisSingleShotParameter : public TGo4Parameter
 			Overlap = 0.;
 		}
 	
-	ClassDef(TRemiAcqirisSingleShotParameter,1);
+	ClassDef(TRemiAcqirisSingleShotParameter, 1);
 };
 
 

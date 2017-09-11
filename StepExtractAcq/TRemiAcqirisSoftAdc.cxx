@@ -284,4 +284,4 @@ template<class T> void TRemiAcqirisSoftAdc::watchMode(TRemiAcqirisPuls* Pulse)
 }
 
 
-ClassImp (TRemiAcqirisSoftAdc);
+ClassImp(TRemiAcqirisSoftAdc);

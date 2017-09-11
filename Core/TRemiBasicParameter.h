@@ -27,7 +27,7 @@ class TRemiBasicParameter : public TGo4Parameter
 	private:
 		void Init();
 	
-	ClassDef(TRemiBasicParameter,1);
+	ClassDef(TRemiBasicParameter, 1);
 };
 
 

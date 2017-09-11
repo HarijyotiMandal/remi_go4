@@ -36,7 +36,7 @@ class TRemiDelayParameter : public TGo4Parameter
 			Shift = 0;
 		}
 	
-	ClassDef(TRemiDelayParameter,1);
+	ClassDef(TRemiDelayParameter, 1);
 };
 
 

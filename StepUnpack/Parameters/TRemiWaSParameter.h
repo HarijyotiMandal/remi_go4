@@ -55,7 +55,7 @@ class TRemiWaSParameter : public TGo4Parameter
 		}
 		
 	
-	ClassDef(TRemiWaSParameter,1);
+	ClassDef(TRemiWaSParameter, 1);
 };
 
 

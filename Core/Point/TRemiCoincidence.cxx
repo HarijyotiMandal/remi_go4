@@ -152,5 +152,5 @@ void TRemiCoincidence::CalculateKer()
 // Initialize static member
 TRemiParticle TRemiCoincidence::mDUMMY = TRemiParticle();
 
-ClassImp (TRemiCoincidence);
+ClassImp(TRemiCoincidence);
 

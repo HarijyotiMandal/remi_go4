@@ -40,6 +40,8 @@ class InterpolatorTF1 : public ROOT::Math::Interpolator
 
 	private:
 		TF1 f;
+
+	ClassDef(InterpolatorTF1, 1);
 };
 
 #endif

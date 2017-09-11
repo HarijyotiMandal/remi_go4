@@ -105,7 +105,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	TH2I*   fToFe_Delay;		///< Display electron ToF vs. delay
 	
 	
-	ClassDef(TRemiUnpackProc,1);
+	ClassDef(TRemiUnpackProc, 1);
 };
 
 #endif //TONLUNPACKPROCESSOR_H
