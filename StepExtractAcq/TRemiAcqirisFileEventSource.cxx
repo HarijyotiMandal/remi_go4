@@ -11,6 +11,7 @@
 #include "../EventElement/TRemiExtractEvent.h"
 #include "TRemiAcqirisArchive.h"
 
+#include "TGo4Analysis.h"
 #include "TGo4UserSourceParameter.h"
 
 #include "TClass.h"
@@ -157,7 +158,6 @@ Int_t TRemiAcqirisFileEventSource::CloseListFile()
 /** \brief Read next line from List file */
 Bool_t TRemiAcqirisFileEventSource::ProcessListFile()
 {
-
 	if (mListFileIsOpen)
 	{
 		TString buffer;
@@ -176,7 +176,7 @@ Bool_t TRemiAcqirisFileEventSource::ProcessListFile()
 		else if (buffer.BeginsWith("@")) // Enables the execution of Root commands from the List Files
 		{
 			buffer.Remove(0, 1); // Remove leading @
-			gROOT->ProcessLine(buffer.Data());
+			TGo4Analysis::Instance()->ExecuteLine(buffer.Data());
 		}
 		else if (buffer.Contains(".lma"))
 		{
