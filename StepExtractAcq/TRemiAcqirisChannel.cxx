@@ -1,5 +1,6 @@
 #include "TRemiAcqirisChannel.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisPuls.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisBuffer.h"
@@ -154,6 +155,12 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 	setSampDistNs(fParentEvent->getSampleInterval()*1e9);
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
+
+	if ((tmpNbrPulses <= 0) || (MAX_ARRAY_LENGTH < tmpNbrPulses))
+	{
+		throw TRemiAcqirisDataStreamError(tmpNbrPulses, "tmpNbrPulses", __func__, __FILE__, __LINE__);
+	}
+
 	for (int i=0; i<tmpNbrPulses; ++i)	
 	{
 		fTempPulse->clear();

@@ -1,6 +1,7 @@
 
 #include "TRemiAcqirisPuls.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
@@ -49,7 +50,12 @@ Bool_t TRemiAcqirisPuls::readPuls(TRemiAcqirisIO* input)
 	*input >> Tempstamp;
 	*input >> mLength;
 	//std::cerr<<"length:"<<length<<std::endl
-	
+
+	if ((mLength <= 0) || (MAX_ARRAY_LENGTH < mLength))
+	{
+		throw TRemiAcqirisDataStreamError(mLength, "mLength", __func__, __FILE__, __LINE__);
+	}
+
 	// convert timestamp to ns and correct by horpos
 	mTimestamp = static_cast<Double_t>(Tempstamp) * fParentChannel->getSampDistNs() + fParentChannel->getParentEvent()->getHorpos()*1e9;
 

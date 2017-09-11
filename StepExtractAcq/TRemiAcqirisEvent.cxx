@@ -1,5 +1,6 @@
 #include "TRemiAcqirisEvent.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisChannel.h"
 #include "TRemiAcqirisArchive.h"
 #include "TRemiAcqirisBuffer.h"
@@ -11,7 +12,7 @@
 TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf) 
 	: TRemiIncludeFunctions(AcqConf)
 {
- 	mNumChannels=0;
+	mNumChannels=0;
 	fChannels = vector<TRemiAcqirisChannel*>();
 	init(nbrCh, AcqConf);
 }
@@ -25,6 +26,11 @@ TRemiAcqirisEvent::~TRemiAcqirisEvent()
 //______________________________________________________________________________________________________________________
 void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 {
+	// The following is a workaround
+	// The argument-less default constructor does not set fConfigFile
+	// The above constructor with AcqConf as argument is never called
+	fConfigFile = AcqConf;
+
 	if(nbrChns!=mNumChannels) // only init if sth has changed
 	{
 /*		for (UInt_t i=0;i<fChannels.size();++i) 
@@ -47,7 +53,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
 	mBam_present = AcqConf->read("acq_bam_present", false);
 	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
-	// 	mGMD_present = true;S
+	// 	mGMD_present = true;
 
 }
 
@@ -122,6 +128,18 @@ void TRemiAcqirisEvent::writeEventData(TRemiAcqirisArchive &ar)
 void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 {
 	//--read the event values from the archive--//
+
+	//reading from poirot (= linux agat) data stream has a strange padding, remove it:
+	Int_t dummy;
+	*input >> dummy;
+//	cout << "Data stream padding: " << dummy << endl;
+
+	if (dummy != 0)
+	{
+		throw TRemiAcqirisDataStreamError(dummy, "Data stream padding", __func__, __FILE__, __LINE__);
+	}
+
+
 	*input >>  mEventID;				//event time stamp
 	
 	if (mGMD_present)
@@ -156,7 +174,19 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	*input >> mChanCombUsedChans;	//a bit pattern describing which channles are used for the channel combination
 	*input >> mUsedChans;			//a bit pattern describing which channles are used
 	*input >> mNumChannels;		//nbrChannels
-	
+
+
+	if ((mNumChannels <= 0) || (fChannels.size() < mNumChannels))
+	{
+		throw TRemiAcqirisDataStreamError(mNumChannels, "mNumChannels", __func__, __FILE__, __LINE__);
+	}
+
+
+	//cout << mHorpos<< " "<< mNumBits << " " << mSampleInterval<< " " << mTriggerDelay<< " " << mTrigChan<< " " << mTrigLevel<< " " << mTrigSlope<< " " << mNumConPerCh<< " " << mChanCombUsedChans << " " <<mUsedChans << " " << mNumChannels<< endl;
+
+// The following is probably never a good idea:
+// The number of channels should be set in the config files
+/*
 	if (mNumChannels > fChannels.size())
 	{
 		UShort_t oldnum = fChannels.size();
@@ -164,7 +194,9 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 		for (UShort_t i=oldnum;i<fChannels.size();++i)
 			fChannels[i] = new TRemiAcqirisChannel(this, i, fConfigFile);
 	}
-		
+*/
+
+
 	//--if the channel was recorded serialize it
 	for (UInt_t i=0; i<mNumChannels;++i)
 		if (mUsedChans & (0x1<<i))
@@ -176,29 +208,30 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 {
  	//--read the event values from the archive--//
+	if (mTimeStamp_present)
+		*input >> mTimeStamp;
+
 	*input >>  mEventID;				//event time stamp
 
-	if (mGMD_present)
-	{
-		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
-	}
 	if (mBunchID_present)
 		*input >> mBunchId;
 	if (mPpDelay_present)
 		*input >> mPpDelay;
-	if (mTimeStamp_present)
-		*input >> mTimeStamp;
+	if (mPpDelayEnc_present)
+		*input >> mPpDelayEnc;
+	if (mCrossCorr_present)
+		*input >> mCrossCorr;
 	if (mStreakCam_present)
 		*input >> mStreakCam;
 	if (mStreakCamFast_present)
 		*input >> mStreakCamFast;
-	if (mCrossCorr_present)
-		*input >> mCrossCorr;
 	if (mBam_present)
 		*input >> mBam;
-	if (mPpDelayEnc_present)
-		*input >> mPpDelayEnc;
-	
+	if (mGMD_present)
+	{
+		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
+	}
+
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	*input >> mHorpos;				//horpos from acqiris
 	//std::cerr<<"horpos:"<<horpos<<std::endl;

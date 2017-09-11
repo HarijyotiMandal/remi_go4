@@ -10,6 +10,10 @@ DOOPTIMIZATION = False
 # Enter additional libraries needed for this project
 USER_LIB_DEP     = 
 
+# Needed for ROOT's MathMore library
+USER_LIB_DEP += $(ROOTLIBPATH)/libMathMore.so
+LDFLAGS += $(LIBS_FULLSET) -lMathMore
+
 ## normally should be like this for every module, but can be specific
 
 ifdef GO4PACKAGE

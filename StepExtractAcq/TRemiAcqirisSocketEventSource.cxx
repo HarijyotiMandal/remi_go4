@@ -7,6 +7,7 @@
 
 #include "TRemiAcqirisSocketEventSource.h"
 
+#include "TRemiAcqirisDataStreamError.h"
 #include "TRemiAcqirisBuffer.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
@@ -16,6 +17,10 @@
 #include "TMonitor.h"
 #include "TClass.h"
 #include "TSystem.h"
+#include "TMessage.h"
+#include "../Core/RootMod/TObjTArrC.h"
+
+
 
 /**
 * \brief Default constructor. Not to be used
@@ -107,7 +112,27 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 
 	// Get Event from Buffer if buffer is not empty and no event currently open
 	if (!mEventHasData && mServerIsOpen )
-		ReceiveDataDirect();
+	{
+		// Whenever a wrong (negative or very large) length for a to-be-made
+		// array allocation is read from the datastream an exception is thrown
+		// Catch those here, close the socket, restart ...
+
+		try {
+
+//			ReceiveDataDirect();
+			ReceiveDataAsObject();
+
+		}
+		catch (const TRemiAcqirisDataStreamError & e) {
+			std::cout << "Caught: " << e.what() << std::endl;
+
+			fReceiverSocket->Close();
+			mServerIsOpen = kFALSE;
+
+			return 0;
+		}
+
+	}
 	
 	// Extract data of one minibunch and copy it into the output event
 	if (mEventHasData)
@@ -184,10 +209,10 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 {
 	if (Socket && Socket->IsValid())
 	{
-		//read the first 4 bytes (sizeof(long)), which include the length of the total buffer
+		//read the first 4 bytes (sizeof(Int_t)), which include the length of the total buffer
 		Int_t  n;
 		Int_t len;
-		if ((n = Socket->RecvRaw(&len, sizeof(Int_t))) <= 0) 
+		if ((n = Socket->RecvRaw(&len, sizeof(len))) <= 0) 
 		{
 			if (n == -5) // Connection reset or broken
 			{
@@ -200,7 +225,7 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 		}
 		
 		//we do not need to read the complete buffer, because we already read the first 4 bytes
-		len -= sizeof(Int_t); 
+		len -= sizeof(len); 
 		
 		//read the remaining buffer to buf, resize it if it is too small
 		if (mSizeOfBuffer < len)
@@ -240,13 +265,32 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 	return kTRUE;
 }
 
+/** \brief Directly read data from socket into buffer and fill it into TRemiAcqirisEvent */
 Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 {
 	if (fReceiverSocket && fReceiverSocket->IsValid())
 	{
+//		Int_t val;
+
+//		val = -1;
+//		fReceiverSocket->GetOption(kSendBuffer, val);
+//		std::cout << "SendBuffer: " << val << std::endl;
+
+//		val = -1;
+//		fReceiverSocket->GetOption(kRecvBuffer, val);
+//		std::cout << "RecvBuffer: " << val << std::endl;
+
 		Int_t length;
-		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(Int_t));
-		if (answer <= 0)
+//		std::cout << "length: select before: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
+		Int_t answer = fReceiverSocket->RecvRaw(&length, sizeof(length));
+//		std::cout << "length: select after: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
+
+		if ((length <= 0) || (MAX_ARRAY_LENGTH < length))
+		{
+			throw TRemiAcqirisDataStreamError(length, "length", __func__, __FILE__, __LINE__);
+		}
+
+		if (answer != sizeof(length))
 		{
 			fReceiverSocket->Close();
 			mServerIsOpen = kFALSE;
@@ -255,20 +299,32 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 		}
 		else	// We got the buffer length
 		{
+//			if (val < length)
+//			{
+//				std::cout << "RecvBuffer is smaller than buffer length: " << val << " < " << length << std::endl;
+
+//				fReceiverSocket->Close();
+//				mServerIsOpen = kFALSE;
+//				return 0;
+//			}
 
 			// we do not need to read the complete buffer, because we already read the first 4 bytes
-			length -= sizeof(Int_t); 
+			length -= sizeof(length); 
 			
 			// resize mBuffer if it is too small
 			if (mSizeOfBuffer < length)
 			{
+				std::cout << "increase buffer size from " << mSizeOfBuffer << " to 2*" << length << std::endl;
 				delete [] mBuffer;
 				mBuffer = new char[length*2];
 				mSizeOfBuffer = length*2;
 			}
-			
+
 			// read stream into buffer
-			answer = fReceiverSocket->RecvRaw(mBuffer, length);
+//			std::cout << "buffer: select before: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
+//			answer = fReceiverSocket->RecvRaw(mBuffer, length);
+			answer = recvChunks(fReceiverSocket, mBuffer, length);
+//			std::cout << "buffer: select after: " << fReceiverSocket->Select(TSocket::kRead) << std::endl;
 			if (answer <= 0)
 			{
 				fReceiverSocket->Close();
@@ -278,6 +334,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 			}
 			else // We have a buffer
 			{
+//				std::cout << "length: " << length << " answer: " << answer << std::endl;
 				TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer,length);
 				fAcqirisEvent.clear();
 				fAcqirisEvent.readEvent(BufferHandler);
@@ -292,6 +349,132 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 		mServerIsOpen = kFALSE;
 		return 0;
 	}
+}
+
+/** \brief Receive data from socket in chunks */
+Int_t TRemiAcqirisSocketEventSource::recvChunks(TSocket * s, Char_t * b, Int_t l)
+{
+//	Int_t cs = 16*1024;
+	Int_t sent = 0, ret;
+
+	Int_t wnb_count = 0, max_wnb_count = 5;
+
+
+//	Int_t SizeSendBuffer = -1;
+//	s->GetOption(kSendBuffer, SizeSendBuffer);
+//	std::cout << "SendBuffer: " << SizeSendBuffer << std::endl;
+
+	Int_t SizeRecvBuffer = -1;
+	s->GetOption(kRecvBuffer, SizeRecvBuffer);
+//	std::cout << "RecvBuffer: " << SizeRecvBuffer << std::endl;
+
+	Int_t cs = SizeRecvBuffer / 2;
+	cs = TMath::Min(cs, l);
+//	std::cout << "cs: " << cs << std::endl;
+
+
+	while (sent < l) {
+
+		ret = s->Select(TSocket::kRead);
+		if (ret < 0) {
+			return ret;
+		}
+
+		ret = s->RecvRaw(b + sent, cs);
+		if ( (ret < 0) || (ret != cs) ) {
+			if ( ret == -4 ) {
+				wnb_count += 1;
+				std::cout << "would not block: " << wnb_count << std::endl;
+				usleep(100);
+				if (wnb_count >= max_wnb_count)
+					return ret;
+				continue;
+			}
+			std::cout << "error: " << ret << "\tcs: " << cs << std::endl;
+			return ret;
+		}
+		sent += ret;
+//		std::cout << "sent: " << sent << "\tret: " << ret << "\tcs: " << cs << "\tremaining: " << l-sent << std::endl;
+		if (sent + cs >= l){
+			cs = l - sent;
+//			std::cout << "new cs: " << cs << std::endl;
+		}
+//		usleep(1500);
+	}
+
+	return sent;
+}
+
+/** \brief Read data from socket as object, unpack into buffer and fill it into TRemiAcqirisEvent */
+Int_t TRemiAcqirisSocketEventSource::ReceiveDataAsObject()
+{
+	if (!(fReceiverSocket && fReceiverSocket->IsValid()))
+	{
+		// Socket not active
+		mServerIsOpen = kFALSE;
+		return 0;
+	}
+
+	Int_t answer = recvObject(fReceiverSocket);
+
+	if (answer <= 0)
+	{
+		// An error has occurred
+		fReceiverSocket->Close();
+		mServerIsOpen = kFALSE;
+		std::cout << "**** TRemiAcqirisSocketEventSource: Server " << mServerUrl << " failed to send the buffer " << std::endl;
+		return 0;
+	}
+	else
+	{
+		 // We have a buffer
+		TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer, mSizeOfBuffer);
+		fAcqirisEvent.clear();
+		fAcqirisEvent.readEvent(BufferHandler);
+		delete BufferHandler;
+
+		mEventHasData = kTRUE;
+		mMinibunchIndex = 0;
+		return 1;
+	}
+}
+
+/** \brief Receive data from socket as object */
+Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
+{
+	TMessage *msg = 0;
+
+//	s->Select(TSocket::kRead);
+	Int_t ret = s->Recv(msg);
+
+	if (!msg) {
+		cout << "Failed to read message, got: " << ret << endl;
+		return ret;
+	}
+
+	TObjTArrC * arr = (TObjTArrC *) msg->ReadObject(msg->GetClass());
+
+	if (!arr) {
+		std::cout << "Failed to unpack array, got: " << ret << endl;
+		return ret;
+	}
+
+	Char_t * buf = arr->GetArray();
+	Int_t len = arr->GetSize();
+
+	if (mSizeOfBuffer < len) {
+		std::cout << "Increase buffer size from " << mSizeOfBuffer << " to 2*" << len << std::endl;
+		delete [] mBuffer;
+		mBuffer = new char[len*2];
+		mSizeOfBuffer = len*2;
+	}
+
+	std::copy(buf+sizeof(len), buf+len, mBuffer);
+
+	delete arr;
+	delete msg;
+
+	return ret;
 }
 
 
