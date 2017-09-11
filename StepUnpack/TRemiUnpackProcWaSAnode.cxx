@@ -23,7 +23,9 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode()
 /**
  * \brief Constructor to directly build an object of this class using configuration file
  */
-TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle) : TRemiUnpackProcPos(UnpackConf, particle)
+TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle) :
+	TRemiUnpackProcPos(UnpackConf, particle),
+	fRandom(0)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
 	
@@ -39,7 +41,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	mAdcChanSt = UnpackConf->read (fieldname.Data(), 1);
 	fieldname  = basename + "adc_me";
 	mAdcChanMe = UnpackConf->read (fieldname.Data(), 2);
-		
+	
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
@@ -51,11 +53,10 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString
 	// Create histograms //
 	//-------------------//
 	folder = basefolder + "/" + mShortName + "_sort/det";
-		
+	
 	hname = "Pat_" + mShortName;
 	htitle = "Pattern " + mLongName;
 	fPattern = MakeH1<TH1I> (hname, htitle, 8, 0, 8, folder);
-	
 }
 
 /**
@@ -76,7 +77,6 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	Float_t xr, yr, q[3], qsum;
 	Int_t pattern;
 	Bool_t flag_pos;
-	TRandom3 random(0);
 	
 	Double_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
@@ -93,23 +93,21 @@ void TRemiUnpackProcWaSAnode::CalculatePosition()
 	// Calculate position
 	if ( flag_pos && fRawData->fiTDC[mTdcChanMCP].size())
 	{
-		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(random.Rndm()) - 0.5 );
-		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(random.Rndm()) - 0.5 );
+		q[mAdcChanWe] = fParaPos->ADCscale[mAdcChanWe] * ((Float_t)fRawData->fiADC[mAdcChanWe] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
+		q[mAdcChanSt] = fParaPos->ADCscale[mAdcChanSt] * ((Float_t)fRawData->fiADC[mAdcChanSt] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
+		q[mAdcChanMe] = fParaPos->ADCscale[mAdcChanMe] * ((Float_t)fRawData->fiADC[mAdcChanMe] + static_cast<Float_t>(fRandom.Rndm()) - 0.5 );
 		if ( fParaPos->useCR ) CrossTalkComp(q[mAdcChanWe],q[mAdcChanSt],q[mAdcChanMe]);
 		qsum = q[mAdcChanWe]+q[mAdcChanSt]+q[mAdcChanMe];
 		xr = det_px2mm*q[mAdcChanWe]*fParaPos->scalex/qsum - fParaPos->xo;
 		yr = det_px2mm*q[mAdcChanSt]*fParaPos->scaley/qsum - fParaPos->yo;
-
+		
 		if ( pow(xr,2)+pow(yr,2)-pow((fParaPos->size_mm-5)/2,2)<0 ) 
 		{
 			TRemiDetectorHit NewHit = TRemiDetectorHit(CalculateSingleTof(fRawData->fiTDC[mTdcChanMCP][0]), xr, yr);
 			NewHit.Rotate(fParaPos->phi);
 			mDetectorHits.push_back(NewHit);
 		}
-		
 	}
-	
 }
 
 /**
@@ -137,5 +135,5 @@ void TRemiUnpackProcWaSAnode::CrossTalkComp(Float_t &wedge, Float_t &strip, Floa
 	strip	= nstrip;
 	wedge	= nwedge;
 }
-		
+
 ClassImp(TRemiUnpackProcWaSAnode);
