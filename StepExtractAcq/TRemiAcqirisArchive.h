@@ -46,8 +46,8 @@ class TRemiAcqirisArchive : public TRemiAcqirisIO
 
 	private:
 		std::fstream fFile;	///< the stream to the file
-		Int_t mFileSize;	///< in case of reading then this is the filesize of the file
 		Bool_t mIsWriting;	///< Boolean describing wether this Archive is reading or not
+		Int_t mFileSize;	///< in case of reading then this is the filesize of the file
 
 	ClassDef(TRemiAcqirisArchive, 1);
 };
