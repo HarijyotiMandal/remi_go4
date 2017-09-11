@@ -668,7 +668,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coi
 				if (mHaveSameSpecies)
 				{
 					Bool_t IsIdentical = kFALSE;
-					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); CoinIt++)
+					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt)
 						if (*CoinIt == NewCoincidence)
 						{
 							IsIdentical = kTRUE;

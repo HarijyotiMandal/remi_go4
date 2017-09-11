@@ -1201,8 +1201,9 @@ Bool_t TRemiFinishProc::CheckEventClass(TClass* fl)
 Bool_t TRemiFinishProc::BuildEvent(TGo4EventElement* dest)
 {
 	Bool_t valid=0; // Have a valid output event?
-	
-	fInput  = (TRemiCalcEvent*) GetInputEvent();
+
+//	fInput  = (TRemiCalcEvent*) GetInputEvent();
+	fInput  = dynamic_cast<TRemiCalcEvent*> (GetInputEvent());
 	fOutput = dynamic_cast<TRemiFinishEvent*> (dest);
 
 	// Plotting No. of particles and coincidences

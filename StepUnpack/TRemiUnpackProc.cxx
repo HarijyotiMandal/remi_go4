@@ -204,8 +204,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
  */
 TRemiUnpackProc::~TRemiUnpackProc()
 {
-	delete fElectron;
-	delete fRecoil;
+	if (fElectron)
+		delete fElectron;
+	if (fRecoil)
+		delete fRecoil;
 	if (mUseDelay)
 		delete fDelay;
 }
@@ -229,7 +231,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	fOutput = dynamic_cast<TRemiUnpackEvent*> (dest);
 
 	// Read input from MBS
-	fInput = (TRemiExtractEvent* ) GetInputEvent();
+//	fInput = (TRemiExtractEvent* ) GetInputEvent();
+	fInput = dynamic_cast<TRemiExtractEvent*> (GetInputEvent());
 
 	// Calculate Delay, if used
 	if (mUseDelay)
@@ -314,7 +317,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Here set condition for event to be transferred to next step
 	// Current setting is: at least one ion hit has to be found in this event 
 
-	if (mHit_r.size())
+	if (!mHit_r.empty())
 		valid = kTRUE;
 	
 	std::vector<Bool_t> CondTof(fRecoil->GetNumTofHits());

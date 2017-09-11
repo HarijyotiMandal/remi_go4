@@ -78,8 +78,10 @@ void TRemiAcqirisSocketEventSource::Init()
 	
 	// Open Socket
 	mServerIsOpen = kFALSE;
-/*	if (!fMonitor)
-		fMonitor = new TMonitor ();*/
+/*
+	if (!fMonitor)
+		fMonitor = new TMonitor ();
+*/
 	OpenSocket();
 	
 	// Enable rescaling of Fill 'n' Go histograms
@@ -149,10 +151,12 @@ Bool_t TRemiAcqirisSocketEventSource::BuildEvent(TGo4EventElement* dest)
 /** \brief Open the connection to server */
 Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 {
-/*	if ((fSocket) && (fMonitor->IsActive(fSocket)) && (fSocket->IsValid()) )
+/*
+	if ((fSocket) && (fMonitor->IsActive(fSocket)) && (fSocket->IsValid()) )
 		cout << "**** TRemiAcqirisSocketEventSource: Already connected to: "<<fSocket->GetInetAddress().GetHostName()<<endl;
 	else
-	{*/
+	{
+*/
 		//make some status output//
 		cout << "**** TRemiAcqirisSocketEventSource: Currently trying to connect to:" << mServerUrl <<endl;
 		
@@ -170,19 +174,23 @@ Int_t TRemiAcqirisSocketEventSource::OpenSocket()
 		{
 			cout << "**** TRemiAcqirisSocketEventSource: Connected to: " << fReceiverSocket->GetInetAddress().GetHostName()<<endl;
 
+/*
 // 			if (!fMonitor)
 			{
 				fMonitor = new TMonitor();
 // 			if (!fMonitor->IsActive(Socket))
 // 			{
 // 				fMonitor->Add(fReceiverSocket);
-			
+
 				// Connect socket with ReceiveData() function
 // 				fMonitor->Connect("Ready(TSocket*)", "TRemiAcqirisSocketEventSource", this, "ReceiveData(TSocket*)");
 			}
+*/
 		}
-		
-// 	}
+
+/*
+	}
+*/
 	mServerIsOpen = kTRUE;
 	return 1;
 }
@@ -196,7 +204,7 @@ Int_t TRemiAcqirisSocketEventSource::CloseSocket()
 	if (fReceiverSocket)
 		delete fReceiverSocket;
 	// clear event buffer
-	while (fEventBuffer.size())
+	while (!fEventBuffer.empty())
 	{
 		delete fEventBuffer.back();
 		fEventBuffer.pop_back();
@@ -253,13 +261,14 @@ Bool_t TRemiAcqirisSocketEventSource::ReceiveData(TSocket *Socket)
 			return 0;
 		}
 		
-		
 		//give the buffer to the mybuffer class to help serialize it//
 		TRemiAcqirisBuffer* buffer = new TRemiAcqirisBuffer(mBuffer,len);
 		
 		fTempEvent = new TRemiAcqirisEvent(mNumAcqChan, fConfigFile);
 		fTempEvent->readEvent(buffer);
 		fEventBuffer.push_back(fTempEvent);
+		
+		delete buffer;
 	}
 	
 	return kTRUE;
@@ -338,6 +347,8 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataDirect()
 				TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer,length);
 				fAcqirisEvent.clear();
 				fAcqirisEvent.readEvent(BufferHandler);
+				delete BufferHandler;
+
 				mEventHasData = kTRUE;
 				mMinibunchIndex = 0;
 				return 1;
@@ -452,7 +463,8 @@ Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
 		return ret;
 	}
 
-	TObjTArrC * arr = (TObjTArrC *) msg->ReadObject(msg->GetClass());
+//	TObjTArrC * arr = (TObjTArrC *) msg->ReadObject(msg->GetClass());
+	TObjTArrC * arr = static_cast<TObjTArrC *>(msg->ReadObject(msg->GetClass()));
 
 	if (!arr) {
 		std::cout << "Failed to unpack array, got: " << ret << endl;

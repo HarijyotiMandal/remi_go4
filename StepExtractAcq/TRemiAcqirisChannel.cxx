@@ -64,6 +64,8 @@ TRemiAcqirisChannel::TRemiAcqirisChannel(const TRemiAcqirisChannel& in)
 TRemiAcqirisChannel::~TRemiAcqirisChannel()
 {
 	delete fTempPulse;
+	delete fSoftAdc;
+	delete fSoftTdc;
 }
 
 //______________________________________________________________________________________________________________________

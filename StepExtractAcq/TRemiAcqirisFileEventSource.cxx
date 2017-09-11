@@ -133,7 +133,8 @@ Int_t TRemiAcqirisFileEventSource::OpenListFile()
 	// open connection/file
 	fListFile = new std::ifstream(mListFileName);
 	if(( fListFile==0) || !fListFile->good()) {
-		delete fListFile; fListFile = 0;
+		delete fListFile;
+		fListFile = 0;
 		SetCreateStatus(1);
 		SetErrMess(Form("Error opening user file: %s", mListFileName.Data()));
 	}

@@ -1263,10 +1263,10 @@ Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
 Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& KnownList1, vector< Float_t >& KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, vector< Float_t >::iterator& McpIt, vector< Float_t >& UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnknownAConSort1, TGo4WinCond* UnknownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, vector< Float_t >& UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnknownBConSort1, TGo4WinCond* UnknownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB)
 {
 	std::vector<Float_t>::iterator Known1It, Known2It, UnknownA1It, UnknownB1It;
-	Float_t NewValueA=0, NewValueB=0;
 	Char_t RandomWalk = fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire
 	if ( (RandomWalk) ? FindSingleLayerEvent(Known1It, Known2It, KnownList1, KnownList2, *McpIt, KnownConTimeSum, KnownConSort1, KnownConSort2) : FindSingleLayerEvent(Known2It, Known1It, KnownList2, KnownList1, *McpIt, KnownConTimeSum, KnownConSort2, KnownConSort1) )
 	{
+		Float_t NewValueA=0, NewValueB=0;
 		// Bitmask encoding the results from the two unknown layers
 		Char_t Result = (fReconstruct->RecoDelayline(UnknownA1It, NewValueA, UnknownAList1, *McpIt, UnknownAConTimeSum, UnknownAConSort1, UnknownAConSort2)) + (fReconstruct->RecoDelayline(UnknownB1It, NewValueB, UnknownBList1, *McpIt, UnknownBConTimeSum, UnknownBConSort1, UnknownBConSort2)) * 2;
 		
