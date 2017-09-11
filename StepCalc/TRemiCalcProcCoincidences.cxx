@@ -40,9 +40,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	coincbasename.Form(basename + "coinc_%i_", Index);
 	
 	fieldname =  coincbasename + "shortname";
-	mShortName = fConfigFile->read (fieldname.Data(), "Coin" + TString::Format("%i", Index));
+	mShortName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coin%i", Index).Data());
 	fieldname =  coincbasename + "longname";
-	mLongName = fConfigFile->read (fieldname.Data(), "Coincidences" + TString::Format("%i", Index));
+	mLongName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coincidence %i", Index).Data());
 	
 	// Set identifier for this coincidence handler
 	mIdentifier = mShortName.Hash();
@@ -603,9 +603,12 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
 	
-	// Init Newton plots if necessary
+	// Init Newton and Dalitz plots if necessary
 	if (mNumParticles == 3)
+	{
 		InitNewtonPlots(CalcConf);
+		InitDalitzPlots(CalcConf);
+	}
 }
 
 /**
@@ -817,15 +820,20 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 				}
 			}
 		}
+
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
 		
+		// Fill Newton and Dalitz plots if necessary
 		if (mNumParticles == 3)
+		{
 			FillCoincidenceNewtonPlots(*(*CoinIt));
+			FillCoincidenceDalitzPlots(*(*CoinIt));
+		}
 	}
-	fHistNumCoincidences->Fill(NumCoincidences);
 	
+	fHistNumCoincidences->Fill(NumCoincidences);
 }
 
 
@@ -881,7 +889,39 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 		hname = "NewtonNS_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Normalised and shifted Newton plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		fHistNewtonNS[i] = MakeH2<TH2I> (hname, htitle, HistNewtonBins, HistNewtonMin, HistNewtonMax, HistNewtonBins, HistNewtonMin, HistNewtonMax, folder, hxtitle, hytitle);
+	}
+}
+
+
+/**
+* \brief Init Histograms for Dalitz Plots of three-particle coincidences
+*/
+void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
+{
+	Double_t HistDalitzMin = CalcConf->read("calc_coinc_hist_dalitz_min", -2.);
+	Double_t HistDalitzMax = CalcConf->read("calc_coinc_hist_dalitz_max", 2.);
+	Int_t HistDalitzBins = CalcConf->read("calc_coinc_hist_dalitz_bins", 100);
+	
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Dalitz", Particle, basename = "calc_";
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		// Decide if we want electron or ion spectra
+		if ( (fMomentumCalculators[(i+1)%mNumParticles]->GetMassAu() == 1.) || (fMomentumCalculators[(i+2)%mNumParticles]->GetMassAu() == 1.) )
+			Particle = "electrons";
+		else 
+			Particle = "ions";
 		
+		hname = "DalitzP_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Momentum Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = "(p2 - p3 ) / sqrt(3)";
+		hytitle = "p1 - 1/3";
+		fHistDalitzP[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
+		
+		hname = "DalitzE_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Energy Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = "(E2 - E3) / sqrt(3)";
+		hytitle = "E1 - 1/3";
+		fHistDalitzE[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
 	}
 }
 
@@ -893,6 +933,16 @@ void TRemiCalcProcCoincidences::FillCoincidenceNewtonPlots(TRemiCoincidence& Thr
 {
 	for (UInt_t i=0; i<mNumParticles; i++)
 		FillParticleNewtonPlots(i, ThreeParticles.GetParticle(i), ThreeParticles.GetParticle((i+1)%mNumParticles), ThreeParticles.GetParticle((i+2)%mNumParticles));
+}
+
+
+/**
+* \brief Fill Dalitz plots for the complete coincidence
+*/
+void TRemiCalcProcCoincidences::FillCoincidenceDalitzPlots(TRemiCoincidence& ThreeParticles)
+{
+	for (UInt_t i=0; i<mNumParticles; i++)
+		FillParticleDalitzPlots(i, ThreeParticles.GetParticle(i), ThreeParticles.GetParticle((i+1)%mNumParticles), ThreeParticles.GetParticle((i+2)%mNumParticles));
 }
 
 
@@ -961,5 +1011,49 @@ void TRemiCalcProcCoincidences::FillParticleNewtonPlots(Int_t Index, TRemiPartic
 	fHistNewtonNS[Index]->Fill(Shifted2.Z(), Shifted2.X());
 }
 
+
+/**
+* \brief Fill Dalitz Plots referenced to one particle in a three-body coincidence
+* \param Index Running No. of reference particle
+*/
+void TRemiCalcProcCoincidences::FillParticleDalitzPlots(Int_t Index, TRemiParticle Particle1, TRemiParticle Particle2, TRemiParticle Particle3)
+{
+	// Momentum Dalitz plots
+	Float_t p1, p2, p3, ptot, px, py;
+
+	p1 = Particle1.Mom() ^ Particle1.Mom(); // scalar product impl. by ^ overload
+	p2 = Particle2.Mom() ^ Particle2.Mom();
+	p3 = Particle3.Mom() ^ Particle3.Mom();
+
+	ptot = p1 + p2 + p3;
+
+	p1 /= ptot;
+	p2 /= ptot;
+	p3 /= ptot;
+
+	px = (p2 - p3) / sqrt(3);
+	py = p1 - 1/3.;
+
+	fHistDalitzP[Index]->Fill(px, py);
+
+
+	// Energy Dalitz plots
+	Float_t E1, E2, E3, Etot, Ex, Ey;
+
+	E1 = Particle1.Energy();
+	E2 = Particle2.Energy();
+	E3 = Particle3.Energy();
+
+	Etot = E1 + E2 + E3;
+
+	E1 /= Etot;
+	E2 /= Etot;
+	E3 /= Etot;
+
+	Ex = (E2 - E3) / sqrt(3);
+	Ey = E1 - 1/3.;
+
+	fHistDalitzE[Index]->Fill(Ex, Ey);
+}
 
 

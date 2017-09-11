@@ -289,6 +289,8 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	mMinibunchIndex++;
 	if (mMinibunchIndex >= fParaSingleShot->NumMinibunches)
 		mEventHasData = kFALSE;
+
+	fOutput->SetValid(mValidOutputEvent);
 	return kTRUE;
 }
 

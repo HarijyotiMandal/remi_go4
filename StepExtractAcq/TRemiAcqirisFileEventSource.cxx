@@ -52,6 +52,7 @@ void TRemiAcqirisFileEventSource::Init()
 {
 	cout << "**** TRemiAcqirisFileEventSource: Initialise" <<endl;
 	
+	mEventHasData = kFALSE;
 	
 	// Intialise other variables
 	mListFileIsOpen = kFALSE;
@@ -90,40 +91,35 @@ Bool_t TRemiAcqirisFileEventSource::BuildEvent(TGo4EventElement* dest)
 	
 	mValidOutputEvent = kFALSE;
 
-	// process next line from list file if no active LMA file
-	if (!mLMAfileActive)
-		ProcessListFile();
-
-	// process Acqiris event from LMA file if no data is left to be used from current
-	if (mLMAfileActive && !mEventHasData)
+	while (!mEventHasData) // process files until there is data for further steps
 	{
-		// Whenever a wrong (negative or very large) length for a to-be-made
-		// array allocation is read from the datastream an exception is thrown
-		// Catch those here, deactivate file, take next in list ...
-
-		try {
-
-			ProcessLMAFile();
-
+		// process list file if no LMA file is active. 
+		if (!mLMAfileActive)
+			ProcessListFile(); // Throws ThrowEOF (Stops Analysis) at end of the lml file, i.e. leaves the while-loop at that point.
+		// process Acqiris event from LMA file, if one is active
+		else
+		{
+			// Whenever a wrong (negative or very large) length for a to-be-made
+			// array allocation is read from the datastream an exception is thrown
+			// Catch those here, deactivate file, take next in list ...
+			try {
+				ProcessLMAFile(); // sets mEventHasData to kTRUE, after reading a bunchtrain
+			}
+			catch (const TRemiAcqirisDataStreamError & e) {
+				std::cout << "Caught: " << e.what() << std::endl;
+				mLMAfileActive = kFALSE;
+				return 0;
+			}
 		}
-		catch (const TRemiAcqirisDataStreamError & e) {
-			std::cout << "Caught: " << e.what() << std::endl;
-
-			mLMAfileActive = kFALSE;
-
-			return 0;
-		}
-
 	}
 
-	// Extract data of one minibunch and copy it into the output event
-	if (mLMAfileActive && mEventHasData)
-		SingleShotEvent();
+	// Extract data of one minibunch and copy it into the output event (TRemiExtractEvent)
+	SingleShotEvent();
 	
 	// Disable rescaling of Fill 'n' Go histograms
 	DisableRescaleFillToHist();
 
-	return mValidOutputEvent; // must be set to kTRUE to save output event. This happens in SingleShotEvent()
+	return mValidOutputEvent; // Is set accordingly in SingleShotEvent(). [But has most likely no further effects.]
 }
 
 /** \brief Open the list file */
