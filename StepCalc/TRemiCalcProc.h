@@ -123,7 +123,8 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector< std::vector<TH2I*> >	fEni_Enj;	///< Energy particle i vs Energy particle j
 		//@}
 		
-		
+		TGo4CondArray*	fConArIntensity;	///< Condition Array for different intensity regimes
+		Int_t	mNumConIntensity;	///< No. of Intensity conditions in array
 		
 		TH2I*	fPePiCo;								///< Ion-Electron coincidence plot
 		
