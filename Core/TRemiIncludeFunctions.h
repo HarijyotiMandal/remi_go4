@@ -83,6 +83,7 @@ class TRemiIncludeFunctions
 		template <class ParameterType> ParameterType* MakeParam(TString name, TString folder = "") const;
 		
 		// TGraph make function
+		TGraph* MakeGraph(TString name, TString title, TString folder) const;
 		TGraph* MakeGraph(TString name, TString title, Int_t points=0, Double_t* xvalues=0, Double_t* yvalues=0, TString folder = "") const;
 		TGraph* MakeGraph(TString name, TString title, TF1* function, TString folder = "") const;
 		TRemiRollingGraph*	MakeRollingGraph (TString name, TString title, Int_t points=0, Int_t average = 1, TString folder = "") const;

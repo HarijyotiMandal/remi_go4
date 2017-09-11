@@ -50,7 +50,7 @@ class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 public:
 	TRemiAcqirisSoftTdc();
 	TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChannel* ParentChannel);
-	virtual ~TRemiAcqirisSoftTdc()		{}
+	virtual ~TRemiAcqirisSoftTdc();
 	void search_for_Peaks(TRemiAcqirisPuls *Pulse);
 
 	enum eMethod{kNone=0, kCoM=1, kCFD=2, kRisingEdge=3, kSearchHighRes=4, kExtrema=5, kCFDrev=6};
@@ -103,7 +103,8 @@ public:
 	TGo4Picture*	fPicOverlay;	///< Picture that overlays many pulse traces for one channel
 	Int_t mNumPulsesOverlay;	///< Number of pulses in overlay picture
 	
-	TF1*	fBaseline;	///< Function to show baseline in Watchmode spectra
+	TF1*	fBaseline;	///< Function to show baseline in Watchmode overlay spectrum
+	std::vector<TF1*>	fBaselines; ///< Functions to show baseline in Watchmode spectra
 	
 	TRemiAcqirisChannel* fParentChannel;	///< Channel to which this SoftADC object belongs
 	

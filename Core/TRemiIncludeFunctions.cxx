@@ -87,6 +87,16 @@ TRemiIncludeFunctions::~TRemiIncludeFunctions()
 /**
 * \brief Function to make Root Graph objects
 * \param name Internal name of the graph
+* \param folder Folder to place the graph in the Go4 browser tree
+*/
+TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, TString folder) const
+{
+	return MakeGraph(name, title, 0, 0, 0, folder);
+}
+
+/**
+* \brief Function to make Root Graph objects
+* \param name Internal name of the graph
 * \param folder (optional) Folder to place the graph in the Go4 browser tree
 */
 TGraph* TRemiIncludeFunctions::MakeGraph(TString name, TString title, Int_t points, Double_t* xvalues, Double_t* yvalues, TString folder) const
@@ -799,7 +809,7 @@ void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, 
 	if (picture != 0 && (picture->Pic(posY, posX) != 0) && funct != 0)
 	{
 		TList* specialObjects = picture->Pic(posY, posX)->GetSpecialObjects();
-		if ( (!specialObjects) || (! specialObjects->FindObject(funct->GetName()) ))
+		if (!( (specialObjects) && (specialObjects->FindObject(funct->GetName())) ))
 			picture->Pic(posY, posX)->AddSpecialObject(funct, "same");
 	}
 }
