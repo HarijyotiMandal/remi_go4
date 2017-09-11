@@ -15,6 +15,8 @@
 
 #include "TGo4WinCond.h"
 
+#include "TString.h"
+#include "TRandom3.h"
 #include "TH1.h"
 #include "TH2.h"
 
@@ -23,15 +25,15 @@
  * 
  * Is used by objects of derived classes
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof()
-	: fRandom(0)
+TRemiUnpackProcTof::TRemiUnpackProcTof() :
+	fRandom(0)
 {
 }
 
 /**
  * \brief Constructor to build a object of this class using configuration file
  */
-TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) : 
+TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) :
 	TRemiIncludeFunctions(UnpackConf),
 	fRandom(0)
 {
@@ -317,6 +319,5 @@ Bool_t TRemiUnpackProcTof::TestTofCondition(Float_t Tof)
 {
 	return fcon_TofAll->Test(Tof);
 }
-
 
 ClassImp(TRemiUnpackProcTof);

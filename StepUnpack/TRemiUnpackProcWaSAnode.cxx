@@ -10,8 +10,8 @@
 #include "Parameters/TRemiWaSParameter.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
+#include "TString.h"
 #include "TH1.h"
-#include "TRandom3.h"
 
 /**
  * \brief Default constructor. Not to be used!
@@ -24,8 +24,7 @@ TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode()
  * \brief Constructor to directly build an object of this class using configuration file
  */
 TRemiUnpackProcWaSAnode::TRemiUnpackProcWaSAnode(ConfigFile* UnpackConf, TString particle) :
-	TRemiUnpackProcPos(UnpackConf, particle),
-	fRandom(0)
+	TRemiUnpackProcPos(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle;
 	
