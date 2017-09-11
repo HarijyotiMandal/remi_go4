@@ -85,7 +85,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 			break;
 			
-		case 0 : 
+		case 0 :
 		default :
 			break;
 		
@@ -105,35 +105,10 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 		htitle.Form("No. of Peaks in Acqiris channel %i", fParentChannel->getChannelNbr()+1);
 		fHistNumRawPeaks = MakeH1<TH1I>(hname, htitle, HistTdchitsMax, -.5, HistTdchitsMax-.5, folder);
 
-		folder.Form(basefolder + "/Analysis/AcqChan%02i", fParentChannel->getChannelNbr()+1);
-
-		hname.Form("Acq_Tdc_FWHM_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("FWHM of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistFWHM = MakeH1<TH1I>(hname, htitle, 100, -2, 50, folder);
-
-		hname.Form("Acq_Tdc_Height_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistMaximum = MakeH1<TH1I>(hname, htitle, 100, 0, 5000, folder);
-
-		hname.Form("Acq_Tdc_FWHM_Height_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("FWHM vs. Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistFWHMvsMax = MakeH2<TH2I>(hname, htitle, 300, -2, 50, 300, 0, 5000, folder, "FWHM", "Height");
-
-		hname.Form("Acq_Tdc_Pos_FWHM_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Position vs. FWHM of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistPosVsFWHM = MakeH2<TH2I>(hname, htitle, 300, 0, 2000, 300, -2, 50, folder, "Position", "FWHM");
-
-		hname.Form("Acq_Tdc_Pos_Height_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Position vs. Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistPosVsMax = MakeH2<TH2I>(hname, htitle, 300, 0, 2000, 300, 0, 5000, folder, "Position", "Height");
-
-		hname.Form("Acq_Tdc_Start_vs_Stop_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Start vs. Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistSvsS = MakeH2<TH2I>(hname, htitle, 500, 0, 500, 500, 0, 500, folder, "Start", "Stop");
-
-		hname.Form("Acq_Tdc_Start_over_Stop_%02i", fParentChannel->getChannelNbr()+1);
-		htitle.Form("Start / Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
-		fHistSoverS = MakeH1<TH1I>(hname, htitle, 500, 0, 1, folder);
+		// Initialise Overview mode if requested
+		mOverviewMode = fConfigFile->read("acq_use_tdc_overviewmode", false);
+		if (mOverviewMode)
+			initOverviewModeSpectra();
 	}
 
 	// Initialise Watchmode if requested
@@ -384,22 +359,13 @@ template <typename T> void TRemiAcqirisSoftTdc::linearRegression(Double_t &Slope
 void TRemiAcqirisSoftTdc::fillRawSpectra()
 {
 	for (UInt_t i=0; i<fParentChannel->getNbrPeaks(); i++)
-	{
 		fHistRawPeaks->Fill(fParentChannel->getPeak(i)->getPosition());
 
-		fHistMaximum->Fill(fParentChannel->getPeak(i)->getMaximum());
-		fHistFWHM->Fill(fParentChannel->getPeak(i)->getFWHM());
-		fHistFWHMvsMax->Fill(fParentChannel->getPeak(i)->getFWHM(), fParentChannel->getPeak(i)->getMaximum());
-
-		fHistPosVsFWHM->Fill(fParentChannel->getPeak(i)->getPosition(), fParentChannel->getPeak(i)->getFWHM());
-		fHistPosVsMax->Fill(fParentChannel->getPeak(i)->getPosition(), fParentChannel->getPeak(i)->getMaximum());
-
-		fHistSvsS->Fill(fParentChannel->getPeak(i)->getStartPos(), fParentChannel->getPeak(i)->getStopPos());
-		if ( (fParentChannel->getPeak(i)->getStartPos() != fParentChannel->getPeak(i)->getStopPos()) && (fParentChannel->getPeak(i)->getStopPos() != 0) )
-			fHistSoverS->Fill(fParentChannel->getPeak(i)->getStartPos() / Double_t(fParentChannel->getPeak(i)->getStopPos()));
-	}
-
 	fHistNumRawPeaks->Fill(fParentChannel->getNbrPeaks());
+
+	// Fill Overview mode spectra if requested
+	if (mOverviewMode)
+		fillOverviewModeSpectra();
 }
 
 
@@ -637,10 +603,13 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			Peak->setPositionNs(pos);
 			Peak->setPolarity(polarity);
 
-			// These are only needed for the Acq/Analysis plots
-			startstop<T>(Peak, Pulse);
-			maximum<T>(Peak, Pulse);
-			fwhm<T>(Peak, Pulse);
+			// These are only needed for the Acq/Overview plots
+			if (mOverviewMode)
+			{
+				startstop<T>(Peak, Pulse);
+				maximum<T>(Peak, Pulse);
+				fwhm<T>(Peak, Pulse);
+			}
 
 			// to prevent the same Signal to be found twice increase the index i by the value of delay
 			i+=delay;
@@ -745,8 +714,15 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_Extrema(TRemiAcqirisPuls *
 		TRemiAcqirisPeak * Peak = Pulse->addPeak();
 		Peak->setPositionNs(pos);
 		Peak->setPolarity(polarity);
-	}
 
+		// These are only needed for the Acq/Overview plots
+		if (mOverviewMode)
+		{
+			startstop<T>(Peak, Pulse);
+			maximum<T>(Peak, Pulse);
+			fwhm<T>(Peak, Pulse);
+		}
+	}
 
 	// clean up
 	delete inter;
@@ -843,9 +819,14 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD_rev(TRemiAcqirisPuls *
 			TRemiAcqirisPeak * Peak = Pulse->addPeak();
 			Peak->setPositionNs(pos);
 			Peak->setPolarity(polarity);
-			//startstop<T>(Peak, Pulse);
-			//maximum<T>(Peak, Pulse);
-			//fwhm<T>(Peak, Pulse);
+
+			// These are only needed for the Acq/Overview plots
+			if (mOverviewMode)
+			{
+				startstop<T>(Peak, Pulse);
+				maximum<T>(Peak, Pulse);
+				fwhm<T>(Peak, Pulse);
+			}
 
 			// to prevent the same Signal to be found twice increase the index i by the value of delay
 			i+=delay;
@@ -894,10 +875,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_HighR(TRemiAcqirisPuls *Pu
 	//Int_t nfound = s->SearchHighRes(source, source, length, sigma, threshold, 1, deconiterations, 0, averwindow);
 
 	Float_t *xpeaks = s->GetPositionX();
-	
 	Float_t pos;
-	
-	
 	
 	for (Int_t i=0; i<nfound; i++)
 	{
@@ -905,12 +883,18 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_HighR(TRemiAcqirisPuls *Pu
 		
 		//cout << fixed << setprecision(9) << "Gefundene Peaks pos: " << pos << "	xpeaks: " << xpeaks[i]<< endl;
 		
+		// Add Peak
 		TRemiAcqirisPeak *Peak = Pulse->addPeak();
 		Peak->setPositionNs(pos);
 		Peak->setPolarity(kNegative);
-		startstop<T>(Peak, Pulse);
-		maximum<T>(Peak, Pulse);
-		fwhm<T>(Peak, Pulse);
+		
+		// These are only needed for the Acq/Overview plots
+		if (mOverviewMode)
+		{
+			startstop<T>(Peak, Pulse);
+			maximum<T>(Peak, Pulse);
+			fwhm<T>(Peak, Pulse);
+		}
 	}
 	
 	delete source;
@@ -1313,6 +1297,72 @@ template<class T> void TRemiAcqirisSoftTdc::watchMode(TRemiAcqirisPuls* Pulse)
 
 void TRemiAcqirisSoftTdc::clearWatchMode()
 {
+}
+
+
+/**
+ * \brief Creates histograms for TDC performance overview
+ */
+void TRemiAcqirisSoftTdc::initOverviewModeSpectra()
+{
+	TString hname, htitle, folder;
+	folder.Form("Acq/Overview/AcqChan%02i", fParentChannel->getChannelNbr()+1);
+
+
+	hname.Form("Acq_Tdc_FWHM_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("FWHM of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistFWHM = MakeH1<TH1I>(hname, htitle, 100, -2, 50, folder);
+
+	hname.Form("Acq_Tdc_Height_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistMax = MakeH1<TH1I>(hname, htitle, 100, 0, 5000, folder);
+
+	hname.Form("Acq_Tdc_Pos_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Position of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistPos = MakeH1<TH1I>(hname, htitle, 100, 0, 2000, folder);
+
+
+	hname.Form("Acq_Tdc_FWHM_Height_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("FWHM vs. Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistFWHMvsMax = MakeH2<TH2I>(hname, htitle, 300, -2, 50, 300, 0, 5000, folder, "FWHM", "Height");
+
+	hname.Form("Acq_Tdc_Pos_FWHM_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Position vs. FWHM of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistPosVsFWHM = MakeH2<TH2I>(hname, htitle, 300, 0, 2000, 300, -2, 50, folder, "Position", "FWHM");
+
+	hname.Form("Acq_Tdc_Pos_Height_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Position vs. Height of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistPosVsMax = MakeH2<TH2I>(hname, htitle, 300, 0, 2000, 300, 0, 5000, folder, "Position", "Height");
+
+
+	hname.Form("Acq_Tdc_Start_vs_Stop_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Start vs. Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistSvsS = MakeH2<TH2I>(hname, htitle, 500, 0, 500, 500, 0, 500, folder, "Start", "Stop");
+
+	hname.Form("Acq_Tdc_Start_over_Stop_%02i", fParentChannel->getChannelNbr()+1);
+	htitle.Form("Start / Stop of Acqiris channel %i", fParentChannel->getChannelNbr()+1);
+	fHistSoverS = MakeH1<TH1I>(hname, htitle, 500, 0, 1, folder);
+}
+
+/**
+ * \brief Fills histograms for TDC performance overview
+ */
+void TRemiAcqirisSoftTdc::fillOverviewModeSpectra()
+{
+	for (UInt_t i=0; i<fParentChannel->getNbrPeaks(); i++)
+	{
+		fHistMax->Fill(fParentChannel->getPeak(i)->getMaximum());
+		fHistFWHM->Fill(fParentChannel->getPeak(i)->getFWHM());
+		fHistPos->Fill(fParentChannel->getPeak(i)->getPosition());
+
+		fHistFWHMvsMax->Fill(fParentChannel->getPeak(i)->getFWHM(), fParentChannel->getPeak(i)->getMaximum());
+		fHistPosVsFWHM->Fill(fParentChannel->getPeak(i)->getPosition(), fParentChannel->getPeak(i)->getFWHM());
+		fHistPosVsMax->Fill(fParentChannel->getPeak(i)->getPosition(), fParentChannel->getPeak(i)->getMaximum());
+
+		fHistSvsS->Fill(fParentChannel->getPeak(i)->getStartPos(), fParentChannel->getPeak(i)->getStopPos());
+		if ( (fParentChannel->getPeak(i)->getStartPos() != fParentChannel->getPeak(i)->getStopPos()) && (fParentChannel->getPeak(i)->getStopPos() != 0) )
+			fHistSoverS->Fill(fParentChannel->getPeak(i)->getStartPos() / Double_t(fParentChannel->getPeak(i)->getStopPos()));
+	}
 }
 
 

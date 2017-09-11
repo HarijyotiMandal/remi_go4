@@ -88,19 +88,24 @@ public:
 	template<class T> void watchMode(TRemiAcqirisPuls *Pulse);
 	void clearWatchMode();
 	
+	void initOverviewModeSpectra();
+	void fillOverviewModeSpectra();
+	
 	Int_t	mMethod;	///< TDC method for each channel
 	
 	TGo4Parameter* 	fParaSoftTdc;	///< TDC parameters for each channel. The class of each individual parameter object depends on the selected TDC method
 	TH1I*	fHistRawPeaks;	///< Histograms showing all peaks per Acqiris channel
 	TH1I*	fHistNumRawPeaks;	///< Histogram showing number of hits per Acqiris channel
 	
-	TH1I* fHistMaximum;
-	TH1I* fHistFWHM;
-	TH2I* fHistFWHMvsMax;
-	TH2I* fHistPosVsFWHM;
-	TH2I* fHistPosVsMax;
-	TH2I* fHistSvsS;
-	TH1I* fHistSoverS;
+	Bool_t mOverviewMode;	///< Flag if TDC overview is activated
+	TH1I* fHistMax;	///< Histograms showing the peak height
+	TH1I* fHistFWHM;	///< Histograms showing the peak width
+	TH1I* fHistPos;	///< Histograms showing the peak position
+	TH2I* fHistFWHMvsMax;	///< Histograms showing peak width vs. height
+	TH2I* fHistPosVsFWHM;	///< Histograms showing peak position vs. width
+	TH2I* fHistPosVsMax;	///< Histograms showing peak position vs. height
+	TH2I* fHistSvsS;	///< Histograms showing peak start vs. stop
+	TH1I* fHistSoverS;	///< Histograms showing peak start / stop
 	
 	Bool_t mWatchMode;	///< Flag if TDC watching is activated
 	std::vector< TGraph* > 	fPulseGraph;	///< Graphs of Pulse traces

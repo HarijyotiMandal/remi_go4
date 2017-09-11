@@ -464,7 +464,7 @@ Int_t TRemiAcqirisSocketEventSource::recvObject(TSocket * s)
 	}
 
 //	TObjTArrC * arr = (TObjTArrC *) msg->ReadObject(msg->GetClass());
-	TObjTArrC * arr = static_cast<TObjTArrC *>(msg->ReadObject(msg->GetClass()));
+	TObjTArrC * arr = dynamic_cast<TObjTArrC *>(msg->ReadObject(msg->GetClass()));
 
 	if (!arr) {
 		std::cout << "Failed to unpack array, got: " << ret << endl;
