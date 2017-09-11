@@ -79,6 +79,11 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
 			break;
 			
+		case 6 :	// reversed CFD
+			paraname += "CFD";
+			fParaSoftTdc = MakeParam<TRemiAcqirisCfdParameter>(paraname, folder);
+			break;
+			
 		case 0 : 
 		default :
 			break;
@@ -381,6 +386,10 @@ template<class T> void TRemiAcqirisSoftTdc::search_for_Peaks_template(TRemiAcqir
 			findPeaks_Extrema<T>(Pulse);
 			break;
 			
+		case TRemiAcqirisSoftTdc::kCFDrev : 
+			findPeaks_CFD_rev<T>(Pulse);
+			break;
+
 		default :
 			break;
 	}
@@ -562,6 +571,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			//--numericaly solve the Newton Polynomial--//
 			Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
 			Double_t pos = xPoly*fParentChannel->getSampDistNs() + Pulse->getTimestamp();
+
 			// Add Peak
 			TRemiAcqirisPeak * Peak = Pulse->addPeak();
 			Peak->setPositionNs(pos);
@@ -573,9 +583,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 			// to prevent the same Signal to be found twice increase the index i by the value of delay
 			i+=delay;
 		}
-
 	}
-	
 }
 
 //______________________________________________________________________________________________________________________
@@ -680,6 +688,107 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_Extrema(TRemiAcqirisPuls *
 
 	// clean up
 	delete inter;
+}
+
+//______________________________________________________________________________________________________________________
+template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD_rev(TRemiAcqirisPuls *Pulse)
+{
+	Double_t baseline = fParentChannel->getBaseline();
+	//--get the right cfd settings--//
+	TRemiAcqirisCfdParameter* CfdParameter = dynamic_cast<TRemiAcqirisCfdParameter*> (fParaSoftTdc);
+	Int_t delay = CfdParameter->Delay;
+	Double_t walk = CfdParameter->Walk;
+	walk /= fParentChannel->getVertGain();
+	Double_t threshold = CfdParameter->Threshold;
+	threshold /= fParentChannel->getVertGain();
+	Double_t fraction = CfdParameter->Fraction;
+
+	Int_t length = Pulse->getLength();
+	T * data_orig = (T*) Pulse->getData();
+	T data[length];
+	for (Int_t i=0; i<length; i++)
+		data[i] = data_orig[length-1-i];
+
+
+	for(Int_t i=(Int_t)delay+1; i<length-2;i++)
+	{
+
+		Double_t fx  = (Double_t)data[i] - baseline;		//the original Point at i
+		Double_t fxd = (Double_t)data[i-delay] - baseline;	//the delayed Point	at i 
+		Double_t fsx = -fx*fraction + fxd;		//the calculated CFPoint at i
+
+		Double_t fx_1  = (Double_t)data[i+1] - baseline;		//original Point at i+1
+		Double_t fxd_1 = (Double_t)data[i+1-delay] - baseline;	//delayed Point at i+1
+		Double_t fsx_1 = -fx_1*fraction + fxd_1;		//calculated CFPoint at i+1
+
+		//check whether the criteria for a Peak are fullfilled
+		if (((fsx-walk) * (fsx_1-walk)) <= 0 )	//one point above one below the walk
+		if (fabs(fx) > threshold)			//original point above the threshold
+		{
+			// tests for cases where (fsx-walk)*(fsx_1-walk) == 0
+			if (fabs(fsx-fsx_1) < 1e-8)	//both points are on the walk	-> not a Signal
+				continue;
+			else if ((fsx-walk) == 0)	//only first is on walk			-> Signal
+				;
+			else if ((fsx_1-walk) == 0)	//only second is on walk		-> might be a Signal but at a later point in time
+				continue;
+
+			// check if polarity of the signal and the value of the original puls fit together
+			Int_t polarity=0;
+			if (fsx > fsx_1) {		//neg polarity
+				if (data[i] > baseline)	//but pos Puls .. skip
+					continue;
+				polarity=kNegative;
+			}
+			if (fsx < fsx_1) {		//pos polarity
+				if (data[i] < baseline)	//but neg Puls .. skip
+					continue;
+				polarity=kPositive;			
+			}
+
+			//--later we need two more points, create them here--//
+			Double_t fx_m1 = data[i-1] - baseline;		//the original Point at i-1
+			Double_t fxd_m1 = data[i-1-delay] - baseline;	    //the delayed Point	at i-1 
+			Double_t fsx_m1 = -fx_m1*fraction + fxd_m1;			//the calculated CFPoint at i-1
+
+			Double_t fx_2 = data[i+2] - baseline;			//original Point at i+2
+			Double_t fxd_2 = data[i+2-delay] - baseline;		//delayed Point at i+2
+			Double_t fsx_2 = -fx_2*fraction + fxd_2;				//calculated CFPoint at i+2
+
+			//--find x with a linear interpolation between the two points--//
+			Double_t m = fsx_1-fsx;					//(fsx-fsx_1)/(i-(i+1));
+			Double_t xLin = i + (walk - fsx)/m;		//PSF fx = (x - i)*m + cfs[i]
+
+			//--make a linear regression to find the slope of the leading edge--//
+			//Double_t mslope,cslope;
+			//const Double_t xslope[3] = {i-delay,i+1-delay,i+2-delay};
+			//const Double_t yslope[3] = {fxd,fxd_1,fxd_2};
+			//linearRegression(3,xslope,yslope,mslope,cslope);
+
+			//--find x with a cubic polynomial interpolation between four points--//
+			//--do this with the Newtons interpolation Polynomial--//
+			Double_t x[4] = {(Double_t) i-1, (Double_t) i, (Double_t) i+1, (Double_t) i+2};				//x vector
+			Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
+			Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
+			createNewtonPolynomial(x,y,coeff);
+
+			//--numericaly solve the Newton Polynomial--//
+			Double_t xPoly = findXForGivenY(x,coeff,walk,xLin);
+			xPoly = length - xPoly; // reverse the reversal
+			Double_t pos = xPoly*fParentChannel->getSampDistNs() + Pulse->getTimestamp();
+
+			// Add Peak
+			TRemiAcqirisPeak * Peak = Pulse->addPeak();
+			Peak->setPositionNs(pos);
+			Peak->setPolarity(polarity);
+			//startstop<T>(Peak, Pulse);
+			//maximum<T>(Peak, Pulse);
+			//fwhm<T>(Peak, Pulse);
+
+			// to prevent the same Signal to be found twice increase the index i by the value of delay
+			i+=delay;
+		}
+	}
 }
 
 //______________________________________________________________________________________________________________________

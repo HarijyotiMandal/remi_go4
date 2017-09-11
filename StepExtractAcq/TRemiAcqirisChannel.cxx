@@ -156,7 +156,7 @@ void TRemiAcqirisChannel::processChannel(TRemiAcqirisIO* input)
 	Short_t tmpNbrPulses;
 	*input >> tmpNbrPulses;		//nbr of Pulses found by suppress zero
 
-	if ((tmpNbrPulses <= 0) || (MAX_ARRAY_LENGTH < tmpNbrPulses))
+	if ((tmpNbrPulses < 0) || (MAX_ARRAY_LENGTH < tmpNbrPulses))
 	{
 		throw TRemiAcqirisDataStreamError(tmpNbrPulses, "tmpNbrPulses", __func__, __FILE__, __LINE__);
 	}

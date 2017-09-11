@@ -427,7 +427,7 @@ Int_t TRemiAcqirisSocketEventSource::ReceiveDataAsObject()
 	}
 	else
 	{
-		 // We have a buffer
+		// We have a buffer
 		TRemiAcqirisBuffer* BufferHandler = new TRemiAcqirisBuffer(mBuffer, mSizeOfBuffer);
 		fAcqirisEvent.clear();
 		fAcqirisEvent.readEvent(BufferHandler);
