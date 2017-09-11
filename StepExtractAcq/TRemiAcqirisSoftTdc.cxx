@@ -542,7 +542,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD(TRemiAcqirisPuls *Puls
 
 			//--find x with a cubic polynomial interpolation between four points--//
 			//--do this with the Newtons interpolation Polynomial--//
-			Double_t x[4] = {(Double_t)(i-1),(Double_t)(i),(Double_t)(i+1),(Double_t)(i+2)};				//x vector
+			Double_t x[4] = {(Double_t) i-1, (Double_t) i, (Double_t) i+1, (Double_t) i+2};				//x vector
 			Double_t y[4] = {fsx_m1,fsx,fsx_1,fsx_2};		//y vector
 			Double_t coeff[4] = {0,0,0,0};				//Newton coeff vector
 			createNewtonPolynomial(x,y,coeff);

@@ -80,8 +80,7 @@ class TRemiAcqirisPeak
 class TRemiAcqirisPeakSorter
 {
 	public :
-		virtual ~TRemiAcqirisPeakSorter(){};
-	  
+		virtual ~TRemiAcqirisPeakSorter(){}
 		bool operator () (TRemiAcqirisPeak* leftPeak, TRemiAcqirisPeak* rightPeak)
 		{
 			return (leftPeak->getPosition() < rightPeak->getPosition());
