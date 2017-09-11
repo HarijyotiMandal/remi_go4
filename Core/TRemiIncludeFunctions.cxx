@@ -763,7 +763,8 @@ void TRemiIncludeFunctions::AddCondToPicture(TString condname, TGo4Picture* pict
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 *
-* No check for existance of the line is performed
+* No check for existence of the line is performed
+* Ownership of line is transferred to picture, no delete necessary
 */
 void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
@@ -784,11 +785,11 @@ void TRemiIncludeFunctions::AddLineToPicture(TLine* line, TGo4Picture* picture, 
 * \param style (Default=1) Line style, see http://root.cern.ch/root/html/TAttLine.html#L3
 * \param width (Default=1) Line width, see http://root.cern.ch/root/html/TAttLine.html#L2
 *
-* No check for existance of the line is performed
+* No check for existence of the line is performed
 */
 void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t x2, Double_t y2, TGo4Picture* picture, Int_t posY, Int_t posX, Color_t colour, Style_t style, Width_t width) const
 {
-	TLine *line = new TLine(x1, y1, x2, y2);
+	TLine *line = new TLine(x1, y1, x2, y2); // Ownership of line is transferred to picture, no delete necessary
 	line->SetLineColor(colour);
 	line->SetLineStyle(style);
 	line->SetLineWidth(width);
@@ -803,6 +804,7 @@ void TRemiIncludeFunctions::AddLineToPicture(Double_t x1, Double_t y1, Double_t 
 * \param posX (Default=0) Column of the slot to add the histogram to
 * 
 * Only adds function if no function of the same name exists in the picture
+* Ownership of funct is transferred to picture, no delete necessary
 */
 void TRemiIncludeFunctions::AddTF1ToPicture ( TF1* funct, TGo4Picture* picture, Int_t posY, Int_t posX ) const
 {
@@ -858,7 +860,8 @@ void TRemiIncludeFunctions::AddTF1LineToPicture ( Double_t x1, Double_t y1, Doub
 * \param posY (Default=0) Row of the slot to add the histogram to
 * \param posX (Default=0) Column of the slot to add the histogram to
 *
-* No check for existance of the arc is performed
+* No check for existence of the arc is performed
+* Ownership of arc is transferred to picture, no delete necessary
 */
 void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int_t posY, Int_t posX) const
 {
@@ -878,7 +881,7 @@ void TRemiIncludeFunctions::AddArcToPicture(TArc* arc, TGo4Picture* picture, Int
  * \param posX (Default=0) Column of the slot to add the histogram to
  * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
- * No check for existance of the arc is performed
+ * No check for existence of the arc is performed
  */
 void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t radius, Double_t phi1, Double_t phi2, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
 {
@@ -897,7 +900,7 @@ void TRemiIncludeFunctions::AddArcToPicture(Double_t x1, Double_t y1, Double_t r
  * \param posX (Default=0) Column of the slot to add the histogram to
  * \param fillStyle (Default=0) Style to fill the object, see http://root.cern.ch/root/html/TAttFill.html#F2
  * 
- * No check for existance of the arc is performed
+ * No check for existence of the arc is performed
  */
 void TRemiIncludeFunctions::AddCircleToPicture(Double_t x1, Double_t y1, Double_t radius, TGo4Picture* picture, Int_t posY, Int_t posX, Style_t fillStyle) const
 {
