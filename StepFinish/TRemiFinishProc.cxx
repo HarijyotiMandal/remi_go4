@@ -30,7 +30,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 {
 	TString hname, htitle, folder, basefolder = "Fin";
 	
-	cout << "**** TRemiFinishProc: Create" << endl;
+	std::cout << "**** TRemiFinishProc: Create" << std::endl;
 	
 // 	TString ohneLeerzeichen = "ohneLehrzeichen";
 // 	TString mitLeerzeichen = "mit Lehrzeichen";
@@ -42,8 +42,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	// Initialise constants from Config file //
 	//---------------------------------------//
 	
-	cout << "Line 45"  << endl;
-		
+
 	// read particle and coincidence names from cCalc.conf
  	ConfigFile CalcConf( "cCalc.conf" );	
 	
@@ -71,9 +70,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	mSpeciesIdentifier = new UInt_t[mNumSpecies];
 	mSpeciesType = new TString[mNumSpecies];
 	
-	
-	
-	cout << "Line 76"  << endl;
 	
 	
 	for ( int i = 0; i < mNumSpecies; i++)
@@ -135,7 +131,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	    
 	    
 	
-	cout << "Line 138"  << endl;
 	// coincidences
 	
 	int mNumCalcCoincidences = CalcConf.read ("calc_num_coincidences", 1);
@@ -213,7 +208,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  
 		  
 		  
-	cout << "Line 213"  << endl;
 	//Create properties like shortname, longname, hash-index 	
 	//and particle type for all particles in every coincidence defines in calc-output
 		  
@@ -262,7 +256,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	  
 		  		  
 		  
-	cout << "Line 264"  << endl;
 		  //Create properties like shortname, longname, hash-index 	
 		  // for all neutrals in every coincidence defined in calc-output
 	 	  mCoincidencesNeutralsShortName[i] = new TString[mCoincidencesNumNeutrals[i]];
@@ -271,8 +264,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  mCoincidencesNeutralsMass[i]= new UInt_t[mCoincidencesNumNeutrals[i]];
 		 
 		  //Search for neutral (and NOT detected) particles	  
-	cout << "NumNeutrals="<<mCoincidencesNumNeutrals[i]  << endl;
-	cout << "NumNeutrals Calc="<<mNumCalcNeutralSpecies<< endl;
+	std::cout << "NumNeutrals="<<mCoincidencesNumNeutrals[i]  << std::endl;
+	std::cout << "NumNeutrals Calc="<<mNumCalcNeutralSpecies<< std::endl;
 	
 		  for ( int k = 0; k < mCoincidencesNumNeutrals[i]; k++)
 		  {
@@ -280,10 +273,8 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		   fieldname.Form(fieldname + "_%i_shortname", k);
 		    mCoincidencesNeutralsShortName[i][k] = CalcConf.read (fieldname.Data(), "CoincidencesNeutrals"+TString(k));
 	            mCoincidencesNeutralsIdentifier[i][k] = mCoincidencesNeutralsShortName[i][k].Hash();  
-	cout << "Line 281, k=" <<k<< endl;	    
 		    for ( int l = 0; l < mNumCalcNeutralSpecies; l++)
 		    {
-		      cout << "Line 284, l=" <<l<< endl;
 		      fieldname.Form("calc_neutrals_species_%i_shortname", l);
 			if ( mCoincidencesNeutralsIdentifier[i][k] == CalcConf.read (fieldname.Data(), "Species"+TString(j)).Hash() )
 			{
@@ -293,7 +284,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 			  
 			  fieldname.Form("calc_neutrals_species_%i_mass", l);
 			  mCoincidencesNeutralsMass[i][k] = CalcConf.read (fieldname.Data(), 1);
-	cout << "MassNeutral coinc=" << i << "mass = "<< mCoincidencesNeutralsMass[i][k] <<endl;
+	std::cout << "MassNeutral coinc=" << i << "mass = "<< mCoincidencesNeutralsMass[i][k] <<std::endl;
 
 			}
 		    }
@@ -303,7 +294,6 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		  }
 
 		  
-	cout << "Line 299"  << endl;
 		}	
 	      }
 	}
@@ -311,7 +301,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	
 // 	here you can read any other property from the Finish.conf config file
 	
-	cout << "**** TRemiFinishProc: Loaded configuration settings" << endl;
+	std::cout << "**** TRemiFinishProc: Loaded configuration settings" << std::endl;
 
 	
 	
@@ -321,7 +311,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 	 basefolder = "Fin";
 	
 	fParaFinish = MakeParam<TRemiFinishParameter> ("Par finish", "Finish");
-	cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << endl;
+	std::cout << "**** TRemiFinishProc: Created parameter object 'Par finish'" << std::endl;
 	
 	//------------------------//
 	// Creation of Histograms //
@@ -988,7 +978,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 		
 	}	
 	
-	cout << "**** TRemiFinishProc: Created Histograms" << endl;
+	std::cout << "**** TRemiFinishProc: Created Histograms" << std::endl;
 	
 	// ---------------------- //
 	// Creation of conditions //
@@ -1168,7 +1158,7 @@ TRemiFinishProc::TRemiFinishProc(const char* name)
 
 	}
 	
-	cout << "**** TRemiFinishProc: Created Conditions" << endl;
+	std::cout << "**** TRemiFinishProc: Created Conditions" << std::endl;
 	
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();

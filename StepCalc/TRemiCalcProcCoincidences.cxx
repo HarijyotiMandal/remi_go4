@@ -623,7 +623,7 @@ void TRemiCalcProcCoincidences::Clear()
  * \brief Finds coincidences in the momentum data
  * \param Coincidences Reference to the vector of coincidences owned by the TRemiCalcProc processor
  */
-void TRemiCalcProcCoincidences::FindCoincidences(vector< TRemiCoincidence >& Coincidences)
+void TRemiCalcProcCoincidences::FindCoincidences(std::vector< TRemiCoincidence >& Coincidences)
 {
 	// Set all iterators to their respective particle list
 	for (UInt_t i=0; i<mNumParticles; i++)

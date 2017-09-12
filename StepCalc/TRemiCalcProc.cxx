@@ -38,7 +38,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 { 
 	TString basefolder = "Calc", folder, hname, htitle, hxtitle, hytitle, basename, fieldname, paraname, cname, ctitle;
 
-	cout << "**** TRemiCalcProc: Create" << endl;
+	std::cout << "**** TRemiCalcProc: Create" << std::endl;
 
 	//----------------------------------------------------//
 	// Load options and constants from configuration file //
@@ -729,7 +729,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 	
 	
-	cout << "**** TRemiCalcProc: Created histograms" << endl;
+	std::cout << "**** TRemiCalcProc: Created histograms" << std::endl;
 
 
 	//------------------------//
@@ -748,7 +748,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
-	cout << "**** TRemiCalcProc: Created conditions" << endl;
+	std::cout << "**** TRemiCalcProc: Created conditions" << std::endl;
 
 	// Enable rescaling of Fill 'n' Go histograms
 	EnableRescaleFillToHist();

@@ -46,7 +46,7 @@ void TRemiEventElement::CheckForParameterMacro()
 		TGo4FileSource* rootfile = dynamic_cast<TGo4FileSource*> (GetEventSource());
 		if (rootfile)
 		{
-			cout << "*** " << ClassName() << ": Input file is " << rootfile->GetActiveName() << endl;
+			std::cout << "*** " << ClassName() << ": Input file is " << rootfile->GetActiveName() << std::endl;
 			TString filename = rootfile->GetActiveName();
 			Int_t a=-1,b;
 			do
@@ -57,11 +57,11 @@ void TRemiEventElement::CheckForParameterMacro()
 			while (a != -1);
 			filename.Resize(b); // truncate filename up to the last dot
 			filename += ".C";
-			ifstream fFile(filename);
+			std::ifstream fFile(filename);
 			if(fFile) 
 			{
 				fFile.close();
-				cout << "*** TRemiEventElement: Found macro " << filename << endl;
+				std::cout << "*** TRemiEventElement: Found macro " << filename << std::endl;
 				TString command = ".x " + filename;
 				gROOT->ProcessLine(command);
 			}

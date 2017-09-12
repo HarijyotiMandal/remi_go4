@@ -38,7 +38,7 @@ TRemiAcqirisSoftTdc::TRemiAcqirisSoftTdc(ConfigFile* AcqConf, TRemiAcqirisChanne
 {
 	if (!fConfigFile)
 	{
-		cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
+		std::cout << "**** TRemiAcqirisSoftTdc: No pointer to Config File";
 		return;
 	}
 	
@@ -837,57 +837,62 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_CFD_rev(TRemiAcqirisPuls *
 //______________________________________________________________________________________________________________________
 template<class T> void TRemiAcqirisSoftTdc::findPeaks_HighR(TRemiAcqirisPuls *Pulse)
 {
-	//Double_t baseline = fParentChannel->getBaseline();
+    // TSpectrum API uses double instead of float in ROOT6
+    #if ROOT_VERSION_CODE < ROOT_VERSION(5,99,0)
+        typedef Float_t TSPEC_TYPE;
+    #else
+        typedef Double_t TSPEC_TYPE;
+    #endif
+
+//	Double_t baseline = fParentChannel->getBaseline();
 	TRemiAcqirisHighRParameter* HighRParameter = dynamic_cast<TRemiAcqirisHighRParameter*> (fParaSoftTdc);
-	
-	Float_t sigma = HighRParameter->Sigma;
-	Float_t threshold = HighRParameter->Threshold;
+
+	Float_t sigma           = HighRParameter->Sigma;
+	Float_t threshold       = HighRParameter->Threshold;
 	Bool_t backgroundremove = HighRParameter->BackgroundRemove;
-	Int_t deconiterations = HighRParameter->DeconIterations;
-	Bool_t markov = HighRParameter->Markov;
-	Int_t averwindow = HighRParameter->AverWindow;
-	
+	Int_t deconiterations   = HighRParameter->DeconIterations;
+	Bool_t markov           = HighRParameter->Markov;
+	Int_t averwindow        = HighRParameter->AverWindow;
+
 	Int_t length = Pulse->getLength();
 	T * data = (T*) Pulse->getData();
 
-	Float_t *source = new float[length];
-	//Float_t *source = new float[2*length-1];
-	//Float_t *dest   = new float[length];
+	TSPEC_TYPE* source = new TSPEC_TYPE[length];
+//	TSPEC_TYPE* source = new TSPEC_TYPE[2*length-1];
+//	TSPEC_TYPE* dest   = new TSPEC_TYPE[length];
 
 	for (Int_t i=0; i<length; i++)
 	{
-		source[i]  = -((Float_t) data[i]);
+		source[i] = -((float) data[i]);
 	}
 
-		//for (Int_t i=1; i<=(2*length-1); i++)
-	//{
-		//source[2*i-2] =  -((Float_t) data[i-1]);
-		//source[2*i-1] = -((Float_t) data[i-1] + (Float_t) data[i])/2;
-		
-		////cout << "source: " << source[i] << endl;
-	//}
-	TSpectrum *s = new TSpectrum;
-	
-	Int_t nfound = s->SearchHighRes(source, source, length, sigma, threshold, backgroundremove, deconiterations, markov, averwindow);
-	//Int_t nfound = s->SearchHighRes(source, source, 2*length-1, sigma, threshold, backgroundremove, deconiterations, markov, averwindow);
-	
-	//Int_t nfound = s->SearchHighRes(source, source, length, 4, 15, kTRUE, 3, kFALSE, 3);
-	//Int_t nfound = s->SearchHighRes(source, source, length, sigma, threshold, 1, deconiterations, 0, averwindow);
+//	for (Int_t i=1; i<=(2*length-1); i++)
+//	{
+//		source[2*i-2] = -((float) data[i-1]);
+//		source[2*i-1] = -((float) data[i-1] + (float) data[i]) / 2;
+////		cout << "source: " << source[i] << endl;
+//	}
 
-	Float_t *xpeaks = s->GetPositionX();
+	TSpectrum* s = new TSpectrum;
+
+	Int_t nfound = s->SearchHighRes(source, source, length, sigma, threshold, backgroundremove, deconiterations, markov, averwindow);
+//	Int_t nfound = s->SearchHighRes(source, source, 2*length-1, sigma, threshold, backgroundremove, deconiterations, markov, averwindow);
+//	Int_t nfound = s->SearchHighRes(source, source, length, 4, 15, kTRUE, 3, kFALSE, 3);
+//	Int_t nfound = s->SearchHighRes(source, source, length, sigma, threshold, 1, deconiterations, 0, averwindow);
+
+	TSPEC_TYPE* xpeaks = s->GetPositionX();
 	Float_t pos;
-	
+
 	for (Int_t i=0; i<nfound; i++)
 	{
-		pos = (xpeaks[i])*fParentChannel->getSampDistNs() + Pulse->getTimestamp();
-		
-		//cout << fixed << setprecision(9) << "Gefundene Peaks pos: " << pos << "	xpeaks: " << xpeaks[i]<< endl;
-		
+		pos = xpeaks[i] * fParentChannel->getSampDistNs() + Pulse->getTimestamp();
+//		cout << fixed << setprecision(9) << "Found peak pos: " << pos << "	xpeaks: " << xpeaks[i]<< endl;
+
 		// Add Peak
-		TRemiAcqirisPeak *Peak = Pulse->addPeak();
+		TRemiAcqirisPeak* Peak = Pulse->addPeak();
 		Peak->setPositionNs(pos);
 		Peak->setPolarity(kNegative);
-		
+
 		// These are only needed for the Acq/Overview plots
 		if (mOverviewMode)
 		{
@@ -896,7 +901,7 @@ template<class T> void TRemiAcqirisSoftTdc::findPeaks_HighR(TRemiAcqirisPuls *Pu
 			fwhm<T>(Peak, Pulse);
 		}
 	}
-	
+
 	delete source;
 	delete s;
 }

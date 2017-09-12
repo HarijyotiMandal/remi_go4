@@ -85,7 +85,7 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 //		Long_t mLMAheaderSize;	///< Size of the file header
 //		Bool_t mLMAfileActive;	///< Is there a active LMA file connected to the archive?
 		
-		vector<TRemiAcqirisEvent*>	fEventBuffer;	///< Buffer to temporarily save arrays
+		std::vector<TRemiAcqirisEvent*>	fEventBuffer;	///< Buffer to temporarily save arrays
 		
 
 	ClassDef(TRemiAcqirisSocketEventSource, 1);

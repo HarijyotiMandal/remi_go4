@@ -1260,7 +1260,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructHexAnode()
 * \param UnknownBConSort2 Valid range window condition for second signal of unknown layer B
 * \param WhichReconstructB Indicator which signal is being reconstructed in the second place (U1, U2, V1, V2, W1 or W2)
 */
-Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(vector< Float_t >& KnownList1, vector< Float_t >& KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, vector< Float_t >::iterator& McpIt, vector< Float_t >& UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnknownAConSort1, TGo4WinCond* UnknownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, vector< Float_t >& UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnknownBConSort1, TGo4WinCond* UnknownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB)
+Bool_t TRemiUnpackProcHexAnode::ReconstructHexAnodeSingleHit(std::vector< Float_t >& KnownList1, std::vector< Float_t >& KnownList2, TGo4WinCond* KnownConTimeSum, TGo4WinCond* KnownConSort1, TGo4WinCond* KnownConSort2, std::vector< Float_t >::iterator& McpIt, std::vector< Float_t >& UnknownAList1, TGo4WinCond* UnknownAConTimeSum, TGo4WinCond* UnknownAConSort1, TGo4WinCond* UnknownAConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructA, std::vector< Float_t >& UnknownBList1, TGo4WinCond* UnknownBConTimeSum, TGo4WinCond* UnknownBConSort1, TGo4WinCond* UnknownBConSort2, TRemiUnpackProcHexAnode::eHexAnodeReconstruct WhichReconstructB)
 {
 	std::vector<Float_t>::iterator Known1It, Known2It, UnknownA1It, UnknownB1It;
 	Char_t RandomWalk = fRandom.Integer(2); // Random variable to decide in which direction to look for a valid hit on the known wire

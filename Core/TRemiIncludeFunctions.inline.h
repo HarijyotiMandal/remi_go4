@@ -937,7 +937,7 @@ Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default) cons
 		value = fConfigFile->read<Type>(field.Data(), Default);
 	else
 	{
-		cout << __FILE__ << ": Not initialised for internal Config file use" << endl;
+		std::cout << __FILE__ << ": Not initialised for internal Config file use" << std::endl;
 		value = Default;
 	}
 	return value;

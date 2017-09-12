@@ -13,7 +13,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(Short_t nbrCh, ConfigFile* AcqConf)
 	: TRemiIncludeFunctions(AcqConf)
 {
 	mNumChannels=0;
-	fChannels = vector<TRemiAcqirisChannel*>();
+	fChannels = std::vector<TRemiAcqirisChannel*>();
 	init(nbrCh, AcqConf);
 }
 

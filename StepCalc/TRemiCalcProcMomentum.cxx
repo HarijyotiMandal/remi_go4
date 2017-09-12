@@ -17,6 +17,15 @@
 #include "TMath.h"
 
 
+// non-integer static consts cannot be defined in header
+const Double_t TRemiCalcProcMomentum::mEMASS   = 9.10938215e-31;
+const Double_t TRemiCalcProcMomentum::mECHARGE = 1.602176487e-19;
+const Double_t TRemiCalcProcMomentum::mAUP     = 1.99285179e-24;
+const Double_t TRemiCalcProcMomentum::mNANO    = 1e-9;
+const Double_t TRemiCalcProcMomentum::mMILLI   = 1e-3;
+const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
+
+
 /**
  * \brief Principal constructor using configuration file
  * \param CalcConf ConfigFile object of the Analysis step

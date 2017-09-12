@@ -1,5 +1,7 @@
 //--This file contains macros that were written by Achim Oliver Czasch & Lutz Foucar--//
 #include <Rtypes.h>
+//#include "../TRemiIncludeFunctions.inline.h"
+
 void help()
 {
 	cout<<"******Root macros written for use with the GENERiC code within Go4******"<<endl;
@@ -24,7 +26,7 @@ void findMaximum(const char * histname)
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		reset = kFALSE;
 		TString maxpostext;
@@ -50,7 +52,7 @@ void findMinimum(const char * histname)
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		reset = kFALSE;
 		TString minposstext;
@@ -76,7 +78,7 @@ void int1D (const char * histname, Double_t xmin, Double_t xmax)
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		reset = kFALSE;
 		if (hist->GetDimension() == 1)
@@ -99,7 +101,7 @@ void int2D (const char * histname, Double_t xmin, Double_t xmax, Double_t ymin, 
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		reset = kFALSE;
 		if (hist->GetDimension() == 2)
@@ -122,7 +124,7 @@ void ratio1D(const char* histname, Double_t xmin1, Double_t xmax1, Double_t xmin
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		reset = kFALSE;
 		if (hist->GetDimension() == 1)
@@ -151,7 +153,7 @@ void duplicateHist(const char* histname)
 {
 	Bool_t reset = kTRUE;
 	TH1* hist;
-	while (hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) )
+	while ((hist = dynamic_cast<TH1*> (go4->NextMatchingObject(histname, "Histograms", reset)) ))
 	{
 		TString duplicateName = TString(hist->GetName()) + "Dup";
 		TH1* duplicate = dynamic_cast<TH1*>(hist->Clone(duplicateName));
@@ -164,59 +166,59 @@ void duplicateHist(const char* histname)
 }
 
 
-///////////////////////projection to X/////////////////////////////////////
-TH1* prox(double fr, double to, TPad * pad = 0)
-{
-	TH2 * hist2=0;
-	
-	//find histogram in pad//
-	TIter next(gPad->GetListOfPrimitives());
-	TObject * obj;
-	while((obj = next()))
-	{
-		if (obj->InheritsFrom("TH2"))
-		{
-			hist2 = (TH2*) obj;
-			break;
-		}
-	}
-	if (!hist2){cout <<"No 2D-Histogram in Pad"<<endl; return 0;}
+/////////////////////////projection to X/////////////////////////////////////
+//TH1* prox(double fr, double to, TPad * pad = 0)
+//{
+//	TH2 * hist2=0;
+//	
+//	//find histogram in pad//
+//	TIter next(gPad->GetListOfPrimitives());
+//	TObject * obj;
+//	while((obj = next()))
+//	{
+//		if (obj->InheritsFrom("TH2"))
+//		{
+//			hist2 = (TH2*) obj;
+//			break;
+//		}
+//	}
+//	if (!hist2){cout <<"No 2D-Histogram in Pad"<<endl; return 0;}
 
-	return (prox(hist2,fr,to,pad));
-}
-TH1 * prox(TH2* hist2, double fr, double to, TPad *pad = 0, bool d=true)
-{
-	static int count;
-	char title[80];
+//	return (prox(hist2,fr,to,pad));
+//}
+//TH1 * prox(TH2* hist2, double fr, double to, TPad *pad = 0, bool d=true)
+//{
+//	static int count;
+//	char title[80];
 
-	int biny1 = hist2->GetYaxis()->FindBin(fr);
-	int biny2 = hist2->GetYaxis()->FindBin(to);
-	
-	int binymin = (biny1 >= biny2)? biny2:biny1;
-	int binymax = (biny1 <= biny2)? biny2:biny1;
-	
-	TH1D * pro = hist2->ProjectionX("",binymin,binymax);
-	double ymin = hist2->GetYaxis()->GetBinLowEdge(binymin);
-	double ymax = hist2->GetYaxis()->GetBinUpEdge(binymax);
-	
-	sprintf(title,"Pro to X from y=%f to %f",ymin,ymax);
-	pro->SetTitle(title);
-	sprintf(title,"projectx_%s%i",hist2->GetName(),count++);
-	pro->SetName(title);
-	if (d)
-	{
-		if (!pad)
-		{
-			TCanvas * c2 = Canv(1,1);
-			c2->cd();
-			pad = gPad;
-		}
-		pad->cd();
-		pro->Draw();
-	}
-	
-	return ((TH1*)pro);
-}
+//	int biny1 = hist2->GetYaxis()->FindBin(fr);
+//	int biny2 = hist2->GetYaxis()->FindBin(to);
+//	
+//	int binymin = (biny1 >= biny2)? biny2:biny1;
+//	int binymax = (biny1 <= biny2)? biny2:biny1;
+//	
+//	TH1D * pro = hist2->ProjectionX("",binymin,binymax);
+//	double ymin = hist2->GetYaxis()->GetBinLowEdge(binymin);
+//	double ymax = hist2->GetYaxis()->GetBinUpEdge(binymax);
+//	
+//	sprintf(title,"Pro to X from y=%f to %f",ymin,ymax);
+//	pro->SetTitle(title);
+//	sprintf(title,"projectx_%s%i",hist2->GetName(),count++);
+//	pro->SetName(title);
+//	if (d)
+//	{
+//		if (!pad)
+//		{
+//			TCanvas * c2 = Canv(1,1);
+//			c2->cd();
+//			pad = gPad;
+//		}
+//		pad->cd();
+//		pro->Draw();
+//	}
+//	
+//	return ((TH1*)pro);
+//}
 class ProX
 {
 RQ_OBJECT("ProX")
@@ -253,140 +255,140 @@ public:
 	void ExecuteProx(Int_t event, Int_t px, Int_t py, TObject *sel);
 };
 
-void ProX::ExecuteProx(Int_t event, Int_t px, Int_t py, TObject *sel)
-{
-	//--if selected is not the 2d histo remove the lines & return--//
-	if(!sel->InheritsFrom("TH2"))
-	{
-		if (remy)
-			gVirtualX->DrawLine(xmin,remy,xmax,remy);
-		if (remy1 && remy2)
-		{
-			gVirtualX->DrawLine(xmin,remy1,xmax,remy1);
-			gVirtualX->DrawLine(xmin,remy2,xmax,remy2);
-		}
+//void ProX::ExecuteProx(Int_t event, Int_t px, Int_t py, TObject *sel)
+//{
+//	//--if selected is not the 2d histo remove the lines & return--//
+//	if(!sel->InheritsFrom("TH2"))
+//	{
+//		if (remy)
+//			gVirtualX->DrawLine(xmin,remy,xmax,remy);
+//		if (remy1 && remy2)
+//		{
+//			gVirtualX->DrawLine(xmin,remy1,xmax,remy1);
+//			gVirtualX->DrawLine(xmin,remy2,xmax,remy2);
+//		}
 
-		remy=0;
-		remy1=0;
-		remy2=0;
-		return;
-	}
+//		remy=0;
+//		remy1=0;
+//		remy2=0;
+//		return;
+//	}
 
-	TCanvas * c = (TCanvas *) gTQSender;
-	TPad * pad = (TPad *) c->GetSelectedPad();
-	TH2 * hist2 = (TH2 *) sel;
+//	TCanvas * c = (TCanvas *) gTQSender;
+//	TPad * pad = (TPad *) c->GetSelectedPad();
+//	TH2 * hist2 = (TH2 *) sel;
 
-	
-	if (pmbins== -1)
-	{
-	   if ( event == kButton1Double)
-	   {
-			//--quit--//
-			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-	   }
-	   else if ( event == kButton1Down )
-	   {
-			// Get xmin,xmax// 
-			uxmin = pad->GetUxmin();
-			uxmax = pad->GetUxmax();
-			xmin = pad->XtoAbsPixel(uxmin);
-			xmax = pad->XtoAbsPixel(uxmax);
-			
-			//--get y--//
-			y1 = pad->AbsPixeltoY(py);
-	
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			gVirtualX->DrawLine(xmin,py,xmax,py);
-	   }
-	   else if ( event == kButton1Up )
-	   {	
-		   	//--get y--//     
-			y2 = pad->AbsPixeltoY(py);
-			
-			prox(y1,y2);
+//	
+//	if (pmbins== -1)
+//	{
+//	   if ( event == kButton1Double)
+//	   {
+//			//--quit--//
+//			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//	   }
+//	   else if ( event == kButton1Down )
+//	   {
+//			// Get xmin,xmax// 
+//			uxmin = pad->GetUxmin();
+//			uxmax = pad->GetUxmax();
+//			xmin = pad->XtoAbsPixel(uxmin);
+//			xmax = pad->XtoAbsPixel(uxmax);
+//			
+//			//--get y--//
+//			y1 = pad->AbsPixeltoY(py);
+//	
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			gVirtualX->DrawLine(xmin,py,xmax,py);
+//	   }
+//	   else if ( event == kButton1Up )
+//	   {	
+//		   	//--get y--//     
+//			y2 = pad->AbsPixeltoY(py);
+//			
+//			prox(y1,y2);
 
-		   	// end program here //
-	    	c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-	   }
-	   else if ( event == kButton1Motion )
-	   {
-			//--delete if drawn before--//
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			if (remy)
-				gVirtualX->DrawLine(xmin,remy,xmax,remy);
-				
-			gVirtualX->DrawLine(xmin,py,xmax,py);
-			remy=py;
-		}
-	
-	}
-	else
-	{
-		if ( event == kMouseMotion )
-		{
-			//--check if we are inside the histo--//
-			
-			// Get xmin,xmax// 
-			uxmin = pad->GetUxmin();
-			uxmax = pad->GetUxmax();
-			xmin = pad->XtoAbsPixel(uxmin);
-			xmax = pad->XtoAbsPixel(uxmax);
-			
-			//--get biny--//
-			y = pad->AbsPixeltoY(py);
-			biny1 = hist2->GetYaxis()->FindBin(y);
-	
-			
-			binymin = biny1 - pmbins;
-	    	binymax = biny1 + pmbins;
-		   	ymin = hist2->GetYaxis()->GetBinLowEdge(binymin);
-		   	ymax = hist2->GetYaxis()->GetBinUpEdge(binymax);
-			py1 = pad->YtoAbsPixel(ymin);
-			py2 = pad->YtoAbsPixel(ymax);
-	    	
-	    	
-		   	pro = hist2->ProjectionX("",binymin,binymax);
-		   	
-		   	if (!c2)
-		   	{
-			   	c2 = Canv(1,1);
-				c2->cd();
-				pro->Draw();
-	   		}
-	   		c2->Modified();
-			c2->Update();
-			
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			if (remy1 && remy2)
-			{
-				gVirtualX->DrawLine(xmin,remy1,xmax,remy1);
-				gVirtualX->DrawLine(xmin,remy2,xmax,remy2);
-			}
-			gVirtualX->DrawLine(xmin,py1,xmax,py1);
-			gVirtualX->DrawLine(xmin,py2,xmax,py2);
-	
-			remy1 = py1;
-			remy2 = py2;
-		}
-		else if ( event == kButton1Down)
-		{
-		   	sprintf(title,"Pro to X from y=%f to %f",ymin,ymax);
-			pro->SetTitle(title);
-			static int count;
-			sprintf(title,"projectx_%s%i",hist2->GetName(),count++);
-			pro->SetName(title);
-			c2->ToggleEventStatus();
-			c2->Modified();
-			c2->Update();
+//		   	// end program here //
+//	    	c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//	   }
+//	   else if ( event == kButton1Motion )
+//	   {
+//			//--delete if drawn before--//
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			if (remy)
+//				gVirtualX->DrawLine(xmin,remy,xmax,remy);
+//				
+//			gVirtualX->DrawLine(xmin,py,xmax,py);
+//			remy=py;
+//		}
+//	
+//	}
+//	else
+//	{
+//		if ( event == kMouseMotion )
+//		{
+//			//--check if we are inside the histo--//
+//			
+//			// Get xmin,xmax// 
+//			uxmin = pad->GetUxmin();
+//			uxmax = pad->GetUxmax();
+//			xmin = pad->XtoAbsPixel(uxmin);
+//			xmax = pad->XtoAbsPixel(uxmax);
+//			
+//			//--get biny--//
+//			y = pad->AbsPixeltoY(py);
+//			biny1 = hist2->GetYaxis()->FindBin(y);
+//	
+//			
+//			binymin = biny1 - pmbins;
+//	    	binymax = biny1 + pmbins;
+//		   	ymin = hist2->GetYaxis()->GetBinLowEdge(binymin);
+//		   	ymax = hist2->GetYaxis()->GetBinUpEdge(binymax);
+//			py1 = pad->YtoAbsPixel(ymin);
+//			py2 = pad->YtoAbsPixel(ymax);
+//	    	
+//	    	
+//		   	pro = hist2->ProjectionX("",binymin,binymax);
+//		   	
+//		   	if (!c2)
+//		   	{
+//			   	c2 = Canv(1,1);
+//				c2->cd();
+//				pro->Draw();
+//	   		}
+//	   		c2->Modified();
+//			c2->Update();
+//			
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			if (remy1 && remy2)
+//			{
+//				gVirtualX->DrawLine(xmin,remy1,xmax,remy1);
+//				gVirtualX->DrawLine(xmin,remy2,xmax,remy2);
+//			}
+//			gVirtualX->DrawLine(xmin,py1,xmax,py1);
+//			gVirtualX->DrawLine(xmin,py2,xmax,py2);
+//	
+//			remy1 = py1;
+//			remy2 = py2;
+//		}
+//		else if ( event == kButton1Down)
+//		{
+//		   	sprintf(title,"Pro to X from y=%f to %f",ymin,ymax);
+//			pro->SetTitle(title);
+//			static int count;
+//			sprintf(title,"projectx_%s%i",hist2->GetName(),count++);
+//			pro->SetName(title);
+//			c2->ToggleEventStatus();
+//			c2->Modified();
+//			c2->Update();
 
-			//--quit--//
-			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-		}
-	}
-}
+//			//--quit--//
+//			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//		}
+//	}
+//}
 
 void prox(int pmbins=-1)
 {
@@ -417,58 +419,58 @@ void prox(int pmbins=-1)
 
 
 
-////////////////////////////////projection to y/////////////////////////////////////////////////////
-TH1* proy(double fr, double to, TPad * pad = 0)
-{
-	TH2* hist2=0;
-	
-	//find histogram in pad//
-	TIter next(gPad->GetListOfPrimitives());
-	TObject *obj;
-	while((obj = next()))
-	{
-		if (obj->InheritsFrom("TH2"))
-		{
-			hist2 = (TH2*) obj;
-			break;
-		}
-	}
-	if (!hist2){cout <<"No 2D-Histogram in Pad"<<endl; return 0;}
+//////////////////////////////////projection to y/////////////////////////////////////////////////////
+//TH1* proy(double fr, double to, TPad * pad = 0)
+//{
+//	TH2* hist2=0;
+//	
+//	//find histogram in pad//
+//	TIter next(gPad->GetListOfPrimitives());
+//	TObject *obj;
+//	while((obj = next()))
+//	{
+//		if (obj->InheritsFrom("TH2"))
+//		{
+//			hist2 = (TH2*) obj;
+//			break;
+//		}
+//	}
+//	if (!hist2){cout <<"No 2D-Histogram in Pad"<<endl; return 0;}
 
-	return (proy(hist2,fr,to,pad));
-}
+//	return (proy(hist2,fr,to,pad));
+//}
 
-TH1* proy(TH2 * hist2, double fr, double to, TPad * pad = 0)
-{
-	static int count;
-	char title[80];
+//TH1* proy(TH2 * hist2, double fr, double to, TPad * pad = 0)
+//{
+//	static int count;
+//	char title[80];
 
-	int binx1 = hist2->GetXaxis()->FindBin(fr);
-	int binx2 = hist2->GetXaxis()->FindBin(to);
-	
-	int binxmin = (binx1 >= binx2)? binx2:binx1;
-	int binxmax = (binx1 <= binx2)? binx2:binx1;
-	double xmin = hist2->GetXaxis()->GetBinLowEdge(binxmin);
-	double xmax = hist2->GetXaxis()->GetBinUpEdge(binxmax);
-	
-	TH1D * pro = hist2->ProjectionY("",binxmin,binxmax);
-	
-	sprintf(title,"Pro to Y from x=%f to %f",xmin,xmax);
-	pro->SetTitle(title);
-	sprintf(title,"projecty_%s%i",hist2->GetName(),count++);
-	pro->SetName(title);
-	if (!pad)
-	{
-		TCanvas * c2 = Canv(1,1);
-		c2->cd();
-		pad = gPad;
-	}
-	pad->cd();
-	pro->Draw();
-	
+//	int binx1 = hist2->GetXaxis()->FindBin(fr);
+//	int binx2 = hist2->GetXaxis()->FindBin(to);
+//	
+//	int binxmin = (binx1 >= binx2)? binx2:binx1;
+//	int binxmax = (binx1 <= binx2)? binx2:binx1;
+//	double xmin = hist2->GetXaxis()->GetBinLowEdge(binxmin);
+//	double xmax = hist2->GetXaxis()->GetBinUpEdge(binxmax);
+//	
+//	TH1D * pro = hist2->ProjectionY("",binxmin,binxmax);
+//	
+//	sprintf(title,"Pro to Y from x=%f to %f",xmin,xmax);
+//	pro->SetTitle(title);
+//	sprintf(title,"projecty_%s%i",hist2->GetName(),count++);
+//	pro->SetName(title);
+//	if (!pad)
+//	{
+//		TCanvas * c2 = Canv(1,1);
+//		c2->cd();
+//		pad = gPad;
+//	}
+//	pad->cd();
+//	pro->Draw();
+//	
 
-	return ((TH1*) pro);
-}
+//	return ((TH1*) pro);
+//}
 
 
 class ProY
@@ -508,136 +510,136 @@ public:
 };
 
 
-void ProY::ExecuteProy(Int_t event, Int_t px, Int_t py, TObject *sel)
-{
-	//--if selected is not the 2d histo remove the lines & return--//
-	if(!sel->InheritsFrom("TH2"))
-	{
-		if (remx)
-			gVirtualX->DrawLine(remx,ymin,remx,ymax);
-		if (remx1 && remx2)
-		{
-			gVirtualX->DrawLine(remx1,ymin,remx1,ymax);
-			gVirtualX->DrawLine(remx2,ymin,remx2,ymax);
-		}
+//void ProY::ExecuteProy(Int_t event, Int_t px, Int_t py, TObject *sel)
+//{
+//	//--if selected is not the 2d histo remove the lines & return--//
+//	if(!sel->InheritsFrom("TH2"))
+//	{
+//		if (remx)
+//			gVirtualX->DrawLine(remx,ymin,remx,ymax);
+//		if (remx1 && remx2)
+//		{
+//			gVirtualX->DrawLine(remx1,ymin,remx1,ymax);
+//			gVirtualX->DrawLine(remx2,ymin,remx2,ymax);
+//		}
 
-		remx=0;
-		remx1=0;
-		remx2=0;
-		return;
-	}
+//		remx=0;
+//		remx1=0;
+//		remx2=0;
+//		return;
+//	}
 
-	TCanvas * c = (TCanvas *) gTQSender;
-	TPad * pad = (TPad *) c->GetSelectedPad();
-	TH2 * hist2 = (TH2 *) sel;
+//	TCanvas * c = (TCanvas *) gTQSender;
+//	TPad * pad = (TPad *) c->GetSelectedPad();
+//	TH2 * hist2 = (TH2 *) sel;
 
-	
-	if (pmbins== -1)
-	{
-	   if ( event == kButton1Double)
-	   {
-			//--quit--//
-			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-	   }
-	   else if ( event == kButton1Down )
-	   {
-			// Get xmin,xmax// 
-			uymin = pad->GetUymin();
-			uymax = pad->GetUymax();
-			ymin = pad->YtoAbsPixel(uymin);
-			ymax = pad->YtoAbsPixel(uymax);
-			
-			//--get biny--//
-			x1 = pad->AbsPixeltoX(px);
+//	
+//	if (pmbins== -1)
+//	{
+//	   if ( event == kButton1Double)
+//	   {
+//			//--quit--//
+//			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//	   }
+//	   else if ( event == kButton1Down )
+//	   {
+//			// Get xmin,xmax// 
+//			uymin = pad->GetUymin();
+//			uymax = pad->GetUymax();
+//			ymin = pad->YtoAbsPixel(uymin);
+//			ymax = pad->YtoAbsPixel(uymax);
+//			
+//			//--get biny--//
+//			x1 = pad->AbsPixeltoX(px);
 
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			gVirtualX->DrawLine(px,ymin,px,ymax);
-	   }
-	   else if ( event == kButton1Up )
-	   {	
-		   	//--get biny--//     
-			x2 = pad->AbsPixeltoX(px);
-			proy(x1,x2);
-		   	
-		   	// end program here //
-	    	c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-	   }
-	   else if ( event == kButton1Motion )
-	   {
-			//--delete if drawn before--//
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			if (remx)
-				gVirtualX->DrawLine(remx,ymin,remx,ymax);
-				
-			gVirtualX->DrawLine(px,ymin,px,ymax);
-			remx=px;
-		}
-	
-	}
-	else
-	{
-		if ( event == kMouseMotion )
-		{
-			// Get xmin,xmax// 
-			uymin = pad->GetUymin();
-			uymax = pad->GetUymax();
-			ymin = pad->YtoAbsPixel(uymin);
-			ymax = pad->YtoAbsPixel(uymax);
-			
-			//--get biny--//
-			x = pad->AbsPixeltoX(px);
-			binx1 = hist2->GetYaxis()->FindBin(x);
-	
-			
-			binxmin = binx1 - pmbins;
-	    	binxmax = binx1 + pmbins;
-		   	xmin = hist2->GetXaxis()->GetBinLowEdge(binxmin);
-		   	xmax = hist2->GetXaxis()->GetBinUpEdge(binxmax);
-			px1 = pad->XtoAbsPixel(xmin);
-			px2 = pad->XtoAbsPixel(xmax);
-	    	
-	    	
-		   	pro = hist2->ProjectionY("",binxmin,binxmax);
-		   	
-		   	if (!c2)
-		   	{
-			   	c2 = Canv(1,1);
-				c2->cd();
-				pro->Draw();
-	   		}
-	   		c2->Modified();
-			c2->Update();
-			
-			pad->GetCanvas()->FeedbackMode(kTRUE);
-			if (remx1 && remx2)
-			{
-				gVirtualX->DrawLine(remx1,ymin,remx1,ymax);
-				gVirtualX->DrawLine(remx2,ymin,remx2,ymax);
-			}
-			gVirtualX->DrawLine(px1,ymin,px1,ymax);
-			gVirtualX->DrawLine(px2,ymin,px2,ymax);
-	
-			remx1 = px1;
-			remx2 = px2;
-		}
-		else if ( event == kButton1Down)
-		{
-		   	sprintf(title,"Pro to Y from x=%f to %f",xmin,xmax);
-			pro->SetTitle(title);
-			static int count;
-			sprintf(title,"project_%s%i",hist2->GetName(),count++);
-			pro->SetName(title);
-			c2->Modified();
-			c2->Update();
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			gVirtualX->DrawLine(px,ymin,px,ymax);
+//	   }
+//	   else if ( event == kButton1Up )
+//	   {	
+//		   	//--get biny--//     
+//			x2 = pad->AbsPixeltoX(px);
+//			proy(x1,x2);
+//		   	
+//		   	// end program here //
+//	    	c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//	   }
+//	   else if ( event == kButton1Motion )
+//	   {
+//			//--delete if drawn before--//
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			if (remx)
+//				gVirtualX->DrawLine(remx,ymin,remx,ymax);
+//				
+//			gVirtualX->DrawLine(px,ymin,px,ymax);
+//			remx=px;
+//		}
+//	
+//	}
+//	else
+//	{
+//		if ( event == kMouseMotion )
+//		{
+//			// Get xmin,xmax// 
+//			uymin = pad->GetUymin();
+//			uymax = pad->GetUymax();
+//			ymin = pad->YtoAbsPixel(uymin);
+//			ymax = pad->YtoAbsPixel(uymax);
+//			
+//			//--get biny--//
+//			x = pad->AbsPixeltoX(px);
+//			binx1 = hist2->GetYaxis()->FindBin(x);
+//	
+//			
+//			binxmin = binx1 - pmbins;
+//	    	binxmax = binx1 + pmbins;
+//		   	xmin = hist2->GetXaxis()->GetBinLowEdge(binxmin);
+//		   	xmax = hist2->GetXaxis()->GetBinUpEdge(binxmax);
+//			px1 = pad->XtoAbsPixel(xmin);
+//			px2 = pad->XtoAbsPixel(xmax);
+//	    	
+//	    	
+//		   	pro = hist2->ProjectionY("",binxmin,binxmax);
+//		   	
+//		   	if (!c2)
+//		   	{
+//			   	c2 = Canv(1,1);
+//				c2->cd();
+//				pro->Draw();
+//	   		}
+//	   		c2->Modified();
+//			c2->Update();
+//			
+//			pad->GetCanvas()->FeedbackMode(kTRUE);
+//			if (remx1 && remx2)
+//			{
+//				gVirtualX->DrawLine(remx1,ymin,remx1,ymax);
+//				gVirtualX->DrawLine(remx2,ymin,remx2,ymax);
+//			}
+//			gVirtualX->DrawLine(px1,ymin,px1,ymax);
+//			gVirtualX->DrawLine(px2,ymin,px2,ymax);
+//	
+//			remx1 = px1;
+//			remx2 = px2;
+//		}
+//		else if ( event == kButton1Down)
+//		{
+//		   	sprintf(title,"Pro to Y from x=%f to %f",xmin,xmax);
+//			pro->SetTitle(title);
+//			static int count;
+//			sprintf(title,"project_%s%i",hist2->GetName(),count++);
+//			pro->SetName(title);
+//			c2->Modified();
+//			c2->Update();
 
-			//--quit--//
-			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
-			delete this;
-		}
-	}
-}
+//			//--quit--//
+//			c->Disconnect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)");
+//			delete this;
+//		}
+//	}
+//}
 
 void proy(int pmbins=-1)
 {
@@ -673,7 +675,7 @@ class DrawSum
 RQ_OBJECT("DrawSum")
 
 public:
-	DrawSum(const char * lay, const char * v) {var = v;layer = lay;cntr=0;firsttime=true;}
+	DrawSum(char * lay, char * v) {var = v;layer = lay;cntr=0;firsttime=true;}
 	~DrawSum() {}
 
 	void ExecuteDrawSum(Int_t event, Int_t px, Int_t py, TObject *sel);
@@ -684,6 +686,7 @@ private:
 	char * layer;
 	char * var;
 };
+
 void DrawSum::ExecuteDrawSum(Int_t event, Int_t px, Int_t py, TObject *sel)
 {
 	TCanvas * c = (TCanvas *) gTQSender;
@@ -720,7 +723,8 @@ void DrawSum::ExecuteDrawSum(Int_t event, Int_t px, Int_t py, TObject *sel)
 	}
 	return;
 }
-void drawsum(const char * v, const char * layer)
+
+void drawsum(char * v, char * layer)
 {
 	DrawSum * ds = new DrawSum(layer,v);
 	TCanvas *c1 = gPad->GetCanvas();
@@ -747,6 +751,24 @@ void drawsum(const char * v, const char * layer)
 
 
 /////////////////////////////////////////////gaus()/////////////////////////////////////////////////////////////
+
+TF1 * gaus(TH1D * hist, double fr, double to)
+{
+	double xmin = (fr >= to)? to:fr;
+	double xmax = (fr <= to)? to:fr;
+	
+	hist->Fit("gaus","qw","",xmin,xmax);
+	
+	hist->GetFunction("gaus")->SetLineColor(kRed);
+	gPad->Update();
+	TPaveStats * s = (TPaveStats*) hist->GetFunction("stats");
+	s->SetX1NDC(0.62);
+	s->SetY1NDC(0.675);
+	gPad->Modified();
+	gPad->Update();
+	return (hist->GetFunction("gaus"));
+}
+
 TF1 * gaus(double fr, double to)
 {
 	//--find hist first--//
@@ -768,22 +790,7 @@ TF1 * gaus(double fr, double to)
 
 	return (gaus(hist1,fr,to));
 }
-TF1 * gaus(TH1D * hist, double fr, double to)
-{
-	double xmin = (fr >= to)? to:fr;
-	double xmax = (fr <= to)? to:fr;
-	
-	hist->Fit("gaus","qw","",xmin,xmax);
-	
-	hist->GetFunction("gaus")->SetLineColor(kRed);
-	gPad->Update();
-	TPaveStats * s = (TPaveStats*) hist->GetFunction("stats");
-	s->SetX1NDC(0.62);
-	s->SetY1NDC(0.675);
-	gPad->Modified();
-	gPad->Update();
-	return (hist->GetFunction("gaus"));
-}
+
 class Gaus
 {
 RQ_OBJECT("Gaus")
@@ -873,55 +880,9 @@ void gaus()
 	c1->Connect("ProcessedEvent(Int_t,Int_t,Int_t,TObject*)", "Gaus",z,"ExecuteGaus(Int_t,Int_t,Int_t,TObject*)");
 	return;
 }
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-
-TF1 * betafit(double fr=-1., double to=1.)
-{
-	//--find hist first--//
-	TH1D*hist1;
-    TIter next(gPad->GetListOfPrimitives());
-	TObject* obj;
-    while((obj = next()))
-    {
-        if (obj->InheritsFrom("TH1"))
-        {
-	        hist1 = (TH1D *) obj;
-	        break;
-        }
-    }
-
-    //--if we did not find a histhaven't found anything--//
-	if (!hist1)
-		return 0;
-
-	return (betafit(hist1,fr,to,-2.));
-}
-
-
-
-TF1 * betafit(double beta, double fr, double to)
-{
-	//--find hist first--//
-	TH1D*hist1;
-    TIter next(gPad->GetListOfPrimitives());
-	TObject* obj;
-    while((obj = next()))
-    {
-        if (obj->InheritsFrom("TH1"))
-        {
-	        hist1 = (TH1D *) obj;
-	        break;
-        }
-    }
-
-    //--if we did not find a histhaven't found anything--//
-	if (!hist1)
-		return 0;
-
-	return (betafit(hist1,fr,to,beta));
-}
 TF1 * betafit(TH1D * hist, double fr, double to, double beta)
 {
 	double xmin = (fr >= to)? to:fr;
@@ -952,6 +913,52 @@ TF1 * betafit(TH1D * hist, double fr, double to, double beta)
 	gPad->Modified();
 	gPad->Update();
 	return (hist->GetFunction("f1"));
+}
+
+
+TF1 * betafit(double fr=-1., double to=1.)
+{
+	//--find hist first--//
+	TH1D*hist1;
+    TIter next(gPad->GetListOfPrimitives());
+	TObject* obj;
+    while((obj = next()))
+    {
+        if (obj->InheritsFrom("TH1"))
+        {
+	        hist1 = (TH1D *) obj;
+	        break;
+        }
+    }
+
+    //--if we did not find a histhaven't found anything--//
+	if (!hist1)
+		return 0;
+
+	return (betafit(hist1,fr,to,-2.));
+}
+
+
+TF1 * betafit(double beta, double fr, double to)
+{
+	//--find hist first--//
+	TH1D*hist1;
+    TIter next(gPad->GetListOfPrimitives());
+	TObject* obj;
+    while((obj = next()))
+    {
+        if (obj->InheritsFrom("TH1"))
+        {
+	        hist1 = (TH1D *) obj;
+	        break;
+        }
+    }
+
+    //--if we did not find a histhaven't found anything--//
+	if (!hist1)
+		return 0;
+
+	return (betafit(hist1,fr,to,beta));
 }
 
 
@@ -1143,116 +1150,116 @@ void unzoom()
 
 
 
-/////////////////////////////stuff that is needed when the root file is still beeing filled while watched////////////////////////////////
-void showHist(char *name, TPad *pad = 0, bool upd=false) 
-{
-	Int_t xfirst,xlast,yfirst,ylast;
-	TH1* hist;
+///////////////////////////////stuff that is needed when the root file is still beeing filled while watched////////////////////////////////
+//void showHist(const char *name, TPad *pad = 0, bool upd=false) 
+//{
+//	Int_t xfirst,xlast,yfirst,ylast;
+//	TH1* hist;
 
-	// if no pad is assigned, choose the currently highlighted pad //
-	if(!pad) pad = gPad;
+//	// if no pad is assigned, choose the currently highlighted pad //
+//	if(!pad) pad = gPad;
 
 
-	TObject *obj = _file0->FindObject(name);
-	//if histo was there before remember axis settings before deleting//
-	if (upd && obj)
-	{
-		hist = (TH1*) obj;
-		xfirst = hist->GetXaxis()->GetFirst();
-		xlast = hist->GetXaxis()->GetLast();
-		if (obj->InheritsFrom("TH2"))	//if it is a 2d hist
-		{
-			yfirst = hist->GetYaxis()->GetFirst();
-			ylast = hist->GetYaxis()->GetLast();
-		}
-	}
+//	TObject *obj = _file0->FindObject(name);
+//	//if histo was there before remember axis settings before deleting//
+//	if (upd && obj)
+//	{
+//		hist = (TH1*) obj;
+//		xfirst = hist->GetXaxis()->GetFirst();
+//		xlast = hist->GetXaxis()->GetLast();
+//		if (obj->InheritsFrom("TH2"))	//if it is a 2d hist
+//		{
+//			yfirst = hist->GetYaxis()->GetFirst();
+//			ylast = hist->GetYaxis()->GetLast();
+//		}
+//	}
 
-	//delete the old histogram and load the new one from file//
-	delete obj;
-	_file0->ReadKeys();
-	hist = (TH1*)_file0->Get(name);
-	//if we are in update mode and it was not able to load the histo, retry until you succeed//
-	while(upd && !hist)
-	{	
-		_file0->ReadKeys();
-		hist = (TH1*)_file0->Get(name);
-		gSystem->Wait(10);
-	}
+//	//delete the old histogram and load the new one from file//
+//	delete obj;
+//	_file0->ReadKeys();
+//	hist = (TH1*)_file0->Get(name);
+//	//if we are in update mode and it was not able to load the histo, retry until you succeed//
+//	while(upd && !hist)
+//	{	
+//		_file0->ReadKeys();
+//		hist = (TH1*)_file0->Get(name);
+//		gSystem->Wait(10);
+//	}
 
-	if (hist)
-	{
-		//set the axis settings to the remembered values//
-		hist->GetXaxis()->SetRange(xfirst,xlast);
-		if (hist->InheritsFrom("TH2"))
-			hist->GetYaxis()->SetRange(yfirst,ylast);
+//	if (hist)
+//	{
+//		//set the axis settings to the remembered values//
+//		hist->GetXaxis()->SetRange(xfirst,xlast);
+//		if (hist->InheritsFrom("TH2"))
+//			hist->GetYaxis()->SetRange(yfirst,ylast);
 
-		//draw the histogram into the pad//
-		pad->cd();
-		hist->Draw();
-		pad->Modified();
-		pad->GetCanvas()->Update();
-		
-	}
-	return;
-}
-void UPDATE()
-{
-	TString upHi[20];
-	TPad* pads[20];
-	long upHicnt=0;
-	//loop through all canvases
-	TIter next(gROOT->GetListOfCanvases());
-	TCanvas * can;
-	TPad * pad;
-	TObject * obj;
-	while((can = (TCanvas*) next()))
-	{
-		//loop through all pads in the canvases
-		TIter next2(can->GetListOfPrimitives());
-		while((pad = (TPad*)next2()))
-		{
-			//loop through all objects of this pad
-			TIter next3(pad->GetListOfPrimitives());
-			while((obj = next3()))
-			{
-				//if it is a histogram, remember its name and the pad it was in
-				if (obj->InheritsFrom("TH1"))
-				{
-					pads[upHicnt] = pad;
-					upHi[upHicnt++] = obj->GetName();
-					if (upHicnt == 20){cout <<"cannot upate more then 20 histograms at a time"<<endl; upHicnt=0;}
-				}
-			}
-		}
-	}
+//		//draw the histogram into the pad//
+//		pad->cd();
+//		hist->Draw();
+//		pad->Modified();
+//		pad->GetCanvas()->Update();
+//		
+//	}
+//	return;
+//}
+//void UPDATE()
+//{
+//	TString upHi[20];
+//	TPad* pads[20];
+//	long upHicnt=0;
+//	//loop through all canvases
+//	TIter next(gROOT->GetListOfCanvases());
+//	TCanvas * can;
+//	TPad * pad;
+//	TObject * obj;
+//	while((can = (TCanvas*) next()))
+//	{
+//		//loop through all pads in the canvases
+//		TIter next2(can->GetListOfPrimitives());
+//		while((pad = (TPad*)next2()))
+//		{
+//			//loop through all objects of this pad
+//			TIter next3(pad->GetListOfPrimitives());
+//			while((obj = next3()))
+//			{
+//				//if it is a histogram, remember its name and the pad it was in
+//				if (obj->InheritsFrom("TH1"))
+//				{
+//					pads[upHicnt] = pad;
+//					upHi[upHicnt++] = obj->GetName();
+//					if (upHicnt == 20){cout <<"cannot upate more then 20 histograms at a time"<<endl; upHicnt=0;}
+//				}
+//			}
+//		}
+//	}
 
-	//update all found histograms
-	for (int i=0;i<upHicnt;++i)
-		showHist(upHi[i].Data(),pads[i],true);
+//	//update all found histograms
+//	for (int i=0;i<upHicnt;++i)
+//		showHist(upHi[i].Data(),pads[i],true);
 
-	return;
-} 
-TTimer *timer = new TTimer();
-void update(int time=-2)
-{
-	if (time == -2)
-	{
-		timer->Stop();
-		UPDATE();
-		return;
-	}
+//	return;
+//} 
+//TTimer *timer = new TTimer();
+//void update(int time=-2)
+//{
+//	if (time == -2)
+//	{
+//		timer->Stop();
+//		UPDATE();
+//		return;
+//	}
 
-	if (time == -1)
-	{
-		timer->Stop();
-		return;
-	}
+//	if (time == -1)
+//	{
+//		timer->Stop();
+//		return;
+//	}
 
-	timer->SetCommand("UPDATE()");
-	timer->Start(time*1000);
-	return;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	timer->SetCommand("UPDATE()");
+//	timer->Start(time*1000);
+//	return;
+//}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -1295,7 +1302,7 @@ double CalcTof(double Mass_amu, double charge_au, double EField1_Vpcm, double EF
 	return rtof_ns;
 }
 
-double pipico(double Mass_amu, double charge_au, double EField1_Vpcm, double EField2_Vpcm, double LenReg1_mm, double LenReg2_mm, double MaxEnergy_ev)
+void pipico(double Mass_amu, double charge_au, double EField1_Vpcm, double EField2_Vpcm, double LenReg1_mm, double LenReg2_mm, double MaxEnergy_ev)
 {
 	double tof1[200];
 	double tof2[200];
@@ -1321,7 +1328,7 @@ double pipico(double Mass_amu, double charge_au, double EField1_Vpcm, double EFi
 void Divide(char * formula, Double_t xmin, Double_t xmax)
 {
 	//--find hist first--//
-	TH1D*hist1;
+	TH1D* hist1;
     TIter next(gPad->GetListOfPrimitives());
 	TObject* obj;
     while((obj = next()))
@@ -1334,7 +1341,7 @@ void Divide(char * formula, Double_t xmin, Double_t xmax)
         }
     }
 
-	f1 = new TF1("f1",formula,xmin,xmax);
+	TF1* f1 = new TF1("f1",formula,xmin,xmax);
 
     hist1->Divide(f1);
 	hist1->Draw();
@@ -1360,7 +1367,7 @@ void OneDHistToTXT(char * filename)
         }
     }
 	// Daten auslesen und in txt-file schreiben
-	ofstream tempstream(filename,ios::out);
+	std::ofstream tempstream(filename,std::ios::out);
 	
 	for(int i = 1;i <= hist1->GetNbinsX() ; i++)
 	{
@@ -1387,7 +1394,7 @@ void TwoDHistToTXT(char * filename)
         }
     }
 	// Daten auslesen und in txt-file schreiben
-	ofstream tempstream(filename,ios::out);
+	std::ofstream tempstream(filename,std::ios::out);
 
 	double x=0,y=0,z=0;
 	
@@ -1474,97 +1481,97 @@ void substractBackground(double backgroundlevel)
 	
 	return;
 }
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void Multiply_SINE()
-{
-	TH2D * hist;
-	TIter next(gPad->GetListOfPrimitives());
-	TObject *obj;
-	while((obj = next()))
-	{
-		if(obj->InheritsFrom("TH2"))
-		{
-			hist = (TH2D *) obj;
-			break;
-		}
-	}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//void Multiply_SINE()
+//{
+//	TH2D * hist;
+//	TIter next(gPad->GetListOfPrimitives());
+//	TObject *obj;
+//	while((obj = next()))
+//	{
+//		if(obj->InheritsFrom("TH2"))
+//		{
+//			hist = (TH2D *) obj;
+//			break;
+//		}
+//	}
 
-	if(hist)
-	{
-		// create SINEfunction
-		TF1 sine("sine","sin(x/180.*3.14159)",hist->GetXaxis()->GetXmin(),hist->GetXaxis()->GetXmax());
-		// make a copy of the old histogramm
-		TH2D *histcopy = hist->Clone("newname");
-		histcopy->SetOption("colz");
-		// multiply it by the SINEfunction
-		//histcopy->Multiply(&f1);	
+//	if(hist)
+//	{
+//		// create SINEfunction
+//		TF1 sine("sine","sin(x/180.*3.14159)",hist->GetXaxis()->GetXmin(),hist->GetXaxis()->GetXmax());
+//		// make a copy of the old histogramm
+//		TH2D *histcopy = hist->Clone("newname");
+//		histcopy->SetOption("colz");
+//		// multiply it by the SINEfunction
+//		//histcopy->Multiply(&f1);	
 
-		for(int iy=0;iy <= histcopy->GetNbinsY(); iy++) // go through all KERs
-		{
-			for(int ix=0;ix <= histcopy->GetNbinsX();ix++) // go through all angles
-			{
-				if(sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix)))
-				{
-					double sinx = sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix));
-					histcopy->SetBinContent(ix,iy,hist->GetBinContent(ix,iy)/sinx);
-				}
-			}
-		}
-		
-		//open new Canvas and plot the new Histogramm onto it
-		TCanvas * c1 = Canv(1,1);
-		c1->cd();
-		histcopy->Draw();
+//		for(int iy=0;iy <= histcopy->GetNbinsY(); iy++) // go through all KERs
+//		{
+//			for(int ix=0;ix <= histcopy->GetNbinsX();ix++) // go through all angles
+//			{
+//				if(sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix)))
+//				{
+//					double sinx = sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix));
+//					histcopy->SetBinContent(ix,iy,hist->GetBinContent(ix,iy)/sinx);
+//				}
+//			}
+//		}
+//		
+//		//open new Canvas and plot the new Histogramm onto it
+//		TCanvas * c1 = Canv(1,1);
+//		c1->cd();
+//		histcopy->Draw();
 
-	}
+//	}
 
-	return;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void Multiply_SINE_1D()
-{
-	TH1D * hist;
-	TIter next(gPad->GetListOfPrimitives());
-	TObject *obj;
-	while((obj = next()))
-	{
-		if(obj->InheritsFrom("TH1"))
-		{
-			hist = (TH1D *) obj;
-			break;
-		}
-	}
+//	return;
+//}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//void Multiply_SINE_1D()
+//{
+//	TH1D * hist;
+//	TIter next(gPad->GetListOfPrimitives());
+//	TObject *obj;
+//	while((obj = next()))
+//	{
+//		if(obj->InheritsFrom("TH1"))
+//		{
+//			hist = (TH1D *) obj;
+//			break;
+//		}
+//	}
 
-	if(hist)
-	{
-		// create SINEfunction
-		TF1 sine("sine","sin(x/180.*3.14159)",hist->GetXaxis()->GetXmin(),hist->GetXaxis()->GetXmax());
-		// make a copy of the old histogramm
-		TH1D *histcopy = hist->Clone("newname");
-		//histcopy->SetOption("colz");
-		// multiply it by the SINEfunction
-		//histcopy->Multiply(&f1);
+//	if(hist)
+//	{
+//		// create SINEfunction
+//		TF1 sine("sine","sin(x/180.*3.14159)",hist->GetXaxis()->GetXmin(),hist->GetXaxis()->GetXmax());
+//		// make a copy of the old histogramm
+//		TH1D *histcopy = hist->Clone("newname");
+//		//histcopy->SetOption("colz");
+//		// multiply it by the SINEfunction
+//		//histcopy->Multiply(&f1);
 
-		for(int ix=0;ix <= histcopy->GetNbinsX();ix++) // go through all angles
-		{
-				double sinx = sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix));
-				if(sinx == 0)	sinx = 1.e-10;
-				histcopy->SetBinContent(ix,hist->GetBinContent(ix)/sinx);
-		}
-		
-		
-		//open new Canvas and plot the new Histogramm onto it
-		TCanvas * c1 = Canv(1,1);
-		c1->cd();
-		histcopy->Draw();
+//		for(int ix=0;ix <= histcopy->GetNbinsX();ix++) // go through all angles
+//		{
+//				double sinx = sine.Eval(histcopy->GetXaxis()->GetBinCenter(ix));
+//				if(sinx == 0)	sinx = 1.e-10;
+//				histcopy->SetBinContent(ix,hist->GetBinContent(ix)/sinx);
+//		}
+//		
+//		
+//		//open new Canvas and plot the new Histogramm onto it
+//		TCanvas * c1 = Canv(1,1);
+//		c1->cd();
+//		histcopy->Draw();
 
-	}
+//	}
 
-	return;
-}
+//	return;
+//}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void normiereHist_a_auf_b(TH1D *a,TH1D *b, const char* newname)
+void normiereHist_a_auf_b_alt(TH1D *a,TH1D *b, const char* newname)
 {
 	// �berpr�fe auf gleiche Anzahl an bins
 	if(a->GetNbinsX() != b->GetNbinsX())
@@ -1593,6 +1600,55 @@ void normiereHist_a_auf_b(TH1D *a,TH1D *b, const char* newname)
 	
 	return;
 }
+
+void normiereHist_a_auf_b(const char* name_a, const char* name_b, const char* newname)
+{
+	
+	Bool_t reset = kTRUE;
+	
+	//TString fullname_a = go4->FindItem(name_a);
+	//TString fullname_b = go4->FindItem(name_b);
+	
+	TH1D* a = dynamic_cast<TH1D*> (go4->NextMatchingObject(name_a, "Histograms", reset));
+	TH1D* b = dynamic_cast<TH1D*> (go4->NextMatchingObject(name_b, "Histograms", reset));
+	
+//	TH1D* a = dynamic_cast<TH1*> (go4->GetObject(name_a,"gROOT"));
+//	TH1D* b = dynamic_cast<TH1*> (go4->GetObject(name_b,"gROOT"));
+
+
+	// ï¿½berprï¿½fe auf gleiche Anzahl an bins
+	if(a->GetNbinsX() != b->GetNbinsX())
+	{
+		std::cout << "Histogramme muessen gleiche Anzahl an bins haben!" << std::endl;
+		return;
+	}
+	
+	//TH1D* h_neu = MakeH1<TH1D>(newname, newname,a->GetNbinsX(),a->GetXaxis()->GetXmin(),a->GetXaxis()->GetXmax(), "Makros", " ");
+	//FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		
+    TH1D* h_neu = new TH1D(newname,newname,a->GetNbinsX(),a->GetXaxis()->GetXmin(),a->GetXaxis()->GetXmax());
+    
+    go4->AddHistogram (h_neu, "Makro");
+
+	double temp;
+
+	for(int iBin=0; iBin < h_neu->GetNbinsX(); iBin++)
+	{
+		
+			if(b->GetBinContent(iBin)!=0)
+				temp = a->GetBinContent(iBin)/b->GetBinContent(iBin);
+			else
+				temp=0;
+		
+		h_neu->SetBinContent(iBin,temp);
+	}
+
+
+	
+	return;
+}
+
+
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void Divide(TH1D *hist1D, TH2D *hist2D, const char * name)
