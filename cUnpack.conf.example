@@ -122,7 +122,7 @@ unp_electrons_hist_phi_bins = 180		# No. of bins for azimuthal angle histograms
 
 unp_electrons_hist_tofdiff_min = 0		# Minimum value for electron ToF difference histograms
 unp_electrons_hist_tofdiff_max = 1000		# Maximum value for electron ToF difference histograms
-unp_electrons_hist_tof_bins = 1000		# No. of bins for electron ToF difference histograms
+unp_electrons_hist_tofdiff_bins = 1000		# No. of bins for electron ToF difference histograms
 
 unp_electrons_hist_hits_min = -0.5		# Minimum value for No. of hits 
 unp_electrons_hist_hits_max = 99.5		# Minimum value for No. of hits 
