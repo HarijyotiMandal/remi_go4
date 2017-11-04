@@ -280,17 +280,20 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		// Spectra with Tof condition
 		if (fcon_TofAll->Test(HitsIt->Tof()))
 		{
-			fSortDelayVsXConTof->Fill(HitsIt->X(), mDelayValue);
-			fSortDelayVsYConTof->Fill(HitsIt->Y(), mDelayValue);
-
 			fSortXY_ct->Fill(HitsIt->X(), HitsIt->Y());
 
-			if (fSortConY->Test(HitsIt->Y()))
+			if (mUseDelay)
 			{
-				fSortDelayVsXConTofConY->Fill(HitsIt->X(), mDelayValue);
+				fSortDelayVsXConTof->Fill(HitsIt->X(), mDelayValue);
+				fSortDelayVsYConTof->Fill(HitsIt->Y(), mDelayValue);
+
+				if (fSortConY->Test(HitsIt->Y()))
+				{
+					fSortDelayVsXConTofConY->Fill(HitsIt->X(), mDelayValue);
+				}
 			}
 
-			Double_t realtime = (Long64_t) (gSystem->Now()) / 1000;
+			Double_t realtime = (Long64_t) (gSystem->Now()) / 1e3;
 			fSortXvsRealtimeConTof->Fill(HitsIt->X(), realtime);
 		}
 
@@ -298,23 +301,23 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		if (fSortConPos->Test(HitsIt->X(), HitsIt->Y()) )
 		{
 			fSortTofConPos->Fill(HitsIt->Tof());
+
 			if (mUseDelay)
 			{
 				fSortDelayVsTofConPos->Fill(HitsIt->Tof(), mDelayValue);
 			}
 		}
-		
+
 		// Spectra with radius condition
 		if (fConRad->Test(HitsIt->R()))
 		{
 			if (mUseDelay)
 			{
-				fSortDelayVsTofConRad->Fill(HitsIt->Tof(),mDelayValue);
+				fSortDelayVsTofConRad->Fill(HitsIt->Tof(), mDelayValue);
 			}
-		}	
-		
+		}
 	}
-	
+
 	// Histograms with differences of neighbouring hits
 	for (UInt_t i=1; i<mDetectorHits.size(); i++)
 	{
