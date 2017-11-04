@@ -35,11 +35,23 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	TRemiUnpackProcTof(UnpackConf, particle)
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, hxtitle, hytitle;
-	
+
+
+	fieldname = basename + particle + "_dettype";
+	mDetType = fConfigFile->read<TString> (fieldname.Data(), "delayline");
+	mDetType.ToLower();
+
+	// Skip creation of sort histos and conditions for tofonly detectors
+	if (mDetType == "tofonly")
+	{
+		return;
+	}
+
+
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
-	
+
 	fieldname = basename + "hist_delay_min";
 	Double_t hist_delay_min = fConfigFile->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_delay_max";
@@ -243,6 +255,12 @@ TRemiUnpackProcPos::~TRemiUnpackProcPos()
  */
 void TRemiUnpackProcPos::FillPosHistograms() const
 {
+	// Skip filling sort histos and conditions for tofonly detectors
+	if (mDetType == "tofonly")
+	{
+		return;
+	}
+
 	// Sorted hits histograms
 	UShort_t i=0;
 	for (std::vector<TRemiDetectorHit>::const_iterator HitsIt = mDetectorHits.begin(); HitsIt != mDetectorHits.end(); ++HitsIt, ++i)

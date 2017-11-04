@@ -97,6 +97,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		Int_t mMbIndex;
 		
+		TString mDetType;
+		
 	ClassDef(TRemiUnpackProcPos, 1);
 };
 
