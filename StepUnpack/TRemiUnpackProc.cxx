@@ -55,6 +55,9 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mDetIon = fConfigFile->read<TString> ("unp_ions_dettype", "delayline");
 	mDetElec = fConfigFile->read<TString> ("unp_electrons_dettype", "delayline");
 
+	mDetIon.ToLower();
+	mDetElec.ToLower();
+
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);

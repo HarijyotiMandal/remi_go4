@@ -4,7 +4,7 @@
 # Conventions: 
 # - Properties containing "bins" or "num" are usually integers
 # - Min. and max. values of histograms are usually doubles
-# - "dettype" expects a detectortype, which is one of the following (everything lowercase): wedgeandstrip, delayline, hexanode, tofonly 
+# - "dettype" expects a detectortype from the following (case insensitive): wedgeandstrip, delayline, hexanode, tofonly 
 # - Properties containing "use" are usually boolean
 
 
