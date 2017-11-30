@@ -32,6 +32,13 @@ unp_use_intensity = false		# Have an intensity signal on the ADC?
 unp_adc_chan_intensity = 16		# ADC channel for the intensity signal
 
 
+### Mass/charge conversion: (slope * tof + intercept)**2 / charge
+
+#unp_ions_moq_charge = 1
+#unp_ions_moq_intercept = 0.
+#unp_ions_moq_slope = 0.001	# If slope is zero or not specified conversion is disabled
+
+
 ### ion properties
 
 unp_ions_dettype = delayline		# Type of ion detector

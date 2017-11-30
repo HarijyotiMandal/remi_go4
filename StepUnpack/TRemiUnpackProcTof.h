@@ -83,6 +83,13 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH2I*	fPiPiNoAll;			//PiPiNo for all hits for un-correlated bunches
 		TH1I*	fTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
 		
+		Bool_t	mUseMoQConversion;
+		Int_t	mMoQ_Charge;
+		Float_t	mMoQ_Intercept;
+		Float_t	mMoQ_Slope;
+		Float_t	Tof2MoQ(Float_t Tof);
+		TH1I* 	fMoQAll;
+		
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
 		
 		Bool_t	mUseDelay;		///< Generate spectra with delay stage?
