@@ -13,6 +13,7 @@
 #include "../Core/Extern/ConfigFile.h"
 #include "../Core/RootMod/TRemiRollingGraph.h"
 
+#include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
 
 #include "TString.h"
@@ -96,6 +97,15 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	mMoQ_Slope = fConfigFile->read(fieldname.Data(), 0.);
 	mUseMoQConversion = (mMoQ_Slope != 0.);
 
+	// Intensity
+	mUseIntensity = fConfigFile->read("unp_use_intensity", false);
+	mAdcChanIntensity = fConfigFile->read("unp_adc_chan_intensity", -1);
+
+	//Minibunch index
+	mAdcChanMbIndex = fConfigFile->read("unp_adc_chan_mbindex", 0);
+	mMbIndexMin = fConfigFile->read("unp_hist_mbindex_min", 0);
+	mMbIndexMax = fConfigFile->read("unp_hist_mbindex_max", 100);
+
 
 	//-------------------//
 	// Create Parameters //
@@ -139,7 +149,24 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 		hname = "Delay_ct_" + mShortName + "_all";
 		htitle = "Delay with " + mLongName + " time-of-flight condition for all hits";
 		fDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+
+		hname = "Delay_c_P" + mShortName + "P" + mShortName + "Co_all";
+		htitle = "Delay with " + mLongName + " time-of-flight poor mans coincidence condition for all hits";
+		fDelayCPiPiCoAll = MakeH1<TH1F>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 	}
+
+	if (mUseIntensity)
+	{
+		folder = basefolder + "/Intensity/";
+		hname = "Tof_" + mShortName + "_all_con_Intensity";
+		htitle = mLongName + " time-of-flight all hits with intensity condition";
+		fTofAllconInt = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+	}
+
+	folder = basefolder + "/Minibunch/";
+	hname = "Tof_" + mShortName + "_all_con_MbIndex";
+	htitle = mLongName + " time-of-flight all hits with minibunch index condition";
+	fTofAllconMbIndex = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
 
 	// Total counts spectra
@@ -166,6 +193,22 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Create conditions //
 	//-------------------//
 
+	if (mUseIntensity)
+	{
+		folder = basefolder + "/Intensity/";
+		cname = "c_Intensity_" + mShortName;
+		ctitle = "Intensitiy condition for " + mLongName;
+		hname = "IntensityValue";
+		fconInt = MakeWinCon(cname, ctitle, 0, 100, hname, folder);
+	}
+
+	folder = basefolder + "/Minibunch/";
+	cname = "c_MbIndex_" + mShortName;
+	ctitle = "Minibunch index condition for " + mLongName;
+	hname = "MbIndexValue";
+	fconMbIndex = MakeWinCon(cname, ctitle, mMbIndexMin, mMbIndexMax, hname, folder);
+
+
 	// Conditions for the particles' times-of-flight
 
 	folder = basefolder + "/" + mShortName + "/all";
@@ -174,6 +217,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	hname = "Tof_" + mShortName + "_all";
 	fcon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 
+	hname = fPiPiCoAll->GetName();
+	cname = "c_" + hname;
+	htitle = fPiPiCoAll->GetTitle();
+	ctitle = htitle + " condition";
+	fconPiPiCoAll = MakePolyCon(cname, ctitle, hname, folder);
 
 	//-----------------------//
 	// Create member vectors //
@@ -199,6 +247,13 @@ void TRemiUnpackProcTof::SetInput(TRemiExtractEvent *Input)
 	mNumTofHits = fRawData->fiTDC[mTdcChanMCP].size();
 	mFlagTofAll.resize(mNumTofHits);
 	mTof.resize(mNumTofHits);
+
+	// Intensity
+	if (mUseIntensity)
+		fIntensity = Input->fiADC[mAdcChanIntensity];
+
+	// Minibunch index
+	mMbIndex = Input->fiADC[mAdcChanMbIndex];
 }
 
 /** 
@@ -265,6 +320,19 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	{
 		fTofAll->Fill(mTof[i]);
 
+		if (mUseIntensity)
+		{
+			if (fconInt->Test(fIntensity))
+			{
+				fTofAllconInt->Fill(mTof[i]);
+			}
+		}
+
+		if (fconMbIndex->Test(mMbIndex))
+		{
+			fTofAllconMbIndex->Fill(mTof[i]);
+		}
+
 		if (mUseMoQConversion)
 		{
 			fMoQAll->Fill(Tof2MoQ(mTof[i]));
@@ -272,6 +340,13 @@ void TRemiUnpackProcTof::FillTofHistograms()
 
 		for (UInt_t j=i+1; j<mNumTofHits; ++j)
 		{
+			if (mUseDelay)
+			{
+				if (fconPiPiCoAll->Test(mTof[i], mTof[j]))
+				{
+					fDelayCPiPiCoAll->Fill(mDelayValue);
+				}
+			}
 			fPiPiCoAll->Fill(mTof[i], mTof[j]);
 		}
 
@@ -286,7 +361,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		if (mUseDelay)
 		{
 			fDelayTofAll->Fill(mTof[i], mDelayValue);
-				
+
 			if (mFlagTofAll[i])
 			{
 				fDelayCTofAll->Fill(mDelayValue);

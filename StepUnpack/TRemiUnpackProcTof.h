@@ -22,6 +22,7 @@ class TRemiRollingGraph;
 class ConfigFile;
 
 class TGo4WinCond;
+class TGo4PolyCond;
 
 class TH1I;
 class TH2I;
@@ -91,12 +92,29 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TH1I* 	fMoQAll;
 		
 		TGo4WinCond* 	fcon_TofAll;	//!< Time-of-flight condition for "all" histogram
+		TGo4PolyCond*   fconPiPiCoAll;  //!< Poly condition for PiPiCo_all histogram
 		
 		Bool_t	mUseDelay;		///< Generate spectra with delay stage?
 		Float_t mDelayValue;		///< Delay stage value
 		TH2I*	fDelayTofAll;		///< Delay vs. Tof spectrum for all hits
 		TH1I*	fDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
-		
+		TH1F*	fDelayCPiPiCoAll;		///< Delay spectrum with PiPiCoAll condition
+
+		// Intensity
+		Bool_t			mUseIntensity;	///< Switch whether intensity signal is used
+		Short_t			mAdcChanIntensity;	///< ADC channel with intensity signal
+		Float_t			fIntensity;
+		TH1I*			fTofAllconInt;
+		TGo4WinCond*	fconInt;
+
+		// Minibunch index
+		Short_t			mAdcChanMbIndex;
+		Int_t			mMbIndex;
+		Int_t			mMbIndexMin;
+		Int_t			mMbIndexMax;
+		TH1I*			fTofAllconMbIndex;
+		TGo4WinCond*	fconMbIndex;
+
 		TRandom3	fRandom;	///< Random number generator
 		
 	ClassDef(TRemiUnpackProcTof, 1);

@@ -125,6 +125,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 
 		TH2I*	fPePePiCo_conPos;
 		TH2I*	fPePePiCo_conTof;
+		TH2I*	fPePePiCo_conTofPos;
 		TH1I*	fDelay_conPePePiCo;
 		TH2I*	fPos_r_conPePePiCo;
 		TH2I*	fPos_e_conPePePiCo;
@@ -141,7 +142,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
-		
+		Float_t mIntensity;
+		TH1I*	fHistIntensity;
+
+
 	ClassDef(TRemiUnpackProc, 1);
 };
 
