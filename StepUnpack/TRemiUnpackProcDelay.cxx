@@ -57,7 +57,7 @@ void TRemiUnpackProcDelay::SetInput(TRemiExtractEvent* Input)
  */
 void TRemiUnpackProcDelay::CalculateDelay()
 {
-	mDelayValue = ( fInput->fiADC[mAdcChanDelay] + (mUseRandomizer ? (fRandom.Rndm()-.5)*mRandomizingRange : 0.) ) * fParaDelay->Fullrange_fs / fParaDelay->Fullrange_raw - fParaDelay->Offset;
+	mDelayValue = ( fInput->fiADC[mAdcChanDelay] + (mUseRandomizer ? (fRandom.Rndm()-.5)*mRandomizingRange : 0.) - fParaDelay->Offset_raw ) * fParaDelay->Fullrange_fs / fParaDelay->Fullrange_raw + fParaDelay->Offset_fs;
 	fHistDelay->Fill(mDelayValue);
 }
 

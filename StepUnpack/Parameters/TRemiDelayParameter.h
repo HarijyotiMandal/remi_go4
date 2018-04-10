@@ -22,16 +22,18 @@ class TRemiDelayParameter : public TGo4Parameter
 		TRemiDelayParameter(const char* name) : TGo4Parameter (name)	 { Init(); }
 		virtual ~TRemiDelayParameter() {}
 		
-		Float_t Fullrange_raw;	///< full scan range in ADC raw bins
-		Float_t	Fullrange_fs;	///< [fs] full scan range in fs
-		Float_t	Offset;	///< [fs] Zero point offset
+		Float_t Fullrange_raw;	///< full scan range in raw ADC bins
+		Float_t	Offset_raw;	///< Zero point offset in raw ADC bins
+		Float_t	Fullrange_fs;	///< [fs] full scan range
+		Float_t	Offset_fs;	///< [fs] Zero point offset
 		
 	private:
 		void Init()
 		{
 			Fullrange_raw = 1000;
+			Offset_raw = 0;
 			Fullrange_fs = 1000;
-			Offset = 0;
+			Offset_fs = 0;
 		}
 	
 	ClassDef(TRemiDelayParameter, 1);
