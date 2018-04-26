@@ -93,8 +93,10 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t mMinibunchIndex;	///< Current minibunch index with in a pulse traun
 		TRemiAcqirisPeak	fPeakStart;	///< Peak that represents the start of the range to extract into final object
 		TRemiAcqirisPeak	fPeakEnd;	///< Peak that represents the end of the range to extract into final object
+		TRemiAcqirisPeak	fPeakEndNoOverlap;	///< Peak that represents the end of the range to extract into final object. Not taking the overlap into account
 		TRemiAcqirisAdcPulse	fAdcStart;	///< Peak that represents the start of the range to extract into final object
 		TRemiAcqirisAdcPulse	fAdcEnd;	///< Peak that represents the end of the range to extract into final object
+		TRemiAcqirisAdcPulse	fAdcEndNoOverlap;	///< Peak that represents the end of the range to extract into final object. Not taking the overlap into account
 		
 		Bool_t mValidOutputEvent;	///< Flag to activate if a valid output event has been produced
 		
@@ -110,12 +112,14 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		TGo4WinCond*	fConTdcVeto;	///< Condition to veto hits from a certain time range
 		
 		std::vector<Bool_t>	mUseTdcVeto;	///< List of booleans that define if vetoeing is used for a channel
+		std::vector<Bool_t>	mUseTdcOverlap;	///< List of booleans that define if overlap is used for a channel
 		std::vector<Int_t>	mTdcSourceChannel;	///< List of Source channel for each TDC channel
 		std::vector<Short_t>	mTdcSourcePolarity;	///< List of source polarity for each TDC channel
 		
 		std::vector<Int_t>	mAdcSourceChannel;	///< List of Source channel for each ADC channel
 		std::vector<Bool_t>	mAdcChannelPerMinibunch;	///< List of flags if ADC value is evaluated per minibunch
 		std::vector<Short_t>	mAdcChannelWhichPulse;	///< List of identifiers which pulses are to be used for ADC value
+		std::vector<Bool_t>	mUseAdcOverlap;	///< List of booleans that define if overlap is used for a channel
 		
 
 	ClassDef(TRemiAcqirisEventSource, 1);

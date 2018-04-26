@@ -98,12 +98,15 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanPpDelayEnc = fConfigFile->read ("acq_adc_chan_ppdelay_enc", -1);
 	
 	mUseTdcVeto = std::vector<Bool_t> (mNumTdcChan);
+	mUseTdcOverlap = std::vector<Bool_t> (mNumTdcChan);
 	mTdcSourceChannel = std::vector<Int_t> (mNumTdcChan);
 	mTdcSourcePolarity = std::vector<Short_t> (mNumTdcChan);
 	for (i=0; i<mNumTdcChan; i++)
 	{
 		fieldname.Form("tdc_chan_%i_use_veto", i);
 		mUseTdcVeto[i] = fConfigFile->read(fieldname.Data(), false);
+		fieldname.Form("tdc_chan_%i_use_overlap", i);
+		mUseTdcOverlap[i] = fConfigFile->read(fieldname.Data(), true);
 		fieldname.Form("tdc_chan_%i_acq_channel", i);
 		mTdcSourceChannel[i] = fConfigFile->read(fieldname.Data(), 0) - 1;
 		fieldname.Form("tdc_chan_%i_acq_polarity", i);
@@ -113,6 +116,7 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcSourceChannel = std::vector<Int_t> (mNumAdcChan);
 	mAdcChannelPerMinibunch = std::vector<Bool_t> (mNumAdcChan);
 	mAdcChannelWhichPulse = std::vector<Short_t> (mNumAdcChan);
+	mUseAdcOverlap = std::vector<Bool_t> (mNumAdcChan);
 	for (i=0; i<mNumAdcChan; i++)
 	{
 		fieldname.Form("adc_chan_%i_acq_channel", i);
@@ -121,6 +125,8 @@ void TRemiAcqirisEventSource::InitGeneral()
 		mAdcChannelPerMinibunch[i] = fConfigFile->read(fieldname.Data(), false);
 		fieldname.Form("adc_chan_%i_which_pulse", i);
 		mAdcChannelWhichPulse[i] = fConfigFile->read(fieldname.Data(), 0);
+		fieldname.Form("adc_chan_%i_use_overlap", i);
+		mUseAdcOverlap[i] = fConfigFile->read(fieldname.Data(), true);
 	}
 	
 	// Intialise other variables
@@ -130,8 +136,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	
 	fPeakStart = TRemiAcqirisPeak ();
 	fPeakEnd = TRemiAcqirisPeak ();
+	fPeakEndNoOverlap = TRemiAcqirisPeak ();
 	fAdcStart = TRemiAcqirisAdcPulse ();
 	fAdcEnd = TRemiAcqirisAdcPulse ();
+	fAdcEndNoOverlap = TRemiAcqirisAdcPulse ();
 	
 	fAcqirisEvent.init(std::max(mNumAdcChan, mNumTdcChan), fConfigFile);
 	
@@ -237,8 +245,15 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 	Int_t hitstdc=0, hitsadc=0;
 	fPeakStart.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex) * fParaSingleShot->MinibunchDistance);
 	fAdcStart.setTimestamp(fPeakStart.getPosition());
-	fPeakEnd.setPositionNs(fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance + fParaSingleShot->Overlap);
+
+	Double_t tempEnd = fParaSingleShot->Offset + static_cast<Double_t>(mMinibunchIndex+1) * fParaSingleShot->MinibunchDistance;
+
+	fPeakEnd.setPositionNs(tempEnd + fParaSingleShot->Overlap);
 	fAdcEnd.setTimestamp(fPeakEnd.getPosition());
+
+	fPeakEndNoOverlap.setPositionNs(tempEnd);
+	fAdcEndNoOverlap.setTimestamp(fPeakEndNoOverlap.getPosition());
+
 	TRemiAcqirisChannel* SourceChannel;
 	
 	// go through all possible output channels
@@ -312,10 +327,20 @@ Int_t TRemiAcqirisEventSource::FillTdcChannel(Int_t tdctarget, TRemiAcqirisChann
 	// get Pointers 
 	std::vector<TRemiAcqirisPeak> *peaks = SourceChannel->getPeaks();
 	std::vector<TRemiAcqirisPeak>::iterator peak = std::lower_bound(peaks->begin(), peaks->end(), fPeakStart);
-	
+
+    TRemiAcqirisPeak thisPeakEnd;
+    if (mUseTdcOverlap[tdctarget])
+    {
+        thisPeakEnd = fPeakEnd;
+    }
+    else
+    {
+        thisPeakEnd = fPeakEndNoOverlap;
+    }
+
 	UInt_t outputcounter = 0;
 	Float_t value;
-	while ( (peak != peaks->end()) && (*peak < fPeakEnd) )
+	while ( (peak != peaks->end()) && (*peak < thisPeakEnd) )
 	{
 		// retrieve current peak position into "value" to copy it into output and use for histograms
 		value = peak->getPosition() - fPeakStart.getPosition() ;
@@ -349,13 +374,24 @@ Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget, TRemiAcqirisChann
 {
 	Double_t adcvalue=0;
 	std::vector<TRemiAcqirisAdcPulse>::iterator ThisAdcPulse, LastAdcPulse, Begin = SourceChannel->getAdcPulses()->begin(), End = SourceChannel->getAdcPulses()->end();
+
+    TRemiAcqirisAdcPulse thisAdcEnd;
+    if (mUseAdcOverlap[adctarget])
+    {
+        thisAdcEnd = fAdcEnd;
+    }
+    else
+    {
+        thisAdcEnd = fAdcEndNoOverlap;
+    }
+
 	switch (mAdcChannelWhichPulse[adctarget])
 	{
 		case 0: /// Use sum of ADC values from all pulses
 			if (mAdcChannelPerMinibunch[adctarget]) ///< only select pulses from current minibunch
 			{
 				Begin = std::lower_bound(Begin, End, fAdcStart);
-				End = std::lower_bound(Begin, End, fAdcEnd);
+				End = std::lower_bound(Begin, End, thisAdcEnd);
 			}
 			if (Begin==End)
 				return 0;
@@ -383,7 +419,7 @@ Int_t TRemiAcqirisEventSource::FillAdcChannel(Int_t adctarget, TRemiAcqirisChann
 			if (mAdcChannelPerMinibunch[adctarget])
 			{
 				ThisAdcPulse = std::lower_bound(Begin, End, fAdcStart);
-				while (*ThisAdcPulse < fAdcEnd && ThisAdcPulse != End)
+				while (*ThisAdcPulse < thisAdcEnd && ThisAdcPulse != End)
 				{
 					LastAdcPulse = ThisAdcPulse;
 					++ThisAdcPulse;
