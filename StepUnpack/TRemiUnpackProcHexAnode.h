@@ -39,7 +39,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		virtual ~TRemiUnpackProcHexAnode();
 		void CalculatePosition();
 		
-		void SortDetecor();
+		void SortDetector();
 		
 	protected :
 		enum eHexAnodeReconstruct {kU1 = 1, kU2 = 2, kV1 = 3, kV2 = 4, kW1 = 5, kW2 = 6};

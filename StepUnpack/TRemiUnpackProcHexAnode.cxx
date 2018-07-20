@@ -528,7 +528,7 @@ TRemiUnpackProcHexAnode::~TRemiUnpackProcHexAnode()
  */
 void TRemiUnpackProcHexAnode::CalculatePosition()
 {
-	SortDetecor();
+	SortDetector();
 	
 	if (mUseReconstruct)
 		Reconstruct();
@@ -538,7 +538,7 @@ void TRemiUnpackProcHexAnode::CalculatePosition()
 /**
 * \brief Sort detector and calculate positions
 */
-void TRemiUnpackProcHexAnode::SortDetecor()
+void TRemiUnpackProcHexAnode::SortDetector()
 {
 	// Create references to input vectors
 	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];

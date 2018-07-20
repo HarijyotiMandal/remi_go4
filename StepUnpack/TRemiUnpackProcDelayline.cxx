@@ -347,7 +347,7 @@ TRemiUnpackProcDelayline::~TRemiUnpackProcDelayline()
  */
 void TRemiUnpackProcDelayline::CalculatePosition()
 {
-	SortDetecor();
+	SortDetector();
 	
 	if (mUseReconstruct)
 		Reconstruct();
@@ -356,7 +356,7 @@ void TRemiUnpackProcDelayline::CalculatePosition()
 /**
  * \brief Sort detector and calculate positions
  */
-void TRemiUnpackProcDelayline::SortDetecor()
+void TRemiUnpackProcDelayline::SortDetector()
 {
 	// Create references to input vectors
 	std::vector<Float_t> &VectorMcp = fRawData->fiTDC[mTdcChanMCP];

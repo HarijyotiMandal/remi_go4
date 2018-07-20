@@ -42,7 +42,7 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 		virtual ~TRemiUnpackProcDelayline();
 		void CalculatePosition();
 		
-		void SortDetecor();
+		void SortDetector();
 		
 	protected :
 		enum eDelaylineReconstruct {kX1 = 1, kX2 = 2, kY1 = 3, kY2 = 4};
