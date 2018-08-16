@@ -157,7 +157,7 @@ Bool_t ExportSettings(TString name="conpar_online", TString folder="", Bool_t ve
 				mValue = info->GetStrValue();
 				if (info->IsArrayItem())
 				{ // member type is array item
-					file_out << "\t\t" << "SetParameterArrayMember (DataMembers, \"" << mName << "\", \"" << ii << "\", " << mValue << "\");\n";
+					file_out << "\t\t" << "SetParameterArrayMember (DataMembers, \"" << mName << "\", " << ii << ", \"" << mValue << "\");\n";
 					ii++;
 				}
 				else
