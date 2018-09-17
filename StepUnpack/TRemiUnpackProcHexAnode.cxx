@@ -340,6 +340,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 		fScalefactors = MakeH2<TH2I> (hname, htitle, bins, mScalefMin, mScalefMax, bins, mScalefMin, mScalefMax, folder, hxtitle, hytitle);
 	}
 	
+	hname = "FindShiftW_" + mShortName;
+	htitle = "Find offset of W layer versus other layers for " + mLongName = " [abs(u1 - u2) < 5 and abs(v1 - v2) < 5]";
+	hxtitle = "w2 - w1";
+	Float_t width = 5 * fParaPos->size_mm / fParaPos->size_raw;
+	fFindShiftW = MakeH1<TH1I> (hname, htitle, 100, -width, width, folder, hxtitle);
+	
 	if (mUseReconstruct)
 	{
 		// Reconstruction spectra
@@ -722,12 +728,23 @@ void TRemiUnpackProcHexAnode::AddVWPosition(Float_t McpValue, Float_t V1Value, F
 */
 void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, Float_t U2Value, Float_t V1Value, Float_t V2Value, Float_t W1Value, Float_t W2Value)
 {
-	Float_t uvalue = GetScaledUvalue ( U1Value - U2Value );
-	Float_t vvalue = GetScaledVvalue ( V1Value - V2Value );
-	Float_t wvalue = GetScaledWvalue ( W1Value - W2Value );
+	Float_t uvalue = U1Value - U2Value;
+	Float_t vvalue = V1Value - V2Value;
+	Float_t wvalue = W1Value - W2Value;
 	
 	if (mUseScalef)
 		FindBestScalefactors(uvalue, vvalue, wvalue);
+	
+
+	if ( (uvalue < 5) && (vvalue < 5) )
+	{
+		fFindShiftW->Fill(GetScaledValue(wvalue));
+	}
+
+	
+	uvalue = GetScaledUvalue(uvalue);
+	vvalue = GetScaledVvalue(vvalue);
+	wvalue = GetScaledWvalue(wvalue);
 	
 	TRemiXY XY_uv ( CalculateXYfromUV(uvalue, vvalue) );
 	TRemiXY XY_uw ( CalculateXYfromUW(uvalue, wvalue) );
@@ -1533,12 +1550,19 @@ void TRemiUnpackProcHexAnode::AddReconstructedHexanodeHit( std::vector<Float_t>:
 void TRemiUnpackProcHexAnode::FindBestScalefactors(Float_t &uvalue, Float_t &vvalue, Float_t &wvalue)
 {
 	Float_t this_u, this_v, this_w, scale_v, scale_w, best_scale_v=0, best_scale_w=0, error, minerror = mScalefMinerror;
-	this_u = uvalue / fParaPos->scaleU; // un-apply current scale factor for u
+
+//	this_u = uvalue / fParaPos->scaleU; // un-apply current scale factor for u
+	this_u = GetScaledValue(uvalue);
+
 	for (scale_v = mScalefMin; scale_v < mScalefMax; scale_v += mScalefStepsize)
 		for (scale_w = mScalefMin; scale_w < mScalefMax; scale_w += mScalefStepsize)
 		{
-			this_v = vvalue / fParaPos->scaleV * scale_v;
-			this_w = wvalue / fParaPos->scaleW * scale_w;
+
+//			this_v = vvalue / fParaPos->scaleV * scale_v;
+//			this_w = wvalue / fParaPos->scaleW * scale_w;
+			this_v = GetScaledValue(vvalue, scale_v);
+			this_w = GetScaledValue(wvalue, scale_w, fParaPos->shiftW);
+
 			error = TMath::Abs(this_v - this_u - this_w);
 			if (error < minerror)
 			{
@@ -1553,20 +1577,30 @@ void TRemiUnpackProcHexAnode::FindBestScalefactors(Float_t &uvalue, Float_t &vva
 /** \brief Scales the raw difference U1 - U2 to the final U value */
 Float_t TRemiUnpackProcHexAnode::GetScaledUvalue(Float_t Udiff)
 {
-	return Udiff * fParaPos->scaleU * fParaPos->size_mm / fParaPos->size_raw;
+	return GetScaledValue(Udiff, fParaPos->scaleU);
+//	return Udiff * fParaPos->scaleU * fParaPos->size_mm / fParaPos->size_raw;
 }
 
 /** \brief Scales the raw difference V1 - V2 to the final V value */
 Float_t TRemiUnpackProcHexAnode::GetScaledVvalue(Float_t Vdiff)
 {
-	return Vdiff * fParaPos->scaleV * fParaPos->size_mm / fParaPos->size_raw;
+	return GetScaledValue(Vdiff, fParaPos->scaleV);
+//	return Vdiff * fParaPos->scaleV * fParaPos->size_mm / fParaPos->size_raw;
 }
 
 /** \brief Scales the raw difference W1 - W2 to the final W value */
 Float_t TRemiUnpackProcHexAnode::GetScaledWvalue(Float_t Wdiff)
 {
-	return Wdiff * fParaPos->scaleW * fParaPos->size_mm / fParaPos->size_raw + fParaPos->shiftW;
+	return GetScaledValue(Wdiff, fParaPos->scaleW, fParaPos->shiftW);
+//	return Wdiff * fParaPos->scaleW * fParaPos->size_mm / fParaPos->size_raw + fParaPos->shiftW;
 }
+
+
+Float_t TRemiUnpackProcHexAnode::GetScaledValue(Float_t diff, Float_t scale, Float_t shift)
+{
+	return diff * scale * fParaPos->size_mm / fParaPos->size_raw + shift;
+}
+
 
 /** \brief Calculates the XY position from U and V values */
 TRemiXY TRemiUnpackProcHexAnode::CalculateXYfromUV(Float_t Uvalue, Float_t Vvalue)

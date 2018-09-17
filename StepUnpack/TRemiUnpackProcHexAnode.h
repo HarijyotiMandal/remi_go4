@@ -53,6 +53,7 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Float_t	GetScaledUvalue (Float_t Udiff);
 		Float_t	GetScaledVvalue (Float_t Vdiff);
 		Float_t	GetScaledWvalue (Float_t Wdiff);
+		Float_t GetScaledValue  (Float_t diff, Float_t scale=1., Float_t shift=0.);
 		
 		TRemiXY	CalculateXYfromUV (Float_t Uvalue, Float_t Vvalue);
 		TRemiXY	CalculateXYfromUW (Float_t Uvalue, Float_t Wvalue);
@@ -166,6 +167,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		Float_t	mScalefMinerror;	///< Minimal error achieved with scale factors
 		TH2I*	fScalefactors;	///< Histograms showing optimal scale factors for each event
 		//@}
+		
+		TH1I*	fFindShiftW;
 		
 		/** \name Time sum conditions */
 		//@{
