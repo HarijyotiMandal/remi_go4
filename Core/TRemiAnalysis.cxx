@@ -245,6 +245,7 @@ Int_t TRemiAnalysis::UserPreLoop()
 	gROOT->ProcessLine(".L Core/Macros/ExportSettings.C");
 	gROOT->ProcessLine(".L Core/Macros/ExportHist.C");
 	gROOT->ProcessLine(".L Core/Macros/GenericMacros.C");
+	gROOT->ProcessLine(".L Core/Macros/PrintCondition.C");
 
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the cMain.conf
