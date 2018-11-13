@@ -2,15 +2,15 @@
 
 
 TRemiWhitelistCond::TRemiWhitelistCond() :
-	TGo4Condition(), num(0), indices(NULL)
+	TGo4Condition(), num(0), values(NULL)
 {
 }
 
 TRemiWhitelistCond::TRemiWhitelistCond(const char* name, const char* title, const Int_t num, const Int_t * input) :
 	TGo4Condition(name, title), num(num)
 {
-	indices = (Int_t *) malloc(sizeof(*indices) * num);
-	memcpy(indices, input, sizeof(*indices) * num);
+	values = (Int_t *) malloc(sizeof(*values) * num);
+	memcpy(values, input, sizeof(*values) * num);
 }
 
 TRemiWhitelistCond::TRemiWhitelistCond(const char * name, const char * title, const Int_t start, const Int_t stop, const Int_t step) :
@@ -23,25 +23,25 @@ TRemiWhitelistCond::TRemiWhitelistCond(const char * name, const char * title, co
 	}
 
 	num += 1;
-	indices = (Int_t *) malloc(sizeof(*indices) * num);
-	for (int n=0; n<num; ++n) {
-		indices[n] = start + n * step;
+	values = (Int_t *) malloc(sizeof(*values) * num);
+	for (int i=0; i<num; ++i) {
+		values[i] = start + i * step;
 	}
 }
 
 TRemiWhitelistCond::~TRemiWhitelistCond()
 {
-	free(indices);
-	indices = NULL;
+	free(values);
+	values = NULL;
 }
 
-Bool_t TRemiWhitelistCond::Test(Int_t index)
+Bool_t TRemiWhitelistCond::Test(Int_t value)
 {
 	IncCounts();
 
-	for (int n=0; n<num; ++n) {
-		if (index == indices[n]) {
-//			std::cout << n << " " << indices[n] << " " << index << std::endl;
+	for (int i=0; i<num; ++i) {
+		if (value == values[i]) {
+//			std::cout << i << " " << values[i] << " " << value << std::endl;
 			IncTrueCounts();
 			return kTRUE;
 		}
@@ -53,18 +53,18 @@ Bool_t TRemiWhitelistCond::Test(Int_t index)
 void TRemiWhitelistCond::PrintCondition(Bool_t full)
 {
 	TGo4Condition::PrintCondition();
-	PrintIndices();
+	PrintValues();
 }
 
-void TRemiWhitelistCond::PrintIndices()
+void TRemiWhitelistCond::PrintValues()
 {
-	std::cout << "indices[" << num << "]: {";
+	std::cout << "values[" << num << "]: {";
 
 	if (num > 0) {
-		std::cout << indices[0];
+		std::cout << values[0];
 
-		for (int n=1; n < num; ++n) {
-			std::cout << ", " << indices[n];
+		for (int i=1; i < num; ++i) {
+			std::cout << ", " << values[i];
 		}
 	}
 

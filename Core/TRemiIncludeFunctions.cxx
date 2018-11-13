@@ -13,6 +13,7 @@
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
 #include "TGo4WinCond.h"
+#include "Conditions/TRemiWhitelistCond.h"
 #include "TGo4Picture.h"
 
 #ifndef kWINDOW
@@ -299,7 +300,7 @@ TGo4WinCond* TRemiIncludeFunctions::MakeWinCon(TString name, TString title, TStr
 }
 
 /**
-* \brief Function to make Polygon condition from lists of x and y values				
+* \brief Function to make Polygon condition from lists of x and y values
 * \param name Short (internal) name of condition
 * \param title Long description of conditions
 * \param points (N+1) where N is the no. of points in initial polygon
@@ -420,6 +421,69 @@ TGo4PolyCond* TRemiIncludeFunctions::MakeCircCon(TString name, TString title, Do
 	y[n] = y[0];
 
 	return MakePolyCon(name, title, n+1, x, y, histo_name, folder);
+}
+
+/**
+* \brief Function to make Whitelist conditions from a list of values
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param num Number of values on the list
+* \param values Values of the list
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TRemiWhitelistCond* TRemiIncludeFunctions::MakeWhitelistCon(TString name, TString title, Int_t num, Int_t * values, TString folder) const
+{
+	TRemiWhitelistCond* cond = dynamic_cast<TRemiWhitelistCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (cond) {
+		cond->ResetCounts();
+	} else {
+		if (title.Length() == 0) {
+			title = name + " window condition";
+		}
+		cond = new TRemiWhitelistCond(name, title, num, values);
+		cond->Enable();
+		AddCondition(cond, folder);
+	}
+	return cond;
+}
+
+/**
+* \brief Function to make Whitelist conditions from a range given by start, stop and step width
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param start Start of the range of values on the list
+* \param stop Stop of the range of values on the list
+* \param step Step width of the range of values on the list
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TRemiWhitelistCond* TRemiIncludeFunctions::MakeWhitelistCon(TString name, TString title, Int_t start, Int_t stop, Int_t step, TString folder) const
+{
+	TRemiWhitelistCond* cond = dynamic_cast<TRemiWhitelistCond*> (TGo4Analysis::Instance()->GetAnalysisCondition( name ));
+	if (cond) {
+		cond->ResetCounts();
+	} else {
+		if (title.Length() == 0) {
+			title = name + " window condition";
+		}
+		cond = new TRemiWhitelistCond(name, title, start, stop, step);
+		cond->Enable();
+		AddCondition(cond, folder);
+	}
+	return cond;
+}
+
+/**
+* \brief Function to make Whitelist conditions from a range given by start and stop with step width assumed as 1
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param start Start of the range of values on the list
+* \param stop Stop of the range of values on the list
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TRemiWhitelistCond* TRemiIncludeFunctions::MakeWhitelistCon(TString name, TString title, Int_t start, Int_t stop, TString folder) const
+{
+	const Int_t step = 1;
+	return MakeWhitelistCon(name, title, start, stop, step, folder);
 }
 
 /**
