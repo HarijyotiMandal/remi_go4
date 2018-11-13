@@ -8,7 +8,7 @@ class TRemiWhitelistCond : public TGo4Condition {
 	public:
 		TRemiWhitelistCond();
 		TRemiWhitelistCond(const char * name, const char * title, const Int_t num, const Int_t * values);
-		TRemiWhitelistCond(const char * name, const char * title, const Int_t min, const Int_t max, const Int_t step = 1);
+		TRemiWhitelistCond(const char * name, const char * title, const Int_t start, const Int_t stop, const Int_t step = 1);
 		virtual ~TRemiWhitelistCond();
 
 		virtual void SetValues() {} //TODO

@@ -487,6 +487,20 @@ TRemiWhitelistCond* TRemiIncludeFunctions::MakeWhitelistCon(TString name, TStrin
 }
 
 /**
+* \brief Function to make Whitelist conditions from a range given by stop with start assumed as 0 and step width assumed as 1
+* \param name Short (internal) name of condition
+* \param title Long description of conditions
+* \param stop Stop of the range of values on the list
+* \param folder (optional)  Folder to place the condition in the Go4 browser tree
+*/
+TRemiWhitelistCond* TRemiIncludeFunctions::MakeWhitelistCon(TString name, TString title, Int_t stop, TString folder) const
+{
+	const Int_t start = 0;
+	const Int_t step = 1;
+	return MakeWhitelistCon(name, title, start, stop, step, folder);
+}
+
+/**
 * \brief Function to make standard window condition array with separated low and high values for each condition
 * \param name Short (internal) name of condition
 * \param elements No. of conditions in this array
