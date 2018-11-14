@@ -58,6 +58,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mDetIon.ToLower();
 	mDetElec.ToLower();
 
+	Bool_t use_conpar_online = fConfigFile->read ("read_conpar_online", false);
+
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
@@ -129,6 +131,13 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Initialise objects and vectors //
 	//--------------------------------//
 	
+
+	// Minibunch index conditions
+	folder = basefolder + "/Minibunch";
+	fconMbLaserOn  = MakeWinCon("mb_laser_on",  "Minibunch with laser",    "MbIndex_" + ion_short + "_sort", folder);
+	fconMbLaserOff = MakeWinCon("mb_laser_off", "Minibunch without laser", "MbIndex_" + ion_short + "_sort", folder);
+
+
 	// Electron hit vector
 	mHit_e = std::vector<TRemiDetectorHit> ();
 
@@ -208,6 +217,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	// Delay with conditions
 	folder = basefolder + "/Delay";
+
 	hname = "Delay_ConTof";
 	hname = "unp_" + hname;
 	htitle = "Delay with " + ion_long + " and " + electron_long + " Tof condition";
@@ -312,12 +322,38 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fX_e_Delay_conTofconY = MakeH2<TH2I>(hname, htitle, "unp_electrons_hist_xy_bins", "unp_electrons_hist_xy_min", "unp_electrons_hist_xy_max", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "X [mm]", "Delay");
 
 	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/P" + ion_short + "P" + ion_short + "Coin";
 
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
 	htitle = ion_long + " Tof 1 vs. Tof 2";
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+
+	// Laser on
+	folder = basefolder + "LOLO/Laser_on/P" + ion_short + "P" + ion_short + "Coin";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname = "Laser_on_unp_" + hname;
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+	fLonPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	// Laser off
+	folder = basefolder + "LOLO/Laser_off/P" + ion_short + "P" + ion_short + "Coin";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname = "Laser_off_unp_" + hname;
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+	fLoffPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	// Laser off all
+	folder = basefolder + "LOLO/Laser_off_all/P" + ion_short + "P" + ion_short + "Coin";
+	hname = "P" + ion_short + "P" + ion_short + "Co";
+	hname = "Laser_off_all_unp_" + hname;
+	htitle = ion_long + " Tof 2 vs. Tof 1";
+	fLoffAllPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+
+	// reset the folder
+	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+
 
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	hname += "_ConPos";
@@ -385,6 +421,32 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	hname = "unp_" + hname;
 	htitle = ion_long + " Tof 1 + Tof 2 vs. " + electron_long + " Tof with " + electron_long + " and " + ion_long + " Tof condition";
 	fPePiPiCo_conTof = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, electron_long + " Tof [ns]", ion_long + " Tof 1 + Tof 2 [ns]");
+
+	//Minibunch histograms
+	folder = basefolder + "/Minibunch";
+
+	hname = "MbIndex_" + electron_short + "_sort";
+	htitle = "Minibunch index for each sorted " + electron_long;
+	fMbIndex_e = MakeH1<TH1I>(hname, htitle, "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", folder, "Minibunch Index");
+
+	hname = "MbIndex_" + ion_short + "_sort";
+	htitle = "Minibunch index for each sorted " + ion_long;
+	fMbIndex_r = MakeH1<TH1I>(hname, htitle, "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", folder, "Minibunch Index");
+
+	hname = "Laser_on_Tof_" + ion_short + "_sort";
+	htitle = ion_long + " Tof for minibunches with laser";
+	fTof_r_MbLaserOn  = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+
+	hname = "Laser_off_Tof_" + ion_short + "_sort";
+	htitle = ion_long + " Tof for minibunches without laser";
+	fTof_r_MbLaserOff = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
+
+	hname = "Laser_on_off_Tof_" + ion_short + "_sort";
+	htitle = ion_long + " Tof for minibunches with and without laser";
+	fTof_r_MbLaser  = MakeH1<TH1I>(hname, htitle, 2*ion_hist_tof_bins, ion_hist_tof_min, 2*ion_hist_tof_max, folder, "Tof [ns]");
+
+	//Minibunch-dependent rolling ratio
+	fRollingRatio = new TRemiRollingRatio("Laser_on_off", hname);
 
 
 
@@ -462,7 +524,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the cUnpack.conf
-	if (fConfigFile->read("use_conpar_online", false))
+	if (use_conpar_online)
 	{
 		gROOT->ProcessLine(".x conpar_online.C()");
 		std::cout << "**** TRemiUnpackProc: conpar_online macro read!" << std::endl;
@@ -485,6 +547,8 @@ TRemiUnpackProc::~TRemiUnpackProc()
 		delete fRecoil;
 	if (mUseDelay)
 		delete fDelay;
+
+	delete fRollingRatio;
 }
 
 /**
@@ -578,6 +642,25 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fTriPiCo2->Fill(mHit_r[k].Tof(), mHit_r[i].Tof() + mHit_r[j].Tof());
 		}
 
+		// Laser on
+		if (fconMbLaserOn->Test(mMbIndex))
+		{
+			fLonPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
+		}
+
+		// Laser off
+		if (fconMbLaserOff->Test(mMbIndex))
+		{
+			fLoffPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
+		}
+
+		// Laser off all (== not Laser on)
+		if (! fconMbLaserOn->Test(mMbIndex))
+		{
+			fLoffAllPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
+		}
+
+
 		if (fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()) && fconPos_r->Test(mHit_r[j].X(), mHit_r[j].Y()))
 		{
 			fPiPiCo_conPos->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
@@ -636,7 +719,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fPePePiCo_conPos->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
 		}
 
-		if (fconTof_e->Test(mHit_e[j].Tof()) && fconTof_e->Test(mHit_e[k].Tof()))
+		if (fconTof_r->Test(mHit_r[i].Tof()) && fconTof_e->Test(mHit_e[j].Tof()) && fconTof_e->Test(mHit_e[k].Tof()))
 		{
 			fPePePiCo_conTof->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
 
@@ -680,6 +763,56 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fPos_r_conPePiPiCo->Fill(mHit_r[k].X(), mHit_r[k].Y());
 		}
 	}
+
+
+	// Minibunch index histograms
+
+	for (j=0; j<mHit_e.size(); j++)
+	{
+		fMbIndex_e->Fill(mMbIndex);
+	}
+
+	for (j=0; j<mHit_r.size(); j++)
+	{
+		fMbIndex_r->Fill(mMbIndex);
+
+		if (fconMbLaserOn->Test(mMbIndex))
+		{
+			fTof_r_MbLaserOn->Fill(mHit_r[j].Tof());
+			fTof_r_MbLaser->Fill(mHit_r[j].Tof());
+		}
+
+		if (fconMbLaserOff->Test(mMbIndex))
+		{
+			fTof_r_MbLaserOff->Fill(mHit_r[j].Tof());
+			TAxis* ax = fTof_r_MbLaser->GetXaxis();
+			Float_t offset = ax->GetBinUpEdge(ax->GetNbins()) / 2;
+//			std::cout << "offset: " << offset << std::endl;
+			fTof_r_MbLaser->Fill(offset + mHit_r[j].Tof());
+		}
+	}
+
+
+	Float_t length_on  = fconMbLaserOn->GetXUp()  - fconMbLaserOn->GetXLow();
+	Float_t length_off = fconMbLaserOff->GetXUp() - fconMbLaserOff->GetXLow();
+
+//	std::cout << "length on:  " << length_on  << std::endl;
+//	std::cout << "length off: " << length_off << std::endl;
+
+	Float_t scaling = 1.;
+	if ((length_on != 0.) && (length_off != 0.))
+	{
+		scaling = length_off / length_on;
+	}
+	else
+	{
+		std::cout << "could not scale the ratio!!!" << std::endl;
+	}
+
+	fRollingRatio->Update(scaling);
+
+
+
 
 
 	//-----------------------------------------------------------------//

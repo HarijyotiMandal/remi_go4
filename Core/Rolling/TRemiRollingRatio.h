@@ -17,10 +17,10 @@ class TRemiRollingRatio : protected TRemiIncludeFunctions
 	public:
 		TRemiRollingRatio(TString name="RatioExample", TString sourceHist="", 
 			Bool_t plotError=kFALSE, Int_t type=kIntegral, TString folder="Rolling",
-			Int_t NumPoints=30000, Int_t UpdateInterval=10);
+			Int_t NumPoints=30000, Int_t UpdateInterval=10, Float_t scaling=1.);
 		virtual ~TRemiRollingRatio();
 
-		void Update();
+		void Update(Float_t scaling = 1.);
 
 
 	protected:
@@ -41,6 +41,7 @@ class TRemiRollingRatio : protected TRemiIncludeFunctions
 		TString mSourceHist;
 		Bool_t mPlotError;
 		Int_t mType;
+		Float_t mScaling;
 
 		TRemiRollingParameter * fParRolling;
 

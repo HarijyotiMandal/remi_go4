@@ -37,7 +37,12 @@ TRemiUnpackProcTof::TRemiUnpackProcTof() :
 TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle) :
 	TRemiIncludeFunctions(UnpackConf)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "UnpackFullTrain", cname, ctitle;
+
+	// Reload Minibunch index conditions
+	fconMbLaserOn  = MakeWinCon("mb_laser_on");
+	fconMbLaserOff = MakeWinCon("mb_laser_off");
+
 
 
 	//------------------------------------------//
@@ -229,6 +234,207 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 	mTof = std::vector<Double_t>();
 	mFlagTofAll = std::vector<Bool_t>();
+
+
+
+	// Laser on
+	basefolder = "UnpackLOLO/Laser_on";
+
+
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+
+
+	folder = basefolder + "/" + mShortName + "_all";
+	hname = "Laser_on_Tof_" + mShortName + "_all";
+	htitle = "Laser on " + mLongName + " time-of-flight all hits";
+	fLonTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+
+
+	if (mUseDelay)
+	{
+		folder = basefolder + "/Delay/" + mShortName;
+
+		hname = "Laser_on_DelayTof_" + mShortName + "_all";
+		htitle = "Laser on Delay vs. " + mLongName + "time-of-flight all hits";
+		fLonDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+
+		hname = "Laser_on_Delay_ct_" + mShortName + "_all";
+		htitle = "Laser on Delay with " + mLongName + " time-of-flight condition for all hits";
+		fLonDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+
+	}
+
+
+
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+
+	hname = "Laser_on_McpHits_" + mShortName;
+	htitle = "Laser on No. of MCP Hits " + mLongName + " detector";
+	fLonMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
+
+//	// Rolling Graph for no. of MCP hits
+//	folder = basefolder + "/" + mShortName + "/";
+//	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+
+	// Neighbouring hits difference spectra
+	folder = basefolder + "/" + mShortName + "_all/det/diff";
+
+	hname = "Laser_on_TofDiff_" + mShortName + "_all";
+	htitle = "Laser on Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
+	binsname = basename + "hist_tofdiff_bins";
+	minname = basename + "hist_tofdiff_min";
+	maxname = basename + "hist_tofdiff_max";
+	fLonTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
+
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+
+	// Conditions for the particles' times-of-flight
+
+	folder = basefolder + "/" + mShortName + "/all";
+	cname = "Laser_on_c_Tof_" + mShortName + "_all";
+	ctitle = "Laser on " + mLongName + " Time-of-flight condition for all hits";
+	hname = "Laser_on_Tof_" + mShortName + "_all";
+	fLonCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
+
+
+
+	// Laser off
+	basefolder = "UnpackLOLO/Laser_off";
+
+
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+
+
+	folder = basefolder + "/" + mShortName + "_all";
+	hname = "Laser_off_Tof_" + mShortName + "_all";
+	htitle = "Laser off " + mLongName + " time-of-flight all hits";
+	fLoffTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+
+
+	if (mUseDelay)
+	{
+		folder = basefolder + "/Delay/" + mShortName;
+
+		hname = "Laser_off_DelayTof_" + mShortName + "_all";
+		htitle = "Laser off Delay vs. " + mLongName + "time-of-flight all hits";
+		fLoffDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+
+		hname = "Laser_off_Delay_ct_" + mShortName + "_all";
+		htitle = "Laser off Delay with " + mLongName + " time-of-flight condition for all hits";
+		fLoffDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+
+	}
+
+
+
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+
+	hname = "Laser_off_McpHits_" + mShortName;
+	htitle = "Laser off No. of MCP Hits " + mLongName + " detector";
+	fLoffMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
+
+//	// Rolling Graph for no. of MCP hits
+//	folder = basefolder + "/" + mShortName + "/";
+//	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+
+	// Neighbouring hits difference spectra
+	folder = basefolder + "/" + mShortName + "_all/det/diff";
+
+	hname = "Laser_off_TofDiff_" + mShortName + "_all";
+	htitle = "Laser off Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
+	binsname = basename + "hist_tofdiff_bins";
+	minname = basename + "hist_tofdiff_min";
+	maxname = basename + "hist_tofdiff_max";
+	fLoffTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
+
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+
+	// Conditions for the particles' times-of-flight
+
+	folder = basefolder + "/" + mShortName + "/all";
+	cname = "Laser_off_c_Tof_" + mShortName + "_all";
+	ctitle = "Laser off " + mLongName + " Time-of-flight condition for all hits";
+	hname = "Laser_off_Tof_" + mShortName + "_all";
+	fLoffCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
+
+
+
+	// Laser off all
+	basefolder = "UnpackLOLO/Laser_off_all";
+
+
+	//-------------------//
+	// Create histograms //
+	//-------------------//
+
+
+	folder = basefolder + "/" + mShortName + "_all";
+	hname = "Laser_off_all_Tof_" + mShortName + "_all";
+	htitle = "Laser off all " + mLongName + " time-of-flight all hits";
+	fLoffAllTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
+
+
+	if (mUseDelay)
+	{
+		folder = basefolder + "/Delay/" + mShortName;
+
+		hname = "Laser_off_all_DelayTof_" + mShortName + "_all";
+		htitle = "Laser off all Delay vs. " + mLongName + "time-of-flight all hits";
+		fLoffAllDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
+
+		hname = "Laser_off_all_Delay_ct_" + mShortName + "_all";
+		htitle = "Laser off all Delay with " + mLongName + " time-of-flight condition for all hits";
+		fLoffAllDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
+
+	}
+
+
+
+	// Total counts spectra
+	folder = basefolder + "/" + mShortName + "_all/det/counts";
+
+	hname = "Laser_off_all_McpHits_" + mShortName;
+	htitle = "Laser off all No. of MCP Hits " + mLongName + " detector";
+	fLoffAllMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
+
+//	// Rolling Graph for no. of MCP hits
+//	folder = basefolder + "/" + mShortName + "/";
+//	fGraphMcpHits = MakeRollingGraph("CurrentMcpHits_" + mShortName, "No. of MCP Hits " + mLongName + " detector", rolling_graph_num, rolling_graph_average, folder);
+
+	// Neighbouring hits difference spectra
+	folder = basefolder + "/" + mShortName + "_all/det/diff";
+
+	hname = "Laser_off_all_TofDiff_" + mShortName + "_all";
+	htitle = "Laser off all Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
+	binsname = basename + "hist_tofdiff_bins";
+	minname = basename + "hist_tofdiff_min";
+	maxname = basename + "hist_tofdiff_max";
+	fLoffAllTofDiffAll = MakeH1<TH1I>(hname, htitle, binsname, minname, maxname, folder,  "Tof 2 - Tof 1 [ns]");
+
+	//-------------------//
+	// Create conditions //
+	//-------------------//
+
+	// Conditions for the particles' times-of-flight
+
+	folder = basefolder + "/" + mShortName + "/all";
+	cname = "Laser_off_all_c_Tof_" + mShortName + "_all";
+	ctitle = "Laser off all " + mLongName + " Time-of-flight condition for all hits";
+	hname = "Laser_off_all_Tof_" + mShortName + "_all";
+	fLoffAllCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
+
+
+
 }
 
 /**
@@ -371,6 +577,80 @@ void TRemiUnpackProcTof::FillTofHistograms()
 
 	for (UInt_t i=1; i<mNumTofHits; ++i)
 		fTofDiffAll->Fill(mTof[i] - mTof[i-1]);
+
+
+
+	// Laser on
+	if (fconMbLaserOn->Test(mMbIndex))
+	{
+		fLonMcpHits->Fill(mNumTofHits);
+//		fLonGraphMcpHits->Fill(mNumTofHits);
+		for (UInt_t i=0; i<mNumTofHits; i++)
+		{
+			fLonTofAll->Fill(mTof[i]);
+
+			if (mUseDelay)
+			{
+				fLonDelayTofAll->Fill(mTof[i], mDelayValue);
+
+				if (mFlagTofAll[i])
+				{
+					fLonDelayCTofAll->Fill(mDelayValue);
+				}
+			}
+		}
+		for (UInt_t i=1; i<mNumTofHits; i++)
+			fLonTofDiffAll->Fill(mTof[i]-mTof[i-1]);
+	}
+
+
+	// Laser off
+	if (fconMbLaserOff->Test(mMbIndex))
+	{
+		fLoffMcpHits->Fill(mNumTofHits);
+//		fLoffGraphMcpHits->Fill(mNumTofHits);
+		for (UInt_t i=0; i<mNumTofHits; i++)
+		{
+			fLoffTofAll->Fill(mTof[i]);
+
+			if (mUseDelay)
+			{
+				fLoffDelayTofAll->Fill(mTof[i], mDelayValue);
+
+				if (mFlagTofAll[i])
+				{
+					fLoffDelayCTofAll->Fill(mDelayValue);
+				}
+			}
+		}
+		for (UInt_t i=1; i<mNumTofHits; i++)
+			fLoffTofDiffAll->Fill(mTof[i]-mTof[i-1]);
+	}
+
+
+	// Laser off all (== not Laser on)
+	if (! fconMbLaserOn->Test(mMbIndex))
+	{
+		fLoffAllMcpHits->Fill(mNumTofHits);
+//		fLoffAllGraphMcpHits->Fill(mNumTofHits);
+		for (UInt_t i=0; i<mNumTofHits; i++)
+		{
+			fLoffAllTofAll->Fill(mTof[i]);
+
+			if (mUseDelay)
+			{
+				fLoffAllDelayTofAll->Fill(mTof[i], mDelayValue);
+
+				if (mFlagTofAll[i])
+				{
+					fLoffAllDelayCTofAll->Fill(mDelayValue);
+				}
+			}
+		}
+
+		for (UInt_t i=1; i<mNumTofHits; i++)
+			fLoffAllTofDiffAll->Fill(mTof[i]-mTof[i-1]);
+	}
 }
 
 /**

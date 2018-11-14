@@ -55,7 +55,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		
 		Bool_t TestTofCondition (Float_t Tof);
 		
-		
+		void SetMbIndex(Int_t in)	{ mMbIndex = in;}
+
 	protected :
 		Double_t CalculateSingleTof(Float_t McpTime);
 		
@@ -116,7 +117,45 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TGo4WinCond*	fconMbIndex;
 
 		TRandom3	fRandom;	///< Random number generator
-		
+
+		// Minibunch conditions
+		TGo4WinCond*	fconMbLaserOn;
+		TGo4WinCond*	fconMbLaserOff;
+
+
+		// Laser on
+		TH1I*	fLonMcpHits;	///< No. of MCP hits per shot
+		TH1I* 	fLonTofAll;	//!< Histogram for all times-of-flight
+		TH1I*	fLonTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
+
+		TGo4WinCond* 	fLonCon_TofAll;	//!< Time-of-flight condition for "all" histogram
+
+		TH2I*	fLonDelayTofAll;		///< Delay vs. Tof spectrum for all hits
+		TH1I*	fLonDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
+
+
+		// Laser off
+		TH1I*	fLoffMcpHits;	///< No. of MCP hits per shot
+		TH1I* 	fLoffTofAll;	//!< Histogram for all times-of-flight
+		TH1I*	fLoffTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
+
+		TGo4WinCond* 	fLoffCon_TofAll;	//!< Time-of-flight condition for "all" histogram
+
+		TH2I*	fLoffDelayTofAll;		///< Delay vs. Tof spectrum for all hits
+		TH1I*	fLoffDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
+
+
+		// Laser off all
+		TH1I*	fLoffAllMcpHits;	///< No. of MCP hits per shot
+		TH1I* 	fLoffAllTofAll;	//!< Histogram for all times-of-flight
+		TH1I*	fLoffAllTofDiffAll;	///< Histogram showing the difference of all neighbouring times-of-flight
+
+		TGo4WinCond* 	fLoffAllCon_TofAll;	//!< Time-of-flight condition for "all" histogram
+
+		TH2I*	fLoffAllDelayTofAll;		///< Delay vs. Tof spectrum for all hits
+		TH1I*	fLoffAllDelayCTofAll;		///< Delay spectrum with Time-of-flight condition
+
+
 	ClassDef(TRemiUnpackProcTof, 1);
 };
 

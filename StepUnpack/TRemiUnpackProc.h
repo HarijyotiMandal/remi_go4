@@ -15,6 +15,7 @@
 
 #include "../Core/Point/TRemiDetectorHit.h"
 #include "../Core/TRemiIncludeFunctions.h"
+#include "../Core/Rolling/TRemiRollingRatio.h"
 
 #include "TGo4EventProcessor.h"
 
@@ -106,6 +107,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TGo4WinCond*	fconTof_e; // fcon_TofAll from TRemiUnpackProcTof for electrons
 		TGo4WinCond*	fconY_e;   // fcon_YSort  from TRemiUnpackProcTof for electrons
 
+		TGo4WinCond*	fconMbLaserOn;
+		TGo4WinCond*	fconMbLaserOff;
+
+		TH2I*	fLonPiPiCo;
+		TH2I*	fLoffPiPiCo;
+		TH2I*	fLoffAllPiPiCo;
+
 		TH2I*	fPiPiCo_conPos;
 		TH1I*	fDelay_conPiPiCo;	///< Delay with Pipico condition
 		TH2I*	fPos_conPiPiCo;
@@ -136,6 +144,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fDelay_conPePiPiCo;
 		TH2I*	fPos_e_conPePiPiCo;
 		TH2I*	fPos_r_conPePiPiCo;
+
+		TH1I*	fMbIndex_r;
+		TH1I*	fMbIndex_e;
+		TH1I*	fTof_r_MbLaserOn;
+		TH1I*	fTof_r_MbLaserOff;
+		TH1I*	fTof_r_MbLaser;
+		TRemiRollingRatio*	fRollingRatio;
 		//@}
 
 

@@ -28,8 +28,8 @@ const TString TRemiRollingRatio::suffix_param = "_parameters";
  * \param NumPoints Passed to the RollingGraph
  * \param UpdateInterval Passed to the RollingGraph
  */
-TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t plotError, Int_t type, TString folder, Int_t NumPoints, Int_t UpdateInterval) :
-TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotError), mType(type)
+TRemiRollingRatio::TRemiRollingRatio(TString name, TString sourceHist, Bool_t plotError, Int_t type, TString folder, Int_t NumPoints, Int_t UpdateInterval, Float_t scaling) :
+TRemiIncludeFunctions(), mName(name), mSourceHist(sourceHist), mPlotError(plotError), mType(type), mScaling(scaling)
 {
 	fParRolling = MakeParam<TRemiRollingParameter>(mName + suffix_param, folder);
 	fParRolling->SetParameter("mSourceHist", mSourceHist);
@@ -54,10 +54,12 @@ TRemiRollingRatio::~TRemiRollingRatio()
 /**
  * \brief Call update for the sourceHist and the graph
  */
-void TRemiRollingRatio::Update()
+void TRemiRollingRatio::Update(Float_t scaling)
 {
 	if (! fParRolling->mUpdate)
 		return;
+
+	mScaling = scaling;
 
 	UpdateSourceHist();
 	if (fLinkedHist)
@@ -143,7 +145,7 @@ void TRemiRollingRatio::UpdateGraph()
 	// Calculate the ratio
 	Float_t ratio;
 	if (denominator != 0)
-		ratio = (Float_t) numerator / denominator;
+		ratio = (Float_t) numerator / denominator * mScaling;
 	else
 		ratio = 0;
 
