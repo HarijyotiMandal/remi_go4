@@ -13,6 +13,7 @@
 
 #include "TGo4WinCond.h"
 #include "TGo4PolyCond.h"
+#include "../Core/Conditions/TRemiWhitelistCond.h"
 
 #include <algorithm>
 

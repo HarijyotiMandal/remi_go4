@@ -21,6 +21,7 @@
 #include "TGo4Log.h"
 #include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
+#include "../Core/Conditions/TRemiWhitelistCond.h"
 
 #include "TH1.h"
 #include "TH2.h"
@@ -134,8 +135,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	// Minibunch index conditions
 	folder = basefolder + "/Minibunch";
-	fconMbLaserOn  = MakeWinCon("mb_laser_on",  "Minibunch with laser",    "MbIndex_" + ion_short + "_sort", folder);
-	fconMbLaserOff = MakeWinCon("mb_laser_off", "Minibunch without laser", "MbIndex_" + ion_short + "_sort", folder);
+	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on",  "Minibunch with laser",    0, 100, 2, folder);
+	fconMbLaserOff = MakeWhitelistCon("mb_laser_off", "Minibunch without laser", 1, 100, 2, folder);
 
 
 	// Electron hit vector
@@ -793,14 +794,26 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	}
 
 
-	Float_t length_on  = fconMbLaserOn->GetXUp()  - fconMbLaserOn->GetXLow();
-	Float_t length_off = fconMbLaserOff->GetXUp() - fconMbLaserOff->GetXLow();
+
+	Float_t length_on  = 0;
+	Float_t length_off = 0;
+
+	const UInt_t numMiniBunches = 100; //TODO
+	for (UInt_t i=0; i<numMiniBunches; ++i) {
+		if (fconMbLaserOn->Test(i)) {
+			length_on += 1;
+		}
+
+		if (fconMbLaserOff->Test(i)) {
+			length_off += 1;
+		}
+	}
 
 //	std::cout << "length on:  " << length_on  << std::endl;
 //	std::cout << "length off: " << length_off << std::endl;
 
-	Float_t scaling = 1.;
-	if ((length_on != 0.) && (length_off != 0.))
+	Float_t scaling = 1;
+	if ((length_on != 0) && (length_off != 0))
 	{
 		scaling = length_off / length_on;
 	}

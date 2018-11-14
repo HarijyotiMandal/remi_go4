@@ -107,8 +107,8 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TGo4WinCond*	fconTof_e; // fcon_TofAll from TRemiUnpackProcTof for electrons
 		TGo4WinCond*	fconY_e;   // fcon_YSort  from TRemiUnpackProcTof for electrons
 
-		TGo4WinCond*	fconMbLaserOn;
-		TGo4WinCond*	fconMbLaserOff;
+		TRemiWhitelistCond*	fconMbLaserOn;
+		TRemiWhitelistCond*	fconMbLaserOff;
 
 		TH2I*	fLonPiPiCo;
 		TH2I*	fLoffPiPiCo;

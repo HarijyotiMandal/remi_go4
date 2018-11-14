@@ -15,6 +15,7 @@
 
 #include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
+#include "../Core/Conditions/TRemiWhitelistCond.h"
 
 #include "TString.h"
 #include "TRandom3.h"
@@ -40,8 +41,8 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "UnpackFullTrain", cname, ctitle;
 
 	// Reload Minibunch index conditions
-	fconMbLaserOn  = MakeWinCon("mb_laser_on");
-	fconMbLaserOff = MakeWinCon("mb_laser_off");
+	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
+	fconMbLaserOff = MakeWhitelistCon("mb_laser_off");
 
 
 

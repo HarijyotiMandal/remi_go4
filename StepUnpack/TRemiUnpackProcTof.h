@@ -23,6 +23,7 @@ class ConfigFile;
 
 class TGo4WinCond;
 class TGo4PolyCond;
+class TRemiWhitelistCond;
 
 class TH1I;
 class TH2I;
@@ -119,8 +120,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TRandom3	fRandom;	///< Random number generator
 
 		// Minibunch conditions
-		TGo4WinCond*	fconMbLaserOn;
-		TGo4WinCond*	fconMbLaserOff;
+		TRemiWhitelistCond*	fconMbLaserOn;
+		TRemiWhitelistCond*	fconMbLaserOff;
 
 
 		// Laser on

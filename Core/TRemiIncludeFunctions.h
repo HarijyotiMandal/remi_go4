@@ -76,6 +76,7 @@ class TRemiIncludeFunctions
 		TRemiWhitelistCond* MakeWhitelistCon(TString name, TString title, Int_t start, Int_t stop, Int_t step, TString folder = "") const;
 		TRemiWhitelistCond* MakeWhitelistCon(TString name, TString title, Int_t start, Int_t stop, TString folder = "") const;
 		TRemiWhitelistCond* MakeWhitelistCon(TString name, TString title, Int_t stop, TString folder = "") const;
+		TRemiWhitelistCond* MakeWhitelistCon(TString name, TString title = "", TString folder = "") const;
 		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t* lowvalues, Double_t* highvalues, TString histo_name="", TString folder = "") const;
 		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, Double_t xlow, Double_t xup, TString histo_name="", TString folder = "") const;
 		TGo4CondArray* MakeWinConArray(TString name, Int_t elements, TString histo_name, TString folder = "") const;
