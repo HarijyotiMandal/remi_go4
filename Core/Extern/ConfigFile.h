@@ -44,6 +44,7 @@
 #define CONFIGFILE_H
 
 #include "TObject.h"
+#include "TString.h"
 
 #include <string>
 #include <map>
@@ -196,6 +197,15 @@ inline bool ConfigFile::string_as_T<bool>( const string& s )
 	    sup==string("0") || sup==string("NONE") )
 		b = false;
 	return b;
+}
+
+
+/* static */
+template<>
+inline TString ConfigFile::string_as_T<TString>( const string& s )
+{
+	// Convert from a string to a TString
+	return TString(s);
 }
 
 
