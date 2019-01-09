@@ -619,7 +619,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::vector< TRemiCoincidence >
 				}
 			}
 			
-			++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the surch continues...
+			++(fPartIts.back()); // Only the iterator of the deepest recursion level is incremented and the search continues...
 		}
 }
 
