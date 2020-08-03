@@ -328,7 +328,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 			}
 		}
 
-		if (fconMbIndex->Test(mMbIndex))
+		if (fconMbIndex->Test( (Float_t) mMbIndex) )
 		{
 			fTofAllconMbIndex->Fill(mTof[i]);
 		}
