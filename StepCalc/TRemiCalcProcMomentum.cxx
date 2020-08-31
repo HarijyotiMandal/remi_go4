@@ -330,7 +330,7 @@ void TRemiCalcProcMomentum::Clear()
  *
  * The transverse momentum is calculated including the magnetic field and the cyclotron movement as described for electrons in Fischer's PhD thesis (2003). However, if the parameter element MagneticField is set to 0, the linear approximation described for ions is used.
  */
-void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits)
+void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Particles, std::vector<TRemiDetectorHit> &Hits)
 {
 	// Variables used in Newton algorithm
 	Float_t n_epsilon, n_tof, n_dtof, n_tof_input, n_pz, n_arg, n_sqrtarg, scalePall, n_dm, n_twoam, n_twomq;
@@ -434,8 +434,9 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::vector<TRemiParticle> &Partic
 						fConPz->Test(mNewParticle.Mom().Z()) &&
 						fConAnglePol->Test(mNewParticle.Mom().Angle(mPolarizationAxis)))
 					{
-						Particles.push_back(mNewParticle);
-						mCalculatedParticles.push_back(&Particles.back());
+						UInt_t particle_index = Particles.size();
+						Particles[particle_index] = mNewParticle;
+						mCalculatedParticles.push_back(&Particles[particle_index]);
 					}
 				}
 			}

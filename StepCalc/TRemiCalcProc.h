@@ -88,7 +88,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		/** \name Output*/
 		//@{
 		TRemiCalcEvent		*fOutput; ///< Output event
-		std::vector<TRemiParticle>	mParticles; ///< Tof, Position and Momenta of all particles
+		std::map<Int_t, TRemiParticle>	mParticles; ///< Tof, Position and Momenta of all particles
 		//@}
 
 		/** \name Momentum calculators */
@@ -102,7 +102,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		//@{
 		UShort_t	mNumCoincidenceChannels;	///< No. of coincidence channels to analyse
 		std::vector<TRemiCalcProcCoincidences>	fCoincidenceHandler;	///< Analyses coincidence channels
-		std::vector<TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
+		std::map<Int_t, TRemiCoincidence>	mCoincidences;	///< Saves coincident particles
 		//@}
 
 		/** \name Counter histograms */

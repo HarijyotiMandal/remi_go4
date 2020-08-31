@@ -146,7 +146,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Create member objects //
 	//-------------------------//
 
-	mParticles = std::vector<TRemiParticle> ();
+	mParticles = std::map<Int_t, TRemiParticle> ();
 
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
@@ -154,7 +154,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input);
 
-	mCoincidences = std::vector<TRemiCoincidence> ();
+	mCoincidences = std::map<Int_t, TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
@@ -463,13 +463,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		mNumElecHits = fInput->fiElectronHits.size();
 		mNumIonHits = fInput->fiIonHits.size();
-
-		// make sure enough memory is allocated for particles and coincidences
-		if (static_cast<UShort_t>(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec) > mParticles.capacity())
-			mParticles.reserve(mNumIonHits*mNumIonSpecies*2 + mNumElecHits*mNumElec);
-
-		if (static_cast<UShort_t>(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits)) > mCoincidences.capacity())
-			mCoincidences.reserve(mNumCoincidenceChannels * (mNumElecHits + mNumIonHits));
 
 		// Correct the delay value and symmetrize, if necessary
 		if (mUseDelay)

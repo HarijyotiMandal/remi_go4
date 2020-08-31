@@ -564,7 +564,7 @@ void TRemiCalcProcCoincidences::Clear()
  * \brief Finds coincidences in the momentum data
  * \param Coincidences Reference to the vector of coincidences owned by the TRemiCalcProc processor
  */
-void TRemiCalcProcCoincidences::FindCoincidences(std::vector< TRemiCoincidence >& Coincidences)
+void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidence>& Coincidences)
 {
 	// Set all iterators to their respective particle list
 	for (UInt_t i=0; i<mNumParticles; i++)
@@ -599,23 +599,27 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::vector< TRemiCoincidence >
 				if (mHaveSameSpecies)
 				{
 					Bool_t IsIdentical = kFALSE;
-					for (std::vector<TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt)
-						if (*CoinIt == NewCoincidence)
+					for (std::map<Int_t, TRemiCoincidence>::iterator CoinIt = Coincidences.begin(); CoinIt != Coincidences.end(); ++CoinIt)
+					{
+						if (CoinIt->second == NewCoincidence)
 						{
 							IsIdentical = kTRUE;
 							break;
 						}
+					}
 					if (!IsIdentical)
 					{
-						Coincidences.push_back(NewCoincidence);
-						mFoundCoincidences.push_back(&Coincidences.back());
+						UInt_t coincidence_index = Coincidences.size();
+						Coincidences[coincidence_index] = NewCoincidence;
+						mFoundCoincidences.push_back(&Coincidences[coincidence_index]);
 					}
 					// Note: If IsIdentical is true, nothing will be done!
 				}
 				else	// This handler is defined with distinct species
 				{
-					Coincidences.push_back(NewCoincidence);
-					mFoundCoincidences.push_back(&Coincidences.back());
+					UInt_t coincidence_index = Coincidences.size();
+					Coincidences[coincidence_index] = NewCoincidence;
+					mFoundCoincidences.push_back(&Coincidences[coincidence_index]);
 				}
 			}
 			
