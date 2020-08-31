@@ -141,9 +141,13 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 
 	// Intensity related objects
 		Bool_t	mUseIntensity;	///< Switch whether intensity signal is used
+		Bool_t	mUseExternalIntensity;	///< Switch whether intensity signal was external
 		Short_t	mAdcChanIntensity;	///< ADC channel with intensity signal
 		Float_t mIntensity;
 		TH1I*	fHistIntensity;
+		Bool_t	mUsePhotonEnergy;	///< Switch whether photon energy signal is used
+		TH1I*	fHistPhotonEnergy;
+		TH2I*	fHistIntensityPhotonEnergy;
 
 
 	ClassDef(TRemiUnpackProc, 1);

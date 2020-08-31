@@ -58,6 +58,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH2I*	fXYe_input;	///< Display electron position picture as it comes from Unpack step
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
 		TH1I*	fIntensity_input;	///< Display intensity signal as it comes form Unpack step
+		TH1I*	fPhotonEnergy_input;	///< Display photon energy as it comes form Unpack step
 		//@}
 		
 		/** \name Spectra with intensity condition */
@@ -146,6 +147,11 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TRemiBasicParameter*	fParaDelayShift;	///< Parameter to shift the zero point of the delay
 		Bool_t	mUseDelay;		///< Switch if a delay has been used
 		Bool_t	mSymmetricDelay;	///< Switch if the delay is symmetric with respect to zero
+		//@}
+
+		/** \name photon energy related objects */
+		//@{
+		Bool_t	mUsePhotonEnergy;		///< Switch if a photon energy has been used
 		//@}
 
 

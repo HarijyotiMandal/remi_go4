@@ -58,6 +58,8 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mCrossCorr_present = AcqConf->read("acq_crosscorr_present", false);
 	mBam_present = AcqConf->read("acq_bam_present", false);
 	mPpDelayEnc_present = AcqConf->read("acq_ppdelay_enc_present", false);
+	mIntensity_present = AcqConf->read("acq_intensity_present", false);
+	mPhotonEnergy_present = AcqConf->read("acq_photon_energy_present", false);
 }
 
 TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
@@ -77,6 +79,8 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	mCrossCorr_present = in.getCrossCorrPresent();
 	mBam_present = in.getBamPresent();
 	mStreakCamFast_present = in.getStreakCamFastPresent();
+	mIntensity_present = in.getIntensityPresent();
+	mPhotonEnergy_present = in.getPhotonEnergyPresent();
 }
 
 TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
@@ -96,6 +100,8 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	mCrossCorr_present = in.getCrossCorrPresent();
 	mBam_present = in.getBamPresent();
 	mStreakCamFast_present = in.getStreakCamFastPresent();
+	mIntensity_present = in.getIntensityPresent();
+	mPhotonEnergy_present = in.getPhotonEnergyPresent();
 	return *this;
 }
 
@@ -200,6 +206,10 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 	{
 		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
 	}
+	if (mIntensity_present)
+		*input >> mIntensity;
+	if (mPhotonEnergy_present)
+		*input >> mPhotonEnergy;
 
 
 	*input >> mHorpos;				//horpos from acqiris
@@ -273,6 +283,10 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 	{
 		input->readArray(mGmd,sizeof(float)*getGMDarray_length()); // read in Ethernet GMD-signal
 	}
+	if (mIntensity_present)
+		*input >> mIntensity;
+	if (mPhotonEnergy_present)
+		*input >> mPhotonEnergy;
 
 	//std::cerr<<"EventID:"<<EventID<<std::endl;
 	*input >> mHorpos;				//horpos from acqiris

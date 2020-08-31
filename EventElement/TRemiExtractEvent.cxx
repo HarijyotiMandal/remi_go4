@@ -34,6 +34,7 @@ TRemiExtractEvent::~TRemiExtractEvent()
 /** \brief Clear event data */
 void TRemiExtractEvent::Clear()
 {
+	TRemiEventElement::Clear();
 	for (UInt_t i=0; i<fiADC.size(); i++)
 		fiADC[i] = -1;
 	for (UInt_t i=0; i<fiTDC.size(); i++)

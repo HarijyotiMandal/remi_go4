@@ -279,15 +279,28 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
 		if (mAdcChanEventId != -1)
 			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
+
+		fOutput->fiMinibunchIndex = mMinibunchIndex;
 		if (mAdcChanMbIndex != -1)
 			fOutput->fiADC[mAdcChanMbIndex] = mMinibunchIndex;
 		if (mAdcChanOffset != -1)
 			fOutput->fiADC[mAdcChanOffset] = fPeakStart.getPosition();
-		if (fAcqirisEvent.getBunchIdPresent() && (mAdcChanBunchId != -1))
-			fOutput->fiADC[mAdcChanBunchId] = fAcqirisEvent.getBunchID();
-		if (fAcqirisEvent.getPpDelayPresent() && (mAdcChanPpDelay != -1))
-			fOutput->fiADC[mAdcChanPpDelay] = fAcqirisEvent.getPPdelay();
-			
+		if (fAcqirisEvent.getBunchIdPresent())
+		{
+			fOutput->fiPulseID = fAcqirisEvent.getBunchID();
+			if (mAdcChanBunchId != -1)
+				fOutput->fiADC[mAdcChanBunchId] = fAcqirisEvent.getBunchID();
+		}
+		if (fAcqirisEvent.getPpDelayPresent())
+		{
+			fOutput->fiDelay = fAcqirisEvent.getPPdelay();
+			if (mAdcChanPpDelay != -1)
+				fOutput->fiADC[mAdcChanPpDelay] = fAcqirisEvent.getPPdelay();
+		}
+		if (fAcqirisEvent.getIntensityPresent())
+			fOutput->fiIntensity = fAcqirisEvent.getIntensity();
+		if (fAcqirisEvent.getPhotonEnergyPresent())
+			fOutput->fiPhotonEnergy = fAcqirisEvent.getPhotonEnergy();
 		if (fAcqirisEvent.getStreakCamPresent() && (mAdcChanStreakCam != -1))
 			fOutput->fiADC[mAdcChanStreakCam] = fAcqirisEvent.getStreakCam();
 		if (fAcqirisEvent.getCrossCorrPresent() && (mAdcChanCrossCorr != -1))

@@ -37,6 +37,7 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 		TRemiExtractEvent*	fInput;	 ///< Input event
 		Float_t	mDelayValue;	///< Value of the delay in femtoseconds
 		
+		Bool_t	mExternalDelay; ///< Use external delay value
 		Int_t	mAdcChanDelay;	///< ADC channel of the delay stage
 		
 		TRemiDelayParameter*	fParaDelay;	///< Parameter Object

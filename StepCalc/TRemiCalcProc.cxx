@@ -51,6 +51,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 	mNumConIntensity = fConfigFile->read("calc_num_intensity_conditions", 5);
 
+	mUsePhotonEnergy = fConfigFile->read("calc_use_photon_energy", false);
+
 	// Constants for ions
 	basename = "calc_ions_";
 
@@ -138,6 +140,12 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		hname.Form("Tof_" + ion_short + "_ConIntensity%i", i);
 		htitle.Form(ion_long + " position as come from Unpack step with intensity condition %i", i);
 		fTr_inputConIntensity[i] = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder);
+	}
+
+	folder = basefolder + "/Input/PhotonEnergy";
+	if (mUsePhotonEnergy)
+	{
+		fPhotonEnergy_input = MakeH1<TH1I> ("PhotonEnergy_input", "Photon Energy value from Unpack step", "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder);
 	}
 
 
@@ -487,6 +495,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fXYe_input->Fill(fInput->fiElectronHits[i].X(), fInput->fiElectronHits[i].Y());
 		}
 		fIntensity_input->Fill(fInput->fiIntensity);
+		
+		if (mUsePhotonEnergy)
+			fPhotonEnergy_input->Fill(fInput->fiPhotonEnergy);
+
 
 /* // moved to unpack step
 		// Coincidence histograms
@@ -665,6 +677,16 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 
 		if (OutputCounter)
 			valid = kTRUE;       // events are not stored until kTRUE is set
+
+		if (mUseDelay)
+			fOutput->fiDelay = mDelay;
+		else // forward input delay when not handled separately
+			fOutput->fiDelay = fInput->fiDelay;
+
+		fOutput->fiIntensity = fInput->fiIntensity;
+		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
+		fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
+		fOutput->fiPulseID = fInput->fiPulseID;
 
 	} //  if (inputevt->IsValid())
 

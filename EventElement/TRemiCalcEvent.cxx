@@ -12,8 +12,7 @@
 TRemiCalcEvent::TRemiCalcEvent() 
   :TRemiEventElement(),
   fParticles(),
-  fCoincidences(),
-  fDelayValue(0)
+  fCoincidences()
 { 
 }
 
@@ -21,8 +20,7 @@ TRemiCalcEvent::TRemiCalcEvent()
 TRemiCalcEvent::TRemiCalcEvent(const char* name) 
   :TRemiEventElement(name),
   fParticles(),
-  fCoincidences(),
-  fDelayValue(0)
+  fCoincidences()
 { 
 }
 //***********************************************************
@@ -35,7 +33,7 @@ TRemiCalcEvent::~TRemiCalcEvent()
 */
 void TRemiCalcEvent::Clear(Option_t *t)
 { 
-	fDelayValue = 0;
+	TRemiEventElement::Clear();
 	fParticles.clear();
 	fCoincidences.clear();
 }
