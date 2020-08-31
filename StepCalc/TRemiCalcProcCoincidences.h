@@ -40,7 +40,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		
 		void Clear();
 		
-		void FindCoincidences (std::vector<TRemiCoincidence> &Coincidences);
+		void FindCoincidences (std::map<Int_t, TRemiCoincidence> &Coincidences);
 		
 		void FillCoincidenceHistograms();
 		
