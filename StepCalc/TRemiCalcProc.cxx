@@ -15,6 +15,7 @@
 
 #include "TGo4PolyCond.h"
 #include "TGo4CondArray.h"
+#include "../Core/Conditions/TRemiWhitelistCond.h"
 
 #include "TROOT.h"
 #include "Riostream.h"
@@ -148,16 +149,134 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	mParticles = std::vector<TRemiParticle> ();
 
-	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
+	// Fulltrain is always used
+	mNumCases = 1;
+	mCase_LaserOn_FELOn = -1;
+	mCase_LaserOff_FELOn = -1;
+	mCase_LaserOn_FELOff = -1;
+	mCase_LaserOff_FELOff = -1;
+
+	fieldname = "calc_use_laser_and_fel_only";
+	Bool_t use_laserOn_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOn)
+	{
+		mCase_LaserOn_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_fel_only";
+	Bool_t use_laserOff_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOn)
+	{
+		mCase_LaserOff_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_laser_only";
+	Bool_t use_laserOn_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOff)
+	{
+		mCase_LaserOn_FELOff = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_no_laser_no_fel";
+	Bool_t use_laserOff_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOff)
+	{
+		mCase_LaserOff_FELOff = mNumCases;
+		mNumCases += 1;
+	}
+	
+//	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
+	fMomCalc = std::vector<TRemiCalcProcMomentum> ((mNumElec+mNumIonSpecies)*mNumCases);
 	for (UShort_t i=0; i<mNumElec; i++)
-		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input);
+	{
+//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input);
+
+		//Fulltrain
+		fMomCalc[mNumCases*i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i, fTe_input);
+
+		if (use_laserOn_felOn)// Laser On FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOn, fTe_input);
+
+		if (use_laserOff_felOn)// Laser Off FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOn, fTe_input);
+
+		if (use_laserOn_felOff)// Laser On FEL Off
+			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOff, fTe_input);
+
+		if (use_laserOff_felOff)// Laser Off FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOff, fTe_input);
+	}
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
-		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input);
+	{
+//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input);
+
+		//Fulltrain
+		fMomCalc[mNumCases*i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec), fTr_input);
+
+		if (use_laserOn_felOn)// Laser On FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOn, fTr_input);
+
+		if (use_laserOff_felOn)// Laser Off FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOn, fTr_input);
+
+		if (use_laserOn_felOff)// Laser On FEL Off
+			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOff, fTr_input);
+
+		if (use_laserOff_felOff)// Laser Off FEL On
+			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOff, fTr_input);
+	}
+
 
 	mCoincidences = std::vector<TRemiCoincidence> ();
-	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
+//	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
+	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels * mNumCases);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
+	{
+//		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
+
+		//Fulltrain
+		fCoincidenceHandler[mNumCases*i] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*(i-mNumElec));
+
+		if (use_laserOn_felOn)// Laser On FEL On
+			fCoincidenceHandler[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOn_FELOn);
+
+		if (use_laserOff_felOn)// Laser Off FEL On
+			fCoincidenceHandler[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOff_FELOn);
+
+		if (use_laserOn_felOff)// Laser On FEL Off
+			fCoincidenceHandler[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOn_FELOff);
+
+		if (use_laserOff_felOff)// Laser Off FEL On
+			fCoincidenceHandler[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOff_FELOff);
+	}
+	mNumElec *= mNumCases; //LaserONLaserOFF
+	mNumIonSpecies *= mNumCases; //LaserONLaserOFF
+	mNumCoincidenceChannels *= mNumCases; //LaserONLaserOFF
+
+
+/*	// Minibunch index conditions
+	folder = "Unpack/Minibunch";
+	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on",  "Minibunch with laser",    0, 100, 2, folder);
+	fconMbLaserOff = MakeWhitelistCon("mb_laser_off", "Minibunch without laser", 1, 100, 2, folder);
+*/
+	// Load Minibunch index conditions from config
+	fieldname = "calc_laser_start";
+	UInt_t laser_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "calc_laser_stop";
+	UInt_t laser_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "calc_laser_step";
+	UInt_t laser_step = fConfigFile->read(fieldname.Data(), 1);
+
+	fieldname = "calc_fel_start";
+	UInt_t fel_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "calc_fel_stop";
+	UInt_t fel_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "calc_fel_step";
+	UInt_t fel_step = fConfigFile->read(fieldname.Data(), 1);
+
+	folder = "Calc/Minibunch";
+	fconMbLaserOn  = MakeWhitelistCon("calc_mb_laser_on", "Minibunch with laser", laser_start, laser_stop, laser_step, folder);
+	fconMbFELOn  = MakeWhitelistCon("calc_mb_FEL_on",  "Minibunch with FEL", fel_start, fel_stop, fel_step, folder);
 
 	// Output objects
 	TString SpeciesShortName, CoincChannelShortName;
@@ -255,19 +374,35 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistIonIntensity = std::vector<TH1I*> (NumParticles);
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
 	
-	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
+		TString this_shortname = fMomCalc[i].GetShortName();
+		TString this_longname = fMomCalc[i].GetLongName();
+		TString shortname_raw;
+
+		if (this_shortname.EndsWith("Fulltrain"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 9);
+		else if (this_shortname.EndsWith("LaserOnFELOn"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 12);
+		else if (this_shortname.EndsWith("LaserOffFELOn"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 13);
+		else if (this_shortname.EndsWith("LaserOnFELOff"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 13);
+		else if (this_shortname.EndsWith("LaserOffFELOff"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 14);
+		else
+			shortname_raw = this_shortname;
+		
 		if (mUseDelay)
 		{
-			folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/Delay/";
+			folder = "Calc/Mom/" + shortname_raw + "/" + this_shortname + "/Delay/";
 
-			hname = "Delay_" + fMomCalc[i].GetShortName();
-			htitle = "Delay dependence for " + fMomCalc[i].GetLongName();
+			hname = "Delay_" + this_shortname;
+			htitle = "Delay dependence for " + this_longname;
 			fHistIonDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
 
-			hname = "EnergyDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Energy vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "EnergyDelay_" + this_shortname;
+			htitle = "Energy vs. Delay for " + this_longname;
 			if (fMomCalc[i].GetMassAu()==1.)
 			{
 				binsname = "calc_electrons_hist_energy_bins";
@@ -294,25 +429,25 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				minname = "calc_ions_hist_mom_min";
 				maxname = "calc_ions_hist_mom_max";
 			}
-			hname = "PxDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Px vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PxDelay_" + this_shortname;
+			htitle = "Px vs. Delay for " + this_longname;
 			fHistIonPxDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Px (a.u.)");
-			hname = "PyDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Py vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PyDelay_" + this_shortname;
+			htitle = "Py vs. Delay for " + this_longname;
 			fHistIonPyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Py (a.u.)");
-			hname = "PzDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Pz vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PzDelay_" + this_shortname;
+			htitle = "Pz vs. Delay for " + this_longname;
 			fHistIonPzDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Pz (a.u.)");
 		}
 
-		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
+		folder = "Calc/Mom/" + shortname_raw + "/" + this_shortname + "/";
 
-		hname = "Intensity_" + fMomCalc[i].GetShortName();
-		htitle = "Intensity dependence for " + fMomCalc[i].GetLongName();
+		hname = "Intensity_" + this_shortname;
+		htitle = "Intensity dependence for " + this_longname;
 		fHistIonIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
 
-		hname = "MbIndex_" + fMomCalc[i].GetShortName();
-		htitle = "Minibunch index dependence for " + fMomCalc[i].GetLongName();
+		hname = "MbIndex_" + this_shortname;
+		htitle = "Minibunch index dependence for " + this_longname;
 		fHistIonMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Minibunch index");
 	}
 
@@ -325,23 +460,40 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistCoinAngleDelay = std::vector< std::vector<std::vector <TH2I*> > > (mNumCoincidenceChannels);
 	for (UInt_t i=0; i<mNumCoincidenceChannels; i++)
 	{
+		TString this_shortname = fCoincidenceHandler[i].GetShortName();
+		TString this_longname = fCoincidenceHandler[i].GetLongName();
+		TString shortname_raw;
+
+		if (this_shortname.EndsWith("Fulltrain"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 9);
+		else if (this_shortname.EndsWith("LaserOnFELOn"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 12);
+		else if (this_shortname.EndsWith("LaserOffFELOn"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 13);
+		else if (this_shortname.EndsWith("LaserOnFELOff"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 13);
+		else if (this_shortname.EndsWith("LaserOffFELOff"))
+			shortname_raw = this_shortname(0, this_shortname.Length() - 14);
+		else
+			shortname_raw = this_shortname;
+		
 		if (mUseDelay)
 		{
-			folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/";
+			folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname + "/Delay/";
 
-			hname = "Delay_" + fCoincidenceHandler[i].GetShortName();
-			htitle = "Delay dependence for " + fCoincidenceHandler[i].GetLongName();
+			hname = "Delay_" + this_shortname;
+			htitle = "Delay dependence for " + this_longname;
 			fHistCoinDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
 
-			hname = "KerDelay_" + fCoincidenceHandler[i].GetShortName();
-			htitle = "Kinetic energy Release vs. Delay for " + fCoincidenceHandler[i].GetLongName();
+			hname = "KerDelay_" + this_shortname;
+			htitle = "Kinetic energy Release vs. Delay for " + this_longname;
 			fHistCoinKerDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Delay (fs)", "KER (eV)");
 			
 			fHistCoinEnergyDelay[i] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
 			fHistCoinAngleDelay[i] = std::vector< std::vector<TH2I*> > (fCoincidenceHandler[i].GetNumParticles());
 			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
 			{
-				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/Delay/";
+				folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/Delay/";
 				
 				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
 				{
@@ -355,8 +507,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					minname = "calc_ions_hist_energy_min";
 					maxname = "calc_ions_hist_energy_max";
 				}
-				hname = "EnergyDelay_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName();
-				htitle = "Energy vs. Delay for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence";
+				hname = "EnergyDelay_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + this_shortname;
+				htitle = "Energy vs. Delay for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + this_shortname + " coincidence";
 				fHistCoinEnergyDelay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)" );
 				
 				fHistCoinAngleDelay[i][j] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
@@ -364,8 +516,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				{
 					if(j!=k)
 					{
-						hname = "AngleDelay_" + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) +"_" + fCoincidenceHandler[i].GetShortName();
-						htitle = "Angle between " + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence vs. Delay";
+						hname = "AngleDelay_" + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) +"_" + this_shortname;
+						htitle = "Angle between " + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) + " in " + this_shortname + " coincidence vs. Delay";
 						fHistCoinAngleDelay[i][j][k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Minibunch index", "Angle (deg)" );
 					}
 				}
@@ -375,14 +527,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			
 		}
 
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
+		folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname;
 
-		hname = "Intensity_" + fCoincidenceHandler[i].GetShortName();
-		htitle = "Intensity dependence for " + fCoincidenceHandler[i].GetLongName();
+		hname = "Intensity_" + this_shortname;
+		htitle = "Intensity dependence for " + this_longname;
 		fHistCoinIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
 
-		hname = "MbIndex_" + fCoincidenceHandler[i].GetShortName();
-		htitle = "Minibunch index dependence for " + fCoincidenceHandler[i].GetLongName();
+		hname = "MbIndex_" + this_shortname;
+		htitle = "Minibunch index dependence for " + this_longname;
 		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Delay (fs)");
 	}
 
@@ -543,9 +695,53 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
+//		std::cout << "BunchID: " << fInput->fiMinibunchIndex << std::endl;
 		for (i=0; i<mNumElec; i++)
 		{
 			fMomCalc[i].Clear();
+
+//			std::cout << "Electrons" << std::endl;
+//			std::cout << " Modulus: " << i % mNumCases;
+//			std::cout << " LaserCon: " << fconMbLaserOn->Test(fInput->fiMinibunchIndex);
+//			std::cout << " FELCon: " << fconMbFELOn->Test(fInput->fiMinibunchIndex);
+
+			 // always do Fulltrain
+			if ( (i % mNumCases == 0) )
+			{}
+			// skip LaserOn FELOn if not applicable
+			if ( (i % mNumCases == mCase_LaserOn_FELOn) &&
+			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOff FELOn if not applicable
+			if ( (i % mNumCases == mCase_LaserOff_FELOn) &&
+			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOn FELOff if not applicable
+			if ( (i % mNumCases == mCase_LaserOn_FELOff) &&
+			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOff FELOff if not applicable
+			if ( (i % mNumCases == mCase_LaserOff_FELOff) &&
+			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+//			std::cout << " passed!" << std::endl;
+			
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiElectronHits);
 			fMomCalc[i].FillMomentumHistograms();
 			
@@ -569,6 +765,49 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
 			fMomCalc[i].Clear();
+
+//			std::cout << "Ions" << std::endl;
+//			std::cout << " Modulus: " << i % mNumCases;
+//			std::cout << " LaserCon: " << fconMbLaserOn->Test(fInput->fiMinibunchIndex);
+//			std::cout << " FELCon: " << fconMbFELOn->Test(fInput->fiMinibunchIndex);
+
+			 // always do Fulltrain
+			if ( (i % mNumCases == 0) )
+			{}
+			// skip LaserOn FELOn if not applicable
+			if ( (i % mNumCases == mCase_LaserOn_FELOn) &&
+			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOff FELOn if not applicable
+			if ( (i % mNumCases == mCase_LaserOff_FELOn) &&
+			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOn FELOff if not applicable
+			if ( (i % mNumCases == mCase_LaserOn_FELOff) &&
+			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+			// skip LaserOff FELOff if not applicable
+			if ( (i % mNumCases == mCase_LaserOff_FELOff) &&
+			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
+			    )
+			{
+//				std::cout << " skipping!" << std::endl;
+				continue;
+			}
+//			std::cout << " passed!" << std::endl;
+
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiIonHits);
 			fMomCalc[i].FillMomentumHistograms();
 

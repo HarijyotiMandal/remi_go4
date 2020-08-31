@@ -71,6 +71,16 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		//@{
 		TString	mShortName;	///< Short name identifying this channel
 		TString	mLongName;	///< Long name (description) of this channel
+		TString mShortNameRaw;	///< Short name identifying the raw name of this channel, (without LaserOn/Off)
+		TString mLongNameRaw;	///< Long name (description) of the raw name of this channel, (without LaserOn/Off)
+		TString mShortNameCommon;	///< Short name identifying the name for this channel to be used for associating histograms and conditions
+
+		UInt_t mNumCases;
+		UInt_t mCase_LaserOn_FELOn;
+		UInt_t mCase_LaserOff_FELOn;
+		UInt_t mCase_LaserOn_FELOff;
+		UInt_t mCase_LaserOff_FELOff;
+
 		UInt_t	mIdentifier;	///< Hash code identifying this channel
 		//@}
 		

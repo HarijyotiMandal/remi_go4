@@ -99,6 +99,16 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 
 		TString	mShortName;	///< Short name to identify particle in internal object namespace
 		TString	mLongName;	///< Long name to identify particle in object descriptions
+		TString mShortNameRaw;	///< Short name identifying the raw name of this channel, (without LaserOn/Off)
+		TString mLongNameRaw;	///< Long name (description) of the raw name of this channel, (without LaserOn/Off)
+		
+		UInt_t mNumCases;
+		UInt_t mCase_LaserOn_FELOn;
+		UInt_t mCase_LaserOff_FELOn;
+		UInt_t mCase_LaserOn_FELOff;
+		UInt_t mCase_LaserOff_FELOff;
+		
+		TString mShortNameCommon;	///< Short name identifying the name for this channel to be used for associating histograms and conditions
 		UInt_t	mIdentifier;	///< Identifier for current species. Identical to the Hash-code of mShortName
 		Double_t	mMassMultiplier;	///< Multiplier for the mass of all species in a group. Is normally 1 for electrons and 1822.89 for ions
 		

@@ -148,6 +148,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		Bool_t	mSymmetricDelay;	///< Switch if the delay is symmetric with respect to zero
 		//@}
 
+		TRemiWhitelistCond*	fconMbLaserOn;
+		TRemiWhitelistCond*	fconMbFELOn;
+
+		UInt_t mNumCases;
+		UInt_t mCase_LaserOn_FELOn;
+		UInt_t mCase_LaserOff_FELOn;
+		UInt_t mCase_LaserOn_FELOff;
+		UInt_t mCase_LaserOff_FELOff;
+
 
 	ClassDef(TRemiCalcProc, 1);
 };

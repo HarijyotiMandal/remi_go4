@@ -51,15 +51,83 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mAccelDirection = fConfigFile->read(fieldname.Data(), 1);
 	mAccelDirection = TMath::Sign(1, mAccelDirection); // fix mAccelDirection o +/- 1
 
-	fieldname.Form( basename + "species_%i_shortname", Index);
-	mShortName = CalcConf->read (fieldname.Data(), Particle(0, 1) + TString::Format("%i", Index));
-	fieldname.Form( basename + "species_%i_longname", Index);
-	mLongName = CalcConf->read (fieldname.Data(), Particle + TString::Format("%i", Index));
-	fieldname.Form( basename + "species_%i_mass", Index);
-	mMass = CalcConf->read (fieldname.Data(), 1.);
-	fieldname.Form( basename + "species_%i_charge", Index);
-	mCharge = CalcConf->read (fieldname.Data(), 1.);
+	mNumCases = 1;
+	mCase_LaserOn_FELOn = -1;
+	mCase_LaserOff_FELOn = -1;
+	mCase_LaserOn_FELOff = -1;
+	mCase_LaserOff_FELOff = -1;
+
+	fieldname = "calc_use_laser_and_fel_only";
+	Bool_t use_laserOn_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOn)
+	{
+		mCase_LaserOn_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_fel_only";
+	Bool_t use_laserOff_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOn)
+	{
+		mCase_LaserOff_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_laser_only";
+	Bool_t use_laserOn_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOff)
+	{
+		mCase_LaserOn_FELOff = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_no_laser_no_fel";
+	Bool_t use_laserOff_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOff)
+	{
+		mCase_LaserOff_FELOff = mNumCases;
+		mNumCases += 1;
+	}
 	
+	Short_t configindex = Index / mNumCases;
+
+	fieldname.Form( basename + "species_%i_shortname", configindex);
+	mShortName = CalcConf->read (fieldname.Data(), Particle(0, 1) + TString::Format("%i", configindex));
+	fieldname.Form( basename + "species_%i_longname", configindex);
+	mLongName = CalcConf->read (fieldname.Data(), Particle + TString::Format("%i", configindex));
+	fieldname.Form( basename + "species_%i_mass", configindex);
+	mMass = CalcConf->read (fieldname.Data(), 1.);
+	fieldname.Form( basename + "species_%i_charge", configindex);
+	mCharge = CalcConf->read (fieldname.Data(), 1.);
+
+	mShortNameRaw = mShortName;
+	mLongNameRaw = mLongName;
+	mShortNameCommon = mShortNameRaw + "Fulltrain";
+
+	if ( (Index % mNumCases) == 0 )
+	{
+		mShortName += "Fulltrain";
+		mLongName += " Full Bunchtrain";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOn_FELOn )
+	{
+		mShortName += "LaserOnFELOn";
+		mLongName += " Laser On FEL On";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOff_FELOn )
+	{
+		mShortName += "LaserOffFELOn";
+		mLongName += " Laser Off FEL On";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOn_FELOff )
+	{
+		mShortName += "LaserOnFELOff";
+		mLongName += " Laser On FEL Off";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOff_FELOff )
+	{
+		mShortName += "LaserOffFELOff";
+		mLongName += " Laser Off FEL Off";
+	}
+
+
 	//< Convert mass and charge to SI units
 	mMass = mEMASS * mMass * mMassMultiplier;
 	mCharge = mECHARGE * mCharge;
@@ -122,15 +190,18 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-----------------//
 	// Make Parameters //
 	//-----------------//
-	folder = basefolder;
-	paraname = "Par " + mShortName + " momentum";
+//	folder = basefolder + "/" + mShortName;
+//	paraname = "Par " + mShortName + " momentum";
+	folder = basefolder + "/" + mShortNameRaw;
+	paraname = "Par " + mShortNameRaw + " momentum";
 	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
 
 	//-------------------//
 	// Create histograms //
 	//-------------------//
 
-	folder = basefolder + "/" + mShortName + "/";
+//	folder = basefolder + "/" + mShortName + "/";
+	folder = basefolder + "/" + mShortNameRaw + "/" + mShortName + "/";
 
 	hname = "Ptrans_x_" + mShortName;
 	htitle = "Transverse (x) momentum " + mLongName;
@@ -218,13 +289,15 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hytitle = "Rad_" + mShortName + " [mm]";
 	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
 
-	folder = basefolder + "/" + mShortName + "/check";
+//	folder = basefolder + "/" + mShortName + "/check";
+	folder = basefolder + "/" + mShortNameRaw + "/" + mShortName + "/check";
 	
 	hname = "PxPyPz_" + mShortName;
 	htitle = "3D Momentum " + mLongName;
 	fFull3DMomentum = MakeH3<TH3I>(hname, htitle, hist_mom_bins/4, hist_mom_min, hist_mom_max, hist_mom_bins/4, hist_mom_min, hist_mom_max, hist_mom_bins/4, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_y [a.u.]", "P_z [a.u.]");
 	
-	folder = basefolder + "/" + mShortName + "/check/energy";
+//	folder = basefolder + "/" + mShortName + "/check/energy";
+	folder = basefolder + "/" + mShortNameRaw + "/" + mShortName + "/check/energy";
 	
 	hname = "EnergyPz_" + mShortName;
 	htitle = "Energy vs. z momentum " + mLongName;
@@ -254,49 +327,71 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	//-------------------//
 	// Create conditions //
 	//-------------------//
+	// create only if the Common Name is created
+	if (mShortName == mShortNameCommon)
+	{
+		folder = basefolder + "/" + mShortNameRaw;
+		cname = "c_Tof_" + mShortNameRaw;
+		ctitle = "Time-of-flight condition to select " + mLongNameRaw;
+		if (HistTof)
+			fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
+		else 
+			fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
 	
-	folder = basefolder + "/" + mShortName;
-	cname = "c_Tof_" + mShortName;
-	ctitle = "Time-of-flight condition to select " + mLongName;
-	if (HistTof)
-		fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
-	else 
-		fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
+		cname = "c_Pos_" + mShortNameRaw;
+		ctitle = "Position condition to select " + mLongNameRaw;
+		hname = "XY_ConTof_" + mShortNameCommon;
+		fConPos = MakePolyCon(cname, ctitle, hname, folder);
+
+		cname = "c_Rad_" + mShortNameRaw;
+		ctitle = "Position radius condition for centering histograms" + mLongNameRaw;
+		hname = "Radius_" + mShortNameCommon;
+		fConRad = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_Pos_" + mShortName;
-	ctitle = "Position condition to select " + mLongName;
-	hname = fXY_ConTof->GetName();
-	fConPos = MakePolyCon(cname, ctitle, hname, folder);
+		cname = "c_Energy_" + mShortNameRaw;
+		ctitle = "Condition on Energy of " + mLongNameRaw;
+		hname = "Energy_" + mShortNameCommon;
+		fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_Rad_" + mShortName;
-	ctitle = "Position radius condition for centering histograms" + mLongName;
-	hname = fRadius->GetName();
-	fConRad = MakeWinCon(cname, ctitle, hname, folder);
+		cname = "c_AnglePol_" + mShortNameRaw;
+		ctitle = "Angle between Polarization and " + mLongNameRaw +  "condition";
+		hname = "AnglePol_" + mShortNameCommon;
+		fConAnglePol = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_Energy_" + mShortName;
-	ctitle = "Condition on Energy of " + mLongName;
-	hname = fEnergy->GetName();
-	fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
+		cname = "c_Px_" + mShortNameRaw;
+		ctitle = "Condition on X-Momentum of " + mLongNameRaw;
+		hname = "Ptrans_x_" + mShortNameCommon;
+		fConPx = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_AnglePol_" + mShortName;
-	ctitle = "Angle between Polarization and " + mLongName +  "condition";
-	hname = fAnglePolarization->GetName();
-	fConAnglePol = MakeWinCon(cname, ctitle, hname, folder);
+		cname = "c_Py_" + mShortNameRaw;
+		ctitle = "Condition on Y-Momentum of " + mLongNameRaw;
+		hname = "Ptrans_y_" + mShortNameCommon;
+		fConPy = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_Px_" + mShortName;
-	ctitle = "Condition on X-Momentum of " + mLongName;
-	hname = fPtransX->GetName();
-	fConPx = MakeWinCon(cname, ctitle, hname, folder);
-	
-	cname = "c_Py_" + mShortName;
-	ctitle = "Condition on Y-Momentum of " + mLongName;
-	hname = fPtransY->GetName();
-	fConPy = MakeWinCon(cname, ctitle, hname, folder);
-	
-	cname = "c_Pz_" + mShortName;
-	ctitle = "Condition on Z-Momentum of " + mLongName;
-	hname = fPlong->GetName();
-	fConPz = MakeWinCon(cname, ctitle, hname, folder);
+		cname = "c_Pz_" + mShortNameRaw;
+		ctitle = "Condition on Z-Momentum of " + mLongNameRaw;
+		hname = "Plong_" + mShortNameCommon;
+		fConPz = MakeWinCon(cname, ctitle, hname, folder);
+	}
+	else // only reload conditions
+	{
+		cname = "c_Tof_" + mShortNameRaw;
+		fConTof = MakeWinCon(cname);
+		cname = "c_Pos_" + mShortNameRaw;
+		fConPos = MakePolyCon(cname);
+		cname = "c_Rad_" + mShortNameRaw;
+		fConRad = MakeWinCon(cname);
+		cname = "c_Energy_" + mShortNameRaw;
+		fConEnergy = MakeWinCon(cname);
+		cname = "c_AnglePol_" + mShortNameRaw;
+		fConAnglePol = MakeWinCon(cname);
+		cname = "c_Px_" + mShortNameRaw;
+		fConPx = MakeWinCon(cname);
+		cname = "c_Py_" + mShortNameRaw;
+		fConPy = MakeWinCon(cname);
+		cname = "c_Pz_" + mShortNameRaw;
+		fConPz = MakeWinCon(cname);
+	}
 }
 
 /**

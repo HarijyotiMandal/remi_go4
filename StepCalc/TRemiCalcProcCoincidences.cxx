@@ -38,13 +38,80 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
+
+	mNumCases = 1;
+	mCase_LaserOn_FELOn = -1;
+	mCase_LaserOff_FELOn = -1;
+	mCase_LaserOn_FELOff = -1;
+	mCase_LaserOff_FELOff = -1;
+
+	fieldname = "calc_use_laser_and_fel_only";
+	Bool_t use_laserOn_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOn)
+	{
+		mCase_LaserOn_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_fel_only";
+	Bool_t use_laserOff_felOn = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOn)
+	{
+		mCase_LaserOff_FELOn = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_laser_only";
+	Bool_t use_laserOn_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOn_felOff)
+	{
+		mCase_LaserOn_FELOff = mNumCases;
+		mNumCases += 1;
+	}
+	fieldname = "calc_use_no_laser_no_fel";
+	Bool_t use_laserOff_felOff = fConfigFile->read(fieldname.Data(), false);
+	if (use_laserOff_felOff)
+	{
+		mCase_LaserOff_FELOff = mNumCases;
+		mNumCases += 1;
+	}
 	
-	coincbasename.Form(basename + "coinc_%i_", Index);
+	Short_t configindex = Index / mNumCases;
+	
+	coincbasename.Form(basename + "coinc_%i_", configindex);
 	
 	fieldname =  coincbasename + "shortname";
-	mShortName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coin%i", Index).Data());
+	mShortName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coin%i", configindex).Data());
 	fieldname =  coincbasename + "longname";
-	mLongName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coincidence %i", Index).Data());
+	mLongName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coincidence %i", configindex).Data());
+	
+	mShortNameRaw = mShortName;
+	mLongNameRaw = mLongName;
+	mShortNameCommon = mShortName + "Fulltrain";
+	
+	if ( (Index % mNumCases) == 0 )
+	{
+		mShortName += "Fulltrain";
+		mLongName += " Full Bunchtrain";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOn_FELOn )
+	{
+		mShortName += "LaserOnFELOn";
+		mLongName += " Laser On FEL On";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOff_FELOn )
+	{
+		mShortName += "LaserOffFELOn";
+		mLongName += " Laser Off FEL On";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOn_FELOff )
+	{
+		mShortName += "LaserOnFELOff";
+		mLongName += " Laser On FEL Off";
+	}
+	else if ( (Index % mNumCases) == mCase_LaserOff_FELOff )
+	{
+		mShortName += "LaserOffFELOff";
+		mLongName += " Laser Off FEL Off";
+	}
 	
 	// Set identifier for this coincidence handler
 	mIdentifier = mShortName.Hash();
@@ -60,6 +127,28 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	{
 		fieldname.Form(coincbasename + "particle_%i_shortname", i);
 		mParticleNames[i] = fConfigFile->read<TString>(fieldname.Data(), "");
+		
+		if ( (Index % mNumCases) == 0 )
+		{
+			mParticleNames[i] += "Fulltrain";
+		}
+		else if ( (Index % mNumCases) == mCase_LaserOn_FELOn )
+		{
+			mParticleNames[i] += "LaserOnFELOn";
+		}
+		else if ( (Index % mNumCases) == mCase_LaserOff_FELOn )
+		{
+			mParticleNames[i] += "LaserOffFELOn";
+		}
+		else if ( (Index % mNumCases) == mCase_LaserOn_FELOff )
+		{
+			mParticleNames[i] += "LaserOnFELOff";
+		}
+		else if ( (Index % mNumCases) == mCase_LaserOff_FELOff )
+		{
+			mParticleNames[i] += "LaserOffFELOff";
+		}
+		
 		mParticleIdentifiers[i] = mParticleNames[i].Hash();
 		
 		// Check for repetition of one or more species in the definition of the coincidence handler
@@ -117,7 +206,8 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	// Create histograms //
 	//-------------------//
 
-	folder = basefolder + "/Coinc/" + mShortName + "/sum";
+//	folder = basefolder + "/Coinc/" + mShortName + "/sum";
+	folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/sum";
 	
 	hname = "PxSum_" + mShortName;
 	htitle = "X momentum sum " + mLongName;
@@ -205,7 +295,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fieldname = basename + Particle + "_hist_xy_bins";
 		Int_t HistXyBins = CalcConf->read (fieldname.Data(), 100);
 		
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/";
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/" + mParticleNames[i] + "/";
 		
 		// Momenta of each particle
 		hname = "Px_" + mParticleNames[i] + "_" + mShortName;
@@ -273,7 +363,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fHistYTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		// Angles and energy
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/energy";
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/" + mParticleNames[i] + "/energy";
 		
 		hname = "Energy_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Kin. energy " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -309,7 +399,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 				fHistEnergy2Particle[i][j] = MakeH2<TH2I>(hname, htitle, HistOtherEnergyBins, HistOtherEnergyMin, HistOtherEnergyMax, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
 			}
 			
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/angles";
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/" + mParticleNames[i] + "/angles";
 		
 		hname = "Phi_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -334,7 +424,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 			}
 		
 		// Spectra showing individual momentum components vs. sum
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/" + mParticleNames[i] + "/VsSum";
 		
 		hname = "PxSum_" + mShortName + "VsPx_" + mParticleNames[i];
 		htitle = "X Momentum sum " + mLongName + " vs X momentum " + mParticleNames[i];
@@ -393,7 +483,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		
 	}
 
-	folder = basefolder + "/Coinc/" + mShortName;
+	folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName;
 	
 	hname = "NumCoinc_" + mShortName;
 	htitle = "No. of " + mLongName + " coincicendences per event";
@@ -403,33 +493,34 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//-------------------//
 	// Create conditions //
 	//-------------------//
-	folder = basefolder + "/Coinc/" + mShortName;
+	folder = basefolder + "/Coinc/" + mShortNameRaw;
 	
-	cname = "c_PxSum_" + mShortName;
-	ctitle = "Condition for X momentum conservation for " + mLongName;
-	hname = "PxSum_" + mShortName;
+	cname = "c_PxSum_" + mShortNameRaw;
+	ctitle = "Condition for X momentum conservation for " + mLongNameRaw;
+	hname = "PxSum_" + mShortNameCommon;
 	fConPxSum = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_PySum_" + mShortName;
-	ctitle = "Condition for Y momentum conservation for " + mLongName;
-	hname = "PySum_" + mShortName;
+	cname = "c_PySum_" + mShortNameRaw;
+	ctitle = "Condition for Y momentum conservation for " + mLongNameRaw;
+	hname = "PySum_" + mShortNameCommon;
 	fConPySum = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_PzSum_" + mShortName;
-	ctitle = "Condition for Z momentum conservation for " + mLongName;
-	hname = "PzSum_" + mShortName;
+	cname = "c_PzSum_" + mShortNameRaw;
+	ctitle = "Condition for Z momentum conservation for " + mLongNameRaw;
+	hname = "PzSum_" + mShortNameCommon;
 	fConPzSum = MakeWinCon(cname, ctitle, hname, folder);
 	
-	cname = "c_Ker_" + mShortName;
-	ctitle = "Condition on kinetic energy release for " + mLongName;
-	hname = fHistKer->GetName();
+	cname = "c_Ker_" + mShortNameRaw;
+	ctitle = "Condition on kinetic energy release for " + mLongNameRaw;
+//	hname = fHistKer->GetName();
+	hname = "KER_" + mShortNameCommon;
 	fConKer = MakeWinCon(cname, ctitle, hname, folder);
 	
 	//-----------------//
 	// Create Pictures //
 	//-----------------//
 	
-	folder = basefolder + "/Coinc/" + mShortName;
+	folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName;
 	
 	pname = "PicSums_" + mShortName;
 	ptitle = "Momentum sums for " + mLongName;
@@ -494,7 +585,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		AddHistToPicture(fHistPzVsOther[i], fPicPzVsOther, i/2, i%2);
 		AddLineToPicture(HistMomMin, HistMomMax, HistMomMax, HistMomMin, fPicPzVsOther, i/2, i%2);
 		
-		folder = basefolder + "/Coinc/" + mShortName + "/" + mParticleNames[i];
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName + "/" + mParticleNames[i];
 		
 		pname = "PicMom_" + mParticleNames[i] + "_" + mShortName;
 		ptitle = "Momentum overview for " + mParticleNames[i] + " in " + mLongName + " coincidence";
@@ -747,7 +838,7 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
 	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
 	
-	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// Decide if we want electron or ion spectra
@@ -793,7 +884,7 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 	Double_t HistDalitzMax = CalcConf->read("calc_coinc_hist_dalitz_max", 2.);
 	Int_t HistDalitzBins = CalcConf->read("calc_coinc_hist_dalitz_bins", 100);
 	
-	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Dalitz", Particle, basename = "calc_";
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/Dalitz", Particle, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// Decide if we want electron or ion spectra
