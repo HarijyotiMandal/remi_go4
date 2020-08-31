@@ -848,7 +848,6 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	// Laser on
 	if (fconMbLaserOn->Test(mMbIndex))
 	{
-		cout << "laser on:  " << mMbIndex << endl;
 
 		// Sorted hits histograms
 		UShort_t i=0;
@@ -937,7 +936,6 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 	// Laser off
 	if (fconMbLaserOff->Test(mMbIndex))
 	{
-		cout << "laser off: " << mMbIndex << endl;
 
 		// Sorted hits histograms
 		UShort_t i=0;
