@@ -26,7 +26,8 @@ TRemiFinishEvent::~TRemiFinishEvent()
 }
 //***********************************************************
 void TRemiFinishEvent::Clear(Option_t *t)
-{ 
+{
+	TRemiEventElement::Clear();
 }
 
 

@@ -15,7 +15,13 @@
 /**
  * \brief Default constructor
  */
-TRemiEventElement::TRemiEventElement() : TGo4EventElement()
+TRemiEventElement::TRemiEventElement()
+	:TGo4EventElement(),
+	fiDelay(0),
+	fiIntensity(0),
+	fiPhotonEnergy(0),
+	fiMinibunchIndex(0),
+	fiPulseID(0)
 {
 }
 
@@ -24,10 +30,27 @@ TRemiEventElement::TRemiEventElement() : TGo4EventElement()
  * 
  * Just puts through the name to the corresponding constructor of TGo4EventElement
  */
-TRemiEventElement::TRemiEventElement(const char* name) : TGo4EventElement(name)
+TRemiEventElement::TRemiEventElement(const char* name)
+	:TGo4EventElement(name),
+	fiDelay(0),
+	fiIntensity(0),
+	fiPhotonEnergy(0),
+	fiMinibunchIndex(0),
+	fiPulseID(0)
 {
 }
 
+/**
+* \brief Clear event contents
+*/
+void TRemiEventElement::Clear(Option_t *t)
+{ 
+	fiDelay = 0;
+	fiIntensity = 0;
+	fiPhotonEnergy = 0;
+	fiMinibunchIndex = 0;
+	fiPulseID = 0;
+}
 
 TRemiEventElement::~TRemiEventElement()
 {

@@ -34,7 +34,6 @@ class TRemiCalcEvent : public TRemiEventElement
 		std::vector<TRemiParticle>	fParticles;	///< Non-coincident particles passed from Calc Step
 		std::vector<TRemiCoincidence>	fCoincidences;	///< Coincident events passed from Calc Step
 		
-		Float_t	fDelayValue;	///< Pump-Probe delay
 	
 	private:
 		

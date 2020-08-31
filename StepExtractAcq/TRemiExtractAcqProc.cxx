@@ -72,6 +72,12 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->AddTdcHit(i, fInput->fiTDC[i][j]);
 	}
 	
+	fOutput->fiDelay = fInput->fiDelay;
+	fOutput->fiIntensity = fInput->fiIntensity;
+	fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
+	fOutput->fiPulseID = fInput->fiPulseID;
+	fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
+	
 	return 1;
 }
 

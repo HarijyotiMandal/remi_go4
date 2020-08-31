@@ -12,10 +12,7 @@
 TRemiUnpackEvent::TRemiUnpackEvent() 
   :TRemiEventElement(),
   fiIonHits(),
-  fiElectronHits(),
-  fiDelay(0),
-  fiIntensity(0),
-  fiMinibunchIndex(0)
+  fiElectronHits()
 { 
 }
 
@@ -23,10 +20,7 @@ TRemiUnpackEvent::TRemiUnpackEvent()
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
   :TRemiEventElement(name),
   fiIonHits(),
-  fiElectronHits(),
-  fiDelay(0),
-  fiIntensity(0),
-  fiMinibunchIndex(0)
+  fiElectronHits()
 { 
 }
 //***********************************************************
@@ -53,9 +47,7 @@ void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
  */
 void  TRemiUnpackEvent::Clear(Option_t *t)
 { 
-	fiDelay = 0;
-	fiIntensity = 0;
-	fiMinibunchIndex = 0;
+	TRemiEventElement::Clear();
 	fiIonHits.clear();
 	fiElectronHits.clear();
 }

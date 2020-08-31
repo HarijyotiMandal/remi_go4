@@ -22,8 +22,16 @@ class TRemiEventElement : public TGo4EventElement
 		TRemiEventElement();
 		TRemiEventElement(const char* name);
 		~TRemiEventElement();
+		void  Clear(Option_t *t=""); 
 		
 		void CheckForParameterMacro();
+
+		// FEL/Laser parameters
+		Float_t	fiDelay;		///< Delay value
+		Float_t	fiIntensity;		///< Intensity value
+		Float_t fiPhotonEnergy;		///< Photon energy value
+		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
+		Int_t	fiPulseID;		///< FLASH PulseID
 		
 	protected:
 	

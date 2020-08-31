@@ -115,8 +115,11 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	// Intensity
 	mUseIntensity = fConfigFile->read("unp_use_intensity", false);
+	mUseExternalIntensity = fConfigFile->read("unp_use_external_intensity", false);
 	mAdcChanIntensity = fConfigFile->read("unp_adc_chan_intensity", -1);
 
+	// Photon Energy
+	mUsePhotonEnergy = fConfigFile->read("unp_use_photon_energy", false);
 
 	std::cout << "**** TRemiUnpackProc: Read information from Config File" << std::endl;
 	
@@ -211,6 +214,20 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	if (mUseIntensity)
 	{
 		fHistIntensity = MakeH1<TH1I>("IntensityValue", "Intensity of single shot event", "unp_hist_intensity_bins", "unp_hist_intensity_min", "unp_hist_intensity_max", "Unpack/Intensity", "Intensity");
+	}
+
+	// Photon Energy
+	if (mUsePhotonEnergy)
+	{
+		fHistPhotonEnergy = MakeH1<TH1I>("PhotonEnergy", "Photon Energy", "unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max", "Unpack/PhotonEnergy", "Photon Energy [eV]");
+	}
+
+	if (mUseIntensity && mUsePhotonEnergy)
+	{
+		fHistIntensityPhotonEnergy = MakeH2<TH2I>("PhotonEnergy_Intensity", "Photon Energy vs. Intensity",
+													"unp_hist_intensity_bins", "unp_hist_intensity_min", "unp_hist_intensity_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													"Unpack/PhotonEnergy", "Intensity", "Photon Energy [eV]");
 	}
 
 	//Minibunches
@@ -837,10 +854,21 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	if (mUseIntensity)
 	{
-		mIntensity = fInput->fiADC[mAdcChanIntensity];
+		if (mUseExternalIntensity)
+			mIntensity = fInput->fiIntensity;
+		else
+			mIntensity = fInput->fiADC[mAdcChanIntensity];
 		fHistIntensity->Fill(mIntensity);
 	}
+	if (mUsePhotonEnergy)
+	{
+		fHistPhotonEnergy->Fill(fInput->fiPhotonEnergy);
+	}
 
+	if (mUseIntensity && mUsePhotonEnergy)
+	{
+		fHistIntensityPhotonEnergy->Fill(mIntensity, fInput->fiPhotonEnergy);
+	}
 
 //	EXAMPLE: How to create the same histogram as above via "Fill & Go"
 //	FillTo1DHist(mMbIndex, "Test", "Test Test", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Folder");
@@ -890,12 +918,19 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		{
 			fOutput->AddIon(mHit_r[j]);
 		}
-		fOutput->fiDelay = mDelay;
+		if (mUseDelay)
+			fOutput->fiDelay = mDelay;
+		else // forward input delay when not handled separately
+			fOutput->fiDelay = fInput->fiDelay;
 		
 		if (mUseIntensity)
-			fOutput->fiIntensity = fInput->fiADC[mAdcChanIntensity];
+			fOutput->fiIntensity = mIntensity;
+		else// forward input intensity when not handled separately
+			fOutput->fiIntensity = fInput->fiIntensity;
 		
 		fOutput->fiMinibunchIndex = mMbIndex;
+		fOutput->fiPulseID = fInput->fiPulseID;
+		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 	}
 	
 	fOutput->SetValid(valid);

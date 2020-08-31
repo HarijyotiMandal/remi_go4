@@ -9,8 +9,9 @@ acq_crosscorr_present = false		# true for data with cross-correlator signal, fal
 acq_streakcam_present = false		# true for data with average streak cam signal, false without
 acq_streakcam_fast_present = false	# true for data with fast streak cam signal, false without
 acq_bam_present = false			# true for data with BAM signal, false without
-acq_gmd_present = false			# true for data with GMD-signal, false without
-
+acq_gmd_present = false			# true for data with pulse resolved GMD-signal as array, false without
+acq_intensity_present = false		# true for data with intensity signal, false without
+acq_photon_energy_present = false	# true for data with photon energy signal, false without
 use_conpar_online = false		# Read conpar_online.C macro at init
 
 num_acq_chan = 16
