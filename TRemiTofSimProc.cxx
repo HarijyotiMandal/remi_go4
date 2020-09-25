@@ -470,9 +470,9 @@ void TRemiTofSimProc::SimulateElectron(TRemiElectronHit& Hit, TRemiPxyz Momentum
 
 	
 	
-	if( fParaSpect->MagneticTheta==0  || fParaSpect->MagneticField==0)
+	if( fParaSpect->MagneticTheta==0  && fParaSpect->MagneticField==0)
 	{
-		//Total time in [ns]:
+		//Total time in [ns]: 
 		Hit.SetTof(time/ 1.0e-9);
 		// Position in [m]
 		//Magnetic field parallel to electric field
