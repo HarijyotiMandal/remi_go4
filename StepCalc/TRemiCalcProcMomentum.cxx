@@ -340,10 +340,14 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 	Float_t omega, alpha, pr, phi, b_field, PtransConst;
 	
 	// Constant for transverse momentum
+	PtransConst = 0;
 	if (fParaMom->MagneticField)
 		PtransConst = mAbsCharge * mMILLI / (2 * mAUP);
 
 	// Constants for Newton algorithm
+	n_dm = 0;
+	n_twoam = 0;
+	n_twomq = 0;
 	if (fParaMom->drift)
 	{
 		n_dm = fParaMom->drift * static_cast<Float_t> (mMass / mNANO / mAUP);
