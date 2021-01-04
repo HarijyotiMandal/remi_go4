@@ -787,12 +787,12 @@ void TRemiIncludeFunctions::AddGraphToPicture(TGraph* graph, TGo4Picture* pictur
 			for (Int_t i=0; i<numobj; i++)
 				if (TString(graph->GetName()) == TString(picture->Pic(posY, posX)->GetObjName(i)) )
 					existing = kTRUE;
-				
-				if ( existing == kFALSE )
-				{
-					picture->SetSuperimpose(true);
-					picture->Pic(posY, posX)->AddObject(graph);
-				}
+
+			if ( existing == kFALSE )
+			{
+				picture->SetSuperimpose(true);
+				picture->Pic(posY, posX)->AddObject(graph);
+			}
 		}
 	}
 }

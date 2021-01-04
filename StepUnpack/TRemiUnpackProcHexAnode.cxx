@@ -923,7 +923,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 						v2It = VectorV2.begin(); 
 					else 
 						v1It = VectorV1.begin(); // reset second v iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-						FoundHit = kTRUE;
+					FoundHit = kTRUE;
 					NumReconstruct++;
 					break; // break w loop, because first a new u and w hit have to be generated
 				}
@@ -984,7 +984,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUV()
 					u2It = VectorU2.begin(); 
 				else 
 					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break v loop, because first a new u hit has to be generated
 			}
@@ -1041,7 +1041,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUW()
 					u2It = VectorU2.begin(); 
 				else 
 					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break w loop, because first a new u hit has to be generated
 			}
@@ -1098,7 +1098,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpVW()
 					v2It = VectorV2.begin(); 
 				else 
 					v1It = VectorV1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break w loop, because first a new u hit has to be generated
 			}
