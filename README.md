@@ -1,4 +1,4 @@
-#GENERiC - Grand unifiEd reactioN microscopE souRce Code
+# GENERiC - Grand unifiEd reactioN microscopE souRce Code
 
 Reaction Microscope analysis code written within the GSI's [Go4](https://gsi.de/go4) framework.
 
