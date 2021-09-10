@@ -17,17 +17,18 @@ A working Go4 installation is needed, which in turn needs an installation of CER
 - [ROOT git](https://github.com/root-project/root)
 - [Go4 subversion](https://subversion.gsi.de/go4/trunk)
 - [go4py subversion](https://subversion.gsi.de/go4/app/go4py/)
-- [GENERiC subversion](lfs2.mpi-hd.mpg.de/d31/ullrich/e2e/go4code)
-- [GENERiC4FLASH websvn](https://www.mpi-hd.mpg.de/personalhomes/flashadm/websvn/)
-
+- [GENERiC git](https://git.mpi-hd.mpg.de/FlashREMI/GENERiC)
 
 ## Documentation
 
 - [GENERiC4FLASH web documentation](https://www.mpi-hd.mpg.de/personalhomes/flashadm/docs/)
 - PDF/LaTeX and HTML: Run `make docs` in the analysis folder (needs [Doxygen](https://www.doxygen.org/)). Results can be found in _./doc/_ subfolder.
 
+## Tutorials
+
+- [FlashRemi Go4Practice](https://git.mpi-hd.mpg.de/FlashREMI/Go4Practice)
 
 ## Contact
 
-In case of problems, errors, bugs, feature ideas, etc. please [let us know](mailto:sven.augustin@mpi-hd.mpg.de?subject=I%20<3%20GENERiC !!!)!
+In case of problems, errors, bugs, feature ideas, etc. please [let us know](mailto:hannes.lindenblatt@mpi-hd.mpg.de?subject=I%20<3%20GENERiC !!!)!
 
