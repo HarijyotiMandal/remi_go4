@@ -7,12 +7,17 @@
 
 #include "TRemiUnpackEvent.h"
 
-
 /** \brief Default constructor */
 TRemiUnpackEvent::TRemiUnpackEvent() 
   :TRemiEventElement(),
   fiIonHits(),
-  fiElectronHits()
+  fiElectronHits(),
+  fiIonXs(),
+  fiIonYs(),
+  fiIonTOFs(),
+  fiElectronXs(),
+  fiElectronYs(),
+  fiElectronTOFs()
 { 
 }
 
@@ -20,7 +25,13 @@ TRemiUnpackEvent::TRemiUnpackEvent()
 TRemiUnpackEvent::TRemiUnpackEvent(const char* name) 
   :TRemiEventElement(name),
   fiIonHits(),
-  fiElectronHits()
+  fiElectronHits(),
+  fiIonXs(),
+  fiIonYs(),
+  fiIonTOFs(),
+  fiElectronXs(),
+  fiElectronYs(),
+  fiElectronTOFs()
 { 
 }
 //***********************************************************
@@ -39,6 +50,13 @@ void TRemiUnpackEvent::CheckSizes(Int_t numElec , Int_t numIon )
 {
 	fiElectronHits.resize(numElec);
 	fiIonHits.resize(numIon);
+
+	fiIonXs.resize(numIon);
+	fiIonYs.resize(numIon);
+	fiIonTOFs.resize(numIon);
+	fiElectronXs.resize(numElec);
+	fiElectronYs.resize(numElec);
+	fiElectronTOFs.resize(numElec);
 }
 
 
@@ -50,6 +68,13 @@ void  TRemiUnpackEvent::Clear(Option_t *t)
 	TRemiEventElement::Clear();
 	fiIonHits.clear();
 	fiElectronHits.clear();
+
+	fiIonXs.clear();
+	fiIonYs.clear();
+	fiIonTOFs.clear();
+	fiElectronXs.clear();
+	fiElectronYs.clear();
+	fiElectronTOFs.clear();
 }
 
 /**
@@ -59,6 +84,10 @@ void  TRemiUnpackEvent::Clear(Option_t *t)
 void TRemiUnpackEvent::AddIon(const TRemiDetectorHit& IonHit)
 {
 	fiIonHits.push_back(IonHit);
+
+	fiIonXs.push_back(IonHit.X());
+	fiIonYs.push_back(IonHit.Y());
+	fiIonTOFs.push_back(IonHit.Tof());
 }
 
 
@@ -69,6 +98,10 @@ void TRemiUnpackEvent::AddIon(const TRemiDetectorHit& IonHit)
 void TRemiUnpackEvent::AddElectron(const TRemiDetectorHit& ElectronHit)
 {
 	fiElectronHits.push_back(ElectronHit);
+
+	fiElectronXs.push_back(ElectronHit.X());
+	fiElectronYs.push_back(ElectronHit.Y());
+	fiElectronTOFs.push_back(ElectronHit.Tof());
 }
 
 

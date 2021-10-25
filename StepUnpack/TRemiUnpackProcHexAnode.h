@@ -168,7 +168,10 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		TH2I*	fScalefactors;	///< Histograms showing optimal scale factors for each event
 		//@}
 		
-		TH1I*	fFindShiftW;
+		/** \name  Hex anode layer shift parameter optimisation */
+		//@{
+		TH1I*	fFindShiftW;	///< Histogram showing deviation of layer W from other two, allows to read shift parameter for each event
+		//@}
 		
 		/** \name Time sum conditions */
 		//@{

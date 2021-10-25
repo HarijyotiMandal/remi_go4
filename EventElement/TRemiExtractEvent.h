@@ -32,6 +32,15 @@ class TRemiExtractEvent : public TRemiEventElement
 		std::vector<Float_t>	 fiADC;	///< contents of the ADC channels. Size of the array given by value num_adc_chan in configuration file
 		std::vector< std::vector<Float_t> >	fiTDC;	//[fiNumTdcChan] Array of fiNumTdcChan TArrayF arrays
 		
+		// FEL/Laser parameters redecleration
+		Float_t	fiDelay;		///< Delay value
+		Float_t	fiIntensity;		///< Intensity value
+		Float_t fiPhotonEnergy;		///< Photon energy value
+		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
+		Int_t	fiPulseID;		///< FLASH PulseID
+		Int_t	fiPulseIDdirect;		///< FLASH PulseID
+
+		
 	private:
 		
 	ClassDef(TRemiExtractEvent, 1);

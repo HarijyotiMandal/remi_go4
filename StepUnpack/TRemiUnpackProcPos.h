@@ -88,6 +88,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		TH2I*	fSortDelayVsXConTof;
 		TH2I*	fSortDelayVsYConTof;
+		TH2I*	fSortDelayVsRConTof;
 		TH2I*	fSortDelayVsXConTofConY;
 		
 		TH2I*	fSortXvsRealtimeConTof;	///< Histogram for sorted X vs. the real time of reading in the data

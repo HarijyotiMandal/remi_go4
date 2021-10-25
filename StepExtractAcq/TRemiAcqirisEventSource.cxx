@@ -97,6 +97,10 @@ void TRemiAcqirisEventSource::InitGeneral()
 	mAdcChanStreakCamFast = fConfigFile->read ("acq_adc_chan_streakcamfast", -1);
 	mAdcChanPpDelayEnc = fConfigFile->read ("acq_adc_chan_ppdelay_enc", -1);
 	
+	mDOOCSChanDelay = fConfigFile->read ("acq_delay_doocs_channel", -1);
+	mDOOCSChanPhotonEnergy = fConfigFile->read ("acq_photon_energy_doocs_channel", -1);
+	mDOOCSChanIntensity = fConfigFile->read ("acq_intensity_doocs_channel", -1);
+
 	mUseTdcVeto = std::vector<Bool_t> (mNumTdcChan);
 	mUseTdcOverlap = std::vector<Bool_t> (mNumTdcChan);
 	mTdcSourceChannel = std::vector<Int_t> (mNumTdcChan);
@@ -274,8 +278,8 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		}
 	}
 
-	if ( (hitsadc + hitstdc) > 0 )
-	{
+//	if ( (hitsadc + hitstdc) > 0 ) //FIXME ??? norms will be wrong?
+//	{
 		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
 		if (mAdcChanEventId != -1)
 			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
@@ -291,16 +295,15 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 			if (mAdcChanBunchId != -1)
 				fOutput->fiADC[mAdcChanBunchId] = fAcqirisEvent.getBunchID();
 		}
+		if (fAcqirisEvent.getBunchIdDirectPresent())
+		{
+			fOutput->fiPulseIDdirect = fAcqirisEvent.getBunchIDdirect();
+		}
 		if (fAcqirisEvent.getPpDelayPresent())
 		{
-			fOutput->fiDelay = fAcqirisEvent.getPPdelay();
 			if (mAdcChanPpDelay != -1)
 				fOutput->fiADC[mAdcChanPpDelay] = fAcqirisEvent.getPPdelay();
 		}
-		if (fAcqirisEvent.getIntensityPresent())
-			fOutput->fiIntensity = fAcqirisEvent.getIntensity();
-		if (fAcqirisEvent.getPhotonEnergyPresent())
-			fOutput->fiPhotonEnergy = fAcqirisEvent.getPhotonEnergy();
 		if (fAcqirisEvent.getStreakCamPresent() && (mAdcChanStreakCam != -1))
 			fOutput->fiADC[mAdcChanStreakCam] = fAcqirisEvent.getStreakCam();
 		if (fAcqirisEvent.getCrossCorrPresent() && (mAdcChanCrossCorr != -1))
@@ -314,19 +317,118 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 
 		mValidOutputEvent = kTRUE;	// Save event if at least one value has been transferred to Output object
 		
+		switch (mDOOCSChanDelay)  {
+			case 0:
+				if (fAcqirisEvent.getBunchIdPresent())
+					fOutput->fiDelay = fAcqirisEvent.getBunchID();
+				break;
+			case 1:
+				if (fAcqirisEvent.getPpDelayPresent())
+					fOutput->fiDelay = fAcqirisEvent.getPPdelay();
+				break;
+			case 2:
+				if (fAcqirisEvent.getDelayEncPresent())
+					fOutput->fiDelay = fAcqirisEvent.getPPdelayEnc();
+				break;
+			case 3:
+				if (fAcqirisEvent.getCrossCorrPresent())
+					fOutput->fiDelay = fAcqirisEvent.getCrossCorr();
+				break;
+			case 4:
+				if (fAcqirisEvent.getStreakCamPresent())
+					fOutput->fiDelay = fAcqirisEvent.getStreakCam();
+				break;
+			case 5:
+				if (fAcqirisEvent.getStreakCamFastPresent())
+					fOutput->fiDelay = fAcqirisEvent.getStreakCamFast();
+				break;
+			case 6:
+				if (fAcqirisEvent.getBamPresent())
+					fOutput->fiDelay = fAcqirisEvent.getBam();
+				break;
+			default:
+				break;
+		}
+		switch (mDOOCSChanIntensity)  {
+			case 0:
+				if (fAcqirisEvent.getBunchIdPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getBunchID();
+				break;
+			case 1:
+				if (fAcqirisEvent.getPpDelayPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getPPdelay();
+				break;
+			case 2:
+				if (fAcqirisEvent.getDelayEncPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getPPdelayEnc();
+				break;
+			case 3:
+				if (fAcqirisEvent.getCrossCorrPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getCrossCorr();
+				break;
+			case 4:
+				if (fAcqirisEvent.getStreakCamPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getStreakCam();
+				break;
+			case 5:
+				if (fAcqirisEvent.getStreakCamFastPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getStreakCamFast();
+				break;
+			case 6:
+				if (fAcqirisEvent.getBamPresent())
+					fOutput->fiIntensity = fAcqirisEvent.getBam();
+				break;
+			default:
+				break;
+		}
+		switch (mDOOCSChanPhotonEnergy)  {
+			case 0:
+				if (fAcqirisEvent.getBunchIdPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getBunchID();
+				break;
+			case 1:
+				if (fAcqirisEvent.getPpDelayPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getPPdelay();
+				break;
+			case 2:
+				if (fAcqirisEvent.getDelayEncPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getPPdelayEnc();
+				break;
+			case 3:
+				if (fAcqirisEvent.getCrossCorrPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getCrossCorr();
+				break;
+			case 4:
+				if (fAcqirisEvent.getStreakCamPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getStreakCam();
+				break;
+			case 5:
+				if (fAcqirisEvent.getStreakCamFastPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getStreakCamFast();
+				break;
+			case 6:
+				if (fAcqirisEvent.getBamPresent())
+					fOutput->fiPhotonEnergy = fAcqirisEvent.getBam();
+				break;
+			default:
+				break;
+		}
+
+
 		// Fill ADC Histograms
 		for (UInt_t i=0; i<mNumAdcChan; i++)
 		{
 			fHistAdc[i]->Fill(fOutput->fiADC[i]);
 			fHistAdcMinibunch[i]->Fill(mMinibunchIndex, fOutput->fiADC[i]);
 		}
-	}
+//	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
 	mMinibunchIndex++;
 	if (mMinibunchIndex >= fParaSingleShot->NumMinibunches)
 		mEventHasData = kFALSE;
 
+	mValidOutputEvent = kTRUE;	// Always save events! Important for Normalizations.
 	fOutput->SetValid(mValidOutputEvent);
 	return kTRUE;
 }

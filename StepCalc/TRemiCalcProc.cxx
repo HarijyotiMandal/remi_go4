@@ -148,6 +148,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		fPhotonEnergy_input = MakeH1<TH1I> ("PhotonEnergy_input", "Photon Energy value from Unpack step", "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder);
 	}
+	folder = basefolder + "/Input/Delay";
+	if (mUseDelay)
+	{
+		fDelay_input = MakeH1<TH1I> ("Delay_input", "Delay value from Unpack step", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder);
+	}
 
 
 
@@ -630,6 +635,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mDelay = fInput->fiDelay - fParaDelayShift->Value;
 			if (mSymmetricDelay)
 				mDelay = TMath::Abs(mDelay);
+			fDelay_input->Fill(mDelay);
 		}
 		else
 			mDelay = 0;
@@ -901,6 +907,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->AddParticle(*(fOutputMomCalc[i]->GetCalculatedParticles()[j]));
 				OutputCounter++;
 			}
+			fOutput->AddParticleVector(fOutputMomCalc[i]);
 		}
 
 		// Loop through all coincidence channels selected for output
@@ -914,9 +921,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 		}
 
-		if (OutputCounter)
-			valid = kTRUE;       // events are not stored until kTRUE is set
-
 		if (mUseDelay)
 			fOutput->fiDelay = mDelay;
 		else // forward input delay when not handled separately
@@ -926,6 +930,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 		fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
 		fOutput->fiPulseID = fInput->fiPulseID;
+		fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
+		
+		valid = kTRUE;       // always return a event
 
 	} //  if (inputevt->IsValid())
 

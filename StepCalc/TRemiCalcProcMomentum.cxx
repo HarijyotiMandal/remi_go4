@@ -275,6 +275,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
 	fXY_centering = MakeH2<TH2I>(hname, htitle, 1, -1., 1., 1, -1., 1., folder, "X", "Y");
 	
+	hname = "Tof_" + mShortName;
+	htitle = "Time of flight " + mLongName;
+	fTOF = MakeH1<TH1I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "TOF[ns]");
+	
 	hname = "X_Tof_" + mShortName;
 	htitle = "X vs. Time of flight " + mLongName;
 	fX_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","X[mm]");
@@ -282,6 +286,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "Y_Tof_" + mShortName;
 	htitle = "Y vs. Time of flight " + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
+	
+	hname = "R_Tof_" + mShortName;
+	htitle = "R vs. Time of flight " + mLongName;
+	fR_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, 0, hist_xy_max, folder, "TOF[ns]","R[mm]");	
 	
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
@@ -435,10 +443,14 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 	Float_t omega, alpha, pr, phi, b_field, PtransConst;
 	
 	// Constant for transverse momentum
+	PtransConst = 0;
 	if (fParaMom->MagneticField)
 		PtransConst = mAbsCharge * mMILLI / (2 * mAUP);
 
 	// Constants for Newton algorithm
+	n_dm = 0;
+	n_twoam = 0;
+	n_twomq = 0;
 	if (fParaMom->drift)
 	{
 		n_dm = fParaMom->drift * static_cast<Float_t> (mMass / mNANO / mAUP);
@@ -572,8 +584,10 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 		
 		// check histograms for LinCor correction of electron wiggles
+		fTOF->Fill( (*PartIt)->Tof() );
 		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
 		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
+		fR_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->R() );
 		
 		// Centering histograms
 		fRadius->Fill( (*PartIt)->Length() );

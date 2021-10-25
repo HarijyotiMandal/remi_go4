@@ -36,6 +36,16 @@ void TRemiCalcEvent::Clear(Option_t *t)
 	TRemiEventElement::Clear();
 	fParticles.clear();
 	fCoincidences.clear();
+	fiShortname_vector.clear();
+	fiMass_vector.clear();
+	fiEnergy_vector.clear();
+	fiPx_vector.clear();
+	fiPy_vector.clear();
+	fiPz_vector.clear();
+	fiX_vector.clear();
+	fiY_vector.clear();
+	fiTof_vector.clear();
+
 }
 
 /** 
@@ -66,7 +76,28 @@ void TRemiCalcEvent::AddCoincidence(const TRemiCoincidence& NewCoinc)
 	fCoincidences.push_back(NewCoinc);
 }
 
+/**
+* \brief Add a particle to the event
+* \param NewPart TRemiParticle object to add
+*/
+void TRemiCalcEvent::AddParticleVector(TRemiCalcProcMomentum* fOutputMomCalc)
+{
+	TRemiParticle* this_one;
+	for (UInt_t i=0; i<fOutputMomCalc->GetCalculatedParticles().size(); i++)
+	{
+		this_one = fOutputMomCalc->GetCalculatedParticles()[i];
 
+		fiShortname_vector.push_back(fOutputMomCalc->GetShortName());
+		fiMass_vector.push_back(this_one->GetMass());
+		fiEnergy_vector.push_back(this_one->Energy());
+		fiPx_vector.push_back(this_one->Mom().X());
+		fiPy_vector.push_back(this_one->Mom().Y());
+		fiPz_vector.push_back(this_one->Mom().Z());
+		fiX_vector.push_back(this_one->X());
+		fiY_vector.push_back(this_one->Y());
+		fiTof_vector.push_back(this_one->Tof());
+	}
+}
 
 
 
