@@ -580,7 +580,7 @@ void TRemiUnpackProcHexAnode::SortDetector()
 		// Construct a bitmask to see which layers have content fulfilling the timesum to the current McpValue
 		LayerEventMask = ( (RandomWalk & 0x1) ? FindSingleLayerEvent(u1It, u2It, VectorU1, VectorU2, *McpIt, fconTsum_u, fconSortU1, fconSortU2, fAllTsum_u) : FindSingleLayerEvent(u2It, u1It, VectorU2, VectorU1, *McpIt, fconTsum_u, fconSortU2, fconSortU1, fAllTsum_u) ) + ( (RandomWalk & 0x2) ? FindSingleLayerEvent(v1It, v2It, VectorV1, VectorV2, *McpIt, fconTsum_v, fconSortV1, fconSortV2, fAllTsum_v) : FindSingleLayerEvent(v2It, v1It, VectorV2, VectorV1, *McpIt, fconTsum_v, fconSortV2, fconSortV1, fAllTsum_v) ) * 2 + ( (RandomWalk & 0x4) ? FindSingleLayerEvent(w1It, w2It, VectorW1, VectorW2, *McpIt, fconTsum_w, fconSortW1, fconSortW2, fAllTsum_w) : FindSingleLayerEvent(w2It, w1It, VectorW2, VectorW1, *McpIt, fconTsum_w, fconSortW2, fconSortW1, fAllTsum_w) ) * 4;
 		
-		// We have to distiguish which wires have hat valid hits
+		// We have to distiguish which wires have had valid hits
 		switch (LayerEventMask)
 		{
 			case 7 : // All wires
@@ -735,12 +735,10 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	if (mUseScalef)
 		FindBestScalefactors(uvalue, vvalue, wvalue);
 	
-
 	if ( (uvalue < 5) && (vvalue < 5) )
 	{
 		fFindShiftW->Fill(GetScaledValue(wvalue));
 	}
-
 	
 	uvalue = GetScaledUvalue(uvalue);
 	vvalue = GetScaledVvalue(vvalue);
@@ -925,7 +923,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUVW()
 						v2It = VectorV2.begin(); 
 					else 
 						v1It = VectorV1.begin(); // reset second v iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-						FoundHit = kTRUE;
+					FoundHit = kTRUE;
 					NumReconstruct++;
 					break; // break w loop, because first a new u and w hit have to be generated
 				}
@@ -986,7 +984,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUV()
 					u2It = VectorU2.begin(); 
 				else 
 					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break v loop, because first a new u hit has to be generated
 			}
@@ -1043,7 +1041,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpUW()
 					u2It = VectorU2.begin(); 
 				else 
 					u1It = VectorU1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break w loop, because first a new u hit has to be generated
 			}
@@ -1100,7 +1098,7 @@ Int_t TRemiUnpackProcHexAnode::ReconstructMcpVW()
 					v2It = VectorV2.begin(); 
 				else 
 					v1It = VectorV1.begin(); // reset second u iterator. Note: always the iterator passed second to fReconstruct->RecoMCP has to be reseted
-					FoundHit = kTRUE;
+				FoundHit = kTRUE;
 				NumReconstruct++;
 				break; // break w loop, because first a new u hit has to be generated
 			}
@@ -1551,15 +1549,11 @@ void TRemiUnpackProcHexAnode::FindBestScalefactors(Float_t &uvalue, Float_t &vva
 {
 	Float_t this_u, this_v, this_w, scale_v, scale_w, best_scale_v=0, best_scale_w=0, error, minerror = mScalefMinerror;
 
-//	this_u = uvalue / fParaPos->scaleU; // un-apply current scale factor for u
 	this_u = GetScaledValue(uvalue);
 
 	for (scale_v = mScalefMin; scale_v < mScalefMax; scale_v += mScalefStepsize)
 		for (scale_w = mScalefMin; scale_w < mScalefMax; scale_w += mScalefStepsize)
 		{
-
-//			this_v = vvalue / fParaPos->scaleV * scale_v;
-//			this_w = wvalue / fParaPos->scaleW * scale_w;
 			this_v = GetScaledValue(vvalue, scale_v);
 			this_w = GetScaledValue(wvalue, scale_w, fParaPos->shiftW);
 
@@ -1578,24 +1572,22 @@ void TRemiUnpackProcHexAnode::FindBestScalefactors(Float_t &uvalue, Float_t &vva
 Float_t TRemiUnpackProcHexAnode::GetScaledUvalue(Float_t Udiff)
 {
 	return GetScaledValue(Udiff, fParaPos->scaleU);
-//	return Udiff * fParaPos->scaleU * fParaPos->size_mm / fParaPos->size_raw;
 }
 
 /** \brief Scales the raw difference V1 - V2 to the final V value */
 Float_t TRemiUnpackProcHexAnode::GetScaledVvalue(Float_t Vdiff)
 {
 	return GetScaledValue(Vdiff, fParaPos->scaleV);
-//	return Vdiff * fParaPos->scaleV * fParaPos->size_mm / fParaPos->size_raw;
 }
 
 /** \brief Scales the raw difference W1 - W2 to the final W value */
 Float_t TRemiUnpackProcHexAnode::GetScaledWvalue(Float_t Wdiff)
 {
 	return GetScaledValue(Wdiff, fParaPos->scaleW, fParaPos->shiftW);
-//	return Wdiff * fParaPos->scaleW * fParaPos->size_mm / fParaPos->size_raw + fParaPos->shiftW;
 }
 
 
+/** \brief Scales and shifts a raw difference to the final value in mm */
 Float_t TRemiUnpackProcHexAnode::GetScaledValue(Float_t diff, Float_t scale, Float_t shift)
 {
 	return diff * scale * fParaPos->size_mm / fParaPos->size_raw + shift;
