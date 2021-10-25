@@ -30,5 +30,5 @@ A working Go4 installation is needed, which in turn needs an installation of CER
 
 ## Contact
 
-In case of problems, errors, bugs, feature ideas, etc. please [let us know](mailto:hannes.lindenblatt@mpi-hd.mpg.de?subject=I%20<3%20GENERiC !!!)!
+In case of problems, errors, bugs, feature ideas, etc. please [let us know](mailto:hannes.lindenblatt@mpi-hd.mpg.de?subject=I%20<3%20GENERiC%20!!!)!
 
