@@ -280,7 +280,7 @@ Float_t TRemiPxyz::Theta () const
 } 
 
 /**
- * \brief Returns polar angle over the hole surface
+ * \brief Returns polar angle over the whole surface
  * \return Angle ranges from 0 to 360 deg
  */
 Float_t TRemiPxyz::Theta2Pi () const
