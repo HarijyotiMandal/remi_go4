@@ -121,6 +121,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 
 		// Minibunch conditions
 		TRemiWhitelistCond*	fconMbLaserOn;
+		TRemiWhitelistCond*	fconMbFELOn;
 		TRemiWhitelistCond*	fconMbLaserOff;
 
 

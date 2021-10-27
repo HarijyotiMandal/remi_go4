@@ -35,7 +35,7 @@ TRemiUnpackProcDelayline::TRemiUnpackProcDelayline()
 TRemiUnpackProcDelayline::TRemiUnpackProcDelayline(ConfigFile* UnpackConf, TString particle) :
 	TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, binsname, minname, maxname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
+	TString fieldname, binsname, minname, maxname, basename="unp_", hname, htitle, folder, basefolder = "UnpackFullTrain", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle;
 
 	//------------------------------------------//
 	// Read information from configuration file //

@@ -40,6 +40,26 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 {
 	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "UnpackFullTrain", cname, ctitle;
 
+	fieldname = "unp_laser_start";
+	UInt_t laser_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "unp_laser_stop";
+	UInt_t laser_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "unp_laser_step";
+	UInt_t laser_step = fConfigFile->read(fieldname.Data(), 1);
+
+	fieldname = "unp_fel_start";
+	UInt_t fel_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "unp_fel_stop";
+	UInt_t fel_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "unp_fel_step";
+	UInt_t fel_step = fConfigFile->read(fieldname.Data(), 1);
+
+	// Minibunch index conditions
+	folder = basefolder + "/Minibunch";
+	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on", "Minibunch with laser", laser_start, laser_stop, laser_step, folder);
+	fconMbFELOn    = MakeWhitelistCon("mb_FEL_on",   "Minibunch with FEL",   fel_start,   fel_stop,   fel_step,   folder);
+
+
 	// Reload Minibunch index conditions
 	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
 	fconMbLaserOff = MakeWhitelistCon("mb_laser_off");
@@ -239,7 +259,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	// Laser on
-	basefolder = "UnpackLOLO/Laser_on";
+	basefolder = "UnpackLOLO/Laser_on_FEL_on";
 
 
 	//-------------------//
@@ -248,7 +268,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	folder = basefolder + "/" + mShortName + "_all";
-	hname = "Laser_on_Tof_" + mShortName + "_all";
+	hname = "Laser_on_FEL_on_Tof_" + mShortName + "_all";
 	htitle = "Laser on " + mLongName + " time-of-flight all hits";
 	fLonTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
@@ -257,11 +277,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	{
 		folder = basefolder + "/Delay/" + mShortName;
 
-		hname = "Laser_on_DelayTof_" + mShortName + "_all";
+		hname = "Laser_on_FEL_on_DelayTof_" + mShortName + "_all";
 		htitle = "Laser on Delay vs. " + mLongName + "time-of-flight all hits";
 		fLonDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
-		hname = "Laser_on_Delay_ct_" + mShortName + "_all";
+		hname = "Laser_on_FEL_on_Delay_ct_" + mShortName + "_all";
 		htitle = "Laser on Delay with " + mLongName + " time-of-flight condition for all hits";
 		fLonDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 
@@ -272,7 +292,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 
-	hname = "Laser_on_McpHits_" + mShortName;
+	hname = "Laser_on_FEL_on_McpHits_" + mShortName;
 	htitle = "Laser on No. of MCP Hits " + mLongName + " detector";
 	fLonMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 
@@ -283,7 +303,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Neighbouring hits difference spectra
 	folder = basefolder + "/" + mShortName + "_all/det/diff";
 
-	hname = "Laser_on_TofDiff_" + mShortName + "_all";
+	hname = "Laser_on_FEL_on_TofDiff_" + mShortName + "_all";
 	htitle = "Laser on Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
 	binsname = basename + "hist_tofdiff_bins";
 	minname = basename + "hist_tofdiff_min";
@@ -297,15 +317,15 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Conditions for the particles' times-of-flight
 
 	folder = basefolder + "/" + mShortName + "/all";
-	cname = "Laser_on_c_Tof_" + mShortName + "_all";
+	cname = "Laser_on_FEL_on_c_Tof_" + mShortName + "_all";
 	ctitle = "Laser on " + mLongName + " Time-of-flight condition for all hits";
-	hname = "Laser_on_Tof_" + mShortName + "_all";
+	hname = "Laser_on_FEL_on_Tof_" + mShortName + "_all";
 	fLonCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 
 
 
 	// Laser off
-	basefolder = "UnpackLOLO/Laser_off";
+	basefolder = "UnpackLOLO/Laser_off_FEL_on";
 
 
 	//-------------------//
@@ -314,7 +334,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	folder = basefolder + "/" + mShortName + "_all";
-	hname = "Laser_off_Tof_" + mShortName + "_all";
+	hname = "Laser_off_FEL_on_Tof_" + mShortName + "_all";
 	htitle = "Laser off " + mLongName + " time-of-flight all hits";
 	fLoffTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
@@ -323,11 +343,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	{
 		folder = basefolder + "/Delay/" + mShortName;
 
-		hname = "Laser_off_DelayTof_" + mShortName + "_all";
+		hname = "Laser_off_FEL_on_DelayTof_" + mShortName + "_all";
 		htitle = "Laser off Delay vs. " + mLongName + "time-of-flight all hits";
 		fLoffDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
-		hname = "Laser_off_Delay_ct_" + mShortName + "_all";
+		hname = "Laser_off_FEL_on_Delay_ct_" + mShortName + "_all";
 		htitle = "Laser off Delay with " + mLongName + " time-of-flight condition for all hits";
 		fLoffDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 
@@ -338,7 +358,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 
-	hname = "Laser_off_McpHits_" + mShortName;
+	hname = "Laser_off_FEL_on_McpHits_" + mShortName;
 	htitle = "Laser off No. of MCP Hits " + mLongName + " detector";
 	fLoffMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 
@@ -349,7 +369,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Neighbouring hits difference spectra
 	folder = basefolder + "/" + mShortName + "_all/det/diff";
 
-	hname = "Laser_off_TofDiff_" + mShortName + "_all";
+	hname = "Laser_off_FEL_on_TofDiff_" + mShortName + "_all";
 	htitle = "Laser off Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
 	binsname = basename + "hist_tofdiff_bins";
 	minname = basename + "hist_tofdiff_min";
@@ -363,15 +383,15 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Conditions for the particles' times-of-flight
 
 	folder = basefolder + "/" + mShortName + "/all";
-	cname = "Laser_off_c_Tof_" + mShortName + "_all";
+	cname = "Laser_off_FEL_on_c_Tof_" + mShortName + "_all";
 	ctitle = "Laser off " + mLongName + " Time-of-flight condition for all hits";
-	hname = "Laser_off_Tof_" + mShortName + "_all";
+	hname = "Laser_off_FEL_on_Tof_" + mShortName + "_all";
 	fLoffCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 
 
 
 	// Laser off all
-	basefolder = "UnpackLOLO/Laser_off_all";
+	basefolder = "UnpackLOLO/Laser_on_FEL_off";
 
 
 	//-------------------//
@@ -380,7 +400,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	folder = basefolder + "/" + mShortName + "_all";
-	hname = "Laser_off_all_Tof_" + mShortName + "_all";
+	hname = "Laser_on_FEL_off_Tof_" + mShortName + "_all";
 	htitle = "Laser off all " + mLongName + " time-of-flight all hits";
 	fLoffAllTofAll = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
@@ -389,11 +409,11 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	{
 		folder = basefolder + "/Delay/" + mShortName;
 
-		hname = "Laser_off_all_DelayTof_" + mShortName + "_all";
+		hname = "Laser_on_FEL_off_DelayTof_" + mShortName + "_all";
 		htitle = "Laser off all Delay vs. " + mLongName + "time-of-flight all hits";
 		fLoffAllDelayTofAll = MakeH2<TH2I>(hname, htitle, hist_tof_bins/4, hist_tof_min, hist_tof_max, hist_delay_bins/4, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
-		hname = "Laser_off_all_Delay_ct_" + mShortName + "_all";
+		hname = "Laser_on_FEL_off_Delay_ct_" + mShortName + "_all";
 		htitle = "Laser off all Delay with " + mLongName + " time-of-flight condition for all hits";
 		fLoffAllDelayCTofAll = MakeH1<TH1I>(hname, htitle, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Delay [fs]");
 
@@ -404,7 +424,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Total counts spectra
 	folder = basefolder + "/" + mShortName + "_all/det/counts";
 
-	hname = "Laser_off_all_McpHits_" + mShortName;
+	hname = "Laser_on_FEL_off_McpHits_" + mShortName;
 	htitle = "Laser off all No. of MCP Hits " + mLongName + " detector";
 	fLoffAllMcpHits = MakeH1<TH1I>(hname, htitle, hist_hits_bins, -.5, static_cast<Float_t>(hist_hits_bins)-.5, folder);
 
@@ -415,7 +435,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Neighbouring hits difference spectra
 	folder = basefolder + "/" + mShortName + "_all/det/diff";
 
-	hname = "Laser_off_all_TofDiff_" + mShortName + "_all";
+	hname = "Laser_on_FEL_off_TofDiff_" + mShortName + "_all";
 	htitle = "Laser off all Time-of-flight differences for neighbouring hits on the " + mLongName + " detector";
 	binsname = basename + "hist_tofdiff_bins";
 	minname = basename + "hist_tofdiff_min";
@@ -429,9 +449,9 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 	// Conditions for the particles' times-of-flight
 
 	folder = basefolder + "/" + mShortName + "/all";
-	cname = "Laser_off_all_c_Tof_" + mShortName + "_all";
+	cname = "Laser_on_FEL_off_c_Tof_" + mShortName + "_all";
 	ctitle = "Laser off all " + mLongName + " Time-of-flight condition for all hits";
-	hname = "Laser_off_all_Tof_" + mShortName + "_all";
+	hname = "Laser_on_FEL_off_Tof_" + mShortName + "_all";
 	fLoffAllCon_TofAll = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, hname, folder);
 
 
@@ -581,8 +601,8 @@ void TRemiUnpackProcTof::FillTofHistograms()
 
 
 
-	// Laser on
-	if (fconMbLaserOn->Test(mMbIndex))
+	// Laser on FEL on
+	if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
 		fLonMcpHits->Fill(mNumTofHits);
 //		fLonGraphMcpHits->Fill(mNumTofHits);
@@ -605,8 +625,8 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	}
 
 
-	// Laser off
-	if (fconMbLaserOff->Test(mMbIndex))
+	// Laser off FEL on
+	if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
 		fLoffMcpHits->Fill(mNumTofHits);
 //		fLoffGraphMcpHits->Fill(mNumTofHits);
@@ -629,8 +649,8 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	}
 
 
-	// Laser off all (== not Laser on)
-	if (! fconMbLaserOn->Test(mMbIndex))
+	// Laser on FEL off
+	if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
 	{
 		fLoffAllMcpHits->Fill(mNumTofHits);
 //		fLoffAllGraphMcpHits->Fill(mNumTofHits);

@@ -236,7 +236,7 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 	
-	folder = "Unpack/" + mShortName + "/sorted";
+	folder = basefolder + "/" + mShortName + "/sorted";
 	hname = "XY_" + mShortName + "_sort";
 	cname = "cXY_" + mShortName + "_sort";
 	ctitle = mLongName + "Position condition sorted hits";
@@ -263,8 +263,8 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 
 
-	// Laser on
-	basefolder = "UnpackLOLO/Laser_on";
+	// Laser on FEL on
+	basefolder = "UnpackLOLO/Laser_on_FEL_on";
 
 	//-------------------//
 	// Create histograms //
@@ -272,56 +272,56 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms for sorted hits
 	folder = basefolder + "/" + mShortName + "_sort";
-	hname  = "Laser_on_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_Tof_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " time-of-flight sorted hits";
 	fLonSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_on_Tof_ConPos_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_Tof_ConPos_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " time-of-flight sorted hits with position condition";
 	fLonSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_on_XY_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_XY_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " position sorted hits";
 	fLonSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	hname  = "Laser_on_X_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_X_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " X coordinate sorted hits ";
 	fLonSortX = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
 
 
-	hname  = "Laser_on_Y_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_Y_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " Y coordinate sorted hits ";
 	fLonSortY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
 
-	hname  = "Laser_on_R_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_R_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " R coordinate sorted hits ";
 	fLonSortR = MakeH1<TH1I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, folder, "R [mm]");
 
 
-	hname  = "Laser_on_XY_ConTof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_XY_ConTof_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " position sorted hits with time-of-flight condition ";
 	fLonSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 
-	hname  = "Laser_on_X_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_X_Tof_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " X vs. time-of-flight sorted hits";
 	fLonSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
 
-	hname  = "Laser_on_Y_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_Y_Tof_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + " Y vs. time-of-flight sorted hits";
 	fLonSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 
-	hname  = "Laser_on_R_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_R_Tof_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + "Radius vs. time-of-flight sorted hits";
 	fLonSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_on_R_Tof_" + mShortName + "_sort_conPos";
+	hname  = "Laser_on_FEL_on_R_Tof_" + mShortName + "_sort_conPos";
 	htitle = "Laser on " + mLongName + "Radius vs. time-of-flight sorted hits with position condition";
 	fLonSortR_Tof_ConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_on_Phi_R_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_Phi_R_" + mShortName + "_sort";
 	htitle = "Laser on " + mLongName + "Azimutal angle vs. radius sorted hits";
 	fLonSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
 
@@ -332,12 +332,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fLonSortTofSepIndividual.resize(5);
 	for (UShort_t i=0; i<fLonSortTofSepIndividual.size(); i++)
 	{
-		hname.Form("Laser_on_Tof_" + mShortName + "_sort_individual_%i", i+1);
+		hname.Form("Laser_on_FEL_on_Tof_" + mShortName + "_sort_individual_%i", i+1);
 		htitle.Form("Laser on " + mLongName + " time-of-flight for hit %i", i+1);
 		fLonSortTofSepIndividual[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 	}
 
-	hname  = "Laser_on_Tof_" + mShortName + "_sort_remaining";
+	hname  = "Laser_on_FEL_on_Tof_" + mShortName + "_sort_remaining";
 	htitle = "Laser on " + mLongName + " time-of-flight for remaining hits";
 	fLonSortTofSepRemaining = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 
@@ -346,44 +346,44 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	if (mUseDelay)
 	{
 		folder = basefolder + "/" + mShortName + "_sort/Delay";
-		hname  = "Laser_on_DelayTof_ConPos_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayTof_ConPos_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLonSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_on_DelayX_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayX_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. " + mLongName + "X sorted hits";
 		fLonSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
 
-		hname  = "Laser_on_DelayY_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayY_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. " + mLongName + "Y sorted hits";
 		fLonSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_on_DelayR_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayR_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. " + mLongName + "R sorted hits";
 		fLonSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
 
-		hname  = "Laser_on_DelayTof_ConRad_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayTof_ConRad_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLonSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_on_DelayX_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayX_ConTof_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. X " + mLongName + " with condition on Tof sorted hits";
 		fLonSortDelayVsXConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
-		hname  = "Laser_on_DelayY_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayY_ConTof_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. Y " + mLongName + " with condition on Tof sorted hits";
 		fLonSortDelayVsYConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_on_DelayX_ConTof_ConY_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_on_DelayX_ConTof_ConY_" + mShortName + "_sort";
 		htitle = "Laser on Delay vs. X " + mLongName + " with condition on Tof and position Y sorted hits";
 		fLonSortDelayVsXConTofConY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 	}
 
 
-	hname  = "Laser_on_RealtimeX" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_RealtimeX" + mShortName + "_sort";
 	htitle = "Laser on Sorted X "+ mLongName +" vs. real time of reading in the data ";
 //	Double_t starttime = (Long64_t) (gSystem->Now()) / 1000;
 	fLonSortXvsRealtimeConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, starttime, starttime+1e5, folder, "X [mm]", "Time [s]");
@@ -391,15 +391,15 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms showing differences between neighbouring hits
 	folder = basefolder + "/" + mShortName + "_sort/det/diff";
-	hname  = "Laser_on_TofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_TofDiff_" + mShortName + "_sort";
 	htitle = "Laser on Time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLonSortTofDiff = MakeH1<TH1I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, folder, "Tof 2 - Tof 1 [ns]");
 
-	hname  = "Laser_on_XdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_XdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser on X differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLonSortXdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
-	hname  = "Laser_on_YdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_on_YdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser on Y differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLonSortYdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
@@ -408,24 +408,24 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 
-	folder = "UnpackLOLO/Laser_on/" + mShortName + "/sorted";
-	hname  = "Laser_on_XY_" + mShortName + "_sort";
-	cname  = "Laser_on_cXY_" + mShortName + "_sort";
+	folder = "UnpackLOLO/Laser_on_FEL_on/" + mShortName + "/sorted";
+	hname  = "Laser_on_FEL_on_XY_" + mShortName + "_sort";
+	cname  = "Laser_on_FEL_on_cXY_" + mShortName + "_sort";
 	ctitle = "Laser on " + mLongName + "Position condition sorted hits";
 	fLonSortConPos = MakePolyCon(cname, ctitle, hname, folder);
 
-	cname  = "Laser_on_c_Rad_" + mShortName;
+	cname  = "Laser_on_FEL_on_c_Rad_" + mShortName;
 	ctitle = "Laser on Position radius condition for centering histograms" + mLongName;
 	fLonConRad = MakeWinCon(cname, ctitle, fLonSortR->GetName(), folder);
 
-	cname  = "Laser_on_c_Y_" + mShortName + "_sort";
+	cname  = "Laser_on_FEL_on_c_Y_" + mShortName + "_sort";
 	ctitle = "Laser on " + mLongName + "Position Y condition for sorted hits";
 	fLonSortConY = MakeWinCon(cname, ctitle, fLonSortY->GetName(), folder);
 
 
 
 	// Laser off
-	basefolder = "UnpackLOLO/Laser_off";
+	basefolder = "UnpackLOLO/Laser_off_FEL_on";
 
 	//-------------------//
 	// Create histograms //
@@ -433,56 +433,56 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms for sorted hits
 	folder = basefolder + "/" + mShortName + "_sort";
-	hname  = "Laser_off_Tof_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_Tof_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " time-of-flight sorted hits";
 	fLoffSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_off_Tof_ConPos_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_Tof_ConPos_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " time-of-flight sorted hits with position condition";
 	fLoffSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_off_XY_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_XY_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " position sorted hits";
 	fLoffSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	hname  = "Laser_off_X_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_X_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " X coordinate sorted hits ";
 	fLoffSortX = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
 
 
-	hname  = "Laser_off_Y_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_Y_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " Y coordinate sorted hits ";
 	fLoffSortY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
 
-	hname  = "Laser_off_R_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_R_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " R coordinate sorted hits ";
 	fLoffSortR = MakeH1<TH1I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, folder, "R [mm]");
 
 
-	hname  = "Laser_off_XY_ConTof_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_XY_ConTof_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " position sorted hits with time-of-flight condition ";
 	fLoffSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 
-	hname  = "Laser_off_X_Tof_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_X_Tof_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " X vs. time-of-flight sorted hits";
 	fLoffSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
 
-	hname  = "Laser_off_Y_Tof_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_Y_Tof_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + " Y vs. time-of-flight sorted hits";
 	fLoffSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 
-	hname  = "Laser_off_R_Tof_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_R_Tof_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + "Radius vs. time-of-flight sorted hits";
 	fLoffSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_off_R_Tof_" + mShortName + "_sort_conPos";
+	hname  = "Laser_off_FEL_on_R_Tof_" + mShortName + "_sort_conPos";
 	htitle = "Laser off " + mLongName + "Radius vs. time-of-flight sorted hits with position condition";
 	fLoffSortR_Tof_ConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_off_Phi_R_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_Phi_R_" + mShortName + "_sort";
 	htitle = "Laser off " + mLongName + "Azimutal angle vs. radius sorted hits";
 	fLoffSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
 
@@ -493,12 +493,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fLoffSortTofSepIndividual.resize(5);
 	for (UShort_t i=0; i<fLoffSortTofSepIndividual.size(); i++)
 	{
-		hname.Form("Laser_off_Tof_" + mShortName + "_sort_individual_%i", i+1);
+		hname.Form("Laser_off_FEL_on_Tof_" + mShortName + "_sort_individual_%i", i+1);
 		htitle.Form("Laser off " + mLongName + " time-of-flight for hit %i", i+1);
 		fLoffSortTofSepIndividual[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 	}
 
-	hname  = "Laser_off_Tof_" + mShortName + "_sort_remaining";
+	hname  = "Laser_off_FEL_on_Tof_" + mShortName + "_sort_remaining";
 	htitle = "Laser off " + mLongName + " time-of-flight for remaining hits";
 	fLoffSortTofSepRemaining = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 
@@ -507,44 +507,44 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	if (mUseDelay)
 	{
 		folder = basefolder + "/" + mShortName + "_sort/Delay";
-		hname  = "Laser_off_DelayTof_ConPos_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayTof_ConPos_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLoffSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_off_DelayX_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayX_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. " + mLongName + "X sorted hits";
 		fLoffSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
 
-		hname  = "Laser_off_DelayY_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayY_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. " + mLongName + "Y sorted hits";
 		fLoffSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_DelayR_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayR_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. " + mLongName + "R sorted hits";
 		fLoffSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_DelayTof_ConRad_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayTof_ConRad_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLoffSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_off_DelayX_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayX_ConTof_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. X " + mLongName + " with condition on Tof sorted hits";
 		fLoffSortDelayVsXConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_DelayY_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayY_ConTof_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. Y " + mLongName + " with condition on Tof sorted hits";
 		fLoffSortDelayVsYConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_DelayX_ConTof_ConY_" + mShortName + "_sort";
+		hname  = "Laser_off_FEL_on_DelayX_ConTof_ConY_" + mShortName + "_sort";
 		htitle = "Laser off Delay vs. X " + mLongName + " with condition on Tof and position Y sorted hits";
 		fLoffSortDelayVsXConTofConY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 	}
 
 
-	hname  = "Laser_off_RealtimeX" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_RealtimeX" + mShortName + "_sort";
 	htitle = "Laser off Sorted X "+ mLongName +" vs. real time of reading in the data ";
 //	Double_t starttime = (Long64_t) (gSystem->Now()) / 1000;
 	fLoffSortXvsRealtimeConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, starttime, starttime+1e5, folder, "X [mm]", "Time [s]");
@@ -552,15 +552,15 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms showing differences between neighbouring hits
 	folder = basefolder + "/" + mShortName + "_sort/det/diff";
-	hname  = "Laser_off_TofDiff_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_TofDiff_" + mShortName + "_sort";
 	htitle = "Laser off Time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffSortTofDiff = MakeH1<TH1I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, folder, "Tof 2 - Tof 1 [ns]");
 
-	hname  = "Laser_off_XdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_XdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser off X differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffSortXdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
-	hname  = "Laser_off_YdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_off_FEL_on_YdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser off Y differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffSortYdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
@@ -569,24 +569,24 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 
-	folder = "UnpackLOLO/Laser_off/" + mShortName + "/sorted";
-	hname  = "Laser_off_XY_" + mShortName + "_sort";
-	cname  = "Laser_off_cXY_" + mShortName + "_sort";
+	folder = "UnpackLOLO/Laser_off_FEL_on/" + mShortName + "/sorted";
+	hname  = "Laser_off_FEL_on_XY_" + mShortName + "_sort";
+	cname  = "Laser_off_FEL_on_cXY_" + mShortName + "_sort";
 	ctitle = "Laser off " + mLongName + "Position condition sorted hits";
 	fLoffSortConPos = MakePolyCon(cname, ctitle, hname, folder);
 
-	cname  = "Laser_off_c_Rad_" + mShortName;
+	cname  = "Laser_off_FEL_on_c_Rad_" + mShortName;
 	ctitle = "Laser off Position radius condition for centering histograms" + mLongName;
 	fLoffConRad = MakeWinCon(cname, ctitle, fLoffSortR->GetName(), folder);
 
-	cname  = "Laser_off_c_Y_" + mShortName + "_sort";
+	cname  = "Laser_off_FEL_on_c_Y_" + mShortName + "_sort";
 	ctitle = "Laser off " + mLongName + "Position Y condition for sorted hits";
 	fLoffSortConY = MakeWinCon(cname, ctitle, fLoffSortY->GetName(), folder);
 
 
 
 	// Laser off
-	basefolder = "UnpackLOLO/Laser_off_all";
+	basefolder = "UnpackLOLO/Laser_on_FEL_off";
 
 	//-------------------//
 	// Create histograms //
@@ -594,56 +594,56 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms for sorted hits
 	folder = basefolder + "/" + mShortName + "_sort";
-	hname  = "Laser_off_all_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_Tof_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " time-of-flight sorted hits";
 	fLoffAllSortTof = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_off_all_Tof_ConPos_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_Tof_ConPos_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " time-of-flight sorted hits with position condition";
 	fLoffAllSortTofConPos = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "[ns]");
 
-	hname  = "Laser_off_all_XY_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_XY_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " position sorted hits";
 	fLoffAllSortXY = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
-	hname  = "Laser_off_all_X_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_X_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " X coordinate sorted hits ";
 	fLoffAllSortX = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "X [mm]");
 
 
-	hname  = "Laser_off_all_Y_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_Y_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " Y coordinate sorted hits ";
 	fLoffAllSortY = MakeH1<TH1I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "Y [mm]");
 
-	hname  = "Laser_off_all_R_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_R_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " R coordinate sorted hits ";
 	fLoffAllSortR = MakeH1<TH1I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, folder, "R [mm]");
 
 
-	hname  = "Laser_off_all_XY_ConTof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_XY_ConTof_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " position sorted hits with time-of-flight condition ";
 	fLoffAllSortXY_ct = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, hist_xy_min, hist_xy_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 
-	hname  = "Laser_off_all_X_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_X_Tof_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " X vs. time-of-flight sorted hits";
 	fLoffAllSortX_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "X [mm]");
 
-	hname  = "Laser_off_all_Y_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_Y_Tof_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + " Y vs. time-of-flight sorted hits";
 	fLoffAllSortY_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, hist_xy_min, hist_xy_max, folder, "Tof [ns]", "Y [mm]");
 
-	hname  = "Laser_off_all_R_Tof_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_R_Tof_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + "Radius vs. time-of-flight sorted hits";
 	fLoffAllSortR_Tof = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_off_all_R_Tof_" + mShortName + "_sort_conPos";
+	hname  = "Laser_on_FEL_off_R_Tof_" + mShortName + "_sort_conPos";
 	htitle = "Laser off all " + mLongName + "Radius vs. time-of-flight sorted hits with position condition";
 	fLoffAllSortR_Tof_ConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_xy_bins/2, 0, hist_xy_max, folder, "Tof [ns]", "R [mm]");
 
 
-	hname  = "Laser_off_all_Phi_R_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_Phi_R_" + mShortName + "_sort";
 	htitle = "Laser off all " + mLongName + "Azimutal angle vs. radius sorted hits";
 	fLoffAllSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins/2, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
 
@@ -654,12 +654,12 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	fLoffAllSortTofSepIndividual.resize(5);
 	for (UShort_t i=0; i<fLoffAllSortTofSepIndividual.size(); i++)
 	{
-		hname.Form("Laser_off_all_Tof_" + mShortName + "_sort_individual_%i", i+1);
+		hname.Form("Laser_on_FEL_off_Tof_" + mShortName + "_sort_individual_%i", i+1);
 		htitle.Form("Laser off all " + mLongName + " time-of-flight for hit %i", i+1);
 		fLoffAllSortTofSepIndividual[i] = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 	}
 
-	hname  = "Laser_off_all_Tof_" + mShortName + "_sort_remaining";
+	hname  = "Laser_on_FEL_off_Tof_" + mShortName + "_sort_remaining";
 	htitle = "Laser off all " + mLongName + " time-of-flight for remaining hits";
 	fLoffAllSortTofSepRemaining = MakeH1<TH1I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "");
 
@@ -668,44 +668,44 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	if (mUseDelay)
 	{
 		folder = basefolder + "/" + mShortName + "_sort/Delay";
-		hname  = "Laser_off_all_DelayTof_ConPos_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayTof_ConPos_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLoffAllSortDelayVsTofConPos = MakeH2<TH2I>(hname, htitle, hist_tof_bins/2, hist_tof_min, hist_tof_max, hist_delay_bins/2, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_off_all_DelayX_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayX_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. " + mLongName + "X sorted hits";
 		fLoffAllSortDelayVsX = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
 
-		hname  = "Laser_off_all_DelayY_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayY_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. " + mLongName + "Y sorted hits";
 		fLoffAllSortDelayVsY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_all_DelayR_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayR_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. " + mLongName + "R sorted hits";
 		fLoffAllSortDelayVsR = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "R [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_all_DelayTof_ConRad_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayTof_ConRad_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. " + mLongName + "time-of-flight sorted hits";
 		fLoffAllSortDelayVsTofConRad = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Tof [ns]", "Delay [fs]");
 
 
-		hname  = "Laser_off_all_DelayX_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayX_ConTof_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. X " + mLongName + " with condition on Tof sorted hits";
 		fLoffAllSortDelayVsXConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_all_DelayY_ConTof_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayY_ConTof_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. Y " + mLongName + " with condition on Tof sorted hits";
 		fLoffAllSortDelayVsYConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "Y [mm]", "Delay [fs]");
 
-		hname  = "Laser_off_all_DelayX_ConTof_ConY_" + mShortName + "_sort";
+		hname  = "Laser_on_FEL_off_DelayX_ConTof_ConY_" + mShortName + "_sort";
 		htitle = "Laser off all Delay vs. X " + mLongName + " with condition on Tof and position Y sorted hits";
 		fLoffAllSortDelayVsXConTofConY = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, hist_delay_min, hist_delay_max, folder, "X [mm]", "Delay [fs]");
 	}
 
 
-	hname  = "Laser_off_all_RealtimeX" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_RealtimeX" + mShortName + "_sort";
 	htitle = "Laser off all Sorted X "+ mLongName +" vs. real time of reading in the data ";
 //	Double_t starttime = (Long64_t) (gSystem->Now()) / 1000;
 	fLoffAllSortXvsRealtimeConTof = MakeH2<TH2I>(hname, htitle, hist_xy_bins, hist_xy_min, hist_xy_max, hist_delay_bins, starttime, starttime+1e5, folder, "X [mm]", "Time [s]");
@@ -713,15 +713,15 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 
 	// Histograms showing differences between neighbouring hits
 	folder = basefolder + "/" + mShortName + "_sort/det/diff";
-	hname  = "Laser_off_all_TofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_TofDiff_" + mShortName + "_sort";
 	htitle = "Laser off all Time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffAllSortTofDiff = MakeH1<TH1I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, folder, "Tof 2 - Tof 1 [ns]");
 
-	hname  = "Laser_off_all_XdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_XdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser off all X differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffAllSortXdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
-	hname  = "Laser_off_all_YdiffVsTofDiff_" + mShortName + "_sort";
+	hname  = "Laser_on_FEL_off_YdiffVsTofDiff_" + mShortName + "_sort";
 	htitle = "Laser off all Y differences vs. time-of-flight differences for sorted neighbouring hits on the " + mLongName + " detector";
 	fLoffAllSortYdiffTofDiff = MakeH2<TH2I>(hname, htitle, hist_tofdiff_bins, hist_tofdiff_min, hist_tofdiff_max, hist_xy_bins, 2*hist_xy_min, 2*hist_xy_max, folder, "Tof 2 - Tof 1 [ns]", "X 2 - X 1 [mm]");
 
@@ -730,17 +730,17 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	// Create Conditions //
 	//-------------------//
 
-	folder = "UnpackLOLO/Laser_off/" + mShortName + "/sorted";
-	hname  = "Laser_off_all_XY_" + mShortName + "_sort";
-	cname  = "Laser_off_all_cXY_" + mShortName + "_sort";
+	folder = "UnpackLOLO/Laser_off_FEL_on/" + mShortName + "/sorted";
+	hname  = "Laser_on_FEL_off_XY_" + mShortName + "_sort";
+	cname  = "Laser_on_FEL_off_cXY_" + mShortName + "_sort";
 	ctitle = "Laser off all " + mLongName + "Position condition sorted hits";
 	fLoffAllSortConPos = MakePolyCon(cname, ctitle, hname, folder);
 
-	cname  = "Laser_off_all_c_Rad_" + mShortName;
+	cname  = "Laser_on_FEL_off_c_Rad_" + mShortName;
 	ctitle = "Laser off all Position radius condition for centering histograms" + mLongName;
 	fLoffAllConRad = MakeWinCon(cname, ctitle, fLoffAllSortR->GetName(), folder);
 
-	cname  = "Laser_off_all_c_Y_" + mShortName + "_sort";
+	cname  = "Laser_on_FEL_off_c_Y_" + mShortName + "_sort";
 	ctitle = "Laser off all " + mLongName + "Position Y condition for sorted hits";
 	fLoffAllSortConY = MakeWinCon(cname, ctitle, fLoffAllSortY->GetName(), folder);
 
@@ -850,8 +850,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 
 
-	// Laser on
-	if (fconMbLaserOn->Test(mMbIndex))
+	// Laser on FEL on
+	if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
 
 		// Sorted hits histograms
@@ -938,8 +938,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 
 
-	// Laser off
-	if (fconMbLaserOff->Test(mMbIndex))
+	// Laser off FEL on
+	if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
 
 		// Sorted hits histograms
@@ -1026,8 +1026,8 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 
 
 
-	// Laser off all (== not Laser on)
-	if (! fconMbLaserOn->Test(mMbIndex))
+	// Laser on FEL off
+	if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
 	{
 		// Sorted hits histograms
 		UShort_t i=0;

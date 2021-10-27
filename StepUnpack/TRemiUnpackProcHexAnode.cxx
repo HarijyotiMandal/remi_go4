@@ -34,7 +34,7 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode()
 TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString particle) : 
 	TRemiUnpackProcPos(UnpackConf, particle)
 {
-	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "Unpack", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle, binsname, minname, maxname;
+	TString fieldname, basename="unp_", hname, htitle, folder, basefolder = "UnpackFullTrain", cname, ctitle, paraname, hxtitle, hytitle, pname, ptitle, binsname, minname, maxname;
 	
 	//------------------------------------------//
 	// Read information from configuration file //

@@ -86,6 +86,10 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fHistMbIndexISort;	///< Histogram of the Mb-Index for sorted ions only
 		TH2I*	fHistMbIndexTofISort;	///< Mb-index vs. Tof for sorted ions
 
+		TH1I*	fLonHistMbIndex;	///< Histogram of the Mb-Index of single shot event with Laser On and FEL On
+		TH1I*	fLoffHistMbIndex;	///< Histogram of the Mb-Index of single shot event with Laser Off and FEL On
+		TH1I*	fLoffAllHistMbIndex;	///< Histogram of the Mb-Index of single shot event with Laser On and FEL Off
+		
 
 		/** \name /(p[ie])+co/ related objects */
 		//@{
@@ -104,11 +108,14 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TGo4PolyCond*	fconPos_r; // fSortConPos from TRemiUnpackProcPos for recoil ions
 		TGo4PolyCond*	fconPos_e; // fSortConPos from TRemiUnpackProcPos for electrons
 		TGo4WinCond*	fconTof_r; // fcon_TofAll from TRemiUnpackProcTof for recoil ions
+		TGo4WinCond*    fLonConTof_r;	// fLonCon_TofAll from TRemiUnpackProcTof for recoil ions
+		TGo4PolyCond*	fLonConPos_r;	// fLonSortConPos from TRemiUnpackProcPos for recoil ions
+
 		TGo4WinCond*	fconTof_e; // fcon_TofAll from TRemiUnpackProcTof for electrons
 		TGo4WinCond*	fconY_e;   // fcon_YSort  from TRemiUnpackProcTof for electrons
 
 		TRemiWhitelistCond*	fconMbLaserOn;
-		TRemiWhitelistCond*	fconMbLaserOff;
+		TRemiWhitelistCond*	fconMbFELOn;
 
 		TH2I*	fLonPiPiCo;
 		TH2I*	fLoffPiPiCo;
@@ -162,7 +169,17 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fHistIntensity;
 		Bool_t	mUsePhotonEnergy;	///< Switch whether photon energy signal is used
 		TH1I*	fHistPhotonEnergy;
+		TH2I*	fHistPhotE_Tof;
+		TH2I*	fHistPhotEvsX_ConTof;
 		TH2I*	fHistIntensityPhotonEnergy;
+		TH2I*	fHistPhotEvsX_ConTof_LonFon;
+        TH2I*   fHistPhotE_Tof_LonFon;
+
+		TH2I*	fHistDelayPhotonEnergy_LonFon;
+		TH2I*	fHistDelayPhotonEnergy_i_LonFon;
+		TH2I*	fHistDelayPhotonEnergy_conTof_i_LonFon;
+        TH2I*   fHistDelayPhotonEnergy_conLonTof_conPos_i_LonFon;
+        TH2I*   fHistDelayPhotonEnergy_conLonTof_conLonPos_i_LonFon;
 
 
 	ClassDef(TRemiUnpackProc, 1);

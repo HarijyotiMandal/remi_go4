@@ -22,7 +22,7 @@ TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct()
 TRemiUnpackProcReconstruct::TRemiUnpackProcReconstruct(ConfigFile* UnpackConf, TString particle) :
 	TRemiIncludeFunctions(UnpackConf)
 {
-	TString basefolder = "Unpack";
+	TString basefolder = "UnpackFullTrain";
 	
 	//------------------------------------------//
 	// Read information from configuration file //

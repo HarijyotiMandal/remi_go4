@@ -127,7 +127,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Creation of parameters //
 	//------------------------//
 
-	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder);
+	fParaUnpack = MakeParam<TRemiUnpackParameter>(parname_global, basefolder+"FullTrain");
 
 	std::cout << "**** TRemiUnpackProc: Created Parameter" << std::endl;
 	
@@ -135,11 +135,25 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	// Initialise objects and vectors //
 	//--------------------------------//
 	
+	fieldname = "unp_laser_start";
+	UInt_t laser_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "unp_laser_stop";
+	UInt_t laser_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "unp_laser_step";
+	UInt_t laser_step = fConfigFile->read(fieldname.Data(), 1);
+
+	fieldname = "unp_fel_start";
+	UInt_t fel_start = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = "unp_fel_stop";
+	UInt_t fel_stop = fConfigFile->read(fieldname.Data(), 100);
+	fieldname = "unp_fel_step";
+	UInt_t fel_step = fConfigFile->read(fieldname.Data(), 1);
 
 	// Minibunch index conditions
-	folder = basefolder + "/Minibunch";
-	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on",  "Minibunch with laser",    0, 100, 2, folder);
-	fconMbLaserOff = MakeWhitelistCon("mb_laser_off", "Minibunch without laser", 1, 100, 2, folder);
+	folder = basefolder + "FullTrain/Minibunch";
+
+	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on", "Minibunch with laser", laser_start, laser_stop, laser_step, folder);
+	fconMbFELOn    = MakeWhitelistCon("mb_FEL_on",   "Minibunch with FEL",   fel_start,   fel_stop,   fel_step,   folder);
 
 
 	// Electron hit vector
@@ -208,18 +222,26 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	
 
 	// other Histograms
-	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "Unpack");
+	fOutputValid = MakeH1<TH1I>("OutputValid", "Output events set to valid", 2, 0, 2, "UnpackFullTrain");
 
 	//Intensity
 	if (mUseIntensity)
 	{
-		fHistIntensity = MakeH1<TH1I>("IntensityValue", "Intensity of single shot event", "unp_hist_intensity_bins", "unp_hist_intensity_min", "unp_hist_intensity_max", "Unpack/Intensity", "Intensity");
+		fHistIntensity = MakeH1<TH1I>("IntensityValue", "Intensity of single shot event", "unp_hist_intensity_bins", "unp_hist_intensity_min", "unp_hist_intensity_max", "UnpackFullTrain/Intensity", "Intensity");
 	}
 
 	// Photon Energy
 	if (mUsePhotonEnergy)
 	{
-		fHistPhotonEnergy = MakeH1<TH1I>("PhotonEnergy", "Photon Energy", "unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max", "Unpack/PhotonEnergy", "Photon Energy [eV]");
+		fHistPhotonEnergy = MakeH1<TH1I>("PhotonEnergy", "Photon Energy", "unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max", "UnpackFullTrain/PhotonEnergy", "Photon Energy [eV]");
+		fHistPhotE_Tof= MakeH2<TH2I>("PhotonEnergy_Tof", "Photon Energy vs. Tof",
+													"unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													"UnpackFullTrain/PhotonEnergy", "Tof[ns]", "Photon Energy [eV]");
+		fHistPhotEvsX_ConTof = MakeH2<TH2I>("PhotonEnergy_X_ConTof", "Photon Energy vs. X",
+													"unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													"UnpackFullTrain/PhotonEnergy", "X[mm]", "Photon Energy [eV]");
 	}
 
 	if (mUseIntensity && mUsePhotonEnergy)
@@ -227,14 +249,22 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 		fHistIntensityPhotonEnergy = MakeH2<TH2I>("PhotonEnergy_Intensity", "Photon Energy vs. Intensity",
 													"unp_hist_intensity_bins", "unp_hist_intensity_min", "unp_hist_intensity_max",
 													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
-													"Unpack/PhotonEnergy", "Intensity", "Photon Energy [eV]");
+													"UnpackFullTrain/PhotonEnergy", "Intensity", "Photon Energy [eV]");
 	}
 
 	//Minibunches
-	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch", "Mb-index");
+	fHistMbIndex = MakeH1<TH1I>("MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "UnpackFullTrain/Minibunch", "Mb-index");
+
+	// Laser on FEL on
+	fLonHistMbIndex = MakeH1<TH1I>("Laser_on_FEL_on_unp_MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "UnpackLOLO/Laser_on_FEL_on/Minibunch", "Mb-index");
+	// Laser off FEL on
+	fLoffHistMbIndex = MakeH1<TH1I>("Laser_off_FEL_on_unp_MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "UnpackLOLO/Laser_off_FEL_on/Minibunch", "Mb-index");
+	// Laser on FEL off
+	fLoffAllHistMbIndex = MakeH1<TH1I>("Laser_on_FEL_off_unp_MbIndexValue", "Mb-Index of single shot event", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "UnpackLOLO/Laser_on_FEL_off/Minibunch", "Mb-index");
+
 
 	// Delay with conditions
-	folder = basefolder + "/Delay";
+	folder = basefolder + "FullTrain/Delay";
 
 	hname = "Delay_ConTof";
 	hname = "unp_" + hname;
@@ -262,7 +292,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fDelay_conPePePiCo = MakeH1<TH1I>(hname, htitle, "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", folder, "Delay [fs]");
 
 	// XY position with conditions
-	folder = basefolder + "/XY";
+	folder = basefolder + "FullTrain/XY";
 
 	hname = "XY_" + ion_short + "_sort" + "_ConP" + ion_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
@@ -312,7 +342,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPos_e_conPePiPiCo = MakeH2<TH2I>(hname, htitle, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, electron_hist_xy_bins, electron_hist_xy_min, electron_hist_xy_max, folder, "X [mm]", "Y [mm]");
 
 	// X-position vs. Delay histograms with conditions
-	folder = basefolder + "/X_Delay";
+	folder = basefolder + "FullTrain/X_Delay";
 
 	hname = "X_Delay_" + ion_short + "_sort" + "_ConTof";
 	hname = "unp_" + hname;
@@ -348,29 +378,82 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
 
-	// Laser on
-	folder = basefolder + "LOLO/Laser_on/P" + ion_short + "P" + ion_short + "Coin";
+	// Laser on FEL on
+	folder = basefolder + "LOLO/Laser_on_FEL_on/P" + ion_short + "P" + ion_short + "Coin";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
-	hname = "Laser_on_unp_" + hname;
+	hname = "Laser_on_FEL_on_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLonPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
-	// Laser off
-	folder = basefolder + "LOLO/Laser_off/P" + ion_short + "P" + ion_short + "Coin";
+	if (mUsePhotonEnergy)
+	{
+    folder = basefolder + "LOLO/Laser_on_FEL_on/photon_energy";
+	fHistPhotE_Tof_LonFon= MakeH2<TH2I>("PhotonEnergy_Tof_LonFon", "Photon Energy vs. Tof LonFon",
+													"unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													folder, "Tof[ns]", "Photon Energy [eV]");
+	fHistPhotEvsX_ConTof_LonFon = MakeH2<TH2I>("PhotonEnergy_X_ConTof_LonFon", "Photon Energy vs. X LonFon",
+													"unp_ions_hist_xy_bins", "unp_ions_hist_xy_min", "unp_ions_hist_xy_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													folder, "X[mm]", "Photon Energy [eV]");
+	}
+
+	if (mUseDelay && mUsePhotonEnergy)
+	{
+	    folder = basefolder + "LOLO/Laser_on_FEL_on/photon_energy";
+		hname = "PhotonEnergy_Delay_LonFon";
+		htitle = "Photon energy vs. Delay for LonFon Bunches";
+		fHistDelayPhotonEnergy_LonFon = MakeH2<TH2I>(hname, htitle,
+											"unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max",
+											"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+											folder, "Delay [fs]", "Photon Energy [eV]");
+
+		hname = "PhotonEnergy_Delay_LonFon_" + ion_short;
+		htitle = "Counts for " + ion_long + " vs. Photon energy vs. Delay";
+		fHistDelayPhotonEnergy_i_LonFon = MakeH2<TH2I>(hname, htitle,
+											"unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max",
+											"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+											folder, "Delay [fs]", "Photon Energy [eV]");
+
+		hname = "PhotonEnergy_Delay_ConTof_LonFon_" + ion_short;
+		htitle = "Counts for " + ion_long + " vs. Photon energy vs. Delay with " + ion_long + " Tof condition";
+		fHistDelayPhotonEnergy_conTof_i_LonFon = MakeH2<TH2I>(hname, htitle,
+											"unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max",
+											"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+											folder, "Delay [fs]", "Photon Energy [eV]");
+
+		hname = "PhotonEnergy_Delay_ConLonTof_ConPos_LonFon_" + ion_short;
+		htitle = "Counts for " + ion_long + " vs. Photon energy vs. Delay with " + ion_long + " Tof condition and Position condition";
+		fHistDelayPhotonEnergy_conLonTof_conPos_i_LonFon = MakeH2<TH2I>(hname, htitle,
+											"unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max",
+											"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+											folder, "Delay [fs]", "Photon Energy [eV]");
+
+		hname = "PhotonEnergy_Delay_ConLonTof_ConLonPos_LonFon_" + ion_short;
+		htitle = "Counts for " + ion_long + " vs. Photon energy vs. Delay with " + ion_long + " Tof condition and Position condition";
+		fHistDelayPhotonEnergy_conLonTof_conLonPos_i_LonFon = MakeH2<TH2I>(hname, htitle,
+											"unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max",
+											"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+											folder, "Delay [fs]", "Photon Energy [eV]");
+
+	}
+
+	// Laser off FEL on
+	folder = basefolder + "LOLO/Laser_off_FEL_on/P" + ion_short + "P" + ion_short + "Coin";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
-	hname = "Laser_off_unp_" + hname;
+	hname = "Laser_off_FEL_on_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLoffPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
-	// Laser off all
-	folder = basefolder + "LOLO/Laser_off_all/P" + ion_short + "P" + ion_short + "Coin";
+	// Laser on FEL off
+	folder = basefolder + "LOLO/Laser_on_FEL_off/P" + ion_short + "P" + ion_short + "Coin";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
-	hname = "Laser_off_all_unp_" + hname;
+	hname = "Laser_on_FEL_off_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLoffAllPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
 	// reset the folder
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/P" + ion_short + "P" + ion_short + "Coin";
 
 
 	hname = "P" + ion_short + "P" + ion_short + "Co";
@@ -380,7 +463,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPiPiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
 
 	// Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/P" + electron_short + "P" + ion_short + "Coin";
 
 	hname = "P" + electron_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
@@ -394,7 +477,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPePiCo_conPos = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof [ns]");
 
 	// Electron-Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
 
 	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
@@ -421,7 +504,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 
 	// Electron-Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + ion_short + "P" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/P" + electron_short + "P" + ion_short + "P" + ion_short + "Coin";
 
 	hname = "P" + electron_short + "P" + ion_short + "P" + ion_short + "Co";
 	hname = "unp_" + hname;
@@ -441,7 +524,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	fPePiPiCo_conTof = MakeH2<TH2I>(hname, htitle, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, electron_long + " Tof [ns]", ion_long + " Tof 1 + Tof 2 [ns]");
 
 	//Minibunch histograms
-	folder = basefolder + "/Minibunch";
+	folder = basefolder + "FullTrain/Minibunch";
 
 	hname = "MbIndex_" + electron_short + "_sort";
 	htitle = "Minibunch index for each sorted " + electron_long;
@@ -451,7 +534,8 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = "Minibunch index for each sorted " + ion_long;
 	fMbIndex_r = MakeH1<TH1I>(hname, htitle, "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", folder, "Minibunch Index");
 
-	hname = "Laser_on_Tof_" + ion_short + "_sort";
+	folder = basefolder + "LOLO/";
+	hname = "Laser_on_FEL_on_Tof_" + ion_short + "_sort";
 	htitle = ion_long + " Tof for minibunches with laser";
 	fTof_r_MbLaserOn  = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
 
@@ -459,9 +543,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	htitle = ion_long + " Tof for minibunches without laser";
 	fTof_r_MbLaserOff = MakeH1<TH1I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof [ns]");
 
-	hname = "Laser_on_off_Tof_" + ion_short + "_sort";
-	htitle = ion_long + " Tof for minibunches with and without laser";
-	fTof_r_MbLaser  = MakeH1<TH1I>(hname, htitle, 2*ion_hist_tof_bins, ion_hist_tof_min, 2*ion_hist_tof_max, folder, "Tof [ns]");
 
 	//Minibunch-dependent rolling ratio
 	fRollingRatio = new TRemiRollingRatio("Laser_on_off", hname);
@@ -469,7 +550,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 
 	// Triple Ion Coincidence histograms
-	folder = basefolder + "/TriP" + ion_short + "Coin";
+	folder = basefolder + "FullTrain/TriP" + ion_short + "Coin";
 
 	hname = "TriP" + ion_short + "Co1";
 	hname = "unp_" + hname;
@@ -492,7 +573,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-	folder = basefolder + "/P" + ion_short + electron_short + "Coin";
+	folder = basefolder + "FullTrain/P" + ion_short + electron_short + "Coin";
 
 	hname = fPiPiCo->GetName();
 	cname = "c_" + hname;
@@ -527,6 +608,12 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	cname = "c_Tof_" + ion_short + "_all";
 	fconTof_r = MakeWinCon(cname);
+
+	cname = "Laser_on_FEL_on_c_Tof_" + ion_short + "_all";
+    fLonConTof_r = MakeWinCon(cname);
+
+	cname = "Laser_on_FEL_on_cXY_" + ion_short + "_sort";;
+	fLonConPos_r = MakePolyCon(cname);
 
 	cname = "cXY_" + electron_short + "_sort";
 	fconPos_e = MakePolyCon(cname);
@@ -660,20 +747,20 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fTriPiCo2->Fill(mHit_r[k].Tof(), mHit_r[i].Tof() + mHit_r[j].Tof());
 		}
 
-		// Laser on
-		if (fconMbLaserOn->Test(mMbIndex))
+		// Laser on FEL on
+		if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 		{
 			fLonPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
 		}
 
-		// Laser off
-		if (fconMbLaserOff->Test(mMbIndex))
+		// Laser off FEL on
+		if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 		{
 			fLoffPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
 		}
 
-		// Laser off all (== not Laser on)
-		if (! fconMbLaserOn->Test(mMbIndex))
+		// Laser on FEL off
+		if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
 		{
 			fLoffAllPiPiCo->Fill(mHit_r[i].Tof(), mHit_r[j].Tof());
 		}
@@ -797,49 +884,15 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		if (fconMbLaserOn->Test(mMbIndex))
 		{
 			fTof_r_MbLaserOn->Fill(mHit_r[j].Tof());
-			fTof_r_MbLaser->Fill(mHit_r[j].Tof());
 		}
 
-		if (fconMbLaserOff->Test(mMbIndex))
+		if (!fconMbLaserOn->Test(mMbIndex))
 		{
 			fTof_r_MbLaserOff->Fill(mHit_r[j].Tof());
-			TAxis* ax = fTof_r_MbLaser->GetXaxis();
-			Float_t offset = ax->GetBinUpEdge(ax->GetNbins()) / 2;
-//			std::cout << "offset: " << offset << std::endl;
-			fTof_r_MbLaser->Fill(offset + mHit_r[j].Tof());
 		}
 	}
 
-
-
-	Float_t length_on  = 0;
-	Float_t length_off = 0;
-
-	const UInt_t numMiniBunches = 100; //TODO
-	for (UInt_t i=0; i<numMiniBunches; ++i) {
-		if (fconMbLaserOn->Test(i)) {
-			length_on += 1;
-		}
-
-		if (fconMbLaserOff->Test(i)) {
-			length_off += 1;
-		}
-	}
-
-//	std::cout << "length on:  " << length_on  << std::endl;
-//	std::cout << "length off: " << length_off << std::endl;
-
-	Float_t scaling = 1;
-	if ((length_on != 0) && (length_off != 0))
-	{
-		scaling = length_off / length_on;
-	}
-	else
-	{
-		std::cout << "could not scale the ratio!!!" << std::endl;
-	}
-
-	fRollingRatio->Update(scaling);
+	fRollingRatio->Update();
 
 
 
@@ -852,6 +905,66 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
 	fHistMbIndex->Fill(mMbIndex);
 
+	// Laser on FEL on
+	if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+	{
+		fLonHistMbIndex->Fill(mMbIndex);
+		if (mUsePhotonEnergy)
+		{
+			fHistPhotonEnergy->Fill(fInput->fiPhotonEnergy);
+
+
+			for (UShort_t i=0; i<mHit_r.size(); i++)
+			{
+				fHistPhotE_Tof_LonFon->Fill(mHit_r[i].Tof(), fInput->fiPhotonEnergy);
+				if (fconTof_r->Test(mHit_r[i].Tof()))
+				{
+					fHistPhotEvsX_ConTof_LonFon->Fill(mHit_r[i].X() , fInput->fiPhotonEnergy);
+				}
+			}
+		}
+
+		if (mUsePhotonEnergy && mUseDelay)
+		{
+			fHistDelayPhotonEnergy_LonFon->Fill(mDelay, fInput->fiPhotonEnergy);
+
+			for (UShort_t i=0; i<mHit_r.size(); i++)
+			{
+				fHistDelayPhotonEnergy_i_LonFon->Fill(mDelay, fInput->fiPhotonEnergy);
+
+				if (fconTof_r->Test(mHit_r[i].Tof()))
+				{
+					fHistDelayPhotonEnergy_conTof_i_LonFon->Fill(mDelay, fInput->fiPhotonEnergy);
+				}
+
+		if (fLonConTof_r->Test(mHit_r[i].Tof()) && fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()))
+		{
+			fHistDelayPhotonEnergy_conLonTof_conPos_i_LonFon->Fill(mDelay, fInput->fiPhotonEnergy);
+		}
+
+		if (fLonConTof_r->Test(mHit_r[i].Tof()) && fLonConPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()))
+		{
+			fHistDelayPhotonEnergy_conLonTof_conLonPos_i_LonFon->Fill(mDelay, fInput->fiPhotonEnergy);
+		}
+			}
+		}
+		
+	}
+
+	// Laser off FEL on
+	if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+	{
+		fLoffHistMbIndex->Fill(mMbIndex);
+	}
+
+		// Laser on FEL off
+	if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
+	{
+		fLoffAllHistMbIndex->Fill(mMbIndex);
+	}
+
+
+
 	if (mUseIntensity)
 	{
 		if (mUseExternalIntensity)
@@ -863,6 +976,14 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	if (mUsePhotonEnergy)
 	{
 		fHistPhotonEnergy->Fill(fInput->fiPhotonEnergy);
+
+
+		for (UShort_t i=0; i<mHit_r.size(); i++){
+			fHistPhotE_Tof->Fill(mHit_r[i].Tof(), fInput->fiPhotonEnergy);
+			if (fconTof_r->Test(mHit_r[i].Tof())){
+			fHistPhotEvsX_ConTof->Fill(mHit_r[i].X() , fInput->fiPhotonEnergy);
+			}
+		}
 	}
 
 	if (mUseIntensity && mUsePhotonEnergy)
@@ -882,8 +1003,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 //			FillTo2DHist(mHit_r[j].Tof(), mDelay, "NewTofvsDelay", "", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max","unp_ions_hist_""", "Folder");
 //		}
-		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
-		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
 
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )

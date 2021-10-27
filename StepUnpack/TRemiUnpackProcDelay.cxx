@@ -39,7 +39,7 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf) :
 	std::cout << "unp_delay_randomizer_seed: " << randomizerSeed << std::endl;
 	
 	// Create parameter
-	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "Unpack");
+	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "UnpackFullTrain");
 	
 	// Create Delay histograms
 	fHistDelay = MakeH1<TH1F>("DelayValue", "Delay after calibration", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "Unpack/Delay", "Delay [fs]");
