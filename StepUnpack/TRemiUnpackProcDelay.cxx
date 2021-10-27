@@ -42,7 +42,7 @@ TRemiUnpackProcDelay::TRemiUnpackProcDelay(ConfigFile* UnpackConf) :
 	fParaDelay = MakeParam<TRemiDelayParameter>("Par Delay", "UnpackFullTrain");
 	
 	// Create Delay histograms
-	fHistDelay = MakeH1<TH1F>("DelayValue", "Delay after calibration", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "Unpack/Delay", "Delay [fs]");
+	fHistDelay = MakeH1<TH1F>("DelayValue", "Delay without BAM correction", "unp_hist_delay_bins", "unp_hist_delay_min", "unp_hist_delay_max", "UnpackFullTrain/Delay", "Delay [fs]");
 }
 
 /**
