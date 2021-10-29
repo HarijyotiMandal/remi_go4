@@ -12,6 +12,7 @@
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
 
+#include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
 
 #include "TH1.h"
@@ -641,6 +642,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	{
 		InitNewtonPlots(CalcConf);
 		InitDalitzPlots(CalcConf);
+		InitTriPiCoPlots(CalcConf);
 	}
 }
 
@@ -678,8 +680,30 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 				Ker += (*fPartIts[i])->Energy();
 			}
 			
+			Bool_t check_TriPiCo = kTRUE;
+
+			if (mNumParticles==3)
+			{
+				// Check TriPiCo conditions
+				Double_t first_tof, second_tof, third_tof;
+				Double_t first_charge, second_charge, third_charge;
+				for (UInt_t i=0; i<mNumParticles; i++)
+				{
+					first_tof = (*fPartIts[i])->Tof();
+					second_tof = (*fPartIts[(i+1)%mNumParticles])->Tof();
+					third_tof = (*fPartIts[(i+2)%mNumParticles])->Tof();
+
+					first_charge = fMomentumCalculators[i]->GetChargeAu();
+					second_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
+					third_charge = fMomentumCalculators[(i+2)%mNumParticles]->GetChargeAu();
+
+					check_TriPiCo *= fConTriPiCo[i]->Test(	first_tof * first_charge,
+											second_tof * second_charge + third_tof * third_charge);
+				}
+			}
+
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) )
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_TriPiCo)
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)
@@ -827,6 +851,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		{
 			FillCoincidenceNewtonPlots(*(*CoinIt));
 			FillCoincidenceDalitzPlots(*(*CoinIt));
+			FillCoincidenceTriPiCoPlots(*(*CoinIt));
 		}
 	}
 	
@@ -912,6 +937,48 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 	}
 }
 
+/**
+* \brief Init Histograms for TriPiCo Plots of three-particle coincidences
+*/
+void TRemiCalcProcCoincidences::InitTriPiCoPlots(ConfigFile* CalcConf)
+{
+	Int_t HistTriPiCoBins = CalcConf->read("calc_coinc_hist_tripico_bins", 100);
+	
+	TString hname, htitle, hxtitle, hytitle, cname, ctitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/TriPiCo/", basename = "calc_";
+	Double_t HistTriPiCoMin_sum = 0;
+	Double_t HistTriPiCoMax_sum = 0;
+	Double_t charge;
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		charge = fMomentumCalculators[i]->GetChargeAu();
+		HistTriPiCoMin_sum += fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		HistTriPiCoMax_sum += fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+	}
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		charge = fMomentumCalculators[i]->GetChargeAu();
+		Double_t HistTriPiCoMin = fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		Double_t HistTriPiCoMax = fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+		
+		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Charge scaled TriPiCo plot for " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = "Q * Tof of " + mParticleNames[i];
+		hytitle = "sum (Q_i * Tof_i) of others";
+		fHistTriPiCo[i] = MakeH2<TH2I> (hname, htitle,
+										HistTriPiCoBins, HistTriPiCoMin, HistTriPiCoMax,
+										HistTriPiCoBins, HistTriPiCoMin_sum - HistTriPiCoMin, HistTriPiCoMax_sum - HistTriPiCoMax,
+										folder, hxtitle, hytitle);
+	}
+
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortName;
+		cname = "c_TriPiCo_" + mParticleNames[i] + "_" + mShortName;
+		ctitle = "Condition on TriPiCo " + mParticleNames[i] + "_" + mLongName;
+		fConTriPiCo[i] = MakePolyCon(cname, ctitle, hname, folder);
+	}
+}
+
 
 /**
 * \brief Fill Newton plots for the complete coincidence
@@ -930,6 +997,28 @@ void TRemiCalcProcCoincidences::FillCoincidenceDalitzPlots(TRemiCoincidence& Thr
 {
 	for (UInt_t i=0; i<mNumParticles; i++)
 		FillParticleDalitzPlots(i, ThreeParticles.GetParticle(i), ThreeParticles.GetParticle((i+1)%mNumParticles), ThreeParticles.GetParticle((i+2)%mNumParticles));
+}
+
+/**
+* \brief Fill TriPiCo plots for the complete coincidence
+*/
+void TRemiCalcProcCoincidences::FillCoincidenceTriPiCoPlots(TRemiCoincidence& ThreeParticles)
+{
+	Double_t first_tof, second_tof, third_tof;
+	Double_t first_charge, second_charge, third_charge;
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		first_tof = ThreeParticles.GetParticle(i).Tof();
+		second_tof = ThreeParticles.GetParticle((i+1)%mNumParticles).Tof();
+		third_tof = ThreeParticles.GetParticle((i+2)%mNumParticles).Tof();
+
+		first_charge = fMomentumCalculators[i]->GetChargeAu();
+		second_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
+		third_charge = fMomentumCalculators[(i+2)%mNumParticles]->GetChargeAu();
+
+		fHistTriPiCo[i]->Fill(	first_tof * first_charge,
+								second_tof * second_charge + third_tof * third_charge);
+	}
 }
 
 
@@ -1034,5 +1123,3 @@ void TRemiCalcProcCoincidences::FillParticleDalitzPlots(Int_t Index, TRemiPartic
 
 	fHistDalitzE[Index]->Fill(Ex, Ey);
 }
-
-
