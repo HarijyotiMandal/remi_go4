@@ -216,7 +216,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (use_laserOn_felOff)// Laser On FEL Off
 			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOff, fTe_input);
 
-		if (use_laserOff_felOff)// Laser Off FEL On
+		if (use_laserOff_felOff)// Laser Off FEL Off
 			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOff, fTe_input);
 	}
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
@@ -235,7 +235,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (use_laserOn_felOff)// Laser On FEL Off
 			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOff, fTr_input);
 
-		if (use_laserOff_felOff)// Laser Off FEL On
+		if (use_laserOff_felOff)// Laser Off FEL Off
 			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOff, fTr_input);
 	}
 
@@ -259,7 +259,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		if (use_laserOn_felOff)// Laser On FEL Off
 			fCoincidenceHandler[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOn_FELOff);
 
-		if (use_laserOff_felOff)// Laser Off FEL On
+		if (use_laserOff_felOff)// Laser Off FEL Off
 			fCoincidenceHandler[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOff_FELOff);
 	}
 	mNumElec *= mNumCases; //LaserONLaserOFF
@@ -292,22 +292,39 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fconMbFELOn  = MakeWhitelistCon("calc_mb_FEL_on",  "Minibunch with FEL", fel_start, fel_stop, fel_step, folder);
 
 	// Output objects
-	TString SpeciesShortName, CoincChannelShortName;
+	TString SpeciesShortNameRaw, SpeciesShortName, CoincChannelShortName;
 	UInt_t SpeciesIdendifier, CoincChannelIdentifier;
 	for (UInt_t i=0; i<NumOutputPart; i++)
 	{
 		fieldname.Form("calc_output_species_%i_shortname", i);
-		SpeciesShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-		SpeciesIdendifier = SpeciesShortName.Hash();
-		std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
-		for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
-			if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
-			{
-				fOutputMomCalc.push_back(&(*MomCalcIt));
-				break;
-			}
-		if (MomCalcIt == fMomCalc.end())
-			std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
+		SpeciesShortNameRaw = fConfigFile->read<TString>(fieldname.Data(), "");
+
+        for (UInt_t j=0; j<mNumCases; j++)
+		{
+		    if (j == 0) // Fulltrain
+				SpeciesShortName = SpeciesShortNameRaw + "Fulltrain";
+			else if (j == mCase_LaserOn_FELOn)// Laser On FEL On
+				SpeciesShortName = SpeciesShortNameRaw + "LaserOnFELOn";
+			else if (j == mCase_LaserOff_FELOn)// Laser Off FEL On
+				SpeciesShortName = SpeciesShortNameRaw + "LaserOffFELOn";
+			else if (j == mCase_LaserOn_FELOff)// Laser On FEL Off
+				SpeciesShortName = SpeciesShortNameRaw + "LaserOnFELOff";
+			else if (j == mCase_LaserOff_FELOff)// Laser Off FEL Off
+				SpeciesShortName = SpeciesShortNameRaw + "LaserOffFELOff";
+			else
+				std::cout << "Out of cheese" << std::endl;
+
+			SpeciesIdendifier = SpeciesShortName.Hash();
+			std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
+			for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
+				if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
+				{
+					fOutputMomCalc.push_back(&(*MomCalcIt));
+					break;
+				}
+			if (MomCalcIt == fMomCalc.end())
+				std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
+		}
 	}
 
 	for (UInt_t i=0; i<NumOutputCoinc; i++)
