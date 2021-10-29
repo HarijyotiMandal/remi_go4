@@ -1022,10 +1022,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	
 	// Here set condition for event to be transferred to next step
-	// Current setting is: at least one ion hit has to be found in this event 
-
-	if (!mHit_r.empty())
-		valid = kTRUE;
 	
 	if (valid)
 	{
@@ -1049,6 +1045,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		
 		fOutput->fiMinibunchIndex = mMbIndex;
 		fOutput->fiPulseID = fInput->fiPulseID;
+		fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
 		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 	}
 	
