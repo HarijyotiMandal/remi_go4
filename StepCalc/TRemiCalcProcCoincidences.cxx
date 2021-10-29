@@ -516,6 +516,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	hname = "KER_" + mShortNameCommon;
 	fConKer = MakeWinCon(cname, ctitle, hname, folder);
 	
+
 	//-----------------//
 	// Create Pictures //
 	//-----------------//

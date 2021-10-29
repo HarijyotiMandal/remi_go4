@@ -386,6 +386,16 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistIonPzDelay = std::vector<TH2I*> (NumParticles);
 	fHistIonIntensity = std::vector<TH1I*> (NumParticles);
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
+
+	if (mUsePhotonEnergy)
+	{
+		fHistIonPhotonEnergy = std::vector<TH1I*> (NumParticles);
+		fHistIonEnergyPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPxPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPyPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPzPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonIntensityPhotonEnergy = std::vector<TH2I*> (NumParticles);
+	}	
 	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
@@ -453,6 +463,60 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			fHistIonPzDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Pz (a.u.)");
 		}
 
+		if (mUsePhotonEnergy)
+		{
+			folder = "Calc/Mom/" + shortname_raw + "/" + this_shortname + "/PhotonEnergy/";
+			
+			hname = "PhotonEnergy_" + this_shortname;
+			htitle = "Photon energy dependence for " + this_longname;
+			fHistIonPhotonEnergy[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder, "Photon energy (eV)");
+
+			hname = "Energy_PhotonEnergy_" + this_shortname;
+			htitle = "Energy vs. photon energy for " + this_longname;
+			if (fMomCalc[i].GetMassAu()==1.)
+			{
+				binsname = "calc_electrons_hist_energy_bins";
+				minname = "calc_electrons_hist_energy_min";
+				maxname = "calc_electrons_hist_energy_max";
+			}
+			else
+			{
+				binsname = "calc_ions_hist_energy_bins";
+				minname = "calc_ions_hist_energy_min";
+				maxname = "calc_ions_hist_energy_max";
+			}
+			fHistIonEnergyPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Energy (eV)");
+			
+			if (fMomCalc[i].GetMassAu()==1.)
+			{
+				binsname = "calc_electrons_hist_mom_bins";
+				minname = "calc_electrons_hist_mom_min";
+				maxname = "calc_electrons_hist_mom_max";
+			}
+			else
+			{
+				binsname = "calc_ions_hist_mom_bins";
+				minname = "calc_ions_hist_mom_min";
+				maxname = "calc_ions_hist_mom_max";
+			}
+			hname = "PxPhotonEnergy_" + this_shortname;
+			htitle = "Px vs. photon energy for " + this_longname;
+			fHistIonPxPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Px (a.u.)");
+			hname = "PyPhotonEnergy_" + this_shortname;
+			htitle = "Py vs. photon energy for " + this_longname;
+			fHistIonPyPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Py (a.u.)");
+			hname = "PzPhotonEnergy_" + this_shortname;
+			htitle = "Pz vs. photon energy for " + this_longname;
+			fHistIonPzPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Pz (a.u.)");
+			
+			hname = "IntensityPhotonEnergy_" + this_shortname;
+			htitle = "Intensity vs. photon energy for " + this_longname;
+			fHistIonIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle,
+															"calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max",
+															"calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max",
+															folder, "Photon energy (eV)", "Intensity");
+		}
+
 		folder = "Calc/Mom/" + shortname_raw + "/" + this_shortname + "/";
 
 		hname = "Intensity_" + this_shortname;
@@ -471,6 +535,15 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistCoinMinibunch = std::vector<TH1I*> (mNumCoincidenceChannels);
 	fHistCoinEnergyDelay = std::vector< std::vector <TH2I*> > (mNumCoincidenceChannels);
 	fHistCoinAngleDelay = std::vector< std::vector<std::vector <TH2I*> > > (mNumCoincidenceChannels);
+
+	if (mUsePhotonEnergy)
+	{
+		fHistCoinPhotonEnergy = std::vector<TH1I*> (mNumCoincidenceChannels);
+		fHistCoinKerPhotonEnergy = std::vector<TH2I*> (mNumCoincidenceChannels);
+		fHistCoinEnergyPhotonEnergy = std::vector< std::vector <TH2I*> > (mNumCoincidenceChannels);
+		fHistCoinIntensityPhotonEnergy = std::vector<TH2I*> (mNumCoincidenceChannels);
+	}
+
 	for (UInt_t i=0; i<mNumCoincidenceChannels; i++)
 	{
 		TString this_shortname = fCoincidenceHandler[i].GetShortName();
@@ -536,8 +609,45 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				}
 				
 			}
+		}
+		
+		if (mUsePhotonEnergy)
+		{
+			folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname + "/PhotonEnergy/";
+
+			hname = "PhotonEnergy_" + this_shortname;
+			htitle = "Photon energy dependence for " + this_longname;
+			fHistCoinPhotonEnergy[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder, "Photon energy (eV)");
+
+			hname = "KerPhotonEnergy_" + this_shortname;
+			htitle = "Kinetic energy Release vs. Photon energy for " + this_longname;
+			fHistCoinKerPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Photon energy (eV)", "KER (eV)");
 			
-			
+			fHistCoinEnergyPhotonEnergy[i] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
+			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
+			{
+				folder = "Calc/Coinc/" + this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/PhotonEnergy/";
+				
+				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
+				{
+					binsname = "calc_electrons_hist_energy_bins";
+					minname = "calc_electrons_hist_energy_min";
+					maxname = "calc_electrons_hist_energy_max";
+				}
+				else
+				{
+					binsname = "calc_ions_hist_energy_bins";
+					minname = "calc_ions_hist_energy_min";
+					maxname = "calc_ions_hist_energy_max";
+				}
+				hname = "EnergyPhotonEnergy_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + this_shortname;
+				htitle = "Energy vs. photon energy for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + this_shortname + " coincidence";
+				fHistCoinEnergyPhotonEnergy[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Energy (eV)" );
+				
+			}
+			hname = "IntensityPhotonEnergy_" + this_shortname;
+			htitle = "Intensity vs. photon energy for " + this_longname;
+			fHistCoinIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Photon energy (eV)", "Intensity");
 		}
 
 		folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname;
@@ -768,10 +878,19 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
 					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
 				}
-				
+				if (mUsePhotonEnergy)
+				{
+					fHistIonPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistIonEnergyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->GetEnergy());
+					fHistIonPxPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().X());
+					fHistIonPyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Y());
+					fHistIonPzPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Z());
+					fHistIonIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
+				}
 			}
 			
 		}
+
 
 		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
@@ -836,6 +955,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
 					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
 				}
+				if (mUsePhotonEnergy)
+				{
+					fHistIonPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistIonEnergyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->GetEnergy());
+					fHistIonPxPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().X());
+					fHistIonPyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Y());
+					fHistIonPzPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Z());
+					fHistIonIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
+				}
 				fHistIonIntensity[i]->Fill(fInput->fiIntensity);
 				fHistIonMinibunch[i]->Fill(fInput->fiMinibunchIndex);
 			}
@@ -882,6 +1010,16 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 							}
 						}
 					}
+				}
+				if (mUsePhotonEnergy)
+				{
+					fHistCoinPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistCoinKerPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisCoincidence)->GetKer());
+					for (UInt_t j=0; j<(*ThisCoincidence)->GetSize(); j++)
+					{
+						fHistCoinEnergyPhotonEnergy[i][j]->Fill(fInput->fiPhotonEnergy, (*ThisCoincidence)->GetParticle(j).GetEnergy());
+					}
+					fHistCoinIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
 				}
 				fHistCoinIntensity[i]->Fill(fInput->fiIntensity);
 				fHistCoinMinibunch[i]->Fill(fInput->fiMinibunchIndex);
