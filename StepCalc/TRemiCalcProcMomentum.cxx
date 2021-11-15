@@ -37,10 +37,10 @@ const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
-   ReadConfigValues(CalcConf, Particle, Index);
+	ReadConfigValues(CalcConf, Particle, Index);
 	ConstructParticleParameters();
-   ConstructParticleHistograms();
-   ConstructParticleConditions(HistTof);
+	ConstructParticleHistograms();
+	ConstructParticleConditions(HistTof);
 }
 
 /**
@@ -121,9 +121,11 @@ void TRemiCalcProcMomentum::ReadConfigValues(ConfigFile *CalcConf, TString Parti
 	
 	HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
-	mPolarizationAxis = TRemiPxyz(CalcConf->read ("calc_polarization_x", 0.),
-                                 CalcConf->read ("calc_polarization_y", 0.),
-                                 CalcConf->read ("calc_polarization_z", 0.));
+	mPolarizationAxis = TRemiPxyz(
+		CalcConf->read ("calc_polarization_x", 0.),
+		CalcConf->read ("calc_polarization_y", 0.),
+		CalcConf->read ("calc_polarization_z", 0.)
+		);
 }
 
 /**
