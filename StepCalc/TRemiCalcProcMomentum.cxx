@@ -121,9 +121,11 @@ void TRemiCalcProcMomentum::ReadConfigValues(ConfigFile *CalcConf, TString Parti
 	
 	HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
-	mPolarizationAxis = TRemiPxyz(CalcConf->read ("calc_polarization_x", 0.),
-                                 CalcConf->read ("calc_polarization_y", 0.),
-                                 CalcConf->read ("calc_polarization_z", 0.));
+	mPolarizationAxis = TRemiPxyz(
+		CalcConf->read ("calc_polarization_x", 0.),
+		CalcConf->read ("calc_polarization_y", 0.),
+		CalcConf->read ("calc_polarization_z", 0.)
+		);
 }
 
 /**
