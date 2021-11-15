@@ -246,12 +246,17 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "EnergyCosTh_" + mShortName;
 	htitle = "Energy vs. cosine of momentum polar angle " + mLongName;
 	fEnergyCosTheta = MakeH2<TH2I>(hname, htitle, hist_theta_bins, -1, 1, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "cos (Theta)", "Energy [eV]");
+
+   ConstructParticleConditions(HistTof);
+}
 	
 	
-	//-------------------//
-	// Create conditions //
-	//-------------------//
-	
+/**
+ * \brief Constructors for the particle classification conditions
+ * \param HistTof (Optional) Pointer to a input histogram with the particles' time-of-flight
+ */
+void TRemiCalcProcMomentum::ConstructParticleConditions(TH1I* HistTof)
+{
 	folder = basefolder + "/" + mShortName;
 	cname = "c_Tof_" + mShortName;
 	ctitle = "Time-of-flight condition to select " + mLongName;
