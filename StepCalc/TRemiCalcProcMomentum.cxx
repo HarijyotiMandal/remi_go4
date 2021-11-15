@@ -37,12 +37,22 @@ const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
-	//------------------------------------------//
-	// Read information from configuration file //
-	//------------------------------------------//
+   ReadConfigValues(CalcConf, Particle, Index);
+	ConstructParticleParameters();
+   ConstructParticleHistograms();
+   ConstructParticleConditions(HistTof);
+}
 
+/**
+ * \brief Read config values from given file
+ * \param CalcConf ConfigFile object of the Analysis step
+ * \param Particle String to identify particle group (electron or ion) in configuration file
+ * \param Index (Optional, default = 0) No. to identify a species within a group of particles
+ */
+void TRemiCalcProcMomentum::ReadConfigValues(ConfigFile *CalcConf, TString Particle, Short_t Index)
+{
 	basename = basename + Particle + "_";
-	
+
 	fieldname = basename + "massfactor";
 	mMassMultiplier = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "acceldirection";
@@ -57,7 +67,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mMass = CalcConf->read (fieldname.Data(), 1.);
 	fieldname.Form( basename + "species_%i_charge", Index);
 	mCharge = CalcConf->read (fieldname.Data(), 1.);
-	
+
 	//< Convert mass and charge to SI units
 	mMass = mEMASS * mMass * mMassMultiplier;
 	mCharge = mECHARGE * mCharge;
@@ -109,24 +119,27 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	
-	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
+	HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
 	mPolarizationAxis = TRemiPxyz(CalcConf->read ("calc_polarization_x", 0.),
                                  CalcConf->read ("calc_polarization_y", 0.),
                                  CalcConf->read ("calc_polarization_z", 0.));
-	
-	
-	//-----------------//
-	// Make Parameters //
-	//-----------------//
-	folder = basefolder;
+}
+
+/**
+ * \brief Constructors for the particle classification parameters
+ */
+void TRemiCalcProcMomentum::ConstructParticleParameters()
+{
 	paraname = "Par " + mShortName + " momentum";
-	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, folder);
+	fParaMom = MakeParam<TRemiMomentumParameter> (paraname, basefolder);
+}
 
-	//-------------------//
-	// Create histograms //
-	//-------------------//
-
+/**
+ * \brief Constructors for the particle histograms
+ */
+void TRemiCalcProcMomentum::ConstructParticleHistograms()
+{
 	folder = basefolder + "/" + mShortName + "/";
 
 	hname = "Ptrans_x_" + mShortName;
@@ -246,10 +259,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hname = "EnergyCosTh_" + mShortName;
 	htitle = "Energy vs. cosine of momentum polar angle " + mLongName;
 	fEnergyCosTheta = MakeH2<TH2I>(hname, htitle, hist_theta_bins, -1, 1, hist_energy_bins, hist_energy_min, hist_energy_max, folder, "cos (Theta)", "Energy [eV]");
-
-   ConstructParticleConditions(HistTof);
 }
-	
 	
 /**
  * \brief Constructors for the particle classification conditions

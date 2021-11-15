@@ -122,7 +122,25 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 		TRemiPxyz	mPolarizationAxis;	///< Polarization vector
 	private:
+		void ReadConfigValues(ConfigFile *CalcConf, TString Particle, Short_t Index);
+		void ConstructParticleParameters();
+		void ConstructParticleHistograms();
 		void ConstructParticleConditions(TH1I* HistTof);
+
+		Bool_t TestInputConditions(std::vector<TRemiDetectorHit>::iterator HitsIt);
+		void AdjustInputValues();
+
+		Float_t CalculateMomentumLongitudinal();
+		std::tuple<Float_t, Int_t> CalculateMomentumLongitudinalByNewtonIteration();
+
+		std::tuple<Float_t, Float_t> CalculateMomentumTransverseFromDrift();
+		std::tuple<Float_t, Float_t> CalculateMomentumTransverseWithMagneticField();
+
+		Bool_t CheckMomentumIsFinite();
+		void AdjustMomentumValues();
+		Bool_t TestMomentumConditions();
+		void AddCandidateToParticles(std::map<Int_t, TRemiParticle> &Particles);
+
 		TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
 		Double_t hist_mom_min, hist_mom_max;
 		Int_t hist_mom_bins;
