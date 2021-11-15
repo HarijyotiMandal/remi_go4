@@ -37,8 +37,6 @@ const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
 TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
 	TRemiIncludeFunctions(CalcConf)
 {
-	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
-	
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
@@ -46,9 +44,9 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	basename = basename + Particle + "_";
 	
 	fieldname = basename + "massfactor";
-	mMassMultiplier = fConfigFile->read(fieldname.Data(), 1.);
+	mMassMultiplier = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "acceldirection";
-	mAccelDirection = fConfigFile->read(fieldname.Data(), 1);
+	mAccelDirection = CalcConf->read(fieldname.Data(), 1);
 	mAccelDirection = TMath::Sign(1, mAccelDirection); // fix mAccelDirection o +/- 1
 
 	fieldname.Form( basename + "species_%i_shortname", Index);
@@ -69,54 +67,53 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mIdentifier = mShortName.Hash();
 	
 	fieldname = basename + "hist_mom_min";
-	Double_t hist_mom_min = CalcConf->read(fieldname.Data(), -1.);
+	hist_mom_min = CalcConf->read(fieldname.Data(), -1.);
 	fieldname = basename + "hist_mom_max";
-	Double_t hist_mom_max = CalcConf->read(fieldname.Data(), 1.);
+	hist_mom_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_mom_bins";
-	Int_t hist_mom_bins = CalcConf->read(fieldname.Data(), 100);
+	hist_mom_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_energy_min";
-	Double_t hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
+	hist_energy_min = CalcConf->read(fieldname.Data(), 0.);
 	fieldname = basename + "hist_energy_max";
-	Double_t hist_energy_max = CalcConf->read(fieldname.Data(), 1.);
+	hist_energy_max = CalcConf->read(fieldname.Data(), 1.);
 	fieldname = basename + "hist_energy_bins";
-	Int_t hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
+	hist_energy_bins = CalcConf->read(fieldname.Data(), 100);
 
 	fieldname = basename + "hist_newton_bins";
-	Int_t hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
+	hist_newton_bins = CalcConf->read(fieldname.Data(), 21);
 	fieldname = basename + "hist_phi_bins";
-	Int_t hist_phi_bins = fConfigFile->read(fieldname.Data(), 360);
+	hist_phi_bins = CalcConf->read(fieldname.Data(), 360);
 	fieldname = basename + "hist_theta_bins";
-	Int_t hist_theta_bins = fConfigFile->read(fieldname.Data(), 180);
+	hist_theta_bins = CalcConf->read(fieldname.Data(), 180);
 	
 	fieldname = basename + "hist_alpha_min";
-	Double_t hist_alpha_min = CalcConf->read (fieldname.Data(), 0.);
+	hist_alpha_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_alpha_max";
-	Double_t hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
+	hist_alpha_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_alpha_bins";
-	Int_t hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
+	hist_alpha_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_xy_min";
-	Double_t hist_xy_min = CalcConf->read (fieldname.Data(), -0.);
+	hist_xy_min = CalcConf->read (fieldname.Data(), -0.);
 	fieldname = basename + "hist_xy_max";
-	Double_t hist_xy_max = CalcConf->read (fieldname.Data(), 1.);
+	hist_xy_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_xy_bins";
-	Int_t hist_xy_bins = CalcConf->read (fieldname.Data(), 100);
+	hist_xy_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	fieldname = basename + "hist_tof_min";
-	Double_t hist_tof_min = CalcConf->read (fieldname.Data(), 0.);
+	hist_tof_min = CalcConf->read (fieldname.Data(), 0.);
 	fieldname = basename + "hist_tof_max";
-	Double_t hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
+	hist_tof_max = CalcConf->read (fieldname.Data(), 1.);
 	fieldname = basename + "hist_tof_bins";
-	Double_t hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
+	hist_tof_bins = CalcConf->read (fieldname.Data(), 100);
 	
 	
 	Int_t HistNumBins = CalcConf->read("calc_hist_num_bins", 50);
 	
-	Double_t xPol = CalcConf->read ("calc_polarization_x", 0.);
-	Double_t yPol = CalcConf->read ("calc_polarization_y", 0.);
-	Double_t zPol = CalcConf->read ("calc_polarization_z", 0.);
-	mPolarizationAxis = TRemiPxyz (xPol, yPol, zPol);
+	mPolarizationAxis = TRemiPxyz(CalcConf->read ("calc_polarization_x", 0.),
+                                 CalcConf->read ("calc_polarization_y", 0.),
+                                 CalcConf->read ("calc_polarization_z", 0.));
 	
 	
 	//-----------------//

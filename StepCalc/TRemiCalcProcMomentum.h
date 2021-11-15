@@ -121,7 +121,24 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		std::vector<TRemiParticle*>	mCalculatedParticles;	///< vector with pointers to the recently calculated particles
 		
 		TRemiPxyz	mPolarizationAxis;	///< Polarization vector
-	
+	private:
+		void ConstructParticleConditions(TH1I* HistTof);
+		TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
+		Double_t hist_mom_min, hist_mom_max;
+		Int_t hist_mom_bins;
+		Double_t hist_energy_min, hist_energy_max;
+		Int_t hist_energy_bins;
+		Int_t hist_newton_bins;
+		Int_t hist_phi_bins;
+		Int_t hist_theta_bins;
+		Double_t hist_alpha_min, hist_alpha_max;
+		Int_t hist_alpha_bins;
+		Double_t hist_xy_min, hist_xy_max;
+		Int_t hist_xy_bins;
+		Double_t hist_tof_min, hist_tof_max;
+		Int_t hist_tof_bins;
+		Int_t HistNumBins;
+
 	ClassDef(TRemiCalcProcMomentum, 1);
 };
 
