@@ -135,6 +135,20 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
+	folder = basefolder + "/Coinc/check";
+
+	hname = "PxSum_detectorCheck";
+	htitle = "X momentum sum vs. detector check sum all coincidences";
+	hxtitle = "sum(m_i / tof_i)";
+	hytitle = "PxSum (a.u.)";
+	fHistPxSumCheck = MakeH2<TH2I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, hytitle);
+	
+	hname = "PySum_detectorCheck";
+	htitle = "Y momentum sum vs. detector check sum all coincidences";
+	hxtitle = "sum(m_i / tof_i)";
+	hytitle = "PySum (a.u.)";
+	fHistPySumCheck = MakeH2<TH2I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, hytitle);
+	
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
 	fHistPy = std::vector<TH1I*> (mNumParticles);
@@ -680,7 +694,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
 		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
 		
-		
+		Float_t checksum = 0;
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
 			// Individual particles' momenta
@@ -724,7 +738,11 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
+			checksum += (*CoinIt)->GetParticle(i).GetMass() / (*CoinIt)->GetParticle(i).Tof();
 		}
+		// Check plots
+		fHistPxSumCheck->Fill( checksum, (*CoinIt)->GetMomentumSum().X() );
+		fHistPySumCheck->Fill( checksum, (*CoinIt)->GetMomentumSum().Y() );
 
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
