@@ -46,6 +46,11 @@ void TRemiCalcEvent::Clear(Option_t *t)
 	fiY_vector.clear();
 	fiTof_vector.clear();
 
+	fiCoincidenceShortnameVector.clear();
+	fiKerVector.clear();
+	fiPxSumVector.clear();
+	fiPySumVector.clear();
+	fiPzSumVector.clear();
 }
 
 /** 
@@ -99,6 +104,24 @@ void TRemiCalcEvent::AddParticleVector(TRemiCalcProcMomentum* fOutputMomCalc)
 	}
 }
 
+/**
+* \brief Add a coincidence to the event
+* \param NewCoinc TRemiCoincidence object to add
+*/
+void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoincHandler)
+{
+	TRemiCoincidence* this_one;
+	for (UInt_t i=0; i<fOutputCoincHandler->GetFoundCoincidences().size(); i++)
+	{
+		this_one = fOutputCoincHandler->GetFoundCoincidences()[i];
+
+		fiCoincidenceShortnameVector.push_back(fOutputCoincHandler->GetShortName());
+		fiKerVector.push_back(this_one->GetKer());
+		fiPxSumVector.push_back(this_one->GetMomentumSum().X());
+		fiPySumVector.push_back(this_one->GetMomentumSum().Y());
+		fiPzSumVector.push_back(this_one->GetMomentumSum().Z());
+	}
+}
 
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------

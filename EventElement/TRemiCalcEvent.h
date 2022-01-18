@@ -13,6 +13,7 @@
 #include "../Core/Point/TRemiCoincidence.h"
 
 #include "../StepCalc/TRemiCalcProcMomentum.h"
+#include "../StepCalc/TRemiCalcProcCoincidences.h"
 
 #include "Rtypes.h"
 
@@ -32,8 +33,8 @@ class TRemiCalcEvent : public TRemiEventElement
 		void CheckSizes ( UInt_t numPart, UInt_t numCoinc );
 		void AddParticle ( const TRemiParticle &NewPart );
 		void AddCoincidence ( const TRemiCoincidence &NewCoinc );
-		void AddParticleVector ( TRemiCalcProcMomentum* fOutputMomCalc);
-		
+		void AddParticleVector ( TRemiCalcProcMomentum* fOutputMomCalc );
+		void AddCoincidenceVector( TRemiCalcProcCoincidences* fOutputCoincHandler );		
 		std::vector<TRemiParticle>	fParticles;	///< Non-coincident particles passed from Calc Step
 		std::vector<TRemiCoincidence>	fCoincidences;	///< Coincident events passed from Calc Step
 		
@@ -55,6 +56,11 @@ class TRemiCalcEvent : public TRemiEventElement
 		std::vector< Float_t >	fiY_vector;
 		std::vector< Float_t >	fiTof_vector;
 	
+		std::vector< TString >	fiCoincidenceShortnameVector;
+		std::vector< Float_t >	fiKerVector;
+		std::vector< Float_t >	fiPxSumVector;
+		std::vector< Float_t >	fiPySumVector;
+		std::vector< Float_t >	fiPzSumVector;
 	private:
 		
 ClassDef(TRemiCalcEvent, 1);

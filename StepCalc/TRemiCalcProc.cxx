@@ -292,7 +292,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fconMbFELOn  = MakeWhitelistCon("calc_mb_FEL_on",  "Minibunch with FEL", fel_start, fel_stop, fel_step, folder);
 
 	// Output objects
-	TString SpeciesShortNameRaw, SpeciesShortName, CoincChannelShortName;
+	TString SpeciesShortNameRaw, SpeciesShortName, CoincChannelShortNameRaw, CoincChannelShortName;
 	UInt_t SpeciesIdendifier, CoincChannelIdentifier;
 	for (UInt_t i=0; i<NumOutputPart; i++)
 	{
@@ -330,17 +330,34 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	for (UInt_t i=0; i<NumOutputCoinc; i++)
 	{
 		fieldname.Form("calc_output_coincidence_%i_shortname", i);
-		CoincChannelShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-		CoincChannelIdentifier = CoincChannelShortName.Hash();
-		std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
-		for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
-			if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
-			{
-				fOutputCoincHandler.push_back(&(*CoincFinderIt));
-				break;
-			}
-		if (CoincFinderIt == fCoincidenceHandler.end())
-			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
+		CoincChannelShortNameRaw = fConfigFile->read<TString>(fieldname.Data(), "");
+
+	        for (UInt_t j=0; j<mNumCases; j++)
+		{
+			if (j == 0) // Fulltrain
+				CoincChannelShortName = CoincChannelShortNameRaw + "Fulltrain";
+			else if (j == mCase_LaserOn_FELOn)
+				CoincChannelShortName = CoincChannelShortNameRaw + "LaserOnFELOn";
+			else if (j == mCase_LaserOff_FELOn)
+				CoincChannelShortName = CoincChannelShortNameRaw + "LaserOffFELOn";
+			else if (j == mCase_LaserOn_FELOff)
+				CoincChannelShortName = CoincChannelShortNameRaw + "LaserOnFELOff";
+			else if (j == mCase_LaserOff_FELOff)
+				CoincChannelShortName = CoincChannelShortNameRaw + "LaserOffFELOff";
+			else
+				std::cout << "Out of cheese" << std::endl;
+
+			CoincChannelIdentifier = CoincChannelShortName.Hash();
+			std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
+			for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
+				if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
+				{
+					fOutputCoincHandler.push_back(&(*CoincFinderIt));
+					break;
+				}
+			if (CoincFinderIt == fCoincidenceHandler.end())
+				std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
+		}
 	}
 
 
@@ -1074,6 +1091,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->AddCoincidence(*(fOutputCoincHandler[i]->GetFoundCoincidences()[j]));
 				OutputCounter++;
 			}
+			fOutput->AddCoincidenceVector(fOutputCoincHandler[i]);
 		}
 
 		if (mUseDelay)
