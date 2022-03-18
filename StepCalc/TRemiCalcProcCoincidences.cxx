@@ -972,9 +972,10 @@ void TRemiCalcProcCoincidences::InitTriPiCoPlots(ConfigFile* CalcConf)
 
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
-		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortName;
-		cname = "c_TriPiCo_" + mParticleNames[i] + "_" + mShortName;
-		ctitle = "Condition on TriPiCo " + mParticleNames[i] + "_" + mLongName;
+		folder = "Calc/Coinc/" + mShortNameRaw;
+		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortNameCommon;
+		cname = "c_TriPiCo_" + mParticleNames[i] + "_" + mShortNameRaw;
+		ctitle = "Condition on TriPiCo " + mParticleNames[i] + "_" + mLongNameRaw;
 		fConTriPiCo[i] = MakePolyCon(cname, ctitle, hname, folder);
 	}
 }
