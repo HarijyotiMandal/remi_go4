@@ -61,6 +61,16 @@ class TRemiCalcEvent : public TRemiEventElement
 		std::vector< Float_t >	fiPxSumVector;
 		std::vector< Float_t >	fiPySumVector;
 		std::vector< Float_t >	fiPzSumVector;
+
+		std::vector< std::vector< TString > >	fiShortname_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiMass_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiEnergy_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiPx_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiPy_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiPz_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiX_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiY_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiTof_in_Coincidence_vector;
 	private:
 		
 ClassDef(TRemiCalcEvent, 1);
