@@ -51,6 +51,16 @@ void TRemiCalcEvent::Clear(Option_t *t)
 	fiPxSumVector.clear();
 	fiPySumVector.clear();
 	fiPzSumVector.clear();
+    
+	fiShortname_in_Coincidence_vector.clear();
+	fiMass_in_Coincidence_vector.clear();
+	fiEnergy_in_Coincidence_vector.clear();
+	fiPx_in_Coincidence_vector.clear();
+	fiPy_in_Coincidence_vector.clear();
+	fiPz_in_Coincidence_vector.clear();
+	fiX_in_Coincidence_vector.clear();
+	fiY_in_Coincidence_vector.clear();
+	fiTof_in_Coincidence_vector.clear();
 }
 
 /** 
