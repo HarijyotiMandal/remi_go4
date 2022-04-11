@@ -169,6 +169,13 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Angle between" + mLongName + " and polarization axis";
 	fAnglePolarization = MakeSinusoidalH1<TH1I>(hname, htitle, hist_theta_bins, 0, 180, folder, "(deg)");
 
+	hname = "Ptrans_alpha_" + mShortName;
+	htitle = "Transverse (radial) momentum vs. moved portion of cyclotron trajectory of " + mLongName;
+	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
+	hytitle = "P_r [a.u.]";
+	fPtrans_alpha = MakeH2<TH2I>(hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_mom_bins, 0, hist_mom_max, folder, hxtitle, hytitle);
+	
+	
 	folder += "check/";
 	
 	hname = "PtotalPz_" + mShortName;
@@ -226,6 +233,30 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
 	hytitle = "Rad_" + mShortName + " [mm]";
 	fRad_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, 0, hist_xy_max, folder, hxtitle, hytitle);
+
+	hname = "R_Tof_" + mShortName;
+	htitle = "Radius vs. Time of flight " + mLongName;
+	fR_TOF = MakeH2<TH2I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, 0, hist_xy_max, folder, "TOF[ns]", "Radius [mm]");
+
+	hname = "R_Pz_" + mShortName;
+	htitle = "Radius vs. longitudinal momentum " + mLongName;
+	fR_Pz = MakeH2<TH2I> (hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_xy_bins, 0, hist_xy_max, folder, "P_z [a.u.]", "Radius [mm]");
+
+	hname = "Ptrans_Tof_" + mShortName;
+	htitle = "Transverse momentum vs. Time of flight " + mLongName;
+	fPtrans_TOF = MakeH2<TH2I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_mom_bins, 0, hist_mom_max, folder, "TOF[ns]", "P_r [a.u.]");
+
+	hname = "Ptrans_R_" + mShortName;
+	htitle = "Transverse momentum vs. Radius " + mLongName;
+	fPtrans_R = MakeH2<TH2I> (hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_mom_bins, 0, hist_mom_max, folder, "Radius [mm]", "P_r [a.u.]");
+
+	hname = "Pz_Tof_" + mShortName;
+	htitle = "Longitudinal momentum vs. Time of flight " + mLongName;
+	fPz_TOF = MakeH2<TH2I> (hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "TOF[ns]", "P_z [a.u.]");
+
+	hname = "XYTof_" + mShortName;
+	htitle = "3D Position and Time of flight" + mLongName;
+	fFull3DPos = MakeH3<TH3I>(hname, htitle, hist_xy_bins/4, hist_xy_min, hist_xy_max, hist_xy_bins/4, hist_xy_min, hist_xy_max, hist_tof_bins/4, hist_tof_min, hist_tof_max, folder, "X [mm]", "Y [mm]", "Tof [ns]");
 
 	folder = basefolder + "/" + mShortName + "/check";
 	
@@ -527,8 +558,17 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 
 		// Also fill some check histograms with the scaled and shifted position values
 		Float_t MagneticField = fParaMomGlobal->MagneticField + fParaMom->MagneticField;
+		fPtrans_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->Mom().Rho() );
+		
 		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
+		fR_TOF->Fill( (*PartIt)->Tof(), (*PartIt)->R() );
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
+		fFull3DPos->Fill( (*PartIt)->X(), (*PartIt)->Y(), (*PartIt)->Tof() );
+		
+		fR_Pz->Fill( (*PartIt)->Mom().Z(), (*PartIt)->R() );
+		fPtrans_TOF->Fill( (*PartIt)->Tof(), (*PartIt)->Mom().Rho() );
+		fPtrans_R->Fill( (*PartIt)->R(), (*PartIt)->Mom().Rho());
+		fPz_TOF->Fill((*PartIt)->Tof(), (*PartIt)->Mom().Z());
 		
 		// check histograms for LinCor correction of electron wiggles
 		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
