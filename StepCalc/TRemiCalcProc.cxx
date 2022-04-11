@@ -149,7 +149,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 
 
-
+	folder = basefolder + "/Input";
+	if (mUseDelay)
+	{
+	    fHistDelay_input = MakeH1<TH1I>("DelayValue_input", "Delay value from Unpack step", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+    }
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
@@ -499,6 +503,10 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		if (mUsePhotonEnergy)
 			fPhotonEnergy_input->Fill(fInput->fiPhotonEnergy);
 
+		if (mUseDelay)
+		{
+			fHistDelay_input->Fill(mDelay);
+		}
 
 /* // moved to unpack step
 		// Coincidence histograms
