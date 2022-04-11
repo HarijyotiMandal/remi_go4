@@ -48,6 +48,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }	///< Returns numerical identifier of this particle
 		Double_t	GetMassAu() const	{ return mMass/mEMASS; } ///< Returns the mass of the associated particle in atomic units
 		Double_t	GetChargeAu() const	{ return mCharge/mECHARGE; }///< Returns the charge of the associated particle in atomic units
+		TGo4WinCond*	GetTofCondition() const {return fConTof; } ///< Returns tof condition for this particle
 		
 		std::vector<TRemiParticle*> &	GetCalculatedParticles()	{ return mCalculatedParticles; }	///< Returns reference to vector of pointers to recently calculated particles
 		

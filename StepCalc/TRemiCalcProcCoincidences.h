@@ -22,6 +22,7 @@ class TRemiParticle;
 
 class ConfigFile;
 
+class TGo4PolyCond;
 class TGo4WinCond;
 class TGo4Picture;
 
@@ -67,6 +68,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		void FillCoincidenceDalitzPlots(TRemiCoincidence& ThreeParticles);
 		void FillParticleDalitzPlots(Int_t Index, TRemiParticle Particle1, TRemiParticle Particle2, TRemiParticle Particle3);
 		
+		void InitNPiCoPlots(ConfigFile* CalcConf);
+		void FillCoincidenceNPiCoPlots(TRemiCoincidence& ThreeParticles);
+		
 		/** \name General properties */
 		//@{
 		TString	mShortName;	///< Short name identifying this channel
@@ -89,6 +93,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
 		//@}
 		
+		std::vector<TGo4PolyCond*>	fConNPiCo;	///< NPiCo conditions
+
 		/** \name Spectra and picture showing momentum sums */
 		//@{
 		TH1I*	fHistPzSum;	///< Histogram for longitudinal momentum sum
@@ -167,6 +173,9 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH2I*	fHistDalitzP[3];	///< Dalitz plots in terms of paticle's momentum
 		TH2I*	fHistDalitzE[3];	///< Dalitz plots in terms of paticle's energy
 		//@}
+
+		std::vector<TH2I*>	fHistNPiCo;	///< NPiCo plots
+		TH2I*				fHistPiPiCo;	///< PiPiCo plots for all 2 particle coincidences
 		
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
 		

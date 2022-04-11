@@ -12,6 +12,7 @@
 #include "../Core/Point/TRemiCoincidence.h"
 #include "../Core/Point/TRemiParticle.h"
 
+#include "TGo4PolyCond.h"
 #include "TGo4WinCond.h"
 
 #include "TH1.h"
@@ -544,6 +545,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
 	
+	if (mNumParticles >= 2)
+	{
+		InitNPiCoPlots(CalcConf);
+	}
+
 	// Init Newton and Dalitz plots if necessary
 	if (mNumParticles == 3)
 	{
@@ -586,8 +592,32 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 				Ker += (*fPartIts[i])->Energy();
 			}
 			
+			Bool_t check_NPiCo = kTRUE;
+			Double_t charge_tof_sum;
+
+			if (mNumParticles >= 2)
+			{
+				Double_t first_tof, other_tof, first_charge, other_charge;
+				for (UInt_t i=0; i<mNumParticles; i++)
+				{
+					first_tof = (*fPartIts[i])->Tof();
+					first_charge = fMomentumCalculators[i]->GetChargeAu();
+
+					charge_tof_sum = 0;
+					for (UInt_t j=0; j<mNumParticles; j++)
+					{
+						if (i == j) continue;
+						other_tof = (*fPartIts[j])->Tof();
+						other_charge = fMomentumCalculators[j]->GetChargeAu();
+						charge_tof_sum += other_tof * other_charge;
+					}
+					check_NPiCo *= fConNPiCo[i]->Test(	first_tof * first_charge,
+														charge_tof_sum);
+				}
+			}
+
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) )
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_NPiCo)
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)
@@ -730,12 +760,26 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
 		
+
+		// Plots to fill it its at least 2 particles
+		if (mNumParticles >= 2)
+		{
+			FillCoincidenceNPiCoPlots(*(*CoinIt));
+		}
+
+		// Plots to fill if its exactly 2 particles
+		if (mNumParticles == 2)
+		{
+			fHistPiPiCo->Fill((*CoinIt)->GetParticle(0).Tof(), (*CoinIt)->GetParticle(1).Tof());
+		}
+		
 		// Fill Newton and Dalitz plots if necessary
 		if (mNumParticles == 3)
 		{
 			FillCoincidenceNewtonPlots(*(*CoinIt));
 			FillCoincidenceDalitzPlots(*(*CoinIt));
 		}
+
 	}
 	
 	fHistNumCoincidences->Fill(NumCoincidences);
@@ -820,6 +864,51 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 	}
 }
 
+/**
+* \brief Init Histograms for N*PiCo Plots of (>2)-particle coincidences
+*/
+void TRemiCalcProcCoincidences::InitNPiCoPlots(ConfigFile* CalcConf)
+{
+	Int_t HistNPiCoBins = CalcConf->read("calc_coinc_hist_Npico_bins", 100);
+	
+	TString hname, htitle, hxtitle, hytitle, cname, ctitle, folder = "Calc/Coinc/" + mShortName + "/N_PiCo/", basename = "calc_";
+	Double_t HistNPiCoMin_sum = 0;
+	Double_t HistNPiCoMax_sum = 0;
+	Double_t charge;
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		charge = fMomentumCalculators[i]->GetChargeAu();
+		HistNPiCoMin_sum += fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		HistNPiCoMax_sum += fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+	}
+	
+	fHistNPiCo = std::vector<TH2I*> (mNumParticles);
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		charge = fMomentumCalculators[i]->GetChargeAu();
+		Double_t HistNPiCoMin = fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		Double_t HistNPiCoMax = fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+		
+		hname = "N*PiCo_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Charge scaled N*PiCo plot for " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hxtitle = "Q * Tof of " + mParticleNames[i];
+		hytitle = "sum (Q_i * Tof_i) of others";
+		fHistNPiCo[i] = MakeH2<TH2I> (	hname, htitle,
+										HistNPiCoBins, HistNPiCoMin, HistNPiCoMax,
+										HistNPiCoBins, HistNPiCoMin_sum - HistNPiCoMin, HistNPiCoMax_sum - HistNPiCoMax,
+										folder, hxtitle, hytitle);
+	}
+
+	fConNPiCo = std::vector<TGo4PolyCond*> (mNumParticles);
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		hname = "N*PiCo_" + mParticleNames[i] + "_" + mShortName;
+		cname = "c_N*PiCo_" + mParticleNames[i] + "_" + mShortName;
+		ctitle = "Condition on N*PiCo " + mParticleNames[i] + "_" + mLongName;
+		fConNPiCo[i] = MakePolyCon(cname, ctitle, hname, folder);
+	}
+}
+
 
 /**
 * \brief Fill Newton plots for the complete coincidence
@@ -838,6 +927,30 @@ void TRemiCalcProcCoincidences::FillCoincidenceDalitzPlots(TRemiCoincidence& Thr
 {
 	for (UInt_t i=0; i<mNumParticles; i++)
 		FillParticleDalitzPlots(i, ThreeParticles.GetParticle(i), ThreeParticles.GetParticle((i+1)%mNumParticles), ThreeParticles.GetParticle((i+2)%mNumParticles));
+}
+
+/**
+* \brief Fill NPiCo plots for the complete coincidence
+*/
+void TRemiCalcProcCoincidences::FillCoincidenceNPiCoPlots(TRemiCoincidence& SomeParticles)
+{
+	Double_t first_tof, other_tof, first_charge, other_charge, charge_tof_sum;
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		first_tof = SomeParticles.GetParticle(i).Tof();
+		first_charge = fMomentumCalculators[i]->GetChargeAu();
+
+		charge_tof_sum = 0;
+		for (UInt_t j=0; j<mNumParticles; j++)
+		{
+			if (i == j) continue;
+			other_tof = SomeParticles.GetParticle((i+1)%mNumParticles).Tof();
+			other_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
+			charge_tof_sum += other_tof * other_charge;
+		}
+		fHistNPiCo[i]->Fill(first_tof * first_charge,
+							charge_tof_sum);
+	}
 }
 
 
