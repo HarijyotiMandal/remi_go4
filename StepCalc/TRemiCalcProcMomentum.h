@@ -47,11 +47,13 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TString	GetLongName() const	{ return mLongName; }	///< Returns long name of this particle used for object description
 		UInt_t	GetIdentifier() const	{ return mIdentifier; }	///< Returns numerical identifier of this particle
 		Double_t	GetMassAu() const	{ return mMass/mEMASS; } ///< Returns the mass of the associated particle in atomic units
+		Double_t	GetChargeAu() const	{ return mCharge/mECHARGE; }///< Returns the charge of the associated particle in atomic units
 		
 		std::vector<TRemiParticle*> &	GetCalculatedParticles()	{ return mCalculatedParticles; }	///< Returns reference to vector of pointers to recently calculated particles
 		
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
+		TRemiMomentumParameter*	fParaMomGlobal;	///< Parameter for momentum calibration and calculation shared with all particles
 		
 		TH1I*	fPtransX;	///< Histograms to show transverse X momentum
 		TH1I*	fPtransY;	///< Histograms to show transverse Y momentum
