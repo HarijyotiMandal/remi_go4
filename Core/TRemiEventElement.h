@@ -32,6 +32,7 @@ class TRemiEventElement : public TGo4EventElement
 		Float_t fiPhotonEnergy;		///< Photon energy value
 		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
 		Int_t	fiPulseID;		///< FLASH PulseID
+		Int_t	fiPulseIDdirect;		///< FLASH PulseID
 		
 	protected:
 	

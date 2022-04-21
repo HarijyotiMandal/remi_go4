@@ -21,7 +21,8 @@ TRemiEventElement::TRemiEventElement()
 	fiIntensity(0),
 	fiPhotonEnergy(0),
 	fiMinibunchIndex(0),
-	fiPulseID(0)
+	fiPulseID(0),
+	fiPulseIDdirect(0)
 {
 }
 
@@ -36,7 +37,8 @@ TRemiEventElement::TRemiEventElement(const char* name)
 	fiIntensity(0),
 	fiPhotonEnergy(0),
 	fiMinibunchIndex(0),
-	fiPulseID(0)
+	fiPulseID(0),
+	fiPulseIDdirect(0)
 {
 }
 
@@ -50,6 +52,7 @@ void TRemiEventElement::Clear(Option_t *t)
 	fiPhotonEnergy = 0;
 	fiMinibunchIndex = 0;
 	fiPulseID = 0;
+	fiPulseIDdirect = 0;
 }
 
 TRemiEventElement::~TRemiEventElement()

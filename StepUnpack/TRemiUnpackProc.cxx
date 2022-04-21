@@ -784,6 +784,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		
 		fOutput->fiMinibunchIndex = mMbIndex;
 		fOutput->fiPulseID = fInput->fiPulseID;
+		fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
 		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 	}
 	

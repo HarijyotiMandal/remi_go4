@@ -76,6 +76,8 @@ Bool_t TRemiExtractAcqProc::BuildEvent(TGo4EventElement* dest)
 	fOutput->fiIntensity = fInput->fiIntensity;
 	fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
 	fOutput->fiPulseID = fInput->fiPulseID;
+	fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
+
 	fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 	
 	return 1;

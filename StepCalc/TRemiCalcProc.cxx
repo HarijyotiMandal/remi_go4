@@ -670,6 +670,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->AddParticle(*(fOutputMomCalc[i]->GetCalculatedParticles()[j]));
 				OutputCounter++;
 			}
+			fOutput->AddParticleVector(fOutputMomCalc[i]);
 		}
 
 		// Loop through all coincidence channels selected for output
@@ -681,6 +682,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 				fOutput->AddCoincidence(*(fOutputCoincHandler[i]->GetFoundCoincidences()[j]));
 				OutputCounter++;
 			}
+			fOutput->AddCoincidenceVector(fOutputCoincHandler[i]);
 		}
 
 		if (OutputCounter)
@@ -695,6 +697,9 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 		fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
 		fOutput->fiPulseID = fInput->fiPulseID;
+		fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
+		
+		valid = kTRUE;       // always return a event
 
 	} //  if (inputevt->IsValid())
 
