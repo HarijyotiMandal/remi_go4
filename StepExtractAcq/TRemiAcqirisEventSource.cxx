@@ -274,8 +274,8 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 		}
 	}
 
-	if ( (hitsadc + hitstdc) > 0 )
-	{
+//	if ( (hitsadc + hitstdc) > 0 ) //FIXME ??? norms will be wrong?
+//	{
 		// Write Acqiris properties to ADC channels WARNING: will overwrite existing channel contents
 		if (mAdcChanEventId != -1)
 			fOutput->fiADC[mAdcChanEventId] = fAcqirisEvent.getEventID();
@@ -320,13 +320,14 @@ Bool_t TRemiAcqirisEventSource::SingleShotEvent()
 			fHistAdc[i]->Fill(fOutput->fiADC[i]);
 			fHistAdcMinibunch[i]->Fill(mMinibunchIndex, fOutput->fiADC[i]);
 		}
-	}
+//	}
 	
 	// At the end increase current Minibunch index and check if end of puls train is reached
 	mMinibunchIndex++;
 	if (mMinibunchIndex >= fParaSingleShot->NumMinibunches)
 		mEventHasData = kFALSE;
 
+	mValidOutputEvent = kTRUE;	// Always save events! Important for Normalizations.
 	fOutput->SetValid(mValidOutputEvent);
 	return kTRUE;
 }
