@@ -89,6 +89,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*	fPtrans_TOF;	///< Histogram transverse momentum vs TOF
 		TH2I*	fPtrans_R;	///< Histogram transverse momentum vs radius
 		TH2I*	fPz_TOF;	///< Histogram longitudinal momentum vs TOF
+		TH1I*	fTOF;		///< Histogram TOF to check selected particles
 		
 		TH3I* fFull3DMomentum;	///< Histograms for full 3D momentum
 

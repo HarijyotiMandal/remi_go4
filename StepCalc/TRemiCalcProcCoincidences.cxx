@@ -39,7 +39,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	//------------------------------------------//
 	// Read information from configuration file //
 	//------------------------------------------//
-	
+
 	coincbasename.Form(basename + "coinc_%i_", Index);
 	
 	fieldname =  coincbasename + "shortname";
@@ -469,7 +469,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	ctitle = "Condition on kinetic energy release for " + mLongName;
 	hname = fHistKer->GetName();
 	fConKer = MakeWinCon(cname, ctitle, hname, folder);
-	
+
 	//-----------------//
 	// Create Pictures //
 	//-----------------//
@@ -846,7 +846,6 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
 	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
 	
-	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// Decide if we want electron or ion spectra

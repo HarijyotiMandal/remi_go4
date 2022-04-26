@@ -59,7 +59,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mMass = CalcConf->read (fieldname.Data(), 1.);
 	fieldname.Form( basename + "species_%i_charge", Index);
 	mCharge = CalcConf->read (fieldname.Data(), 1.);
-	
+
 	//< Convert mass and charge to SI units
 	mMass = mEMASS * mMass * mMassMultiplier;
 	mCharge = mECHARGE * mCharge;
@@ -220,6 +220,10 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Position after shifting and scaling for " + mLongName + " input with radius condition";
 	fXY_centering = MakeH2<TH2I>(hname, htitle, 1, -1., 1., 1, -1., 1., folder, "X", "Y");
 	
+	hname = "Tof_" + mShortName;
+	htitle = "Time of flight " + mLongName;
+	fTOF = MakeH1<TH1I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, folder, "TOF[ns]");
+	
 	hname = "X_Tof_" + mShortName;
 	htitle = "X vs. Time of flight " + mLongName;
 	fX_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","X[mm]");
@@ -298,45 +302,45 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	folder = basefolder + "/" + mShortName;
 	cname = "c_Tof_" + mShortName;
 	ctitle = "Time-of-flight condition to select " + mLongName;
-	if (HistTof)
-		fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
-	else 
-		fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
+		if (HistTof)
+			fConTof = MakeWinCon(cname, ctitle, HistTof->GetName(), folder);
+		else 
+			fConTof = MakeWinCon(cname, ctitle, hist_tof_min, hist_tof_max, "", folder);
 	
 	cname = "c_Pos_" + mShortName;
 	ctitle = "Position condition to select " + mLongName;
 	hname = fXY_ConTof->GetName();
-	fConPos = MakePolyCon(cname, ctitle, hname, folder);
-	
+		fConPos = MakePolyCon(cname, ctitle, hname, folder);
+
 	cname = "c_Rad_" + mShortName;
 	ctitle = "Position radius condition for centering histograms" + mLongName;
 	hname = fRadius->GetName();
-	fConRad = MakeWinCon(cname, ctitle, hname, folder);
+		fConRad = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Energy_" + mShortName;
 	ctitle = "Condition on Energy of " + mLongName;
 	hname = fEnergy->GetName();
-	fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
+		fConEnergy = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_AnglePol_" + mShortName;
 	ctitle = "Angle between Polarization and " + mLongName +  "condition";
 	hname = fAnglePolarization->GetName();
-	fConAnglePol = MakeWinCon(cname, ctitle, hname, folder);
+		fConAnglePol = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Px_" + mShortName;
 	ctitle = "Condition on X-Momentum of " + mLongName;
 	hname = fPtransX->GetName();
-	fConPx = MakeWinCon(cname, ctitle, hname, folder);
+		fConPx = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Py_" + mShortName;
 	ctitle = "Condition on Y-Momentum of " + mLongName;
 	hname = fPtransY->GetName();
-	fConPy = MakeWinCon(cname, ctitle, hname, folder);
+		fConPy = MakeWinCon(cname, ctitle, hname, folder);
 	
 	cname = "c_Pz_" + mShortName;
 	ctitle = "Condition on Z-Momentum of " + mLongName;
 	hname = fPlong->GetName();
-	fConPz = MakeWinCon(cname, ctitle, hname, folder);
+		fConPz = MakeWinCon(cname, ctitle, hname, folder);
 }
 
 /**
@@ -571,6 +575,7 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPz_TOF->Fill((*PartIt)->Tof(), (*PartIt)->Mom().Z());
 		
 		// check histograms for LinCor correction of electron wiggles
+		fTOF->Fill( (*PartIt)->Tof() );
 		fX_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->X() );
 		fY_TOF->Fill( (*PartIt)->Tof() , (*PartIt)->Y() );
 		

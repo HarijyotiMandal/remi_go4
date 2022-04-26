@@ -178,32 +178,32 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		fieldname.Form("calc_output_species_%i_shortname", i);
 		SpeciesShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-		SpeciesIdendifier = SpeciesShortName.Hash();
-		std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
-		for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
-			if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
-			{
-				fOutputMomCalc.push_back(&(*MomCalcIt));
-				break;
-			}
-		if (MomCalcIt == fMomCalc.end())
-			std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
+			SpeciesIdendifier = SpeciesShortName.Hash();
+			std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
+			for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
+				if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
+				{
+					fOutputMomCalc.push_back(&(*MomCalcIt));
+					break;
+				}
+			if (MomCalcIt == fMomCalc.end())
+				std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
 	}
 
 	for (UInt_t i=0; i<NumOutputCoinc; i++)
 	{
 		fieldname.Form("calc_output_coincidence_%i_shortname", i);
 		CoincChannelShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-		CoincChannelIdentifier = CoincChannelShortName.Hash();
-		std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
-		for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
-			if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
-			{
-				fOutputCoincHandler.push_back(&(*CoincFinderIt));
-				break;
-			}
-		if (CoincFinderIt == fCoincidenceHandler.end())
-			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
+			CoincChannelIdentifier = CoincChannelShortName.Hash();
+			std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
+			for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
+				if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
+				{
+					fOutputCoincHandler.push_back(&(*CoincFinderIt));
+					break;
+				}
+			if (CoincFinderIt == fCoincidenceHandler.end())
+				std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
 	}
 
 
@@ -266,7 +266,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistIonPzDelay = std::vector<TH2I*> (NumParticles);
 	fHistIonIntensity = std::vector<TH1I*> (NumParticles);
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
-	
+
 	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
@@ -318,7 +318,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		}
 
 		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
-
+			
 		hname = "Intensity_" + fMomCalc[i].GetShortName();
 		htitle = "Intensity dependence for " + fMomCalc[i].GetLongName();
 		fHistIonIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
@@ -382,11 +382,11 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					}
 				}
 				
-			}
-			
-			
 		}
+		
 
+				}
+				
 		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
 
 		hname = "Intensity_" + fCoincidenceHandler[i].GetShortName();
@@ -482,6 +482,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mDelay = fInput->fiDelay - fParaDelayShift->Value;
 			if (mSymmetricDelay)
 				mDelay = TMath::Abs(mDelay);
+			fDelay_input->Fill(mDelay);
 		}
 		else
 			mDelay = 0;
@@ -503,10 +504,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		if (mUsePhotonEnergy)
 			fPhotonEnergy_input->Fill(fInput->fiPhotonEnergy);
 
-		if (mUseDelay)
-		{
-			fHistDelay_input->Fill(mDelay);
-		}
 
 /* // moved to unpack step
 		// Coincidence histograms
@@ -685,8 +682,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fOutput->AddCoincidenceVector(fOutputCoincHandler[i]);
 		}
 
-		if (OutputCounter)
-			valid = kTRUE;       // events are not stored until kTRUE is set
 
 		if (mUseDelay)
 			fOutput->fiDelay = mDelay;
