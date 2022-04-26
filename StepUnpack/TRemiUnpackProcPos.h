@@ -45,7 +45,6 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		void GetHits(std::vector<TRemiDetectorHit> &Hits) const;
 		
-		void SetMbIndex(Int_t in)	{ mMbIndex = in;}
 		
 		Bool_t TestPosCondition(TRemiDetectorHit &Hit);
 		Bool_t TestTofCondition(TRemiDetectorHit &Hit);
@@ -63,6 +62,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		TH2I*	fSortX_Tof;	///< Spectra showing X vs. time-of-flight
 		TH2I*	fSortY_Tof;	///< Spectra showing Y vs. time-of-flight
 		TH2I*	fSortR_Tof;	///< Spectra showing radius vs. time-of-flight
+		TH2I*	fSortR_Tof_ConPos;
 		TH2I*	fSortR_Phi;	///< Spectra showing detector hit radius vs. angle
 		
 		/** \name Plots with differences between neighbouring particles */
@@ -86,6 +86,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		TH2I*	fSortDelayVsXConTof;
 		TH2I*	fSortDelayVsYConTof;
+		TH2I*	fSortDelayVsRConTof;
 		TH2I*	fSortDelayVsXConTofConY;
 		
 		TH2I*	fSortXvsRealtimeConTof;	///< Histogram for sorted X vs. the real time of reading in the data
@@ -95,8 +96,7 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		
 		std::vector<TRemiDetectorHit>	mDetectorHits;	///< Array of successfully sorted detector hits
 		
-		Int_t mMbIndex;
-		
+
 		TString mDetType;
 		
 	ClassDef(TRemiUnpackProcPos, 1);

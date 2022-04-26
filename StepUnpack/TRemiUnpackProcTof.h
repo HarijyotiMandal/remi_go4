@@ -55,7 +55,8 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		
 		Bool_t TestTofCondition (Float_t Tof);
 		
-		
+		void SetMbIndex(Int_t in)	{ mMbIndex = in;}
+
 	protected :
 		Double_t CalculateSingleTof(Float_t McpTime);
 		
@@ -116,7 +117,7 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 		TGo4WinCond*	fconMbIndex;
 
 		TRandom3	fRandom;	///< Random number generator
-		
+
 	ClassDef(TRemiUnpackProcTof, 1);
 };
 

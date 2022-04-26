@@ -131,7 +131,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	//--------------------------------//
 	// Initialise objects and vectors //
 	//--------------------------------//
-	
+
 	// Electron hit vector
 	mHit_e = std::vector<TRemiDetectorHit> ();
 
@@ -653,7 +653,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 			fPePePiCo_conPos->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
 		}
 
-		if (fconTof_e->Test(mHit_e[j].Tof()) && fconTof_e->Test(mHit_e[k].Tof()))
+		if (fconTof_r->Test(mHit_r[i].Tof()) && fconTof_e->Test(mHit_e[j].Tof()) && fconTof_e->Test(mHit_e[k].Tof()))
 		{
 			fPePePiCo_conTof->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
 
@@ -757,10 +757,6 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 
 	
 	// Here set condition for event to be transferred to next step
-	// Current setting is: at least one ion hit has to be found in this event 
-
-	if (!mHit_r.empty())
-		valid = kTRUE;
 	
 	if (valid)
 	{
