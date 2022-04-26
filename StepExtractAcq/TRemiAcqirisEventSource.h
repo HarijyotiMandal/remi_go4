@@ -83,6 +83,10 @@ class TRemiAcqirisEventSource : public TGo4EventSource, public TRemiIncludeFunct
 		Int_t	mAdcChanStreakCamFast;	///ADC channel for Straek Camera Fast
 		Int_t	mAdcChanPpDelayEnc;	///< ADC channel for pump-probe laser delay from encoder
 		
+		Int_t	mDOOCSChanDelay;	///< DOOCS channel for pump-probe laser delay
+		Int_t	mDOOCSChanPhotonEnergy;	///< DOOCS channel for FEL photon energy
+		Int_t	mDOOCSChanIntensity;	///< DOOCS channel for Pulse Intensity
+
 		TRemiAcqirisIO*	fDataInput;	///< I/O object that handles the communication with the data input
 		Int_t	mNumAcqChan;	///< Number of Acqiris channels
 		

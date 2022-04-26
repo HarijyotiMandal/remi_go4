@@ -71,8 +71,6 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		float getBam() const		{return mBam;}
 		float getStreakCamFast() const	{return mStreakCamFast;}
 		float getPPdelayEnc() const	{return mPpDelayEnc;}
-		float getIntensity() const	{return mIntensity;}
-		float getPhotonEnergy() const	{return mPhotonEnergy;}
 		
 
 	private:
