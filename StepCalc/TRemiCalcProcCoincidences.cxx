@@ -846,6 +846,7 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 	Double_t HistNewtonMax = CalcConf->read("calc_coinc_hist_newton_max", 2.);
 	Int_t HistNewtonBins = CalcConf->read("calc_coinc_hist_newton_bins", 100);
 	
+	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Newton", Particle, MomBinsName, MomMinName, MomMaxName, basename = "calc_";
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		// Decide if we want electron or ion spectra

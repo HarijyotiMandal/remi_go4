@@ -482,7 +482,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mDelay = fInput->fiDelay - fParaDelayShift->Value;
 			if (mSymmetricDelay)
 				mDelay = TMath::Abs(mDelay);
-			fDelay_input->Fill(mDelay);
+			fHistDelay_input->Fill(mDelay);
 		}
 		else
 			mDelay = 0;
