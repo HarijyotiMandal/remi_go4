@@ -17,6 +17,7 @@ class ConfigFile;
 
 class TH1I;
 class TH2I;
+class TH3I;
 
 class TGo4WinCond;
 class TGo4PolyCond;
@@ -54,6 +55,8 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 		// Histograms for sorted hits
 		TH1I* 	fSortTof;	//!< Histogram for sorted times-of-flight 
 		
+		TH3I*	fSortX_Y_Tof;	///< Position and tof spectra
+
 		TH2I*	fSortXY;	///< Position spectra
 		TH1I*	fSortX;	///< X coordinate spectra
 		TH1I*	fSortY;	///< Y coordinate spectra

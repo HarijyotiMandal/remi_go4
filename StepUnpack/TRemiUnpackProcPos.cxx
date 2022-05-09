@@ -20,6 +20,7 @@
 #include "TTime.h"
 #include "TH1.h"
 #include "TH2.h"
+#include "TH3.h"
 
 /**
  * \brief Default constructor. Not to be used!
@@ -147,6 +148,9 @@ TRemiUnpackProcPos::TRemiUnpackProcPos(ConfigFile* UnpackConf, TString particle)
 	htitle = mLongName + "Azimutal angle vs. radius sorted hits";
 	fSortR_Phi = MakeH2<TH2I>(hname, htitle, hist_xy_bins, 0, hist_xy_max, hist_phi_bins, hist_phi_min, hist_phi_max, folder, "R [mm]", "Phi [deg]");
 
+	hname = "X_Y_Tof_" + mShortName + "_sort";
+	htitle = mLongName + " X vs. Y vs. time-of-flight sorted hits";
+	fSortX_Y_Tof = MakeH3<TH3I>(hname, htitle, hist_xy_bins/4, hist_xy_min, hist_xy_max, hist_xy_bins/4, hist_xy_min, hist_xy_max, hist_tof_bins/2, hist_tof_min, hist_tof_max, folder, "X [mm]", "Y [mm]", "Tof [ns]");
 
 	// Histograms for individual hits
 	folder = basefolder + "/" + mShortName + "_sort_sep";
@@ -294,7 +298,7 @@ void TRemiUnpackProcPos::FillPosHistograms() const
 		fSortX_Tof->Fill(HitsIt->Tof(), HitsIt->X());
 		fSortY_Tof->Fill(HitsIt->Tof(), HitsIt->Y());
 		fSortR_Tof->Fill(HitsIt->Tof(), HitsIt->R());
-		
+		fSortX_Y_Tof->Fill(HitsIt->X(), HitsIt->Y(), HitsIt->Tof());
 		
 		// Spectra with Delay
 		if(mUseDelay)
