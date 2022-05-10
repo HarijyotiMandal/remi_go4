@@ -32,6 +32,7 @@ class TGo4CondArray;
 
 class TH2I;
 class TH1I;
+class TProfile;
 
 class TRemiCalcEvent; // This declaration is unavoidable because of a loop inclusion between TRemiCalcProc and TRemiCalcEvent
 
@@ -98,6 +99,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TRemiCalcProcMomentum>	fMomCalc;	///< Object handling momentum calculations
 		UShort_t	mNumIonSpecies;	///< No. of different ion species for momentum calculation
 		UShort_t	mNumElec;	///< No. of electrons (in terms of different energies ranges) for momentum calculation
+		Double_t	mMassMultiplier;	///< Multiplier for the mass of all species in a group. Is normally 1 for electrons and 1822.89 for ions
 		//@}
 
 		/** \name Coincidence handlers */
@@ -115,6 +117,15 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 		/** \name Histograms for non-coincident ion species */
 		//@{
+		TH2I*		fHistIonSqrtMoQTof;	///< Tof vs. Sqrt(M over Q)
+		TProfile*	fProfileIonSqrtMoQTof;	///< Tof vs. Sqrt(M over Q)
+
+		TH2I*		fHistIonTofX;	///< X vs. Tof
+		TProfile*	fProfileTofX;	///< X vs. Tof
+		TH2I*		fHistIonTofY;	///< Y vs. Tof
+		TProfile*	fProfileTofY;	///< Y vs. Tof
+		TProfile*	fProfileIonTofPz;	///< Tof vs. Mass
+
 		std::vector<TH1I*>	fHistIonDelay;	///< Delay spectrum
 		std::vector<TH2I*>	fHistIonEnergyDelay;	///< Energy vs. Delay
 		std::vector<TH1I*>	fHistIonIntensity;	///< Intensity dependence

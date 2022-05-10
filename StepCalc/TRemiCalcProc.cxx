@@ -20,6 +20,7 @@
 #include "Riostream.h"
 #include "TMath.h"
 #include "TRandom3.h"
+#include "TProfile.h"
 #include "TH1.h"
 #include "TH2.h"
 #include "TClass.h"
@@ -56,6 +57,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Constants for ions
 	basename = "calc_ions_";
 
+	fieldname = basename + "massfactor";
+	mMassMultiplier = fConfigFile->read(fieldname.Data(), 1.);
+
 	fieldname = basename + "shortname";
 	TString ion_short = fConfigFile->read<TString> (fieldname.Data(), "r");
 	fieldname = basename + "longname";
@@ -77,6 +81,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	Double_t ion_hist_xy_max = fConfigFile->read(fieldname.Data(), 5000.);
 	fieldname = basename + "hist_xy_bins";
 	Int_t ion_hist_xy_bins = fConfigFile->read(fieldname.Data(), 1000);
+
+	fieldname = basename + "hist_MoQ_bins";
+	Int_t ion_hist_MoQ_bins = fConfigFile->read(fieldname.Data(), 1000);
+	fieldname = basename + "hist_MoQ_min";
+	Double_t ion_hist_MoQ_min = fConfigFile->read(fieldname.Data(), 0);
+	fieldname = basename + "hist_MoQ_max";
+	Double_t ion_hist_MoQ_max = fConfigFile->read(fieldname.Data(), 1000);
 
 	// Constants for electrons
 	basename = "calc_electrons_";
@@ -258,6 +269,54 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fNumTotalCoincidences = MakeH1<TH1I>(hname, htitle, HistNumBins, -0.5, static_cast<Double_t>(HistNumBins)-0.5, folder);
 
 	// Non-coincident particle histograms
+	folder = "Calc/Mom/Calib/Pz/";
+	hname = "SqrtMoQTofHist";
+	htitle = "Sqrt Mass/Charge vs. Tof";
+	fHistIonSqrtMoQTof = MakeH2<TH2I>(	hname, htitle,
+										ion_hist_MoQ_bins, TMath::Sqrt(ion_hist_MoQ_min), TMath::Sqrt(ion_hist_MoQ_max),
+										ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max,
+										folder, "sqrt(MoQ)", "Tof [ns]");
+
+	hname = "SqrtMoQTofProfile";
+	htitle = "Sqrt Mass/Charge vs. Tof";
+	fProfileIonSqrtMoQTof = MakeH1<TProfile>(hname, htitle,
+											ion_hist_MoQ_bins, TMath::Sqrt(ion_hist_MoQ_min), TMath::Sqrt(ion_hist_MoQ_max),
+											folder, "sqrt(MoQ)", "Tof [ns]");
+	hname = "TofPzProfile";
+	htitle = "Pz vs. Tof";
+	fProfileIonTofPz = MakeH1<TProfile>(hname, htitle,
+										ion_hist_tof_bins/50, ion_hist_tof_min, ion_hist_tof_max,
+										folder, "Tof [ns]", "Pz (a.u.)");
+
+
+	folder = "Calc/Mom/Calib/Pxy/";
+
+	hname = "Tof_X_Hist";
+	htitle = "X vs. Tof";
+	fHistIonTofX = MakeH2<TH2I>(hname, htitle,
+								ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max,
+								ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max,
+								folder, "Tof [ns]", "X [mm]");
+
+	hname = "Tof_X_Profile";
+	htitle = "X vs. Tof";
+	fProfileTofX = MakeH1<TProfile>(hname, htitle,
+									ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max,
+									folder, "Tof [ns]", "X [mm]");
+
+	hname = "Tof_Y_Hist";
+	htitle = "Y vs. Tof";
+	fHistIonTofY = MakeH2<TH2I>(hname, htitle,
+								ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max,
+								ion_hist_xy_bins, ion_hist_xy_min, ion_hist_xy_max,
+								folder, "Tof [ns]", "Y [mm]");
+
+	hname = "Tof_Y_Profile";
+	htitle = "Y vs. Tof";
+	fProfileTofY = MakeH1<TProfile>(hname, htitle,
+									ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max,
+									folder, "Tof [ns]", "Y [mm]");
+
 	UShort_t NumParticles = mNumElec + mNumIonSpecies;
 	fHistIonDelay = std::vector<TH1I*> (NumParticles);
 	fHistIonEnergyDelay = std::vector<TH2I*> (NumParticles);
@@ -586,6 +645,21 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
 
+				if ( fMomCalc[i].GetShortName().EndsWith("_at") )
+				{
+					Double_t this_mass = (*ThisParticle)->GetMass() / mMassMultiplier;
+					Double_t this_charge = (*ThisParticle)->GetCharge();
+					Double_t MoQ = this_mass / this_charge;
+					fHistIonSqrtMoQTof->Fill( TMath::Sqrt(MoQ), (*ThisParticle)->Tof() );
+					fProfileIonSqrtMoQTof->Fill( TMath::Sqrt(MoQ), (*ThisParticle)->Tof() );
+					fProfileIonTofPz->Fill( (*ThisParticle)->Tof(), (*ThisParticle)->Mom().Z() );
+
+					fHistIonTofX->Fill( (*ThisParticle)->Tof(), (*ThisParticle)->X() );
+					fProfileTofX->Fill( (*ThisParticle)->Tof(), (*ThisParticle)->X() );
+
+					fHistIonTofY->Fill( (*ThisParticle)->Tof(), (*ThisParticle)->Y() );
+					fProfileTofY->Fill( (*ThisParticle)->Tof(), (*ThisParticle)->Y() );
+				}				
 				
 				// Fill spectra with Delay
 				if (mUseDelay)
