@@ -995,8 +995,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceNPiCoPlots(TRemiCoincidence& Some
 		for (UInt_t j=0; j<mNumParticles; j++)
 		{
 			if (i == j) continue;
-			other_tof = SomeParticles.GetParticle((i+1)%mNumParticles).Tof();
-			other_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
+			other_tof = SomeParticles.GetParticle(j).Tof();
+			other_charge = fMomentumCalculators[j]->GetChargeAu();
 			charge_tof_sum += other_tof * other_charge;
 		}
 		fHistNPiCo[i]->Fill(first_tof * first_charge,
