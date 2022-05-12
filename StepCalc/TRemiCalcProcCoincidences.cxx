@@ -415,7 +415,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 		
 		hname = "DeltaPhi_" + mParticleNames[i] + mShortName;
-		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " conincidence";
+		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, 360, -360, 360, folder, "P_long [a.u.]" , "DeltaPhi [degree]");
 		
 		// Spectra showing Kinetic energy release vs. individual particles' momenta
@@ -995,8 +995,8 @@ void TRemiCalcProcCoincidences::FillCoincidenceNPiCoPlots(TRemiCoincidence& Some
 		for (UInt_t j=0; j<mNumParticles; j++)
 		{
 			if (i == j) continue;
-			other_tof = SomeParticles.GetParticle((i+1)%mNumParticles).Tof();
-			other_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
+			other_tof = SomeParticles.GetParticle(j).Tof();
+			other_charge = fMomentumCalculators[j]->GetChargeAu();
 			charge_tof_sum += other_tof * other_charge;
 		}
 		fHistNPiCo[i]->Fill(first_tof * first_charge,
