@@ -54,6 +54,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		
 	protected:
 		TRemiMomentumParameter*	fParaMom;	///< Parameter for momentum calibration and calculation
+		TRemiMomentumParameter*	fParaMomGlobal;	///< Parameter for momentum calibration and calculation shared with all particles
 		
 		TH1I*	fPtransX;	///< Histograms to show transverse X momentum
 		TH1I*	fPtransY;	///< Histograms to show transverse Y momentum
@@ -70,19 +71,25 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH2I*   fPtotalPlong; ///< Histograms to show total vs. longitudinal momentum 
 		TH2I*   fPtotalPx; ///< Histograms to show total vs. x momentum
 		TH2I*   fPtotalPy; ///< Histograms to show total vs. y momentum  
+		TH2I*	fPtrans_alpha;	///< Histograms to show transverse momentum vs moved portion of cyclotron trajectory
 		
 		TH1I*	fAnglePolarization;	///< Histogram over the angle between the current momentum and the polarization axis
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH2I*   fR_TOF;       ///< Histogram Radius vs. TOF to see raw data of cyclotron trajectory
 		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
 		TH2I*	fXY_shifted;	///< Position check histogram with applied shifting and scaling
 		TH2I*	fXY_ConTof;	///< Position check histogram with applied Tof condition
 		TH1I*	fNumParticles;	///< Spectrum for number of particles of this species
+		TH2I*   fX_TOF;       ///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
+		TH2I*   fY_TOF;       ///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
+		TH3I*   fFull3DPos;	///< Histogram TOF vs. Y pos vs. X pos
+		TH2I*	fR_Pz;	///< Histogram Radius vs. longitudinal momentum
+		TH2I*	fPtrans_TOF;	///< Histogram transverse momentum vs TOF
+		TH2I*	fPtrans_R;	///< Histogram transverse momentum vs radius
+		TH2I*	fPz_TOF;	///< Histogram longitudinal momentum vs TOF
 		TH1I*	fTOF;		///< Histogram TOF to check selected particles
-		TH2I*	fX_TOF;		///< Histogram X position vs. TOF to check LinCor of electron wiggles in X direction
-		TH2I*	fY_TOF;		///< Histogram Y position vs. TOF to check LinCor of electron wiggles in Y direction
-		TH2I*	fR_TOF;       ///< Histogram R position radius vs. TOF to check for electron wiggles
 		
 		TH3I* fFull3DMomentum;	///< Histograms for full 3D momentum
 

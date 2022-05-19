@@ -34,6 +34,12 @@ class TRemiParticle : public TRemiDetectorHit
 		Float_t	GetMass()	{ return mMass; }	///< Returns Mass of particle
 		void SetMass(Float_t in)	{mMass = in; }	///< Set Mass of particle
 		
+		Float_t	GetMassAmu()	{ return mMass / mMassMultiplier; }	///< Returns Mass of particle
+		void SetMassMultiplier(Float_t in)	{mMassMultiplier = in; }	///< Set Mass of particle
+		
+		Float_t	GetCharge()	{ return mCharge; }	///< Returns Charge of particle
+		void SetCharge(Float_t in)	{mCharge = in; }	///< Set Charge of particle
+		
 		Float_t	GetEnergy()	{ return mMomentum.Energy(mMass); }
 		Float_t	Energy()	{ return mMomentum.Energy(mMass); }
 		
@@ -41,6 +47,8 @@ class TRemiParticle : public TRemiDetectorHit
 		TRemiPxyz	mMomentum;	///< Three-vector of the particle's momentum in a.u.
 		UInt_t	mIdentifier;	///< Identifying number of the species
 		Float_t mMass;	///< Mass of the particle in a.u.
+		Float_t mMassMultiplier;	///< Mass unit multiplier
+		Float_t mCharge;	///< Charge of the particle in a.u.
 		
 	ClassDef(TRemiParticle, 1);
 };

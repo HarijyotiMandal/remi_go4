@@ -226,6 +226,29 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
+	folder = basefolder + "/Coinc/check";
+
+	hname = "PxSum_detectorCheck";
+	htitle = "X momentum sum vs. detector check sum all coincidences";
+	hxtitle = "sum(m_i / tof_i)";
+	hytitle = "PxSum (a.u.)";
+	fHistPxSumCheck = MakeH2<TH2I>(hname, htitle, HistSumBins, 30, 100, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, hytitle);
+	
+	hname = "PySum_detectorCheck";
+	htitle = "Y momentum sum vs. detector check sum all coincidences";
+	hxtitle = "sum(m_i / tof_i)";
+	hytitle = "PySum (a.u.)";
+	fHistPySumCheck = MakeH2<TH2I>(hname, htitle, HistSumBins, 30, 100, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, hytitle);
+
+	hname = "PiPiCo_check";
+	htitle = "PiPiCo plot for all 2-particle coincidences";
+	hxtitle = "Tof 1 (ns)";
+	hytitle = "Tof 2 (ns)";
+	fHistPiPiCo = MakeH2<TH2I>(	hname, htitle,
+								"calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max",
+								"calc_ions_hist_tof_bins", "calc_ions_hist_tof_min", "calc_ions_hist_tof_max",
+								folder, hxtitle, hytitle);
+
 	// Histograms for each individual particle
 	fHistPx = std::vector<TH1I*> (mNumParticles);
 	fHistPy = std::vector<TH1I*> (mNumParticles);
@@ -236,12 +259,15 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxyz = std:: vector<TH3I*> (mNumParticles);
 	fHistPtranslong = std:: vector<TH2I*> (mNumParticles);
 	fHistRadTof = std:: vector<TH2I*> (mNumParticles);
+	fHistXY = std:: vector<TH2I*> (mNumParticles);
 	fHistXTof = std:: vector<TH2I*> (mNumParticles);
 	fHistYTof = std:: vector<TH2I*> (mNumParticles);
 	fHistEnergy = std::vector<TH1I*> (mNumParticles);
 	fHistKerVsEnergy = std::vector<TH2I*> (mNumParticles);
 	fHistPhi = std::vector<TH1I*> (mNumParticles);
 	fHistTheta = std::vector<TH1I*> (mNumParticles);
+	fHistEnergyTheta = std:: vector<TH2I*> (mNumParticles);
+	fHistEnergyPhi = std:: vector<TH2I*> (mNumParticles);
 	fHistShperical = std::vector<TH2I*> (mNumParticles);
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
@@ -345,11 +371,29 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hytitle = "Pr " + mParticleNames[i] + " (a.u.)";
 		fHistPtranslong[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins/2, 0., HistMomMax, folder, hxtitle, hytitle);
 		
+		hname = "EnergyTheta_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Kin. energy vs. Polar angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Theta (degrees)";
+		hytitle = "Energy (eV)";
+		fHistEnergyTheta[i] = MakeH2<TH2I>(hname, htitle, HistThetaBins, 0, 180, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		
+		hname = "EnergyPhi_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Kin. energy vs. Azimuthal angle " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "Phi (degrees)";
+		hytitle = "Energy (eV)";
+		fHistEnergyPhi[i] = MakeH2<TH2I>(hname, htitle, HistPhiBins, 0, 360, HistEnergyBins, HistEnergyMin, HistEnergyMax, folder, hxtitle, hytitle);
+		
 		hname = "RadTof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Radius vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
 		hxtitle = "Tof_" + mParticleNames[i] + " (ns)";
 		hytitle = "Radius " + mParticleNames[i] + " (mm)";
 		fHistRadTof[i] = MakeH2<TH2I>(hname, htitle, HistTofBins, HistTofMin, HistTofMax, HistXyBins/2, 0., HistXyMax, folder, hxtitle, hytitle);
+		
+		hname = "XY_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "XY position plot " + mParticleNames[i] + " for " + mLongName + " coincidence";
+		hxtitle = "X " + mParticleNames[i] + " (mm)";
+		hytitle = "Y " + mParticleNames[i] + " (mm)";
+		fHistXY[i] = MakeH2<TH2I>(hname, htitle, HistXyBins, HistXyMin, HistXyMax, HistXyBins, HistXyMin, HistXyMax, folder, hxtitle, hytitle);
 		
 		hname = "X_Tof_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "X vs. Tof " + mParticleNames[i] + " for " + mLongName + " coincidence";
@@ -461,7 +505,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		fHistPzVsOther[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle);
 		
 		hname = "DeltaPhi_" + mParticleNames[i] + mShortName;
-		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " conincidence";
+		htitle = "DeltaPhi vs. longitudinal momentum for " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		fHistDeltaPhi[i] = MakeH2<TH2I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, 360, -360, 360, folder, "P_long [a.u.]" , "DeltaPhi [degree]");
 		
 		// Spectra showing Kinetic energy release vs. individual particles' momenta
@@ -516,7 +560,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 //	hname = fHistKer->GetName();
 	hname = "KER_" + mShortNameCommon;
 	fConKer = MakeWinCon(cname, ctitle, hname, folder);
-	
 
 	//-----------------//
 	// Create Pictures //
@@ -637,12 +680,16 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		AddHistToPicture(fHistKerVsPz[i], fPicKerVsMomenta[i], 0, 2);
 	}
 	
+	if (mNumParticles >= 2)
+	{
+		InitNPiCoPlots(CalcConf);
+	}
+
 	// Init Newton and Dalitz plots if necessary
 	if (mNumParticles == 3)
 	{
 		InitNewtonPlots(CalcConf);
 		InitDalitzPlots(CalcConf);
-		InitTriPiCoPlots(CalcConf);
 	}
 }
 
@@ -680,30 +727,32 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 				Ker += (*fPartIts[i])->Energy();
 			}
 			
-			Bool_t check_TriPiCo = kTRUE;
+			Bool_t check_NPiCo = kTRUE;
+			Double_t charge_tof_sum;
 
-			if (mNumParticles==3)
+			if (mNumParticles >= 2)
 			{
-				// Check TriPiCo conditions
-				Double_t first_tof, second_tof, third_tof;
-				Double_t first_charge, second_charge, third_charge;
+				Double_t first_tof, other_tof, first_charge, other_charge;
 				for (UInt_t i=0; i<mNumParticles; i++)
 				{
 					first_tof = (*fPartIts[i])->Tof();
-					second_tof = (*fPartIts[(i+1)%mNumParticles])->Tof();
-					third_tof = (*fPartIts[(i+2)%mNumParticles])->Tof();
-
 					first_charge = fMomentumCalculators[i]->GetChargeAu();
-					second_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
-					third_charge = fMomentumCalculators[(i+2)%mNumParticles]->GetChargeAu();
 
-					check_TriPiCo *= fConTriPiCo[i]->Test(	first_tof * first_charge,
-											second_tof * second_charge + third_tof * third_charge);
+					charge_tof_sum = 0;
+					for (UInt_t j=0; j<mNumParticles; j++)
+					{
+						if (i == j) continue;
+						other_tof = (*fPartIts[j])->Tof();
+						other_charge = fMomentumCalculators[j]->GetChargeAu();
+						charge_tof_sum += other_tof * other_charge;
+					}
+					check_NPiCo *= fConNPiCo[i]->Test(	first_tof * first_charge,
+														charge_tof_sum);
 				}
 			}
 
 			// Check momentum sum conditions
-			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_TriPiCo)
+			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_NPiCo)
 			{
 				TRemiCoincidence NewCoincidence (mIdentifier, mNumParticles);
 				for (UInt_t i=0; i<mNumParticles; i++)
@@ -796,7 +845,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 		fHistPySum->Fill((*CoinIt)->GetMomentumSum().Y());
 		fHistPzSum->Fill((*CoinIt)->GetMomentumSum().Z());
 		
-		
+		Float_t checksum = 0;
 		for (UInt_t i=0; i<mNumParticles; i++)
 		{
 			// Individual particles' momenta
@@ -809,12 +858,15 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 			fHistPxyz[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetParticle(i).Mom().Y(), (*CoinIt)->GetParticle(i).Mom().Z());
 			fHistPtranslong[i]->Fill((*CoinIt)->GetParticle(i).Mom().Z(), (*CoinIt)->GetParticle(i).Mom().Rho());
 			fHistRadTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Length());
+			fHistXY[i]->Fill( (*CoinIt)->GetParticle(i).X(), (*CoinIt)->GetParticle(i).Y());
 			fHistXTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).X());
 			fHistYTof[i]->Fill( (*CoinIt)->GetParticle(i).Tof(), (*CoinIt)->GetParticle(i).Y());
 			fHistEnergy[i]->Fill((*CoinIt)->GetParticle(i).Energy());
 			fHistPhi[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi());
 			fHistTheta[i]->Fill((*CoinIt)->GetParticle(i).Mom().Theta());
 			fHistShperical[i]->Fill((*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Mom().Theta());
+			fHistEnergyTheta[i]->Fill( (*CoinIt)->GetParticle(i).Mom().Theta(), (*CoinIt)->GetParticle(i).Energy() );
+			fHistEnergyPhi[i]->Fill( (*CoinIt)->GetParticle(i).Mom().Phi(), (*CoinIt)->GetParticle(i).Energy() );
 			
 			// Momentum sum vs. individual particle
 			fHistPxSumVsPx[i]->Fill((*CoinIt)->GetParticle(i).Mom().X(), (*CoinIt)->GetMomentumSum().X());
@@ -840,19 +892,36 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
+			checksum += (*CoinIt)->GetParticle(i).GetMass() / (*CoinIt)->GetParticle(i).Tof();
 		}
+		// Check plots
+		fHistPxSumCheck->Fill( checksum, (*CoinIt)->GetMomentumSum().X() );
+		fHistPySumCheck->Fill( checksum, (*CoinIt)->GetMomentumSum().Y() );
 
 		// Kinetic energy release spectrum
 		fHistKer->Fill((*CoinIt)->GetKer());
 		NumCoincidences++;
+		
+
+		// Plots to fill it its at least 2 particles
+		if (mNumParticles >= 2)
+		{
+			FillCoincidenceNPiCoPlots(*(*CoinIt));
+		}
+
+		// Plots to fill if its exactly 2 particles
+		if (mNumParticles == 2)
+		{
+			fHistPiPiCo->Fill((*CoinIt)->GetParticle(0).Tof(), (*CoinIt)->GetParticle(1).Tof());
+		}
 		
 		// Fill Newton and Dalitz plots if necessary
 		if (mNumParticles == 3)
 		{
 			FillCoincidenceNewtonPlots(*(*CoinIt));
 			FillCoincidenceDalitzPlots(*(*CoinIt));
-			FillCoincidenceTriPiCoPlots(*(*CoinIt));
 		}
+
 	}
 	
 	fHistNumCoincidences->Fill(NumCoincidences);
@@ -938,45 +1007,47 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 }
 
 /**
-* \brief Init Histograms for TriPiCo Plots of three-particle coincidences
+* \brief Init Histograms for N*PiCo Plots of (>2)-particle coincidences
 */
-void TRemiCalcProcCoincidences::InitTriPiCoPlots(ConfigFile* CalcConf)
+void TRemiCalcProcCoincidences::InitNPiCoPlots(ConfigFile* CalcConf)
 {
-	Int_t HistTriPiCoBins = CalcConf->read("calc_coinc_hist_tripico_bins", 100);
+	Int_t HistNPiCoBins = CalcConf->read("calc_coinc_hist_Npico_bins", 100);
 	
-	TString hname, htitle, hxtitle, hytitle, cname, ctitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/TriPiCo/", basename = "calc_";
-	Double_t HistTriPiCoMin_sum = 0;
-	Double_t HistTriPiCoMax_sum = 0;
+	TString hname, htitle, hxtitle, hytitle, cname, ctitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/N_PiCo/", basename = "calc_";
+	Double_t HistNPiCoMin_sum = 0;
+	Double_t HistNPiCoMax_sum = 0;
 	Double_t charge;
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		charge = fMomentumCalculators[i]->GetChargeAu();
-		HistTriPiCoMin_sum += fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
-		HistTriPiCoMax_sum += fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+		HistNPiCoMin_sum += fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		HistNPiCoMax_sum += fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
 	}
+	
+	fHistNPiCo = std::vector<TH2I*> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		charge = fMomentumCalculators[i]->GetChargeAu();
-		Double_t HistTriPiCoMin = fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
-		Double_t HistTriPiCoMax = fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
+		Double_t HistNPiCoMin = fMomentumCalculators[i]->GetTofCondition()->GetXLow() * charge;
+		Double_t HistNPiCoMax = fMomentumCalculators[i]->GetTofCondition()->GetXUp() * charge;
 		
-		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortName;
-		htitle = "Charge scaled TriPiCo plot for " + mParticleNames[i] + " in " + mLongName + " coincidence";
+		hname = "N*PiCo_" + mParticleNames[i] + "_" + mShortName;
+		htitle = "Charge scaled N*PiCo plot for " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = "Q * Tof of " + mParticleNames[i];
 		hytitle = "sum (Q_i * Tof_i) of others";
-		fHistTriPiCo[i] = MakeH2<TH2I> (hname, htitle,
-										HistTriPiCoBins, HistTriPiCoMin, HistTriPiCoMax,
-										HistTriPiCoBins, HistTriPiCoMin_sum - HistTriPiCoMin, HistTriPiCoMax_sum - HistTriPiCoMax,
+		fHistNPiCo[i] = MakeH2<TH2I> (	hname, htitle,
+										HistNPiCoBins, HistNPiCoMin, HistNPiCoMax,
+										HistNPiCoBins, HistNPiCoMin_sum - HistNPiCoMin, HistNPiCoMax_sum - HistNPiCoMax,
 										folder, hxtitle, hytitle);
 	}
 
+	fConNPiCo = std::vector<TGo4PolyCond*> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
-		folder = "Calc/Coinc/" + mShortNameRaw;
-		hname = "TriPiCo_" + mParticleNames[i] + "_" + mShortNameCommon;
-		cname = "c_TriPiCo_" + mParticleNames[i] + "_" + mShortNameRaw;
-		ctitle = "Condition on TriPiCo " + mParticleNames[i] + "_" + mLongNameRaw;
-		fConTriPiCo[i] = MakePolyCon(cname, ctitle, hname, folder);
+		hname = "N*PiCo_" + mParticleNames[i] + "_" + mShortNameCommon;
+		cname = "c_N*PiCo_" + mParticleNames[i] + "_" + mShortNameRaw;
+		ctitle = "Condition on N*PiCo " + mParticleNames[i] + "_" + mLongNameRaw;
+		fConNPiCo[i] = MakePolyCon(cname, ctitle, hname, folder);
 	}
 }
 
@@ -1001,24 +1072,26 @@ void TRemiCalcProcCoincidences::FillCoincidenceDalitzPlots(TRemiCoincidence& Thr
 }
 
 /**
-* \brief Fill TriPiCo plots for the complete coincidence
+* \brief Fill NPiCo plots for the complete coincidence
 */
-void TRemiCalcProcCoincidences::FillCoincidenceTriPiCoPlots(TRemiCoincidence& ThreeParticles)
+void TRemiCalcProcCoincidences::FillCoincidenceNPiCoPlots(TRemiCoincidence& SomeParticles)
 {
-	Double_t first_tof, second_tof, third_tof;
-	Double_t first_charge, second_charge, third_charge;
+	Double_t first_tof, other_tof, first_charge, other_charge, charge_tof_sum;
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
-		first_tof = ThreeParticles.GetParticle(i).Tof();
-		second_tof = ThreeParticles.GetParticle((i+1)%mNumParticles).Tof();
-		third_tof = ThreeParticles.GetParticle((i+2)%mNumParticles).Tof();
-
+		first_tof = SomeParticles.GetParticle(i).Tof();
 		first_charge = fMomentumCalculators[i]->GetChargeAu();
-		second_charge = fMomentumCalculators[(i+1)%mNumParticles]->GetChargeAu();
-		third_charge = fMomentumCalculators[(i+2)%mNumParticles]->GetChargeAu();
 
-		fHistTriPiCo[i]->Fill(	first_tof * first_charge,
-								second_tof * second_charge + third_tof * third_charge);
+		charge_tof_sum = 0;
+		for (UInt_t j=0; j<mNumParticles; j++)
+		{
+			if (i == j) continue;
+			other_tof = SomeParticles.GetParticle(j).Tof();
+			other_charge = fMomentumCalculators[j]->GetChargeAu();
+			charge_tof_sum += other_tof * other_charge;
+		}
+		fHistNPiCo[i]->Fill(first_tof * first_charge,
+							charge_tof_sum);
 	}
 }
 
