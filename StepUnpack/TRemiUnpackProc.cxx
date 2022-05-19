@@ -59,8 +59,6 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	mDetIon.ToLower();
 	mDetElec.ToLower();
 
-	Bool_t use_conpar_online = fConfigFile->read ("read_conpar_online", false);
-
 	TString parname_global = fConfigFile->read<std::string> ("unp_parname_global", "Par unpack global");
 
 	mUseDelay = fConfigFile->read ("unp_use_delay", false);
@@ -629,7 +627,7 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the cUnpack.conf
-	if (use_conpar_online)
+	if (fConfigFile->read("use_conpar_online", false))
 	{
 		gROOT->ProcessLine(".x conpar_online.C()");
 		std::cout << "**** TRemiUnpackProc: conpar_online macro read!" << std::endl;

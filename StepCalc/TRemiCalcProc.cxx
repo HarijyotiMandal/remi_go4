@@ -148,14 +148,13 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		fPhotonEnergy_input = MakeH1<TH1I> ("PhotonEnergy_input", "Photon Energy value from Unpack step", "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder);
 	}
-	folder = basefolder + "/Input/Delay";
+
+
+	folder = basefolder + "/Input";
 	if (mUseDelay)
 	{
-		fDelay_input = MakeH1<TH1I> ("Delay_input", "Delay value from Unpack step", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder);
-	}
-
-
-
+	    fHistDelay_input = MakeH1<TH1I>("DelayValue_input", "Delay value from Unpack step", "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
+    }
 	//-------------------------//
 	// Create member objects //
 	//-------------------------//
@@ -779,7 +778,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			mDelay = fInput->fiDelay - fParaDelayShift->Value;
 			if (mSymmetricDelay)
 				mDelay = TMath::Abs(mDelay);
-			fDelay_input->Fill(mDelay);
+			fHistDelay_input->Fill(mDelay);
 		}
 		else
 			mDelay = 0;
@@ -850,7 +849,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		// calculation of momenta //
 		//------------------------//
 
-//		std::cout << "BunchID: " << fInput->fiMinibunchIndex << std::endl;
 		for (i=0; i<mNumElec; i++)
 		{
 			fMomCalc[i].Clear();

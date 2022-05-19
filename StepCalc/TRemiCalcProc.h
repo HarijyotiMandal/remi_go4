@@ -59,7 +59,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		TH1I*	fTe_input;	///< Display electron time-of-flight as it comes from Unpack step
 		TH1I*	fIntensity_input;	///< Display intensity signal as it comes form Unpack step
 		TH1I*	fPhotonEnergy_input;	///< Display photon energy as it comes form Unpack step
-		TH1I*	fDelay_input;	///< Display delay shifted by delay shift parameter
+		TH1I*	fHistDelay_input;	///< Display delay value as it comes form Unpack step
 		//@}
 		
 		/** \name Spectra with intensity condition */

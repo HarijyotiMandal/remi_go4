@@ -40,13 +40,13 @@ class TRemiUnpackEvent : public TRemiEventElement
 		std::vector<TRemiDetectorHit>	fiIonHits;	///< Stores ion detector hits
 		std::vector<TRemiDetectorHit>	fiElectronHits;	///< Stores electron detector hits
 		
-                // FEL/Laser parameters redaclaration
-                Float_t fiDelay;                ///< Delay value
-                Float_t fiIntensity;            ///< Intensity value
-                Float_t fiPhotonEnergy;         ///< Photon energy value
-                Int_t   fiMinibunchIndex;	///< Minibunch index in FEL pulse train
-                Int_t   fiPulseID;              ///< FLASH PulseID
-                Int_t   fiPulseIDdirect;                ///< FLASH PulseID
+		// FEL/Laser parameters redaclaration
+		Float_t	fiDelay;			///< Delay value
+		Float_t	fiIntensity;		///< Intensity value
+		Float_t	fiPhotonEnergy;		///< Photon energy value
+		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
+		Int_t	fiPulseID;			///< FLASH PulseID
+		Int_t	fiPulseIDdirect;	///< FLASH PulseID
 
 		std::vector< Float_t > fiIonXs; /// all ions: x
 		std::vector< Float_t > fiIonYs; /// all ions: y

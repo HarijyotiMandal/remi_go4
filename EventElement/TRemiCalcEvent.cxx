@@ -38,6 +38,7 @@ void TRemiCalcEvent::Clear(Option_t *t)
 	fCoincidences.clear();
 	fiShortname_vector.clear();
 	fiMass_vector.clear();
+	fiCharge_vector.clear();
 	fiEnergy_vector.clear();
 	fiPx_vector.clear();
 	fiPy_vector.clear();
@@ -54,6 +55,7 @@ void TRemiCalcEvent::Clear(Option_t *t)
     
 	fiShortname_in_Coincidence_vector.clear();
 	fiMass_in_Coincidence_vector.clear();
+	fiCharge_in_Coincidence_vector.clear();
 	fiEnergy_in_Coincidence_vector.clear();
 	fiPx_in_Coincidence_vector.clear();
 	fiPy_in_Coincidence_vector.clear();
@@ -104,6 +106,7 @@ void TRemiCalcEvent::AddParticleVector(TRemiCalcProcMomentum* fOutputMomCalc)
 
 		fiShortname_vector.push_back(fOutputMomCalc->GetShortName());
 		fiMass_vector.push_back(this_particle->GetMass());
+		fiCharge_vector.push_back(this_particle->GetCharge());
 		fiEnergy_vector.push_back(this_particle->Energy());
 		fiPx_vector.push_back(this_particle->Mom().X());
 		fiPy_vector.push_back(this_particle->Mom().Y());
@@ -135,6 +138,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 		UInt_t coincidence_size = this_coincidence->GetSize();
 		std::vector< TString > particle_shortnames (coincidence_size);
 		std::vector< Float_t > particle_masses (coincidence_size);
+		std::vector< Float_t > particle_charges (coincidence_size);
 		std::vector< Float_t > particle_energies (coincidence_size);
 		std::vector< Float_t > particles_px (coincidence_size);
 		std::vector< Float_t > particles_py (coincidence_size);
@@ -149,6 +153,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 
 			this_particle = &(this_coincidence->GetParticle(j));
 			particle_masses[j] = this_particle->GetMass();
+			particle_charges[j] = this_particle->GetCharge();
 			particle_energies[j] = this_particle->Energy();
 			particles_px[j] = this_particle->Mom().X();
 			particles_py[j] = this_particle->Mom().Y();
@@ -159,6 +164,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 		}
 		fiShortname_in_Coincidence_vector.push_back(particle_shortnames);
 		fiMass_in_Coincidence_vector.push_back(particle_masses);
+		fiCharge_in_Coincidence_vector.push_back(particle_charges);
 		fiEnergy_in_Coincidence_vector.push_back(particle_energies);
 		fiPx_in_Coincidence_vector.push_back(particles_px);
 		fiPy_in_Coincidence_vector.push_back(particles_py);

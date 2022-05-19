@@ -68,8 +68,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		void FillCoincidenceDalitzPlots(TRemiCoincidence& ThreeParticles);
 		void FillParticleDalitzPlots(Int_t Index, TRemiParticle Particle1, TRemiParticle Particle2, TRemiParticle Particle3);
 		
-		void InitTriPiCoPlots(ConfigFile* CalcConf);
-		void FillCoincidenceTriPiCoPlots(TRemiCoincidence& ThreeParticles);
+		void InitNPiCoPlots(ConfigFile* CalcConf);
+		void FillCoincidenceNPiCoPlots(TRemiCoincidence& ThreeParticles);
 		
 		/** \name General properties */
 		//@{
@@ -103,7 +103,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TGo4WinCond*	fConKer;	///< Condition on kinetic energy release
 		//@}
 		
-		TGo4PolyCond*	fConTriPiCo[3];	///< TriPiCo conditions
+		std::vector<TGo4PolyCond*>	fConNPiCo;	///< NPiCo conditions
 
 		/** \name Spectra and picture showing momentum sums */
 		//@{
@@ -112,6 +112,10 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
+		/** \name Momentum sum check plots */
+		//@{
+		TH2I*	fHistPxSumCheck;	///< Check Histogram for x-momentum sum
+		TH2I*	fHistPySumCheck;	///< Check Histogram for y-momentum sum
 		//@}
 		
 		/** \name Spectra and pictures showing momentum sums vs. individual momentum components */
@@ -154,7 +158,10 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistPyz;	///< Spectra showing YZ-plane momentum projection
 		std::vector<TH3I*>	fHistPxyz;	///< Spectra showing full 3D momentum
 		std::vector<TH2I*>	fHistPtranslong;	///< Spectra showing Transverse vs. Z momentum
+		std::vector<TH2I*>	fHistEnergyTheta;	///< Spectra showing individual particle's energy vs polar angle
+		std::vector<TH2I*>	fHistEnergyPhi;	///< Spectra showing individual particle's energy vs azimuthal angle
 		std::vector<TH2I*>	fHistRadTof;	///< Spectra showing Radius on the detector vs. Time of flight
+		std::vector<TH2I*>	fHistXY;	///< Spectra showing Position on the detector
 		std::vector<TH2I*>	fHistXTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TH2I*>	fHistYTof;	///< Spectra showing Radius on the detector vs. Time of flight
 		std::vector<TGo4Picture*>	fPicPartMom;	///< Combines all momentum spectra for one particle
@@ -184,7 +191,8 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH2I*	fHistDalitzE[3];	///< Dalitz plots in terms of paticle's energy
 		//@}
 
-		TH2I*	fHistTriPiCo[3];	///< TriPiCo plots
+		std::vector<TH2I*>	fHistNPiCo;	///< NPiCo plots
+		TH2I*				fHistPiPiCo;	///< PiPiCo plots for all 2 particle coincidences
 		
 		TH1I*	fHistNumCoincidences;	///< Spectrum showing No. of coincidences per event
 		

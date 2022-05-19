@@ -67,8 +67,8 @@ class TRemiMomentumParameter : public TGo4Parameter
 			NewtonPo = 2.0;
 			NewtonEpsilon = 0.0001;
 			NewtonMaxI= 20;
-			u=20;
-			accel=.11;
+			u=0;
+			accel=0;
 			drift=0.;
 		}
 		

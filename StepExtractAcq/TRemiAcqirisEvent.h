@@ -55,6 +55,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Bool_t	getCrossCorrPresent() const		{ return mCrossCorr_present; }
 		Bool_t	getBamPresent() const			{ return mBam_present; }
 		Bool_t	getDelayEncPresent() const		{ return mPpDelayEnc_present; }
+		Bool_t	getIntensityPresent() const		{return mIntensity_present;}
+		Bool_t	getPhotonEnergyPresent() const		{return mPhotonEnergy_present;}
 		
 		float getGMD_ethernet(Int_t index)		{return mGmd[index];}
 		const float *const getGMD_pointer()			{return mGmd;}
@@ -98,6 +100,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Bool_t mCrossCorr_present;	///< Is there a cross correlator signal to be read?
 		Bool_t mBam_present;	///< Is there a Bam signal to be read?
 		Bool_t mPpDelayEnc_present;	///< Is there a delay encoder signal to be read?
+		Bool_t mIntensity_present;	///< Is there a intensity signal to be read?
+		Bool_t mPhotonEnergy_present;	///< Is there a photon energy signal to be read?
 		
 		std::vector<TRemiAcqirisChannel*> fChannels;	///< vector of Pointers to TRemiAcqirisChannel
 		UShort_t mNumChannels;	///< nbr of Channels in this event
@@ -113,6 +117,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Float_t mCrossCorr;	///< Crosscorrelator signal from DOOCS
 		Float_t mBam;	///< BAM signal from DOOCS
 		Float_t mPpDelayEnc;	///< Delay encoder signal from DOOCS
+		Float_t mIntensity;	///< intensity signal from DOOCS
+		Float_t mPhotonEnergy;	///< photon energy signal from DOOCS
 		
 		ClassDef(TRemiAcqirisEvent, 1);
 };
