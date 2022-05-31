@@ -655,8 +655,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 						other_charge = fMomentumCalculators[j]->GetChargeAu();
 						charge_tof_sum += other_tof * other_charge;
 					}
-					check_NPiCo *= fConNPiCo[i]->Test(	first_tof * first_charge,
-														charge_tof_sum);
+					check_NPiCo = check_NPiCo && fConNPiCo[i]->Test(first_tof * first_charge, charge_tof_sum);
 				}
 			}
 
