@@ -32,6 +32,7 @@ TRemiAnalysis::TRemiAnalysis() :
 	fUserFile(0),
 	fMbsEvent(0),
 	fAcqEvent(0),
+	fBSRecEvent(0),
 	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
@@ -47,6 +48,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		fUserFile(0),
 	fMbsEvent(0),
 	fAcqEvent(0),
+	fBSRecEvent(0),
 	fExtractEvent(0),
 	fUnpackEvent(0),
 	fCalcEvent(0),
@@ -142,6 +144,29 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 
 		mExtractSource = 2;
 	}
+	else if (ExtractSourceText == TString("bs_rec"))
+	{
+		// ----------------------------------------------------------------------------------------
+		// ExtractBSRec step
+		// ----------------------------------------------------------------------------------------
+		TGo4StepFactory*	factory04 = new TGo4StepFactory("ExtractBSRecFactory");
+
+		factory04->DefUserEventSource("TRemiBSRecEventSource");
+		factory04->DefInputEvent("BSRecEvent", "TRemiExtractEvent");
+		factory04->DefEventProcessor("ExtractBSRecProc", "TRemiExtractBSRecProc");
+		factory04->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+
+		TGo4UserSourceParameter* source04 = new TGo4UserSourceParameter();
+		TGo4AnalysisStep* step04 = new TGo4AnalysisStep("ExBSRec", factory04, source04, 0, 0);
+
+		step04->SetSourceEnabled(kTRUE);
+		step04->SetStoreEnabled(kFALSE);
+		step04->SetProcessEnabled(kFALSE);
+		step04->SetErrorStopEnabled(kTRUE);
+		AddAnalysisStep(step04);
+
+		mExtractSource = 3;
+	}
 
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
@@ -220,6 +245,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcq"));
 	else if (mExtractSource == 2)
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcqR"));
+	else if (mExtractSource == 3)
+		fBSRecEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractBSRec"));
 	else
 		cout << "**** TRemiAnalysis: Warning: Source type not specified correctly in cMain.conf" << endl;
 	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
@@ -307,6 +334,7 @@ Int_t TRemiAnalysis::UserPostLoop()
 
 	fMbsEvent = 0; // reset to avoid invalid pointer if analysis is changed in between
 	fAcqEvent = 0;
+	fBSRecEvent = 0;
 	fExtractEvent = 0;
 	fUnpackEvent = 0;
 	fCalcEvent = 0;
