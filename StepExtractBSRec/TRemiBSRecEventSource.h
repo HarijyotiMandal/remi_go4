@@ -4,6 +4,8 @@
 #include "../Core/TRemiIncludeFunctions.h"
 #include "TGo4EventSource.h"
 
+#include "bsread_receiver/receiver.hpp"
+
 class TRemiExtractEvent;
 class TGo4UserSourceParameter;
 class TClass;
@@ -32,6 +34,8 @@ class TRemiBSRecEventSource : public TGo4EventSource, public TRemiIncludeFunctio
 		UInt_t 	mNumTdcHits;
 
 		Bool_t mValidOutputEvent;
+
+		bsrec::receiver *rec;
 
 	ClassDef(TRemiBSRecEventSource, 1);
 };
