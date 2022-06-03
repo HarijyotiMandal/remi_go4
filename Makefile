@@ -44,6 +44,19 @@ EXUSERSRC_DDEP = $(EXUSERSRC_DO:.$(ObjSuf)=.$(DepSuf))
 
 EXUSERSRC_LIB  = $(EXUSERSRC_DIR)/$(EXUSERSRC_LIBNAME).$(DllSuf)
 
+
+
+# bs rec
+
+BSREC_DIR = "$(HOME)/go4/bsread_receiver"
+BSREC_INC = -I "$(BSREC_DIR)/include/"
+BSREC_DLL = "$(BSREC_DIR)/lib64/libbsread_receiver.so"
+
+INCLUDES += $(BSREC_INC)
+LDFLAGS += $(BSREC_DLL)
+
+
+
 # used in the main Makefile
 
 EXAMPDEPENDENCS += $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP)
