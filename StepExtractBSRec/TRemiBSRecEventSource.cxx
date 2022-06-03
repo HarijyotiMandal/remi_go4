@@ -189,11 +189,11 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 				arr_size = (int) data[offset + 2];
 
 				if (n_found * entry_length > arr_size - header_length) {
-					std::cout << "warning: number of found hits (" << n_found << ") exceded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
+					std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
 				}
 
 				if (n_recvd > mNumTdcHits) {
-					std::cout << "warning: number of received hits (" << n_recvd << ") excedes array size for the output event(" << mNumTdcHits << ")" << std::endl;
+					std::cout << "warning: number of received hits (" << n_recvd << ") exceedes array size for the output event(" << mNumTdcHits << ")" << std::endl;
 				}
 
 				fHistTdcChanHitCount->Fill(i, n_found); // or n_recvd ?
