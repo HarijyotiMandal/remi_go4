@@ -9,6 +9,7 @@
 class TRemiExtractEvent;
 class TGo4UserSourceParameter;
 class TClass;
+class TH1I;
 
 
 class TRemiBSRecEventSource : public TGo4EventSource, public TRemiIncludeFunctions
@@ -36,6 +37,10 @@ class TRemiBSRecEventSource : public TGo4EventSource, public TRemiIncludeFunctio
 		Bool_t mValidOutputEvent;
 
 		bsrec::receiver *rec;
+
+		TH1I*	fHistTdcChanHitCount;	///< Histogram showing a hit counter for all TDC channels
+		std::vector<TH1I*>	fHistTdcAll;	///< Histograms showing all peaks per TDC output channel
+		std::vector< std::vector<TH1I*> >	fHistTdcHits;	///< Histograms showing all peaks per TDC output channel per hit
 
 	ClassDef(TRemiBSRecEventSource, 1);
 };
