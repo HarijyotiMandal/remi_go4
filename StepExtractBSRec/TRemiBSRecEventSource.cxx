@@ -91,6 +91,7 @@ void TRemiBSRecEventSource::InitGeneral()
 	Int_t hist_tdc_bins = fConfigFile->read("bsrec_hist_tdc_bins", 1000);
 
 	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
+	fHistTdcAllVsHeight = std::vector<TH2I*> (mNumTdcChan);
 	fHistTdcHits = std::vector< std::vector<TH1I*> > (mNumTdcChan);
 
 	folder = basefolder + "/TDC";
@@ -107,14 +108,21 @@ void TRemiBSRecEventSource::InitGeneral()
 		htitle = "All hits of TDC Channel "; htitle += i;
 		fHistTdcAll[i] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
 
-		folder += "/Hits";
+		hname = "TdcChanHeight"; hname += i;
+		htitle = "All hits vs. their height of TDC Channel "; htitle += i;
+		fHistTdcAllVsHeight[i] = MakeH2<TH2I> (
+			hname, htitle,
+			hist_tdc_bins, hist_tdc_min, hist_tdc_max,
+			hist_tdc_bins, hist_tdc_min, hist_tdc_max,
+			folder + "/Height"
+		);
 
 		fHistTdcHits[i] = std::vector<TH1I*> (mNumTdcHits);
 
 		for (j=0; j<mNumTdcHits; j++) {
 			hname.Form("Tdc_%i_%i", i, j+1);
 			htitle.Form("Tdc channel %i hit %i", i, j+1);
-			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
+			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder + "/Hits");
 		}
 	}
 
@@ -195,10 +203,11 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 				for (UInt_t j=0; j<n_recvd; j++) {
 					int index = offset + header_length + j * entry_length;
 					double x = data[index + 0];
-//					double y = data[index + 1];
+					double y = data[index + 1];
 					fOutput->AddTdcHit(i, x);
 
 					fHistTdcAll[i]->Fill(x);
+					fHistTdcAllVsHeight[i]->Fill(x, y);
 					fHistTdcHits[i][j]->Fill(x);
 				}
 
