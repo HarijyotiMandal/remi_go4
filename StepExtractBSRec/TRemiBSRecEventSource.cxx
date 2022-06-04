@@ -77,7 +77,7 @@ void TRemiBSRecEventSource::InitGeneral()
 
 	mNumAdcChan = fConfigFile->read("num_adc_chan",  8);
 	mNumTdcChan = fConfigFile->read("num_tdc_chan",  8);
-	mNumTdcHits = fConfigFile->read("num_tdc_hits", 10);
+	mNumTdcHits = fConfigFile->read("num_tdc_hits", 50);
 
 	//-------------------//
 	// Create histograms //
@@ -177,7 +177,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 
 	bool saw_channel = false;
 	for (const auto& ch : *msg.channels) {
-		std::cout << ch.name << " " << ch.type << " " << ch.buffer_size << " ";
+		std::cout << ch.name << " " << ch.type << " " << ch.buffer_size << std::endl;
 		if (ch.name == "SATES21-GES1:PR1_SPIKES") {
 			saw_channel = true;
 			auto* data = to_array<double>(ch.buffer.get());
@@ -187,6 +187,8 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 				n_recvd  = (int) data[offset + 0];
 				n_found  = (int) data[offset + 1];
 				arr_size = (int) data[offset + 2];
+
+				std::cout << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
 
 				if (n_found * entry_length > arr_size - header_length) {
 					std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
@@ -211,7 +213,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 					fHistTdcHits[i][j]->Fill(x);
 				}
 
-				offset += arr_size;
+				offset += 100; //arr_size; //TODO: this is a workaround: empty channels from the generated test data have array_size = 0;
 			}
 		}
 	}
