@@ -27,7 +27,6 @@ class TRemiBSRecEventSource : public TGo4EventSource, public TRemiIncludeFunctio
 
 	protected:
 		void InitGeneral();
-//		Bool_t SingleShotEvent();
 
 		TRemiExtractEvent* 	fOutput;
 
