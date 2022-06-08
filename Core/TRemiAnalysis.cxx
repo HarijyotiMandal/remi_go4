@@ -167,6 +167,29 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 
 		mExtractSource = 3;
 	}
+	else if (ExtractSourceText == TString("bs_file"))
+	{
+		// ----------------------------------------------------------------------------------------
+		// ExtractBSFile step
+		// ----------------------------------------------------------------------------------------
+		TGo4StepFactory*	factory05 = new TGo4StepFactory("ExtractBSFileFactory");
+
+		factory05->DefUserEventSource("TRemiBSFileEventSource");
+		factory05->DefInputEvent("BSFileEvent", "TRemiExtractEvent");
+		factory05->DefEventProcessor("ExtractBSFileProc", "TRemiExtractBSRecProc"); //TODO: TRemiExtractBSRecProc needs a new name
+		factory05->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+
+		TGo4UserSourceParameter* source05 = new TGo4UserSourceParameter();
+		TGo4AnalysisStep* step05 = new TGo4AnalysisStep("ExBSFile", factory05, source05, 0, 0);
+
+		step05->SetSourceEnabled(kTRUE);
+		step05->SetStoreEnabled(kFALSE);
+		step05->SetProcessEnabled(kFALSE);
+		step05->SetErrorStopEnabled(kTRUE);
+		AddAnalysisStep(step05);
+
+		mExtractSource = 4;
+	}
 
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
@@ -247,6 +270,8 @@ Int_t TRemiAnalysis::UserPreLoop()
 		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcqR"));
 	else if (mExtractSource == 3)
 		fBSRecEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractBSRec"));
+	else if (mExtractSource == 4)
+		fBSRecEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractBSFile"));
 	else
 		cout << "**** TRemiAnalysis: Warning: Source type not specified correctly in cMain.conf" << endl;
 	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
