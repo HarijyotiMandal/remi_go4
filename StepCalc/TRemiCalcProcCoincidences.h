@@ -102,6 +102,11 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
+
+		TH1I*	fHistPzSumCandidates;	///< Histogram for longitudinal momentum sum before momentum conditions
+		TH1I*	fHistPxSumCandidates;	///< Histogram for x-momentum sum before momentum conditions
+		TH1I*	fHistPySumCandidates;	///< Histogram for y-momentum sum before momentum conditions
+		TH1I*	fHistKerCandidates;	///< Histogram for total kinetic energy release before momentum conditions
 		/** \name Momentum sum check plots */
 		//@{
 		TH2I*	fHistPxSumCheck;	///< Check Histogram for x-momentum sum

@@ -64,7 +64,7 @@ CONF_FILES = $(CONF_EXPLS:.$(CONF_EXPL_EXT)=.$(CONF_FILE_EXT))
 
 ##### local rules #####
 
-all:: $(EXUSERSRC_LIB) $(CONF_FILES)
+all:: clean-dict $(EXUSERSRC_LIB) $(CONF_FILES)
 
 $(EXUSERSRC_LIB): $(EXUSERSRC_O) $(EXUSERSRC_DO) $(ANAL_LIB_DEP) $(USER_LIB_DEP) $(EXUSERSRC_H)
 	@$(MakeLibrary) $(EXUSERSRC_LIBNAME) "$(EXUSERSRC_O) $(EXUSERSRC_DO)" $(EXUSERSRC_DIR) $(EXUSERSRC_LINKDEF) "$(ANAL_LIB_DEP) $(USER_LIB_DEP)" $(EXUSERSRC_DS) "$(EXUSERSRC_H)"
@@ -81,6 +81,13 @@ $(EXUSERSRC_LINKDEF): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF_OPEN) $(EXUSERSRC_LINKD
 %.$(CONF_FILE_EXT): %.$(CONF_EXPL_EXT)
 	@cp -v -n $< $@
 
+.PHONY: docs clean clean-bin clean-docs clean-dict
+
+# these seem to be empty anyway
+clean-dict:
+	@rm -f $(EXUSERSRC_LIBNAME)*_dictContent.h
+	@rm -f $(EXUSERSRC_LIBNAME)*_dictUmbrella.h
+
 clean-docs::
 	@rm -rf doc/latex/*
 	@rm -rf doc/html/*
@@ -89,7 +96,7 @@ clean-bin::
 	@rm -f $(EXUSERSRC_O) $(EXUSERSRC_DO) $(EXUSERSRC_LINKDEF)
 	@rm -f $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP) $(EXUSERSRC_DS) $(EXUSERSRC_DH)
 
-clean:: clean-bin clean-docs
+clean:: clean-bin clean-docs clean-dict
 	@$(CleanLib) $(EXUSERSRC_LIBNAME) $(EXUSERSRC_DIR)
 
 docs::

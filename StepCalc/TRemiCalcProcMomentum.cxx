@@ -462,6 +462,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 				if (!fConRad->Test(mNewParticle.Length()))
 					continue;
 
+				n_i = 0; // initialize here, so that it is also initialized if drift == 0.
+
 				// Longitudinal momentum in au
 				n_tof_input = mNewParticle.Tof() * scaleT;
 				if (drift == 0.)
@@ -475,7 +477,6 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 					n_arg = n_pz*n_pz + n_twomq;
 					n_sqrtarg = sqrt(n_arg);
 					n_tof = - n_tof_input + n_dm / n_sqrtarg + n_twoam / ( mAccelDirection * n_pz + n_sqrtarg ); // value of the function tof at initial pz
-					n_i = 0;
 					while ( (n_i < NewtonMaxI) && (n_epsilon < fabs(n_tof) ) )
 					{
 						n_dtof = - n_dm * n_pz / pow(n_arg, 1.5) - mAccelDirection * n_twoam / (n_arg + mAccelDirection * n_pz * n_sqrtarg); // value of the derivative dtof/dpz at current pz
