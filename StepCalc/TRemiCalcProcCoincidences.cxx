@@ -136,6 +136,24 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
+	folder = basefolder + "/Coinc/" + mShortName + "/sum/check";
+	
+	hname = "PxSum_candidates_" + mShortName;
+	htitle = "X momentum sum before momentum conditions " + mLongName;
+	fHistPxSumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PxSum (a.u.)");
+	
+	hname = "PySum_candidates_" + mShortName;
+	htitle = "Y momentum sum before momentum conditions " + mLongName;
+	fHistPySumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PySum (a.u.)");
+	
+	hname = "PzSum_candidates_" + mShortName;
+	htitle = "Z momentum sum before momentum conditions " + mLongName;
+	fHistPzSumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PzSum (a.u.)");
+	
+	hname = "KER_candidates_" + mShortName;
+	htitle = "Kin. energy release for " + mLongName + " coincidence before momentum conditions";
+	fHistKerCandidates = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
+	
 	folder = basefolder + "/Coinc/check";
 
 	hname = "PxSum_detectorCheck";
@@ -658,6 +676,11 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 					check_NPiCo = check_NPiCo && fConNPiCo[i]->Test(first_tof * first_charge, charge_tof_sum);
 				}
 			}
+
+			fHistPxSumCandidates->Fill(mMomentumSum.X());
+			fHistPySumCandidates->Fill(mMomentumSum.Y());
+			fHistPzSumCandidates->Fill(mMomentumSum.Z());
+			fHistKerCandidates->Fill(Ker);
 
 			// Check momentum sum conditions
 			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_NPiCo)
