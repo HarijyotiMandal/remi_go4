@@ -419,8 +419,11 @@ void TRemiUnpackProcDelayline::AddPosition(Float_t McpValue, Float_t X1Value, Fl
 {
 	Float_t det_px2mm = fParaPos->size_mm / fParaPos->size_raw;
 	
-	Float_t xvalue = det_px2mm * fParaPos->scaleX * ( X1Value - X2Value ) - fParaPos->xo;
-	Float_t yvalue = det_px2mm * fParaPos->scaleY * ( Y1Value - Y2Value ) - fParaPos->yo;
+	Float_t xvalue = det_px2mm * ( X1Value - X2Value );
+	Float_t yvalue = det_px2mm * ( Y1Value - Y2Value );
+	
+	xvalue = xvalue * (fParaPos->scaleX + fParaPos->quad_scale_x * xvalue) - fParaPos->xo;
+	yvalue = yvalue * (fParaPos->scaleY + fParaPos->quad_scale_y * yvalue) - fParaPos->yo;
 	
 	TRemiDetectorHit newhit = TRemiDetectorHit(CalculateSingleTof(McpValue), xvalue, yvalue);
 	newhit.SetIndex(mDetectorHits.size());
