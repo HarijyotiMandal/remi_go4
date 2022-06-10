@@ -1,34 +1,34 @@
-#include "TRemiExtractBSRecProc.h"
+#include "TRemiExtractBSProc.h"
 #include "../EventElement/TRemiExtractEvent.h"
 #include "../Core/Extern/ConfigFile.h"
 #include "TClass.h"
 
 
-TRemiExtractBSRecProc::TRemiExtractBSRecProc()
+TRemiExtractBSProc::TRemiExtractBSProc()
 : TGo4EventProcessor()
 {
 }
 
-TRemiExtractBSRecProc::TRemiExtractBSRecProc(const char* name)
-: TGo4EventProcessor(name), TRemiIncludeFunctions(BSRECCONFIG)
+TRemiExtractBSProc::TRemiExtractBSProc(const char* name)
+: TGo4EventProcessor(name), TRemiIncludeFunctions(BSCONFIG)
 {
-	std::cout << "**** TRemiExtractBSRecProc constructor: " << name << std::endl;
+	std::cout << "**** TRemiExtractBSProc constructor: " << name << std::endl;
 }
 
-TRemiExtractBSRecProc::~TRemiExtractBSRecProc ()
+TRemiExtractBSProc::~TRemiExtractBSProc ()
 {
 }
 
 
-Bool_t TRemiExtractBSRecProc::CheckEventClass(TClass* cl)
+Bool_t TRemiExtractBSProc::CheckEventClass(TClass* cl)
 {
 	return cl->InheritsFrom(TRemiExtractEvent::Class());
 }
 
 
-Bool_t TRemiExtractBSRecProc::BuildEvent(TGo4EventElement* dest)
+Bool_t TRemiExtractBSProc::BuildEvent(TGo4EventElement* dest)
 {
-	std::cout << "**** TRemiExtractBSRecProc::BuildEvent" << std::endl;
+	std::cout << "**** TRemiExtractBSProc::BuildEvent" << std::endl;
 
 	fInput = dynamic_cast<TRemiExtractEvent*>(GetInputEvent());
 

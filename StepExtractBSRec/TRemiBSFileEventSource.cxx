@@ -1,6 +1,6 @@
 #include "TRemiBSFileEventSource.h"
 
-#include "TRemiExtractBSRecProc.h"
+#include "TRemiExtractBSProc.h"
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
@@ -21,23 +21,24 @@
 
 
 TRemiBSFileEventSource::TRemiBSFileEventSource()
-: TGo4EventSource("no event source"), TRemiIncludeFunctions(BSRECCONFIG)
+: TGo4EventSource("no event source"), TRemiIncludeFunctions(BSCONFIG)
 {
 	InitGeneral();
 }
 
 TRemiBSFileEventSource::TRemiBSFileEventSource(const char* name, const char* args, Int_t port)
-: TGo4EventSource(name), TRemiIncludeFunctions(BSRECCONFIG)
+: TGo4EventSource(name), TRemiIncludeFunctions(BSCONFIG)
 {
 	std::cout << "**** TRemiBSFileEventSource constructor: " << name << " " << args << std::endl;
 	InitGeneral();
 }
 
 TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserSource)
-: TGo4EventSource(ParUserSource->GetName()), TRemiIncludeFunctions(BSRECCONFIG)
+: TGo4EventSource(ParUserSource->GetName()), TRemiIncludeFunctions(BSCONFIG)
 {
 	std::cout << "**** TRemiBSFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
 
+	//TODO: add error handling
 	auto file = H5Fopen(ParUserSource->GetName(), H5F_ACC_RDONLY, H5P_DEFAULT);
 	auto dset = H5Dopen2(file, "SATES21-GES1:PR1_SPIKES/data", H5P_DEFAULT);
 	auto space = H5Dget_space(dset);
@@ -50,7 +51,7 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 
 	H5Sclose(space);
 	H5Dclose(dset);
-    H5Fclose(file);
+	H5Fclose(file);
 
 	i_pulse = 0;
 	n_pulses  = dims[0];
@@ -75,12 +76,12 @@ void TRemiBSFileEventSource::InitGeneral()
 	// Create histograms //
 	//-------------------//
 
-	TString basefolder = "BSRec";
+	TString basefolder = "BS";
 	TString folder, hname, htitle;
 
-	Double_t hist_tdc_min = fConfigFile->read("bsrec_hist_tdc_min", 0.);
-	Double_t hist_tdc_max = fConfigFile->read("bsrec_hist_tdc_max", 100000.);
-	Int_t hist_tdc_bins = fConfigFile->read("bsrec_hist_tdc_bins", 1000);
+	Double_t hist_tdc_min = fConfigFile->read("bs_hist_tdc_min", 0.);
+	Double_t hist_tdc_max = fConfigFile->read("bs_hist_tdc_max", 100000.);
+	Int_t hist_tdc_bins = fConfigFile->read("bs_hist_tdc_bins", 1000);
 
 	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
 	fHistTdcAllVsHeight = std::vector<TH2I*> (mNumTdcChan);

@@ -41,7 +41,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		TFile              *fUserFile;
 		TGo4MbsEvent       *fMbsEvent;
 		TRemiExtractEvent  *fAcqEvent;
-		TRemiExtractEvent  *fBSRecEvent;
+		TRemiExtractEvent  *fBSEvent;
 		TRemiExtractEvent  *fExtractEvent;
 		TRemiUnpackEvent   *fUnpackEvent;
 		TRemiCalcEvent     *fCalcEvent;

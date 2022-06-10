@@ -1,0 +1,4 @@
+
+use_conpar_online = false       # Read conpar_online.C macro at init
+
+
