@@ -34,6 +34,8 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 		UInt_t 	mNumTdcChan;
 		UInt_t 	mNumTdcHits;
 
+		Bool_t mDebug;
+
 		Bool_t mValidOutputEvent;
 
 		TH1I*	fHistTdcChanHitCount;	///< Histogram showing a hit counter for all TDC channels

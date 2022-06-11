@@ -52,6 +52,8 @@ void TRemiBSEventSource::InitGeneral()
 	mNumTdcChan = fConfigFile->read("num_tdc_chan",  8);
 	mNumTdcHits = fConfigFile->read("num_tdc_hits", 50);
 
+	mDebug = fConfigFile->read("debug", false);
+
 	//-------------------//
 	// Create histograms //
 	//-------------------//
@@ -171,7 +173,9 @@ void TRemiBSEventSource::ExtractHits(double* data)
 		n_found  = (int) data[offset + 1];
 		arr_size = (int) data[offset + 2];
 
-		std::cout << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
+		if (mDebug) {
+			std::cout << mDebug << " " << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
+		}
 
 		if (n_found * entry_length > arr_size - header_length) {
 			std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
