@@ -125,7 +125,7 @@ Bool_t TRemiBSEventSource::BuildEvent(TGo4EventElement* dest)
 
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) {
-		std::cout << "XXX: output is 0" << std::endl;
+		std::cout << "**** TRemiBSEventSource: output is 0" << std::endl;
 		return kFALSE;
 	}
 

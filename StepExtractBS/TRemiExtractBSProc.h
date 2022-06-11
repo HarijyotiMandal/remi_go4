@@ -24,6 +24,8 @@ class TRemiExtractBSProc : public TGo4EventProcessor, public TRemiIncludeFunctio
 		TRemiExtractEvent*	fInput;
 		TRemiExtractEvent*	fOutput;
 
+		Bool_t mDebug;
+
 	ClassDef(TRemiExtractBSProc, 1);
 };
 

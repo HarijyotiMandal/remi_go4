@@ -44,13 +44,15 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 
 Bool_t TRemiBSFileEventSource::BuildEvent(TGo4EventElement* dest)
 {
-	std::cout << "**** TRemiBSFileEventSource::BuildEvent" << std::endl;
+	if (mDebug) {
+		std::cout << "**** TRemiBSFileEventSource::BuildEvent" << std::endl;
+	}
 
 	mValidOutputEvent = kTRUE;
 
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) {
-		std::cout << "XXX: output is 0" << std::endl;
+		std::cout << "**** TRemiBSFileEventSource: output is 0" << std::endl;
 		return kFALSE;
 	}
 

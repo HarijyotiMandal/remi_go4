@@ -54,13 +54,15 @@ TRemiBSRecEventSource::~TRemiBSRecEventSource()
 
 Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 {
-	std::cout << "**** TRemiBSRecEventSource::BuildEvent" << std::endl;
+	if (mDebug) {
+		std::cout << "**** TRemiBSRecEventSource::BuildEvent" << std::endl;
+	}
 
 	mValidOutputEvent = kTRUE;
 
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) {
-		std::cout << "XXX: output is 0" << std::endl;
+		std::cout << "**** TRemiBSRecEventSource: output is 0" << std::endl;
 		return kFALSE;
 	}
 
@@ -71,16 +73,21 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 	auto msg = receive_with_catch(*rec);
 
 	if (msg == bsrec::empty_message()) {
-		std::cout << "XXX: message is empty" << std::endl;
+		std::cout << "**** TRemiBSRecEventSource: message is empty" << std::endl;
 		return kFALSE;
 	}
 
-	std::cout << msg.pulse_id << "\t" << msg.channels->size() << std::endl;
+	if (mDebug) {
+		std::cout << msg.pulse_id << "\t" << msg.channels->size() << std::endl;
+	}
 
 
 	bool saw_channel = false;
 	for (const auto& ch : *msg.channels) {
-		std::cout << ch.name << " " << ch.type << " " << ch.buffer_size << std::endl;
+		if (mDebug) {
+			std::cout << ch.name << " " << ch.type << " " << ch.buffer_size << std::endl;
+		}
+
 		if (ch.name == "SATES21-GES1:PR1_SPIKES") {
 			saw_channel = true;
 			auto* data = to_array<double>(ch.buffer.get());
@@ -90,7 +97,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 	}
 
 	if (! saw_channel) {
-		std::cout << "XXX: did not see the spikes channel" << std::endl;
+		std::cout << "**** TRemiBSRecEventSource: did not see the spikes channel" << std::endl;
 		return kFALSE;
 	}
 

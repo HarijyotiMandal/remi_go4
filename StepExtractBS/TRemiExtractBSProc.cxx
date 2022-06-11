@@ -7,12 +7,15 @@
 TRemiExtractBSProc::TRemiExtractBSProc()
 : TGo4EventProcessor()
 {
+	std::cout << "**** TRemiExtractBSProc constructor" << std::endl;
 }
 
 TRemiExtractBSProc::TRemiExtractBSProc(const char* name)
 : TGo4EventProcessor(name), TRemiIncludeFunctions(BSCONFIG)
 {
 	std::cout << "**** TRemiExtractBSProc constructor: " << name << std::endl;
+
+	mDebug = fConfigFile->read("debug", false);
 }
 
 TRemiExtractBSProc::~TRemiExtractBSProc ()
@@ -28,7 +31,9 @@ Bool_t TRemiExtractBSProc::CheckEventClass(TClass* cl)
 
 Bool_t TRemiExtractBSProc::BuildEvent(TGo4EventElement* dest)
 {
-	std::cout << "**** TRemiExtractBSProc::BuildEvent" << std::endl;
+	if (mDebug) {
+		std::cout << "**** TRemiExtractBSProc::BuildEvent" << std::endl;
+	}
 
 	fInput = dynamic_cast<TRemiExtractEvent*>(GetInputEvent());
 
