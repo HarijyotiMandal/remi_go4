@@ -1,40 +1,23 @@
 #include "TRemiBSFileEventSource.h"
+#include "TRemiBSEventSource.h"
 
 #include "TRemiExtractBSProc.h"
-#include "../Core/TRemiIncludeFunctions.h"
 #include "../EventElement/TRemiExtractEvent.h"
 
-#include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
 
 #include "TH1.h"
 #include "TH2.h"
-#include "TClass.h"
-#include "TROOT.h"
 #include "Riostream.h"
 #include "Rtypes.h"
 
 #include <algorithm>
-#include <vector>
 
 #include "hdf5.h"
 
 
-TRemiBSFileEventSource::TRemiBSFileEventSource()
-: TGo4EventSource("no event source"), TRemiIncludeFunctions(BSCONFIG)
-{
-	InitGeneral();
-}
-
-TRemiBSFileEventSource::TRemiBSFileEventSource(const char* name, const char* args, Int_t port)
-: TGo4EventSource(name), TRemiIncludeFunctions(BSCONFIG)
-{
-	std::cout << "**** TRemiBSFileEventSource constructor: " << name << " " << args << std::endl;
-	InitGeneral();
-}
-
 TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserSource)
-: TGo4EventSource(ParUserSource->GetName()), TRemiIncludeFunctions(BSCONFIG)
+: TRemiBSEventSource(ParUserSource)
 {
 	std::cout << "**** TRemiBSFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
 
@@ -56,82 +39,6 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 	i_pulse = 0;
 	n_pulses  = dims[0];
 	data_size = dims[1];
-
-	InitGeneral();
-}
-
-TRemiBSFileEventSource::~TRemiBSFileEventSource()
-{
-}
-
-void TRemiBSFileEventSource::InitGeneral()
-{
-	std::cout << "**** TRemiBSFileEventSource::InitGeneral" << std::endl;
-
-	mNumAdcChan = fConfigFile->read("num_adc_chan",  8);
-	mNumTdcChan = fConfigFile->read("num_tdc_chan",  8);
-	mNumTdcHits = fConfigFile->read("num_tdc_hits", 50);
-
-	//-------------------//
-	// Create histograms //
-	//-------------------//
-
-	TString basefolder = "BS";
-	TString folder, hname, htitle;
-
-	Double_t hist_tdc_min = fConfigFile->read("bs_hist_tdc_min", 0.);
-	Double_t hist_tdc_max = fConfigFile->read("bs_hist_tdc_max", 100000.);
-	Int_t hist_tdc_bins = fConfigFile->read("bs_hist_tdc_bins", 1000);
-
-	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
-	fHistTdcAllVsHeight = std::vector<TH2I*> (mNumTdcChan);
-	fHistTdcHits = std::vector< std::vector<TH1I*> > (mNumTdcChan);
-
-	folder = basefolder + "/TDC";
-	hname = "TdcChanHitCount";
-	htitle = "Hit Counter for TDC Channels";
-	fHistTdcChanHitCount = MakeH1<TH1I> (hname, htitle, mNumTdcChan, -.5, mNumTdcChan - .5, folder);
-
-	unsigned int i, j;
-
-	for (i=0; i<mNumTdcChan; i++) {
-		folder.Form(basefolder + "/TDC/AcqChan%02i", i);
-
-		hname = "TdcChan"; hname += i;
-		htitle = "All hits of TDC Channel "; htitle += i;
-		fHistTdcAll[i] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder);
-
-		hname = "TdcChanHeight"; hname += i;
-		htitle = "All hits vs. their height of TDC Channel "; htitle += i;
-		fHistTdcAllVsHeight[i] = MakeH2<TH2I> (
-			hname, htitle,
-			hist_tdc_bins, hist_tdc_min, hist_tdc_max,
-			hist_tdc_bins, hist_tdc_min, hist_tdc_max,
-			folder + "/Height"
-		);
-
-		fHistTdcHits[i] = std::vector<TH1I*> (mNumTdcHits);
-
-		for (j=0; j<mNumTdcHits; j++) {
-			hname.Form("Tdc_%i_%i", i, j+1);
-			htitle.Form("Tdc channel %i hit %i", i, j+1);
-			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder + "/Hits");
-		}
-	}
-
-	// To enable or disable the execution of conpar_online.C
-	// use the corresponding switch in the cAcqiris.conf
-	if (fConfigFile->read("use_conpar_online", false))
-	{
-		gROOT->ProcessLine(".x conpar_online.C()");
-		std::cout << "**** TRemiBSFileEventSource: conpar_online macro read!" << std::endl;
-	}
-}
-
-
-Bool_t TRemiBSFileEventSource::CheckEventClass(TClass* cl)
-{
-	return cl->InheritsFrom(TRemiExtractEvent::Class());
 }
 
 
@@ -207,12 +114,6 @@ Bool_t TRemiBSFileEventSource::BuildEvent(TGo4EventElement* dest)
 	for (UInt_t i=0; i<mNumAdcChan; i++) {
 		fOutput->fiADC[i] = 0;
 	}
-
-//	for (UInt_t i=0; i<mNumTdcChan; i++) {
-//		for (UInt_t j=0; j<mNumTdcHits; j++) {
-//			fOutput->AddTdcHit(i, 0);
-//		}
-//	}
 
 	fOutput->fiDelay          = 0;
 	fOutput->fiIntensity      = 0;
