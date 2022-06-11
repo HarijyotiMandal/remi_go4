@@ -26,6 +26,8 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 	protected:
 		void InitGeneral();
 
+		void ExtractHits(double* data);
+
 		TRemiExtractEvent* 	fOutput;
 
 		UInt_t 	mNumAdcChan;

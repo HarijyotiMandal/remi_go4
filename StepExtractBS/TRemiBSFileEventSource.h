@@ -17,7 +17,7 @@ class TRemiBSFileEventSource : public TRemiBSEventSource
 		unsigned int i_pulse;
 		unsigned int n_pulses;
 		unsigned int data_size;
-		std::unique_ptr<float[]> h5data;
+		std::unique_ptr<double[]> h5data;
 
 	ClassDef(TRemiBSFileEventSource, 1);
 };

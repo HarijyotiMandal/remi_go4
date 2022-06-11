@@ -155,5 +155,51 @@ Bool_t TRemiBSEventSource::BuildEvent(TGo4EventElement* dest)
 }
 
 
+void TRemiBSEventSource::ExtractHits(double* data)
+{
+	unsigned int n_recvd;
+	unsigned int n_found;
+	unsigned int arr_size;
+
+	unsigned int offset = 0;
+	unsigned int header_length = 3;
+	unsigned int entry_length = 2;
+
+	for (UInt_t i=0; i<mNumTdcChan; i++) {
+
+		n_recvd  = (int) data[offset + 0];
+		n_found  = (int) data[offset + 1];
+		arr_size = (int) data[offset + 2];
+
+		std::cout << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
+
+		if (n_found * entry_length > arr_size - header_length) {
+			std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
+		}
+
+		if (n_recvd > mNumTdcHits) {
+			std::cout << "warning: number of received hits (" << n_recvd << ") exceedes array size for the output event(" << mNumTdcHits << ")" << std::endl;
+		}
+
+		fHistTdcChanHitCount->Fill(i, n_found); // or n_recvd ?
+
+		n_recvd = std::min(n_recvd, mNumTdcHits);
+
+		for (UInt_t j=0; j<n_recvd; j++) {
+			int index = offset + header_length + j * entry_length;
+			double x = data[index + 0];
+			double y = data[index + 1];
+			fOutput->AddTdcHit(i, x);
+
+			fHistTdcAll[i]->Fill(x);
+			fHistTdcAllVsHeight[i]->Fill(x, y);
+			fHistTdcHits[i][j]->Fill(x);
+		}
+
+		offset += 100; //arr_size; //TODO: this is a workaround: empty channels from the generated test data have array_size = 0;
+	}
+}
+
+
 ClassImp(TRemiBSEventSource);
 
