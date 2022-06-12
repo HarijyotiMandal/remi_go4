@@ -164,8 +164,12 @@ void TRemiBSEventSource::ExtractHits(double* data)
 	unsigned int arr_size;
 
 	unsigned int offset = 0;
-	unsigned int header_length = 3;
-	unsigned int entry_length = 2;
+	const unsigned int header_length = 3;
+	const unsigned int entry_length = 2;
+
+	unsigned int index;
+	double x;
+	double y;
 
 	for (UInt_t i=0; i<mNumTdcChan; i++) {
 
@@ -190,9 +194,9 @@ void TRemiBSEventSource::ExtractHits(double* data)
 		n_recvd = std::min(n_recvd, mNumTdcHits);
 
 		for (UInt_t j=0; j<n_recvd; j++) {
-			int index = offset + header_length + j * entry_length;
-			double x = data[index + 0];
-			double y = data[index + 1];
+			index = offset + header_length + j * entry_length;
+			x = data[index + 0];
+			y = data[index + 1];
 			fOutput->AddTdcHit(i, x);
 
 			fHistTdcAll[i]->Fill(x);
