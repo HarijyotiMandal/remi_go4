@@ -23,7 +23,7 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 
 	//TODO: add error handling
 	auto file = H5Fopen(ParUserSource->GetName(), H5F_ACC_RDONLY, H5P_DEFAULT);
-	auto dset = H5Dopen2(file, "SATES21-GES1:PR1_SPIKES/data", H5P_DEFAULT);
+	auto dset = H5Dopen2(file, mChNameHits + "/data", H5P_DEFAULT);
 	auto space = H5Dget_space(dset);
 
 	hsize_t dims[2];

@@ -2,6 +2,7 @@
 use_conpar_online = false	# Read conpar_online.C macro at init
 debug = false				# Print debug information
 
+
 num_adc_chan =  8
 num_tdc_chan =  8
 num_tdc_hits = 50
@@ -9,5 +10,8 @@ num_tdc_hits = 50
 bs_hist_tdc_min  =      0.
 bs_hist_tdc_max  = 100000.
 bs_hist_tdc_bins =   1000
+
+
+ch_name_hits = SATES21-GES1:PR1_SPIKES
 
 

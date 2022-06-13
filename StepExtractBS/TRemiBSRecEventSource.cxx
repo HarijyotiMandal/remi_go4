@@ -88,7 +88,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 			std::cout << ch.name << " " << ch.type << " " << ch.buffer_size << std::endl;
 		}
 
-		if (ch.name == "SATES21-GES1:PR1_SPIKES") {
+		if (ch.name == mChNameHits) {
 			saw_channel = true;
 			auto* data = to_array<double>(ch.buffer.get());
 

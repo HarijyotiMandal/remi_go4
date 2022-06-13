@@ -48,11 +48,13 @@ void TRemiBSEventSource::InitGeneral()
 {
 	std::cout << "**** TRemiBSEventSource::InitGeneral" << std::endl;
 
+	mDebug = fConfigFile->read("debug", false);
+
 	mNumAdcChan = fConfigFile->read("num_adc_chan",  8);
 	mNumTdcChan = fConfigFile->read("num_tdc_chan",  8);
 	mNumTdcHits = fConfigFile->read("num_tdc_hits", 50);
 
-	mDebug = fConfigFile->read("debug", false);
+	mChNameHits = fConfigFile->read<TString>("ch_name_hits", "SATES21-GES1:PR1_SPIKES");
 
 	//-------------------//
 	// Create histograms //
@@ -61,9 +63,9 @@ void TRemiBSEventSource::InitGeneral()
 	TString basefolder = "BS";
 	TString folder, hname, htitle;
 
-	Double_t hist_tdc_min = fConfigFile->read("bs_hist_tdc_min", 0.);
-	Double_t hist_tdc_max = fConfigFile->read("bs_hist_tdc_max", 100000.);
-	Int_t hist_tdc_bins = fConfigFile->read("bs_hist_tdc_bins", 1000);
+	Double_t hist_tdc_min = fConfigFile->read("bs_hist_tdc_min",       0.);
+	Double_t hist_tdc_max = fConfigFile->read("bs_hist_tdc_max",  100000.);
+	Int_t hist_tdc_bins   = fConfigFile->read("bs_hist_tdc_bins",   1000);
 
 	fHistTdcAll = std::vector<TH1I*> (mNumTdcChan);
 	fHistTdcAllVsHeight = std::vector<TH2I*> (mNumTdcChan);
