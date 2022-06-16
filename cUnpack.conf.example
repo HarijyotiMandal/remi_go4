@@ -49,11 +49,11 @@ unp_ions_xlabel = xi		# Label for ion detector X-layer
 unp_ions_ylabel = yi		# Label for ion detector Y-layer
 unp_ions_use_reconstruct = false		# Use reconstruction for ions
 
-unp_ions_tdc_mcp = 12		# TDC channel of the ion MCP signal
-unp_ions_tdc_x1 = 1		# TDC channel of ion x1 delayline signal
-unp_ions_tdc_x2 = 2		# TDC channel of ion x2 delayline signal
-unp_ions_tdc_y1 = 3		# TDC channel of ion y1 delayline signal
-unp_ions_tdc_y2 = 4		# TDC channel of ion y2 delayline signal
+unp_ions_tdc_mcp = 0		# TDC channel of the ion MCP signal
+unp_ions_tdc_x1 = 2		# TDC channel of ion x1 delayline signal
+unp_ions_tdc_x2 = 3		# TDC channel of ion x2 delayline signal
+unp_ions_tdc_y1 = 4		# TDC channel of ion y1 delayline signal
+unp_ions_tdc_y2 = 5		# TDC channel of ion y2 delayline signal
 
 unp_ions_hist_xy_min = -65		# Minimum value for electron position coordinate histograms
 unp_ions_hist_xy_max = 65		# Maximum value for electron position coordinate histograms
@@ -101,13 +101,13 @@ unp_electrons_vlabel = v		# Label for electron detector V-layer
 unp_electrons_wlabel = w		# Label for electron detector V-layer
 unp_electrons_use_reconstruct = false		# Use reconstruction for electrons
 
-unp_electrons_tdc_mcp = 11		# TDC channel of the electron MCP signal
-unp_electrons_tdc_u1 = 5		# TDC channel of electron u1 delayline signal
-unp_electrons_tdc_u2 = 6		# TDC channel of electron u2 delayline signal
-unp_electrons_tdc_v1 = 7		# TDC channel of electron v1 delayline signal
-unp_electrons_tdc_v2 = 8		# TDC channel of electron v2 delayline signal
-unp_electrons_tdc_w1 = 9		# TDC channel of electron v1 delayline signal
-unp_electrons_tdc_w2 = 10		# TDC channel of electron v2 delayline signal
+unp_electrons_tdc_mcp = 0		# TDC channel of the electron MCP signal
+unp_electrons_tdc_u1 = 2		# TDC channel of electron u1 delayline signal
+unp_electrons_tdc_u2 = 3		# TDC channel of electron u2 delayline signal
+unp_electrons_tdc_v1 = 4		# TDC channel of electron v1 delayline signal
+unp_electrons_tdc_v2 = 5		# TDC channel of electron v2 delayline signal
+unp_electrons_tdc_w1 = 6		# TDC channel of electron v1 delayline signal
+unp_electrons_tdc_w2 = 7		# TDC channel of electron v2 delayline signal
 
 unp_electrons_use_scalef = false                # Look for best scale factor values for the delayline wires? Should be turned off if not used, as it considerably slows down the analysis
 unp_electrons_scalef_min = .8                   # Minimum value to look for optimal scale factors
@@ -117,8 +117,8 @@ unp_electrons_scalef_minerror = 1e-4    # Minimum error achieved with scale fact
 
 
 unp_electrons_hist_tof_min = 0		# Minimum value for electron ToF histograms
-unp_electrons_hist_tof_max = 500		# Maximum value for electron ToF histograms
-unp_electrons_hist_tof_bins = 1000		# No. of bins for electron ToF histograms
+unp_electrons_hist_tof_max = 20000		# Maximum value for electron ToF histograms
+unp_electrons_hist_tof_bins = 2000		# No. of bins for electron ToF histograms
 
 unp_electrons_hist_xy_min = -45		# Minimum value for electron position coordinate histograms
 unp_electrons_hist_xy_max = 45		# Maximum value for electron position coordinate histograms
