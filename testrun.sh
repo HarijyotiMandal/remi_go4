@@ -7,7 +7,7 @@ fi
 
 go4analysis -run -disable-asf -no-prefs \
   -step 0 -enable-step -user "$1" \
-  -step 1 -disable-step \
+  -step 1 -enable-step \
   -step 2 -disable-step \
   -step 3 -disable-step
 
