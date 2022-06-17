@@ -177,14 +177,14 @@ void TRemiBSEventSource::ExtractHits(double* data)
 
 		n_recvd  = (int) data[offset + 0];
 		n_found  = (int) data[offset + 1];
-		arr_size = (int) data[offset + 2];
+		arr_size = 100; //(int) data[offset + 2]; //TODO: this is a workaround: empty channels from the generated test data have array_size = 0;
 
 		if (mDebug) {
-			std::cout << mDebug << " " << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
+			std::cout << i << " " << offset << " " << arr_size << " " << n_recvd << std::endl;
 		}
 
 		if (n_found * entry_length > arr_size - header_length) {
-			std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC(" << arr_size - header_length << ")" << std::endl;
+			std::cout << "warning: number of found hits (" << n_found << ") exceeded array size on the IOC (" << arr_size - header_length << " / " << entry_length << ")" << std::endl;
 		}
 
 		if (n_recvd > mNumTdcHits) {
@@ -206,7 +206,7 @@ void TRemiBSEventSource::ExtractHits(double* data)
 			fHistTdcHits[i][j]->Fill(x);
 		}
 
-		offset += 100; //arr_size; //TODO: this is a workaround: empty channels from the generated test data have array_size = 0;
+		offset += arr_size;
 	}
 }
 
