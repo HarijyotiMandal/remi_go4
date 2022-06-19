@@ -56,6 +56,11 @@ INCLUDES += $(BSREC_INC)
 LDFLAGS += $(BSREC_DLL)
 
 
+# HighFive
+
+INCLUDES += -I $(HOME)/go4/HighFive/include/
+
+
 
 # used in the main Makefile
 
