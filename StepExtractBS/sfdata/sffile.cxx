@@ -1,0 +1,78 @@
+#include "sffile.h"
+#include "sfchan.h"
+
+#include <string>
+#include <iostream>
+#include <algorithm>
+
+#include "highfive/H5File.hpp"
+namespace H5 = HighFive;
+
+
+SFFile::SFFile(std::string fname, std::vector<std::string> ch_names)
+: fname(fname), ch_names(ch_names)
+{
+	file = new H5::File(fname);
+
+	for(auto const& cn: ch_names) {
+		SFChan ch = SFChan(file, cn);
+		channels.push_back(ch);
+	}
+}
+
+
+bool SFFile::advance_pulse()
+{
+	for(auto& ch: channels) {
+		ch.index++;
+		if (ch.index >= ch.n_pulses) {
+			std::cout << "read all pulses" << std::endl;
+			return false;
+		}
+	}
+
+	while (true) {
+		std::vector<long> pids;
+		for(auto& ch: channels) {
+			auto pid = ch.get_current_pid();
+			pids.push_back(pid);
+		}
+
+		auto min_pid = *std::min_element(pids.begin(), pids.end());
+		auto max_pid = *std::max_element(pids.begin(), pids.end());
+
+		if (min_pid == max_pid) {
+			std::cout << "all the same" << std::endl;
+			return true;
+		}
+
+		std::cout << "not all the same -- advancing some more" << std::endl;
+
+		for (size_t i=0; i<pids.size(); i++) {
+			if (pids[i] == min_pid) {
+				auto ch = channels[i];
+				ch.index++;
+				if (ch.index >= ch.n_pulses) {
+					std::cout << "read all pulses" << std::endl;
+					return false;
+				}
+			}
+		}
+	}
+}
+
+
+std::vector<std::vector<short>> SFFile::get_current_data()
+{
+	std::vector<std::vector<short>> res;
+
+	for(auto& ch: channels) {
+		auto data = ch.get_current_data();
+		res.push_back(data);
+	}
+
+	return res;
+}
+
+
+
