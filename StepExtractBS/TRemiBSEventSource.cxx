@@ -17,6 +17,8 @@
 #include <algorithm>
 #include <vector>
 
+#include "hitfinder.h"
+
 
 TRemiBSEventSource::TRemiBSEventSource()
 : TGo4EventSource("no event source"), TRemiIncludeFunctions(BSCONFIG)
@@ -207,6 +209,39 @@ void TRemiBSEventSource::ExtractHits(double* data)
 		}
 
 		offset += arr_size;
+	}
+}
+
+
+void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
+{
+	std::vector<short> ch_data;
+	unsigned int arr_size;
+	unsigned int n_found;
+	short x;
+
+	for (UInt_t i=0; i<mNumTdcChan; i++) {
+		ch_data = data[i];
+		arr_size = ch_data.size();
+
+		std::vector<Double_t> hits = HitFinder_Extrema(&ch_data[0], arr_size);
+		n_found = hits.size();
+
+		if (mDebug) {
+			std::cout << i << " " << arr_size << " " << n_found << std::endl;
+		}
+
+		fHistTdcChanHitCount->Fill(i, n_found);
+
+		n_found = std::min(n_found, mNumTdcHits);
+
+		for (UInt_t j=0; j<n_found; j++) {
+			x = hits[j];
+			fOutput->AddTdcHit(i, x);
+
+			fHistTdcAll[i]->Fill(x);
+			fHistTdcHits[i][j]->Fill(x);
+		}
 	}
 }
 

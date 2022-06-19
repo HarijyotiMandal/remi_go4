@@ -27,6 +27,7 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 		void InitGeneral();
 
 		void ExtractHits(double* data);
+		void ExtractTraces(std::vector<std::vector<short>> data);
 
 		TRemiExtractEvent* 	fOutput;
 
