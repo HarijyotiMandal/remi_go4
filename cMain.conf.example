@@ -4,15 +4,18 @@
 
 # Set the data extraction source.
 # Options are:
-# - mbs			MBS data source, either file or stream server 
-# - acq_file	Acqiris/Digitizer Data from a list of .lma files
-# - acq_online	Acqiris/Digitizer in online mode
-# - bs_file     SwissFEL BS data from file
-# - bs_rec      SwissFEL BS data via stream
+# - mbs             MBS data source, either file or stream server
+# - acq_file        Acqiris/Digitizer Data from a list of .lma files
+# - acq_online      Acqiris/Digitizer in online mode
+# - bs_file         SwissFEL BS hits from file
+# - bs_rec          SwissFEL BS hits via stream
+# - bs_traces_file  SwissFEL BS traces from file
 #extract_source = acq_file
 #extract_source = acq_online
 extract_source = bs_file
 #extract_source = bs_rec
+#extract_source = bs_traces_file
+
 
 use_conpar_online = false		# Read conpar_online.C macro in UserPreLoop, i.e., after constructing all steps
 
