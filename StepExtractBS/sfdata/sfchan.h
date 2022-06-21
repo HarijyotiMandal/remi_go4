@@ -9,16 +9,16 @@ namespace H5 = HighFive;
 
 class SFChan
 {
-    public:
+	public:
 		SFChan(); //TODO?
-        SFChan(H5::File* file, std::string name);
+		SFChan(H5::File* file, std::string name);
 
 		long get_current_pid();
 		std::vector<short> get_current_data();
 		size_t index = 0;
 		size_t n_pulses;
 
-    private:
+	private:
 		H5::File* file;
 		std::string name;
 

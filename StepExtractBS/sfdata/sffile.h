@@ -11,13 +11,13 @@ namespace H5 = HighFive;
 
 class SFFile
 {
-    public:
-        SFFile(std::string fname, std::vector<std::string> ch_names);
+	public:
+		SFFile(std::string fname, std::vector<std::string> ch_names);
 
 		bool advance_pulse();
 		std::vector<std::vector<short>> get_current_data();
 
-    private:
+	private:
 		H5::File* file;
 		std::string fname;
 		std::vector<std::string> ch_names;
