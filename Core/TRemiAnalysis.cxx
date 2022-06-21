@@ -381,7 +381,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 		if(fMbsEvent)
 		{
 			count=fMbsEvent->GetCount();
-			cout << "\nFirst event #: " << count  << endl;
+			cout << "\nFirst event #: " << count << endl;
 			s_bufhe* bufheader=fMbsEvent->GetMbsBufferHeader();
 			if(bufheader)
 			{
@@ -404,7 +404,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 				while (a != -1);
 				filename.Resize(b); // truncate filename up to the last dot
 				filename += ".C";
-				cout << "Looking for makro " << filename  << endl;
+				cout << "Looking for macro " << filename << endl;
 				ifstream fFile(filename);
 				if(fFile)
 				{
