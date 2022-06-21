@@ -21,4 +21,5 @@ conpar_*
 # temp files
 .ipynb_checkpoints
 **/*~
+**/*.swp
 
