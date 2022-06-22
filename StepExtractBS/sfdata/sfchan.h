@@ -22,12 +22,8 @@ class SFChan
 		H5::File* file;
 		std::string name;
 
-		//FIXME
-		#pragma GCC diagnostic push
-		#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-		H5::DataSet pids = H5::DataSet();
-		H5::DataSet data = H5::DataSet();
-		#pragma GCC diagnostic pop
+		std::shared_ptr<H5::DataSet> pids;
+		std::shared_ptr<H5::DataSet> data;
 
 		size_t array_size;
 }; 
