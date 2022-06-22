@@ -224,7 +224,7 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 		ch_data = data[i];
 		arr_size = ch_data.size();
 
-		std::vector<Double_t> hits = HitFinder_Extrema(&ch_data[0], arr_size);
+		std::vector<Double_t> hits = HitFinder_Extrema(&ch_data[0], arr_size, 0, 2000);
 		n_found = hits.size();
 
 		if (mDebug) {

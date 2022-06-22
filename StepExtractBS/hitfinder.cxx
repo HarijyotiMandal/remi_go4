@@ -6,12 +6,8 @@
 //#include "../StepExtractAcq/TRemiAcqirisPeak.h" // for EPolarity
 
 
-std::vector<Double_t> HitFinder_Extrema(short* data, unsigned int ni)
+std::vector<Double_t> HitFinder_Extrema(Short_t* data, UInt_t ni, Double_t baseline, Double_t threshold)
 {
-	//TODO: make parameters
-	const Double_t threshold = 2000;
-	const Double_t baseline = 0;
-
 	std::vector<Double_t> hits;
 
 	// feed the data into the interpolator
