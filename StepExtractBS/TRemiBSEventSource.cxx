@@ -51,6 +51,10 @@ void TRemiBSEventSource::InitGeneral()
 {
 	std::cout << "**** TRemiBSEventSource::InitGeneral" << std::endl;
 
+	//-------------//
+	// Read config //
+	//-------------//
+
 	mDebug = fConfigFile->read("debug", false);
 
 	mNumAdcChan = fConfigFile->read("num_adc_chan",  8);
@@ -58,6 +62,18 @@ void TRemiBSEventSource::InitGeneral()
 	mNumTdcHits = fConfigFile->read("num_tdc_hits", 50);
 
 	mChNameHits = fConfigFile->read<TString>("ch_name_hits", "SATES21-GES1:PR1_SPIKES");
+
+	//-------------------//
+	// Create parameters //
+	//-------------------//
+
+	TString paraname;
+	fParaHitFinder_Extrema.resize(mNumTdcChan);
+
+	for (i=0; i<mNumTdcChan; i++) {
+		paraname.Form("Par Chan %i HitFinder Extrema", i+1);
+		fParaHitFinder_Extrema[i] = MakeParam<TRemiHitFinderExtremaParameter>(paraname, basefolder);
+	}
 
 	//-------------------//
 	// Create histograms //
@@ -104,18 +120,6 @@ void TRemiBSEventSource::InitGeneral()
 			htitle.Form("Tdc channel %i hit %i", i, j+1);
 			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder + "/Hits");
 		}
-	}
-
-	//-------------------//
-	// Create parameters //
-	//-------------------//
-
-	TString paraname;
-	fParaHitFinder_Extrema.resize(mNumTdcChan);
-
-	for (i=0; i<mNumTdcChan; i++) {
-		paraname.Form("Par Chan %i HitFinder Extrema", i+1);
-		fParaHitFinder_Extrema[i] = MakeParam<TRemiHitFinderExtremaParameter>(paraname, basefolder);
 	}
 
 	// To enable or disable the execution of conpar_online.C
