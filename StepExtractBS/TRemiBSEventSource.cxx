@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "hitfinder.h"
+#include "Parameters/TRemiHitFinderExtremaParameter.h"
 
 
 TRemiBSEventSource::TRemiBSEventSource()
@@ -103,6 +104,18 @@ void TRemiBSEventSource::InitGeneral()
 			htitle.Form("Tdc channel %i hit %i", i, j+1);
 			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder + "/Hits");
 		}
+	}
+
+	//-------------------//
+	// Create parameters //
+	//-------------------//
+
+	TString paraname;
+	fParaHitFinder_Extrema.resize(mNumTdcChan);
+
+	for (i=0; i<mNumTdcChan; i++) {
+		paraname.Form("Par Chan %i HitFinder Extrema", i+1);
+		fParaHitFinder_Extrema[i] = MakeParam<TRemiHitFinderExtremaParameter>(paraname, basefolder);
 	}
 
 	// To enable or disable the execution of conpar_online.C
@@ -224,7 +237,10 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 		ch_data = data[i];
 		arr_size = ch_data.size();
 
-		std::vector<Double_t> hits = HitFinder_Extrema(&ch_data[0], arr_size, 0, 2000);
+		Double_t baseline  = fParaHitFinder_Extrema[i]->Baseline;
+		Double_t threshold = fParaHitFinder_Extrema[i]->Threshold;
+
+		std::vector<Double_t> hits = HitFinder_Extrema(&ch_data[0], arr_size, baseline, threshold);
 		n_found = hits.size();
 
 		if (mDebug) {
