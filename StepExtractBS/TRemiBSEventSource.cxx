@@ -63,6 +63,11 @@ void TRemiBSEventSource::InitGeneral()
 
 	mChNameHits = fConfigFile->read<TString>("ch_name_hits", "SATES21-GES1:PR1_SPIKES");
 
+	TString basefolder = "BS";
+	TString folder;
+
+	unsigned int i, j;
+
 	//-------------------//
 	// Create parameters //
 	//-------------------//
@@ -79,8 +84,7 @@ void TRemiBSEventSource::InitGeneral()
 	// Create histograms //
 	//-------------------//
 
-	TString basefolder = "BS";
-	TString folder, hname, htitle;
+	TString hname, htitle;
 
 	Double_t hist_tdc_min = fConfigFile->read("bs_hist_tdc_min",       0.);
 	Double_t hist_tdc_max = fConfigFile->read("bs_hist_tdc_max",  100000.);
@@ -95,7 +99,6 @@ void TRemiBSEventSource::InitGeneral()
 	htitle = "Hit Counter for TDC Channels";
 	fHistTdcChanHitCount = MakeH1<TH1I> (hname, htitle, mNumTdcChan, -.5, mNumTdcChan - .5, folder);
 
-	unsigned int i, j;
 
 	for (i=0; i<mNumTdcChan; i++) {
 		folder.Form(basefolder + "/TDC/AcqChan%02i", i);
@@ -124,8 +127,7 @@ void TRemiBSEventSource::InitGeneral()
 
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the cAcqiris.conf
-	if (fConfigFile->read("use_conpar_online", false))
-	{
+	if (fConfigFile->read("use_conpar_online", false)) {
 		gROOT->ProcessLine(".x conpar_online.C()");
 		std::cout << "**** TRemiBSEventSource: conpar_online macro read!" << std::endl;
 	}
