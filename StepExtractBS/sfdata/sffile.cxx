@@ -14,6 +14,7 @@ SFFile::SFFile(std::string fname, std::vector<std::string> ch_names)
 {
 	file = new H5::File(fname);
 
+	channels.reserve(ch_names.size());
 	for(auto& cn: ch_names) {
 		SFChan ch = SFChan(file, cn);
 		channels.push_back(ch);
@@ -33,6 +34,8 @@ bool SFFile::advance_pulse()
 
 	while (true) {
 		std::vector<long> pids;
+		pids.reserve(channels.size());
+
 		for(auto& ch: channels) {
 			auto pid = ch.get_current_pid();
 			pids.push_back(pid);
@@ -65,6 +68,7 @@ bool SFFile::advance_pulse()
 std::vector<std::vector<short>> SFFile::get_current_data()
 {
 	std::vector<std::vector<short>> res;
+	res.reserve(channels.size());
 
 	for(auto& ch: channels) {
 		auto data = ch.get_current_data();
