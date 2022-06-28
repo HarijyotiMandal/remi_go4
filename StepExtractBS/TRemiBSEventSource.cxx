@@ -159,7 +159,7 @@ void TRemiBSEventSource::InitGeneral()
 		fGraphsTrace.push_back(graph);
 
 		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw axes and lines
 		pic->Pic(0, 0)->SetLegendDraw(kFALSE);
 
 		name.Form("HitsTdcChan%i", i);
@@ -177,7 +177,7 @@ void TRemiBSEventSource::InitGeneral()
 		fGraphsBaseline.push_back(graph);
 
 		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
 
 		name.Form("ThresholdChan%i", i);
 		title.Form("Threshold for Channel %i", i);
@@ -185,7 +185,7 @@ void TRemiBSEventSource::InitGeneral()
 		fGraphsThreshold.push_back(graph);
 
 		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
 	}
 
 
@@ -328,6 +328,8 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 			fHistTdcAll[i]->Fill(x);
 			fHistTdcHits[i][j]->Fill(x);
 		}
+
+		fPicsHitFinder[i]->SetRangeX(0, arr_size);
 
 		fGraphsTrace[i]->Set(arr_size);
 		for (UInt_t j=0; j<arr_size; j++) {
