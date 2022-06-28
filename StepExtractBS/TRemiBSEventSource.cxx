@@ -306,6 +306,8 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 	unsigned int n_found;
 	short x;
 
+	TGraph* graph;
+
 	for (UInt_t i=0; i<mNumTdcChan; i++) {
 		ch_data = data[i];
 		arr_size = ch_data.size();
@@ -346,15 +348,17 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 				fGraphsHits[i]->SetPoint(j, hits[j], baseline);
 			}
 
-			fGraphsBaseline[i]->Set(2);
-			fGraphsBaseline[i]->SetPoint(0, 0, baseline);
-			fGraphsBaseline[i]->SetPoint(1, arr_size, baseline);
+			graph = fGraphsBaseline[i];
+			graph->Set(2);
+			graph->SetPoint(0, 0, baseline);
+			graph->SetPoint(1, arr_size, baseline);
 
-			fGraphsThreshold[i]->Set(4);
-			fGraphsThreshold[i]->SetPoint(0, arr_size, baseline + threshold);
-			fGraphsThreshold[i]->SetPoint(1,        0, baseline + threshold);
-			fGraphsThreshold[i]->SetPoint(2,        0, baseline - threshold);
-			fGraphsThreshold[i]->SetPoint(3, arr_size, baseline - threshold);
+			graph = fGraphsThreshold[i];
+			graph->Set(4);
+			graph->SetPoint(0, arr_size, baseline + threshold);
+			graph->SetPoint(1,        0, baseline + threshold);
+			graph->SetPoint(2,        0, baseline - threshold);
+			graph->SetPoint(3, arr_size, baseline - threshold);
 		}
 	}
 }
