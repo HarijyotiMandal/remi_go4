@@ -51,6 +51,7 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 
 		std::vector<TGo4Picture*> fPicsHitFinder;
 		std::vector<TGraph*> fGraphsTrace;
+		std::vector<TGraph*> fGraphsHits;
 
 		std::vector<TRemiHitFinderExtremaParameter*> fParaHitFinder_Extrema;
 

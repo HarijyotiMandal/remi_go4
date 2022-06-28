@@ -136,6 +136,7 @@ void TRemiBSEventSource::InitGeneral()
 
 	fPicsHitFinder.reserve(mNumTdcChan);
 	fGraphsTrace.reserve(mNumTdcChan);
+	fGraphsHits.reserve(mNumTdcChan);
 
 	TGo4Picture* pic;
 	TGraph* graph;
@@ -147,16 +148,25 @@ void TRemiBSEventSource::InitGeneral()
 		pic->SetSuperimpose(kTRUE);
 		pic->SetAutoScale(kTRUE);
 
+		fPicsHitFinder.push_back(pic);
+
 		name.Form("TraceTdcChan%i", i);
 		title.Form("Trace in channel %i", i);
 		graph = MakeGraph(name, title, folder);
+		fGraphsTrace.push_back(graph);
 
 		AddGraphToPicture(graph, pic, 0, 0);
 		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
 		pic->Pic(0, 0)->SetLegendDraw(kFALSE);
 
-		fPicsHitFinder.push_back(pic);
-		fGraphsTrace.push_back(graph);
+		name.Form("HitsTdcChan%i", i);
+		title.Form("Hits found in Channel %i", i);
+		graph = MakeGraph(name, title, folder);
+		fGraphsHits.push_back(graph);
+
+		AddGraphToPicture(graph, pic, 0, 0);
+		pic->Pic(0, 0)->SetDrawOption("P"); // Draw points (markers)
+		pic->Pic(0, 0)->SetMarkerAtt(2, 2, 33);
 	}
 
 
@@ -300,8 +310,14 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 			fHistTdcHits[i][j]->Fill(x);
 		}
 
+		fGraphsTrace[i]->Set(arr_size);
 		for (UInt_t j=0; j<arr_size; j++) {
 			fGraphsTrace[i]->SetPoint(j, j, ch_data[j]);
+		}
+
+		fGraphsHits[i]->Set(n_found);
+		for (UInt_t j=0; j<n_found; j++) {
+			fGraphsHits[i]->SetPoint(j, hits[j], baseline);
 		}
 	}
 }
