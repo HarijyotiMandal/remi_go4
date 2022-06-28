@@ -138,13 +138,11 @@ void TRemiBSEventSource::InitGeneral()
 	fPicsHitFinder.reserve(mNumTdcChan);
 	fGraphsTrace.reserve(mNumTdcChan);
 	fGraphsHits.reserve(mNumTdcChan);
-	fFuncsBaseline.reserve(mNumTdcChan);
-	fFuncsThresholdPlus.reserve(mNumTdcChan);
-	fFuncsThresholdMinus.reserve(mNumTdcChan);
+	fGraphsBaseline.reserve(mNumTdcChan);
+	fGraphsThreshold.reserve(mNumTdcChan);
 
 	TGo4Picture* pic;
 	TGraph* graph;
-	TF1* func;
 
 	for (i=0; i<mNumTdcChan; i++) {
 		name.Form("HitFinderTdcChan%i", i);
@@ -173,32 +171,21 @@ void TRemiBSEventSource::InitGeneral()
 		pic->Pic(0, 0)->SetDrawOption("P"); // Draw points (markers)
 		pic->Pic(0, 0)->SetMarkerAtt(2, 2, 33);
 
-		name.Form("baseline%i", i);
-		func = new TF1(name, "[0]", -100, 1e6);
-		func->SetLineWidth(1);
-		func->SetLineStyle(1); // solid
-		func->SetMarkerStyle(1); // no marker
-		AddTF1ToPicture(func, pic);
-		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
-		fFuncsBaseline.push_back(func);
+		name.Form("BaselineChan%i", i);
+		title.Form("Baseline for Channel %i", i);
+		graph = MakeGraph(name, title, folder);
+		fGraphsBaseline.push_back(graph);
 
-		name.Form("threshold+%i", i);
-		func = new TF1(name, "[0]", -100, 1e6);
-		func->SetLineWidth(1);
-		func->SetLineStyle(1); // solid
-		func->SetMarkerStyle(1); // no marker
-		AddTF1ToPicture(func, pic);
+		AddGraphToPicture(graph, pic, 0, 0);
 		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
-		fFuncsThresholdPlus.push_back(func);
 
-		name.Form("threshold-%i", i);
-		func = new TF1(name, "[0]", -100, 1e6);
-		func->SetLineWidth(1);
-		func->SetLineStyle(1); // solid
-		func->SetMarkerStyle(1); // no marker
-		AddTF1ToPicture(func, pic);
+		name.Form("ThresholdChan%i", i);
+		title.Form("Threshold for Channel %i", i);
+		graph = MakeGraph(name, title, folder);
+		fGraphsThreshold.push_back(graph);
+
+		AddGraphToPicture(graph, pic, 0, 0);
 		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
-		fFuncsThresholdMinus.push_back(func);
 	}
 
 
@@ -352,9 +339,15 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 			fGraphsHits[i]->SetPoint(j, hits[j], baseline);
 		}
 
-		fFuncsBaseline[i]->SetParameter(0, baseline);
-		fFuncsThresholdPlus[i]->SetParameter(0, baseline + threshold);
-		fFuncsThresholdMinus[i]->SetParameter(0, baseline - threshold);
+		fGraphsBaseline[i]->Set(2);
+		fGraphsBaseline[i]->SetPoint(0, 0, baseline);
+		fGraphsBaseline[i]->SetPoint(1, arr_size, baseline);
+
+		fGraphsThreshold[i]->Set(4);
+		fGraphsThreshold[i]->SetPoint(0, arr_size, baseline + threshold);
+		fGraphsThreshold[i]->SetPoint(1,        0, baseline + threshold);
+		fGraphsThreshold[i]->SetPoint(2,        0, baseline - threshold);
+		fGraphsThreshold[i]->SetPoint(3, arr_size, baseline - threshold);
 	}
 }
 
