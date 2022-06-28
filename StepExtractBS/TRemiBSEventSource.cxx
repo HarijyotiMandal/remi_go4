@@ -59,6 +59,7 @@ void TRemiBSEventSource::InitGeneral()
 	//-------------//
 
 	mDebug = fConfigFile->read("debug", false);
+	mHitFinderWatch = fConfigFile->read("hitfinder_watchmode", false);
 
 	mNumAdcChan = fConfigFile->read("num_adc_chan",  8);
 	mNumTdcChan = fConfigFile->read("num_tdc_chan",  8);
@@ -132,60 +133,62 @@ void TRemiBSEventSource::InitGeneral()
 	// Create pictures //
 	//-----------------//
 
-	TString name, title;
-	folder = basefolder + "/HitFinderWatch";
+	if (mHitFinderWatch) {
+		TString name, title;
+		folder = basefolder + "/HitFinderWatch";
 
-	fPicsHitFinder.reserve(mNumTdcChan);
-	fGraphsTrace.reserve(mNumTdcChan);
-	fGraphsHits.reserve(mNumTdcChan);
-	fGraphsBaseline.reserve(mNumTdcChan);
-	fGraphsThreshold.reserve(mNumTdcChan);
+		fPicsHitFinder.reserve(mNumTdcChan);
+		fGraphsTrace.reserve(mNumTdcChan);
+		fGraphsHits.reserve(mNumTdcChan);
+		fGraphsBaseline.reserve(mNumTdcChan);
+		fGraphsThreshold.reserve(mNumTdcChan);
 
-	TGo4Picture* pic;
-	TGraph* graph;
+		TGo4Picture* pic;
+		TGraph* graph;
 
-	for (i=0; i<mNumTdcChan; i++) {
-		name.Form("HitFinderTdcChan%i", i);
-		title.Form("Watching hit finder performance for channel %i", i);
-		pic = MakePicture(name, title, folder);
-		pic->SetSuperimpose(kTRUE);
-		pic->SetAutoScale(kTRUE);
+		for (i=0; i<mNumTdcChan; i++) {
+			name.Form("HitFinderTdcChan%i", i);
+			title.Form("Watching hit finder performance for channel %i", i);
+			pic = MakePicture(name, title, folder);
+			pic->SetSuperimpose(kTRUE);
+			pic->SetAutoScale(kTRUE);
 
-		fPicsHitFinder.push_back(pic);
+			fPicsHitFinder.push_back(pic);
 
-		name.Form("TraceTdcChan%i", i);
-		title.Form("Trace in channel %i", i);
-		graph = MakeGraph(name, title, folder);
-		fGraphsTrace.push_back(graph);
+			name.Form("TraceTdcChan%i", i);
+			title.Form("Trace in channel %i", i);
+			graph = MakeGraph(name, title, folder);
+			fGraphsTrace.push_back(graph);
 
-		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw axes and lines
-		pic->Pic(0, 0)->SetLegendDraw(kFALSE);
+			AddGraphToPicture(graph, pic, 0, 0);
+			pic->Pic(0, 0)->SetDrawOption("AL"); // Draw axes and lines
+			pic->Pic(0, 0)->SetLegendDraw(kFALSE);
 
-		name.Form("HitsTdcChan%i", i);
-		title.Form("Hits found in Channel %i", i);
-		graph = MakeGraph(name, title, folder);
-		fGraphsHits.push_back(graph);
+			name.Form("HitsTdcChan%i", i);
+			title.Form("Hits found in Channel %i", i);
+			graph = MakeGraph(name, title, folder);
+			fGraphsHits.push_back(graph);
 
-		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("P"); // Draw points (markers)
-		pic->Pic(0, 0)->SetMarkerAtt(2, 2, 33);
+			AddGraphToPicture(graph, pic, 0, 0);
+			pic->Pic(0, 0)->SetDrawOption("P"); // Draw points (markers)
+			pic->Pic(0, 0)->SetMarkerAtt(2, 2, 33);
 
-		name.Form("BaselineChan%i", i);
-		title.Form("Baseline for Channel %i", i);
-		graph = MakeGraph(name, title, folder);
-		fGraphsBaseline.push_back(graph);
+			name.Form("BaselineChan%i", i);
+			title.Form("Baseline for Channel %i", i);
+			graph = MakeGraph(name, title, folder);
+			fGraphsBaseline.push_back(graph);
 
-		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
+			AddGraphToPicture(graph, pic, 0, 0);
+			pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
 
-		name.Form("ThresholdChan%i", i);
-		title.Form("Threshold for Channel %i", i);
-		graph = MakeGraph(name, title, folder);
-		fGraphsThreshold.push_back(graph);
+			name.Form("ThresholdChan%i", i);
+			title.Form("Threshold for Channel %i", i);
+			graph = MakeGraph(name, title, folder);
+			fGraphsThreshold.push_back(graph);
 
-		AddGraphToPicture(graph, pic, 0, 0);
-		pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
+			AddGraphToPicture(graph, pic, 0, 0);
+			pic->Pic(0, 0)->SetDrawOption("L"); // Draw lines
+		}
 	}
 
 
@@ -329,27 +332,30 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 			fHistTdcHits[i][j]->Fill(x);
 		}
 
-		fPicsHitFinder[i]->SetRangeX(0, arr_size);
 
-		fGraphsTrace[i]->Set(arr_size);
-		for (UInt_t j=0; j<arr_size; j++) {
-			fGraphsTrace[i]->SetPoint(j, j, ch_data[j]);
+		if (mHitFinderWatch) {
+			fPicsHitFinder[i]->SetRangeX(0, arr_size);
+
+			fGraphsTrace[i]->Set(arr_size);
+			for (UInt_t j=0; j<arr_size; j++) {
+				fGraphsTrace[i]->SetPoint(j, j, ch_data[j]);
+			}
+
+			fGraphsHits[i]->Set(n_found);
+			for (UInt_t j=0; j<n_found; j++) {
+				fGraphsHits[i]->SetPoint(j, hits[j], baseline);
+			}
+
+			fGraphsBaseline[i]->Set(2);
+			fGraphsBaseline[i]->SetPoint(0, 0, baseline);
+			fGraphsBaseline[i]->SetPoint(1, arr_size, baseline);
+
+			fGraphsThreshold[i]->Set(4);
+			fGraphsThreshold[i]->SetPoint(0, arr_size, baseline + threshold);
+			fGraphsThreshold[i]->SetPoint(1,        0, baseline + threshold);
+			fGraphsThreshold[i]->SetPoint(2,        0, baseline - threshold);
+			fGraphsThreshold[i]->SetPoint(3, arr_size, baseline - threshold);
 		}
-
-		fGraphsHits[i]->Set(n_found);
-		for (UInt_t j=0; j<n_found; j++) {
-			fGraphsHits[i]->SetPoint(j, hits[j], baseline);
-		}
-
-		fGraphsBaseline[i]->Set(2);
-		fGraphsBaseline[i]->SetPoint(0, 0, baseline);
-		fGraphsBaseline[i]->SetPoint(1, arr_size, baseline);
-
-		fGraphsThreshold[i]->Set(4);
-		fGraphsThreshold[i]->SetPoint(0, arr_size, baseline + threshold);
-		fGraphsThreshold[i]->SetPoint(1,        0, baseline + threshold);
-		fGraphsThreshold[i]->SetPoint(2,        0, baseline - threshold);
-		fGraphsThreshold[i]->SetPoint(3, arr_size, baseline - threshold);
 	}
 }
 

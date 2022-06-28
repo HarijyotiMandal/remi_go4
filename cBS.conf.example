@@ -1,6 +1,7 @@
 
 use_conpar_online = false	# Read conpar_online.C macro at init
 debug = false				# Print debug information
+hitfinder_watchmode = false	# Plot traces and found hits
 
 
 num_adc_chan =  8

@@ -35,6 +35,7 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 		TRemiExtractEvent* 	fOutput;
 
 		Bool_t mDebug;
+		Bool_t mHitFinderWatch;
 
 		UInt_t 	mNumAdcChan;
 		UInt_t 	mNumTdcChan;
