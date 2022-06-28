@@ -134,8 +134,8 @@ void TRemiBSEventSource::InitGeneral()
 	TString name, title;
 	folder = basefolder + "/HitFinderWatch";
 
-	fPicsHitFinder = std::vector<TGo4Picture*> (mNumTdcChan);
-	fGraphsTrace   = std::vector<TGraph*> (mNumTdcChan);
+	fPicsHitFinder.reserve(mNumTdcChan);
+	fGraphsTrace.reserve(mNumTdcChan);
 
 	TGo4Picture* pic;
 	TGraph* graph;
@@ -143,19 +143,20 @@ void TRemiBSEventSource::InitGeneral()
 	for (i=0; i<mNumTdcChan; i++) {
 		name.Form("HitFinderTdcChan%i", i);
 		title.Form("Watching hit finder performance for channel %i", i);
-		fPicsHitFinder[i] = MakePicture(name, title, folder);
-		pic = fPicsHitFinder[i];
+		pic = MakePicture(name, title, folder);
 		pic->SetSuperimpose(kTRUE);
 		pic->SetAutoScale(kTRUE);
 
 		name.Form("TraceTdcChan%i", i);
 		title.Form("Trace in channel %i", i);
-		fGraphsTrace[i] = MakeGraph(name, title, folder);
-		graph = fGraphsTrace[i];
+		graph = MakeGraph(name, title, folder);
 
 		AddGraphToPicture(graph, pic, 0, 0);
 		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
 		pic->Pic(0, 0)->SetLegendDraw(kFALSE);
+
+		fPicsHitFinder.push_back(pic);
+		fGraphsTrace.push_back(graph);
 	}
 
 
