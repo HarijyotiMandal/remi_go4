@@ -8,6 +8,7 @@
 #include "TGo4UserSourceParameter.h"
 #include "TGo4Picture.h"
 
+#include "TF1.h"
 #include "TH1.h"
 #include "TH2.h"
 #include "TGraph.h"
@@ -137,9 +138,13 @@ void TRemiBSEventSource::InitGeneral()
 	fPicsHitFinder.reserve(mNumTdcChan);
 	fGraphsTrace.reserve(mNumTdcChan);
 	fGraphsHits.reserve(mNumTdcChan);
+	fFuncsBaseline.reserve(mNumTdcChan);
+	fFuncsThresholdPlus.reserve(mNumTdcChan);
+	fFuncsThresholdMinus.reserve(mNumTdcChan);
 
 	TGo4Picture* pic;
 	TGraph* graph;
+	TF1* func;
 
 	for (i=0; i<mNumTdcChan; i++) {
 		name.Form("HitFinderTdcChan%i", i);
@@ -167,6 +172,33 @@ void TRemiBSEventSource::InitGeneral()
 		AddGraphToPicture(graph, pic, 0, 0);
 		pic->Pic(0, 0)->SetDrawOption("P"); // Draw points (markers)
 		pic->Pic(0, 0)->SetMarkerAtt(2, 2, 33);
+
+		name.Form("baseline%i", i);
+		func = new TF1(name, "[0]", -100, 1e6);
+		func->SetLineWidth(1);
+		func->SetLineStyle(1); // solid
+		func->SetMarkerStyle(1); // no marker
+		AddTF1ToPicture(func, pic);
+		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		fFuncsBaseline.push_back(func);
+
+		name.Form("threshold+%i", i);
+		func = new TF1(name, "[0]", -100, 1e6);
+		func->SetLineWidth(1);
+		func->SetLineStyle(1); // solid
+		func->SetMarkerStyle(1); // no marker
+		AddTF1ToPicture(func, pic);
+		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		fFuncsThresholdPlus.push_back(func);
+
+		name.Form("threshold-%i", i);
+		func = new TF1(name, "[0]", -100, 1e6);
+		func->SetLineWidth(1);
+		func->SetLineStyle(1); // solid
+		func->SetMarkerStyle(1); // no marker
+		AddTF1ToPicture(func, pic);
+		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		fFuncsThresholdMinus.push_back(func);
 	}
 
 
@@ -319,6 +351,10 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 		for (UInt_t j=0; j<n_found; j++) {
 			fGraphsHits[i]->SetPoint(j, hits[j], baseline);
 		}
+
+		fFuncsBaseline[i]->SetParameter(0, baseline);
+		fFuncsThresholdPlus[i]->SetParameter(0, baseline + threshold);
+		fFuncsThresholdMinus[i]->SetParameter(0, baseline - threshold);
 	}
 }
 
