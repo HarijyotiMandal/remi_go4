@@ -6,9 +6,11 @@
 
 #include "TGo4EventSource.h"
 #include "TGo4UserSourceParameter.h"
+#include "TGo4Picture.h"
 
 #include "TH1.h"
 #include "TH2.h"
+#include "TGraph.h"
 #include "TClass.h"
 #include "TROOT.h"
 #include "Riostream.h"
@@ -124,6 +126,38 @@ void TRemiBSEventSource::InitGeneral()
 			fHistTdcHits[i][j] = MakeH1<TH1I> (hname, htitle, hist_tdc_bins, hist_tdc_min, hist_tdc_max, folder + "/Hits");
 		}
 	}
+
+	//-----------------//
+	// Create pictures //
+	//-----------------//
+
+	TString name, title;
+	folder = basefolder + "/HitFinderWatch";
+
+	fPicsHitFinder = std::vector<TGo4Picture*> (mNumTdcChan);
+	fGraphsTrace   = std::vector<TGraph*> (mNumTdcChan);
+
+	TGo4Picture* pic;
+	TGraph* graph;
+
+	for (i=0; i<mNumTdcChan; i++) {
+		name.Form("HitFinderTdcChan%i", i);
+		title.Form("Watching hit finder performance for channel %i", i);
+		fPicsHitFinder[i] = MakePicture(name, title, folder);
+		pic = fPicsHitFinder[i];
+		pic->SetSuperimpose(kTRUE);
+		pic->SetAutoScale(kTRUE);
+
+		name.Form("TraceTdcChan%i", i);
+		title.Form("Trace in channel %i", i);
+		fGraphsTrace[i] = MakeGraph(name, title, folder);
+		graph = fGraphsTrace[i];
+
+		AddGraphToPicture(graph, pic, 0, 0);
+		pic->Pic(0, 0)->SetDrawOption("AL"); // Draw lines
+		pic->Pic(0, 0)->SetLegendDraw(kFALSE);
+	}
+
 
 	// To enable or disable the execution of conpar_online.C
 	// use the corresponding switch in the cAcqiris.conf
@@ -263,6 +297,10 @@ void TRemiBSEventSource::ExtractTraces(std::vector<std::vector<short>> data)
 
 			fHistTdcAll[i]->Fill(x);
 			fHistTdcHits[i][j]->Fill(x);
+		}
+
+		for (UInt_t j=0; j<arr_size; j++) {
+			fGraphsTrace[i]->SetPoint(j, j, ch_data[j]);
 		}
 	}
 }

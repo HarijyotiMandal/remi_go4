@@ -6,9 +6,11 @@
 
 class TRemiExtractEvent;
 class TGo4UserSourceParameter;
+class TGo4Picture;
 class TClass;
 class TH1I;
 class TH2I;
+class TGraph;
 class TRemiHitFinderExtremaParameter;
 
 
@@ -46,6 +48,9 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 		std::vector<TH1I*>	fHistTdcAll;	///< Histograms showing all peaks per TDC output channel
 		std::vector<TH2I*>	fHistTdcAllVsHeight;	///< Histograms showing all peaks vs. their height per TDC output channel
 		std::vector< std::vector<TH1I*> >	fHistTdcHits;	///< Histograms showing all peaks per TDC output channel per hit
+
+		std::vector<TGo4Picture*> fPicsHitFinder;
+		std::vector<TGraph*> fGraphsTrace;
 
 		std::vector<TRemiHitFinderExtremaParameter*> fParaHitFinder_Extrema;
 
