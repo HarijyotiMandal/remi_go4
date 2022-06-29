@@ -14,29 +14,7 @@
 #include <algorithm>
 
 #include "bsread_receiver/receiver.hpp"
-
-bsrec::message receive_with_catch(bsrec::receiver& rec)
-{
-	try {
-		return rec.receive();
-	}
-	catch(std::runtime_error& e) {
-		std::cout << ">>>>> " << e.what() << std::endl;
-		return bsrec::empty_message();
-	}
-}
-
-template<typename T>
-T to_value(const uint8_t* array)
-{
-	return *(T*) array;
-}
-
-template<typename T>
-T* to_array(uint8_t* array)
-{
-	return (T*) array;
-}
+#include "bsrecutils.h"
 
 
 TRemiBSRecEventSource::TRemiBSRecEventSource(TGo4UserSourceParameter* ParUserSource)

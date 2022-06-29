@@ -18,7 +18,7 @@ class TRemiBSRecEventSource : public TRemiBSEventSource
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 
 	protected:
-		bsrec::receiver *rec;
+		bsrec::receiver* rec;
 
 	ClassDef(TRemiBSRecEventSource, 1);
 };
