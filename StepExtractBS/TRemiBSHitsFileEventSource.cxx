@@ -1,4 +1,4 @@
-#include "TRemiBSFileEventSource.h"
+#include "TRemiBSHitsFileEventSource.h"
 #include "TRemiBSEventSource.h"
 
 #include "TRemiExtractBSProc.h"
@@ -16,10 +16,10 @@
 #include "hdf5.h"
 
 
-TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserSource)
+TRemiBSHitsFileEventSource::TRemiBSHitsFileEventSource(TGo4UserSourceParameter* ParUserSource)
 : TRemiBSEventSource(ParUserSource)
 {
-	std::cout << "**** TRemiBSFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
+	std::cout << "**** TRemiBSHitsFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
 
 	//TODO: add error handling
 	auto file = H5Fopen(ParUserSource->GetName(), H5F_ACC_RDONLY, H5P_DEFAULT);
@@ -28,7 +28,7 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 
 	hsize_t dims[2];
 	H5Sget_simple_extent_dims(space, dims, NULL);
-	std::cout << "**** TRemiBSFileEventSource: read data of shape: " << dims[0] << "x" << dims[1] << std::endl;
+	std::cout << "**** TRemiBSHitsFileEventSource: read data of shape: " << dims[0] << "x" << dims[1] << std::endl;
 	h5data = std::make_unique<double[]>(dims[0] * dims[1]);
 	H5Dread(dset, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, h5data.get());
 
@@ -42,17 +42,17 @@ TRemiBSFileEventSource::TRemiBSFileEventSource(TGo4UserSourceParameter* ParUserS
 }
 
 
-Bool_t TRemiBSFileEventSource::BuildEvent(TGo4EventElement* dest)
+Bool_t TRemiBSHitsFileEventSource::BuildEvent(TGo4EventElement* dest)
 {
 	if (mDebug) {
-		std::cout << "**** TRemiBSFileEventSource::BuildEvent" << std::endl;
+		std::cout << "**** TRemiBSHitsFileEventSource::BuildEvent" << std::endl;
 	}
 
 	mValidOutputEvent = kTRUE;
 
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) {
-		std::cout << "**** TRemiBSFileEventSource: output is 0" << std::endl;
+		std::cout << "**** TRemiBSHitsFileEventSource: output is 0" << std::endl;
 		return kFALSE;
 	}
 
@@ -91,5 +91,5 @@ Bool_t TRemiBSFileEventSource::BuildEvent(TGo4EventElement* dest)
 }
 
 
-ClassImp(TRemiBSFileEventSource);
+ClassImp(TRemiBSHitsFileEventSource);
 

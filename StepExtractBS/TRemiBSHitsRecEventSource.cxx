@@ -1,4 +1,4 @@
-#include "TRemiBSRecEventSource.h"
+#include "TRemiBSHitsRecEventSource.h"
 #include "TRemiBSEventSource.h"
 
 #include "TRemiExtractBSProc.h"
@@ -17,30 +17,30 @@
 #include "bsrecutils.h"
 
 
-TRemiBSRecEventSource::TRemiBSRecEventSource(TGo4UserSourceParameter* ParUserSource)
+TRemiBSHitsRecEventSource::TRemiBSHitsRecEventSource(TGo4UserSourceParameter* ParUserSource)
 : TRemiBSEventSource(ParUserSource)
 {
-	std::cout << "**** TRemiBSRecEventSource constructor: " << ParUserSource->GetName() << std::endl;
+	std::cout << "**** TRemiBSHitsRecEventSource constructor: " << ParUserSource->GetName() << std::endl;
 	rec = new bsrec::receiver(ParUserSource->GetName());
 }
 
-TRemiBSRecEventSource::~TRemiBSRecEventSource()
+TRemiBSHitsRecEventSource::~TRemiBSHitsRecEventSource()
 {
 	delete rec;
 }
 
 
-Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
+Bool_t TRemiBSHitsRecEventSource::BuildEvent(TGo4EventElement* dest)
 {
 	if (mDebug) {
-		std::cout << "**** TRemiBSRecEventSource::BuildEvent" << std::endl;
+		std::cout << "**** TRemiBSHitsRecEventSource::BuildEvent" << std::endl;
 	}
 
 	mValidOutputEvent = kTRUE;
 
 	fOutput = dynamic_cast<TRemiExtractEvent*> (dest);
 	if (fOutput==0) {
-		std::cout << "**** TRemiBSRecEventSource: output is 0" << std::endl;
+		std::cout << "**** TRemiBSHitsRecEventSource: output is 0" << std::endl;
 		return kFALSE;
 	}
 
@@ -51,7 +51,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 	auto msg = receive_with_catch(*rec);
 
 	if (msg == bsrec::empty_message()) {
-		std::cout << "**** TRemiBSRecEventSource: message is empty" << std::endl;
+		std::cout << "**** TRemiBSHitsRecEventSource: message is empty" << std::endl;
 		return kFALSE;
 	}
 
@@ -75,7 +75,7 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 	}
 
 	if (! saw_channel) {
-		std::cout << "**** TRemiBSRecEventSource: did not see the spikes channel" << std::endl;
+		std::cout << "**** TRemiBSHitsRecEventSource: did not see the spikes channel" << std::endl;
 		return kFALSE;
 	}
 
@@ -99,5 +99,5 @@ Bool_t TRemiBSRecEventSource::BuildEvent(TGo4EventElement* dest)
 }
 
 
-ClassImp(TRemiBSRecEventSource);
+ClassImp(TRemiBSHitsRecEventSource);
 

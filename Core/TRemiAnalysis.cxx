@@ -129,34 +129,34 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	else if (ExtractSourceText == TString("bs_rec"))
 	{
 		// ----------------------------------------------------------------------------------------
-		// ExtractBSRec step
+		// ExtractBSHitsRec step
 		// ----------------------------------------------------------------------------------------
 		mExtractSource = 3;
-		factory0 = new TGo4StepFactory("ExtractBSRecFactory");
+		factory0 = new TGo4StepFactory("ExtractBSHitsRecFactory");
 
-		factory0->DefUserEventSource("TRemiBSRecEventSource");
-		factory0->DefInputEvent("BSRecEvent", "TRemiExtractEvent");
-		factory0->DefEventProcessor("ExtractBSRecProc", "TRemiExtractBSProc");
+		factory0->DefUserEventSource("TRemiBSHitsRecEventSource");
+		factory0->DefInputEvent("BSHitsRecEvent", "TRemiExtractEvent");
+		factory0->DefEventProcessor("ExtractBSHitsRecProc", "TRemiExtractBSProc");
 		factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 
 		TGo4UserSourceParameter* source03 = new TGo4UserSourceParameter();
-		step0 = new TGo4AnalysisStep("ExBSRec", factory0, source03, 0, 0);
+		step0 = new TGo4AnalysisStep("ExBSHitsRec", factory0, source03, 0, 0);
 	}
 	else if (ExtractSourceText == TString("bs_file"))
 	{
 		// ----------------------------------------------------------------------------------------
-		// ExtractBSFile step
+		// ExtractBSHitsFile step
 		// ----------------------------------------------------------------------------------------
 		mExtractSource = 4;
-		factory0 = new TGo4StepFactory("ExtractBSFileFactory");
+		factory0 = new TGo4StepFactory("ExtractBSHitsFileFactory");
 
-		factory0->DefUserEventSource("TRemiBSFileEventSource");
-		factory0->DefInputEvent("BSFileEvent", "TRemiExtractEvent");
-		factory0->DefEventProcessor("ExtractBSFileProc", "TRemiExtractBSProc");
+		factory0->DefUserEventSource("TRemiBSHitsFileEventSource");
+		factory0->DefInputEvent("BSHitsFileEvent", "TRemiExtractEvent");
+		factory0->DefEventProcessor("ExtractBSHitsFileProc", "TRemiExtractBSProc");
 		factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
 
 		TGo4UserSourceParameter* source04 = new TGo4UserSourceParameter();
-		step0 = new TGo4AnalysisStep("ExBSFile", factory0, source04, 0, 0);
+		step0 = new TGo4AnalysisStep("ExBSHitsFile", factory0, source04, 0, 0);
 	}
 	else if (ExtractSourceText == TString("bs_traces_rec"))
 	{
@@ -281,9 +281,9 @@ Int_t TRemiAnalysis::UserPreLoop()
 	else if (mExtractSource == 2)
 		fAcqEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractAcqR"));
 	else if (mExtractSource == 3)
-		fBSEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractBSRec"));
+		fBSEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractBSHitsRec"));
 	else if (mExtractSource == 4)
-		fBSEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractBSFile"));
+		fBSEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractBSHitsFile"));
 	else if (mExtractSource == 5)
 		fBSEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractBSTracesRec"));
 	else if (mExtractSource == 6)
