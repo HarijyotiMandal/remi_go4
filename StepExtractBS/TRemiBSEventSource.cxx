@@ -67,6 +67,11 @@ void TRemiBSEventSource::InitGeneral()
 
 	mChNameHits = fConfigFile->read<TString>("ch_name_hits", "SATES21-GES1:PR1_SPIKES");
 
+	mChNamesTraces = std::vector<std::string>(mNumTdcChan);
+	for (UInt_t i=0; i<mNumTdcChan; i++) {
+		mChNamesTraces[i] = fConfigFile->read<std::string>(Form("ch_name_trace_%i", i));
+	}
+
 	TString basefolder = "BS";
 	TString folder;
 

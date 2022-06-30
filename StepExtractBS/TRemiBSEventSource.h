@@ -42,6 +42,7 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 		UInt_t 	mNumTdcHits;
 
 		TString mChNameHits;
+		std::vector<std::string> mChNamesTraces;
 
 		Bool_t mValidOutputEvent;
 

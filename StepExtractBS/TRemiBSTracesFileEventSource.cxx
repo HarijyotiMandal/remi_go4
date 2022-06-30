@@ -22,17 +22,7 @@ TRemiBSTracesFileEventSource::TRemiBSTracesFileEventSource(TGo4UserSourceParamet
 	std::cout << "**** TRemiBSTracesFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
 
 	auto fn = ParUserSource->GetName();
-	std::vector<std::string> ch_names = {
-		"SATES21-GES1:A1_VALUES",
-		"SATES21-GES1:A2_VALUES",
-		"SATES21-GES1:A3_VALUES",
-		"SATES21-GES1:A4_VALUES",
-		"SATES21-GES1:B1_VALUES",
-		"SATES21-GES1:B2_VALUES",
-		"SATES21-GES1:B3_VALUES",
-		"SATES21-GES1:B4_VALUES"
-	};
-	sff = new SFFile(fn, ch_names);
+	sff = new SFFile(fn, mChNamesTraces);
 }
 
 

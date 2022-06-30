@@ -59,22 +59,10 @@ Bool_t TRemiBSTracesRecEventSource::BuildEvent(TGo4EventElement* dest)
 	}
 
 
-	std::vector<std::string> ch_names = {
-		"SATES21-GES1:A1_VALUES",
-		"SATES21-GES1:A2_VALUES",
-		"SATES21-GES1:A3_VALUES",
-		"SATES21-GES1:A4_VALUES",
-		"SATES21-GES1:B1_VALUES",
-		"SATES21-GES1:B2_VALUES",
-		"SATES21-GES1:B3_VALUES",
-		"SATES21-GES1:B4_VALUES"
-	};
-
-
 	std::vector<std::vector<short>> data;
-	data.reserve(ch_names.size());
+	data.reserve(mChNamesTraces.size());
 
-	for (const auto& cn : ch_names) {
+	for (const auto& cn : mChNamesTraces) {
 
 		bool saw_channel = false;
 		for (const auto& ch : *msg.channels) {
