@@ -1,5 +1,4 @@
 # Config file setting the general behaviour of the GENERiC code
-#
 
 
 # Set the data extraction source.
@@ -10,11 +9,12 @@
 # - bs_file         SwissFEL BS hits from file
 # - bs_rec          SwissFEL BS hits via stream
 # - bs_traces_file  SwissFEL BS traces from file
-#extract_source = acq_file
-#extract_source = acq_online
+# - bs_traces_rec   SwissFEL BS traces via stream
+
 extract_source = bs_file
 #extract_source = bs_rec
 #extract_source = bs_traces_file
+#extract_source = bs_traces_rec
 
 
 use_conpar_online = false		# Read conpar_online.C macro in UserPreLoop, i.e., after constructing all steps
