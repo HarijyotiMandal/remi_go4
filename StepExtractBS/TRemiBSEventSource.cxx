@@ -70,8 +70,8 @@ void TRemiBSEventSource::InitGeneral()
 	mChNamesTraces = std::vector<std::string>(mNumTdcChan);
 	for (UInt_t i=0; i<mNumTdcChan; i++) {
 		TString key = Form("ch_name_trace_%i", i);
-		TString def = Form("SATES21-GES1:%s%i_VALUES", (i<4)?"A":"B", (i%4)+1);
-		mChNamesTraces[i] = fConfigFile->read<std::string>(key, def);
+		TString def = Form("SATES21-GES1:%c%i_VALUES", 'A'+(i/4), 1+(i%4));
+		mChNamesTraces[i] = fConfigFile->read<std::string>(key.Data(), def.Data());
 	}
 
 	TString basefolder = "BS";
