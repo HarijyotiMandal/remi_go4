@@ -15,4 +15,15 @@ bs_hist_tdc_bins =   1000
 
 ch_name_hits = SATES21-GES1:PR1_SPIKES
 
+ch_name_trace_0 = SATES21-GES1:A1_VALUES
+ch_name_trace_1 = SATES21-GES1:A2_VALUES
+ch_name_trace_2 = SATES21-GES1:A3_VALUES
+ch_name_trace_3 = SATES21-GES1:A4_VALUES
+
+ch_name_trace_4 = SATES21-GES1:B1_VALUES
+ch_name_trace_5 = SATES21-GES1:B2_VALUES
+ch_name_trace_6 = SATES21-GES1:B3_VALUES
+ch_name_trace_7 = SATES21-GES1:B4_VALUES
+
+
 
