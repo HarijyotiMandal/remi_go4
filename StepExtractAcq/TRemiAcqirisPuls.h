@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisPuls_H_
-#define __TRemiAcqirisPuls_H_
+#ifndef GUARD_TREMI_ACQIRIS_PULS_H
+#define GUARD_TREMI_ACQIRIS_PULS_H
 
 #include "Rtypes.h"
 
@@ -68,4 +68,4 @@ class TRemiAcqirisPuls
 	ClassDef(TRemiAcqirisPuls, 1);
 };
 
-#endif 
+#endif // GUARD_TREMI_ACQIRIS_PULS_H

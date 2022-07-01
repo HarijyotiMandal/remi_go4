@@ -1,5 +1,5 @@
-#ifndef TREMIBSTRACESRECEVENTSOURCE_H
-#define TREMIBSTRACESRECEVENTSOURCE_H
+#ifndef GUARD_TREMI_BSTRACES_REC_EVENT_SOURCE_H
+#define GUARD_TREMI_BSTRACES_REC_EVENT_SOURCE_H
 
 #include "TRemiBSEventSource.h"
 
@@ -23,4 +23,4 @@ class TRemiBSTracesRecEventSource : public TRemiBSEventSource
 	ClassDef(TRemiBSTracesRecEventSource, 1);
 };
 
-#endif //TREMIBSTRACESRECEVENTSOURCE_H
+#endif // GUARD_TREMI_BSTRACES_REC_EVENT_SOURCE_H

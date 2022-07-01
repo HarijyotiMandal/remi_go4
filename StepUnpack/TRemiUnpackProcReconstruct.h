@@ -5,8 +5,8 @@
 //		This reconstructs missing delayline and hexanode signals. Note that the detector-specific tasks are cared for in the respective position-calculating classes
 //----------------------------------------------------------------
 
-#ifndef TREMIUNPACKPROCRECONSTRUCT_H
-#define TREMIUNPACKPROCRECONSTRUCT_H
+#ifndef GUARD_TREMI_UNPACK_PROC_RECONSTRUCT_H
+#define GUARD_TREMI_UNPACK_PROC_RECONSTRUCT_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "Parameters/TRemiReconstructParameter.h"
@@ -41,4 +41,4 @@ class TRemiUnpackProcReconstruct : public TRemiIncludeFunctions
 
 
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_RECONSTRUCT_H

@@ -4,8 +4,8 @@
 //
 //		Generic point vector class
 //----------------------------------------------------------------
-#ifndef SPOINT_H
-#define SPOINT_H
+#ifndef GUARD_TREMI_POINT_H
+#define GUARD_TREMI_POINT_H
 
 #include "TMath.h"
 #include "Rtypes.h"
@@ -62,5 +62,5 @@ class TRemiPoint
 
 #include "TRemiPoint.inline.h"
 				 
-#endif
+#endif // GUARD_TREMI_POINT_H
 

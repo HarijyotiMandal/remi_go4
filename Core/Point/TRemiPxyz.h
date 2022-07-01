@@ -4,8 +4,8 @@
 //
 //		Three-component momentum vector class
 //----------------------------------------------------------------
-#ifndef SPXYZ_H
-#define SPXYZ_H
+#ifndef GUARD_TREMI_PXYZ_H
+#define GUARD_TREMI_PXYZ_H
 
 #include "TRemiPoint.h"
 
@@ -60,4 +60,4 @@ class TRemiPxyz : public TRemiPoint<Float_t, 3>
 	ClassDef(TRemiPxyz, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_PXYZ_H

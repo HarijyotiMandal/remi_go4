@@ -1,5 +1,5 @@
-#ifndef SFCHAN_H
-#define SFCHAN_H
+#ifndef GUARD_SFCHAN_H
+#define GUARD_SFCHAN_H
 
 #include <string>
 
@@ -28,4 +28,4 @@ class SFChan
 		size_t array_size;
 }; 
 
-#endif // SFCHAN_H
+#endif // GUARD_SFCHAN_H

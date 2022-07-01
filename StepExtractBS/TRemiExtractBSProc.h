@@ -1,5 +1,5 @@
-#ifndef TREMIEXTRACTBSPROC_H
-#define TREMIEXTRACTBSPROC_H
+#ifndef GUARD_TREMI_EXTRACT_BSPROC_H
+#define GUARD_TREMI_EXTRACT_BSPROC_H
 
 #define BSCONFIG "cBS.conf"
 
@@ -29,4 +29,4 @@ class TRemiExtractBSProc : public TGo4EventProcessor, public TRemiIncludeFunctio
 	ClassDef(TRemiExtractBSProc, 1);
 };
 
-#endif //TREMIEXTRACTBSPROC_H
+#endif // GUARD_TREMI_EXTRACT_BSPROC_H

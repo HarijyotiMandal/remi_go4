@@ -4,8 +4,8 @@
 //
 //		This is the header for the main processing class of the Calculate step
 //----------------------------------------------------------------
-#ifndef TRemiANLPROCESSOR_H
-#define TRemiANLPROCESSOR_H
+#ifndef GUARD_TREMI_CALC_PROC_H
+#define GUARD_TREMI_CALC_PROC_H
 
 #define CALCCONFIG "cCalc.conf"
 
@@ -158,7 +158,7 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 
 	ClassDef(TRemiCalcProc, 1);
 };
-#endif //TRemiANLPROCESSOR_H
+#endif // GUARD_TREMI_CALC_PROC_H
 
 
 

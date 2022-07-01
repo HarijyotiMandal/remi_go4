@@ -4,8 +4,8 @@
 //
 //		This is the header of the actual momentum calculation class
 //----------------------------------------------------------------
-#ifndef TREMIANLMOMENTUM_H
-#define TREMIANLMOMENTUM_H
+#ifndef GUARD_TREMI_CALC_PROC_MOMENTUM_H
+#define GUARD_TREMI_CALC_PROC_MOMENTUM_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiParticle.h"
@@ -137,4 +137,4 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 };
 
 
-#endif
+#endif // GUARD_TREMI_CALC_PROC_MOMENTUM_H

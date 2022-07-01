@@ -4,8 +4,8 @@
 //
 //		Generic point vector class - Inline file that contains declarations
 //----------------------------------------------------------------
-#ifndef SPOINT_INLINE_H
-#define SPOINT_INLINE_H
+#ifndef GUARD_TREMI_POINT_INLINE_H
+#define GUARD_TREMI_POINT_INLINE_H
 
 #include "TRemiPoint.h"
 
@@ -252,4 +252,4 @@ template<class Type, Int_t DIM>
 }
 
 
-#endif
+#endif // GUARD_TREMI_POINT_INLINE_H

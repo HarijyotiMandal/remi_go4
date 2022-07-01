@@ -5,8 +5,8 @@
 //		Global Parameter class for the Unpack step
 //----------------------------------------------------------------
 
-#ifndef SPARUNPACK_H
-#define SPARUNPACK_H
+#ifndef GUARD_TREMI_UNPACK_PARAMETER_H
+#define GUARD_TREMI_UNPACK_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -34,7 +34,7 @@ class TRemiUnpackParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_UNPACK_PARAMETER_H
 
 
 

@@ -5,8 +5,8 @@
 //		Describes Output Event of the Finish step which has no real contents
 //		It is, however, required by the Go4 Framework
 //----------------------------------------------------------------
-#ifndef TRemiFDCSEVENT_H
-#define TRemiFDCSEVENT_H
+#ifndef GUARD_TREMI_FINISH_EVENT_H
+#define GUARD_TREMI_FINISH_EVENT_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/TRemiEventElement.h"
@@ -28,7 +28,7 @@ class TRemiFinishEvent : public TRemiEventElement
 	
 	ClassDef(TRemiFinishEvent, 1);
 };
-#endif //TRemiFDCSEVENT_H
+#endif // GUARD_TREMI_FINISH_EVENT_H
 
 
 

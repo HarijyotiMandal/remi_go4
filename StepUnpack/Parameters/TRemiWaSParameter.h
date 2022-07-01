@@ -5,8 +5,8 @@
 //		Parameter class for Wedge and Strip detectors
 //----------------------------------------------------------------
 
-#ifndef SPARWAS_H
-#define SPARWAS_H
+#ifndef GUARD_TREMI_WAS_PARAMETER_H
+#define GUARD_TREMI_WAS_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -59,7 +59,7 @@ class TRemiWaSParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_WAS_PARAMETER_H
 
 
 

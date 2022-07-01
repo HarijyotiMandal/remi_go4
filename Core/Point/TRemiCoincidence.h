@@ -5,8 +5,8 @@
 //		Class for several physical particles forming a coincidence
 //----------------------------------------------------------------
 
-#ifndef TREMICOINCIDENCE_H
-#define TREMICOINCIDENCE_H
+#ifndef GUARD_TREMI_COINCIDENCE_H
+#define GUARD_TREMI_COINCIDENCE_H
 
 class TRemiParticle;
 #include "TRemiPxyz.h"
@@ -58,4 +58,4 @@ class TRemiCoincidence
 		ClassDef(TRemiCoincidence, 1);
 };
 
-#endif // TREMICOINCIDENCE_H
+#endif // GUARD_TREMI_COINCIDENCE_H

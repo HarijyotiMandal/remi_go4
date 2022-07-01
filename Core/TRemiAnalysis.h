@@ -4,8 +4,8 @@
 //
 //		This is the main analysis class header
 //----------------------------------------------------------------
-#ifndef TRemiANALYSIS_H
-#define TRemiANALYSIS_H
+#ifndef GUARD_TREMI_ANALYSIS_H
+#define GUARD_TREMI_ANALYSIS_H
 
 #define MAINCONFIG "cMain.conf"
 
@@ -65,7 +65,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 	
 	ClassDef(TRemiAnalysis, 1);
 };
-#endif //TRemiANALYSIS_H
+#endif // GUARD_TREMI_ANALYSIS_H
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------
 

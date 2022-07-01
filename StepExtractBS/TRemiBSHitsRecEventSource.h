@@ -1,5 +1,5 @@
-#ifndef TREMIBSHITSRECEVENTSOURCE_H
-#define TREMIBSHITSRECEVENTSOURCE_H
+#ifndef GUARD_TREMI_BSHITS_REC_EVENT_SOURCE_H
+#define GUARD_TREMI_BSHITS_REC_EVENT_SOURCE_H
 
 #include "TRemiBSEventSource.h"
 
@@ -23,4 +23,4 @@ class TRemiBSHitsRecEventSource : public TRemiBSEventSource
 	ClassDef(TRemiBSHitsRecEventSource, 1);
 };
 
-#endif //TREMIBSHITSRECEVENTSOURCE_H
+#endif // GUARD_TREMI_BSHITS_REC_EVENT_SOURCE_H

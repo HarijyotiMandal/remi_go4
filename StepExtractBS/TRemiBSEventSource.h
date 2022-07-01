@@ -1,5 +1,5 @@
-#ifndef TREMIBSEVENTSOURCE_H
-#define TREMIBSEVENTSOURCE_H
+#ifndef GUARD_TREMI_BSEVENT_SOURCE_H
+#define GUARD_TREMI_BSEVENT_SOURCE_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "TGo4EventSource.h"
@@ -62,4 +62,4 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 	ClassDef(TRemiBSEventSource, 1);
 };
 
-#endif //TREMIBSEVENTSOURCE_H
+#endif // GUARD_TREMI_BSEVENT_SOURCE_H

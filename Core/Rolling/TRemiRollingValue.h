@@ -1,5 +1,5 @@
-#ifndef TREMIROLLINGVALUE_H
-#define TREMIROLLINGVALUE_H
+#ifndef GUARD_TREMI_ROLLING_VALUE_H
+#define GUARD_TREMI_ROLLING_VALUE_H
 
 #include "../TRemiIncludeFunctions.h"
 #include "TRemiRollingParameter.h"
@@ -49,4 +49,4 @@ class TRemiRollingValue : protected TRemiIncludeFunctions
 	ClassDef(TRemiRollingValue, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ROLLING_VALUE_H

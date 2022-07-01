@@ -4,8 +4,8 @@
 //
 //		This describes a generic one-value parameter object
 //----------------------------------------------------------------
-#ifndef SPARBASIC_H
-#define SPARBASIC_H
+#ifndef GUARD_TREMI_BASIC_PARAMETER_H
+#define GUARD_TREMI_BASIC_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -31,7 +31,7 @@ class TRemiBasicParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_BASIC_PARAMETER_H
 
 
 

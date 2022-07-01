@@ -4,8 +4,8 @@
 //
 //		Parameter class for the position calculation for Hexanodes
 //----------------------------------------------------------------
-#ifndef SPARDELAYHEX_H
-#define SPARDELAYHEX_H
+#ifndef GUARD_TREMI_HEX_ANODE_PARAMETER_H
+#define GUARD_TREMI_HEX_ANODE_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -52,7 +52,7 @@ class TRemiHexAnodeParameter : public TGo4Parameter
 	ClassDef(TRemiHexAnodeParameter, 1);
 };
 
-#endif //SPARDELAY_H
+#endif // GUARD_TREMI_HEX_ANODE_PARAMETER_H
 
 
 

@@ -1,5 +1,5 @@
-#ifndef SFFILE_H
-#define SFFILE_H
+#ifndef GUARD_SFFILE_H
+#define GUARD_SFFILE_H
 
 #include <string>
 
@@ -24,4 +24,4 @@ class SFFile
 		std::vector<SFChan> channels;
 }; 
 
-#endif // SFFILE_H
+#endif // GUARD_SFFILE_H

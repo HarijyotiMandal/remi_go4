@@ -5,8 +5,8 @@
 //		Class for a complete physical particle including the detector hit and the calculated momentum
 //----------------------------------------------------------------
 
-#ifndef TREMIPARTICLE_H
-#define TREMIPARTICLE_H
+#ifndef GUARD_TREMI_PARTICLE_H
+#define GUARD_TREMI_PARTICLE_H
 
 #include "TRemiDetectorHit.h"
 #include "TRemiPxyz.h"
@@ -53,4 +53,4 @@ class TRemiParticle : public TRemiDetectorHit
 	ClassDef(TRemiParticle, 1);
 };
 
-#endif // TREMIPARTICLE_H
+#endif // GUARD_TREMI_PARTICLE_H

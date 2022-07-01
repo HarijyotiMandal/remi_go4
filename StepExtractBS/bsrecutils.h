@@ -1,5 +1,5 @@
-#ifndef BSRECUTILS_H
-#define BSRECUTILS_H
+#ifndef GUARD_BSRECUTILS_H
+#define GUARD_BSRECUTILS_H
 
 #include "bsread_receiver/receiver.hpp"
 
@@ -17,4 +17,4 @@ T* to_array(uint8_t* array)
     return (T*) array;
 }
 
-#endif // BSRECUTILS_H
+#endif // GUARD_BSRECUTILS_H
