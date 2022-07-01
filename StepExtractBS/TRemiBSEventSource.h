@@ -34,6 +34,8 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 
 		TRemiExtractEvent* 	fOutput;
 
+		Bool_t mValidOutputEvent;
+
 		Bool_t mDebug;
 		Bool_t mHitFinderWatch;
 
@@ -43,8 +45,6 @@ class TRemiBSEventSource : public TGo4EventSource, public TRemiIncludeFunctions
 
 		TString mChNameHits;
 		std::vector<std::string> mChNamesTraces;
-
-		Bool_t mValidOutputEvent;
 
 		TH1I*	fHistTdcChanHitCount;	///< Histogram showing a hit counter for all TDC channels
 		std::vector<TH1I*>	fHistTdcAll;	///< Histograms showing all peaks per TDC output channel
