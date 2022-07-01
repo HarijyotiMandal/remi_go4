@@ -6,13 +6,13 @@
 # - mbs             MBS data source, either file or stream server
 # - acq_file        Acqiris/Digitizer Data from a list of .lma files
 # - acq_online      Acqiris/Digitizer in online mode
-# - bs_file         SwissFEL BS hits from file
-# - bs_rec          SwissFEL BS hits via stream
+# - bs_hits_file    SwissFEL BS hits from file
+# - bs_hits_rec     SwissFEL BS hits via stream
 # - bs_traces_file  SwissFEL BS traces from file
 # - bs_traces_rec   SwissFEL BS traces via stream
 
-extract_source = bs_file
-#extract_source = bs_rec
+extract_source = bs_hits_file
+#extract_source = bs_hits_rec
 #extract_source = bs_traces_file
 #extract_source = bs_traces_rec
 

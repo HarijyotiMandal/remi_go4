@@ -126,7 +126,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
 		step0 = new TGo4AnalysisStep("ExAcqR", factory0, source02, 0, 0);
 	}
-	else if (ExtractSourceText == TString("bs_rec"))
+	else if (ExtractSourceText == TString("bs_hits_rec"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractBSHitsRec step
@@ -142,7 +142,7 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 		TGo4UserSourceParameter* source03 = new TGo4UserSourceParameter();
 		step0 = new TGo4AnalysisStep("ExBSHitsRec", factory0, source03, 0, 0);
 	}
-	else if (ExtractSourceText == TString("bs_file"))
+	else if (ExtractSourceText == TString("bs_hits_file"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractBSHitsFile step
