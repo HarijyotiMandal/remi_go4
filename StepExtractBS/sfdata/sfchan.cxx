@@ -25,7 +25,7 @@ long SFChan::get_current_pid()
 	auto es = H5::ElementSet({index});
 	pids->select(es).read(d);
 
-	std::cout << "sfchan pids " << name << " " << index << " " << d.size() << " " << d.at(0) << std::endl;
+//	std::cout << "SFChan: pids " << name << " " << index << " " << d.size() << " " << d.at(0) << std::endl;
 
 	return d.at(0);
 }
@@ -36,11 +36,11 @@ std::vector<short> SFChan::get_current_data()
 	std::vector<std::vector<short>> d;
 	data->select({index, 0}, {1, array_size}).read(d);
 
-	std::cout << "sfchan data " << name << " " << index << " " << d.size() << "x" << d.at(0).size();
-	for (size_t i=0; i<5; i++) {
-		std::cout << " " << d.at(0).at(i);
-	}
-	std::cout << std::endl;
+//	std::cout << "SFChan: data " << name << " " << index << " " << d.size() << "x" << d.at(0).size();
+//	for (size_t i=0; i<5; i++) {
+//		std::cout << " " << d.at(0).at(i);
+//	}
+//	std::cout << std::endl;
 
 	return d.at(0);
 }

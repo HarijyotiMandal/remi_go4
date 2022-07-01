@@ -27,7 +27,7 @@ bool SFFile::advance_pulse()
 	for(auto& ch: channels) {
 		ch.index++;
 		if (ch.index >= ch.n_pulses) {
-			std::cout << "read all pulses" << std::endl;
+			std::cout << "SFFile: read all pulses" << std::endl;
 			return false;
 		}
 	}
@@ -45,18 +45,18 @@ bool SFFile::advance_pulse()
 		auto max_pid = *std::max_element(pids.begin(), pids.end());
 
 		if (min_pid == max_pid) {
-			std::cout << "all the same" << std::endl;
+//			std::cout << "SFFile: all pids are the same" << std::endl;
 			return true;
 		}
 
-		std::cout << "not all the same -- advancing some more" << std::endl;
+		std::cout << "SFFile: not all pids are the same -- advancing some more" << std::endl;
 
 		for (size_t i=0; i<pids.size(); i++) {
 			if (pids[i] == min_pid) {
 				auto& ch = channels[i];
 				ch.index++;
 				if (ch.index >= ch.n_pulses) {
-					std::cout << "read all pulses" << std::endl;
+					std::cout << "SFFile: read all pulses" << std::endl;
 					return false;
 				}
 			}
