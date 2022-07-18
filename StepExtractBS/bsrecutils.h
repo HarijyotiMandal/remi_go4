@@ -8,13 +8,13 @@ bsrec::message receive_with_catch(bsrec::receiver& rec);
 template<typename T>
 T to_value(const uint8_t* array)
 {
-    return *(T*) array;
+	return *(T*) array;
 }
 
 template<typename T>
 T* to_array(uint8_t* array)
 {
-    return (T*) array;
+	return (T*) array;
 }
 
 #endif // GUARD_BSRECUTILS_H
