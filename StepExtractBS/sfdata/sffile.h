@@ -16,7 +16,7 @@ class SFFile
 		SFFile(std::string fname, std::string ch_name);
 
 		bool advance_pulse();
-		std::vector<std::vector<short>> get_current_data();
+		template<class T> std::vector<std::vector<T>> get_current_data();
 
 	private:
 		H5::File* file;
@@ -24,5 +24,21 @@ class SFFile
 		std::vector<std::string> ch_names;
 		std::vector<SFChan> channels;
 }; 
+
+
+template<class T>
+std::vector<std::vector<T>> SFFile::get_current_data()
+{
+	std::vector<std::vector<T>> res;
+	res.reserve(channels.size());
+
+	for(auto& ch: channels) {
+		auto data = ch.get<T>();
+		res.push_back(data);
+	}
+
+	return res;
+}
+
 
 #endif // GUARD_SFFILE_H

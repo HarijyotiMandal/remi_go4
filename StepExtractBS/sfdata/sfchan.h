@@ -14,7 +14,7 @@ class SFChan
 		SFChan(H5::File* file, std::string name);
 
 		long get_current_pid();
-		std::vector<short> get_current_data();
+		template<class T> std::vector<T> get_current_data();
 		size_t index = 0;
 		size_t n_pulses;
 
@@ -27,5 +27,22 @@ class SFChan
 
 		size_t array_size;
 }; 
+
+
+template<class T>
+std::vector<T> SFChan::get_current_data()
+{
+	std::vector<std::vector<T>> d;
+	data->select({index, 0}, {1, array_size}).read(d);
+
+//	std::cout << "SFChan: data " << name << " " << index << " " << d.size() << "x" << d.at(0).size();
+//	for (size_t i=0; i<5; i++) {
+//		std::cout << " " << d.at(0).at(i);
+//	}
+//	std::cout << std::endl;
+
+	return d.at(0);
+}
+
 
 #endif // GUARD_SFCHAN_H

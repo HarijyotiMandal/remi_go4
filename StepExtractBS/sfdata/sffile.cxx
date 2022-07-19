@@ -71,18 +71,4 @@ bool SFFile::advance_pulse()
 }
 
 
-std::vector<std::vector<short>> SFFile::get_current_data()
-{
-	std::vector<std::vector<short>> res;
-	res.reserve(channels.size());
-
-	for(auto& ch: channels) {
-		auto data = ch.get_current_data();
-		res.push_back(data);
-	}
-
-	return res;
-}
-
-
 
