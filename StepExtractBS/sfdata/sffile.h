@@ -33,7 +33,7 @@ std::vector<std::vector<T>> SFFile::get_current_data()
 	res.reserve(channels.size());
 
 	for(auto& ch: channels) {
-		auto data = ch.get<T>();
+		auto data = ch.get_current_data<T>();
 		res.push_back(data);
 	}
 
