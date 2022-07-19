@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include "hdf5.h"
+#include "sfdata/sffile.h"
 
 
 TRemiBSHitsFileEventSource::TRemiBSHitsFileEventSource(TGo4UserSourceParameter* ParUserSource)
@@ -21,24 +22,8 @@ TRemiBSHitsFileEventSource::TRemiBSHitsFileEventSource(TGo4UserSourceParameter* 
 {
 	std::cout << "**** TRemiBSHitsFileEventSource constructor: " << ParUserSource->GetName() << std::endl;
 
-	//TODO: add error handling
-	auto file = H5Fopen(ParUserSource->GetName(), H5F_ACC_RDONLY, H5P_DEFAULT);
-	auto dset = H5Dopen2(file, mChNameHits + "/data", H5P_DEFAULT);
-	auto space = H5Dget_space(dset);
-
-	hsize_t dims[2];
-	H5Sget_simple_extent_dims(space, dims, NULL);
-	std::cout << "**** TRemiBSHitsFileEventSource: read data of shape: " << dims[0] << "x" << dims[1] << std::endl;
-	h5data = std::make_unique<double[]>(dims[0] * dims[1]);
-	H5Dread(dset, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, h5data.get());
-
-	H5Sclose(space);
-	H5Dclose(dset);
-	H5Fclose(file);
-
-	i_pulse = 0;
-	n_pulses  = dims[0];
-	data_size = dims[1];
+	auto fn = ParUserSource->GetName();
+	sff = new SFFile(fn, mChNameHits.Data());
 }
 
 
@@ -60,16 +45,14 @@ Bool_t TRemiBSHitsFileEventSource::BuildEvent(TGo4EventElement* dest)
 	fOutput->Clear();
 
 
-	if (i_pulse >= n_pulses) {
-		ThrowEOF(1, 1, Form("read all data (#pulses: %i)", n_pulses));
+	auto good = sff->advance_pulse();
+	if (! good) {
+		ThrowEOF(1, 1, Form("read all data"));
 	}
 
-	unsigned int index = i_pulse * data_size;
-	double* data = &h5data[index];
-	i_pulse++;
+	auto data = sff->get_current_data<double>()[0];
 
-
-	ExtractHits(data);
+	ExtractHits(data.data());
 
 
 	for (UInt_t i=0; i<mNumAdcChan; i++) {

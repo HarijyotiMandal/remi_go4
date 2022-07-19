@@ -49,7 +49,7 @@ Bool_t TRemiBSTracesFileEventSource::BuildEvent(TGo4EventElement* dest)
 		ThrowEOF(1, 1, Form("read all data"));
 	}
 
-	auto data = sff->get_current_data();
+	auto data = sff->get_current_data<short>();
 
 	ExtractTraces(data);
 

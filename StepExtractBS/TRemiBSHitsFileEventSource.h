@@ -4,6 +4,7 @@
 #include "TRemiBSEventSource.h"
 
 class TGo4UserSourceParameter;
+class SFFile;
 
 
 class TRemiBSHitsFileEventSource : public TRemiBSEventSource
@@ -14,10 +15,7 @@ class TRemiBSHitsFileEventSource : public TRemiBSEventSource
 		virtual Bool_t BuildEvent(TGo4EventElement* dest);
 
 	protected:
-		unsigned int i_pulse;
-		unsigned int n_pulses;
-		unsigned int data_size;
-		std::unique_ptr<double[]> h5data;
+		SFFile* sff;
 
 	ClassDef(TRemiBSHitsFileEventSource, 1);
 };
