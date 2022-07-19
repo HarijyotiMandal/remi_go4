@@ -22,6 +22,12 @@ SFFile::SFFile(std::string fname, std::vector<std::string> ch_names)
 }
 
 
+SFFile::SFFile(std::string fname, std::string ch_name)
+: SFFile::SFFile(fname, std::vector<std::string> {ch_name})
+{
+}
+
+
 bool SFFile::advance_pulse()
 {
 	for(auto& ch: channels) {

@@ -13,6 +13,7 @@ class SFFile
 {
 	public:
 		SFFile(std::string fname, std::vector<std::string> ch_names);
+		SFFile(std::string fname, std::string ch_name);
 
 		bool advance_pulse();
 		std::vector<std::vector<short>> get_current_data();
