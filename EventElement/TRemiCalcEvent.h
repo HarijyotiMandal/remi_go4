@@ -73,6 +73,7 @@ class TRemiCalcEvent : public TRemiEventElement
 		std::vector< std::vector< Float_t > >	fiX_in_Coincidence_vector;
 		std::vector< std::vector< Float_t > >	fiY_in_Coincidence_vector;
 		std::vector< std::vector< Float_t > >	fiTof_in_Coincidence_vector;
+		std::vector< std::vector< Float_t > >	fiAngle_in_Coincidence_vector;
 	private:
 		
 ClassDef(TRemiCalcEvent, 1);
