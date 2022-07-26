@@ -174,6 +174,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		/** \name Spectra with relations between particles in coincidence */
 		//@{
 		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
+		std::vector< std::vector<TH2I*> >	fHistMutualAngleVsKER;	///< 2D Sinusoidal histogram with mutual angles between all particles in coincidence event VS KER
 		std::vector< std::vector<TH2I*> >	fHistEnergy2Particle;	///< Energy correlation spectrum between two particles
 		//@}
 		

@@ -280,6 +280,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
+	fHistMutualAngleVsKER = std::vector< std::vector<TH2I*> > (mNumParticles);
 	fHistEnergy2Particle = std::vector< std::vector<TH2I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
@@ -460,12 +461,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		
 		// Mutual angles
 		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
+		fHistMutualAngleVsKER[i] = std::vector<TH2I*> (mNumParticles);
 		for (UInt_t j=0; j<mNumParticles; j++)
 			if (j != i)
 			{
 				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
 				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
 				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
+
+				// make 2-dimensional histogram with Angle and KER
+				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName + "_VS_KER";
+				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence versus KER";
+				fHistMutualAngleVsKER[i][j] = MakeSphericalH2<TH2I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, HistThetaBins, 0, 180, folder, "KER (eV)", "Angle (degrees)");
 			}
 		
 		// Spectra showing individual momentum components vs. sum
@@ -890,6 +897,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 				if (i != j)
 				{
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+					fHistMutualAngleVsKER[i][j]->Fill( (*CoinIt)->GetKer() , (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 			checksum += (*CoinIt)->GetParticle(i).GetMass() / (*CoinIt)->GetParticle(i).Tof();
