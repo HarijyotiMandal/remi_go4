@@ -910,8 +910,10 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 */
 void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 {
-	Double_t HistDalitzMin = CalcConf->read("calc_coinc_hist_dalitz_min", -2.);
-	Double_t HistDalitzMax = CalcConf->read("calc_coinc_hist_dalitz_max", 2.);
+	Double_t HistDalitzMinX = -0.57735027;
+	Double_t HistDalitzMaxX = 0.57735027;
+	Double_t HistDalitzMinY = -0.333333334;
+	Double_t HistDalitzMaxY = 0.666666667;
 	Int_t HistDalitzBins = CalcConf->read("calc_coinc_hist_dalitz_bins", 100);
 	
 	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortName + "/Dalitz", Particle, basename = "calc_";
@@ -927,13 +929,13 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 		htitle = "Momentum Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = "(p2 - p3 ) / sqrt(3)";
 		hytitle = "p1 - 1/3";
-		fHistDalitzP[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
+		fHistDalitzP[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMinX, HistDalitzMaxX, HistDalitzBins, HistDalitzMinY, HistDalitzMaxY, folder, hxtitle, hytitle);
 		
 		hname = "DalitzE_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Energy Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = "(E2 - E3) / sqrt(3)";
 		hytitle = "E1 - 1/3";
-		fHistDalitzE[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
+		fHistDalitzE[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMinX, HistDalitzMaxX, HistDalitzBins, HistDalitzMinY, HistDalitzMaxY, folder, hxtitle, hytitle);
 	}
 }
 
