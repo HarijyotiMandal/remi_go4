@@ -200,6 +200,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistPzSumVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistPxSumVsPxCandidates = std::vector<TH2I*> (mNumParticles);
+	fHistPySumVsPyCandidates = std::vector<TH2I*> (mNumParticles);
+	fHistPzSumVsPzCandidates = std::vector<TH2I*> (mNumParticles);
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
@@ -453,7 +456,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
+		folder = basefolder + "/Coinc/" + mShortName + "/sum/check";
+
+		hname = "PxSumCandidates_" + mShortName + "VsPx_" + mParticleNames[i];
+		htitle = "X Momentum sum Candidates " + mLongName + " vs X momentum " + mParticleNames[i];
+		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistPxSumVsPxCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PxSum (a.u.)");
 		
+		hname = "PySumCandidates_" + mShortName + "VsPy_" + mParticleNames[i];
+		htitle = "Y Momentum sum Candidates " + mLongName + " vs Y momentum " + mParticleNames[i];
+		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistPySumVsPyCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PySum (a.u.)");
+		
+		hname = "PzSumCandidates_" + mShortName + "VsPz_" + mParticleNames[i];
+		htitle = "Z Momentum sum Candidates " + mLongName + " vs Z momentum " + mParticleNames[i];
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPzSumVsPzCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PzSum (a.u.)");
+
 	}
 
 	folder = basefolder + "/Coinc/" + mShortName;
@@ -677,10 +696,26 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 				}
 			}
 
-			fHistPxSumCandidates->Fill(mMomentumSum.X());
-			fHistPySumCandidates->Fill(mMomentumSum.Y());
-			fHistPzSumCandidates->Fill(mMomentumSum.Z());
-			fHistKerCandidates->Fill(Ker);
+
+			if (check_NPiCo)
+			{
+				fHistPxSumCandidates->Fill(mMomentumSum.X());
+				fHistPySumCandidates->Fill(mMomentumSum.Y());
+				for (UInt_t i=0; i<mNumParticles; i++)
+				{
+					fHistPxSumVsPxCandidates[i]->Fill((*fPartIts[i])->Mom().X(), mMomentumSum.X());
+					fHistPySumVsPyCandidates[i]->Fill((*fPartIts[i])->Mom().Y(), mMomentumSum.Y());
+				}
+				if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()))
+				{
+					fHistPzSumCandidates->Fill(mMomentumSum.Z());
+					fHistKerCandidates->Fill(Ker);
+					for (UInt_t i=0; i<mNumParticles; i++)
+					{
+						fHistPzSumVsPzCandidates[i]->Fill((*fPartIts[i])->Mom().Z(), mMomentumSum.Z());
+					}
+				}
+			}
 
 			// Check momentum sum conditions
 			if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()) && fConPzSum->Test(mMomentumSum.Z()) && fConKer->Test(Ker) && check_NPiCo)
