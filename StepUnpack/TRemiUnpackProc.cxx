@@ -382,7 +382,20 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	hname = "Laser_on_FEL_on_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLonPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    
+    	folder = basefolder + "LOLO/Laser_on_FEL_on/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_on_FEL_on_unp_" + hname;
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
+	fLonPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof 1 + Tof 2 [ns]");
 
+    	folder = basefolder + "LOLO/Laser_on_FEL_on/P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_on_FEL_on_unp_" + hname;
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
+	fLonPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof [ns]");
+    
+    
 	if (mUsePhotonEnergy)
 	{
     folder = basefolder + "LOLO/Laser_on_FEL_on/photon_energy";
@@ -442,13 +455,38 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	hname = "Laser_off_FEL_on_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLoffPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    
+    folder = basefolder + "LOLO/Laser_off_FEL_on/P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_off_FEL_on_unp_" + hname;
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
+	fLoffPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof [ns]");
 
+    folder = basefolder + "LOLO/Laser_off_FEL_on/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_off_FEL_on_unp_" + hname;
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
+	fLoffPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof 1 + Tof 2 [ns]");
+        
 	// Laser on FEL off
 	folder = basefolder + "LOLO/Laser_on_FEL_off/P" + ion_short + "P" + ion_short + "Coin";
 	hname = "P" + ion_short + "P" + ion_short + "Co";
 	hname = "Laser_on_FEL_off_unp_" + hname;
 	htitle = ion_long + " Tof 2 vs. Tof 1";
 	fLoffAllPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
+    
+    folder = basefolder + "LOLO/Laser_on_FEL_off/P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_on_FEL_off_unp_" + hname;
+	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
+	fLoffAllPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof [ns]");
+    
+    folder = basefolder + "LOLO/Laser_on_FEL_off/P" + electron_short + "P" + electron_short + "P" + ion_short + "Coin";
+	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
+	hname = "Laser_on_FEL_off_unp_" + hname;
+	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
+	fLoffAllPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins/4, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + " Tof [ns]", electron_long + " Tof 1 + Tof 2 [ns]");
+
 
 	// reset the folder
 	folder = basefolder + "FullTrain/P" + ion_short + "P" + ion_short + "Coin";
@@ -675,7 +713,11 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 //	fInput = (TRemiExtractEvent* ) GetInputEvent();
 	fInput = dynamic_cast<TRemiExtractEvent*> (GetInputEvent());
+        //std::cout<<fInput->fiPulseID<<std::endl;
 
+    	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
+	fHistMbIndex->Fill(mMbIndex);
+    
 	// Calculate Delay, if used
 	if (mUseDelay)
 	{
@@ -782,6 +824,25 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	for (UShort_t j=0; j<mHit_e.size(); j++)
 	{
 		fPePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof());
+        
+        // Laser on FEL on (GDB)
+        if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+		{
+			fLonPePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof());
+            
+		}
+		
+        // Laser off FEL on (GDB)
+		if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+		{
+			fLoffPePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof());
+		}
+
+		// Laser on FEL off (GDB)
+		if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
+		{
+			fLoffAllPePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof());
+		}
 
 		if (fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()) && fconPos_e->Test(mHit_e[j].X(), mHit_e[j].Y()))
 		{
@@ -816,6 +877,25 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	for (UShort_t k=j+1; k<mHit_e.size(); k++)
 	{
 		fPePePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
+        
+        // Laser on FEL on (GDB)
+        if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+		{
+			fLonPePePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
+            
+		}
+		
+        // Laser off FEL on (GDB)
+		if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
+		{
+			fLoffPePePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
+		}
+
+		// Laser on FEL off (GDB)
+		if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
+		{
+			fLoffAllPePePiCo->Fill(mHit_r[i].Tof(), mHit_e[j].Tof() + mHit_e[k].Tof());
+		}
 
 		if (fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()) && fconPos_e->Test(mHit_e[j].X(), mHit_e[j].Y()) && fconPos_e->Test(mHit_e[k].X(), mHit_e[k].Y()))
 		{
@@ -900,8 +980,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// NOTE: Here one can start playing around and fill new histograms //
 	//-----------------------------------------------------------------//
 
-	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
-	fHistMbIndex->Fill(mMbIndex);
+
 
 	// Laser on FEL on
 	if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))

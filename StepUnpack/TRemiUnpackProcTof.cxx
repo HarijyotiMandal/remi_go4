@@ -61,7 +61,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	// Reload Minibunch index conditions
-	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
+	//fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
 	fconMbLaserOff = MakeWhitelistCon("mb_laser_off");
 
 
@@ -600,11 +600,12 @@ void TRemiUnpackProcTof::FillTofHistograms()
 		fTofDiffAll->Fill(mTof[i] - mTof[i-1]);
 
 
-
+   	//std::cout<<mMbIndex<<std::endl;
 	// Laser on FEL on
 	if (fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
-		fLonMcpHits->Fill(mNumTofHits);
+		//std::cout<<"LaserONFELON"<<std::endl;
+        	fLonMcpHits->Fill(mNumTofHits);
 //		fLonGraphMcpHits->Fill(mNumTofHits);
 		for (UInt_t i=0; i<mNumTofHits; i++)
 		{
@@ -628,6 +629,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	// Laser off FEL on
 	if (!fconMbLaserOn->Test(mMbIndex) && fconMbFELOn->Test(mMbIndex))
 	{
+        	//std::cout<<"LaserOFFFELON"<<std::endl;
 		fLoffMcpHits->Fill(mNumTofHits);
 //		fLoffGraphMcpHits->Fill(mNumTofHits);
 		for (UInt_t i=0; i<mNumTofHits; i++)
@@ -652,6 +654,7 @@ void TRemiUnpackProcTof::FillTofHistograms()
 	// Laser on FEL off
 	if ( fconMbLaserOn->Test(mMbIndex) && !fconMbFELOn->Test(mMbIndex))
 	{
+        	//std::cout<<"LaserONFELOFF"<<std::endl;
 		fLoffAllMcpHits->Fill(mNumTofHits);
 //		fLoffAllGraphMcpHits->Fill(mNumTofHits);
 		for (UInt_t i=0; i<mNumTofHits; i++)
