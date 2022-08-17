@@ -736,7 +736,7 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	Float_t vvalue = V1Value - V2Value;
 	Float_t wvalue = W1Value - W2Value;
 	
-	if (mUseScalef)
+	if (mUseScalef && (abs(uvalue) > 5) && (abs(vvalue) > 5) && (abs(vvalue) > 5))
 		FindBestScalefactors(uvalue, vvalue, wvalue);
 	
 	if ( (abs(uvalue) < 5) && (abs(vvalue) < 5) )
