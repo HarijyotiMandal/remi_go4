@@ -232,6 +232,18 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Y vs. Time of flight " + mLongName;
 	fY_TOF = MakeH2<TH2I>(hname, htitle, hist_tof_bins, hist_tof_min, hist_tof_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, "TOF[ns]","Y[mm]");	
 	
+	hname = "X_alpha_" + mShortName;
+	htitle = "X-position vs. moved portion of cyclotron trajectory of " + mLongName;
+	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
+	hytitle = "X_" + mShortName + " [mm]";
+	fX_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
+
+	hname = "Y_alpha_" + mShortName;
+	htitle = "Y-position vs. moved portion of cyclotron trajectory of " + mLongName;
+	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
+	hytitle = "Y_" + mShortName + " [mm]";
+	fY_alpha = MakeH2<TH2I> (hname, htitle, hist_alpha_bins, hist_alpha_min, hist_alpha_max, hist_xy_bins, hist_xy_min, hist_xy_max, folder, hxtitle, hytitle);
+
 	hname = "Rad_alpha_" + mShortName;
 	htitle = "Radius vs. moved portion of cyclotron trajectory of " + mLongName;
 	hxtitle = "Tof_" + mShortName + " / T_c = alpha / (2 Pi)";
@@ -395,6 +407,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 	Float_t lincorshiftX = fParaMomGlobal->lincorshiftX + fParaMom->lincorshiftX;
 	Float_t lincorshiftY = fParaMomGlobal->lincorshiftY + fParaMom->lincorshiftY;
 	
+	Float_t detector_shift = fParaMomGlobal->detector_shift_tof_pz + fParaMom->detector_shift_tof_pz;
+	
 	Float_t shiftVx = fParaMomGlobal->shiftVx + fParaMom->shiftVx;
 	Float_t shiftVy = fParaMomGlobal->shiftVy + fParaMom->shiftVy;
 	
@@ -465,7 +479,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 				n_i = 0; // initialize here, so that it is also initialized if drift == 0.
 
 				// Longitudinal momentum in au
-				n_tof_input = mNewParticle.Tof() * scaleT;
+				n_tof_input = mNewParticle.Tof() * scaleT - detector_shift * sqrt( (mMass / mEMASS / mMassMultiplier) / (mCharge / mECHARGE));
+
 				if (drift == 0.)
 				{ // if drift length is 0, calculate momentum analytically
 					n_pz = -mAccelDirection * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(voltage*mCharge) - 2*mMass*accel*accel ) / (2*n_tof_input*mNANO*accel) / mAUP;
@@ -563,9 +578,12 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 
 		// Also fill some check histograms with the scaled and shifted position values
 		Float_t MagneticField = fParaMomGlobal->MagneticField + fParaMom->MagneticField;
-		fPtrans_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->Mom().Rho() );
-		
-		fRad_alpha->Fill( ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * MagneticField))/TMath::TwoPi() / mMass, (*PartIt)->R() );
+		Float_t alpha = ((*PartIt)->Tof()  * mNANO * mAbsCharge * TMath::Abs(mGS2T * MagneticField))/TMath::TwoPi() / mMass;
+		fX_alpha->Fill(alpha, (*PartIt)->X() );
+		fY_alpha->Fill(alpha, (*PartIt)->Y() );
+		fRad_alpha->Fill(alpha, (*PartIt)->R() );
+		fPtrans_alpha->Fill(alpha, (*PartIt)->Mom().Rho() );
+
 		fR_TOF->Fill( (*PartIt)->Tof(), (*PartIt)->R() );
 		fXY_shifted->Fill( (*PartIt)->X(), (*PartIt)->Y() );
 		fFull3DPos->Fill( (*PartIt)->X(), (*PartIt)->Y(), (*PartIt)->Tof() );
