@@ -395,6 +395,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 	Float_t lincorshiftX = fParaMomGlobal->lincorshiftX + fParaMom->lincorshiftX;
 	Float_t lincorshiftY = fParaMomGlobal->lincorshiftY + fParaMom->lincorshiftY;
 	
+	Float_t detector_shift = fParaMomGlobal->detector_shift_tof_pz + fParaMom->detector_shift_tof_pz;
+	
 	Float_t shiftVx = fParaMomGlobal->shiftVx + fParaMom->shiftVx;
 	Float_t shiftVy = fParaMomGlobal->shiftVy + fParaMom->shiftVy;
 	
@@ -465,7 +467,8 @@ void TRemiCalcProcMomentum::CalculateMomentum(std::map<Int_t, TRemiParticle> &Pa
 				n_i = 0; // initialize here, so that it is also initialized if drift == 0.
 
 				// Longitudinal momentum in au
-				n_tof_input = mNewParticle.Tof() * scaleT;
+				n_tof_input = mNewParticle.Tof() * scaleT - detector_shift * sqrt( (mMass / mEMASS / mMassMultiplier) / (mCharge / mECHARGE));
+
 				if (drift == 0.)
 				{ // if drift length is 0, calculate momentum analytically
 					n_pz = -mAccelDirection * ( n_tof_input*mNANO*n_tof_input*mNANO * TMath::Abs(voltage*mCharge) - 2*mMass*accel*accel ) / (2*n_tof_input*mNANO*accel) / mAUP;
