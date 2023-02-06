@@ -170,7 +170,8 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 		
 		/** \name  Hex anode layer shift parameter optimisation */
 		//@{
-		TH1I*	fFindShiftW;	///< Histogram showing deviation of layer W from other two, allows to read shift parameter for each event
+		TH1I*	fFindShiftW;	///< Histogram showing deviation of layer W from other two, allows to read shiftW parameter
+		TH1I*	fShiftedW;	///< Histogram showing deviation of layer W from other two, allows to check shiftW parameter
 		//@}
 		
 		/** \name Time sum conditions */
