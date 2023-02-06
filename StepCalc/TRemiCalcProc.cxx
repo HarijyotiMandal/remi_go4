@@ -645,7 +645,7 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			for (std::vector<TRemiParticle*>::iterator ThisParticle = fMomCalc[i].GetCalculatedParticles().begin(), End = fMomCalc[i].GetCalculatedParticles().end(); ThisParticle != End; ++ThisParticle)
 			{
 
-				if ( fMomCalc[i].GetShortName().EndsWith("_at") )
+				if ( fMomCalc[i].GetShortName().EndsWith("_at") && fMomCalc[i].GetShortName().Contains("Xe129"))
 				{
 					Double_t this_mass = (*ThisParticle)->GetMass() / mMassMultiplier;
 					Double_t this_charge = (*ThisParticle)->GetCharge();
