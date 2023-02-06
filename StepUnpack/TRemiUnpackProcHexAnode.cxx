@@ -343,8 +343,12 @@ TRemiUnpackProcHexAnode::TRemiUnpackProcHexAnode(ConfigFile* UnpackConf, TString
 	hname = "FindShiftW_" + mShortName;
 	htitle = "Find offset of W layer versus other layers for " + mLongName = " [abs(u1 - u2) < 5 and abs(v1 - v2) < 5]";
 	hxtitle = "w2 - w1";
-	Float_t width = 5 * fParaPos->size_mm / fParaPos->size_raw;
+	Float_t width = 5;
 	fFindShiftW = MakeH1<TH1I> (hname, htitle, 100, -width, width, folder, hxtitle);
+	hname = "CheckShiftedW_" + mShortName;
+	htitle = "Check offset of W layer versus other layers for " + mLongName = " [abs(u1 - u2) < 5 and abs(v1 - v2) < 5]";
+	hxtitle = "w2 - w1 + shiftW";
+	fShiftedW = MakeH1<TH1I> (hname, htitle, 100, -width, width, folder, hxtitle);
 	
 	if (mUseReconstruct)
 	{
@@ -732,12 +736,13 @@ void TRemiUnpackProcHexAnode::AddUVWPosition(Float_t McpValue, Float_t U1Value, 
 	Float_t vvalue = V1Value - V2Value;
 	Float_t wvalue = W1Value - W2Value;
 	
-	if (mUseScalef)
+	if (mUseScalef && (abs(uvalue) > 5) && (abs(vvalue) > 5) && (abs(vvalue) > 5))
 		FindBestScalefactors(uvalue, vvalue, wvalue);
 	
-	if ( (uvalue < 5) && (vvalue < 5) )
+	if ( (abs(uvalue) < 5) && (abs(vvalue) < 5) )
 	{
-		fFindShiftW->Fill(GetScaledValue(wvalue));
+		fFindShiftW->Fill(GetScaledValue(wvalue)); // implies scale=1 and shift=0
+		fShiftedW->Fill(GetScaledWvalue(wvalue)); // gets scale and shift from analysis parameters
 	}
 	
 	uvalue = GetScaledUvalue(uvalue);
