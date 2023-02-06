@@ -656,10 +656,14 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			htitle = "Kinetic energy Release vs. Photon energy for " + this_longname;
 			fHistCoinKerPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Photon energy (eV)", "KER (eV)");
 			
+			hname = "IntensityPhotonEnergy_" + this_shortname;
+			htitle = "Intensity vs. photon energy for " + this_longname;
+			fHistCoinIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Photon energy (eV)", "Intensity");
+
 			fHistCoinEnergyPhotonEnergy[i] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
 			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
 			{
-				folder = "Calc/Coinc/" + this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/PhotonEnergy/";
+				folder = "Calc/Coinc/" + shortname_raw + "/"+ this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/PhotonEnergy/";
 				
 				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
 				{
@@ -678,9 +682,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				fHistCoinEnergyPhotonEnergy[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Energy (eV)" );
 				
 			}
-			hname = "IntensityPhotonEnergy_" + this_shortname;
-			htitle = "Intensity vs. photon energy for " + this_longname;
-			fHistCoinIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Photon energy (eV)", "Intensity");
 		}
 
 		folder = "Calc/Coinc/" + shortname_raw + "/" + this_shortname;

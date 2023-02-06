@@ -61,7 +61,7 @@ TRemiUnpackProcTof::TRemiUnpackProcTof(ConfigFile * UnpackConf, TString particle
 
 
 	// Reload Minibunch index conditions
-	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
+	//fconMbLaserOn  = MakeWhitelistCon("mb_laser_on");
 	fconMbLaserOff = MakeWhitelistCon("mb_laser_off");
 
 
