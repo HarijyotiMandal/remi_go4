@@ -76,6 +76,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fAnglePolarization;	///< Histogram over the angle between the current momentum and the polarization axis
 		
 		TH1I*	fNewtonI;	///< Histograms to save number of Newton iterations
+		TH2I*	fX_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
+		TH2I*	fY_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH2I*	fRad_alpha;	///< Histogram visualising moved portion of cyclotron trajectory
 		TH2I*   fR_TOF;       ///< Histogram Radius vs. TOF to see raw data of cyclotron trajectory
 		TH1I*	fRadius;	///< Histogram showing radius of particle on detector (after shifting and scaling)
