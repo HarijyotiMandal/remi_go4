@@ -669,6 +669,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 			Float_t Ker = 0;
 			for (UInt_t i=0; i<mNumParticles; i++)
 			{
+				if ( (*fPartIts[i])->GetMass() < 2 ) continue; // skip electrons, GetMass() should be in atomic units here.
 				mMomentumSum += (*fPartIts[i])->Mom();
 				Ker += (*fPartIts[i])->Energy();
 			}
