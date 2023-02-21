@@ -725,7 +725,7 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 				for (UInt_t i=0; i<mNumParticles; i++)
 					NewCoincidence.SetParticle(i, *(*fPartIts[i]));
 				NewCoincidence.SetMomentumSum(mMomentumSum);
-				NewCoincidence.CalculateKer();
+				NewCoincidence.SetKer(Ker);
 				
 				// If we have a species more than once in the definition of this coincidence handler we have to check if we have created a duplicate coincidence and discard this one
 				if (mHaveSameSpecies)
