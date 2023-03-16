@@ -713,7 +713,7 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 	// Read input from MBS
 //	fInput = (TRemiExtractEvent* ) GetInputEvent();
 	fInput = dynamic_cast<TRemiExtractEvent*> (GetInputEvent());
-
+	//std::cout<<fInput->fiPulseID<<std::endl;
     	mMbIndex = fInput->fiADC[mAdcChanMbIndex];
 	fHistMbIndex->Fill(mMbIndex);
     
