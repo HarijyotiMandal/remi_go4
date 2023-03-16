@@ -17,5 +17,5 @@
 
 #pragma link C++ class TRemiPoint<Float_t,2>+;
 #pragma link C++ class TRemiPoint<Float_t,3>+;
-#pragma link C++ class vector<TRemiParticle*>::iterator>+; //this causes a warning from roocint -v (iterator has no Streamer()), is it needed? anyway, is the last '>' correct?
+//#pragma link C++ class vector<TRemiParticle*>::iterator>+; // this causes a warning from rootcint -v (iterator has no Streamer()), is it needed? anyway, is the last '>' correct? // commented now since in root6 it gives warning: Unused class rule
 #pragma link C++ class vector< vector<TRemiParticle*>::iterator >+;

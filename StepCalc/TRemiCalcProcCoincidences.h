@@ -112,6 +112,15 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		TH1I*	fHistPySum;	///< Histogram for y-momentum sum
 		TGo4Picture*	fPicSums;	///< Picture showing the three momentum sums
 		TH1I*	fHistKer;	///< Histogram for total kinetic energy release
+
+		TH1I*	fHistPxSumCandidates;	///< Histogram for x-momentum sum after NPiCo condition
+		TH1I*	fHistPySumCandidates;	///< Histogram for y-momentum sum after NPiCo condition
+		TH1I*	fHistPzSumCandidates;	///< Histogram for longitudinal momentum sum after NPiCo, PxSum and PySum condition
+		TH1I*	fHistKerCandidates;	///< Histogram for total kinetic energy release after NPiCo, PxSum and PySum condition
+		std::vector<TH2I*>	fHistPxSumVsPxCandidates;	///< Histogram for longitudinal momentum sum vs. momentum after NPiCo condition
+		std::vector<TH2I*>	fHistPySumVsPyCandidates;	///< Histogram for x-momentum sum vs. momentum after NPiCo condition
+		std::vector<TH2I*>	fHistPzSumVsPzCandidates;	///< Histogram for y-momentum sum vs. momentum after NPiCo, PxSum and PySum condition
+		
 		/** \name Momentum sum check plots */
 		//@{
 		TH2I*	fHistPxSumCheck;	///< Check Histogram for x-momentum sum
@@ -174,6 +183,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		/** \name Spectra with relations between particles in coincidence */
 		//@{
 		std::vector< std::vector<TH1I*> >	fHistMutualAngle;	///< 1D Sinusoidal histogram with mutual angles between all particles in coincidence event
+		std::vector< std::vector<TH2I*> >	fHistMutualAngleVsKER;	///< 2D Sinusoidal histogram with mutual angles between all particles in coincidence event VS KER
 		std::vector< std::vector<TH2I*> >	fHistEnergy2Particle;	///< Energy correlation spectrum between two particles
 		//@}
 		

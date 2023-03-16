@@ -29,6 +29,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		Float_t shiftT;	///< [ns] allows for fine tuning of the time offset
 		Float_t lincorshiftX; ///< [mm/ns] linear correction for x-position
 		Float_t lincorshiftY; ///< [mm/ns] linear correction for y-position
+		Float_t detector_shift_tof_pz; ///< [ns / sqrt(amu / e)] tof offset correction for time spent between spectrometer and MCP
 		Float_t scalePx; ///< scaling factor for x momentum
 		Float_t scalePy; ///< scaling factor for y momentum
 		Float_t scalePz; ///< scaling factor for z momentum
@@ -50,6 +51,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 		{
 			lincorshiftX = 0;
 			lincorshiftY = 0;
+			detector_shift_tof_pz = 0;
 			scalePx=1.;
 			scalePy=1.;
 			scalePz=1.;

@@ -226,6 +226,24 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
+	folder = basefolder + "/Coinc/" + mShortNameRaw + "/"  + mShortName + "/sum/check";
+	
+	hname = "PxSum_candidates_" + mShortName;
+	htitle = "X momentum sum before momentum conditions " + mLongName;
+	fHistPxSumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PxSum (a.u.)");
+	
+	hname = "PySum_candidates_" + mShortName;
+	htitle = "Y momentum sum before momentum conditions " + mLongName;
+	fHistPySumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PySum (a.u.)");
+	
+	hname = "PzSum_candidates_" + mShortName;
+	htitle = "Z momentum sum before momentum conditions " + mLongName;
+	fHistPzSumCandidates = MakeH1<TH1I>(hname, htitle, HistSumBins, HistSumMin, HistSumMax, folder, "PzSum (a.u.)");
+	
+	hname = "KER_candidates_" + mShortName;
+	htitle = "Kin. energy release for " + mLongName + " coincidence before momentum conditions";
+	fHistKerCandidates = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
+	
 	folder = basefolder + "/Coinc/check";
 
 	hname = "PxSum_detectorCheck";
@@ -272,6 +290,9 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistPxSumVsPx = std::vector<TH2I*> (mNumParticles);
 	fHistPySumVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistPzSumVsPz = std::vector<TH2I*> (mNumParticles);
+	fHistPxSumVsPxCandidates = std::vector<TH2I*> (mNumParticles);
+	fHistPySumVsPyCandidates = std::vector<TH2I*> (mNumParticles);
+	fHistPzSumVsPzCandidates = std::vector<TH2I*> (mNumParticles);
 	fHistPxVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPyVsOther = std::vector<TH2I*> (mNumParticles);
 	fHistPzVsOther = std::vector<TH2I*> (mNumParticles);
@@ -280,6 +301,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	fHistKerVsPy = std::vector<TH2I*> (mNumParticles);
 	fHistKerVsPz = std::vector<TH2I*> (mNumParticles);
 	fHistMutualAngle = std::vector< std::vector<TH1I*> > (mNumParticles);
+	fHistMutualAngleVsKER = std::vector< std::vector<TH2I*> > (mNumParticles);
 	fHistEnergy2Particle = std::vector< std::vector<TH2I*> > (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
@@ -460,12 +482,18 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		
 		// Mutual angles
 		fHistMutualAngle[i] = std::vector<TH1I*> (mNumParticles);
+		fHistMutualAngleVsKER[i] = std::vector<TH2I*> (mNumParticles);
 		for (UInt_t j=0; j<mNumParticles; j++)
 			if (j != i)
 			{
 				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName;
 				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence";
 				fHistMutualAngle[i][j] = MakeSinusoidalH1<TH1I>(hname, htitle, HistThetaBins, 0, 180, folder);
+
+				// make 2-dimensional histogram with Angle and KER
+				hname = "Angle_" + mParticleNames[i] + mParticleNames[j] + "_" + mShortName + "_VS_KER";
+				htitle  = "Angle between " + mParticleNames[i] + " and " + mParticleNames[j] + " in " + mShortName + " coincidence versus KER";
+				fHistMutualAngleVsKER[i][j] = MakeSphericalH2<TH2I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, HistThetaBins, 0, 180, folder, "KER (eV)", "Angle (degrees)");
 			}
 		
 		// Spectra showing individual momentum components vs. sum
@@ -525,7 +553,23 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/"  + mShortName + "/sum/check";
+
+		hname = "PxSumCandidates_" + mShortName + "VsPx_" + mParticleNames[i];
+		htitle = "X Momentum sum Candidates " + mLongName + " vs X momentum " + mParticleNames[i];
+		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
+		fHistPxSumVsPxCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PxSum (a.u.)");
 		
+		hname = "PySumCandidates_" + mShortName + "VsPy_" + mParticleNames[i];
+		htitle = "Y Momentum sum Candidates " + mLongName + " vs Y momentum " + mParticleNames[i];
+		hxtitle = "Py " + mParticleNames[i] + " (a.u.)";
+		fHistPySumVsPyCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PySum (a.u.)");
+		
+		hname = "PzSumCandidates_" + mShortName + "VsPz_" + mParticleNames[i];
+		htitle = "Z Momentum sum Candidates " + mLongName + " vs Z momentum " + mParticleNames[i];
+		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
+		fHistPzSumVsPzCandidates[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistSumBins, HistSumMin, HistSumMax, folder, hxtitle, "PzSum (a.u.)");
+
 	}
 
 	folder = basefolder + "/Coinc/" + mShortNameRaw + "/" + mShortName;
@@ -746,8 +790,28 @@ void TRemiCalcProcCoincidences::FindCoincidences(std::map<Int_t, TRemiCoincidenc
 						other_charge = fMomentumCalculators[j]->GetChargeAu();
 						charge_tof_sum += other_tof * other_charge;
 					}
-					check_NPiCo *= fConNPiCo[i]->Test(	first_tof * first_charge,
-														charge_tof_sum);
+					check_NPiCo = check_NPiCo && fConNPiCo[i]->Test(first_tof * first_charge, charge_tof_sum);
+				}
+			}
+
+
+			if (check_NPiCo)
+			{
+				fHistPxSumCandidates->Fill(mMomentumSum.X());
+				fHistPySumCandidates->Fill(mMomentumSum.Y());
+				for (UInt_t i=0; i<mNumParticles; i++)
+				{
+					fHistPxSumVsPxCandidates[i]->Fill((*fPartIts[i])->Mom().X(), mMomentumSum.X());
+					fHistPySumVsPyCandidates[i]->Fill((*fPartIts[i])->Mom().Y(), mMomentumSum.Y());
+				}
+				if ( fConPxSum->Test(mMomentumSum.X()) && fConPySum->Test(mMomentumSum.Y()))
+				{
+					fHistPzSumCandidates->Fill(mMomentumSum.Z());
+					fHistKerCandidates->Fill(Ker);
+					for (UInt_t i=0; i<mNumParticles; i++)
+					{
+						fHistPzSumVsPzCandidates[i]->Fill((*fPartIts[i])->Mom().Z(), mMomentumSum.Z());
+					}
 				}
 			}
 
@@ -890,6 +954,7 @@ void TRemiCalcProcCoincidences::FillCoincidenceHistograms()
 				if (i != j)
 				{
 					fHistMutualAngle[i][j]->Fill( (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
+					fHistMutualAngleVsKER[i][j]->Fill( (*CoinIt)->GetKer() , (*CoinIt)->GetParticle(i).Mom().Angle( (*CoinIt)->GetParticle(j).Mom() ) );
 					fHistEnergy2Particle[i][j]->Fill( (*CoinIt)->GetParticle(j).Energy(), (*CoinIt)->GetParticle(i).Energy() );
 				}
 			checksum += (*CoinIt)->GetParticle(i).GetMass() / (*CoinIt)->GetParticle(i).Tof();
@@ -979,8 +1044,10 @@ void TRemiCalcProcCoincidences::InitNewtonPlots(ConfigFile* CalcConf)
 */
 void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 {
-	Double_t HistDalitzMin = CalcConf->read("calc_coinc_hist_dalitz_min", -2.);
-	Double_t HistDalitzMax = CalcConf->read("calc_coinc_hist_dalitz_max", 2.);
+	Double_t HistDalitzMinX = -0.57735027;
+	Double_t HistDalitzMaxX = 0.57735027;
+	Double_t HistDalitzMinY = -0.333333334;
+	Double_t HistDalitzMaxY = 0.666666667;
 	Int_t HistDalitzBins = CalcConf->read("calc_coinc_hist_dalitz_bins", 100);
 	
 	TString hname, htitle, hxtitle, hytitle, folder = "Calc/Coinc/" + mShortNameRaw + "/" + mShortName + "/Dalitz", Particle, basename = "calc_";
@@ -996,13 +1063,13 @@ void TRemiCalcProcCoincidences::InitDalitzPlots(ConfigFile* CalcConf)
 		htitle = "Momentum Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = "(p2 - p3 ) / sqrt(3)";
 		hytitle = "p1 - 1/3";
-		fHistDalitzP[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
+		fHistDalitzP[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMinX, HistDalitzMaxX, HistDalitzBins, HistDalitzMinY, HistDalitzMaxY, folder, hxtitle, hytitle);
 		
 		hname = "DalitzE_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Energy Dalitz plot referenced to " + mParticleNames[i] + " in " + mLongName + " coincidence";
 		hxtitle = "(E2 - E3) / sqrt(3)";
 		hytitle = "E1 - 1/3";
-		fHistDalitzE[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMin, HistDalitzMax, HistDalitzBins, HistDalitzMin, HistDalitzMax, folder, hxtitle, hytitle);
+		fHistDalitzE[i] = MakeH2<TH2I> (hname, htitle, HistDalitzBins, HistDalitzMinX, HistDalitzMaxX, HistDalitzBins, HistDalitzMinY, HistDalitzMaxY, folder, hxtitle, hytitle);
 	}
 }
 
