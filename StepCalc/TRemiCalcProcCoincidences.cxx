@@ -226,7 +226,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	htitle = "Kin. energy release for " + mLongName + " coincidence";
 	fHistKer = MakeH1<TH1I>(hname, htitle, HistESumBins, HistESumMin, HistESumMax, folder, "Energy (eV)");
 	
-	folder = basefolder + "/Coinc/" + mShortName + "/sum/check";
+	folder = basefolder + "/Coinc/" + mShortNameRaw + "/"  + mShortName + "/sum/check";
 	
 	hname = "PxSum_candidates_" + mShortName;
 	htitle = "X momentum sum before momentum conditions " + mLongName;
@@ -553,7 +553,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Pz " + mParticleNames[i] + " (a.u.)";
 		fHistKerVsPz[i] = MakeH2<TH2I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistESumBins, HistESumMin, HistESumMax, folder, hxtitle, hytitle);
 		
-		folder = basefolder + "/Coinc/" + mShortName + "/sum/check";
+		folder = basefolder + "/Coinc/" + mShortNameRaw + "/"  + mShortName + "/sum/check";
 
 		hname = "PxSumCandidates_" + mShortName + "VsPx_" + mParticleNames[i];
 		htitle = "X Momentum sum Candidates " + mLongName + " vs X momentum " + mParticleNames[i];
