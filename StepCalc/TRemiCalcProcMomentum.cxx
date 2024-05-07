@@ -66,7 +66,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mAbsCharge = TMath::Abs(mCharge);
 	
 	// Set identifier for this momentum calculator
-	mIdentifier = mShortName.Hash();
+	mIdentifier = TString::Hash(mShortName, mShortName.Length());
 	
 	fieldname = basename + "hist_mom_min";
 	Double_t hist_mom_min = CalcConf->read(fieldname.Data(), -1.);
