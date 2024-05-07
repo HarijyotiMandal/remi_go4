@@ -189,7 +189,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		fieldname.Form("calc_output_species_%i_shortname", i);
 		SpeciesShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-			SpeciesIdendifier = SpeciesShortName.Hash();
+			SpeciesIdendifier = TString::Hash(SpeciesShortName, SpeciesShortName.Length());
 			std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
 			for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
 				if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
@@ -205,7 +205,7 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	{
 		fieldname.Form("calc_output_coincidence_%i_shortname", i);
 		CoincChannelShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-			CoincChannelIdentifier = CoincChannelShortName.Hash();
+			CoincChannelIdentifier = TString::Hash(CoincChannelShortName, CoincChannelShortName.Length());
 			std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
 			for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
 				if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)

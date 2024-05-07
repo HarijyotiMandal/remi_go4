@@ -48,7 +48,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	mLongName = fConfigFile->read<std::string> (fieldname.Data(), TString::Format("Coincidence %i", Index).Data());
 	
 	// Set identifier for this coincidence handler
-	mIdentifier = mShortName.Hash();
+	mIdentifier = TString::Hash(mShortName, mShortName.Length()); // Only with this call pattern it actually uses MurmurHash3 correctly
 	
 	fieldname = coincbasename + "num_particles";
 	mNumParticles = fConfigFile->read (fieldname.Data(), 0);
@@ -61,7 +61,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	{
 		fieldname.Form(coincbasename + "particle_%i_shortname", i);
 		mParticleNames[i] = fConfigFile->read<TString>(fieldname.Data(), "");
-		mParticleIdentifiers[i] = mParticleNames[i].Hash();
+		mParticleIdentifiers[i] = TString::Hash(mParticleNames[i], mParticleNames[i].Length());
 		
 		// Check for repetition of one or more species in the definition of the coincidence handler
 		for (UInt_t j=0; j<i; j++)
