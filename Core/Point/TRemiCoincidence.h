@@ -49,7 +49,7 @@ class TRemiCoincidence
 		
 	protected:
 		std::vector<TRemiParticle>	mParticles;	///< Pointers to particles forming this coincidence
-		UInt_t	mIdentifier;	///< Hash code to identify the coincidence channel this object belongs to
+		UInt_t	mIdentifier;	///< ID to identify the coincidence channel this object belongs to
 		Float_t	mKer;	///< Total kinetic energy release of the reaction
 		TRemiPxyz	mMomentumSum;	///< Momentum sum of all particles in the coincidence
 		

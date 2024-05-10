@@ -34,7 +34,7 @@ const Double_t TRemiCalcProcMomentum::mGS2T    = 1e-4;
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  * \param HistTof (Optional) Pointer to a input histogram with the particles' time-of-flight
  */
-TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof) :
+TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index, TH1I* HistTof,  UInt_t ParticleID) :
 	TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", hname, htitle, folder, basefolder = "Calc/Mom", cname, ctitle, hxtitle, hytitle, paraname;
@@ -66,7 +66,7 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	mAbsCharge = TMath::Abs(mCharge);
 	
 	// Set identifier for this momentum calculator
-	mIdentifier = TString::Hash(mShortName, mShortName.Length());
+	mIdentifier = ParticleID;
 	
 	fieldname = basename + "hist_mom_min";
 	Double_t hist_mom_min = CalcConf->read(fieldname.Data(), -1.);
