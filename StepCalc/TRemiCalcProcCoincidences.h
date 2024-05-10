@@ -35,7 +35,7 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 {
 	public :
 		TRemiCalcProcCoincidences();
-		TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index=0);
+		TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index=0, UInt_t CoincidenceID=0);
 		
 		virtual ~TRemiCalcProcCoincidences() {}
 		
@@ -75,14 +75,14 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		//@{
 		TString	mShortName;	///< Short name identifying this channel
 		TString	mLongName;	///< Long name (description) of this channel
-		UInt_t	mIdentifier;	///< Hash code identifying this channel
+		UInt_t	mIdentifier;	///< ID for this channel, will be given to each accepted set of TRemiCoincidence.
 		//@}
 		
 		/** \name Properties of the constituent particles */
 		//@{
 		UInt_t	mNumParticles;	///< Number of particles in this coincidence channel
 		std::vector<TString>	mParticleNames;	///< Short names of the different species in this channel
-		std::vector<UInt_t>	mParticleIdentifiers;	///< Hash codes of the species' short names
+		std::vector<UInt_t>	mParticleIdentifiers;	///< IDs of the species' short names
 		//@}
 		
 		/** \name Momentum sum conditions */

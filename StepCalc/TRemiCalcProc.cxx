@@ -173,48 +173,45 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	for (UShort_t i=0; i<mNumElec; i++)
-		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input);
+		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input, i);
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
-		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input);
+		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input, i);
 
 	mCoincidences = std::map<Int_t, TRemiCoincidence> ();
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
-		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
+		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i, i);
 
 	// Output objects
 	TString SpeciesShortName, CoincChannelShortName;
-	UInt_t SpeciesIdendifier, CoincChannelIdentifier;
 	for (UInt_t i=0; i<NumOutputPart; i++)
 	{
 		fieldname.Form("calc_output_species_%i_shortname", i);
 		SpeciesShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-			SpeciesIdendifier = TString::Hash(SpeciesShortName, SpeciesShortName.Length());
-			std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
-			for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
-				if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
-				{
-					fOutputMomCalc.push_back(&(*MomCalcIt));
-					break;
-				}
-			if (MomCalcIt == fMomCalc.end())
-				std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
+		std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
+		for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
+			if (MomCalcIt->GetShortName() == SpeciesShortName)
+			{
+				fOutputMomCalc.push_back(&(*MomCalcIt));
+				break;
+			}
+		if (MomCalcIt == fMomCalc.end())
+			std::cout << "**** " << __FILE__ << ": Could not locate species " << SpeciesShortName << " to use for Calc step output" << std::endl;
 	}
 
 	for (UInt_t i=0; i<NumOutputCoinc; i++)
 	{
 		fieldname.Form("calc_output_coincidence_%i_shortname", i);
 		CoincChannelShortName = fConfigFile->read<TString>(fieldname.Data(), "");
-			CoincChannelIdentifier = TString::Hash(CoincChannelShortName, CoincChannelShortName.Length());
-			std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
-			for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
-				if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
-				{
-					fOutputCoincHandler.push_back(&(*CoincFinderIt));
-					break;
-				}
-			if (CoincFinderIt == fCoincidenceHandler.end())
-				std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
+		std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
+		for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
+			if (CoincFinderIt->GetShortName() == CoincChannelShortName)
+			{
+				fOutputCoincHandler.push_back(&(*CoincFinderIt));
+				break;
+			}
+		if (CoincFinderIt == fCoincidenceHandler.end())
+			std::cout << "**** " << __FILE__ << ": Could not locate coincidence " << CoincChannelShortName << " to use for Calc step output" << std::endl;
 	}
 
 
