@@ -32,7 +32,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences()
  * \param CalcConf ConfigFile object of the Analysis step
  * \param Index (Optional, default = 0) No. to identify a species within a group of particles
  */
-TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index): TRemiIncludeFunctions(CalcConf)
+TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::vector<TRemiCalcProcMomentum> &MomentumCalculators, Short_t Index, UInt_t CoincidenceID): TRemiIncludeFunctions(CalcConf)
 {
 	TString fieldname, basename="calc_", coincbasename, hname, htitle, folder, basefolder = "Calc", cname, ctitle, hxtitle, hytitle, hztitle, pname, ptitle, SumBinsName, SumMaxName, SumMinName, MomBinsName, MomMinName, MomMaxName, EnergyBinsName, EnergyMinName, EnergyMaxName, Particle;
 	
@@ -115,7 +115,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	}
 	
 	// Set identifier for this coincidence handler
-	mIdentifier = mShortName.Hash();
+	mIdentifier = CoincidenceID;
 	
 	fieldname = coincbasename + "num_particles";
 	mNumParticles = fConfigFile->read (fieldname.Data(), 0);
@@ -123,7 +123,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	mHaveSameSpecies = kFALSE;
 	
 	mParticleNames = std::vector<TString> (mNumParticles);
-	mParticleIdentifiers = std::vector<UInt_t> (mNumParticles);
 	for (UInt_t i=0; i<mNumParticles; i++)
 	{
 		fieldname.Form(coincbasename + "particle_%i_shortname", i);
@@ -154,7 +153,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		
 		// Check for repetition of one or more species in the definition of the coincidence handler
 		for (UInt_t j=0; j<i; j++)
-			if (mParticleIdentifiers[i] == mParticleIdentifiers[j])
+			if (mParticleNames[i] == mParticleNames[j])
 				mHaveSameSpecies = kTRUE;
 	}
 	
@@ -181,11 +180,11 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 	
 	fMomentumCalculators = std::vector<TRemiCalcProcMomentum*> ();
 	std::vector<TRemiCalcProcMomentum>::iterator ThisMomCalc;
-	for (std::vector<UInt_t>::iterator ThisIdentifier = mParticleIdentifiers.begin(); ThisIdentifier != mParticleIdentifiers.end(); ++ThisIdentifier)
+	for (std::vector<TString>::iterator ThisName = mParticleNames.begin(); ThisName != mParticleNames.end(); ++ThisName)
 	{
 		for (ThisMomCalc = MomentumCalculators.begin(); ThisMomCalc != MomentumCalculators.end(); ++ThisMomCalc)
 		{
-			if (ThisMomCalc->GetIdentifier() == *ThisIdentifier) 
+			if (ThisMomCalc->GetShortName() == *ThisName) 
 			{
 				fMomentumCalculators.push_back(&(*ThisMomCalc));
 				break;
@@ -197,7 +196,13 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 			mNumParticles -= 1;
 		}
 	}
-	
+
+	mParticleIdentifiers = std::vector<UInt_t> (mNumParticles);
+	for (UInt_t i=0; i<mNumParticles; i++)
+	{
+		mParticleIdentifiers[i] = MomentumCalculators[i].GetIdentifier();
+	}
+
 	fPartIts = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartBegins = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
 	fPartEnds = std::vector< std::vector<TRemiParticle*>::iterator > (mNumParticles);
