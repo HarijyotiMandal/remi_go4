@@ -210,43 +210,56 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	
 //	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	fMomCalc = std::vector<TRemiCalcProcMomentum> ((mNumElec+mNumIonSpecies)*mNumCases);
+	UShort_t fulltrain_index, LonLon_index, LoffLon_index, LonLoff_index, LoffLoff_index;
 	for (UShort_t i=0; i<mNumElec; i++)
 	{
-//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input);
+//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input, i);
+
+		fulltrain_index = mNumCases*i;
+		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
+		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
+		LonLoff_index = mNumCases*i + mCase_LaserOn_FELOff;
+		LoffLoff_index = mNumCases*i + mCase_LaserOff_FELOff;
 
 		//Fulltrain
-		fMomCalc[mNumCases*i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i, fTe_input);
+		fMomCalc[fulltrain_index] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i, fTe_input, fulltrain_index);
 
 		if (use_laserOn_felOn)// Laser On FEL On
-			fMomCalc[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOn, fTe_input);
+			fMomCalc[LonLon_index] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOn, fTe_input, LonLon_index);
 
 		if (use_laserOff_felOn)// Laser Off FEL On
-			fMomCalc[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOn, fTe_input);
+			fMomCalc[LoffLon_index] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOn, fTe_input, LoffLon_index);
 
 		if (use_laserOn_felOff)// Laser On FEL Off
-			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOff, fTe_input);
+			fMomCalc[LonLoff_index] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOn_FELOff, fTe_input, LonLoff_index);
 
 		if (use_laserOff_felOff)// Laser Off FEL Off
-			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOff, fTe_input);
+			fMomCalc[LoffLoff_index] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", mNumCases*i + mCase_LaserOff_FELOff, fTe_input, LoffLoff_index);
 	}
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 	{
-//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input);
+//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input, i);
+
+		fulltrain_index = mNumCases*i;
+		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
+		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
+		LonLoff_index = mNumCases*i + mCase_LaserOn_FELOff;
+		LoffLoff_index = mNumCases*i + mCase_LaserOff_FELOff;
 
 		//Fulltrain
-		fMomCalc[mNumCases*i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec), fTr_input);
+		fMomCalc[fulltrain_index] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec), fTr_input, fulltrain_index);
 
 		if (use_laserOn_felOn)// Laser On FEL On
-			fMomCalc[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOn, fTr_input);
+			fMomCalc[LonLon_index] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOn, fTr_input, LonLon_index);
 
 		if (use_laserOff_felOn)// Laser Off FEL On
-			fMomCalc[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOn, fTr_input);
+			fMomCalc[LoffLon_index] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOn, fTr_input, LoffLon_index);
 
 		if (use_laserOn_felOff)// Laser On FEL Off
-			fMomCalc[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOff, fTr_input);
+			fMomCalc[LonLoff_index] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOn_FELOff, fTr_input, LonLoff_index);
 
 		if (use_laserOff_felOff)// Laser Off FEL Off
-			fMomCalc[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOff, fTr_input);
+			fMomCalc[LoffLoff_index] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", mNumCases*(i-mNumElec) + mCase_LaserOff_FELOff, fTr_input, LoffLoff_index);
 	}
 
 
@@ -255,22 +268,27 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels * mNumCases);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 	{
-//		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i);
+//		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i, i);
+		fulltrain_index = mNumCases*i;
+		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
+		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
+		LonLoff_index = mNumCases*i + mCase_LaserOn_FELOff;
+		LoffLoff_index = mNumCases*i + mCase_LaserOff_FELOff;
 
 		//Fulltrain
-		fCoincidenceHandler[mNumCases*i] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*(i-mNumElec));
+		fCoincidenceHandler[fulltrain_index] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, fulltrain_index, fulltrain_index);
 
 		if (use_laserOn_felOn)// Laser On FEL On
-			fCoincidenceHandler[mNumCases*i + mCase_LaserOn_FELOn] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOn_FELOn);
+			fCoincidenceHandler[LonLon_index] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, LonLon_index, LonLon_index);
 
 		if (use_laserOff_felOn)// Laser Off FEL On
-			fCoincidenceHandler[mNumCases*i + mCase_LaserOff_FELOn] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOff_FELOn);
+			fCoincidenceHandler[LoffLon_index] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, LoffLon_index, LoffLon_index);
 
 		if (use_laserOn_felOff)// Laser On FEL Off
-			fCoincidenceHandler[mNumCases*i + mCase_LaserOn_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOn_FELOff);
+			fCoincidenceHandler[LonLoff_index] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, LonLoff_index, LonLoff_index);
 
 		if (use_laserOff_felOff)// Laser Off FEL Off
-			fCoincidenceHandler[mNumCases*i + mCase_LaserOff_FELOff] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, mNumCases*i + mCase_LaserOff_FELOff);
+			fCoincidenceHandler[LoffLoff_index] = TRemiCalcProcCoincidences (fConfigFile, fMomCalc, LoffLoff_index, LoffLoff_index);
 	}
 	mNumElec *= mNumCases; //LaserONLaserOFF
 	mNumIonSpecies *= mNumCases; //LaserONLaserOFF
@@ -324,10 +342,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			else
 				std::cout << "Out of cheese" << std::endl;
 
-			SpeciesIdendifier = SpeciesShortName.Hash();
 			std::vector<TRemiCalcProcMomentum>::iterator MomCalcIt;
 			for (MomCalcIt=fMomCalc.begin(); MomCalcIt!=fMomCalc.end(); ++MomCalcIt)
-				if (MomCalcIt->GetIdentifier() == SpeciesIdendifier)
+			if (MomCalcIt->GetShortName() == SpeciesShortName)
 				{
 					fOutputMomCalc.push_back(&(*MomCalcIt));
 					break;
@@ -357,10 +374,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 			else
 				std::cout << "Out of cheese" << std::endl;
 
-			CoincChannelIdentifier = CoincChannelShortName.Hash();
 			std::vector<TRemiCalcProcCoincidences>::iterator CoincFinderIt;
 			for (CoincFinderIt=fCoincidenceHandler.begin(); CoincFinderIt!=fCoincidenceHandler.end(); ++CoincFinderIt)
-				if (CoincFinderIt->GetIdentifier() == CoincChannelIdentifier)
+			if (CoincFinderIt->GetShortName() == CoincChannelShortName)
 				{
 					fOutputCoincHandler.push_back(&(*CoincFinderIt));
 					break;

@@ -33,7 +33,7 @@ class TH3I;
 class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 {
 	public:
-		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0);
+		TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Particle, Short_t Index=0, TH1I* HistTof=0, UInt_t ParticleID=0);
 		TRemiCalcProcMomentum();
 		virtual ~TRemiCalcProcMomentum();
 		
@@ -122,7 +122,7 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		UInt_t mCase_LaserOff_FELOff;
 		
 		TString mShortNameCommon;	///< Short name identifying the name for this channel to be used for associating histograms and conditions
-		UInt_t	mIdentifier;	///< Identifier for current species. Identical to the Hash-code of mShortName
+		UInt_t	mIdentifier;	///< Identifier for current species. Will be given to all accepted TRemiParticle.
 		Double_t	mMassMultiplier;	///< Multiplier for the mass of all species in a group. Is normally 1 for electrons and 1822.89 for ions
 		
 		TRemiParticle	mNewParticle;	///< Temporary particle object used for new calculation
