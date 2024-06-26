@@ -149,8 +149,6 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 			mParticleNames[i] += "LaserOffFELOff";
 		}
 		
-		mParticleIdentifiers[i] = mParticleNames[i].Hash();
-		
 		// Check for repetition of one or more species in the definition of the coincidence handler
 		for (UInt_t j=0; j<i; j++)
 			if (mParticleNames[i] == mParticleNames[j])
