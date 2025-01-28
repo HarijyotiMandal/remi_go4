@@ -388,7 +388,7 @@ TRemiCalcProcCoincidences::TRemiCalcProcCoincidences(ConfigFile* CalcConf, std::
 		hxtitle = "Px " + mParticleNames[i] + " (a.u.)";
 		hytitle = "Py " + mParticleNames[i] + " (a.u.)";
 		hztitle = "Pz " + mParticleNames[i] + " (a.u.)";
-		fHistPxyz[i] = MakeH3<TH3I>(hname, htitle, HistMomBins/4, HistMomMin, HistMomMax, HistMomBins/4, HistMomMin, HistMomMax, HistMomBins/4, HistMomMin, HistMomMax, folder, hxtitle, hytitle, hztitle);
+		fHistPxyz[i] = MakeH3<TH3I>(hname, htitle, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, HistMomBins, HistMomMin, HistMomMax, folder, hxtitle, hytitle, hztitle);
 		
 		hname = "Ptransz_" + mParticleNames[i] + "_" + mShortName;
 		htitle = "Transverse vs. Z momentum " + mParticleNames[i] + " for " + mLongName + " coincidence";
