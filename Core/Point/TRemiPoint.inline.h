@@ -61,7 +61,7 @@ template <class Type, Int_t DIM>
  * \brief Destructor
  */
 template <class Type, Int_t DIM>
-		TRemiPoint<Type, DIM>::~TRemiPoint<Type,DIM>()
+		TRemiPoint<Type, DIM>::~TRemiPoint()
 {}
 
 /**

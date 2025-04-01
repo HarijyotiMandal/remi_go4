@@ -763,8 +763,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		fOutput->fiPhotonEnergy = fInput->fiPhotonEnergy;
 		fOutput->fiMinibunchIndex = fInput->fiMinibunchIndex;
 		fOutput->fiPulseID = fInput->fiPulseID;
-		fOutput->fiPulseIDdirect = fInput->fiPulseIDdirect;
-		
 		valid = kTRUE;       // always return a event
 
 	} //  if (inputevt->IsValid())

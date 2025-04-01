@@ -14,7 +14,7 @@
 #include "TGo4Analysis.h"
 
 class TFile;
-class TRemiExtractEvent;
+class TSQSRemiRawEvent;
 class TRemiUnpackEvent;
 class TRemiCalcEvent;
 class TRemiFinishEvent;
@@ -39,9 +39,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		virtual Int_t UserPostLoop();
 	private:
 		TFile              *fUserFile;
-		TGo4MbsEvent       *fMbsEvent;
-		TRemiExtractEvent  *fAcqEvent;
-		TRemiExtractEvent  *fExtractEvent;
+		TSQSRemiRawEvent   *fRawEvent;
 		TRemiUnpackEvent   *fUnpackEvent;
 		TRemiCalcEvent     *fCalcEvent;
 		TRemiFinishEvent   *fFinishEvent;
@@ -53,13 +51,7 @@ class TRemiAnalysis : public TGo4Analysis, protected TRemiIncludeFunctions
 		TRemiRollingValue  *fRollingValue;
 		TGo4ShapedCond     *fCircleCond;
 
-		ConfigFile	*fConfigFile;
-		Int_t mExtractSource;	///< Source of the Extract step: 0 - MBS, 1 - Acq_file, 2 - Acq_online
-		
-		
-//		void	InitAsymPlots ();
-//		void	RenormalizeAsymPlots ();
-		
+		ConfigFile	*fConfigFile;		
 		
 	
 	ClassDef(TRemiAnalysis, 1);

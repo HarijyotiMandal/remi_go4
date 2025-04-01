@@ -27,12 +27,11 @@ class TRemiEventElement : public TGo4EventElement
 		void CheckForParameterMacro();
 
 		// FEL/Laser parameters
-		Float_t	fiDelay;		///< Delay value
+		Float_t	fiDelay;			///< Delay value
 		Float_t	fiIntensity;		///< Intensity value
-		Float_t fiPhotonEnergy;		///< Photon energy value
+		Float_t	fiPhotonEnergy;		///< Photon energy value
 		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
-		Int_t	fiPulseID;		///< FLASH PulseID
-		Int_t	fiPulseIDdirect;		///< FLASH PulseID
+		Int_t	fiPulseID;			///< EuXFEL PulseID
 		
 	protected:
 	

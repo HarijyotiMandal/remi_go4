@@ -39,12 +39,11 @@ class TRemiCalcEvent : public TRemiEventElement
 		std::vector<TRemiCoincidence>	fCoincidences;	///< Coincident events passed from Calc Step
 		
 		// FEL/Laser parameters redeclaration
-		Float_t fiDelay;                ///< Delay value
-		Float_t fiIntensity;            ///< Intensity value
-		Float_t fiPhotonEnergy;         ///< Photon energy value
-		Int_t   fiMinibunchIndex;	///< Minibunch index in FEL pulse train
-		Int_t   fiPulseID;              ///< FLASH PulseID
-		Int_t   fiPulseIDdirect;                ///< FLASH PulseID
+		Float_t	fiDelay;			///< Delay value
+		Float_t	fiIntensity;		///< Intensity value
+		Float_t	fiPhotonEnergy;		///< Photon energy value
+		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
+		Int_t	fiPulseID;			///< EuXFEL PulseID
 	
 		std::vector< TString >	fiShortname_vector;
 		std::vector< Float_t >	fiMass_vector;
