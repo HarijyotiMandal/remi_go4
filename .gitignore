@@ -11,3 +11,7 @@
 .ipynb_checkpoints
 libGo4UserAnalysis*_dictUmbrella.h
 libGo4UserAnalysis*_dictContent.h
+
+# pixi environments
+.pixi
+*.egg-info
