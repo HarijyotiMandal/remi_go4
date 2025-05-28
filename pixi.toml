@@ -1,6 +1,6 @@
 [workspace]
 authors = ["Hannes Lindenblatt <hannes.lindenblatt@desy.de>"]
-channels = ["conda-forge", "file:///home/lindenb/p007930/Shared/hannes/conda_go4_recipe/build/"]
+channels = ["conda-forge", "file:///home/lindenb/repos/conda_go4_recipe/build/"]
 name = "GENERiC"
 platforms = ["linux-64"]
 version = "0.1.0"
