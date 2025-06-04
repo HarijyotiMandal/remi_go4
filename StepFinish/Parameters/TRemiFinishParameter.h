@@ -4,8 +4,8 @@
 //
 //		Global parameter class for te Finish step
 //----------------------------------------------------------------
-#ifndef SPARFDCS_H
-#define SPARFDCS_H
+#ifndef GUARD_TREMI_FINISH_PARAMETER_H
+#define GUARD_TREMI_FINISH_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -37,7 +37,7 @@ class TRemiFinishParameter : public TGo4Parameter
 	ClassDef(TRemiFinishParameter, 1);
 };
 
-#endif //SPARFDCS_H
+#endif // GUARD_TREMI_FINISH_PARAMETER_H
 
 
 

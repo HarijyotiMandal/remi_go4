@@ -5,8 +5,8 @@
 //		This class provides TDC and ADC raw data arrays from Acqiris data file
 //----------------------------------------------------------------
 
-#ifndef TREMIACQIRISSOCKETEVENTSOURCE_H
-#define TREMIACQIRISSOCKETEVENTSOURCE_H
+#ifndef GUARD_TREMI_ACQIRIS_SOCKET_EVENT_SOURCE_H
+#define GUARD_TREMI_ACQIRIS_SOCKET_EVENT_SOURCE_H
 
 #include "TRemiAcqirisEventSource.h"
 
@@ -91,4 +91,4 @@ class TRemiAcqirisSocketEventSource : public TRemiAcqirisEventSource
 	ClassDef(TRemiAcqirisSocketEventSource, 1);
 };
 
-#endif //TGO4MBSSOURCE_H
+#endif // GUARD_TREMI_ACQIRIS_SOCKET_EVENT_SOURCE_H

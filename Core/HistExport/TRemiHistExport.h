@@ -4,8 +4,8 @@
 //
 //		Class that handles automatic export of Histograms to Ascii or Images via Gnuplot
 //----------------------------------------------------------------
-#ifndef __TRemiHistExport__
-#define __TRemiHistExport__
+#ifndef GUARD_TREMI_HIST_EXPORT_H
+#define GUARD_TREMI_HIST_EXPORT_H
 
 #include "../TRemiIncludeFunctions.h"
 
@@ -42,4 +42,4 @@ class TRemiHistExport : protected TRemiIncludeFunctions
 		
 	ClassDef(TRemiHistExport, 1);
 };
-#endif
+#endif // GUARD_TREMI_HIST_EXPORT_H

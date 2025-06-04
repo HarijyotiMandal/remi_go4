@@ -9,8 +9,8 @@
 // Copyright: See COPYING file that comes with this distribution
 //
 //
-#ifndef TH2FSMOOTH_H
-#define TH2FSMOOTH_H
+#ifndef GUARD_TH2FSMOOTH_H
+#define GUARD_TH2FSMOOTH_H
 
 #include "TH2.h"
 
@@ -45,4 +45,4 @@ protected:
 ClassDef(TH2Fsmooth, 1);
 };
 
-#endif
+#endif // GUARD_TH2FSMOOTH_H

@@ -8,8 +8,8 @@
 //		This very file contains the implementations of template functions
 //----------------------------------------------------------------
 
-#ifndef SINCLUDE_INLINE_H
-#define SINCLUDE_INLINE_H
+#ifndef GUARD_TREMI_INCLUDE_FUNCTIONS_INLINE_H
+#define GUARD_TREMI_INCLUDE_FUNCTIONS_INLINE_H
 
 #include "TRemiIncludeFunctions.h"
 
@@ -944,4 +944,4 @@ Type TRemiIncludeFunctions::ReadFromConfigFile(TString field, Type Default) cons
 }
 
 
-#endif
+#endif // GUARD_TREMI_INCLUDE_FUNCTIONS_INLINE_H

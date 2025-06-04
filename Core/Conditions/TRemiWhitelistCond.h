@@ -1,5 +1,5 @@
-#ifndef TREMIWHITELISTCOND_H
-#define TREMIWHITELISTCOND_H
+#ifndef GUARD_TREMI_WHITELIST_COND_H
+#define GUARD_TREMI_WHITELIST_COND_H
 
 #include "TGo4Condition.h"
 
@@ -26,4 +26,4 @@ class TRemiWhitelistCond : public TGo4Condition {
 	ClassDef(TRemiWhitelistCond, 1);
 };
 
-#endif // TREMIWHITELISTCOND_H
+#endif // GUARD_TREMI_WHITELIST_COND_H

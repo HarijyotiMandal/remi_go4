@@ -24,8 +24,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 
 
-#ifndef _GNUPLOT_PIPES_H_
-#define _GNUPLOT_PIPES_H_
+#ifndef GUARD_GNUPLOT_H
+#define GUARD_GNUPLOT_H
 
 #include "TObject.h"
 
@@ -102,4 +102,4 @@ class Gnuplot
 };
 
 
-#endif
+#endif // GUARD_GNUPLOT_H

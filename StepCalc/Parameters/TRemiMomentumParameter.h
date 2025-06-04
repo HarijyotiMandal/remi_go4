@@ -5,8 +5,8 @@
 //		Parameter class for the momentum calculation
 //----------------------------------------------------------------
 
-#ifndef SPARMOM_H
-#define SPARMOM_H
+#ifndef GUARD_TREMI_MOMENTUM_PARAMETER_H
+#define GUARD_TREMI_MOMENTUM_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -77,7 +77,7 @@ class TRemiMomentumParameter : public TGo4Parameter
 	ClassDef(TRemiMomentumParameter, 1);
 };
 
-#endif //SPARPI_H
+#endif // GUARD_TREMI_MOMENTUM_PARAMETER_H
 
 
 

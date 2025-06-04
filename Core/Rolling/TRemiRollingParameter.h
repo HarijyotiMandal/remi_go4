@@ -1,5 +1,5 @@
-#ifndef TREMIROLLINGPARAMETER_H
-#define TREMIROLLINGPARAMETER_H
+#ifndef GUARD_TREMI_ROLLING_PARAMETER_H
+#define GUARD_TREMI_ROLLING_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -52,5 +52,5 @@ class TRemiRollingParameter : public TGo4Parameter
 	ClassDef(TRemiRollingParameter, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ROLLING_PARAMETER_H
 

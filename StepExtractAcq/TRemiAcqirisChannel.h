@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisChannel_H_
-#define __TRemiAcqirisChannel_H_
+#ifndef GUARD_TREMI_ACQIRIS_CHANNEL_H
+#define GUARD_TREMI_ACQIRIS_CHANNEL_H
 
 #include "TRemiAcqirisPeak.h"
 #include "TRemiAcqirisAdcPulse.h"
@@ -116,4 +116,4 @@ class TRemiAcqirisChannel
 		ClassDef(TRemiAcqirisChannel, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ACQIRIS_CHANNEL_H

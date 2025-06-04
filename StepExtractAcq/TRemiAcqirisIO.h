@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisIO_H_
-#define __TRemiAcqirisIO_H_
+#ifndef GUARD_TREMI_ACQIRIS_IO_H
+#define GUARD_TREMI_ACQIRIS_IO_H
 
 #include "Rtypes.h"
 
@@ -38,5 +38,5 @@ class TRemiAcqirisIO
 	ClassDef(TRemiAcqirisIO, 1);
 };
 
-#endif 
+#endif // GUARD_TREMI_ACQIRIS_IO_H
 

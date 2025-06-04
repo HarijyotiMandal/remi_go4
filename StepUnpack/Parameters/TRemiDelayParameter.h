@@ -5,8 +5,8 @@
 //		Parameter class for delay stage settings
 //----------------------------------------------------------------
 
-#ifndef SPARSUNPACK_H
-#define SPARSUNPACK_H
+#ifndef GUARD_TREMI_DELAY_PARAMETER_H
+#define GUARD_TREMI_DELAY_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -40,7 +40,7 @@ class TRemiDelayParameter : public TGo4Parameter
 };
 
 
-#endif
+#endif // GUARD_TREMI_DELAY_PARAMETER_H
 
 
 

@@ -4,8 +4,8 @@
 //
 //		This describes the parameter object for the extraction of a single shot event
 //----------------------------------------------------------------
-#ifndef SPARACQIRISSINGLESHOT_H
-#define SPARACQIRISSINGLESHOT_H
+#ifndef GUARD_TREMI_ACQIRIS_SINGLE_SHOT_PARAMETER_H
+#define GUARD_TREMI_ACQIRIS_SINGLE_SHOT_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -39,7 +39,7 @@ class TRemiAcqirisSingleShotParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_ACQIRIS_SINGLE_SHOT_PARAMETER_H
 
 
 

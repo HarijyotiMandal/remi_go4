@@ -4,8 +4,8 @@
 //
 //		This describes a parameter object for the risng-edge Soft TDC method
 //----------------------------------------------------------------
-#ifndef SPARRISE_H
-#define SPARRISE_H
+#ifndef GUARD_TREMI_ACQIRIS_RISE_PARAMETER_H
+#define GUARD_TREMI_ACQIRIS_RISE_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -45,7 +45,7 @@ class TRemiAcqirisRisEParameter : public TGo4Parameter
 
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_ACQIRIS_RISE_PARAMETER_H
 
 
 

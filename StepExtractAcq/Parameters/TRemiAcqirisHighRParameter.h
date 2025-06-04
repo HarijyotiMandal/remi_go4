@@ -4,8 +4,8 @@
 //
 //		This describes the parameter object for a SearchHighes  channel
 //----------------------------------------------------------------
-#ifndef SPARACQIRISHIGHR_H
-#define SPARACQIRISHIGHR_H
+#ifndef GUARD_TREMI_ACQIRIS_HIGH_RPARAMETER_H
+#define GUARD_TREMI_ACQIRIS_HIGH_RPARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -43,7 +43,7 @@ class TRemiAcqirisHighRParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_ACQIRIS_HIGH_RPARAMETER_H
 
 
 

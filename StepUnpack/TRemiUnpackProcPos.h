@@ -5,8 +5,8 @@
 //		This is the base class for all position-calculating classes
 //----------------------------------------------------------------
 
-#ifndef TREMIUNPACKPROCPOS_H
-#define TREMIUNPACKPROCPOS_H
+#ifndef GUARD_TREMI_UNPACK_PROC_POS_H
+#define GUARD_TREMI_UNPACK_PROC_POS_H
 
 #include "TRemiUnpackProcTof.h"
 #include "../Core/Point/TRemiDetectorHit.h"
@@ -105,4 +105,4 @@ class TRemiUnpackProcPos : public TRemiUnpackProcTof
 	ClassDef(TRemiUnpackProcPos, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_POS_H

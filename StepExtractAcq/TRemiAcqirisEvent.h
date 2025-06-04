@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisEvent_H_
-#define __TRemiAcqirisEvent_H_
+#ifndef GUARD_TREMI_ACQIRIS_EVENT_H
+#define GUARD_TREMI_ACQIRIS_EVENT_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 
@@ -123,4 +123,4 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		ClassDef(TRemiAcqirisEvent, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ACQIRIS_EVENT_H

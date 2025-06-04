@@ -5,8 +5,8 @@
 //		This is the main header for the ExtractMBS step
 //----------------------------------------------------------------
 
-#ifndef SEXTRACTACQPROC_H
-#define SEXTRACTACQPROC_H
+#ifndef GUARD_TREMI_EXTRACT_ACQ_PROC_H
+#define GUARD_TREMI_EXTRACT_ACQ_PROC_H
 
 #define ACQIRISCONFIG "cAcqiris.conf"
 
@@ -39,4 +39,4 @@ class TRemiExtractAcqProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 	ClassDef(TRemiExtractAcqProc, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_EXTRACT_ACQ_PROC_H

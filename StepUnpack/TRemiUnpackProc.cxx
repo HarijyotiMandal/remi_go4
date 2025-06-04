@@ -591,8 +591,8 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 		for (UShort_t k=j+1; k<mHit_r.size(); k++)
 		{
 			fTriPiCo1->Fill(mHit_r[i].Tof(), mHit_r[j].Tof() + mHit_r[k].Tof());
-			fTriPiCo2->Fill(mHit_r[j].Tof(), mHit_r[i].Tof() + mHit_r[k].Tof());
-			fTriPiCo2->Fill(mHit_r[k].Tof(), mHit_r[i].Tof() + mHit_r[j].Tof());
+			fTriPiCo2->Fill(mHit_r[j].Tof(), mHit_r[k].Tof() + mHit_r[i].Tof());
+			fTriPiCo3->Fill(mHit_r[k].Tof(), mHit_r[i].Tof() + mHit_r[j].Tof());
 		}
 
 		if (fconPos_r->Test(mHit_r[i].X(), mHit_r[i].Y()) && fconPos_r->Test(mHit_r[j].X(), mHit_r[j].Y()))

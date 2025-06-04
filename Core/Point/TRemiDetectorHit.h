@@ -5,8 +5,8 @@
 //		Class for a detector hit consisting of position and Tof
 //----------------------------------------------------------------
 
-#ifndef TREMIDETECTORHIT_H
-#define TREMIDETECTORHIT_H
+#ifndef GUARD_TREMI_DETECTOR_HIT_H
+#define GUARD_TREMI_DETECTOR_HIT_H
 
 #include "TRemiXY.h"
 
@@ -43,4 +43,4 @@ class TRemiDetectorHit : public TRemiXY
 	ClassDef(TRemiDetectorHit, 1);
 };
 
-#endif // TREMIDETECTORHIT_H
+#endif // GUARD_TREMI_DETECTOR_HIT_H

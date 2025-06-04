@@ -1,16 +1,28 @@
-/*.d
-/*.o
-/*.so
-/*~
-/*.root
-/*.rootmap
-/G__Remi.*
-/c*.conf
-/*_rdict.pcm
-/conpar_*
-.ipynb_checkpoints
+# generated code
+G__Remi.*
 libGo4UserAnalysis*_dictUmbrella.h
 libGo4UserAnalysis*_dictContent.h
+Core/LinkDef/Go4UserAnalysisLinkDef.h
+
+# compiled code
+*.so
+**/*.d
+**/*.o
+
+# root files
+*.root
+*.rootmap
+*_rdict.pcm
+
+# config files
+c*.conf
+conpar_*
+
+# temp files
+.ipynb_checkpoints
+**/*~
+**/*.swp
+
 
 # pixi environments
 .pixi
