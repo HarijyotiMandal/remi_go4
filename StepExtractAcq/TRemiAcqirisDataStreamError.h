@@ -6,8 +6,8 @@
 //		(negative or huge) length is read from the data stream
 //----------------------------------------------------------------
 
-#ifndef TREMIACQIRISDATASTREAMERROR_H
-#define TREMIACQIRISDATASTREAMERROR_H
+#ifndef GUARD_TREMI_ACQIRIS_DATA_STREAM_ERROR_H
+#define GUARD_TREMI_ACQIRIS_DATA_STREAM_ERROR_H
 
 
 #include <stdexcept>
@@ -27,5 +27,5 @@ class TRemiAcqirisDataStreamError : public std::runtime_error
 };
 
 
-#endif //TREMIACQIRISDATASTREAMERROR_H
+#endif // GUARD_TREMI_ACQIRIS_DATA_STREAM_ERROR_H
 

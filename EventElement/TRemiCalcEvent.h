@@ -4,8 +4,8 @@
 //
 //		This class describes the interface between the Calc and the finish step
 //----------------------------------------------------------------
-#ifndef TRemiANLEVENT_H
-#define TRemiANLEVENT_H
+#ifndef GUARD_TREMI_CALC_EVENT_H
+#define GUARD_TREMI_CALC_EVENT_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/TRemiEventElement.h"
@@ -77,7 +77,7 @@ class TRemiCalcEvent : public TRemiEventElement
 		
 ClassDef(TRemiCalcEvent, 1);
 };
-#endif //TRemiANLEVENT_H
+#endif // GUARD_TREMI_CALC_EVENT_H
 
 
 

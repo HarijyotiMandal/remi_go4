@@ -40,8 +40,8 @@
 // 
 // See file example.cpp for more examples.
 
-#ifndef CONFIGFILE_H
-#define CONFIGFILE_H
+#ifndef GUARD_CONFIG_FILE_H
+#define GUARD_CONFIG_FILE_H
 
 #include "TObject.h"
 #include "TString.h"
@@ -270,7 +270,7 @@ void ConfigFile::add( string key, const T& value )
 	return;
 }
 
-#endif  // CONFIGFILE_H
+#endif // GUARD_CONFIG_FILE_H
 
 // Release notes:
 // v1.0  21 May 1999

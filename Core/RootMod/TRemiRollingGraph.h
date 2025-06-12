@@ -1,5 +1,5 @@
-#ifndef TREMIROLLINGGRAPH_H
-#define TREMIROLLINGGRAPH_H
+#ifndef GUARD_TREMI_ROLLING_GRAPH_H
+#define GUARD_TREMI_ROLLING_GRAPH_H
 
 #include "TGraphErrors.h"
 #include "Rtypes.h"
@@ -34,5 +34,5 @@ class TRemiRollingGraph : public TGraphErrors
 	ClassDef(TRemiRollingGraph, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ROLLING_GRAPH_H
 

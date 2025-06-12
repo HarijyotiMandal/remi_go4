@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisSoftTdc_H__
-#define __TRemiAcqirisSoftTdc_H__
+#ifndef GUARD_TREMI_ACQIRIS_SOFT_TDC_H
+#define GUARD_TREMI_ACQIRIS_SOFT_TDC_H
 
 #include "Parameters/TRemiAcqirisHighRParameter.h"
 #include "../Core/TRemiIncludeFunctions.h"
@@ -129,4 +129,4 @@ class TRemiAcqirisSoftTdc : public TRemiIncludeFunctions
 };
 
 
-#endif
+#endif // GUARD_TREMI_ACQIRIS_SOFT_TDC_H

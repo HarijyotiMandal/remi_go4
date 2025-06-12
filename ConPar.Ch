@@ -1,5 +1,5 @@
-#ifndef CONPARHEADER
-#define CONPARHEADER
+#ifndef GUARD_CON_PAR_CH
+#define GUARD_CON_PAR_CH
 
 #include "Riostream.h"
 /**
@@ -299,4 +299,4 @@ void SaveParameter (TObjArray* DataMembers, TString ParaName, Bool_t DeleteArray
 		delete DataMembers;
 }
 
-#endif
+#endif // GUARD_CON_PAR_CH

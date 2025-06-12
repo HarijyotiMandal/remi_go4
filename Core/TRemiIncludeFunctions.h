@@ -6,8 +6,8 @@
 //		Contains many functions useful in handling of histograms, parameters, conditions and more
 //----------------------------------------------------------------
 
-#ifndef __IncludeFunction__
-#define __IncludeFunction__
+#ifndef GUARD_TREMI_INCLUDE_FUNCTIONS_H
+#define GUARD_TREMI_INCLUDE_FUNCTIONS_H
 
 #define DEFAULT_NUM_ELEC 1
 #define DEFAULT_NUM_ION 1
@@ -244,4 +244,4 @@ class TRemiIncludeFunctions
 // Include file with the implementation of template functions
 #include "TRemiIncludeFunctions.inline.h"
 
-#endif
+#endif // GUARD_TREMI_INCLUDE_FUNCTIONS_H

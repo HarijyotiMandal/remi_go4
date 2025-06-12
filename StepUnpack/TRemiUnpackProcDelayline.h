@@ -5,8 +5,8 @@
 //		This class calculates the position of a hit on a delayline
 //----------------------------------------------------------------
 
-#ifndef SDELAY_H
-#define SDELAY_H
+#ifndef GUARD_TREMI_UNPACK_PROC_DELAYLINE_H
+#define GUARD_TREMI_UNPACK_PROC_DELAYLINE_H
 
 #include "TRemiUnpackProcPos.h"
 
@@ -126,4 +126,4 @@ class TRemiUnpackProcDelayline : public TRemiUnpackProcPos
 	ClassDef(TRemiUnpackProcDelayline, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_DELAYLINE_H

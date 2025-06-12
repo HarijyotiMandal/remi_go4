@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisBuffer_H_
-#define __TRemiAcqirisBuffer_H_
+#ifndef GUARD_TREMI_ACQIRIS_BUFFER_H
+#define GUARD_TREMI_ACQIRIS_BUFFER_H
 
 #include "TRemiAcqirisIO.h"
 
@@ -249,4 +249,4 @@ Bool_t TRemiAcqirisBuffer::readArray(void* data, const Int_t len)
 	return false;
 }
 
-#endif 
+#endif // GUARD_TREMI_ACQIRIS_BUFFER_H

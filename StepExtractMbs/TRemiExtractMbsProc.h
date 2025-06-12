@@ -5,8 +5,8 @@
 //		This is the main header for the ExtractMBS step
 //----------------------------------------------------------------
 
-#ifndef SEXTRACTMBSPROC_H
-#define SEXTRACTMBSPROC_H
+#ifndef GUARD_TREMI_EXTRACT_MBS_PROC_H
+#define GUARD_TREMI_EXTRACT_MBS_PROC_H
 
 #define MBSCONFIG "cExtractMbs.conf"
 
@@ -65,4 +65,4 @@ class TRemiExtractMbsProc : public TGo4EventProcessor, public TRemiIncludeFuncti
 	ClassDef(TRemiExtractMbsProc, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_EXTRACT_MBS_PROC_H

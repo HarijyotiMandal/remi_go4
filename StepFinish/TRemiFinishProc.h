@@ -4,8 +4,8 @@
 //
 //		This is the main header file for the Finish step
 //----------------------------------------------------------------
-#ifndef TRemiFDCSPROCESSOR_H
-#define TRemiFDCSPROCESSOR_H
+#ifndef GUARD_TREMI_FINISH_PROC_H
+#define GUARD_TREMI_FINISH_PROC_H
 
 #define FINISHCONFIG "cFinish.conf"
 
@@ -58,7 +58,7 @@ class TRemiFinishProc : public TGo4EventProcessor, protected TRemiIncludeFunctio
 	
 		ClassDef(TRemiFinishProc, 1);
 };
-#endif //TRemiFDCSPROCESSOR_H
+#endif // GUARD_TREMI_FINISH_PROC_H
 
 
 

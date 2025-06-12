@@ -5,8 +5,8 @@
 //		Parameter class for position reconstruction
 //----------------------------------------------------------------
 
-#ifndef SPARRECONSTRUCT_H
-#define SPARRECONSTRUCT_H
+#ifndef GUARD_TREMI_RECONSTRUCT_PARAMETER_H
+#define GUARD_TREMI_RECONSTRUCT_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -35,7 +35,7 @@ class TRemiReconstructParameter : public TGo4Parameter
 	ClassDef(TRemiReconstructParameter, 1);
 };
 
-#endif //SPARRECOD_H
+#endif // GUARD_TREMI_RECONSTRUCT_PARAMETER_H
 
 
 

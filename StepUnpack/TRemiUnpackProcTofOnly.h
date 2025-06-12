@@ -5,8 +5,8 @@
 //		Pseudo-detector type to processor pure time information
 //----------------------------------------------------------------
 
-#ifndef TREMIUNPACKPROCTOFONLY_H
-#define TREMIUNPACKPROCTOFONLY_H
+#ifndef GUARD_TREMI_UNPACK_PROC_TOF_ONLY_H
+#define GUARD_TREMI_UNPACK_PROC_TOF_ONLY_H
 
 #include "TRemiUnpackProcPos.h"
 
@@ -25,4 +25,4 @@ public:
 	ClassDef(TRemiUnpackProcTofOnly, 1);
 };
 
-#endif // TREMIUNPACKPROCTOFONLY_H
+#endif // GUARD_TREMI_UNPACK_PROC_TOF_ONLY_H

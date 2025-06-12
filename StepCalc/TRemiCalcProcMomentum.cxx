@@ -157,6 +157,14 @@ TRemiCalcProcMomentum::TRemiCalcProcMomentum(ConfigFile *CalcConf, TString Parti
 	htitle = "Transverse momentum " + mLongName ;
 	fPxy = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_y [a.u.]");
 
+	hname = "Pxz_" + mShortName;
+	htitle = "Momentum x vs z " + mLongName ;
+	fPxz = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_x [a.u.]", "P_z [a.u.]");
+
+	hname = "Pyz_" + mShortName;
+	htitle = "Momentum y vs z " + mLongName ;
+	fPyz = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins, hist_mom_min, hist_mom_max, folder, "P_y [a.u.]", "P_z [a.u.]");
+
 	hname = "PlongPtrans_" + mShortName;
 	htitle = "Transverse (radial) momentum vs. longitudinal momentum " + mLongName;
 	fPlongPtrans = MakeH2<TH2I>(hname, htitle, hist_mom_bins, hist_mom_min, hist_mom_max, hist_mom_bins/2, 0, hist_mom_max, folder, "P_z [a.u.]", "P_r [a.u.]");
@@ -562,6 +570,8 @@ void TRemiCalcProcMomentum::FillMomentumHistograms()
 		fPlong->Fill((*PartIt)->Mom().Z());
 		fPlongPtrans->Fill((*PartIt)->Mom().Z(), (*PartIt)->Mom().Rho());
 		fPxy->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Y());
+		fPxz->Fill((*PartIt)->Mom().X(), (*PartIt)->Mom().Z());
+		fPyz->Fill((*PartIt)->Mom().Y(), (*PartIt)->Mom().Z());
 		fEnergy->Fill( (*PartIt)->Energy() );
 		fEnergyPlong->Fill( (*PartIt)->Mom().Z(), (*PartIt)->Energy());
 		fEnergyPx->Fill( (*PartIt)->Mom().X(), (*PartIt)->Energy());

@@ -1,5 +1,5 @@
-#ifndef TOBJTARRC_H
-#define TOBJTARRC_H
+#ifndef GUARD_TOBJ_TARR_C_H
+#define GUARD_TOBJ_TARR_C_H
 
 
 #include "TObject.h"
@@ -84,5 +84,5 @@ ClassDef(TObjTArrC, 1); //TObjTArrC
 */
 
 
-#endif
+#endif // GUARD_TOBJ_TARR_C_H
 

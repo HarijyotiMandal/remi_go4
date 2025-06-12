@@ -4,8 +4,8 @@
 //
 //		This describes the parameter object for a CFD channel
 //----------------------------------------------------------------
-#ifndef SPARACQIRISCFD_H
-#define SPARACQIRISCFD_H
+#ifndef GUARD_TREMI_ACQIRIS_CFD_PARAMETER_H
+#define GUARD_TREMI_ACQIRIS_CFD_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -39,7 +39,7 @@ class TRemiAcqirisCfdParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_ACQIRIS_CFD_PARAMETER_H
 
 
 

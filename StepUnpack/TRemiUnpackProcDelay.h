@@ -5,8 +5,8 @@
 //		Class for handling the delay stage
 //----------------------------------------------------------------
 
-#ifndef TREMIUNPACKPROCDELAY_H
-#define TREMIUNPACKPROCDELAY_H
+#ifndef GUARD_TREMI_UNPACK_PROC_DELAY_H
+#define GUARD_TREMI_UNPACK_PROC_DELAY_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 
@@ -51,4 +51,4 @@ class TRemiUnpackProcDelay : public TRemiIncludeFunctions
 	ClassDef (TRemiUnpackProcDelay, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_DELAY_H

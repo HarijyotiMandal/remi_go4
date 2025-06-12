@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisPeak_H__
-#define __TRemiAcqirisPeak_H__
+#ifndef GUARD_TREMI_ACQIRIS_PEAK_H
+#define GUARD_TREMI_ACQIRIS_PEAK_H
 
 #include "Rtypes.h"
 
@@ -88,4 +88,4 @@ class TRemiAcqirisPeakSorter
 	ClassDef(TRemiAcqirisPeakSorter, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ACQIRIS_PEAK_H

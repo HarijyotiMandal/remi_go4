@@ -5,8 +5,8 @@
 //		This class defines the interface object between the Unpack and the Calculate step
 //----------------------------------------------------------------
 
-#ifndef TRemiEVENT_H
-#define TRemiEVENT_H
+#ifndef GUARD_TREMI_UNPACK_EVENT_H
+#define GUARD_TREMI_UNPACK_EVENT_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/TRemiEventElement.h"
@@ -61,7 +61,7 @@ class TRemiUnpackEvent : public TRemiEventElement
 	
 	ClassDef(TRemiUnpackEvent, 3);
 };
-#endif //TRemiEVENT_H
+#endif // GUARD_TREMI_UNPACK_EVENT_H
 
 
 
