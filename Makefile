@@ -44,6 +44,11 @@ EXUSERSRC_DDEP = $(EXUSERSRC_DO:.$(ObjSuf)=.$(DepSuf))
 
 EXUSERSRC_LIB  = $(EXUSERSRC_DIR)/$(EXUSERSRC_LIBNAME).$(DllSuf)
 
+# HighFive
+
+INCLUDES += -I $(HOME)/go4/HighFive/include/
+
+
 # used in the main Makefile
 
 EXAMPDEPENDENCS += $(EXUSERSRC_DEP) $(EXUSERSRC_DDEP)
@@ -87,6 +92,7 @@ $(EXUSERSRC_LINKDEF): $(EXUSERSRC_H) $(EXUSERSRC_LINKDEF_OPEN) $(EXUSERSRC_LINKD
 clean-dict:
 	@rm -f $(EXUSERSRC_LIBNAME)*_dictContent.h
 	@rm -f $(EXUSERSRC_LIBNAME)*_dictUmbrella.h
+	@rm -f $(EXUSERSRC_DS)_tmp_*
 
 clean-docs::
 	@rm -rf doc/latex/*

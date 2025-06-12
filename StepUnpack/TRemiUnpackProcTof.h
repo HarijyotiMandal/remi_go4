@@ -5,8 +5,8 @@
 //		Base class for time-of-flight retrieval of a hit. This is the base class for position calculation
 //----------------------------------------------------------------
 
-#ifndef STOF_H
-#define STOF_H
+#ifndef GUARD_TREMI_UNPACK_PROC_TOF_H
+#define GUARD_TREMI_UNPACK_PROC_TOF_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 
@@ -161,4 +161,4 @@ class TRemiUnpackProcTof : public TRemiIncludeFunctions
 	ClassDef(TRemiUnpackProcTof, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_TOF_H

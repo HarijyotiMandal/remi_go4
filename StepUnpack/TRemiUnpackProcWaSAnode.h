@@ -5,8 +5,8 @@
 //		Position-calculating class for Wedge-and-strip detectors
 //----------------------------------------------------------------
 
-#ifndef SWASANODE_W
-#define SWASANODE_W
+#ifndef GUARD_TREMI_UNPACK_PROC_WAS_ANODE_H
+#define GUARD_TREMI_UNPACK_PROC_WAS_ANODE_H
 
 #include "TRemiUnpackProcPos.h"
 
@@ -48,4 +48,4 @@ class TRemiUnpackProcWaSAnode : public TRemiUnpackProcPos
 	ClassDef (TRemiUnpackProcWaSAnode, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_WAS_ANODE_H

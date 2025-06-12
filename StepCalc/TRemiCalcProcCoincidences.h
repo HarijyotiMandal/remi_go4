@@ -5,8 +5,8 @@
 //		Class to process a coincidence channel
 //----------------------------------------------------------------
 
-#ifndef TREMICALCPROCCOINCIDENCES_H
-#define TREMICALCPROCCOINCIDENCES_H
+#ifndef GUARD_TREMI_CALC_PROC_COINCIDENCES_H
+#define GUARD_TREMI_CALC_PROC_COINCIDENCES_H
 
 #include "../Core/Point/TRemiPxyz.h"
 #include "../Core/TRemiIncludeFunctions.h"
@@ -224,4 +224,4 @@ class TRemiCalcProcCoincidences : public TRemiIncludeFunctions
 		ClassDef(TRemiCalcProcCoincidences, 1);
 };
 
-#endif // TREMICALCPROCCOINCIDENCES_H
+#endif // GUARD_TREMI_CALC_PROC_COINCIDENCES_H

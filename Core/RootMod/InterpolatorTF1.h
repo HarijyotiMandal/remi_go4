@@ -1,5 +1,5 @@
-#ifndef INTERPOLATORTF1_H
-#define INTERPOLATORTF1_H
+#ifndef GUARD_INTERPOLATOR_TF1_H
+#define GUARD_INTERPOLATOR_TF1_H
 
 #include "Math/Interpolator.h"
 #include "TString.h"
@@ -44,5 +44,5 @@ class InterpolatorTF1 : public ROOT::Math::Interpolator
 	ClassDef(InterpolatorTF1, 1);
 };
 
-#endif
+#endif // GUARD_INTERPOLATOR_TF1_H
 

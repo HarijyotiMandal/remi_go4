@@ -4,8 +4,8 @@
 //
 //		This describes the parameters for a two-layer delayline detector
 //----------------------------------------------------------------
-#ifndef SPARDELAY_H
-#define SPARDELAY_H
+#ifndef GUARD_TREMI_DELAYLINE_PARAMETER_H
+#define GUARD_TREMI_DELAYLINE_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -46,7 +46,7 @@ class TRemiDelaylineParameter : public TGo4Parameter
 	ClassDef(TRemiDelaylineParameter, 1);
 };
 
-#endif //SPARDELAY_H
+#endif // GUARD_TREMI_DELAYLINE_PARAMETER_H
 
 
 

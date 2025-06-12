@@ -4,8 +4,8 @@
 //
 //		General base class for Event classes defined in GENERiC
 //----------------------------------------------------------------
-#ifndef TE2EEVENTELEMENT_H
-#define TE2EEVENTELEMENT_H
+#ifndef GUARD_TREMI_EVENT_ELEMENT_H
+#define GUARD_TREMI_EVENT_ELEMENT_H
 
 #include "TGo4EventElement.h"
 
@@ -39,4 +39,4 @@ class TRemiEventElement : public TGo4EventElement
 	ClassDef(TRemiEventElement, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_EVENT_ELEMENT_H

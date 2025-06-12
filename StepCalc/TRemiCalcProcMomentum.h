@@ -4,8 +4,8 @@
 //
 //		This is the header of the actual momentum calculation class
 //----------------------------------------------------------------
-#ifndef TREMIANLMOMENTUM_H
-#define TREMIANLMOMENTUM_H
+#ifndef GUARD_TREMI_CALC_PROC_MOMENTUM_H
+#define GUARD_TREMI_CALC_PROC_MOMENTUM_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 #include "../Core/Point/TRemiParticle.h"
@@ -61,6 +61,8 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 		TH1I*	fPlong;	///< Histograms for longitudinal Z momentum
 		TH2I*	fPlongPtrans;	///< Histograms to show transverse vs. longitudinal momentum
 		TH2I*	fPxy;	///< Histograms to show XY momentum
+		TH2I*	fPxz;	///< Histograms to show XZ momentum
+		TH2I*	fPyz;	///< Histograms to show YZ momentum
 		TH1I*	fEnergy;	///< Histogram to show energy
 		TH2I*   fEnergyPlong; ///< Histograms to show energy vs. longitudinal momentum 
 		TH2I*   fEnergyPx; ///< Histograms to show energy vs. x momentum
@@ -149,4 +151,4 @@ class TRemiCalcProcMomentum : protected TRemiIncludeFunctions
 };
 
 
-#endif
+#endif // GUARD_TREMI_CALC_PROC_MOMENTUM_H

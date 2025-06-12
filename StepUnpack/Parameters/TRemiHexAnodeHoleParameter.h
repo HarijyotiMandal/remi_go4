@@ -4,8 +4,8 @@
 //
 //		Parameter class for the position calculation for Hexanodes with a central hole
 //----------------------------------------------------------------
-#ifndef SPARDELAYH_H
-#define SPARDELAYH_H
+#ifndef GUARD_TREMI_HEX_ANODE_HOLE_PARAMETER_H
+#define GUARD_TREMI_HEX_ANODE_HOLE_PARAMETER_H
 
 #include "TGo4Parameter.h"
 
@@ -60,7 +60,7 @@ class TRemiHexAnodeHoleParameter : public TGo4Parameter
 ClassDef(TRemiHexAnodeHoleParameter, 1);
 };
 
-#endif //SPARDELAY_H
+#endif // GUARD_TREMI_HEX_ANODE_HOLE_PARAMETER_H
 
 
 

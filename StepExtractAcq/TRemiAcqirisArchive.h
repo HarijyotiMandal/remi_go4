@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisArchive_H_
-#define __TRemiAcqirisArchive_H_
+#ifndef GUARD_TREMI_ACQIRIS_ARCHIVE_H
+#define GUARD_TREMI_ACQIRIS_ARCHIVE_H
 
 #include "TRemiAcqirisIO.h"
 
@@ -52,5 +52,5 @@ class TRemiAcqirisArchive : public TRemiAcqirisIO
 	ClassDef(TRemiAcqirisArchive, 1);
 };
 
-#endif 
+#endif // GUARD_TREMI_ACQIRIS_ARCHIVE_H
 

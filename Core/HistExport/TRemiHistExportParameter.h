@@ -5,8 +5,8 @@
 //		Parameter class for the automatic export of Histograms to Ascii or Images via Gnuplot
 //----------------------------------------------------------------
 
-#ifndef SPAREXPHP_H
-#define SPAREXPHP_H
+#ifndef GUARD_TREMI_HIST_EXPORT_PARAMETER_H
+#define GUARD_TREMI_HIST_EXPORT_PARAMETER_H
 
 #include "TGo4Parameter.h"
 #include "TString.h"
@@ -36,7 +36,7 @@ class TRemiHistExportParameter : public TGo4Parameter
 };
 
 
-#endif //SPAR_H
+#endif // GUARD_TREMI_HIST_EXPORT_PARAMETER_H
 
 
 

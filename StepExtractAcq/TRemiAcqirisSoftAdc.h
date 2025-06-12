@@ -1,5 +1,5 @@
-#ifndef __TRemiAcqirisSoftAdc_H__
-#define __TRemiAcqirisSoftAdc_H__
+#ifndef GUARD_TREMI_ACQIRIS_SOFT_ADC_H
+#define GUARD_TREMI_ACQIRIS_SOFT_ADC_H
 
 #include "../Core/TRemiIncludeFunctions.h"
 
@@ -58,4 +58,4 @@ public:
 };
 
 
-#endif
+#endif // GUARD_TREMI_ACQIRIS_SOFT_ADC_H

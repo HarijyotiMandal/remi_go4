@@ -4,8 +4,8 @@
 //
 //		Describes Object to contain extracted Raw data
 //----------------------------------------------------------------
-#ifndef TREMIEXTRACTEVENT_H
-#define TREMIEXTRACTEVENT_H
+#ifndef GUARD_TREMI_EXTRACT_EVENT_H
+#define GUARD_TREMI_EXTRACT_EVENT_H
 
 #include "../Core/TRemiEventElement.h"
 #include "../Core/TRemiIncludeFunctions.h"
@@ -47,4 +47,4 @@ class TRemiExtractEvent : public TRemiEventElement
 };
 
 
-#endif
+#endif // GUARD_TREMI_EXTRACT_EVENT_H

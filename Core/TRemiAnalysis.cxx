@@ -74,74 +74,68 @@ TRemiAnalysis::TRemiAnalysis(int argc, char** argv) :
 	fConfigFile = new ConfigFile(MAINCONFIG);
 	TString ExtractSourceText = fConfigFile->read<TString>("extract_source", "mbs");
 
+
+	TGo4StepFactory* factory0;
+	TGo4AnalysisStep* step0;
 	mExtractSource = -1;
 	if (ExtractSourceText == TString("mbs"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractMbs step
 		// ----------------------------------------------------------------------------------------
-		TGo4StepFactory*	factory01 = new TGo4StepFactory("ExtractMbsFactory");
-
-		factory01->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
-		factory01->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
-
-		TGo4MbsFileParameter* source01 = new TGo4MbsFileParameter();
-		TGo4AnalysisStep* step01 = new TGo4AnalysisStep("ExMbs", factory01, source01, 0, 0);
-
-		step01->SetSourceEnabled(kTRUE);
-		step01->SetStoreEnabled(kFALSE);
-		step01->SetProcessEnabled(kFALSE);
-		step01->SetErrorStopEnabled(kTRUE);
-		AddAnalysisStep(step01);
-
 		mExtractSource = 0;
+		factory0 = new TGo4StepFactory("ExtractMbsFactory");
+
+		factory0->DefEventProcessor("ExtractMbsProc", "TRemiExtractMbsProc");
+		factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+
+		TGo4MbsFileParameter* source00 = new TGo4MbsFileParameter();
+		step0 = new TGo4AnalysisStep("ExMbs", factory0, source00, 0, 0);
 	}
 	else if (ExtractSourceText == TString("acq_file"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractAcq step
 		// ----------------------------------------------------------------------------------------
-		TGo4StepFactory*	factory02 = new TGo4StepFactory("ExtractAcqFactory");
-
-		factory02->DefUserEventSource("TRemiAcqirisFileEventSource");
-		factory02->DefInputEvent("AcqEvent","TRemiExtractEvent");
-		factory02->DefEventProcessor("ExtractAcqProc","TRemiExtractAcqProc");
-		factory02->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
-
-		TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
-		TGo4AnalysisStep* step02 = new TGo4AnalysisStep("ExAcq",factory02,source02,0,0);
-
-		step02->SetSourceEnabled(kTRUE);
-		step02->SetStoreEnabled(kFALSE);
-		step02->SetProcessEnabled(kTRUE);
-		step02->SetErrorStopEnabled(kTRUE);
-		AddAnalysisStep(step02);
-
 		mExtractSource = 1;
+		factory0 = new TGo4StepFactory("ExtractAcqFactory");
+
+		factory0->DefUserEventSource("TRemiAcqirisFileEventSource");
+		factory0->DefInputEvent("AcqEvent", "TRemiExtractEvent");
+		factory0->DefEventProcessor("ExtractAcqProc", "TRemiExtractAcqProc");
+		factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+
+		TGo4UserSourceParameter* source01 = new TGo4UserSourceParameter();
+		step0 = new TGo4AnalysisStep("ExAcq", factory0, source01, 0, 0);
 	}
 	else if (ExtractSourceText == TString("acq_online"))
 	{
 		// ----------------------------------------------------------------------------------------
 		// ExtractAcqRemote step
 		// ----------------------------------------------------------------------------------------
-		TGo4StepFactory*	factory03 = new TGo4StepFactory("ExtractAcqRFactory");
-
-		factory03->DefUserEventSource("TRemiAcqirisSocketEventSource");
-		factory03->DefInputEvent("AcqEvent","TRemiExtractEvent");
-		factory03->DefEventProcessor("ExtractAcqRProc","TRemiExtractAcqProc");
-		factory03->DefOutputEvent("ExtractEvent","TRemiExtractEvent");
-
-		TGo4UserSourceParameter* source03 = new TGo4UserSourceParameter();
-		TGo4AnalysisStep* step03 = new TGo4AnalysisStep("ExAcqR",factory03,source03,0,0);
-
-		step03->SetSourceEnabled(kTRUE);
-		step03->SetStoreEnabled(kFALSE);
-		step03->SetProcessEnabled(kFALSE);
-		step03->SetErrorStopEnabled(kTRUE);
-		AddAnalysisStep(step03);
-
 		mExtractSource = 2;
+		factory0 = new TGo4StepFactory("ExtractAcqRFactory");
+
+		factory0->DefUserEventSource("TRemiAcqirisSocketEventSource");
+		factory0->DefInputEvent("AcqEvent", "TRemiExtractEvent");
+		factory0->DefEventProcessor("ExtractAcqRProc", "TRemiExtractAcqProc");
+		factory0->DefOutputEvent("ExtractEvent", "TRemiExtractEvent");
+
+		TGo4UserSourceParameter* source02 = new TGo4UserSourceParameter();
+		step0 = new TGo4AnalysisStep("ExAcqR", factory0, source02, 0, 0);
 	}
+	else
+	{
+		throw std::invalid_argument(TString::Format("\"%s\" is not an allowed extract source", ExtractSourceText.Data()));
+	}
+
+
+	step0->SetProcessEnabled(kTRUE);
+	step0->SetSourceEnabled(kTRUE);
+	step0->SetStoreEnabled(kFALSE);
+	step0->SetErrorStopEnabled(kTRUE);
+	AddAnalysisStep(step0);
+
 
 	// ----------------------------------------------------------------------------------------
 	// Unpack step
@@ -215,17 +209,17 @@ Int_t TRemiAnalysis::UserPreLoop()
 	cout << "**** TRemiAnalysis: PreLoop" << endl;
 	// we update the pointers to the current event structures here:
 	if (mExtractSource == 0)
-		fMbsEvent = dynamic_cast<TGo4MbsEvent*>    (GetInputEvent("ExtractMbs"));   // of step "ExtractMbs"
+		fMbsEvent	= dynamic_cast<TGo4MbsEvent*>		(GetInputEvent("ExtractMbs"));
 	else if (mExtractSource == 1)
-		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcq"));
+		fAcqEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractAcq"));
 	else if (mExtractSource == 2)
-		fAcqEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("ExtractAcqR"));
+		fAcqEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("ExtractAcqR"));
 	else
 		cout << "**** TRemiAnalysis: Warning: Source type not specified correctly in cMain.conf" << endl;
-	fExtractEvent = dynamic_cast<TRemiExtractEvent*> (GetInputEvent("Unpack"));
-	fUnpackEvent = dynamic_cast<TRemiUnpackEvent*> (GetInputEvent("Calc"));
-	fCalcEvent = dynamic_cast<TRemiCalcEvent*>    (GetInputEvent("Finish"));
-	fFinishEvent = dynamic_cast<TRemiFinishEvent*>   (GetOutputEvent("Finish"));
+	fExtractEvent	= dynamic_cast<TRemiExtractEvent*>	(GetInputEvent("Unpack"));
+	fUnpackEvent	= dynamic_cast<TRemiUnpackEvent*>	(GetInputEvent("Calc"));
+	fCalcEvent		= dynamic_cast<TRemiCalcEvent*>		(GetInputEvent("Finish"));
+	fFinishEvent	= dynamic_cast<TRemiFinishEvent*>	(GetOutputEvent("Finish"));
 	
 	// Check for Parameter macros when reading Root files
 	if (fExtractEvent)
@@ -330,7 +324,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 		if(fMbsEvent)
 		{
 			count=fMbsEvent->GetCount();
-			cout << "\nFirst event #: " << count  << endl;
+			cout << "\nFirst event #: " << count << endl;
 			s_bufhe* bufheader=fMbsEvent->GetMbsBufferHeader();
 			if(bufheader)
 			{
@@ -353,7 +347,7 @@ Int_t TRemiAnalysis::UserEventFunc()
 				while (a != -1);
 				filename.Resize(b); // truncate filename up to the last dot
 				filename += ".C";
-				cout << "Looking for makro " << filename  << endl;
+				cout << "Looking for macro " << filename << endl;
 				ifstream fFile(filename);
 				if(fFile)
 				{

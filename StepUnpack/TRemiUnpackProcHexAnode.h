@@ -5,8 +5,8 @@
 //		This class calculates the position of a hit on a hexanode
 //----------------------------------------------------------------
 
-#ifndef SDELAYHEX_H
-#define SDELAYHEX_H
+#ifndef GUARD_TREMI_UNPACK_PROC_HEX_ANODE_H
+#define GUARD_TREMI_UNPACK_PROC_HEX_ANODE_H
 
 #include "TRemiUnpackProcPos.h"
 
@@ -222,4 +222,4 @@ class TRemiUnpackProcHexAnode : public TRemiUnpackProcPos
 	ClassDef(TRemiUnpackProcHexAnode, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_UNPACK_PROC_HEX_ANODE_H

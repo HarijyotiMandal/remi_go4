@@ -6,8 +6,8 @@
 //		This is the main header file for the Unpack step
 //----------------------------------------------------------------
 
-#ifndef TRemiUNPACKPROCESSOR_H
-#define TRemiUNPACKPROCESSOR_H
+#ifndef GUARD_TREMI_UNPACK_PROC_H
+#define GUARD_TREMI_UNPACK_PROC_H
 
 #define UNPACKCONFIG "cUnpack.conf"
 
@@ -193,6 +193,6 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 	ClassDef(TRemiUnpackProc, 1);
 };
 
-#endif //TONLUNPACKPROCESSOR_H
+#endif // GUARD_TREMI_UNPACK_PROC_H
 
 //----------------------------END OF GO4 SOURCE FILE ---------------------

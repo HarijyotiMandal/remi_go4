@@ -5,8 +5,8 @@
 //		Class for two-dimensional position vectors
 //----------------------------------------------------------------
 
-#ifndef SXY_H
-#define SXY_H
+#ifndef GUARD_TREMI_XY_H
+#define GUARD_TREMI_XY_H
 
 #include "TRemiPoint.h"
 
@@ -41,4 +41,4 @@ class TRemiXY : public TRemiPoint<Float_t, 2>
 	ClassDef(TRemiXY, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_XY_H

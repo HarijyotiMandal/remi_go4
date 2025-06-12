@@ -1,5 +1,5 @@
-#ifndef TREMIROLLINGRATIO_H
-#define TREMIROLLINGRATIO_H
+#ifndef GUARD_TREMI_ROLLING_RATIO_H
+#define GUARD_TREMI_ROLLING_RATIO_H
 
 #include "../TRemiIncludeFunctions.h"
 #include "TRemiRollingParameter.h"
@@ -51,5 +51,5 @@ class TRemiRollingRatio : protected TRemiIncludeFunctions
 	ClassDef(TRemiRollingRatio, 1);
 };
 
-#endif
+#endif // GUARD_TREMI_ROLLING_RATIO_H
 
