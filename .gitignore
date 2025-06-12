@@ -23,3 +23,6 @@ conpar_*
 **/*~
 **/*.swp
 
+# pixi environments
+.pixi
+*.egg-info
