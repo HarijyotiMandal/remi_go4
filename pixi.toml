@@ -12,3 +12,6 @@ go4 = { cmd = "go4" , depends-on = "build"}
 [dependencies]
 go4 = ">=6.4.0,<7"
 highfive = "*"
+cmake = "*"
+make = "*"
+gxx = "*"
