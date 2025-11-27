@@ -1,6 +1,6 @@
 [workspace]
 authors = ["Hannes Lindenblatt <hannes.lindenblatt@desy.de>"]
-channels = ["conda-forge", "file:///home/fl26user/go4_conda_channel/"]
+channels = ["conda-forge", "file:///gpfs/petra3/scratch/lindenb/go4_conda_channel"]
 name = "GENERiC"
 platforms = ["linux-64"]
 version = "0.1.0"
@@ -9,5 +9,8 @@ version = "0.1.0"
 build = "make -j$(nproc)"
 cleanbuild = "make clean && make -j$(nproc)"
 go4 = { cmd = "go4" , depends-on = "build"}
+go4server = { cmd = "go4analysis -lib libGo4UserAnalysis.so -norun -disable-asf -server" , depends-on = "build"}
+go4controller = { cmd = "go4 -controller haskfl26go4" }
+go4observer = { cmd = "go4 -observer haskfl26go4" }
 [dependencies]
 go4 = ">=6.4.0"
