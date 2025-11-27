@@ -45,8 +45,8 @@ class TRemiUnpackEvent : public TRemiEventElement
 		Float_t	fiIntensity;		///< Intensity value
 		Float_t	fiPhotonEnergy;		///< Photon energy value
 		Int_t	fiMinibunchIndex;	///< Minibunch index in FEL pulse train
-		Int_t	fiPulseID;			///< FLASH PulseID
-		Int_t	fiPulseIDdirect;	///< FLASH PulseID
+		ULong64_t	fiPulseID;			///< FLASH PulseID
+		ULong64_t	fiPulseIDdirect;	///< FLASH PulseID
 
 		std::vector< Float_t > fiIonXs; /// all ions: x
 		std::vector< Float_t > fiIonYs; /// all ions: y

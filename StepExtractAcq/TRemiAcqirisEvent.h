@@ -61,8 +61,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		float getGMD_ethernet(Int_t index)		{return mGmd[index];}
 		const float *const getGMD_pointer()			{return mGmd;}
 		Int_t getGMDarray_length()				{return GMDarray_length;}
-		Int_t getBunchID() const        { return mBunchId; }
-		Int_t getBunchIDdirect() const        { return mBunchIdDirect; }
+		ULong64_t getBunchID() const        { return mBunchId; }
+		ULong64_t getBunchIDdirect() const        { return mBunchIdDirect; }
 		float getPPdelay() const        { return mPpDelay;}
 		
 		//FIXME why are the return types here float and not Float_t???
@@ -108,8 +108,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 
 		static const Int_t GMDarray_length = 400;
 		Float_t	mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
-		Int_t	mBunchId;         ///< BunchID from FLASH
-		Int_t	mBunchIdDirect;         ///< BunchIDdirect from FLASH
+		ULong64_t	mBunchId;         ///< BunchID from FLASH
+		ULong64_t	mBunchIdDirect;         ///< BunchIDdirect from FLASH
 		Long64_t	mTimeStamp;	///< Time Stamp from the measurement computer; locked to Desy time
 		Float_t	mPpDelay;          ///< Pump probe laser delay
 		Float_t	mStreakCam;	///< StreakCam signal from DOOCS
