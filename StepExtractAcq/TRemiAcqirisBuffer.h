@@ -38,6 +38,7 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator<<(Short_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Int_t s);
 		virtual TRemiAcqirisBuffer& operator<<(Long64_t l);
+		virtual TRemiAcqirisBuffer& operator<<(ULong64_t l);
 		virtual TRemiAcqirisBuffer& operator<<(UShort_t l);
 		virtual TRemiAcqirisBuffer& operator<<(Float_t f);
 		virtual TRemiAcqirisBuffer& operator<<(Double_t d);
@@ -45,6 +46,7 @@ class TRemiAcqirisBuffer : public TRemiAcqirisIO
 		virtual TRemiAcqirisBuffer& operator>>(Short_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Int_t &s);
 		virtual TRemiAcqirisBuffer& operator>>(Long64_t &l);
+		virtual TRemiAcqirisBuffer& operator>>(ULong64_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(UShort_t &l);
 		virtual TRemiAcqirisBuffer& operator>>(Float_t &f);
 		virtual TRemiAcqirisBuffer& operator>>(Double_t &d);
@@ -101,6 +103,16 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(Long64_t l)
 		expand(2*bufferSize);
 	memcpy(bufferCurser,&l,sizeof(Long64_t));
 	bufferCurser += sizeof(Long64_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator<<(ULong64_t l)
+{
+	if(bufferCurser + sizeof(ULong64_t) > posAtEndOfBuffer)
+		expand(2*bufferSize);
+	memcpy(bufferCurser,&l,sizeof(ULong64_t));
+	bufferCurser += sizeof(ULong64_t);
 	return *this;
 }
 
@@ -200,13 +212,27 @@ TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(UShort_t& l)
 inline
 TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(Long64_t& l)
 {
-	if(bufferCurser + sizeof(Long64_t) > posAtEndOfBuffer) 
+	if(bufferCurser + sizeof(Long64_t) > posAtEndOfBuffer)
 	{
 		std::cerr<< "Buffer not large enough to read Long64_t"<<std::endl;
 		return *this;
 	}
 	memcpy(&l,bufferCurser,sizeof(Long64_t));
 	bufferCurser += sizeof(Long64_t);
+	return *this;
+}
+
+inline
+TRemiAcqirisBuffer& TRemiAcqirisBuffer::operator>>(ULong64_t& l)
+{
+	if(bufferCurser + sizeof(ULong64_t) > posAtEndOfBuffer)
+	{
+		std::cerr<< "Buffer not large enough to read ULong64_t"<<std::endl;
+		return *this;
+	}
+	memcpy(&l,bufferCurser,sizeof(ULong64_t));
+	std::cout << l << std::endl;
+	bufferCurser += sizeof(ULong64_t);
 	return *this;
 }
 
