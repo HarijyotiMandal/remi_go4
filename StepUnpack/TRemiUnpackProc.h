@@ -147,6 +147,7 @@ class TRemiUnpackProc : public TGo4EventProcessor, public TRemiIncludeFunctions
 		TH1I*	fHistIntensity;
 		Bool_t	mUsePhotonEnergy;	///< Switch whether photon energy signal is used
 		TH1I*	fHistPhotonEnergy;
+		TH2I*	fHistTofPhotonEnergy;
 		TH2I*	fHistIntensityPhotonEnergy;
 
 

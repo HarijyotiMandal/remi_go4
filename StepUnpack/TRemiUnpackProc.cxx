@@ -210,6 +210,10 @@ TGo4EventProcessor(name), TRemiIncludeFunctions(UNPACKCONFIG)
 	if (mUsePhotonEnergy)
 	{
 		fHistPhotonEnergy = MakeH1<TH1I>("PhotonEnergy", "Photon Energy", "unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max", "Unpack/PhotonEnergy", "Photon Energy [eV]");
+		fHistTofPhotonEnergy = MakeH2<TH2I>("Tof_i_sort_PhotonEnergy", "sorted ion Tof vs. Photon Energy",
+													"unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max",
+													"unp_hist_photon_energy_bins", "unp_hist_photon_energy_min", "unp_hist_photon_energy_max",
+													"Unpack/PhotonEnergy", "Tof [ns]", "Photon Energy [eV]");
 	}
 
 	if (mUseIntensity && mUsePhotonEnergy)
@@ -738,6 +742,11 @@ Bool_t TRemiUnpackProc::BuildEvent(TGo4EventElement* dest)
 //		}
 		FillTo1DHist(mMbIndex, "MbIndex_i_sort", "Minibunch index for each sorted ion", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
 		FillTo2DHist(mHit_r[j].Tof(), mMbIndex, "MbIndexTof_i_sort", "Minibunch index vs. Tof for sorted ions", "unp_ions_hist_tof_bins", "unp_ions_hist_tof_min", "unp_ions_hist_tof_max", "unp_hist_mbindex_bins", "unp_hist_mbindex_min", "unp_hist_mbindex_max", "Unpack/Minibunch");
+		if (mUsePhotonEnergy)
+		{
+				fHistTofPhotonEnergy->Fill(mHit_r[j].Tof(), fInput->fiPhotonEnergy);
+		}
+		FillTo1DHist(fInput->fiPulseIDdirect % 1000, "PulseIDdirect_i_sort", "PulseIDdirect modulo 1000 for each sorted ion", 1000, 0-0.5, 1000-0.5, "Unpack/Minibunch");
 
 /// EXAMPLE: How to include tof and position conditions:
 /// if ( fRecoil->TestTofCondition(Hit_r[j]) )
