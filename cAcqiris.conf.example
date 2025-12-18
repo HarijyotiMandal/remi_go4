@@ -1,6 +1,7 @@
 
 acq_padding_present = false 		# true for data with the 64bit data stream padding, false without
 acq_timestamp_present = false 		# true for data with timestamp, false without
+acq_bunchid_32_bit = false 		# true for old data with 32bit bunchIDs in the raw stream, false for data since 12/2025
 acq_bunchiddirect_present = false	# true for data with bunchIDdirect, false without
 acq_bunchid_present = false		# true for data with bunchID, false without
 acq_ppdelay_present	= false		# true for data with external PPdelay, false without

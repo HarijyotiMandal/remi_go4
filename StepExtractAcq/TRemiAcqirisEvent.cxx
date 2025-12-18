@@ -51,6 +51,7 @@ void TRemiAcqirisEvent::init(size_t nbrChns, ConfigFile* AcqConf)
 	mGMD_present = AcqConf->read("acq_gmd_present", false);
 	mBunchID_present = AcqConf->read("acq_bunchid_present", false);
 	mBunchIDdirect_present = AcqConf->read("acq_bunchiddirect_present", false);
+	mBunchIDs_32bit = AcqConf->read("acq_bunchid_32_bit", false);
 	mTimeStamp_present = AcqConf->read("acq_timestamp_present", false);
 	mPpDelay_present = AcqConf->read("acq_ppdelay_present", false);
 	mStreakCam_present = AcqConf->read("acq_streakcam_present", false);
@@ -72,6 +73,7 @@ TRemiAcqirisEvent::TRemiAcqirisEvent(const TRemiAcqirisEvent& in)
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
 	mBunchIDdirect_present = in.getBunchIdDirectPresent();
+	mBunchIDs_32bit = in.getBunchIDs_32bit();
 	mPpDelay_present = in.getPpDelayPresent();
 	mStreakCam_present = in.getStreakCamPresent();
 	mCrossCorr_present = in.getCrossCorrPresent();
@@ -91,6 +93,7 @@ TRemiAcqirisEvent& TRemiAcqirisEvent::operator=(const TRemiAcqirisEvent& in)
 	mGMD_present = in.getGmdPresent();
 	mBunchID_present = in.getBunchIdPresent();
 	mBunchIDdirect_present = in.getBunchIdDirectPresent();
+	mBunchIDs_32bit = in.getBunchIDs_32bit();
 	mPpDelay_present = in.getPpDelayPresent();
 	mStreakCam_present = in.getStreakCamPresent();
 	mCrossCorr_present = in.getCrossCorrPresent();
@@ -180,10 +183,23 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisBuffer* input)
 
 	*input >>  mEventID;				//event time stamp
 
-	if (mBunchIDdirect_present)
-		*input >> mBunchIdDirect;
-	if (mBunchID_present)
-		*input >> mBunchId;
+	if 	(mBunchIDs_32bit)
+	{
+		if (mBunchIDdirect_present)
+			*input >> mBunchIdDirect32;
+		mBunchIdDirect = (ULong64_t) mBunchIdDirect32;
+		if (mBunchID_present)
+			*input >> mBunchId32;
+		mBunchId = (ULong64_t) mBunchId32;
+	}
+	else
+	{
+		if (mBunchIDdirect_present)
+			*input >> mBunchIdDirect;
+		if (mBunchID_present)
+			*input >> mBunchId;
+	}
+
 	if (mPpDelay_present)
 		*input >> mPpDelay;
 	if (mPpDelayEnc_present)
@@ -252,10 +268,23 @@ void TRemiAcqirisEvent::readEvent(TRemiAcqirisArchive* input)
 
 	*input >>  mEventID;				//event time stamp
 
-	if (mBunchIDdirect_present)
-		*input >> mBunchIdDirect;
-	if (mBunchID_present)
-		*input >> mBunchId;
+	if 	(mBunchIDs_32bit)
+	{
+		if (mBunchIDdirect_present)
+			*input >> mBunchIdDirect32;
+		mBunchIdDirect = (ULong64_t) mBunchIdDirect32;
+		if (mBunchID_present)
+			*input >> mBunchId32;
+		mBunchId = (ULong64_t) mBunchId32;
+	}
+	else
+	{
+		if (mBunchIDdirect_present)
+			*input >> mBunchIdDirect;
+		if (mBunchID_present)
+			*input >> mBunchId;
+	}
+
 	if (mPpDelay_present)
 		*input >> mPpDelay;
 	if (mPpDelayEnc_present)

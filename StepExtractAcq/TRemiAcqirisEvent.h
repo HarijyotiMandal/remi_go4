@@ -48,6 +48,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Bool_t	getGmdPresent() const		{ return mGMD_present; }
 		Bool_t	getBunchIdPresent() const		{ return mBunchID_present; }
 		Bool_t	getBunchIdDirectPresent() const		{ return mBunchIDdirect_present; }
+		Bool_t	getBunchIDs_32bit() const		{ return mBunchIDs_32bit; }
 		Bool_t	getPpDelayPresent() const		{ return mPpDelay_present; }
 		Bool_t	getTimeStampPresent() const		{ return mTimeStamp_present; }
 		Bool_t	getStreakCamPresent() const		{ return mStreakCam_present; }
@@ -91,6 +92,7 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Bool_t mGMD_present;	///< Is there GMD data to be read?
 		Bool_t mBunchID_present;	///< Is there a bunchID to be read?
 		Bool_t mBunchIDdirect_present;	///< Is there a bunchIDdirect to be read?
+		Bool_t mBunchIDs_32bit;	///< Are the BunchIds only int32?
 		Bool_t mTimeStamp_present;	///< is there a time stamp to be read?
 		Bool_t mPpDelay_present;	///< Is there a Pump-prope delay to be read?
 		Bool_t mStreakCam_present;	///< Is there a streak cam signal to be read?
@@ -106,6 +108,8 @@ class TRemiAcqirisEvent : public TRemiIncludeFunctions
 		Float_t	mGmd[GMDarray_length];	///< Contains GMD data provided by FLASH
 		ULong64_t	mBunchId;         ///< BunchID from FLASH
 		ULong64_t	mBunchIdDirect;         ///< BunchIDdirect from FLASH
+		Int_t	mBunchId32;         ///< 32 bit BunchID from FLASH
+		Int_t	mBunchIdDirect32;         ///< 32 bit BunchIDdirect from FLASH
 		Long64_t	mTimeStamp;	///< Time Stamp from the measurement computer; locked to Desy time
 		Float_t	mPpDelay;          ///< Pump probe laser delay
 		Float_t	mStreakCam;	///< StreakCam signal from DOOCS
