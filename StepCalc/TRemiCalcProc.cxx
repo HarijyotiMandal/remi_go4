@@ -229,31 +229,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-
-/* // moved to unpack step
-	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-
-	hname = "DelayP" + ion_short + "P" + ion_short + "Co";
-	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
-	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
-
-	// Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
-	hname = "P" + electron_short + "P" + ion_short + "Co";
-	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
-	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
-
-	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
-	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
-	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
-*/
-
-
 	// Count histograms
 	folder = basefolder + "/Counts";
 
@@ -323,19 +298,30 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistIonIntensity = std::vector<TH1I*> (NumParticles);
 	fHistIonMinibunch = std::vector<TH1I*> (NumParticles);
 
+	if (mUsePhotonEnergy)
+	{
+		fHistIonPhotonEnergy = std::vector<TH1I*> (NumParticles);
+		fHistIonEnergyPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPxPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPyPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonPzPhotonEnergy = std::vector<TH2I*> (NumParticles);
+		fHistIonIntensityPhotonEnergy = std::vector<TH2I*> (NumParticles);
+	}	
 	
 	for (UShort_t i=0; i<NumParticles; i++)
 	{
+		TString this_shortname = fMomCalc[i].GetShortName();
+		TString this_longname = fMomCalc[i].GetLongName();
 		if (mUseDelay)
 		{
-			folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/Delay/";
+			folder = "Calc/Mom/" + this_shortname + "/Delay/";
 
-			hname = "Delay_" + fMomCalc[i].GetShortName();
-			htitle = "Delay dependence for " + fMomCalc[i].GetLongName();
+			hname = "Delay_" + this_shortname;
+			htitle = "Delay dependence for " + this_longname;
 			fHistIonDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
 
-			hname = "EnergyDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Energy vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "EnergyDelay_" + this_shortname;
+			htitle = "Energy vs. Delay for " + this_longname;
 			if (fMomCalc[i].GetMassAu()==1.)
 			{
 				binsname = "calc_electrons_hist_energy_bins";
@@ -362,25 +348,79 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				minname = "calc_ions_hist_mom_min";
 				maxname = "calc_ions_hist_mom_max";
 			}
-			hname = "PxDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Px vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PxDelay_" + this_shortname;
+			htitle = "Px vs. Delay for " + this_longname;
 			fHistIonPxDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Px (a.u.)");
-			hname = "PyDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Py vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PyDelay_" + this_shortname;
+			htitle = "Py vs. Delay for " + this_longname;
 			fHistIonPyDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Py (a.u.)");
-			hname = "PzDelay_" + fMomCalc[i].GetShortName();
-			htitle = "Pz vs. Delay for " + fMomCalc[i].GetLongName();
+			hname = "PzDelay_" + this_shortname;
+			htitle = "Pz vs. Delay for " + this_longname;
 			fHistIonPzDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Pz (a.u.)");
 		}
 
-		folder = "Calc/Mom/" + fMomCalc[i].GetShortName() + "/";
+		if (mUsePhotonEnergy)
+		{
+			folder = "Calc/Mom/" + this_shortname + "/PhotonEnergy/";
 			
-		hname = "Intensity_" + fMomCalc[i].GetShortName();
-		htitle = "Intensity dependence for " + fMomCalc[i].GetLongName();
+			hname = "PhotonEnergy_" + this_shortname;
+			htitle = "Photon energy dependence for " + this_longname;
+			fHistIonPhotonEnergy[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder, "Photon energy (eV)");
+
+			hname = "Energy_PhotonEnergy_" + this_shortname;
+			htitle = "Energy vs. photon energy for " + this_longname;
+			if (fMomCalc[i].GetMassAu()==1.)
+			{
+				binsname = "calc_electrons_hist_energy_bins";
+				minname = "calc_electrons_hist_energy_min";
+				maxname = "calc_electrons_hist_energy_max";
+			}
+			else
+			{
+				binsname = "calc_ions_hist_energy_bins";
+				minname = "calc_ions_hist_energy_min";
+				maxname = "calc_ions_hist_energy_max";
+			}
+			fHistIonEnergyPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Energy (eV)");
+			
+			if (fMomCalc[i].GetMassAu()==1.)
+			{
+				binsname = "calc_electrons_hist_mom_bins";
+				minname = "calc_electrons_hist_mom_min";
+				maxname = "calc_electrons_hist_mom_max";
+			}
+			else
+			{
+				binsname = "calc_ions_hist_mom_bins";
+				minname = "calc_ions_hist_mom_min";
+				maxname = "calc_ions_hist_mom_max";
+			}
+			hname = "PxPhotonEnergy_" + this_shortname;
+			htitle = "Px vs. photon energy for " + this_longname;
+			fHistIonPxPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Px (a.u.)");
+			hname = "PyPhotonEnergy_" + this_shortname;
+			htitle = "Py vs. photon energy for " + this_longname;
+			fHistIonPyPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Py (a.u.)");
+			hname = "PzPhotonEnergy_" + this_shortname;
+			htitle = "Pz vs. photon energy for " + this_longname;
+			fHistIonPzPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Pz (a.u.)");
+			
+			hname = "IntensityPhotonEnergy_" + this_shortname;
+			htitle = "Intensity vs. photon energy for " + this_longname;
+			fHistIonIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle,
+															"calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max",
+															"calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max",
+															folder, "Photon energy (eV)", "Intensity");
+		}
+
+		folder = "Calc/Mom/" + this_shortname + "/";
+
+		hname = "Intensity_" + this_shortname;
+		htitle = "Intensity dependence for " + this_longname;
 		fHistIonIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
 
-		hname = "MbIndex_" + fMomCalc[i].GetShortName();
-		htitle = "Minibunch index dependence for " + fMomCalc[i].GetLongName();
+		hname = "MbIndex_" + this_shortname;
+		htitle = "Minibunch index dependence for " + this_longname;
 		fHistIonMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Minibunch index");
 	}
 
@@ -391,25 +431,36 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	fHistCoinMinibunch = std::vector<TH1I*> (mNumCoincidenceChannels);
 	fHistCoinEnergyDelay = std::vector< std::vector <TH2I*> > (mNumCoincidenceChannels);
 	fHistCoinAngleDelay = std::vector< std::vector<std::vector <TH2I*> > > (mNumCoincidenceChannels);
+
+	if (mUsePhotonEnergy)
+	{
+		fHistCoinPhotonEnergy = std::vector<TH1I*> (mNumCoincidenceChannels);
+		fHistCoinKerPhotonEnergy = std::vector<TH2I*> (mNumCoincidenceChannels);
+		fHistCoinEnergyPhotonEnergy = std::vector< std::vector <TH2I*> > (mNumCoincidenceChannels);
+		fHistCoinIntensityPhotonEnergy = std::vector<TH2I*> (mNumCoincidenceChannels);
+	}
+
 	for (UInt_t i=0; i<mNumCoincidenceChannels; i++)
 	{
+		TString this_shortname = fCoincidenceHandler[i].GetShortName();
+		TString this_longname = fCoincidenceHandler[i].GetLongName();
 		if (mUseDelay)
 		{
-			folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/Delay/";
+			folder = "Calc/Coinc/" + this_shortname + "/Delay/";
 
-			hname = "Delay_" + fCoincidenceHandler[i].GetShortName();
-			htitle = "Delay dependence for " + fCoincidenceHandler[i].GetLongName();
+			hname = "Delay_" + this_shortname;
+			htitle = "Delay dependence for " + this_longname;
 			fHistCoinDelay[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay (fs)");
 
-			hname = "KerDelay_" + fCoincidenceHandler[i].GetShortName();
-			htitle = "Kinetic energy Release vs. Delay for " + fCoincidenceHandler[i].GetLongName();
+			hname = "KerDelay_" + this_shortname;
+			htitle = "Kinetic energy Release vs. Delay for " + this_longname;
 			fHistCoinKerDelay[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Delay (fs)", "KER (eV)");
 			
 			fHistCoinEnergyDelay[i] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
 			fHistCoinAngleDelay[i] = std::vector< std::vector<TH2I*> > (fCoincidenceHandler[i].GetNumParticles());
 			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
 			{
-				folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName() + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/Delay/";
+				folder = "Calc/Coinc/" + this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/Delay/";
 				
 				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
 				{
@@ -423,8 +474,8 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 					minname = "calc_ions_hist_energy_min";
 					maxname = "calc_ions_hist_energy_max";
 				}
-				hname = "EnergyDelay_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + fCoincidenceHandler[i].GetShortName();
-				htitle = "Energy vs. Delay for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence";
+				hname = "EnergyDelay_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + this_shortname;
+				htitle = "Energy vs. Delay for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + this_shortname + " coincidence";
 				fHistCoinEnergyDelay[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", binsname, minname, maxname, folder, "Delay (fs)", "Energy (eV)" );
 				
 				fHistCoinAngleDelay[i][j] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
@@ -432,25 +483,63 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 				{
 					if(j!=k)
 					{
-						hname = "AngleDelay_" + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) +"_" + fCoincidenceHandler[i].GetShortName();
-						htitle = "Angle between " + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) + " in " + fCoincidenceHandler[i].GetShortName() + " coincidence vs. Delay";
+						hname = "AngleDelay_" + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) +"_" + this_shortname;
+						htitle = "Angle between " + fCoincidenceHandler[i].GetParticleName(j) + fCoincidenceHandler[i].GetParticleName(k) + " in " + this_shortname + " coincidence vs. Delay";
 						fHistCoinAngleDelay[i][j][k] = MakeH2<TH2I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", "calc_ions_hist_theta_bins", "calc_ions_hist_theta_min", "calc_ions_hist_theta_max", folder, "Minibunch index", "Angle (deg)" );
 					}
 				}
 				
+			}
 		}
 		
+		if (mUsePhotonEnergy)
+		{
+			folder = "Calc/Coinc/" + this_shortname + "/PhotonEnergy/";
 
-				}
+			hname = "PhotonEnergy_" + this_shortname;
+			htitle = "Photon energy dependence for " + this_longname;
+			fHistCoinPhotonEnergy[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", folder, "Photon energy (eV)");
+
+			hname = "KerPhotonEnergy_" + this_shortname;
+			htitle = "Kinetic energy Release vs. Photon energy for " + this_longname;
+			fHistCoinKerPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", folder, "Photon energy (eV)", "KER (eV)");
+			
+			hname = "IntensityPhotonEnergy_" + this_shortname;
+			htitle = "Intensity vs. photon energy for " + this_longname;
+			fHistCoinIntensityPhotonEnergy[i] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Photon energy (eV)", "Intensity");
+
+			fHistCoinEnergyPhotonEnergy[i] = std::vector<TH2I*> (fCoincidenceHandler[i].GetNumParticles());
+			for (UInt_t j=0; j<fCoincidenceHandler[i].GetNumParticles(); j++)
+			{
+				folder = "Calc/Coinc/" + this_shortname + "/" + fCoincidenceHandler[i].GetParticleName(j) + "/PhotonEnergy/";
 				
-		folder = "Calc/Coinc/" + fCoincidenceHandler[i].GetShortName();
+				if (fCoincidenceHandler[i].GetMomentumCalculator(j)->GetMassAu()==1.)
+				{
+					binsname = "calc_electrons_hist_energy_bins";
+					minname = "calc_electrons_hist_energy_min";
+					maxname = "calc_electrons_hist_energy_max";
+				}
+				else
+				{
+					binsname = "calc_ions_hist_energy_bins";
+					minname = "calc_ions_hist_energy_min";
+					maxname = "calc_ions_hist_energy_max";
+				}
+				hname = "EnergyPhotonEnergy_" + fCoincidenceHandler[i].GetParticleName(j) + "_" + this_shortname;
+				htitle = "Energy vs. photon energy for " + fCoincidenceHandler[i].GetParticleName(j) + " in " + this_shortname + " coincidence";
+				fHistCoinEnergyPhotonEnergy[i][j] = MakeH2<TH2I>(hname, htitle, "calc_hist_photon_energy_bins", "calc_hist_photon_energy_min", "calc_hist_photon_energy_max", binsname, minname, maxname, folder, "Photon energy (eV)", "Energy (eV)" );
+				
+			}
+		}
 
-		hname = "Intensity_" + fCoincidenceHandler[i].GetShortName();
-		htitle = "Intensity dependence for " + fCoincidenceHandler[i].GetLongName();
+		folder = "Calc/Coinc/" + this_shortname;
+
+		hname = "Intensity_" + this_shortname;
+		htitle = "Intensity dependence for " + this_longname;
 		fHistCoinIntensity[i] = MakeH1<TH1I>(hname, htitle, "calc_hist_intensity_bins", "calc_hist_intensity_min", "calc_hist_intensity_max", folder, "Intensity (arb. units)");
 
-		hname = "MbIndex_" + fCoincidenceHandler[i].GetShortName();
-		htitle = "Minibunch index dependence for " + fCoincidenceHandler[i].GetLongName();
+		hname = "MbIndex_" + this_shortname;
+		htitle = "Minibunch index dependence for " + this_longname;
 		fHistCoinMinibunch[i] = MakeH1<TH1I>(hname, htitle, HistMbIndexBins, -0.5, static_cast<Float_t>(HistMbIndexBins) - 0.5, folder, "Delay (fs)");
 	}
 
@@ -460,14 +549,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//------------------------//
 	// Creation of conditions //
 	//------------------------//
-
-/* // moved to unpack step
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
-	cname = "c_P" + ion_short + "P" + ion_short + "Co";
-	ctitle = ion_long + " Tof-Tof-Coincidence condition";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
-	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
-*/
 
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
@@ -560,44 +641,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		if (mUsePhotonEnergy)
 			fPhotonEnergy_input->Fill(fInput->fiPhotonEnergy);
 
-
-/* // moved to unpack step
-		// Coincidence histograms
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=i+1; j<mNumIonHits; j++)
-		{
-			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
-			if (fconPiPiCo->Test(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()))
-			{
-				fDelayPiPiCo->Fill(mDelay);
-			}
-		}
-
-		// Electron-ion coincidence
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=0; j<mNumElecHits; j++)
-			{
-				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
-			}
-
-		// Electron-Electron-ion coincidence
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=0; j<mNumElecHits; j++)
-			{
-				for (UShort_t k=j+1; k<mNumElecHits; k++)
-				{
-					if (fInput->fiElectronHits[j].Tof() > 30 && fInput->fiElectronHits[j].Tof() < 90)
-					{
-						if(fInput->fiElectronHits[k].Tof() > 30 && fInput->fiElectronHits[k].Tof() < 90)
-						{	
-							fPePePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof() + fInput->fiElectronHits[k].Tof());
-						}
-					}
-				}	
-				
-			}
-*/
-
 		// Intensity conditions
 		for (i=0; i<mNumConIntensity; i++)
 			if ( fConArIntensity->At(i)->Test(fInput->fiIntensity) )
@@ -627,7 +670,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
 					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
 				}
-				
+				if (mUsePhotonEnergy)
+				{
+					fHistIonPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistIonEnergyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->GetEnergy());
+					fHistIonPxPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().X());
+					fHistIonPyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Y());
+					fHistIonPzPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Z());
+					fHistIonIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
+				}
 			}
 			
 		}
@@ -667,6 +718,15 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 					fHistIonPyDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Y());
 					fHistIonPzDelay[i]->Fill(mDelay, (*ThisParticle)->Mom().Z());
 				}
+				if (mUsePhotonEnergy)
+				{
+					fHistIonPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistIonEnergyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->GetEnergy());
+					fHistIonPxPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().X());
+					fHistIonPyPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Y());
+					fHistIonPzPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisParticle)->Mom().Z());
+					fHistIonIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
+				}
 				fHistIonIntensity[i]->Fill(fInput->fiIntensity);
 				fHistIonMinibunch[i]->Fill(fInput->fiMinibunchIndex);
 			}
@@ -682,17 +742,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
 
-			// Showing two ways to loop through coincidences to create spectra
-			// 1st
-/*			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
-			{
-				FillTo1DHist(fCoincidenceHandler[i].GetFoundCoincidences()[j]->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "Calc/Examples");
-			}*/
-			// 2nd
-/*			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
-			{
-				FillTo1DHist((*ThisCoincidence)->GetKer(), "Example2_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "Calc/Examples");
-			}*/
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
 				if (mUseDelay)
@@ -713,6 +762,16 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 							}
 						}
 					}
+				}
+				if (mUsePhotonEnergy)
+				{
+					fHistCoinPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy);
+					fHistCoinKerPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, (*ThisCoincidence)->GetKer());
+					for (UInt_t j=0; j<(*ThisCoincidence)->GetSize(); j++)
+					{
+						fHistCoinEnergyPhotonEnergy[i][j]->Fill(fInput->fiPhotonEnergy, (*ThisCoincidence)->GetParticle(j).GetEnergy());
+					}
+					fHistCoinIntensityPhotonEnergy[i]->Fill(fInput->fiPhotonEnergy, fInput->fiIntensity);
 				}
 				fHistCoinIntensity[i]->Fill(fInput->fiIntensity);
 				fHistCoinMinibunch[i]->Fill(fInput->fiMinibunchIndex);
@@ -752,7 +811,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			}
 			fOutput->AddCoincidenceVector(fOutputCoincHandler[i]);
 		}
-
 
 		if (mUseDelay)
 			fOutput->fiDelay = mDelay;

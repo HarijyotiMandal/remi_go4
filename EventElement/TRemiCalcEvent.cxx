@@ -63,6 +63,7 @@ void TRemiCalcEvent::Clear(Option_t *t)
 	fiX_in_Coincidence_vector.clear();
 	fiY_in_Coincidence_vector.clear();
 	fiTof_in_Coincidence_vector.clear();
+	fiAngle_in_Coincidence_vector.clear();
 }
 
 /** 
@@ -125,6 +126,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 {
 	TRemiCoincidence* this_coincidence;
 	TRemiParticle* this_particle;
+	TRemiParticle* next_particle;
 	for (UInt_t i=0; i<fOutputCoincHandler->GetFoundCoincidences().size(); i++)
 	{
 		this_coincidence = fOutputCoincHandler->GetFoundCoincidences()[i];
@@ -146,6 +148,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 		std::vector< Float_t > particles_X (coincidence_size);
 		std::vector< Float_t > particles_Y (coincidence_size);
 		std::vector< Float_t > particles_tof (coincidence_size);
+		std::vector< Float_t > particles_angle (coincidence_size);
 
 		for (UInt_t j=0; j<coincidence_size; j++)
 		{
@@ -161,6 +164,9 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 			particles_X[j] = this_particle->X();
 			particles_Y[j] = this_particle->Y();
 			particles_tof[j] = this_particle->Tof();
+
+			next_particle = &(this_coincidence->GetParticle( (j+1) % coincidence_size ) );
+			particles_angle[j] = this_particle->Mom().Angle( next_particle->Mom() );
 		}
 		fiShortname_in_Coincidence_vector.push_back(particle_shortnames);
 		fiMass_in_Coincidence_vector.push_back(particle_masses);
@@ -172,6 +178,7 @@ void TRemiCalcEvent::AddCoincidenceVector(TRemiCalcProcCoincidences* fOutputCoin
 		fiX_in_Coincidence_vector.push_back(particles_X);
 		fiY_in_Coincidence_vector.push_back(particles_Y);
 		fiTof_in_Coincidence_vector.push_back(particles_tof);
+		fiAngle_in_Coincidence_vector.push_back(particles_angle);
 	}
 }
 

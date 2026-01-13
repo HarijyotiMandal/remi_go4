@@ -70,17 +70,6 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH1I*>	fTr_inputConIntensity;	///< Ion Time-of-flight plots for the intensity conditions
 		//@}
 
-//		/** \name Pipico related objects */
-//		//@{
-//		TH2I*	fPiPiCo;	///< Ion-Ion coincidence plot
-//		TGo4PolyCond*	fconPiPiCo;	///< Polygon condition in the Pipico plot
-//		TH1I*	fDelayPiPiCo;	///< Delay with Pipico condition
-//		//@}
-
-//		TH2I*	fPePiCo;	///< Ion-Electron coincidence plot
-//		TH2I*	fPePePiCo;	///< Ion-Electron-Electron coincidence plot
-
-		
 		/** \name Input */
 		//@{
 		TRemiUnpackEvent 	*fInput; ///< Input event
@@ -133,6 +122,13 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		std::vector<TH2I*>	fHistIonPxDelay;	///< Px vs. Delay
 		std::vector<TH2I*>	fHistIonPyDelay;	///< Py vs. Delay
 		std::vector<TH2I*>	fHistIonPzDelay;	///< Pz vs. Delay
+
+		std::vector<TH1I*>	fHistIonPhotonEnergy;	///< PhotonEnergy spectrum
+		std::vector<TH2I*>	fHistIonEnergyPhotonEnergy;	///< Energy vs. PhotonEnergy
+		std::vector<TH2I*>	fHistIonPxPhotonEnergy;	///< Px vs. PhotonEnergy
+		std::vector<TH2I*>	fHistIonPyPhotonEnergy;	///< Py vs. PhotonEnergy
+		std::vector<TH2I*>	fHistIonPzPhotonEnergy;	///< Pz vs. PhotonEnergy
+		std::vector<TH2I*>	fHistIonIntensityPhotonEnergy;	///< Intensity dependence
 		//@}
 		
 		
@@ -145,6 +141,12 @@ class TRemiCalcProc : public TGo4EventProcessor, protected TRemiIncludeFunctions
 		
 		std::vector< std::vector< TH2I* > >	fHistCoinEnergyDelay;	///< Energy of one particle vs. Delay
 		std::vector< std::vector< std::vector< TH2I* > > >	fHistCoinAngleDelay;	///< Angle between two particles vs. Delay
+
+		std::vector<TH1I*>	fHistCoinPhotonEnergy;	///< PhotonEnergy spectrum
+		std::vector<TH2I*>	fHistCoinKerPhotonEnergy;	///< Energy vs. PhotonEnergy
+		std::vector<TH2I*>	fHistCoinIntensityPhotonEnergy;	///< Intensity dependence
+		std::vector< std::vector< TH2I* > >	fHistCoinEnergyPhotonEnergy;	///< Energy of one particle vs. PhotonEnergy
+
 		//@}
 
 		/** \name Output handlers */
