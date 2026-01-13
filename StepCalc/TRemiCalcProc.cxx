@@ -208,13 +208,10 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 		mNumCases += 1;
 	}
 	
-//	fMomCalc = std::vector<TRemiCalcProcMomentum> (mNumElec+mNumIonSpecies);
 	fMomCalc = std::vector<TRemiCalcProcMomentum> ((mNumElec+mNumIonSpecies)*mNumCases);
 	UShort_t fulltrain_index, LonLon_index, LoffLon_index, LonLoff_index, LoffLoff_index;
 	for (UShort_t i=0; i<mNumElec; i++)
 	{
-//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, electron_long + "s", i, fTe_input, i);
-
 		fulltrain_index = mNumCases*i;
 		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
 		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
@@ -238,8 +235,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	}
 	for (UShort_t i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 	{
-//		fMomCalc[i] = TRemiCalcProcMomentum (fConfigFile, ion_long + "s", i-mNumElec, fTr_input, i);
-
 		fulltrain_index = mNumCases*i;
 		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
 		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
@@ -264,11 +259,9 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 
 
 	mCoincidences = std::map<Int_t, TRemiCoincidence> ();
-//	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels);
 	fCoincidenceHandler = std::vector<TRemiCalcProcCoincidences> (mNumCoincidenceChannels * mNumCases);
 	for (UShort_t i=0; i<mNumCoincidenceChannels; i++)
 	{
-//		fCoincidenceHandler[i] = TRemiCalcProcCoincidences(fConfigFile, fMomCalc, i, i);
 		fulltrain_index = mNumCases*i;
 		LonLon_index = mNumCases*i + mCase_LaserOn_FELOn;
 		LoffLon_index = mNumCases*i + mCase_LaserOff_FELOn;
@@ -294,12 +287,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	mNumIonSpecies *= mNumCases; //LaserONLaserOFF
 	mNumCoincidenceChannels *= mNumCases; //LaserONLaserOFF
 
-
-/*	// Minibunch index conditions
-	folder = "Unpack/Minibunch";
-	fconMbLaserOn  = MakeWhitelistCon("mb_laser_on",  "Minibunch with laser",    0, 100, 2, folder);
-	fconMbLaserOff = MakeWhitelistCon("mb_laser_off", "Minibunch without laser", 1, 100, 2, folder);
-*/
 	// Load Minibunch index conditions from config
 	fieldname = "calc_laser_start";
 	UInt_t laser_start = fConfigFile->read(fieldname.Data(), 0);
@@ -401,31 +388,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	//-------------------//
 	// Create histograms //
 	//-------------------//
-
-/* // moved to unpack step
-	// Ion-Ion Coincidence histograms
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
-	htitle = ion_long + " Tof 2 vs. Tof 1";
-	fPiPiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, ion_hist_tof_bins/4, ion_hist_tof_min, ion_hist_tof_max, folder, "Tof 1 [ns]", "Tof 2 [ns]");
-
-	hname = "DelayP" + ion_short + "P" + ion_short + "Co";
-	htitle = "Delay with " + ion_long + " Tof-Tof coincidence condition";
-	fDelayPiPiCo = MakeH1<TH1I>(hname, htitle, "calc_hist_delay_bins", "calc_hist_delay_min", "calc_hist_delay_max", folder, "Delay [fs]");
-
-	// Electron-Ion Coincidence histograms
-	folder = basefolder + "/P" + electron_short + "P" + ion_short + "Coin";
-	hname = "P" + electron_short + "P" + ion_short + "Co";
-	htitle = electron_long + " Tof vs. " + ion_long + " Tof";
-	fPePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 2 [ns]");
-
-	folder = basefolder + "/P" + electron_short+ "P" + electron_short + "P" + ion_short + "Coin";
-	hname = "P" + electron_short + "P" + electron_short + "P" + ion_short + "Co";
-	htitle = electron_long + " Tof 1 + Tof 2 vs. " + ion_long + " Tof";
-	fPePePiCo = MakeH2<TH2I>(hname, htitle, ion_hist_tof_bins, ion_hist_tof_min, ion_hist_tof_max, electron_hist_tof_bins, electron_hist_tof_min, electron_hist_tof_max, folder, ion_long + "Tof [ns]", electron_long + "Tof 1 + Tof 2 [ns]");
-*/
-
-
 	// Count histograms
 	folder = basefolder + "/Counts";
 
@@ -777,14 +739,6 @@ TRemiCalcProc::TRemiCalcProc(const char* name)
 	// Creation of conditions //
 	//------------------------//
 
-/* // moved to unpack step
-	folder = basefolder + "/P" + ion_short + "P" + ion_short + "Coin";
-	cname = "c_P" + ion_short + "P" + ion_short + "Co";
-	ctitle = ion_long + " Tof-Tof-Coincidence condition";
-	hname = "P" + ion_short + "P" + ion_short + "Co";
-	fconPiPiCo = MakePolyCon(cname, ctitle, hname, folder);
-*/
-
 	folder = basefolder;
 	fConArIntensity = MakeWinConArray("c_Intensity", mNumConIntensity, "Intensity_input", folder);
 
@@ -876,44 +830,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		if (mUsePhotonEnergy)
 			fPhotonEnergy_input->Fill(fInput->fiPhotonEnergy);
 
-
-/* // moved to unpack step
-		// Coincidence histograms
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=i+1; j<mNumIonHits; j++)
-		{
-			fPiPiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof());
-			if (fconPiPiCo->Test(fInput->fiIonHits[i].Tof(), fInput->fiIonHits[j].Tof()))
-			{
-				fDelayPiPiCo->Fill(mDelay);
-			}
-		}
-
-		// Electron-ion coincidence
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=0; j<mNumElecHits; j++)
-			{
-				fPePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof());
-			}
-
-		// Electron-Electron-ion coincidence
-		for (i=0; i<mNumIonHits; i++)
-			for (UShort_t j=0; j<mNumElecHits; j++)
-			{
-				for (UShort_t k=j+1; k<mNumElecHits; k++)
-				{
-					if (fInput->fiElectronHits[j].Tof() > 30 && fInput->fiElectronHits[j].Tof() < 90)
-					{
-						if(fInput->fiElectronHits[k].Tof() > 30 && fInput->fiElectronHits[k].Tof() < 90)
-						{	
-							fPePePiCo->Fill(fInput->fiIonHits[i].Tof(), fInput->fiElectronHits[j].Tof() + fInput->fiElectronHits[k].Tof());
-						}
-					}
-				}	
-				
-			}
-*/
-
 		// Intensity conditions
 		for (i=0; i<mNumConIntensity; i++)
 			if ( fConArIntensity->At(i)->Test(fInput->fiIntensity) )
@@ -928,12 +844,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=0; i<mNumElec; i++)
 		{
 			fMomCalc[i].Clear();
-
-//			std::cout << "Electrons" << std::endl;
-//			std::cout << " Modulus: " << i % mNumCases;
-//			std::cout << " LaserCon: " << fconMbLaserOn->Test(fInput->fiMinibunchIndex);
-//			std::cout << " FELCon: " << fconMbFELOn->Test(fInput->fiMinibunchIndex);
-
 			 // always do Fulltrain
 			if ( (i % mNumCases == 0) )
 			{}
@@ -942,7 +852,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOff FELOn if not applicable
@@ -950,7 +859,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOn FELOff if not applicable
@@ -958,7 +866,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOff FELOff if not applicable
@@ -966,10 +873,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
-//			std::cout << " passed!" << std::endl;
 			
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiElectronHits);
 			fMomCalc[i].FillMomentumHistograms();
@@ -1003,12 +908,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 		for (i=mNumElec; i<mNumElec+mNumIonSpecies; i++)
 		{
 			fMomCalc[i].Clear();
-
-//			std::cout << "Ions" << std::endl;
-//			std::cout << " Modulus: " << i % mNumCases;
-//			std::cout << " LaserCon: " << fconMbLaserOn->Test(fInput->fiMinibunchIndex);
-//			std::cout << " FELCon: " << fconMbFELOn->Test(fInput->fiMinibunchIndex);
-
 			 // always do Fulltrain
 			if ( (i % mNumCases == 0) )
 			{}
@@ -1017,7 +916,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOff FELOn if not applicable
@@ -1025,7 +923,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOn FELOff if not applicable
@@ -1033,7 +930,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
 			// skip LaserOff FELOff if not applicable
@@ -1041,10 +937,8 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			     !( !fconMbLaserOn->Test(fInput->fiMinibunchIndex) && !fconMbFELOn->Test(fInput->fiMinibunchIndex) )
 			    )
 			{
-//				std::cout << " skipping!" << std::endl;
 				continue;
 			}
-//			std::cout << " passed!" << std::endl;
 
 			fMomCalc[i].CalculateMomentum(mParticles, fInput->fiIonHits);
 			fMomCalc[i].FillMomentumHistograms();
@@ -1102,17 +996,6 @@ Bool_t TRemiCalcProc::BuildEvent(TGo4EventElement* dest)
 			fCoincidenceHandler[i].FindCoincidences(mCoincidences);
 			fCoincidenceHandler[i].FillCoincidenceHistograms();
 
-			// Showing two ways to loop through coincidences to create spectra
-			// 1st
-/*			for (UInt_t j=0; j<fCoincidenceHandler[i].GetFoundCoincidences().size(); j++)
-			{
-				FillTo1DHist(fCoincidenceHandler[i].GetFoundCoincidences()[j]->GetKer(), "Example_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "Calc/Examples");
-			}*/
-			// 2nd
-/*			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
-			{
-				FillTo1DHist((*ThisCoincidence)->GetKer(), "Example2_" + fCoincidenceHandler[i].GetShortName() , "This is a very dirty example to plot KER of " + fCoincidenceHandler[i].GetLongName(), "calc_hist_esum_bins", "calc_hist_esum_min", "calc_hist_esum_max", "Calc/Examples");
-			}*/
 			for (std::vector<TRemiCoincidence*>::iterator ThisCoincidence = fCoincidenceHandler[i].GetFoundCoincidences().begin(); ThisCoincidence != fCoincidenceHandler[i].GetFoundCoincidences().end(); ++ThisCoincidence)
 			{
 				if (mUseDelay)
